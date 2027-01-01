@@ -387,7 +387,7 @@ function tdwThe(x) {
   var tien = tdwTien(x);
   return '<div class="card" data-tdw="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px">' +
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:15.5px;min-width:0;overflow-wrap:anywhere">' +
-    h(x.ten) + ' · ' + h(x.pc ? (/^VGB/.test(x.pc) ? '' : 'Pancake ') + x.pc : x.ma) + '</b>' +
+    h(x.ten) + ' · ' + h(x.pc ? x.pc : x.ma) + '</b>' +
     tdwChipTt(x) + '</div>' +
     '<div style="font-size:13.5px;color:#4a5061;line-height:1.5;margin-bottom:6px">Nhận ' + h(tdwNgay(x.nhan)) + ' · ' +
     (x.tu_lay ? 'Tự lấy tại ' + h(x.noi || 'cửa hàng') : 'Giao tới ' + h(x.noi)) +
@@ -405,7 +405,7 @@ function tdwDanhSach() {
     'Tổng theo bộ lọc: <b>' + dl[''] + '</b> đơn · còn phải thu <b>' + dqTien(dl.con) + '</b> · quầy đã thu <b>' + dqTien(dl.quay) + '</b></div>' : '';
   var timMa = tdwLaMa(TDW_TIM) && !TDW_MA ? '<button class="btn gh" data-tdwtimma="1" style="min-height:44px;margin-bottom:10px">Tìm đơn ' + h(String(TDW_TIM).trim()) + ' ngoài khoảng ngày</button>' : '';
   if (!ds.length) return timMa + '<div class="emp"><div class="e1">🧾</div><div>Chưa có đơn đặt bánh nào trong khoảng ngày này. ' +
-    'Đơn khách đặt trên web và đơn Sales lên trên Pancake sẽ hiện ở đây; chọn khoảng ngày khác hoặc gõ mã đơn để tìm.</div></div>';
+    'Đơn khách đặt trên web và đơn Sales lên sẽ hiện ở đây; chọn khoảng ngày khác hoặc gõ mã đơn để tìm.</div></div>';
   if (!loc.length) return thanh + timMa + '<div class="emp"><div class="e1">🔎</div><div>Không có đơn khớp bộ lọc. Bấm chip Tất cả hoặc xoá chữ trong ô tìm.</div></div>';
   var can = loc.filter(function (x) { return tdwCanThu(x); });
   var khac = loc.filter(function (x) { return !tdwCanThu(x); });
@@ -437,7 +437,7 @@ function tdwVe() {
         { ten: 'Cách nhận', html: kmHangChip(TDW_CACH_DS.map(function (n) { return tdwChip('data-tdwcach="' + n[0] + '"', h(n[1]), TDW_CACH === n[0]); }).join('')) },
         { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(TDW_KHOANG_DS.map(function (n) { return tdwChip('data-tdwkhoang="' + n[0] + '"', h(n[1]), !TDW_MA && TDW_KHOANG === n[0]); }).join('')) },
         { ten: 'Điểm bán', phai: 1, html: ((TDW && TDW.cac_diem) || []).length > 1 ? kmHangChip(TDW.cac_diem.map(function (d) { return tdwChip('data-tdwdiem="' + h(d.ma) + '"', h(d.ten), d.ma === TDW_DIEM); }).join('')) : '' }], { nut: TDW_MA ? tdwChip('data-tdwbomama="1"', 'Bỏ tìm mã ' + h(TDW_MA), true) : '' }) +
-      '<div class="card" style="padding:10px 12px;margin-top:10px"><input class="tin" id="tdwTim" style="min-height:44px;font-size:15px" placeholder="Tìm mã DW, số Pancake, tên, món" value="' + h(TDW_TIM) + '"></div>' +
+      '<div class="card" style="padding:10px 12px;margin-top:10px"><input class="tin" id="tdwTim" style="min-height:44px;font-size:15px" placeholder="Tìm mã DW, mã đơn, tên, món" value="' + h(TDW_TIM) + '"></div>' +
       '<div id="tdwDs">' + tdwDanhSach() + '</div>';
   }
   var b = frame('Thu tại quầy · ' + h(TDW_DIEM), (typeof vgbCapMan === 'function' ? vgbCapMan('TDW') : '') + html, { footer: '<button class="btn gh" id="tdwTai">Tải lại</button>' });
@@ -459,7 +459,7 @@ function tdwMoThu(x, kq, xong) {
   function ve() {
     var p = pts.filter(function (d) { return d.ten === chon; })[0];
     hop.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
-      '<div style="font-size:17.5px;font-weight:700;margin-bottom:4px">Thu tiền đơn ' + h(x.pc ? (/^VGB/.test(x.pc) ? '' : 'Pancake ') + x.pc : x.ma) + '</div>' +
+      '<div style="font-size:17.5px;font-weight:700;margin-bottom:4px">Thu tiền đơn ' + h(x.pc ? x.pc : x.ma) + '</div>' +
       '<div style="font-size:14px;color:#4a5061;margin-bottom:8px">' + h(x.ten) + ' · nhận ' + h(tdwNgay(x.nhan)) + ' · vào ca quầy ' + h(tdwTenDiem(kq)) + '</div>' +
       '<div style="font-size:26px;font-weight:800;margin:4px 0 12px">' + dqTien(x.con) + '</div>' +
       '<div style="font-size:14px;font-weight:700;margin-bottom:6px">Khách trả bằng</div>' +

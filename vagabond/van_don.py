@@ -661,7 +661,7 @@ def dong_bo_pancake(ngay=None):
 		return _dong_bo_pancake(ngay)
 	except LockTimeoutError:
 		# v872: lượt kéo tự động đang chạy. Dịch câu lõi thành việc cần làm, giữ lớp lỗi gốc.
-		frappe.throw("Máy đang tự kéo đơn Pancake (mỗi 5 phút). Anh chị chờ khoảng 1 phút rồi bấm Đồng bộ lại.",
+		frappe.throw("Máy đang tự kéo đơn (mỗi 5 phút). Anh chị chờ khoảng 1 phút rồi bấm Đồng bộ lại.",
 			LockTimeoutError)
 
 
@@ -806,25 +806,25 @@ def _giu_truong_thieu(o, moi, co_si):
 def _kiem_don_dong_bo(o, pid=None):
 	"""Không coi phản hồi lỗi/thiếu items là khách xoá hết món."""
 	if not isinstance(o, dict) or not str(o.get("id") or "").strip():
-		raise ValueError("Pancake trả đơn thiếu ID; chưa cập nhật vận đơn.")
+		raise ValueError("Sổ đơn trả đơn thiếu ID; chưa cập nhật vận đơn.")
 	if pid is not None and str(o["id"]) != str(pid):
-		raise ValueError("Pancake trả sai ID đơn; chưa cập nhật vận đơn.")
+		raise ValueError("Sổ đơn trả sai ID đơn; chưa cập nhật vận đơn.")
 	if not str(o.get("status", "")).isdigit():
-		raise ValueError("Pancake trả thiếu trạng thái đơn; chưa cập nhật vận đơn.")
+		raise ValueError("Sổ đơn trả thiếu trạng thái đơn; chưa cập nhật vận đơn.")
 	if int(o["status"]) not in BO_QUA_TT:
 		if not isinstance(o.get("items"), list) or any(not isinstance(d, dict) for d in o["items"]):
-			raise ValueError("Pancake trả thiếu bảng món; chưa cập nhật vận đơn.")
+			raise ValueError("Sổ đơn trả thiếu bảng món; chưa cập nhật vận đơn.")
 		for d in o["items"]:
 			vi = d.get("variation_info")
 			try:
 				so_luong = float(d.get("quantity"))
 			except (TypeError, ValueError):
-				raise ValueError("Pancake trả số lượng không hợp lệ; chưa cập nhật vận đơn.")
+				raise ValueError("Sổ đơn trả số lượng không hợp lệ; chưa cập nhật vận đơn.")
 			if (not isinstance(vi, dict) or not str(vi.get("name") or vi.get("display_id") or "").strip()
 				or isinstance(d.get("quantity"), bool) or not math.isfinite(so_luong) or so_luong < 0):
-				raise ValueError("Pancake trả dòng món không đầy đủ; chưa cập nhật vận đơn.")
+				raise ValueError("Sổ đơn trả dòng món không đầy đủ; chưa cập nhật vận đơn.")
 		if not _ngay_tu_iso(o.get("estimate_delivery_date")):
-			raise ValueError("Pancake trả thiếu ngày giao; chưa cập nhật vận đơn.")
+			raise ValueError("Sổ đơn trả thiếu ngày giao; chưa cập nhật vận đơn.")
 	return o
 
 
@@ -844,8 +844,8 @@ def vi_sao_khong_doc(ma_http, e):
 	if ma_http is None:
 		return "không gọi được Pancake (%s)" % type(e).__name__
 	if ma_http != 200:
-		return "Pancake trả mã %d" % ma_http
-	return str(e)[:140] if type(e) is ValueError else "Pancake trả dữ liệu không đọc được"
+		return "Sổ đơn trả mã %d" % ma_http
+	return str(e)[:140] if type(e) is ValueError else "Sổ đơn trả dữ liệu không đọc được"
 
 
 def loi_can_ghi(loi):
@@ -886,16 +886,16 @@ def _doc_hang_doi(ids, khoa, ttl, gioi_han, han, c, k, bang, loi, qua_han=False)
 				params={"api_key": k}, timeout=min(TIMEOUT, 5, con_giay))
 			ma_http = r.status_code
 			if r.status_code != 200:
-				raise ValueError("Pancake chưa trả đơn thành công.")
+				raise ValueError("Sổ đơn chưa trả đơn thành công.")
 			body = r.json()
 			if isinstance(body, dict) and body.get("success") is False:
-				raise ValueError("Pancake chưa trả đơn thành công.")
+				raise ValueError("Sổ đơn chưa trả đơn thành công.")
 			bang[pid] = _kiem_don_dong_bo(body.get("data") if isinstance(body, dict) else None, pid)
 			kq["doc_duoc"] += 1
 		except Exception as e:
 			kq["loi_doc"] += 1
 			# Không đưa exception mạng ra ngoài vì URL có thể chứa API key: chỉ mã HTTP, tên lớp lỗi, hoặc câu của chính app.
-			loi.append({"ma_don": pid, "loi": "Chưa đọc được đầy đủ đúng đơn Pancake; giữ dữ liệu cũ, thử lại.",
+			loi.append({"ma_don": pid, "loi": "Chưa đọc được đầy đủ đúng đơn; giữ dữ liệu cũ, thử lại.",
 				"vi_sao": vi_sao_khong_doc(ma_http, e), "tam": loi_tam_pancake(ma_http), "qua_han": bool(qua_han)})
 	kq["chua_kiem"] = len(ids) - kq["da_thu"]
 	return kq
@@ -915,7 +915,7 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None, den=None):
 	dời ra ngoài cửa sổ kéo thì danh sách Pancake không còn trả về nữa.
 	"""
 	if not isinstance(ds, list):
-		raise ValueError("Pancake trả sai danh sách đơn.")
+		raise ValueError("Sổ đơn trả sai danh sách đơn.")
 	bang, loi_id = {}, set()
 	for o in ds:
 		pid = str(o.get("id") or "") if isinstance(o, dict) else ""
@@ -941,6 +941,12 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None, den=None):
 	trong_ngay = lay_ids(["between", [ngay, str(den)]] if nhieu_ngay else ngay)
 	# Xem một ngày khác không chen vào tiến độ hàng quá hạn của cron hôm nay.
 	qua_han = (lay_ids(["<", hom_nay]) - trong_ngay) if ngay == hom_nay else set()
+	if qua_han:
+		from vagabond import cua_don
+
+		if not cua_don.doc_pancake():
+			# v1338: vận đơn cũ từ trước đợt chép đơn về ERP không còn nơi nào để hỏi lại; người đóng tay trên Vận đơn.
+			qua_han = {x for x in qua_han if cua_don.la_ma(x)}
 	bat_dau = time.monotonic()
 	khoa = "van_don_237_v2:" + str(c.pancake_shop_id) + ":"
 	kq_ngay = _doc_hang_doi(trong_ngay, khoa + "ngay:" + ngay + ((".." + str(den)) if nhieu_ngay else ""), 30 * 86400,
@@ -984,7 +990,7 @@ def _khoa_pancake(cho):
 		try:
 			k.acquire()
 		except Timeout as e:
-			raise LockTimeoutError("Khoá %s đang bận (lượt kéo đơn Pancake khác đang chạy)." % KHOA_PANCAKE) from e
+			raise LockTimeoutError("Khoá %s đang bận (lượt kéo đơn khác đang chạy)." % KHOA_PANCAKE) from e
 		try:
 			yield
 		finally:
@@ -1031,7 +1037,7 @@ def _keo_don_giao(c, k, dau, cuoi, loi):
 		if not erp:
 			raise
 		frappe.log_error(frappe.get_traceback().replace(k, "***"), "van_don: dong bo Pancake")
-		loi.append({"ma_don": "", "loi": "Pancake chưa trả dữ liệu. Lượt này chỉ lấy đơn nằm trong ERP."})
+		loi.append({"ma_don": "", "loi": "Sổ đơn chưa trả dữ liệu. Lượt này chỉ lấy đơn nằm trong ERP."})
 		return erp
 
 
@@ -1129,7 +1135,7 @@ def _thu_theo_hoa_don(o, si, pid):
 	web, quay = (_web_da_tra(don).get(ma, 0), _quay_da_thu(don).get(ma)) if ma else (0, None)
 	con = _thu_khi_giao(o, si, quay, web)
 	if con is None:
-		frappe.throw("Chưa đọc được đơn trên Pancake nên chưa biết khách còn nợ bao nhiêu. Chờ một phút rồi lập lại, hoặc gõ số "
+		frappe.throw("Chưa đọc được đơn trong sổ đơn nên chưa biết khách còn nợ bao nhiêu. Chờ một phút rồi lập lại, hoặc gõ số "
 			"tiền thu hộ. Khách đã trả đủ thì chọn lại phương thức thanh toán trên hoá đơn rồi lập vận đơn.")
 	return con
 
@@ -1150,7 +1156,7 @@ def _thu_don_moi(o, si, thu, web):
 	"""Van don moi khong co so cu de giu: khong biet khach no bao nhieu thi hoan toi nhip sau, khong ghi 0."""
 	con = _thu_khi_giao(o, si, thu, web)
 	if con is None:
-		frappe.throw("Pancake trả đơn thiếu số tiền. Máy thử lại ở nhịp sau, chưa tạo vận đơn.")
+		frappe.throw("Sổ đơn trả đơn thiếu số tiền. Máy thử lại ở nhịp sau, chưa tạo vận đơn.")
 	return con
 
 
@@ -1183,7 +1189,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 			den=den if den and str(den) > ngay else None)
 	except Exception:
 		frappe.log_error(frappe.get_traceback().replace(k, "***"), "van_don: dong bo Pancake")
-		frappe.throw("Pancake chưa trả dữ liệu, anh chị vui lòng thử lại sau ít phút.")
+		frappe.throw("Sổ đơn chưa trả dữ liệu, anh chị vui lòng thử lại sau ít phút.")
 
 	if don is not None:
 		don.extend(ds)
@@ -1370,7 +1376,7 @@ def dong_bo_tu_dong():
 			if cu:
 				from vagabond import loi_gian
 
-				loi_gian.ghi("van_don: đơn cũ không đọc được từ Pancake", frappe.as_json(cu), gio=24, fr=frappe)
+				loi_gian.ghi("van_don: đơn cũ không đọc được từ sổ đơn", frappe.as_json(cu), gio=24, fr=frappe)
 		except LockTimeoutError:
 			# v872: lượt khác (lịch đơn xa phút 18, 48 hay nút tay) đang giữ khoá. Bỏ lượt này, 5 phút
 			# sau kéo lại; chỉ báo khi bỏ liền nhiều lượt (khoá kẹt thật).
@@ -1399,7 +1405,7 @@ def _dem_bo_luot(bo):
 		return
 	if bao:
 		frappe.log_error(title="van_don: khoa keo don Pancake bi giu lien tuc",
-			message="Lịch kéo đơn Pancake 5 phút đã bỏ %d lượt liền vì khoá %s đang bị giữ (khoảng %d phút chưa "
+			message="Lịch kéo đơn 5 phút đã bỏ %d lượt liền vì khoá %s đang bị giữ (khoảng %d phút chưa "
 			"kéo được đơn hôm nay, ngày mai). Xem lịch so_don.dong_bo_xa hoặc tác vụ nền đang treo."
 			% (moi, KHOA_PANCAKE, moi * 5))
 
@@ -1786,7 +1792,7 @@ def giao_xong(name, file_url=None, khach_lay=None):
 		bao = _day_trang_thai_pancake(doc.pancake_id, 3)
 		doc.da_bao_pancake = 1 if bao else 0
 		if not bao:
-			doc.ghi_chu = ((doc.ghi_chu or "") + "\nChưa đẩy được trạng thái sang Pancake, sales kiểm lại.").strip()
+			doc.ghi_chu = ((doc.ghi_chu or "") + "\nChưa đẩy được trạng thái vào sổ đơn, sales kiểm lại.").strip()
 	doc.flags.ignore_permissions = True
 	doc.save()
 	# v757: tin Đã giao xong (nếu bật) cho đơn lên từ Chat tư vấn khách.

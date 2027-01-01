@@ -1,0 +1,141 @@
+"""v1338 ca TÍCH HỢP: chép đơn cũ từ Pancake về sổ đơn ERP rồi bàn giao (anh Việt 01/01/2027).
+
+Trên ERPNext thật, Pancake là bản giả trong ca, mọi lượt ra mạng bị cấm:
+  1. Bản vá: công tắc bỏ Pancake bật, hết ngày bắt đầu; ô đọc đơn cũ giữ nguyên để việc chép tự tắt.
+  2. Đang chép thì đơn mã số vẫn là của Pancake; bàn giao xong thì đọc, tìm, sửa ở ERP, đúng số, đúng tiền.
+  3. Vận đơn lập từ đơn đã chép: đúng món, đúng số phải thu. Không bút toán, không dòng kho.
+  4. Sau bàn giao: đơn mới lên bên Pancake thì chép về và báo; đơn ERP đã sửa thì không bị đè.
+
+Dữ liệu giả, cách ly (H8 loại 15): mã đơn chín chữ số, ngày giao mười năm sau, mốc chép ghi ở khoá riêng của ca. Không commit."""
+
+import datetime
+import json
+from contextlib import ExitStack, contextmanager
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import flt, get_datetime
+
+from vagabond import chuyen_pancake as P
+from vagabond import cua_don as C
+from vagabond import so_don_erp_thuan as S
+from vagabond import van_don as vd
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
+from vagabond.khung.kiem_that.thu_so_don_erp_965 import NGAY, _cam_mang
+
+A, B, M = "913380001", "913380002", "913380003"
+
+
+def _luc(phut=0):
+	return (datetime.datetime.utcnow() + datetime.timedelta(minutes=phut)).strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def _don(ma, mon, **k):
+	return dict({"id": int(ma), "status": 1, "bill_full_name": "Khách Kiểm 1338", "bill_phone_number": "0900001338", "shipping_fee": 30000, "customer_pay_fee": True,
+		"total_discount": 0, "surcharge": 0, "cash": 0, "transfer_money": 100000, "inserted_at": _luc(-600), "updated_at": _luc(-300),
+		"estimate_delivery_date": S.utc_iso(get_datetime(NGAY + " 09:00:00")), "note_print": "", "note": "", "tags": [], "warehouse_info": {"name": "Kho giả"},
+		"shipping_address": {"full_name": "Khách Kiểm 1338", "phone_number": "0900001338", "full_address": "1 Đường Giả, TP Thử", "address": "1 Đường Giả"},
+		"items": [{"id": 1, "quantity": 2, "discount_each_product": 0, "is_discount_percent": False, "is_bonus_product": False, "note_product": "",
+			"variation_id": "uuid-gia", "variation_info": {"display_id": mon, "name": "Bánh kiểm 1338", "retail_price": 150000}}]}, **k)
+
+
+@contextmanager
+def _canh(kho):
+	"""kho: {mã: đơn} bên Pancake giả. Công tắc ở trạng thái site thật trước v1338: đã bỏ Pancake nhưng còn đọc đơn cũ."""
+	def keo(c, k, kieu, tu, den):
+		if kieu != "updated_at":
+			return []
+		return [json.loads(json.dumps(o)) for o in kho.values() if str(tu)[:19] <= str(P._gio_vn(o["updated_at"])) <= str(den)[:19]]
+	tt, chuong = {}, []
+	with nen.singles_rieng(C.CD), ExitStack() as st:
+		for o, v in (("bo_pancake", 1), ("bo_pancake_tu", "2026-12-27"), ("pancake_doc_cu", 1)):
+			frappe.db.set_single_value(C.CD, o, v, update_modified=False)
+		C.quen()
+		st.callback(C.quen)
+		cfg = lambda: frappe._dict(pancake_shop_id="1338")  # noqa: E731
+
+		def ghi(**k):
+			tt.update(k)
+			return dict(tt)
+		for p in (patch.object(frappe.db, "commit", lambda *a, **k: None), patch("vagabond.lib.cfg", cfg), patch("vagabond.lib.key", lambda *a: "THU"), patch.object(P, "_khoa_mang", lambda: (cfg(), "THU")),
+				patch.object(P, "_keo", keo), patch.object(P, "_tt", lambda: dict(tt)), patch.object(P, "_ghi_tt", ghi), patch.object(P, "_anh_bang", lambda *a: None),
+				patch.object(P, "_anh_mon", lambda *a: None), patch.object(C, "_keo_ngay", lambda giao: None), patch.object(C, "_giu_ben", lambda: None),
+				patch("vagabond.chuong_chat.bao_ca", lambda *a, **k: chuong.append(a[0])), patch("requests.get", _cam_mang), patch("requests.post", _cam_mang), patch("requests.put", _cam_mang)):
+			st.enter_context(p)
+		yield tt, chuong
+
+
+@ca("v1338 bản vá: bỏ Pancake luôn bật, hết ngày bắt đầu, không đụng ô đọc đơn cũ; chạy hai lần như một")
+def _ban_va():
+	from vagabond.patches import v1338_bo_han_pancake as V
+
+	with nen.singles_rieng(C.CD):
+		frappe.db.set_single_value(C.CD, "bo_pancake", 0, update_modified=False)
+		frappe.db.set_single_value(C.CD, "bo_pancake_tu", "2099-01-01", update_modified=False)
+		C.quen()
+		la("trước", bool(C.bat()), False)
+		for _ in range(2):
+			khong_nem("chạy bản vá", V.execute)
+			la("sau", (bool(C.bat()), C.con_doc_cu()), (True, True))
+		frappe.db.set_single_value(C.CD, "pancake_doc_cu", 0, update_modified=False)
+		V.execute()
+		la("đã bàn giao rồi thì giữ", C.con_doc_cu(), False)
+	C.quen()
+
+
+@ca("v1338 chép đơn cũ: bàn giao xong thì đơn mã số đọc, tìm, sửa ở ERP; Vận đơn đúng món đúng tiền; không chứng từ kế toán")
+def _chep():
+	import requests
+
+	from vagabond.lib import PANCAKE
+
+	mon = _mon(None)
+	frappe.db.set_value("Item", mon, {"standard_rate": 200000, "item_name": "Bánh kiểm 1338"}, update_modified=False)
+	kho = {A: _don(A, mon), B: _don(B, mon, status=3)}
+	so = lambda: (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"), frappe.db.count("Payment Entry"))  # noqa: E731
+	truoc = so()
+	with _canh(kho) as (tt, chuong):
+		P._chep(list(kho.values()))
+		la("đang chép: đơn mã số chưa phải đơn ERP", (C.doc_pancake(), C.la_ma(A)), (True, False))
+		if not khong_nem("một lượt", P.mot_luot) and not tt.get("ngat"):
+			return dung("bàn giao", False)
+		la("bàn giao: thôi đọc Pancake, hai đơn ở ERP, số lạ thì không", (C.doc_pancake(), C.la_ma(A), C.la_ma(B), C.la_ma("913389999")), (False, True, True, False))
+		o = C.doc(A)
+		la("tiền giữ theo Pancake, không theo giá hôm nay", (o["total_price_after_sub_discount"], S.so(o.get("transfer_money"))), (330000, 100000))
+		la("đơn đã giao giữ nguyên bản", frappe.db.get_value(C.DT, B, "cu_nguyen"), 1)
+		q, ds = C.qua(requests), PANCAKE + "/shops/1338/orders"
+		la("đọc một đơn không ra mạng", q.get(ds + "/" + A).status_code, 200)
+		dung("tìm theo số điện thoại", A in [str(x["id"]) for x in q.get(ds, params={"search": "0900001338", "page_number": 1}).json()["data"]])
+		khong_nem("lập Vận đơn", lambda: vd._dong_bo_pancake_ruot(NGAY))
+		v = frappe.db.get_value("Van Don", {"pancake_id": A}, "name")
+		dung("có vận đơn", bool(v))
+		if v:
+			d = frappe.get_doc("Van Don", v)
+			la("món", [(m.ma_hang, flt(m.so_luong)) for m in d.mon], [(mon, 2.0)])
+		la("sửa phí giao ở ERP", q.put(ds + "/" + A, json={"shipping_fee": 50000}).json()["data"]["total_price_after_sub_discount"], 350000)
+
+		# Sau bàn giao có người còn dùng Pancake.
+		kho[A] = _don(A, mon, updated_at=_luc(0), note="đổi bên Pancake", shipping_fee=0)
+		kho[M] = _don(M, mon, updated_at=_luc(0))
+		tt["doc_toi"] = str(get_datetime(tt["ngat"]) - datetime.timedelta(hours=1))[:19]
+		khong_nem("lượt trông", P.mot_luot)
+		la("đơn ERP đã sửa không bị đè, đơn mới chép về", (C.doc(A)["total_price_after_sub_discount"], C.la_ma(M)), (350000, True))
+		la("báo Sales đúng hai đơn", sorted(chuong), ["Đơn %s hai bên lệch nhau" % A, "Đơn %s vừa lên bên Pancake" % M])
+		chuong.clear()
+		tt["doc_toi"] = str(get_datetime(tt["ngat"]) - datetime.timedelta(hours=1))[:19]
+		P.mot_luot()
+		la("chạy lại không báo lần hai", chuong, [])
+	la("không bút toán, không dòng kho, không phiếu thu", so(), truoc)
+
+
+@ca("v1338 chép hỏng giữa chừng: vẫn đọc Pancake, không mất đơn, lượt sau bàn giao được")
+def _hong():
+	mon = _mon(None)
+	with _canh({A: _don(A, mon)}) as (tt, chuong):
+		with patch.object(P, "_ngat", side_effect=ValueError("hỏng")), patch.object(frappe.db, "rollback", lambda *a, **k: None), patch.object(frappe, "log_error", lambda *a, **k: None):
+			P.mot_luot()
+		la("chưa bàn giao", (C.doc_pancake(), tt.get("ngat")), (True, None))
+		P.mot_luot()
+		la("lượt sau xong", (C.doc_pancake(), C.la_ma(A)), (False, True))

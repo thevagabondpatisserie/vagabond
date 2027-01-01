@@ -62,13 +62,13 @@ def ly_do_khoa(nguon_don, tt):
 		return ""
 	ma = tt.get("pancake_tt")
 	if ma is None:
-		return "Chưa đọc được đơn trên Pancake. Chờ một phút rồi bấm lại."
+		return "Chưa đọc được đơn trong sổ đơn. Chờ một phút rồi bấm lại."
 	try:
 		ma = int(ma)
 	except (TypeError, ValueError):
-		return "Chưa đọc được trạng thái đơn trên Pancake. Chờ một phút rồi bấm lại."
+		return "Chưa đọc được trạng thái đơn trong sổ đơn. Chờ một phút rồi bấm lại."
 	if ma not in PANCAKE_SUA_DUOC:
-		return "Đơn trên Pancake đã qua bước xác nhận (đang gửi, đã giao hay đã huỷ), không sửa ở đây."
+		return "Đơn trong sổ đơn đã qua bước xác nhận (đang gửi, đã giao hay đã huỷ), không sửa ở đây."
 	return ""
 
 
@@ -139,7 +139,7 @@ def _vnd(x):
 def cau_tien(c, thanh_toan, nguon_don="ERP"):
 	"""Câu cho Sales sau khi cập nhật, theo chênh lệch tiền. Đơn Pancake khách đã trả một phần:
 	mã QR do Pancake tính theo tiền Pancake ghi đã trả (có thể chưa biết khoản khách chuyển),
-	nên không gửi QR tự động, Sales kiểm trên Pancake POS trước."""
+	nên không gửi QR tự động, Sales kiểm trong sổ đơn trước."""
 	loai, so = c.get("loai"), c.get("so")
 	if thanh_toan == "hang_tang" and loai in ("thu_them", "chua_tra"):
 		return "Đơn hàng tặng, không thu tiền khách."
@@ -149,7 +149,7 @@ def cau_tien(c, thanh_toan, nguon_don="ERP"):
 		if thanh_toan == "tien_mat":
 			return "Khách trả thêm %s khi nhận bánh." % _vnd(so)
 		if nguon_don != "ERP":
-			return "Khách còn phải trả thêm %s. Kiểm tiền đã trả trên Pancake POS rồi mới gửi mã phần còn thiếu." % _vnd(so)
+			return "Khách còn phải trả thêm %s. Kiểm tiền đã trả trong sổ đơn rồi mới gửi mã phần còn thiếu." % _vnd(so)
 		return "Khách còn phải trả thêm %s. Bấm Gửi QR để gửi khách mã phần còn thiếu." % _vnd(so)
 	if loai == "du":
 		return "Khách đã trả đủ theo tổng mới."
@@ -360,7 +360,7 @@ def lech_pancake(ma_http, don, body, hang):
 	Pancake trả mã lỗi thì coi là chưa nhận, kể cả khi đơn đọc về trùng (đơn cũ trùng món).
 	Ô bắt buộc phải có và đúng; ô khác so khi Pancake có trả ô đó."""
 	if not (200 <= int(ma_http or 0) < 300):
-		return ["Pancake trả mã %s" % (ma_http or "mạng")]
+		return ["Sổ đơn trả mã %s" % (ma_http or "mạng")]
 	if not isinstance(don, dict):
 		return ["không đọc lại được đơn"]
 	ra = [] if khop_pancake(don, hang) else ["món, số lượng"]

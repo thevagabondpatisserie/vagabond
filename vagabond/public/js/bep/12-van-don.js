@@ -177,7 +177,7 @@ async function scrVanDon() {
     '<button class="btn gh" id="vdLui" aria-label="Ngày trước" style="margin:0;width:auto;padding:8px 13px;flex:0 0 auto">◀</button>' +
     '<input type="date" class="hin" id="vdDate" value="' + vdNgay + '" style="flex:1;margin:0;min-width:0">' +
     '<button class="btn gh" id="vdToi" aria-label="Ngày sau" style="margin:0;width:auto;padding:8px 13px;flex:0 0 auto">▸</button></div>';
-  if (isSales() || vdLaKeToan()) html += '<button class="btn gh" id="vdDongBo" style="margin:0 0 10px">🔄 Đồng bộ đơn Pancake ngày ' + vdNgay.split('-').reverse().join('/') + '</button>';
+  if (isSales() || vdLaKeToan()) html += '<button class="btn gh" id="vdDongBo" style="margin:0 0 10px">🔄 Kéo đơn ngày ' + vdNgay.split('-').reverse().join('/') + '</button>';
   var ICON = VD_TT_ICON;
   /* THU TU LOC, doi cho la sai so tren tab: o tim truoc, roi tab, roi chip.
      So deo tren tab phai tinh tren tap DA TIM nhung CHUA vao tab, co vay
@@ -618,7 +618,7 @@ async function vdDongBoNgay(ngay) {
     if ((kq.loi && kq.loi.length) || (dc.ngay && dc.ngay.chua_kiem) || (dc.qua_han && dc.qua_han.chua_kiem)) baoTin(vdTomTatDongBo(kq));
     else toast(vdTomTatDongBo(kq), 4500);
     return true;
-  } catch (e) { busy(false); baoTin((e && e.message) || 'Đồng bộ Pancake lỗi'); return false; }
+  } catch (e) { busy(false); baoTin((e && e.message) || 'Chưa kéo được đơn'); return false; }
 }
 
 async function scrVdCod() {
@@ -812,7 +812,7 @@ async function scrVdView(name) {
        chặt hơn, chỉ gỡ được khi đơn còn Chờ giao hoặc Đang giao, vì đó là
        bằng chứng khách đã nhận hàng. Máy chủ chặn lại lần nữa. */
     (d.anh_giao ? '<div style="margin-top:10px">' +
-      '<div style="font-size:12px;color:#6b7280;margin-bottom:5px">Ảnh giao thành công' + (d.da_bao_pancake ? ' · đã báo Pancake ✅' : '') + '</div>' +
+      '<div style="font-size:12px;color:#6b7280;margin-bottom:5px">Ảnh giao thành công' + (d.da_bao_pancake ? '' : '') + '</div>' +
       '<div style="display:flex;padding-top:6px">' +
       oTep({
         url: d.anh_giao, ten: 'Ảnh giao', anh: 1, co: 118,
@@ -973,8 +973,8 @@ async function scrVdView(name) {
           var fu = blob ? await vdUpload(blob, 'Van Don', name, 'anh_giao') : null;
           var kq = await api('vagabond.van_don.giao_xong', { name: name, file_url: fu });
           toast(kq.toi_quay
-            ? 'Đã ghi nhận bỏ hàng xuống ' + vdDiemNgan(kq.diem_pickup) + '. Đơn về lại hàng chờ khách lấy, chưa báo Pancake.'
-            : kq.da_bao_pancake ? 'Đã giao + báo Pancake ✅' : 'Đã giao (Pancake chưa nhận được, sales kiểm lại)', 4000);
+            ? 'Đã ghi nhận bỏ hàng xuống ' + vdDiemNgan(kq.diem_pickup) + '. Đơn về lại hàng chờ khách lấy.'
+            : kq.da_bao_pancake ? 'Đã giao ✅' : 'Đã giao, nhưng đơn trong sổ đơn chưa đổi trạng thái. Sales kiểm lại đơn.', 4000);
         } catch (er) { baoTin((er && er.message) || 'Chưa lưu được kết quả giao'); }
         finally { busy(false); }
         go(function () { return scrVdView(name); }, true);
@@ -1040,7 +1040,7 @@ async function scrVdTao() {
   if (!isSales()) return baoTin('Chỉ sales tạo được vận đơn.');
   if (!vdTay) vdTay = { si: '', ma: '', khach: '', sdt: '', diachi: '', ngay: vdNgay || today(), gio: '', kenh: 'Shipper nội bộ', cod: '' };
   var html = '<div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
-    '<div class="hub" data-t="si" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Lấy từ hoá đơn (tự điền khách + địa chỉ Pancake)</div><div class="h1">' + h(vdTay.si || 'Chọn hoá đơn hoặc bỏ qua...') + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
+    '<div class="hub" data-t="si" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Lấy từ hoá đơn (tự điền khách và địa chỉ)</div><div class="h1">' + h(vdTay.si || 'Chọn hoá đơn hoặc bỏ qua...') + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
     '<input class="tin" id="vdtMa" placeholder="Số đơn (91xxx / GF-xxx)" value="' + h(vdTay.ma) + '">' +
     '<input class="tin" id="vdtKhach" placeholder="Tên khách" value="' + h(vdTay.khach) + '">' +
     '<input class="tin" id="vdtSdt" placeholder="SĐT khách" inputmode="tel" value="' + h(vdTay.sdt) + '">' +
@@ -1305,7 +1305,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1318';
+var APPVER = '1338';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1793,7 +1793,11 @@ var VD_APPS = [
    roi book xe cho ra 9TCV cho khach den lay (anh Viet 05/09/2026). Muon bo
    diem thi co dong rieng, chi hien khi don dang co diem.
    Khách hẹn tự lấy (anh Việt 28/12/2026): điểm khách hẹn đứng đầu, kèm lối đổi sang giao tận nơi. */
-function vdDonVgb(d) { return /^VGB\d{4}E\d+$/.test(String((d && d.ma_don) || '').trim().toUpperCase()) ? String(d.ma_don).trim().toUpperCase() : ''; }
+/* Mã đơn trong sổ đơn ERP: VGB..., hay dãy số của đơn lên từ trước 27/12/2026 (v1338, sổ đơn giữ nguyên số). */
+function vdDonVgb(d) {
+  return [d && d.ma_don, d && d.pancake_id].map(function (x) { return String(x || '').trim().toUpperCase(); })
+    .filter(function (x) { return /^(VGB\d{4}E\d+|\d{5,7})$/.test(x); })[0] || '';
+}
 /* THUẦN: khách hẹn tự lấy theo ĐƠN. Vận đơn cũ chưa ghi cách nhận thì đọc theo kênh, như máy chủ. */
 function vdHenLay(d) {
   if (!d) return false;
@@ -1815,7 +1819,7 @@ function vdOpsGiao(ds, d) {
   if (hen) {
     diem.sort(function (a, b) { return (b.dung ? 1 : 0) - (a.dung ? 1 : 0); });
     return diem.concat([{ value: 'doigiao', label: 'Khách đổi ý, cần giao tận nơi', icon: '🏠',
-      phu: vdDonVgb(d) ? 'Điền địa chỉ, hệ thống tính phí giao thu thêm' : 'Đổi địa chỉ và phí giao trên Pancake POS' }], out, vdOpsCho(ds));
+      phu: 'Điền địa chỉ, hệ thống tính phí giao thu thêm' }], out, vdOpsCho(ds));
   }
   return out.concat((ds || []).map(vdOpNguoi), diem, vdOpsHang());
 }
@@ -1870,7 +1874,7 @@ async function vdDoiCachNhan(o, d) {
   var ra = (vtDiem || []).filter(function (p) { return !d.diem_hen || p.ma === d.diem_hen; });
   var chon = await vdHoiChon('Khách hẹn tự lấy. Chở bánh đi đâu?', ra.map(function (p) {
     return { value: 'diem:' + p.ma, label: 'Chở ra ' + p.ngan, icon: '🏬', phu: 'Khách tới đó lấy' };
-  }).concat([{ value: 'doigiao', label: 'Khách đổi ý, cần giao tận nơi', icon: '🏠', phu: ma ? 'Điền địa chỉ, hệ thống tính phí giao thu thêm' : 'Đổi địa chỉ và phí giao trên Pancake POS' },
+  }).concat([{ value: 'doigiao', label: 'Khách đổi ý, cần giao tận nơi', icon: '🏠', phu: 'Điền địa chỉ, hệ thống tính phí giao thu thêm' },
     { value: 'gan', label: 'Chỉ phân công', icon: '📌', phu: 'Giữ nguyên đơn, theo địa chỉ đang ghi' }]), d);
   if (chon === 'doigiao') return vdSangGiao(d);
   return chon === 'gan' ? {} : { diem: chon.slice(5) };
@@ -1879,7 +1883,7 @@ async function vdDoiCachNhan(o, d) {
 function vdSangGiao(d) {
   var ma = vdDonVgb(d);
   if (ma) go(function () { return scrTaoDonNgoai(ma, 1); });
-  else baoTin('Đơn này sửa trên Pancake POS: bỏ nhận tại cửa hàng, điền địa chỉ và phí giao. Khoảng 5 phút sau đơn tự cập nhật ở đây, rồi bấm Phân công giao hàng.', 'Đổi sang giao tận nơi');
+  else baoTin('Vận đơn này không gắn với đơn nào trong sổ đơn. Sửa địa chỉ, phí giao ngay trên vận đơn, rồi bấm Phân công giao hàng.', 'Đổi sang giao tận nơi');
   return null;
 }
 async function vdGanNguoiGiao(name, o, d, them) {
@@ -2316,7 +2320,7 @@ function vdChipsHtml(ds) {
     { ten: 'Kênh', tap: vdKenh || '', html: locHang(B, vdKenh || '', 'data-vdlb', ds.filter(fa.loc)) },
     { ten: 'Khung giờ', tap: vdGio || '', html: locHang(C, vdGio || '', 'data-vdlc', ds.filter(fa.loc)) }], {
     duoi: '<div style="display:flex;gap:7px;flex-wrap:wrap;padding-top:9px">' + posChipNut('data-vdsap="1"', vdSapNhan(), false, false, '#7c3aed') + '</div>', bo: 'vdxoa', boHien: vdCoLoc() });
-  if (vdBoLoc && vdBoLoc.so_thieu_the_gio) s += '<div class="sec" style="color:#b45309">⚠️ ' + vdBoLoc.so_thieu_the_gio + ' đơn chưa có thẻ khung giờ. Gắn thẻ bên Pancake rồi bấm Đồng bộ, đơn mới vào được tuyến.</div>';
+  if (vdBoLoc && vdBoLoc.so_thieu_the_gio) s += '<div class="sec" style="color:#b45309">⚠️ ' + vdBoLoc.so_thieu_the_gio + ' đơn chưa có thẻ khung giờ. Chọn khung giờ trên đơn rồi bấm Kéo đơn, đơn mới vào được tuyến.</div>';
   return s;
 }
 /* Co dang loc thu gi khong. Tab khong tinh la loc: tab la cho dung, con loc

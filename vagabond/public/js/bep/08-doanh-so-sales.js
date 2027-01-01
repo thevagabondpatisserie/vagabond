@@ -100,12 +100,12 @@ async function scrDoanhSo() {
   html += '<div class="card" style="padding:12px 14px">' +
     '<div style="display:flex;justify-content:space-between"><span>Chưa chốt</span><b>' + money(d.tong_nhap) + ' đ · ' + nhap.length + ' đơn</b></div>' +
     '<div style="display:flex;justify-content:space-between;margin-top:6px"><span>Đã chốt</span><b style="color:#0a8a4a">' + money(d.tong_chot) + ' đ · ' + (rows.length - nhap.length) + ' đơn</b></div>' +
-    (d.dong_bo_luc ? '<div style="color:#a0a6b4;font-size:12px;margin-top:6px">Máy tự đồng bộ Pancake 30 phút một lần · lần cuối ' + h(d.dong_bo_luc) + '</div>' : '') +
+    (d.dong_bo_luc ? '<div style="color:#a0a6b4;font-size:12px;margin-top:6px">Máy tự kéo đơn 30 phút một lần · lần cuối ' + h(d.dong_bo_luc) + '</div>' : '') +
     '<div id="dsChoGiao"></div></div>';
   if (d.so_don_trung) {
     html += '<div class="sec">Đơn bị trùng phiếu</div><div class="card" style="padding:12px 14px;border:1.5px solid #fecaca;background:#fff1f2;color:#991b1b;font-size:13px;line-height:1.6">' +
       '<b>' + d.so_don_trung + ' đơn đang có hai mã phiếu</b><br>' +
-      'Một đơn Pancake mà thành hai phiếu thì ghi sổ xong doanh thu bị tính đôi. Bấm nút dưới, hệ thống giữ lại một phiếu và gỡ phiếu thừa (chỉ gỡ phiếu còn nháp, phiếu đã ghi sổ hay đã có hoá đơn điện tử thì hệ thống không đụng vào).' +
+      'Một đơn mà thành hai phiếu thì ghi sổ xong doanh thu bị tính đôi. Bấm nút dưới, hệ thống giữ lại một phiếu và gỡ phiếu thừa (chỉ gỡ phiếu còn nháp, phiếu đã ghi sổ hay đã có hoá đơn điện tử thì hệ thống không đụng vào).' +
       '<div style="margin-top:10px"><button class="btn gh" data-ds="gotrung" style="width:100%">🧹 Rà và gỡ phiếu trùng</button></div></div>';
   }
   if ((d.loi || []).length) {
@@ -146,7 +146,7 @@ async function scrDoanhSo() {
     dsLoc === 'tat_ca' ? '' : fTt.nhan, fNg.k ? fNg.nhan : '', fHd.k ? fHd.nhan : ''
   ].filter(Boolean).join(' · '));
   html += '<div class="sec">Đơn trong ngày · bấm vào đơn để xem chi tiết</div><div class="card">';
-  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">🌤️</div><div>Chưa có đơn nào. Bấm Đồng bộ để kéo từ Pancake, hoặc dấu ➕ để nhập tay đơn Grab, Be.</div></div>';
+  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">🌤️</div><div>Chưa có đơn nào. Bấm Kéo đơn ngay, hoặc dấu ➕ để nhập tay đơn Grab, Be.</div></div>';
   else if (!loc.length) html += '<div class="emp" style="padding:24px"><div class="e1">✅</div><div>Không có đơn nào thuộc nhóm <b>' + fTt.nhan + (fNg.k ? ' · ' + fNg.nhan : '') + '</b>.</div></div>';
   loc.forEach(function (r) {
     var kh = khachTrenDon(r);
@@ -173,7 +173,7 @@ async function scrDoanhSo() {
     '<div class="h2" id="dsDemHuy">Đơn khách huỷ mà tiền vẫn còn ở công ty</div>' +
     '</div><div style="color:#98a2b3;font-size:18px">›</div></div></div>';
 
-  var foot = '<div style="display:flex;gap:10px"><button class="btn gh" data-ds="dongbo" style="flex:1">🔄 Đồng bộ Pancake</button>' +
+  var foot = '<div style="display:flex;gap:10px"><button class="btn gh" data-ds="dongbo" style="flex:1">🔄 Kéo đơn ngay</button>' +
     (nhap.length && dsDuocGhiSo() ? '<button class="btn" data-ds="chot" style="flex:2">Ghi sổ hoá đơn bán hàng (' + nhap.length + ' đơn)</button>' : '') + '</div>';
   var b = frame('Doanh thu Sales', html, { footer: foot, action: '➕', onAction: function () { go(scrDsNhapTay); } });
   var di = document.getElementById('dsDate');
@@ -374,7 +374,7 @@ function chipNgay(attr) {
    danh sách đang hiện. */
 function timDonO() {
   return '<div style="display:flex;gap:7px;margin-top:9px">' +
-    '<input id="tdO" data-otim="1" placeholder="Nhập mã đơn Pancake, mã đơn ERP, SĐT, tên khách, địa chỉ..." ' +
+    '<input id="tdO" data-otim="1" placeholder="Nhập mã đơn, mã hoá đơn, SĐT, tên khách, địa chỉ..." ' +
     'style="flex:1;min-width:0;border:1.5px solid #e5e7eb;border-radius:9px;padding:9px 12px;font-size:13px">' +
     '<button id="tdNut" aria-label="Tìm" class="btn gh" style="margin:0;width:auto;padding:8px 14px;flex:0 0 auto">🔍</button>' +
     '</div>';
@@ -413,7 +413,7 @@ async function timDonChay(tu) {
         '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' +
         h(x.ten_tren_don || '(khách lẻ)') + '</b>' +
         '<div style="font-size:11.5px;color:#98a2b3">' + h(x.name) +
-        (x.custom_pancake_display_id ? ' · Pancake #' + h(x.custom_pancake_display_id) : '') +
+        (x.custom_pancake_display_id ? ' · Đơn #' + h(x.custom_pancake_display_id) : '') +
         '</div></div>' +
         '<div style="text-align:right"><b style="font-size:14px">' + money(x.grand_total) + ' đ</b>' +
         '<div style="font-size:11px;font-weight:700;color:' + mau + '">' + tt + '</div></div></div>' +
@@ -675,8 +675,8 @@ async function scrDsView(name, can) {
     var lechPk = Number(d.vgb_lech_pancake || 0);
     html += '<div style="border:1.5px solid #fca5a5;background:#fef2f2;border-radius:10px;'
       + 'padding:10px 12px;margin-top:10px;font-size:13px;color:#991b1b;line-height:1.55">'
-      + '<b>⚠️ Tổng đơn lệch so với Pancake ' + Math.abs(lechPk).toLocaleString('vi-VN') + ' đ</b><br>'
-      + 'Phiếu này đang tính ' + (lechPk > 0 ? 'CAO hơn' : 'THẤP hơn') + ' bên Pancake. '
+      + '<b>⚠️ Tổng hoá đơn lệch so với đơn ' + Math.abs(lechPk).toLocaleString('vi-VN') + ' đ</b><br>'
+      + 'Phiếu này đang tính ' + (lechPk > 0 ? 'CAO hơn' : 'THẤP hơn') + ' đơn khách đặt. '
       + 'Vui lòng báo bộ phận kỹ thuật trước khi ghi sổ và trước khi xuất hoá đơn điện tử.'
       + '</div>';
   }
@@ -864,24 +864,9 @@ async function scrDsView(name, can) {
      biet. Nguon rieng cua mot diem thi van suy nguoc duoc. */
   var dsvDiem = d.vgb_quay || (nguonBH(d.custom_nguon) || {}).diem || '';
   var dsvNoiDung = posNoiDungCk(d.name, dsvDiem, d.custom_nguon || '');
-  /* DON DONG BO TU PANCAKE VE THI KHONG SINH MA QR NUA.
-
-     Anh Viet 28/08/2026, sau khi chi Loan Anh bao don chuyen khoan hom nay
-     dong bo ve da thay SePay khop du tien.
-
-     Don Pancake da co ma QR RIENG cua no: Pancake xin MB cap cho moi don mot
-     SO TAI KHOAN AO khac nhau, khach quet ma do de tra, va chinh nho vay ma
-     ngan hang bao co la doi soat duoc dung don. Man nay ma ve them mot ma QR
-     nua thi ra mot so tai khoan KHAC va mot noi dung chuyen khoan KHAC.
-
-     Hai cai hai:
-       - Nhin thay QR, sales tuong khach chua tra, di doi tien lan hai.
-       - Khach lo quet ma nay thi tien vao tai khoan chung voi noi dung khong
-         mang mach S<shop>O<don>T, mat luon duong doi soat tu dong cua don do.
-
-     Nen o day thay QR bang mot cau noi ro tien di duong nao. Cac nguon KHAC
-     (Tai cho, Mang ve, don nhap tay) van ve QR nhu cu, vi nhung don do khong
-     co tai khoan ao rieng, khong ve thi thu ngan phai mo app ngan hang go tay. */
+  /* Đơn của sổ đơn có một mã QR riêng theo mã đơn, gửi khách ở màn Đơn hàng. Vẽ thêm mã thứ hai ở đây thì khách trả
+     nhầm vào nội dung không mang mã đơn, mất đường tự khớp (anh Việt 28/08/2026). Nguồn khác (Tại chỗ, Mang về, đơn
+     nhập tay) vẫn vẽ QR ở đây. */
   function dsvTuPancake() {
     return String(d.custom_nguon || '') === 'Pancake'
       && String(d.custom_pancake_display_id || '').trim() !== '';
@@ -891,21 +876,10 @@ async function scrDsView(name, can) {
     if (!o) return;
     if (!posLaCk(DSV_PT)) { o.innerHTML = ''; return; }
     /* v965: đơn của sổ đơn ERP dùng một mã QR theo mã đơn, gửi khách ở màn Quản lý đơn hàng đặt trước. */
-    if (dsvTuPancake() && /^VGB\d{4}E\d+$/.test(String(d.custom_pancake_display_id).trim())) {
-      o.innerHTML = '<div style="border:1.5px solid #bae6fd;background:#f0f9ff;border-radius:10px;padding:12px 13px;font-size:13px;color:#075985;line-height:1.6">' +
-        '<b>Mã QR của đơn này gửi từ màn Đơn hàng</b><br>Nội dung chuyển khoản là mã đơn ' + h(String(d.custom_pancake_display_id)) +
-        ', tiền về là tự khớp. Không gửi khách mã QR khác.</div>';
-      return;
-    }
     if (dsvTuPancake()) {
-      o.innerHTML = '<div style="border:1.5px solid #bae6fd;background:#f0f9ff;border-radius:10px;' +
-        'padding:12px 13px;font-size:13px;color:#075985;line-height:1.6">' +
-        '<b>Đơn Pancake không cần mã QR của app</b><br>' +
-        'Pancake đã cấp riêng cho đơn ' + h(String(d.custom_pancake_display_id || '')) +
-        ' một số tài khoản nhận tiền, khách quét mã bên đó. ' +
-        'Máy đối soát theo số đơn nên tiền về là tự khớp.' +
-        '<br><span style="color:#0369a1">Đừng gửi thêm mã QR nào khác cho khách: tiền sẽ vào tài khoản chung ' +
-        'và mất đường đối soát tự động của đơn này.</span></div>';
+      o.innerHTML = '<div style="border:1.5px solid #bae6fd;background:#f0f9ff;border-radius:10px;padding:12px 13px;font-size:13px;color:#075985;line-height:1.6">' +
+        '<b>Mã QR của đơn này gửi từ màn Đơn hàng</b><br>Nội dung chuyển khoản mang mã đơn ' + h(String(d.custom_pancake_display_id)) +
+        ', tiền về là tự khớp. Không gửi khách mã QR khác.</div>';
       return;
     }
     var tien = d.grand_total || 0;

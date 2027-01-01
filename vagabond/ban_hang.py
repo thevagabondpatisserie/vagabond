@@ -448,7 +448,7 @@ def _lech_pancake(o, rows, giam_don=0):
 		loi_gian.ghi(
 			"ban_hang: lech tong don Pancake %s" % ((o or {}).get("display_id") or (o or {}).get("id") or "?"),
 			"Đơn %s lệch %s đồng. Tổng theo giá niêm yết của hệ thống %s, "
-			"tổng bên Pancake %s. Phí giao %s, phụ thu Pancake %s, giảm cấp đơn %s."
+			"tổng trong sổ đơn %s. Phí giao %s, phụ thu Pancake %s, giảm cấp đơn %s."
 			% (
 				(o or {}).get("display_id") or (o or {}).get("id") or "?",
 				d, _tong_niem_yet(o), tong_pk, phi,
@@ -1214,7 +1214,7 @@ TRUONG_MOI = {
 			"insert_after": "vgb_pt_thanh_toan",
 			"read_only": 1,
 			"description": (
-				"Máy đặt cờ này khi tự điền phương thức thanh toán từ Pancake. "
+				"Máy đặt cờ này khi tự điền phương thức thanh toán từ sổ đơn. "
 				"Người sửa tay thì cờ tắt, và từ đó máy không đè lên nữa."
 			),
 		},
@@ -1227,7 +1227,7 @@ TRUONG_MOI = {
 			"read_only": 1,
 			"no_copy": 1,
 			"description": (
-				"Máy ghi ở nhịp đồng bộ đơn Pancake. Người nhận quà: người đặt và "
+				"Máy ghi ở nhịp đồng bộ đơn. Người nhận quà: người đặt và "
 				"người nhận cùng số mà khác tên, khách chỉ cho số người được tặng. "
 				"Tin Zalo cảm ơn báo điểm của đơn giao chỉ gửi khi ô này là Người đặt."
 			),
@@ -1239,18 +1239,18 @@ TRUONG_MOI = {
 			"insert_after": "vgb_pt_do_may",
 			"read_only": 1,
 			"description": (
-				"Đơn đã giao xong mà Pancake không ghi nhận khoản thanh toán "
+				"Đơn đã giao xong mà sổ đơn không ghi nhận khoản thanh toán "
 				"nào. Máy chỉ gắn cờ để sales rà lại, KHÔNG tự ghi là công nợ."
 			),
 		},
 		{
 			"fieldname": "vgb_lech_pancake",
-			"label": "Lệch so với tổng đơn Pancake",
+			"label": "Lệch so với tổng đơn",
 			"fieldtype": "Currency",
 			"insert_after": "vgb_nghi_cong_no",
 			"read_only": 1,
 			"description": (
-				"Bằng 0 là bản tính của hệ thống khớp tổng đơn bên Pancake. "
+				"Bằng 0 là bản tính của hệ thống khớp tổng đơn trong sổ đơn. "
 				"Khác 0 là có một loại giá hoặc giảm giá chưa đọc đúng, cần "
 				"báo bộ phận kỹ thuật trước khi ghi sổ."
 			),
@@ -2021,18 +2021,18 @@ def _loi_pancake_nguoi_doc(e):
 	chuoi = giau_khoa(e)
 	if "403" in chuoi or "Forbidden" in chuoi:
 		return (
-			"Pancake đang từ chối lượt gọi (mã 403). Thường là do gọi quá dày, "
+			"Sổ đơn đang từ chối lượt gọi (mã 403). Thường là do gọi quá dày, "
 			"đợi vài phút là hết. Nếu vài tiếng vẫn vậy thì khoá API Pancake "
 			"trong Cài đặt đã hết hạn."
 		)
 	if "401" in chuoi or "Unauthorized" in chuoi:
 		return "Pancake không nhận khoá API. Vào Cài đặt dán lại khoá Pancake."
 	if "429" in chuoi:
-		return "Pancake chặn vì gọi quá dày (mã 429). Đợi vài phút rồi thử lại."
+		return "Sổ đơn chặn vì gọi quá dày (mã 429). Đợi vài phút rồi thử lại."
 	for m in ("500", "502", "503", "504"):
 		if m in chuoi:
 			return "Máy chủ Pancake đang trục trặc (mã %s). Lát nữa thử lại." % m
-	return "Chưa kéo được đơn từ Pancake: %s" % chuoi[:120]
+	return "Chưa kéo được đơn từ sổ đơn: %s" % chuoi[:120]
 
 
 def _dong_bo_doanh_so(ngay=None, im_lang=False):
@@ -2149,7 +2149,7 @@ def _sepay_theo_don(shop_id, ma_dons, cong_ty=None, nem=False):
 	# v1128: khoản không mang mã mà máy đã nối vào đơn ERP theo số tiền (noi_tien_don) cũng là tiền của đơn.
 	from vagabond import cua_don, noi_tien_don
 
-	don_erp = [m for m in khac if cua_don.la_ma(m)]
+	don_erp = [m for m in so + khac if cua_don.la_ma(m)]
 	try:
 		gds = frappe.db.sql(
 			"""select name, description, deposit, withdrawal, reference_number
@@ -8667,5 +8667,5 @@ def tim_don(tu_khoa="", so_dong=40):
 	for d in ds:
 		d["ngay"] = str(d.get("posting_date") or "")
 	return {"ds": ds, "tu_khoa": tu, "vi_sao": "" if ds else (
-		'Không thấy đơn nào khớp "%s". Thử gõ mã đơn Pancake, số điện thoại khách, hoặc một phần tên khách.' % tu
+		'Không thấy đơn nào khớp "%s". Thử gõ mã đơn, số điện thoại khách, hoặc một phần tên khách.' % tu
 	)}

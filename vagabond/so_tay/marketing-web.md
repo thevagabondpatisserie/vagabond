@@ -10,7 +10,7 @@ Từ khoá: đưa lên web, bánh trên web, ảnh bánh web, mô tả bánh, �
 Bánh mới phải được đưa lên web rồi Marketing thêm ảnh thì khách mới thấy.
 
 **Các bước**
-1. Danh mục sản phẩm: mở món, bấm [[Đưa lên web]]. Máy tạo mã, đồng bộ Pancake.
+1. Danh mục sản phẩm: mở món, bấm [[Đưa lên web]]. Máy tạo thẻ bánh trên web từ danh mục của ERP.
 2. Từng người Marketing nhận thông báo Bánh mới chờ ảnh trên web.
 3. Marketing mở trình biên tập web, tab Bánh: thêm ảnh, mô tả, bật hiện, rồi Lưu bánh.
 4. Bánh nhiều ảnh trùng: bỏ ảnh trùng rồi Lưu bánh.
@@ -1587,7 +1587,7 @@ Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form kh
 **Lưu ý**
 - Lý do chỉ ghi khi có mã lỗi rõ; không có thì Chưa rõ. Giá trị ước tính chỉ có ở đơn web, không phải doanh thu.
 - Khách nhắn sau cùng là lượt Sales trả lời ở Madeleine, không vào đây.
-- Đơn web huỷ bên Pancake không tính là bị từ chối.
+- Đơn web đã huỷ không tính là bị từ chối.
 
 ## Gửi đơn thật về Meta để quảng cáo học đúng
 Từ khoá: đơn thật, chiến dịch học sai, Conversions API, CAPI, Purchase, lượt mua, đơn chat, đơn quầy, Sales đặt hộ
@@ -1874,7 +1874,7 @@ Từ v705 (giám đốc chốt 01/12/2026, khách đặt Bûche chỉ chọn đ�
 **Các bước**
 1. Mở Biên tập web, chọn mục Nội dung bánh, tìm đúng mã bánh (mỗi size một mã).
 2. Ô **Dĩa, nĩa tặng mỗi chiếc** ghi số từ 0 tới 20. Ghi 0 là bánh đó không tặng.
-3. Bấm Lưu, rồi Xuất bản. Trang đặt bánh và đơn về Pancake dùng số đã xuất bản.
+3. Bấm Lưu, rồi Xuất bản. Trang đặt bánh và đơn hàng dùng số đã xuất bản.
 
 **Lưu ý**
 - Để trống là theo luật mặc định: bánh 12, 16cm 10 bộ; 18, 20cm 15 bộ; Bûche 10; Panettone 0; bánh một cỡ khác 1.

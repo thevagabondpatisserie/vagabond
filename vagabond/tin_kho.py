@@ -229,7 +229,7 @@ def soan_don_web_moi(ten, ngay_nhan, tu_lay, diem_lay, dia_chi, mon, sau_giam, p
 	dong += dong_don_web(mon)
 	dong.append(dong_tien_don_web(sau_giam, phi))
 	if ma_pancake:
-		dong.append("Đã vào Pancake, mã %s" % ma_pancake)
+		dong.append("Đã vào sổ đơn, mã %s" % ma_pancake)
 	return dong
 
 

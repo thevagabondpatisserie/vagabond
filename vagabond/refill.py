@@ -512,7 +512,7 @@ def tinh(hom_nay=None, moi=False, dong=None):
 	hn = hom_nay or getdate()
 	rf = hieu_luc_tu_dong(dong, hn) if dong is not None else _refill_hieu_luc(hn)
 	ids = []
-	loi = "Chưa đếm được đơn đặt xa ngày từ Pancake, máy thử lại sau ít phút."
+	loi = "Chưa đếm được đơn đặt xa ngày từ sổ đơn, máy thử lại sau ít phút."
 	if not rf and moi:
 		return {"refill": {}, "dat_xa": {}, "loi": ""}
 	if frappe.cache().get_value("vgb_refill_loi") and not moi:

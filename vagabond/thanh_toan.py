@@ -9,24 +9,11 @@ Luong dung la:
   khach dat -> sales xem co giao duoc khong -> BAM MOT NUT
   -> he thong gui tin Zalo ZNS kem link trang QR -> khach quet, chuyen khoan
 
-MA QR LAY TU PANCAKE, KHONG TU SINH. Ly do do that ngay 07/08: MB cap cho
-moi don MOT SO TAI KHOAN AO khac nhau (don 91429 ra VQRQALAFY2856, don 91432
-ra VQRQALAFZ3966). Chinh nho vay MB bao co la Pancake tu khop dung don nao da
-tra. Tu sinh QR vao tai khoan that thi mat het phan doi soat tu dong do.
-
-Endpoint Pancake dung (khong co trong tai lieu, do lai tu giao dien POS):
-  POST {PANCAKE}/shops/{shop}/orders/payment_qr?api_key=...
-  {"provider":"mbbank","display_id":91429,"account_id":1290000210,"bin":"970422"}
-  -> {"success":true,"account_number":"VQRQALAGD7534","qr_text":"0002010102123857..."}
-
-qr_text la chuoi EMVCo chuan VietQR, trong do co san so tien va noi dung
-chuyen khoan do Pancake quyet dinh.
-
-Luu y: MOI LAN goi la Pancake cap mot so tai khoan ao MOI. Nen chi goi mot
-lan cho moi don, cat lai, so tien doi moi goi lai.
+MA QR DUNG TAI CHO (v1338): vao tai khoan nhan tien cua tiem, noi dung la ma
+don; don cu tu hoi Pancake giu noi dung S<shop>O<so don>T. May doc sao ke
+khop tien theo noi dung do (cua_don.quet_tien).
 """
 
-import json
 import re
 
 import frappe
@@ -128,47 +115,20 @@ def _minh_tinh(o):
 	return max(0, tong + phi - da), tong, phi, da
 
 
-def _xin_qr(c, k, ma_don):
-	"""Xin Pancake cap ma QR cho mot don. Tra (du_lieu, loi)."""
-	tk = str(c.get("pancake_qr_account_id") or "").strip()
-	if not tk:
-		return None, "Chưa điền Account ID tài khoản nhận tiền của Pancake trong Vagabond Settings"
-	than = {
-		"provider": (c.get("pancake_qr_provider") or "mbbank").strip(),
-		"display_id": int(_so(ma_don) or 0),
-		"account_id": int(tk),
-		"bin": (c.get("ngan_hang_bin") or "970422").strip(),
-	}
-	try:
-		r = requests.post(
-			"%s/shops/%s/orders/payment_qr" % (PANCAKE, c.pancake_shop_id),
-			params={"api_key": k},
-			json=than,
-			timeout=TIMEOUT,
-		)
-		j = r.json() if r.content else {}
-	except Exception:
-		frappe.log_error(title="Vagabond: xin QR Pancake loi mang", message=frappe.get_traceback())
-		return None, "Không gọi được Pancake"
-	if not j.get("success") or not j.get("qr_text"):
-		frappe.log_error(title="Vagabond: Pancake khong cap QR", message=json.dumps(j)[:1000])
-		return None, j.get("message") or "Pancake không cấp được mã QR"
-	return j, ""
-
-
 def _qr_erp(ma_don, tien):
-	"""v965: mã QR của đơn ERP vào tài khoản nhận tiền của tiệm, nội dung là mã đơn. Trả như _xin_qr."""
+	"""v965: mã QR vào tài khoản nhận tiền của tiệm, nội dung là mã đơn (đơn cũ: S<shop>O<số đơn>T). Trả (dữ liệu, lỗi)."""
 	from vagabond import qr_chuyen_khoan, tai_khoan, tk_rieng
 
 	if tien <= 0:
 		return None, "Đơn %s đã trả đủ, không cần mã QR." % ma_don
 	tk = tk_rieng.ap(tai_khoan.tk_cho("Pancake") or {}, ma_don, cap_moi=True)
+	nd = cua_don.noi_dung_ck(ma_don)
 	try:
-		chuoi = qr_chuyen_khoan.ma_qr(tk, tien, ma_don)
+		chuoi = qr_chuyen_khoan.ma_qr(tk, tien, nd)
 	except ValueError as e:
 		return None, "Chưa dựng được mã QR: %s" % e
 	return {"qr_text": chuoi, "account_number": tk.get("stk") or "", "ngan_hang": tk.get("bank") or "", "chu_tk": tk.get("ten") or "",
-		"so_tien": tien, "noi_dung": ma_don}, ""
+		"so_tien": tien, "noi_dung": nd}, ""
 
 
 # Ô Trang thanh toán ở Cài đặt có thể đang ghi sẵn địa chỉ cũ của chính trang này: coi như để trống, dùng link ngắn.
@@ -187,7 +147,7 @@ def _link(c, ma_bam):
 
 @frappe.whitelist()
 def tao_va_gui(ma_don, kenh="zalo", sdt=None):
-	"""Sales bam nut: xin QR tu Pancake roi gui cho khach.
+	"""Sales bam nut: dung ma QR cua don roi gui cho khach.
 
 	kenh: "zalo" (mac dinh), "whatsapp", hoac "ca_hai".
 	"""
@@ -206,13 +166,13 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 
 	o = _don_pancake(c, k, ma_don)
 	if not o:
-		frappe.throw(cua_don.chu("Không tìm thấy đơn %s bên Pancake", ma_don) % ma_don)
+		frappe.throw(cua_don.chu("Không tìm thấy đơn %s trong sổ đơn", ma_don) % ma_don)
 	# BL-13 (kiểm thử Sales 11/12): đơn đã huỷ trên Pancake thì không phát, không dùng lại
 	# mã QR nào. Đọc trạng thái mới nhất ngay lúc gửi, không tin bản ghi cũ.
 	from vagabond import huy_don_chat
 
 	if huy_don_chat.la_huy(o):
-		frappe.throw(cua_don.chu("Đơn %s đã huỷ trên Pancake. Không gửi mã QR cho đơn đã huỷ.", ma_don) % ma_don, title="Đơn đã huỷ")
+		frappe.throw(cua_don.chu("Đơn %s đã huỷ trong sổ đơn. Không gửi mã QR cho đơn đã huỷ.", ma_don) % ma_don, title="Đơn đã huỷ")
 
 	minh_tinh, tong, phi, da = _minh_tinh(o)
 	sdt_don = (o.get("shipping_address") or {}).get("phone_number") or o.get("bill_phone_number")
@@ -221,8 +181,7 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 		frappe.throw("Đơn %s không có số điện thoại hợp lệ để gửi" % ma_don)
 	ten_khach = (o.get("shipping_address") or {}).get("full_name") or o.get("bill_full_name") or ""
 
-	# Moi lan goi Pancake la mot so tai khoan ao moi, nen dung lai ban cu neu
-	# van con hieu luc va so tien khong doi.
+	# Dung lai ma QR cu neu van con hieu luc va so tien khong doi.
 	cu = frappe.get_all(
 		"Vagabond Yeu Cau TT",
 		filters={"ma_don": str(ma_don), "tinh_trang": "Cho thanh toan"},
@@ -235,12 +194,12 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 		doc = frappe.get_doc("Vagabond Yeu Cau TT", cu[0]["name"])
 		if not doc.qr_text:
 			doc = None
-		elif o.get("so_don_erp") and int(doc.so_tien or 0) != minh_tinh:
+		elif int(doc.so_tien or 0) != minh_tinh:
 			# Đơn đổi món hay đã trả một phần: mã cũ mang số tiền cũ.
 			doc = None
 
 	if doc is None:
-		j, loi = _qr_erp(str(o["id"]), minh_tinh) if o.get("so_don_erp") else _xin_qr(c, k, ma_don)
+		j, loi = _qr_erp(str(o["id"]), minh_tinh)
 		if not j:
 			frappe.throw(loi)
 		q = _doc_qr(j.get("qr_text"))

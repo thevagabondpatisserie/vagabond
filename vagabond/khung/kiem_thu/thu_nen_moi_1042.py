@@ -26,7 +26,7 @@ O_THEM = (
 	("Kiem Banh Dong", "kiem_dem_ghi"), ("Vagabond But Toan Tu Lap", "quyet_dinh"),
 	("Vagabond Cai Dat Hop Thu", "form_khach"), ("Vagabond Cai Dat Nhan Su", "cong_viec"),
 	("Vagabond Cai Dat Nhan Su", "muc_ho_so"), ("Vagabond Co Hoi", "nhat_ky"),
-	("Vagabond Day Pancake", "du_lieu"), ("Vagabond De Xuat Cong Thuc", "anh_so"),
+	("Vagabond De Xuat Cong Thuc", "anh_so"),
 	("Vagabond Doi Chieu NCC", "ban_chup"), ("Vagabond Grab QC Nhap", "noi_dung"),
 	("Vagabond Hoi Thoai", "goi_y"), ("Vagabond Hoi Thoai", "tl_trang_thai"),
 	("Vagabond Ke Hoach MKT", "nhat_ky"), ("Vagabond So Don", "du_lieu"),

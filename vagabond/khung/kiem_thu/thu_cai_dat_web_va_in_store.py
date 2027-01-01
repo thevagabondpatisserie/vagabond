@@ -40,7 +40,7 @@ import io
 import os
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
-from vagabond import kiem_kho, web_dong_bo
+from vagabond import kiem_kho
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 	os.path.abspath(__file__)))))
@@ -58,95 +58,9 @@ def _than(m, dau, cuoi=None):
 	return m[i:j] if j > 0 else m[i:]
 
 
-# ------------------------------------------------- 1. dong bo web: phep thuan
+# ------------------------------------------------- 1. anh tab In season
 
-@ca("dong bo web: gom ma bo trung, bo trong, bo banh si, giu thu tu")
-def _():
-	la("gom ba tab", web_dong_bo.gom_ma(["A", "B"], ["B", "", None, "C"], ["A"]), ["A", "B", "C"])
-	la("banh si khong len web", web_dong_bo.gom_ma(["BAWS00001", "BAWC00001"]), ["BAWC00001"])
-	la("cat khoang trang", web_dong_bo.gom_ma([" X "]), ["X"])
-	la("rong thi rong", web_dong_bo.gom_ma([], None), [])
-
-
-@ca("dong bo web: Pancake khong co anh thi KHONG xoa anh dang giu")
-def _():
-	dung("Pancake rong, giu nguyen", not web_dong_bo.can_doi_anh("", "/files/a.jpg"))
-	dung("Pancake None, giu nguyen", not web_dong_bo.can_doi_anh(None, "/files/a.jpg"))
-	dung("khac thi doi", web_dong_bo.can_doi_anh("https://p/moi.jpg", "https://p/cu.jpg"))
-	dung("dang trong thi dien", web_dong_bo.can_doi_anh("https://p/moi.jpg", ""))
-	dung("giong thi thoi", not web_dong_bo.can_doi_anh("https://p/a.jpg", " https://p/a.jpg "))
-
-
-@ca("dong bo web: ban do anh tu danh muc, ma hau to size cho ma goc muon anh")
-def _():
-	bo = lambda m: m.replace("S16CM", "")
-	dm = [
-		{"ma": "BAWC00104S16CM", "anh": "https://p/104.jpg"},
-		{"ma": "BAWC00105", "anh": ""},
-		{"ma": "BAWC00106", "anh": "https://p/106a.jpg"},
-		{"ma": "BAWC00106", "anh": "https://p/106b.jpg"},
-		{"ma": "", "anh": "https://p/rac.jpg"},
-	]
-	bd = web_dong_bo.ban_do_anh(dm, bo_hau_to=bo)
-	la("ma hau to giu anh", bd.get("BAWC00104S16CM"), "https://p/104.jpg")
-	la("ma goc muon anh", bd.get("BAWC00104"), "https://p/104.jpg")
-	dung("khong anh thi khong co", "BAWC00105" not in bd)
-	la("giu anh gap truoc", bd.get("BAWC00106"), "https://p/106a.jpg")
-	dung("ma rong bo qua", "" not in bd)
-
-
-@ca("dong bo web: liet ke dung ma thieu anh ben Pancake")
-def _():
-	la("hai ma thieu, sap thu tu",
-		web_dong_bo.ma_thieu_anh(["Z1", "A1", "M1"], {"M1": "https://p/m.jpg", "A1": " "}),
-		["A1", "Z1"])
-	la("rong", web_dong_bo.ma_thieu_anh([], {}), [])
-
-
-@ca("dong bo web: anh rieng tu cua Next khong dung len web")
-def _():
-	dung("/private thi khong", not web_dong_bo.anh_dung_duoc("/private/files/a.jpg"))
-	dung("/files thi duoc", web_dong_bo.anh_dung_duoc("/files/a.jpg"))
-	dung("https thi duoc", web_dong_bo.anh_dung_duoc("https://p/a.jpg"))
-	dung("rong thi khong", not web_dong_bo.anh_dung_duoc(""))
-
-
-# ------------------------------------------------- 1. dong bo web: cham he
-
-@ca("dong bo web: cua ngo dung, quyen dung, khong ghi de anh mon Next")
-def _():
-	from vagabond.khung.kiem_thu import thu_cua_ngo
-
-	la("hai cua ngo", sorted(thu_cua_ngo.CUA_NGO.get("web_dong_bo.py", [])), ["dong_bo", "tinh_hinh"])
-	m = _doc("vagabond/web_dong_bo.py")
-	dung("dong_bo co whitelist", "@frappe.whitelist()\ndef dong_bo(" in m)
-	dung("tinh_hinh co whitelist", "@frappe.whitelist()\ndef tinh_hinh(" in m)
-	for f in ("def dong_bo(", "def tinh_hinh("):
-		dung("%s kiem quyen" % f, "_kiem_quyen()" in _than(m, f, "\n\n\n"))
-	# Chi gan anh cho mon CHUA co anh. Doi bo loc nay la ghi de danh muc chuan.
-	gan = _than(m, "def _gan_anh_mon_trong(", "def _doc_lan_cuoi(")
-	dung("chi mon trong anh", '"image": ["in", ["", None]]' in gan)
-	dung("gan qua duong da co cua doi_soat", "doi_soat._gan_anh_url(" in gan)
-	ghi = _than(m, "def _ghi_lai_hinh(", "def _gan_anh_mon_trong(")
-	dung("ghi anh khong dung dau thoi gian phieu", "update_modified=False" in ghi)
-	dung("ghi anh qua phep thuan can_doi_anh", "can_doi_anh(" in ghi)
-	dung("tinh_hinh khong hoi Pancake", "keo_san_pham_pancake" not in _than(m, "def tinh_hinh(", "def dong_bo("))
-
-
-@ca("dong bo web: keo danh muc MOT LUOT, khong hoi Pancake tung ma")
-def _():
-	# 26/08 Pancake tra 403 hai ngay vi bi hoi nhieu. Nut nay phai keo danh
-	# muc theo trang (vai lan goi), khong duoc lap tung ma.
-	m = _doc("vagabond/web_dong_bo.py")
-	than = _than(m, "def dong_bo(", None)
-	dung("dung keo_san_pham_pancake", "doi_soat.keo_san_pham_pancake()" in than)
-	dung("khong goi _sp_pancake tung ma", "_sp_pancake(" not in than and "_anh_pancake(" not in than)
-	dung("xoa dem cho khach mo lan sau thay moi", "_xoa_dem(" in than)
-	dung("luu lan cuoi", "ghi_moc.ghi(KHOA_LAN_CUOI" in than)
-	dung("Pancake hong thi noi ro bang loi", "Pancake không trả danh mục" in than)
-
-
-@ca("dong bo web: tab In season lay anh ERP roi Pancake qua ham chung, don khong ghi de")
+@ca("dong bo web: tab In season lay anh ho so mon qua ham chung, don khong ghi de")
 def _():
 	# #367 (25/09/2026) DOI thu tu anh: ho so mon ERP truoc de marketing tu
 	# tai anh, roi danh muc Pancake, roi anh luu trong dong. Thu tu nay nam o
@@ -154,38 +68,16 @@ def _():
 	m = _doc("vagabond/mua_vu.py")
 	web = _than(m, "def hang_theo_mua(", None)
 	dung("anh qua ham chung, ERP truoc Pancake",
-		'chon_anh(x.get("image"), [anh_pancake.get(d.ma_hang)], d.hinh,' in web
+		'chon_anh(x.get("image"), [anh_kem.get(d.ma_hang)], d.hinh,' in web
 		and 'ma_hang=d.ma_hang)' in web)
 	dung("khong con thu tu cu Pancake truoc", 'anh_pancake.get(d.ma_hang) or d.hinh or x.get("image")' not in web)
-	dung("qua bo dem cua kiem_banh", "kiem_banh._anh_pancake(" in _than(m, "def _anh_danh_muc_pancake(", "def hang_theo_mua("))
+	dung("anh dinh kem ho so mon trong ERP", "kiem_banh.ho_so_mon(" in _than(m, "def _anh_ho_so_mon(", "def hang_theo_mua("))
 	dung("van la cua khach vang lai", "@frappe.whitelist(allow_guest=True)\ndef hang_theo_mua(" in m)
 	# Don ve chi BU cho dong trong, khong ghi de: neu ghi de thi nut dong bo
 	# bam xong, lan keo don ke tiep lai tra ve anh cu.
 	keo = _than(m, "def _keo_that(", "@frappe.whitelist()")
 	dung("don chi bu cho dong trong", 'if hinh.get(ma) and not str(d.hinh or "").strip():' in keo)
 	dung("khong con dong ghi de cu", "hinh[ma] != d.hinh" not in keo)
-
-
-@ca("dong bo web: co man trong Cai dat, co duong dan, co nhanh dieu huong")
-def _():
-	from vagabond import duong_app
-
-	dung("co trong bang MAN", any(k == "CDWEB" for k, _t, _s in duong_app.MAN))
-	dung("slug sinh dung", duong_app.DUONG.get("trang-dat-banh-web") == "CDWEB"
-		or "trang-dat-banh-web" in str(duong_app.DUONG))
-	tc = _doc("vagabond/public/js/bep/02-trang-chu.js")
-	dung("co the tren man Cai dat", "'CDWEB')" in tc)
-	dung("co nhanh dieu huong", "if (k === 'CDWEB') return go(scrCaiDatWeb);" in tc)
-	# v565: bang VGB_NHOM da tach nhieu dong de them truong `nhom`, nen khong
-	# doc duoc bang cach cat mot DONG nua. Doc ca khoi keys cua phan he do.
-	_kh = next(n for n in bo_cuc() if n['k'] == 'KHAC')
-	dung('nam trong nhom KHAC', 'CDWEB' in _kh['keys'])
-	cd = _doc("vagabond/public/js/bep/17-cai-dat.js")
-	dung("co man", "async function scrCaiDatWeb()" in cd)
-	man = _than(cd, "async function scrCaiDatWeb()", None)
-	dung("goi dung hai cua", "'vagabond.web_dong_bo.tinh_hinh'" in man and "'vagabond.web_dong_bo.dong_bo'" in man)
-	dung("hien ma thieu anh ben Pancake", "thieu_anh_tren_pancake" in man)
-	dung("noi ro khong ghi de", "không ghi đè" in man)
 
 
 # ------------------------------------------------- 2. in store: phep thuan

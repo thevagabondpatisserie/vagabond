@@ -344,7 +344,6 @@ MAN = (
 	("CDTB", "Thông báo", None),
 	("CDZR", "Nhận tin việc qua Zalo", None),
 	("CDZRDS", "Ai đã nhận tin Zalo", None),
-	("CDWEB", "Trang đặt bánh web", None),
 	("DSVN", "Đối soát nhà cung cấp", None),
 	("CDLOI", "Cài đặt lõi và API", None),
 	# v646: việc máy soạn sẵn cho từng bộ phận (viec_tu_dong.py, 69-tu-dong-hoa.js).

@@ -147,7 +147,7 @@ NHAN_LOAI_HOAN = {
 	LOAI_TRA_HANG: "Trả hàng",
 	LOAI_TIEN_DU: "Tiền nộp thừa",
 	LOAI_HUY_NHAP: "Huỷ đơn chưa ghi sổ",
-	LOAI_HUY_PANCAKE: "Huỷ đơn Pancake",
+	LOAI_HUY_PANCAKE: "Huỷ đơn",
 }
 NHAN_TRANG_THAI = {
 	"Cho chi": "Chờ chi",
@@ -365,7 +365,7 @@ def _sdt_don_pancake(ma_don):
 		frappe.throw("Chưa điền khoá Pancake nên chưa kiểm được đơn cũ.")
 	o = thanh_toan._don_pancake(c, k, ma_don)
 	if not o:
-		frappe.throw("Không tìm thấy đơn %s bên Pancake. Kiểm lại số đơn cũ." % ma_don)
+		frappe.throw("Không tìm thấy đơn %s trong sổ đơn. Kiểm lại số đơn cũ." % ma_don)
 	return (o.get("shipping_address") or {}).get("phone_number") or o.get("bill_phone_number") or ""
 
 
@@ -425,7 +425,7 @@ def _kiem_don_cu(si, don_cu, khoa=False):
 	# Đúng khách: số điện thoại đơn cũ bên Pancake khớp khách trên hoá đơn.
 	sdt_hd = _khach_tren_don(si.name, si.get("customer")).get("sdt")
 	if not cung_khach(sdt_hd, _sdt_don_pancake(so)):
-		frappe.throw("Đơn %s bên Pancake không cùng số điện thoại với khách của hoá đơn này, "
+		frappe.throw("Đơn %s trong sổ đơn không cùng số điện thoại với khách của hoá đơn này, "
 			"không lấy tiền của đơn đó được." % so)
 	return so
 
@@ -571,10 +571,10 @@ TRUONG_MOI = {
 			# don phai co cho dung cua no. Chi Dung chot 21/08/2026 dieu 4:
 			# theo doi 131 theo SO DON, vi don online do chung vao mot ma
 			# khach "Khach le Online".
-			"fieldname": "ma_don_pancake", "label": "Mã đơn Pancake",
+			"fieldname": "ma_don_pancake", "label": "Mã đơn",
 			"fieldtype": "Data", "insert_after": "hoa_don", "read_only": 1,
 			"description": (
-				"Điền khi phiếu thuộc loại Huỷ đơn Pancake. Đơn đó chưa bao giờ "
+				"Điền khi phiếu thuộc loại Huỷ đơn. Đơn đó chưa bao giờ "
 				"có hoá đơn trong ERPNext nên không có gì để liên kết."
 			),
 		},
@@ -595,7 +595,7 @@ TRUONG_MOI = {
 			"read_only": 1,
 			"description": (
 				"Suy từ quầy trên hoá đơn gốc lúc lập phiếu. Phiếu huỷ đơn "
-				"Pancake luôn thuộc Sales Online vì đơn Pancake không có quầy."
+				"Pancake luôn thuộc Sales Online vì đơn không có quầy."
 			),
 		},
 		{
@@ -603,10 +603,10 @@ TRUONG_MOI = {
 			# Pancake cũ 97615 (2 bánh), huỷ 1 bánh thì bánh còn lại sang số
 			# đơn mới. Phiếu tiền nộp thừa ghi số đơn cũ đó: là căn cứ tiền về
 			# (bảng kê OnePay) và là dấu đã dùng, một khoản không trả hai lần.
-			"fieldname": "don_tra_tien", "label": "Đơn Pancake khách đã trả tiền",
+			"fieldname": "don_tra_tien", "label": "Đơn khách đã trả tiền",
 			"fieldtype": "Data", "insert_after": "diem_ban", "read_only": 1,
 			"description": (
-				"Chỉ có khi khách trả OnePay ở một số đơn Pancake khác với đơn "
+				"Chỉ có khi khách trả OnePay ở một số đơn khác với đơn "
 				"của hoá đơn này (đơn bị tách hoặc làm lại sau khi huỷ bớt món)."
 			),
 		},
@@ -620,7 +620,7 @@ TRUONG_MOI = {
 			"fieldtype": "Link", "options": "Payment Entry",
 			"insert_after": "phieu_chi", "read_only": 1,
 			"description": (
-				"Chỉ có ở phiếu thuộc loại Huỷ đơn Pancake. Đơn đó chưa từng ghi "
+				"Chỉ có ở phiếu thuộc loại Huỷ đơn. Đơn đó chưa từng ghi "
 				"doanh thu nên khoản khách chuyển vào là tiền giữ hộ, phải ghi "
 				"nhận trước khi trả lại."
 			),
@@ -1360,7 +1360,7 @@ def _tao_tien_du(si_name, ly_do, dien_giai, so_tien, ten_tk, so_tk, ngan_hang, s
 		"don_tra_tien": (don_cu or None) if co_o_don_tra_tien() else None,
 		"ly_do": "Khac",
 		"dien_giai": ("[Tiền nộp thừa] %s. %s%s" % (ly_do, (dien_giai or "").strip(),
-			(" Khách trả OnePay ở đơn Pancake %s." % don_cu) if don_cu else "")).strip(),
+			(" Khách trả OnePay ở đơn %s." % don_cu) if don_cu else "")).strip(),
 		"trang_thai": "Cho chi",
 		"ten_tk": (ten_tk or "").strip(),
 		"so_tk": tk,
@@ -2268,7 +2268,7 @@ def _lap_cap_phieu_huy_don(ho_so):
 				"hoan_tien: lap phieu %s cho huy don loi" % loai)
 			return None
 
-	mo_ta = "đơn Pancake %s đã huỷ" % (ma_don or ho_so.name)
+	mo_ta = "đơn %s đã huỷ" % (ma_don or ho_so.name)
 	thu = _mot("Receive", da_nhan,
 		"Khách chuyển trước cho %s. Đơn đã huỷ, chưa từng ghi doanh thu nên khoản "
 		"này là tiền công ty giữ hộ, KHÔNG phải doanh thu. Chứng từ gốc: giấy báo "

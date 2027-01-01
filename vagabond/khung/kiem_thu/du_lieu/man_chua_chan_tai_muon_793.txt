@@ -68,7 +68,6 @@
 17-cai-dat.js scrSePay
 17-cai-dat.js scrNhapSaoKe
 17-cai-dat.js scrThongBao
-17-cai-dat.js scrCaiDatWeb
 17-cai-dat.js scrCaiDatKho
 18-doi-chieu-may-in.js scrDoiChieuMua
 18-doi-chieu-may-in.js scrDcmXem

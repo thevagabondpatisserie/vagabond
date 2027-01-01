@@ -254,9 +254,17 @@ def thieu_gi(o, co_ngay):
 def hien(ma, o, tao_vn, sua_vn):
 	"""Đơn như API Pancake trả về cho các chỗ đang đọc. Phần khách trả bằng điểm (diem_don_thuan) gộp vào total_discount: hoá đơn,
 	đơn đặt trước, đối soát đọc ô đó nên không chỗ nào sót; tien_diem chỉ để hiện riêng."""
+	cu = o.get("cu_pancake")
+	# Đơn lên từ hồi còn Pancake (chuyen_pancake.py): id vẫn là mã số cũ, mã khách cầm (WOO2749) và mã hệ thống giữ nguyên.
+	hai_ma = {"display_id": str(cu.get("ma_hien") or ma), "system_id": str(cu.get("ma_he") or ma)} if cu else {"display_id": ma, "system_id": ma}
+	if cu and cu.get("nguyen"):
+		# Đơn đã giao hay đã huỷ từ bên đó: trả đúng bản Pancake, không đóng dấu so_don_erp vì các ô tổng chưa tính lại.
+		return dict({k: v for k, v in o.items() if k != "cu_pancake"}, id=ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
+			con_thu=_tron(gia_pancake.con_phai_thu(o)), **hai_ma)
 	o = dict(o, tien_diem=_tron(o.get("giam_diem")), total_discount=_tron(so(o.get("total_discount")) + so(o.get("giam_diem"))))
 	o.pop("giam_diem", None)
-	return dict(o, id=ma, display_id=ma, system_id=ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
+	o.pop("cu_pancake", None)
+	return dict(o, id=ma, **hai_ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
 		so_don_erp=1, customer={"name": o.get("bill_full_name") or ""})
 
 

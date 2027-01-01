@@ -162,7 +162,7 @@ TRUONG_MOI = {
 		{
 			"fieldname": "vgb_pancake_nhip",
 			"insert_after": "sec_du_lieu_goc",
-			"label": "Nhịp kéo đơn Pancake",
+			"label": "Nhịp kéo đơn",
 			"fieldtype": "Long Text",
 			"read_only": 1,
 		},

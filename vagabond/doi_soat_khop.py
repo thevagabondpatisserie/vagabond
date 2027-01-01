@@ -387,15 +387,15 @@ def ghi_chu_chua_hoa_don(so_don, hd=None, so_dong=1):
 	phương thức, ngoài khoảng ngày) hay nhiều giao dịch cùng một đơn thì câu
 	trung tính, mời kế toán xem lại; không hứa máy tự nối."""
 	if so_dong > 1:
-		return ("Đơn Pancake #%s có %d giao dịch OnePay trong tệp, mỗi hoá đơn chỉ nối một dòng. "
+		return ("Đơn #%s có %d giao dịch OnePay trong tệp, mỗi hoá đơn chỉ nối một dòng. "
 			"Kế toán xem lại dòng này (trả hai lần hay tiền thêm)." % (so_don, so_dong))
 	if hd and hd.get("docstatus") == 1:
-		return ("Đơn Pancake #%s đã có hoá đơn %s nhưng không nối được với dòng này (đã nối dòng khác, khác "
+		return ("Đơn #%s đã có hoá đơn %s nhưng không nối được với dòng này (đã nối dòng khác, khác "
 			"phương thức hoặc ngoài khoảng ngày). Kế toán xem lại." % (so_don, hd.get("name")))
 	if hd:
-		return ("Đơn Pancake #%s đã có hoá đơn nháp %s. Máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối "
+		return ("Đơn #%s đã có hoá đơn nháp %s. Máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối "
 			"dòng này. Kế toán không cần làm gì." % (so_don, hd.get("name")))
-	return ("Đơn Pancake #%s chưa có hoá đơn nào. Đơn chưa giao thì máy tự lập hoá đơn vào ngày giao, ghi sổ "
+	return ("Đơn #%s chưa có hoá đơn nào. Đơn chưa giao thì máy tự lập hoá đơn vào ngày giao, ghi sổ "
 		"cuối ngày rồi tự nối dòng này, kế toán không cần làm gì. Đã quá ngày giao mà dòng vẫn ở đây thì "
 		"báo kỹ thuật." % so_don)
 

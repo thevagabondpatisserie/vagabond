@@ -102,7 +102,7 @@ async function danhMuc() {
   let gy = { phan: 'Hộp con', bo: 'Hộp Tết 2027', so: 4, giu: 'Bếp Giả - TV', dong: 'Thùng riêng', ngay: 25, it_nhat: 500, tu: 'Hộp con Tết 2026' };
   const a = app({ 'vagabond.danh_muc.cai_dat': { nhom: [{ ten: 'Bao bì' }, { ten: 'Bột' }], loai: [{ k: 'nvl', ten: 'Nguyên vật liệu', mua: 1, ban: 0, ton: 1 }, { k: 'thanh_pham', ten: 'Thành phẩm', mua: 0, ban: 1, ton: 1 }], ly_do: [], tao_duoc: 1, diem_gia: [], bao_bi: CAI },
     'vagabond.danh_muc.xem_truoc': x => ({ trung: [], canh_bao: [], bao_bi: x.nhom === 'Bao bì' ? gy : null }), 'vagabond.danh_muc.tao': { ma: 'BPKG90001', ten: 'x', nhom: 'Bao bì', dvt: 'Cái' },
-    'vagabond.danh_muc.gan_day': { mon: [{ name: 'BPKG90009', item_name: 'Túi giả', item_group: 'Bao bì', day_duoc: 0 }, { name: 'NVLT90009', item_name: 'Bột giả', item_group: 'Bột', day_duoc: 0 }] },
+    'vagabond.danh_muc.gan_day': { mon: [{ name: 'BPKG90009', item_name: 'Túi giả', item_group: 'Bao bì', ban_duoc: 0 }, { name: 'NVLT90009', item_name: 'Bột giả', item_group: 'Bột', ban_duoc: 0 }] },
     'vagabond.bao_bi.xem': { ma: 'BPKG90009', ten: 'Túi giả', v: { phan: 'Túi', bo: '', so: 0, giu: '', dong: '', ngay: 0, it_nhat: 0 }, tu: '', cai: CAI }, 'vagabond.bao_bi.luu': { ok: 1 } });
   await a.chay('scrDanhMuc()'); await nghi();
   a.chay('dmVe = { nhom: "Bao bì", loai: "thanh_pham", ten: "Hộp con Tết 2027", quy_cach: "", gia: "", bep: "", mo_ta: "", dvt: "", tien_to: "" }; dmDraw()');

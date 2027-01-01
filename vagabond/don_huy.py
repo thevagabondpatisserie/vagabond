@@ -1520,7 +1520,7 @@ def tao_hoan(ma_don, so_tien=0, ly_do="", ten_tk="", so_tk="", ngan_hang="",
 	# Cùng một lớp khoá với luồng hoàn tiền đang chạy: tiền ra thật, và
 	# người bấm ở đây thường là Sales chứ không phải kế toán. Sếp tự thao
 	# tác thì khỏi nhập mã.
-	cach = _otp_kiem(otp, "hoàn tiền đơn Pancake đã huỷ")
+	cach = _otp_kiem(otp, "hoàn tiền đơn đặt đã huỷ")
 
 	khach = _khach_le_online()
 	# Kiểm SỚM, dù ở đây không dựng phiếu tiền nữa: tài khoản ngân hàng công
@@ -1531,7 +1531,7 @@ def tao_hoan(ma_don, so_tien=0, ly_do="", ten_tk="", so_tk="", ngan_hang="",
 	_tk_ngan_hang(_cong_ty())
 	mo_ta = dien_giai_don(d.ma_don, d.ma_hien_thi, d.ten_khach)
 	noi_dung = noi_dung_chuyen_khoan(d.ma_don, d.ma_hien_thi)
-	ghi = ("[Huỷ đơn Pancake] %s. Lý do: %s. %s" % (
+	ghi = ("[Huỷ đơn] %s. Lý do: %s. %s" % (
 		mo_ta, nhan_ly_do(ly_do) or "không ghi", (dien_giai or "").strip())).strip()
 	if khac_con(d) > 0:
 		ghi += " Khách còn trả %s, phần này hoàn riêng theo đúng cách đã trả." % d.tra_khac_chu

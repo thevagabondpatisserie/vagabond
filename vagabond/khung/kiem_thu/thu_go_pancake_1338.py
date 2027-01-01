@@ -1,0 +1,170 @@
+"""v1338 Gỡ hẳn Pancake (anh Việt 01/01/2027: "pancake là dẹp rồi nha, huỷ luồng nào liên quan đến pancake đi").
+
+Ca chốt:
+  - không chỗ nào tự gọi máy chủ Pancake, trừ việc chép một lần và ba kênh chat anh giữ lại;
+  - màn hình, máy chủ không còn nút hay công tắc đưa đơn, món quay lại Pancake;
+  - đơn cũ chép về: giữ số, giữ từng đồng khách phải trả và đã trả; sao kê về sau không cộng hai lần;
+  - chép lại không đè đơn ERP đã sửa; đơn mã số chỉ là đơn ERP khi CÓ trong sổ.
+Dữ liệu giả. Ghi vào cơ sở dữ liệu thật ở kiem_that/thu_go_pancake_1338."""
+
+import ast
+import datetime
+import json
+import types
+import unittest.mock as um
+from pathlib import Path
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+gia_lap()
+
+from vagabond import chuyen_pancake_thuan as T  # noqa: E402
+from vagabond import gia_pancake  # noqa: E402
+from vagabond import so_don_erp_thuan as S  # noqa: E402
+
+GOC = Path(__file__).resolve().parents[2]
+# Chat TikTok, Zalo cá nhân, Zalo riêng, Zalo giám đốc còn đi qua Pancake (anh chốt 01/01/2027); chuyen_pancake chép một lần.
+DUOC_GOI = {"chuyen_pancake.py", "chuyen_pancake_thuan.py", "pancake_tin.py", "pancake_tin_thuan.py", "zalo_gd.py", "zalo_gd_thuan.py"}
+
+
+def _loi_goi(cay):
+	for n in ast.walk(cay):
+		if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ("get", "post", "put", "delete", "patch", "request"):
+			if any(isinstance(x, ast.Name) and x.id == "PANCAKE" for a in list(n.args) + [k.value for k in n.keywords] for x in ast.walk(a)):
+				yield n
+
+
+def _qua_cua(n):
+	goc = ast.unparse(n.func.value)
+	return goc in ("cua_don.qua(requests)", "_mang()", "mang or _mang()")
+
+
+@ca("v1338 một cửa: mọi câu hỏi đơn đi qua cua_don; ngoài việc chép một lần và kênh chat thì không nơi nào gọi Pancake")
+def _mot_cua():
+	sot, khac = [], []
+	for p in sorted(GOC.glob("*.py")):
+		if p.name in DUOC_GOI:
+			continue
+		chu = p.read_text(encoding="utf-8")
+		cay = ast.parse(chu)
+		doc = {id(x.value) for x in ast.walk(cay) if isinstance(x, ast.Expr)}
+		for n in _loi_goi(cay):
+			if not _qua_cua(n) or "/orders" not in ast.unparse(n.args[0]):
+				sot.append("%s:%s" % (p.name, n.lineno))
+		for x in ast.walk(cay):
+			if isinstance(x, ast.Constant) and isinstance(x.value, str) and id(x) not in doc and ("pages.fm" in x.value or "pancake.vn" in x.value) and p.name != "lib.py":
+				khac.append("%s:%s" % (p.name, x.lineno))
+	la("gọi thẳng", sot, [])
+	la("địa chỉ Pancake viết rời", khac, [])
+	dung("phép dò bắt được lời gọi thẳng", not _qua_cua(next(_loi_goi(ast.parse("requests.get('%s/orders' % PANCAKE)")))))
+	for ten in ("van_don.py", "kiem_banh.py"):
+		ham = next(n for n in ast.walk(ast.parse((GOC / ten).read_text(encoding="utf-8"))) if isinstance(n, ast.FunctionDef) and n.name == "_mang")
+		dung(ten + ": _mang là cửa đơn", "cua_don.qua(requests)" in ast.unparse(ham))
+
+
+@ca("v1338 không còn nút, công tắc, hàm nào đưa món hay đơn sang Pancake")
+def _het_nut():
+	js = "\n".join(p.read_text(encoding="utf-8") for p in sorted((GOC / "public/js/bep").glob("*.js")))
+	for x in ("day_sang_pancake", "kiem_ma_tren_pancake", "'bo_pancake'", "pancake_doc_cu", "sua_don_pancake", "len_don_erp", "Đồng bộ Pancake", "Lên đơn Pancake", "trên Pancake POS",
+			"trong Pancake POS", "Sang Pancake"):
+		dung("màn còn " + x, x not in js)
+	from vagabond import hop_thu_thuan as ht
+
+	for o in ("bo_pancake", "bo_pancake_tu", "pancake_doc_cu", "don_ve_erp", "len_don_erp", "sua_don_pancake"):
+		ghi, loi = ht.kiem_ket_noi({o: 0})
+		la("màn cũ còn mở gửi %s thì không ghi" % o, (ghi, bool(loi)), ({}, True))
+	for ten in ("pancake_admin.py", "pancake_sp.py", "web_dong_bo.py"):
+		dung(ten + " đã gỡ", not (GOC / ten).exists())
+
+
+@ca("v1338 ảnh bánh: trang đặt bánh không trỏ về kho ảnh Pancake")
+def _anh_web():
+	con = [str(p.relative_to(GOC)) for g in ("public/web_vue/**/*.js", "public/web_order/*.js", "www/**/*.html", "trang/*.html", "www/**/*.py") for p in GOC.glob(g)
+		if "content.pancake.vn" in p.read_text(encoding="utf-8")]
+	la("còn", con, [])
+
+
+def _dong(ma, sl, gia, giam=0, pt=False, qua=False):
+	return {"quantity": sl, "discount_each_product": giam, "is_discount_percent": pt, "is_bonus_product": qua, "variation_info": {"display_id": ma, "name": "Bánh " + ma,
+		"retail_price": gia}, "note_product": ""}
+
+
+def _don(**k):
+	return dict({"id": 900001, "display_id": None, "status": 1, "items": [_dong("BT01", 2, 300000, 10, True), _dong("BT02", 1, 50000, qua=True)], "shipping_fee": 30000,
+		"total_discount": 20000, "surcharge": 0, "cash": 0, "transfer_money": 200000, "bill_full_name": "Khách Mẫu", "bill_phone_number": "0900000001", "updated_at": "2026-12-30T03:00:00",
+		"inserted_at": "2026-12-29T03:00:00", "estimate_delivery_date": "2027-01-05T03:00:00", "histories": [1] * 50, "shipping_address": {"full_address": "1 Đường Giả"},
+		"customer_pay_fee": True}, **k)
+
+
+@ca("v1338 chép đơn: giữ số đơn, giữ tới từng đồng tiền khách phải trả và đã trả, món tặng vẫn 0 đ")
+def _tien():
+	for ten, o in (("giảm phần trăm, quà, giảm cấp đơn", _don()), ("phụ thu", _don(surcharge=15000)), ("miễn phí giao", _don(is_free_shipping=True)), ("trả đủ tiền mặt", _don(cash=570000, transfer_money=0)),
+			("chưa trả", _don(transfer_money=0))):
+		tong, tra = S._tron(gia_pancake.tong_khach_tra(o)), S._tron(gia_pancake.da_tra(o))
+		m = T.chuan(T.gon(o), [])
+		la(ten, (str(m["id"]), m["total_price_after_sub_discount"], S._tron(gia_pancake.tong_khach_tra(m)), S._tron(gia_pancake.da_tra(m))), ("900001", tong, tong, tra))
+		la(ten + ": quà 0 đ", [(x["variation_id"], x["is_bonus_product"]) for x in m["items"]], [("BT01", False), ("BT02", True)])
+	dung("bỏ nhật ký nặng", "histories" not in T.gon(_don()))
+
+
+@ca("v1338 chép đơn: tiền sao kê đã có trong ERP không cộng lần nữa, phần còn lại ở ô Chuyển khoản")
+def _sao_ke():
+	m = T.chuan(T.gon(_don()), [{"name": "BT-GIA-1", "tien": 150000, "luc": "2026-12-30 09:00:00"}])
+	la("tách", (m["bank_payments"], m["transfer_money"], S._tron(gia_pancake.da_tra(m))), ({"BT-GIA-1": 150000}, 50000, 200000))
+	la("sao kê đủ", T.chuan(T.gon(_don()), [{"name": "BT-GIA-1", "tien": 200000, "luc": ""}])["transfer_money"], 0)
+
+
+@ca("v1338 gặp lại đơn bên Pancake: chưa ai sửa ở ERP thì theo, ERP đã sửa thì chỉ báo, lượt cũ thì thôi")
+def _viec():
+	o = _don()
+	cu = T.gon(o)
+	sua = json.loads(json.dumps(cu))
+	sua[T.KHOA]["da_sua"] = 1
+	moi = _don(updated_at="2026-12-31T03:00:00", note="đổi giờ")
+	chi_tien = _don(updated_at="2026-12-31T03:00:00", transfer_money=570000)
+	la("bảng", [T.viec(None, o), T.viec(cu, o), T.viec(cu, moi), T.viec(sua, moi), T.viec(sua, chi_tien)], ["them", "", "ghi", "bao", ""])
+
+
+@ca("v1338 mã số: chỉ là đơn ERP khi có trong sổ; lúc còn chép thì chưa; mã QR giữ dạng mà mọi chỗ khớp tiền đang đọc")
+def _ma_so():
+	from vagabond import cua_don as C
+
+	def chay(cd, trong_so, ma):
+		with um.patch.object(C.frappe, "local", types.SimpleNamespace(vgb_cua_don=cd, vgb_don_cu=None)), \
+				um.patch.object(C.frappe, "db", types.SimpleNamespace(sql=lambda *a, **k: [(x,) for x in trong_so])), um.patch.object(C, "nowdate", lambda: "2027-01-01"):
+			return C.la_ma(ma)
+	xong, dang = {"bo_pancake": "1", "pancake_doc_cu": "0"}, {"bo_pancake": "1", "pancake_doc_cu": "1"}
+	la("bảng", [chay(xong, ["900001"], "900001"), chay(xong, ["900001"], "900002"), chay(dang, ["900001"], "900001"), chay(dang, [], "VGB2701E0001"), chay(xong, [], ""), chay(xong, ["900001"], "DW-900001")],
+		[True, False, False, True, False, False])
+	with um.patch("vagabond.lib.cfg", lambda: types.SimpleNamespace(pancake_shop_id="77"), create=True):
+		la("nội dung chuyển khoản", (C.noi_dung_ck("900001"), C.noi_dung_ck("vgb2701e0001")), ("S77O900001T", "VGB2701E0001"))
+
+
+@ca("v1338 khoảng chép: phủ kín từ 60 ngày trước tới 400 ngày sau, không hở ngày nào")
+def _khuc():
+	k = T.khuc(datetime.datetime(2027, 1, 1, 10))
+	giao = [(a, b) for kieu, a, b in k if kieu == "estimate_delivery_date"]
+	la("liền mạch", [x[1] for x in giao[:-1]], [x[0] for x in giao[1:]])
+	la("hai đầu", ((giao[0][0] - datetime.datetime(2027, 1, 1)).days, (giao[-1][1] - datetime.datetime(2027, 1, 1)).days), (-60, 400))
+	sua = [(a, b) for kieu, a, b in k if kieu == "updated_at"]
+	dung("khoảng theo ngày sửa phủ tới hết hôm nay", sua[-1][1] >= datetime.datetime(2027, 1, 2))
+	la("giờ Việt Nam sang Unix", T.unix(datetime.datetime(1970, 1, 1, 7)), 0)
+
+
+@ca("v1338 đổi địa chỉ ảnh: chỉ đổi ảnh Pancake, giữ ảnh của mình; ô danh sách đổi đúng chỗ")
+def _anh():
+	a = "https://content.pancake.vn/2/a.jpg"
+	gt = json.dumps(["/files/x.jpg", a, "https://noi.khac/b.jpg"])
+	la("tìm", T.anh_trong(gt), [a])
+	la("đổi", T.doi_anh(gt, {a: "/files/pc-1.jpg"}), (json.dumps(["/files/x.jpg", "/files/pc-1.jpg", "https://noi.khac/b.jpg"]), 1))
+	la("tên miền giống", T.la_anh_pancake("https://pancake.vn.gia.com/a.jpg"), False)
+
+
+@ca("v1338 xe giao, hoá đơn: màn Vận đơn nhận đơn mã số như đơn VGB")
+def _man_van_don():
+	import subprocess
+
+	js = r"""const s=require('fs').readFileSync(process.argv[1],'utf8');const i=s.indexOf('function vdDonVgb(');const f=new Function(s.slice(i,s.indexOf('\n}\n',i)+3)+'return vdDonVgb')();
+console.log(JSON.stringify([f({ma_don:'vgb2701e0001'}),f({ma_don:'900001'}),f({ma_don:'WOO-1',pancake_id:'900001'}),f({ma_don:'DW-123'}),f({}),f(null)]))"""
+	r = subprocess.run(["node", "-e", js, str(GOC / "public/js/bep/12-van-don.js")], capture_output=True, text=True, timeout=60)
+	la("bảng", json.loads(r.stdout or "null"), ["VGB2701E0001", "900001", "900001", "", "", ""])

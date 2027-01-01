@@ -1702,7 +1702,6 @@ def _form_cai_dat(c):
 def _ket_noi(c):
 	"""Mục Kết nối kênh (v743): công tắc từng kênh và cờ đã khai khoá. Không bao giờ
 	trả chữ của khoá. Chỉ quản trị hệ thống sửa được (như quyền ghi trang Desk)."""
-	from vagabond import cua_don
 	from vagabond.lib import cfg
 
 	s = cfg()
@@ -1712,15 +1711,6 @@ def _ket_noi(c):
 		"sua": 1 if _co(VAI_KET_NOI) else 0,
 		"rieng": _khai_rieng(c) if thay else None,
 		"bat": cint(c.get("bat")),
-		"len_don_erp": cint(c.get("len_don_erp")),
-		"sua_don_pancake": cint(c.get("sua_don_pancake")),
-		# v964: mọi đơn thành đơn đặt trước ERP; Facebook, Instagram chọn nhận tin từ Meta hay Pancake.
-		"don_ve_erp": cint(c.get("don_ve_erp")),
-		# v965: bỏ Pancake, mọi đơn nằm ở sổ đơn ERP từ ngày đã chọn.
-		"bo_pancake": cint(c.get("bo_pancake")),
-		"bo_pancake_tu": str(c.get("bo_pancake_tu") or "")[:10],
-		"bo_pancake_chay": 1 if cua_don.bat() else 0,
-		"pancake_doc_cu": 1 if cua_don.con_doc_cu() else 0,
 		"pancake": [_nguon_pancake(c, k) for k in P.KENH if k != P.RIENG or thay],
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
 			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH

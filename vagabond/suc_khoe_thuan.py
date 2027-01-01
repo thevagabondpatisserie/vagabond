@@ -222,7 +222,7 @@ def nhom_loi(tieu_de):
 BO_QUA_LOI_LAP = ("Session Stopped",)
 # v1061 (anh Việt 25/12/2026 hỏi "Lỗi gì nữa?"): dòng nằm trong Error Log mà không có gì hỏng. Tin tiến độ
 # ("Nhật ký:", và "xuất rải" ghi trước v1061), và lời máy từ chối đúng luật khi người dùng bấm.
-BO_QUA_DAU = ("Nhật ký:", "Vagabond: xuất rải", "Máy đang tự kéo đơn Pancake",
+BO_QUA_DAU = ("Nhật ký:", "Vagabond: xuất rải", "Máy đang tự kéo đơn",
 	"frappe.exceptions.PermissionError: Không được phép in tài liệu đã hủy")
 NGUONG_LE = 30
 
@@ -234,9 +234,9 @@ CHUYEN_LOI = (
 	("kenh_zalo: tin don hang lot tien", NHE, "có tin mang số tiền, máy đã tự bỏ số tiền trước khi gửi", ""),
 	("Don web: chua gui duoc su kien Meta", VUA, "đơn web chưa báo được sang Meta nên quảng cáo đếm thiếu đơn, đơn của khách không ảnh hưởng",
 		"Quản trị lấy mã Conversions API mới trên Meta, dán vào Cài đặt lõi và API."),
-	("Vagabond: Pancake chan the don web", NHE, "Pancake không nhận thẻ của vài đơn web, đơn vẫn vào đủ",
+	("Vagabond: Pancake chan the don web", NHE, "Sổ đơn không nhận thẻ của vài đơn web, đơn vẫn vào đủ",
 		"Sales xem ghi chú của đơn và gắn tay thẻ còn thiếu."),
-	("Vagabond: Pancake tu choi don", NANG, "Pancake từ chối vài đơn web", "Sales kiểm các đơn web mới nhất đã có bên Pancake chưa, thiếu thì lên tay."),
+	("Vagabond: Pancake tu choi don", NANG, "Sổ đơn từ chối vài đơn web", "Sales kiểm các đơn web mới nhất đã có trong sổ đơn chưa, thiếu thì lên tay."),
 	("chu_ky_cqt: M-Invoice từ chối tải XML", NHE, "M-Invoice không cho tải tệp XML của hoá đơn mua, tệp gửi qua email vẫn vào", ""),
 	("hop_thu_khach: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
 	("pancake_tin: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
@@ -245,11 +245,11 @@ CHUYEN_LOI = (
 	("thong_bao: may chu day ban", NHE, "máy chủ thông báo của Apple, Google hoặc Microsoft bận trong chốc lát", ""),
 	("zalo_phat_hanh: khong doc duoc ban tin", NHE, "chưa đọc được bản tin cập nhật app để gửi vào nhóm Zalo",
 		"Kỹ thuật kiểm bản tin [ĐÃ DEPLOY] của bản đang chạy đã đăng chưa."),
-	("van_don: đơn cũ không đọc được từ Pancake", NHE, "có đơn quá ngày giao vẫn để mở mà Pancake không trả thông tin nữa",
+	("van_don: đơn cũ không đọc được từ sổ đơn", NHE, "có đơn quá ngày giao vẫn để mở mà sổ đơn không trả thông tin nữa",
 		"Sales mở Vận đơn, xem đơn quá ngày giao còn mở, đơn nào giao xong rồi thì chuyển sang Đã giao."),
 	("Zalo giám đốc: chưa", VUA, "có tin Zalo của giám đốc chưa đọc hoặc chưa soạn được, vài phút sau máy thử lại",
 		"Giám đốc mở Hôm nay của giám đốc, phần Tin Zalo chờ trả lời, xem câu báo lỗi ở đó."),
-	("ban_hang: lech tong don Pancake", VUA, "có đơn Pancake lệch tổng tiền với hoá đơn", "Sales mở đơn lệch, sửa lại cho khớp số khách trả."),
+	("ban_hang: lech tong don Pancake", VUA, "có đơn lệch tổng tiền với hoá đơn", "Sales mở đơn lệch, sửa lại cho khớp số khách trả."),
 	("ban_hang tu ghi so", NANG, "có hoá đơn máy ghi sổ chưa được, nhịp sau máy thử lại",
 		"Quản lý điểm bán xem các đơn chưa ghi sổ được trong ngày và bổ sung chỗ thiếu."),
 	("Vagabond: phát hành trong ngày", NANG, "có hoá đơn điện tử bị từ chối, nhịp sau máy phát hành lại",

@@ -171,9 +171,11 @@ def _don_thieu(chi=None):
 	from vagabond import so_don_erp_thuan as t
 	from vagabond import thanh_toan_web as tw
 
-	loc = {"trang_thai": ["not in", list(t.DA_HUY)], "creation": [">=", add_to_date(now_datetime(), days=-10)]}
+	loc = {"trang_thai": ["not in", list(t.DA_HUY)], "creation": [">=", add_to_date(now_datetime(), days=-10)], "cu_nguyen": 0}
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
+	elif cua_don.doc_pancake():
+		loc["name"] = [">=", "A"]  # bản chép đơn cũ chưa bàn giao
 	ra = []
 	for r in frappe.get_all(cua_don.DT, filters=loc, fields=["name", "creation", "phai_tra", "da_tra", "du_lieu"], limit_page_length=0):
 		if r.phai_tra - r.da_tra <= 0.5 or frappe.db.exists("Sales Invoice", {"custom_pancake_id": r.name, "docstatus": 1}):

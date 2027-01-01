@@ -487,11 +487,11 @@ def soan_tin_sales(ban_ghi, url=""):
 	"""Tin cho nhóm Sales (Zalo từ v597) khi một đơn web quá 30 phút chưa ghép được."""
 	b = ban_ghi or {}
 	dong = [
-		"ĐƠN WEB CHƯA VÀO PANCAKE: %s" % (b.get("name") or ""),
+		"ĐƠN WEB CHƯA VÀO SỔ ĐƠN: %s" % (b.get("name") or ""),
 		"Khách %s, điện thoại %s." % (b.get("ho_ten") or "không tên", b.get("dien_thoai") or "không có"),
 		# v613: tin đơn hàng không hiện tiền (anh Việt 27/10/2026).
 		"Nhận %s." % (" ".join(x for x in khung_gio(b.get("ngay_nhan")) if x) or "chưa rõ"),
-		"Máy chưa tìm thấy đơn này bên Pancake sau %d phút. Sales gọi khách xác nhận, tạo đơn tay nếu cần, rồi điền mã đơn Pancake vào bản ghi." % PHUT_BAO_SALES,
+		"Máy chưa tìm thấy đơn này trong sổ đơn sau %d phút. Sales gọi khách xác nhận, tạo đơn tay nếu cần, rồi điền mã đơn vào bản ghi." % PHUT_BAO_SALES,
 	]
 	if url:
 		dong.append(url)
@@ -1301,7 +1301,7 @@ def kiem_ban_ghi(doc):
 				frappe.throw("Ô %s do máy ghi lúc khách gửi đơn, không sửa tay được. Ghi ghi chú vào ô Lý do." % doc.meta.get_label(o))
 	if not chuyen_hop_le(cu.trang_thai, doc.trang_thai, doc.pancake_display_id, may):
 		frappe.throw(
-			"Không chuyển được từ %s sang %s. Đơn chờ đối soát: điền Mã đơn Pancake rồi chọn Đã nhận; "
+			"Không chuyển được từ %s sang %s. Đơn chờ đối soát: điền Mã đơn rồi chọn Đã nhận; "
 			"đơn không làm nữa: chọn Đã huỷ." % (NHAN_TRANG_THAI.get(cu.trang_thai), NHAN_TRANG_THAI.get(doc.trang_thai)))
 
 

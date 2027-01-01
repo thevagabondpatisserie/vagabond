@@ -182,7 +182,7 @@ def _tao():
 	la("số tiền", kq["so_tien"], 880000)
 	p = g["insert"][0]
 	la("phiếu nộp thừa ghi đơn cũ", (p["loai_hoan"], p["don_tra_tien"], p["so_tien"]), (ht.LOAI_TIEN_DU, "97615", 880000))
-	dung("diễn giải nói rõ", "đơn Pancake 97615" in p["dien_giai"])
+	dung("diễn giải nói rõ", "Khách trả OnePay ở đơn 97615" in p["dien_giai"])
 	la("khoá rồi nhả đúng đơn cũ", g["lock"], [("get", "vgb_tien_du_don:97615"), ("release", "vgb_tien_du_don:97615")])
 	thu_tu = [i for i, q in enumerate(g["sql"]) if "for update" in q or "get_lock" in q]
 	dung("khoá hoá đơn là câu đầu tiên", "tabSales Invoice" in g["sql"][0] and "for update" in g["sql"][0])
@@ -219,7 +219,7 @@ def _ke_toan():
 	dung("lúc Sales lập cũng nguồn đó", "nguon_tien(" in inspect.getsource(ht._tien_da_nhan_tien_du))
 
 
-@ca("v667 ô 'Đơn Pancake khách đã trả tiền' khai trong mã nguồn, có neo, chỉ đọc")
+@ca("v667 ô 'Đơn khách đã trả tiền' khai trong mã nguồn, có neo, chỉ đọc")
 def _truong():
 	o = [f for f in ht.TRUONG_MOI[ht.DT] if f["fieldname"] == "don_tra_tien"]
 	la("một ô", len(o), 1)

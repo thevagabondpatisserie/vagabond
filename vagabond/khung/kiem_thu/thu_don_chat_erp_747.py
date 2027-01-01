@@ -146,7 +146,7 @@ def _len_don_chan():
 	la("thẻ lập phiếu đặt, không Pancake: " + str(r.get("loi", "")), (r.get("ok"), [x[2] for x in lap], gui), (1, ["the"], []))
 	_don(kho, "DHT-4", "Đang gửi")
 	r, lap, gui, _g = _chay_len_don(kho, "DHT-4")
-	dung("nháp đang ở Pancake: " + r.get("loi", ""), "đã gửi sang Pancake" in r.get("loi", "") and not lap and not gui)
+	dung("nháp đang ở Pancake: " + r.get("loi", ""), "đã gửi vào sổ đơn" in r.get("loi", "") and not lap and not gui)
 	_don(kho, "DHT-5", ngay="", khung_gio="")
 	r, lap, gui, _g = _chay_len_don(kho, "DHT-5")
 	dung("thiếu ngày và khung giờ báo một lượt", "Chưa chọn ngày nhận" in r.get("loi", "") and "Chưa chọn khung giờ" in r.get("loi", "") and not lap)

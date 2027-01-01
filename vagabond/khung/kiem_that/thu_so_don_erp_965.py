@@ -203,11 +203,11 @@ def _do_kem():
 		la("tổng", (d["tien"]["tong"], d["tien"]["con"]), (200000, 200000))
 		_keo()
 		la("Vận đơn đủ món", sorted((m.ma_hang, flt(m.so_luong), flt(m.gia)) for m in _vd(d["ma"]).mon), sorted([(ma, 1.0, 200000.0), (kem, 10.0, 0.0)]))
-		la("đã tắt đọc đơn cũ", hop_thu_khach._ket_noi(frappe.get_doc(C.CD))["pancake_doc_cu"], 0)
+		la("đã tắt đọc đơn cũ", C.doc_pancake(), False)
 		frappe.db.sql("delete from tabSingles where doctype=%s and field='pancake_doc_cu'", (C.CD,))
 		frappe.clear_document_cache(C.CD, C.CD)
 		C.quen()
-		la("chưa lưu lần nào là bật, màn và máy cùng một câu", (hop_thu_khach._ket_noi(frappe.get_doc(C.CD))["pancake_doc_cu"], C.doc_pancake()), (1, True))
+		la("chưa lưu lần nào là còn đọc", C.doc_pancake(), True)
 
 
 @ca("v975 nhắc trước khi tạo đơn: đơn trùng số cùng ngày đọc từ sổ đơn ERP, Vận đơn, thẻ chat, mỗi đơn kể một lần, bỏ đơn huỷ; thiếu bánh theo Kiểm bánh hôm nay; chưa bấm Vẫn tạo thì chưa có đơn")

@@ -39,9 +39,9 @@ TRAN_GIAY = 40
 _RO = {"read_only": 1, "no_copy": 1}
 TRUONG_MOI = {
 	SO: [
-		dict(_RO, fieldname="vgb_pc_id", label="Mã đơn Pancake (máy)", fieldtype="Data", insert_after="vgb_cht_loi_chuc",
+		dict(_RO, fieldname="vgb_pc_id", label="Mã đơn (máy)", fieldtype="Data", insert_after="vgb_cht_loi_chuc",
 			search_index=1, hidden=1),
-		dict(_RO, fieldname="vgb_pc_ma", label="Mã đơn Pancake", fieldtype="Data", insert_after="vgb_pc_id",
+		dict(_RO, fieldname="vgb_pc_ma", label="Mã đơn", fieldtype="Data", insert_after="vgb_pc_id",
 			in_standard_filter=1),
 		dict(_RO, fieldname="vgb_pc_nguon", label="Nguồn đơn", fieldtype="Data", insert_after="vgb_pc_ma",
 			in_standard_filter=1),
@@ -198,7 +198,7 @@ def _noi_dung(o):
 
 	rows, thieu = ban_hang._dong_hang(o)
 	if thieu:
-		raise LoiDuLieu("Món chưa có mã trong ERP: %s. Sửa mã sản phẩm trên Pancake hoặc nhờ tạo mã." % ", ".join(thieu)[:200])
+		raise LoiDuLieu("Món chưa có mã trong ERP: %s. Sửa mã sản phẩm trong sổ đơn hoặc nhờ tạo mã." % ", ".join(thieu)[:200])
 	if not rows:
 		raise LoiDuLieu("Đơn chưa có món nào.")
 	ngay = van_don._ngay_tu_iso(o.get("estimate_delivery_date"))

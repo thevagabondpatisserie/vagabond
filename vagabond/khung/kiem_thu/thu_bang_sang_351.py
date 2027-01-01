@@ -638,7 +638,7 @@ def _f4_chua_dong_bo():
 	c = pt.chat_luong({"cu": 300, "nhap": (0, 300)}, {}, [], {"co_so": 1, "dong_bo_luc": ""},
 		D(2026, 9, 22), datetime.datetime(2026, 9, 21, 7))
 	la("có cảnh báo", [x["ma"] for x in c], ["pancake"])
-	dung("câu nói chưa đồng bộ lần nào", "chưa đồng bộ đơn Pancake lần nào" in c[0]["cau"])
+	dung("câu nói chưa đồng bộ lần nào", "chưa đồng bộ đơn lần nào" in c[0]["cau"])
 
 
 # ------------------------------------------------ Codex #353 vòng 2 (SHA b2d66e6)

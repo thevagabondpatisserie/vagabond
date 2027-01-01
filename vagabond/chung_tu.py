@@ -250,7 +250,7 @@ def bo_danh_dau_huy(doctype, name):
 		)
 		if da_co:
 			them = (
-				" Mã đơn Pancake %s không trả lại được vì hoá đơn %s đang giữ."
+				" Mã đơn %s không trả lại được vì hoá đơn %s đang giữ."
 				% (ma_cu, da_co)
 			)
 		else:

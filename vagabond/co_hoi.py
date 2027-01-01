@@ -237,7 +237,7 @@ def _nguon_doi(ch):
 		tt = frappe.db.get_value(DT_FORM, ch.get("doi_tuong"), "trang_thai")
 		return "" if tt == "Chờ khách điền" else ("form đã " + (tt or "xoá").lower())
 	if qt == "m01_web" and (frappe.db.get_value(DT_WEB, ch.get("doi_tuong"), "ly_do") or "").strip() in T.MA_NGUOI_HUY:
-		return "đơn đã huỷ trên Pancake"
+		return "đơn đã huỷ trong sổ đơn"
 	return ""
 
 

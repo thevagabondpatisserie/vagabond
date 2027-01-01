@@ -84,8 +84,15 @@ def cfg_o(ten):
 
 def key(doc, field):
 	"""Doc truong Password ra dang chu."""
-	val = doc.get_password(field, raise_exception=False)
-	return (val or "").strip()
+	val = (doc.get_password(field, raise_exception=False) or "").strip()
+	if not val and field == "pancake_api_key":
+		from vagabond import cua_don
+
+		# v1338: đơn đã nằm hết ở ERP. Nhiều chỗ còn kiểm "có khoá Pancake không" trước khi gọi cửa đơn; khoá để trống thì
+		# trả chữ giữ chỗ cho qua, vì cửa đơn không ra mạng nữa.
+		if not cua_don.doc_pancake():
+			return "khong-dung"
+	return val
 
 
 # Khoa API cua Pancake, Goong, SePay deu di trong DUONG DAN chu khong phai

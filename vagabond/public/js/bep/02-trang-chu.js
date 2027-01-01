@@ -319,7 +319,7 @@ async function tcDungHtml(can) {
       card('🖨️', 'In giấy cho bếp', 'Sổ lệnh sản xuất, sổ kho bếp, danh mục, phiếu cân mẻ in sẵn công thức', 0, 'INGIAY') + '</div>';
   }
   html += '<div class="sec">Bán hàng</div><div class="card">' +
-    card('\uD83C\uDF82', 'Kiểm bánh hôm nay', 'Tồn - bếp làm - đã đặt - bán được, đồng bộ Pancake; thẻ Bánh mùa cho bánh trung thu, Tết', 0, 'KBD') +
+    card('\uD83C\uDF82', 'Kiểm bánh hôm nay', 'Tồn - bếp làm - đã đặt - bán được, tự đếm từ đơn đặt; thẻ Bánh mùa cho bánh trung thu, Tết', 0, 'KBD') +
     /* Kiem banh theo MUA dat ngay duoi kiem banh theo ngay (anh Viet
        17/08/2026). Hai bang tra loi hai cau hoi khac han: bang ngay hoi
        "hom nay con bao nhieu", bang mua hoi "ca mua con bao nhieu". */
@@ -724,9 +724,6 @@ async function tcDungHtml(can) {
        quản lý bộ phận xem tình hình việc máy soạn sẵn của bộ phận mình. */
     (tcCoBatKy(["CDTDH"])
       ? card('⚡', 'Cài đặt tự động hoá', 'Việc máy soạn sẵn cho từng bộ phận: bật tắt, giờ chạy, quá hạn báo ai', 0, 'CDTDH')
-      : '') +
-    (tcCoBatKy(["CDWEB"])
-      ? card('🌐', 'Trang đặt bánh web', 'Đồng bộ ảnh và mô tả từ Pancake, xem tab nào đang lên bao nhiêu mã', 0, 'CDWEB')
       : '') +
     /* Quan ly nguoi dung: anh Viet, chi Dung va De. Bay theo goi chuc vu chu
        khong bay ma tran 40 vai tro cua Frappe ra man hinh dien thoai. */
@@ -2794,7 +2791,6 @@ var VGB_DUONG = {
   'tra-cuu-tai-khoan-ke-toan': 'DM:DMTK',
   'tra-cuu-thue-ban-ra': 'DM:DMTHUE',
   'tra-cuu-thue-mua-vao': 'DM:DMTHUEM',
-  'trang-dat-banh-web': 'CDWEB',
   'tro-ly': 'CDTL',
   'tuyen-dung': 'TD',
   'van-don': 'VD',
@@ -3216,7 +3212,6 @@ function vgbGo(k) {
   if (k === 'CDTB') return go(scrThongBao);
   if (k === 'CDZR') return go(scrZaloRieng);
   if (k === 'CDZRDS') return go(scrZaloRiengDs);
-  if (k === 'CDWEB') return go(scrCaiDatWeb);
   if (k === 'CDLOI') return go(scrCaiDatLoi);
   if (k === 'CDTDH') return go(function () { TDH.d = null; return scrTuDongHoa(); });
   if (k === 'DSVN') return go(scrDsvn);

@@ -406,7 +406,7 @@ Hệ thống gửi tin Zalo theo mẫu Zalo đã duyệt. Mỗi kịch bản m�
 
 **Lưu ý**
 - Tin Báo đã hoàn điểm, Nhắc điểm sắp hết hạn: đăng ký mẫu rồi bật.
-- Tin Cảm ơn khi khách nhận đơn, báo điểm đã bật sẵn từ bản 645: bill tại quầy gửi khi bill được ghi sổ (bill lưu nháp ghi sổ muộn vẫn được gửi, tính từ lúc ghi sổ), đơn giao gửi khi Pancake chuyển Đã nhận.
+- Tin Cảm ơn khi khách nhận đơn, báo điểm đã bật sẵn từ bản 645: bill tại quầy gửi khi bill được ghi sổ (bill lưu nháp ghi sổ muộn vẫn được gửi, tính từ lúc ghi sổ), đơn giao gửi khi đơn chuyển Đã nhận.
 - Không gửi sau 20:00, đơn nhận buổi tối thì 8:00 sáng hôm sau gửi.
 - Tin có ưu đãi chỉ gửi khách đã đồng ý nhận tin Zalo, tối đa một tin mỗi 7 ngày (trừ đền bù).
 - Zalo chỉ cấp hạn mức tin ưu đãi bằng 1/6 số tin chăm sóc đã gửi hai tháng trước, nên phải bật tin cảm ơn trước.
@@ -445,7 +445,7 @@ Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales lên đơn giao trên Pancake hay thẻ Tạo đơn | Đơn Pancake, thẻ Tạo đơn trong Madeleine | Không có, máy tự xét |
+| Sales lên đơn giao bằng thẻ Tạo đơn | Đơn hàng, thẻ Tạo đơn trong Madeleine | Không có, máy tự xét |
 
 Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá trị đơn và điểm. Tin chỉ gửi NGƯỜI ĐẶT. Đơn giao chỉ có tin khi máy chắc số trên đơn là của người đặt: người nhận có số riêng, hoặc người đặt tự nhận (cùng số, cùng tên). Cùng số mà khác tên (khách chỉ cho số người được tặng), hay cùng số mà thiếu tên một bên, thì KHÔNG gửi.
 

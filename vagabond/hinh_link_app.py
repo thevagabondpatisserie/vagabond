@@ -55,7 +55,7 @@ HINH = {
 	"marketing": ("KHMKT", "KM", "PH:MKT"),
 	"quang-cao": ("QCMETA", "GRABLAI", "GIAMGIA"),
 	"danh-gia": ("DGGOOG",),
-	"menu": ("BTM", "MONDK", "CDWEB"),
+	"menu": ("BTM", "MONDK"),
 	# Nhân sự
 	"cham-cong": ("NSCC", "NSBC", "NSCDC"),
 	"lich-lam-viec": ("NSLV", "NSXL", "NSDK"),

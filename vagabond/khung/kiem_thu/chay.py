@@ -180,7 +180,6 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_cong_cu_ds_534, thu_cong_no_ncc, thu_tra_truoc_ncc_551, thu_but_toan_552, thu_thay_the_khong_lo_552, thu_kenh_zalo_562, thu_zalo_nhom_591,
 	thu_tien_ich_528,
 	thu_staging_257,
-	thu_day_ma_pancake, thu_day_pancake_hanh_vi,
 	thu_thu_tien,
 	thu_cong_no_571,
 	thu_gom_phap_nhan_575,
@@ -972,8 +971,6 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dat_xa_web_1096,
 	# v1100 menu đặt trước theo tháng, máy soạn, quản lý duyệt (anh Việt chọn 27/12/2026).
 	thu_menu_dat_truoc_1100,
-	# v1103 ảnh món Pancake: hết nửa tiếng vẫn trả bản đang nhớ, việc nền hỏi lại.
-	thu_anh_mon_nen_1103,
 	thu_toc_do_1146,
 	# v1116 Chat tư vấn khách: đọc xong là rời Chưa trả lời (anh Việt chọn 27/12/2026).
 	thu_doc_la_roi_1116,
@@ -1043,6 +1040,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_man_ban_hang_1296,
 	thu_chong_nham_1309,
 	thu_doi_cach_tra_1310,
+	# v1338 gỡ hẳn Pancake (anh Việt 01/01/2027).
+	thu_go_pancake_1338,
 )
 
 

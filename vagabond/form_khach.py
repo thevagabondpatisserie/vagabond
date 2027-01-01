@@ -354,7 +354,7 @@ def _ghi_vao_hoi_thoai(ten, ban_ghi, duong_dan, them):
 		chu_noi_bo="Khách tự điền form và đã gửi đơn %s (đơn web %s), cần trả %s đ. %s%s" % (
 			ma_don, bg.name, "{:,}".format(int(d.tong or 0)).replace(",", "."),
 			"Sales kiểm lại rồi bấm Xác nhận đơn, khách mới được mời thanh toán." if cho
-			else "Sales kiểm lại, sửa trên Pancake nếu cần.", (" Cần xem: " + "; ".join(khac) + ".") if khac else ""))
+			else "Sales kiểm lại, sửa trong sổ đơn nếu cần.", (" Cần xem: " + "; ".join(khac) + ".") if khac else ""))
 	# Trang biên nhận khách vừa thấy đã có mã QR, thẻ OnePay: hội thoại sang Thanh toán để nhịp
 	# kiểm tiền 5 phút chuyển Đã nhận khi khách trả đủ. Sales vừa đổi giai đoạn tay thì không đè.
 	# v1146: đơn chờ Sales xác nhận thì ở Lên đơn, tin Xác nhận đơn gửi đi mới sang Thanh toán.

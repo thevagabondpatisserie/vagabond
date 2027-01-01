@@ -1064,7 +1064,7 @@ Chữ "VAGABOND1" trong nội dung chuyển khoản là tên ngân hàng tự đ
 
 **Lưu ý**
 - Khoản vào tài khoản ảo (VAGABOND1 và tài khoản ảo điểm bán) không nằm ở màn này: máy đối chiếu theo đơn.
-- Đơn web huỷ trên Pancake mà khách đã trả tiền nằm ở màn Đơn đã huỷ, trạng thái Chờ hoàn: Sales xử lý hoàn hoặc chuyển tiền sang đơn mới ở đó.
+- Đơn web đã huỷ mà khách đã trả tiền nằm ở màn Đơn đã huỷ, trạng thái Chờ hoàn: Sales xử lý hoàn hoặc chuyển tiền sang đơn mới ở đó.
 
 ## Duyệt bút toán máy soạn cho tiền đối tác về
 Từ khoá: tiền đối tác về, quẹt thẻ Shinhan, Shinhan thanh toan cho MID, OnePay tạm ứng, Payoo, thu hộ, tài khoản chờ tiền về, máy soạn sẵn, duyệt cả loạt
@@ -1296,7 +1296,7 @@ Chỉ hoá đơn bán ĐÃ GHI SỔ mới phát hành sang m-invoice. Điểm b�
 
 **Lưu ý**
 - Xem trạng thái: mở Hoá đơn bán, mỗi dòng ghi số và trạng thái, hoặc "chưa xuất hoá đơn điện tử".
-- Mọi nguồn đơn đều xuất: bán tại quầy, gọi món QR tại bàn, đơn web, Pancake, Grab, ShopeeFood. Điểm bán đang bật mà có nguồn đơn mới thì hệ thống tự thêm vào danh sách xuất.
+- Mọi nguồn đơn đều xuất: bán tại quầy, gọi món QR tại bàn, đơn web, đơn Sales lên, Grab, ShopeeFood. Điểm bán đang bật mà có nguồn đơn mới thì hệ thống tự thêm vào danh sách xuất.
 - Mã số thuế khách ghi: 10, 12 (hộ kinh doanh) hoặc 13 số. Ghi sai thì m-invoice từ chối, tờ nằm chờ đối chiếu; hỏi lại khách mã đúng rồi sửa.
 - Khung "Khoá gốc bên m-invoice đang chặn": m-invoice đang tắt phát hành hoặc tắt ký, báo kế toán mở lại.
 - Sửa, huỷ, thay thế hoá đơn điện tử đã phát hành: liên hệ kế toán trưởng. Không tự làm.
@@ -1468,7 +1468,7 @@ Từ khoá: đối soát chuyển khoản, đối soát CK, Sales Online, không
 |---|---|---|
 | Quản lý cửa hàng, Kế toán, Giám đốc | Đối soát chuyển khoản (/doi-soat-chuyen-khoan) | [[Chưa khớp đủ tiền]] |
 
-Mọi bill trả chuyển khoản của một ngày, đủ mọi điểm bán (cả Sales Online: đơn Pancake, bill mã SOL), bill chưa khớp lên đầu.
+Mọi bill trả chuyển khoản của một ngày, đủ mọi điểm bán (cả Sales Online: đơn đặt trước, bill mã SOL), bill chưa khớp lên đầu.
 
 **Các bước**
 1. Mở Đối soát chuyển khoản ở phân hệ Thu ngân POS hoặc Kế toán. Đổi ngày bằng ‹ › hoặc ô ngày.
@@ -2110,7 +2110,7 @@ Mã giao dịch OnePay mang số đơn Pancake (S67355O97528T113544 là đơn 97
 **Các bước**
 1. Mở Đối soát nhà cung cấp, chọn nguồn OnePay.
 2. Đã nối: đúng đơn, đúng tiền. Lệch tiền: đúng đơn nhưng hoá đơn khác số quẹt, xem lại đơn.
-3. Không thấy chứng từ, ghi chú "Chưa có hoá đơn bán của đơn Pancake #...": đơn chưa nhận nên chưa có hoá đơn. Máy tự đối chiếu lại mỗi giờ, không cần bấm.
+3. Không thấy chứng từ, ghi chú "Chưa có hoá đơn bán của đơn #...": đơn chưa nhận nên chưa có hoá đơn. Máy tự đối chiếu lại mỗi giờ, không cần bấm.
 4. Nối theo tiền chỉ còn cho dòng không có số đơn: kế toán xem rồi xác nhận như cũ.
 5. Nguồn kế toán xác nhận xong hiện chip Đã hoàn tất (trước đây ghi Đã khép).
 

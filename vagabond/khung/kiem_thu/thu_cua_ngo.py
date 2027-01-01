@@ -437,10 +437,6 @@ CUA_NGO = {
 	"banh_web.py": ["dua_len_web", "ds_bien_tap", "them_anh", "luu"],
 	# v640: Biên tập menu theo điểm bán (chỉ quản lý cửa hàng).
 	"bien_tap_menu.py": ["mo", "luu_nhap", "xuat_ban", "bo_nhap", "khoi_phuc"],
-	# Them 03/09/2026: man Cai dat trang dat banh web. `dong_bo` keo danh muc
-	# Pancake ve mot luot roi xoa dem va ghi lai anh; `tinh_hinh` chi doc. Cac
-	# ham `_ghi_lai_hinh`, `_gan_anh_mon_trong`, `_xoa_dem` la noi bo, KHONG mo.
-	"web_dong_bo.py": ["dong_bo", "tinh_hinh"],
 	# Them 28/08/2026 cung lan dat hang rao tai khoan kho. Chi `soat_kho` la
 	# cua man hinh; `chan_nhap_vao_thanh_pham` la HOOK, chay tren duong ghi
 	# so cua Frappe chu khong ai goi tu ngoai, nen KHONG mo ra ngoai. Ba ham
@@ -548,11 +544,6 @@ CUA_NGO = {
 	# `bu_nguoi_gui` va `canh_bao_email_loi` KHONG duoc co mat o day: mot cai
 	# la hook nam tren duong di cua MOI email trong he, mot cai la nhip lap
 	# lich. Ho ra thi la decorator vua bam nham.
-	# Duong day ma sang Pancake. Chi MOT cua mo ra ngoai: `tao_tren_pancake`.
-	# `trang_thai_tren_pancake` CHI DOC nhung khong duoc whitelist, vi cua
-	# ra ngoai cua no la `danh_muc.kiem_ma_tren_pancake`, noi co kiem quyen
-	# theo vai. Hai cua cho mot viec la dung cai bay QT-19.
-	"pancake_sp.py": ["tao_tren_pancake", "doi_soat_luot"],
 	"gui_thu.py": ["cuu_su_co_1608", "gui_bo_thu_mau", "suc_khoe", "va_hang_doi_ket"],
 	# Luong dong tien, them 21/08/2026: ca lam viec tai quay va phieu nop
 	# quy. Cac ham _doanh_thu_he_thong, _ca_dang_mo la noi bo, khong mo.
@@ -1164,8 +1155,6 @@ CUA_NGO = {
 	# v780 Sửa đơn đã lên (anh Việt chọn 1A, 10/12/2026).
 	"sua_don.py": ["cap_nhat_don", "doi_tu_lay", "mo_sua_don", "xem_sua"],
 	"hop_thu_don.py": ["bo_dia_chi", "dien_tu_chat", "gui_qr", "gui_xac_nhan", "len_don", "luu_dia_chi", "luu_nhap", "menu_dang_co", "mo_tao_don", "mon_de_gui", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong", "xac_nhan_don"],
-	# v751 sổ địa chỉ khách: nhập từ Pancake chỉ quản trị hệ thống, việc nền; tien_do chỉ đọc tiến độ.
-	"so_dia_chi.py": ["nhap_tu_pancake", "tien_do"],
 	"hop_thu_tro_ly.py": ["soan_lai"],
 	# v1060 Gộp các kênh của cùng khách: Sales bấm Gộp hay Không phải ở đầu khung chat; cả hai kiểm vai Sales.
 	"gop_kenh.py": ["gop", "khong_gop"],

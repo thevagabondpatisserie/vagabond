@@ -4,7 +4,7 @@
   - "cần phải khoanh đỏ những ô mà thiếu thông tin": máy chủ trả mã ô thiếu cùng thứ tự với
     câu thiếu, MỘT nguồn (hop_thu_thuan.o_thieu);
   - "Sổ địa chỉ khi nối thông tin khách thì sẽ tự đồng bộ luôn": nối khách là gom địa chỉ cũ
-    (Vận đơn, Pancake) vào sổ, không trùng, không quá 20 dòng một lần;
+    (Vận đơn) vào sổ, không trùng, không quá 20 dòng một lần;
   - "xuất hết danh sách sổ địa chỉ của khách trên Pancake để import": nhập một lần, CHỈ cho
     khách đã có hồ sơ (anh chọn), số trùng nhiều khách thì bỏ, khách gộp (khách lẻ) bỏ;
   - "tách ô phường ra": phường, tỉnh đọc từ Goong (compound) hoặc từ chữ địa chỉ.
@@ -62,7 +62,7 @@ def _chuan_nhap():
 	la("không gửi thì rỗng", (s2["phuong"], s2["tinh"], s2["dia_chi_cu"]), ("", "", ""))
 
 
-@ca("v751 phép thuần sổ địa chỉ: so trùng bỏ dấu, chín số cuối, tách phường tỉnh, đọc địa chỉ Pancake")
+@ca("v751 phép thuần sổ địa chỉ: so trùng bỏ dấu, chín số cuối, tách phường tỉnh")
 def _thuan():
 	la("so trùng bỏ dấu và dấu câu", sdc.khoa_dia_chi("12 Đường Thử, P. Thạnh Mỹ"), sdc.khoa_dia_chi("12 duong thu p thanh my"))
 	dung("địa chỉ khác số nhà là khác", sdc.khoa_dia_chi("12 Đường Thử") != sdc.khoa_dia_chi("13 Đường Thử"))
@@ -78,17 +78,6 @@ def _thuan():
 	la("xã", sdc.tach_phuong("Ấp Thử, Xã Thử Hai, Tỉnh Thử")[0], "Xã Thử Hai")
 	la("không có phường thì rỗng", sdc.tach_phuong("12 Đường Thử"), ("", ""))
 	la("tên đường có chữ Phường giữa câu không bị nhận", sdc.tach_phuong("12 Đường Phường Thử")[0], "")
-	kh = {"phone_numbers": ["0900000001", {"phone_number": "+84 900 000 002"}, "12"],
-		"shop_customer_addresses": [
-			{"full_address": "12 Đường Thử, Phường Thử", "full_name": "Anh Nhận", "phone_number": "0900-000-003"},
-			{"full_address": "12 duong thu phuong thu"},          # trùng sau khi bỏ dấu
-			{"address": "ngắn"},                                   # quá ngắn
-			{"full_address": "", "address": "40 Đường Khác, Xã Thử"}]}
-	la("địa chỉ Pancake: bỏ trùng, bỏ ngắn, lấy address khi thiếu full_address",
-		sdc.dia_chi_pancake(kh), [
-			{"dia_chi": "12 Đường Thử, Phường Thử", "nguoi_nhan": "Anh Nhận", "sdt_nhan": "0900000003"},
-			{"dia_chi": "40 Đường Khác, Xã Thử", "nguoi_nhan": "", "sdt_nhan": ""}])
-	la("số của khách Pancake (cả dạng chữ và dạng đối tượng)", sdc.sdt_cua_pancake(kh), {"900000001", "900000002"})
 	la("can_them giữ thứ tự, bỏ đã có và trùng trong lô",
 		[x["dia_chi"] for x in sdc.can_them(["12 Đường Thử"], [{"dia_chi": "12 duong thu"}, {"dia_chi": "9 Đường Mới"}, {"dia_chi": "9 duong moi"}, {"dia_chi": ""}])],
 		["9 Đường Mới"])
@@ -123,8 +112,8 @@ def _bo_cua_hang():
 	kho.van_don = [{"sdt": "0900000001", "dia_chi": "9 Đường Cửa Hàng Thử, Phường Thử, Thành phố Thử", "kenh": "Khách tự lấy",
 			"ngay_giao": "2026-11-%02d" % (i + 1)} for i in range(5)] + [
 		{"sdt": "0900000001", "dia_chi": "5 Đường Nhà Khách, Phường Thử", "kenh": "Shipper nội bộ", "ngay_giao": "2026-10-01"}]
-	pc = {"khach": [_kh_pancake("0900000001", "9 Đường Cửa Hàng Thử, P. Thử, TP Thử", "7 Đường Nhà Mới, Phường Thử")]}
-	with Moi(kho, pc):
+	kho.van_don.append({"sdt": "0900000001", "dia_chi": "7 Đường Nhà Mới, Phường Thử", "kenh": "Shipper nội bộ", "ngay_giao": "2026-09-01"})
+	with Moi(kho):
 		la("chỉ thêm địa chỉ giao thật", sdc.gom_cho_khach("KH-1"), 2)
 	la("sổ không có địa chỉ cửa hàng; mặc định là nhà khách", [(r["dia_chi"], r["mac_dinh"]) for r in kho.so],
 		[("5 Đường Nhà Khách, Phường Thử", 1), ("7 Đường Nhà Mới, Phường Thử", 0)])
@@ -133,7 +122,7 @@ def _bo_cua_hang():
 	kho.van_don = [{"sdt": "0900000001", "dia_chi": "9 Đường Cửa Hàng Thử, Phường Thử", "kenh": "Khách tự lấy",
 		"ngay_giao": "2026-11-%02d" % (i % 28 + 1)} for i in range(2100)] + [
 		{"sdt": "0900000001", "dia_chi": "5 Đường Nhà Khách, Phường Thử", "kenh": "Shipper nội bộ", "ngay_giao": "2026-01-01"}]
-	with Moi(kho, {"khach": []}):
+	with Moi(kho):
 		la("2100 đơn tự lấy mới hơn: vẫn lấy được địa chỉ giao cũ", sdc.gom_cho_khach("KH-1"), 1)
 
 
@@ -220,35 +209,12 @@ CUA_HANG_GIA = ["9 Đường Cửa Hàng Thử, Phường Thử, Thành phố Th
 
 
 class Moi:
-	def __init__(self, kho, pancake=None, vai=("System Manager",), hang_doi=None):
+	def __init__(self, kho, vai=("System Manager",), hang_doi=None):
 		self.va = kho.vao(vai) + [um.patch.object(sdc, "_dia_chi_cua_hang", lambda: list(CUA_HANG_GIA), create=True)]
-		self.pancake = pancake if pancake is not None else {}
 		self.hang_doi = hang_doi if hang_doi is not None else []
-		self.goi = []
-
-	def _get(self, url, params=None, timeout=None):
-		self.goi.append(dict(params or {}))
-		if "hong" in self.pancake and self.pancake["hong"] == (params or {}).get("page_number"):
-			raise RuntimeError("Pancake hỏng")
-		if "search" in (params or {}):
-			data = [kh for kh in self.pancake.get("khach", []) if any(params["search"][-9:] in str(x) for x in kh.get("phone_numbers", []))]
-			j = {"data": data}
-		else:
-			n, tr = params["page_size"], params["page_number"]
-			ds = self.pancake.get("khach", [])
-			j = {"data": ds[(tr - 1) * n: tr * n], "total_pages": (len(ds) + n - 1) // n}
-		return types.SimpleNamespace(raise_for_status=lambda: None, json=lambda: j)
 
 	def __enter__(self):
-		req = types.ModuleType("requests")
-		req.get = self._get
-		from vagabond import lib
-		self.va2 = self.va + [
-			um.patch.dict(sys.modules, {"requests": req}),
-			um.patch.object(lib, "cfg", lambda: Doi(pancake_shop_id="SHOP1")),
-			um.patch.object(lib, "key", lambda c, f: "khoa-gia"),
-			um.patch.object(frappe, "enqueue", lambda *a, **k: self.hang_doi.append((a, k)), create=True),
-		]
+		self.va2 = self.va + [um.patch.object(frappe, "enqueue", lambda *a, **k: self.hang_doi.append((a, k)), create=True)]
 		for v in self.va2:
 			v.start()
 		return self
@@ -258,23 +224,19 @@ class Moi:
 			v.stop()
 
 
-def _kh_pancake(so, *dc):
-	return {"phone_numbers": [so], "shop_customer_addresses": [{"full_address": x, "full_name": "Người Thử"} for x in dc]}
-
-
-@ca("v751 gom khi nối khách: Vận đơn trước, Pancake sau, không trùng, khoá hồ sơ khách trước khi đọc sổ; sổ đã có thì không gom lại khi mở sổ")
+@ca("v751 gom khi nối khách: từ Vận đơn, không trùng, khoá hồ sơ khách trước khi đọc sổ; sổ đã có thì không gom lại khi mở sổ")
 def _gom():
 	kho = Kho({"KH-1": {"mobile_no": "0900000001"}, "KH-2": {"mobile_no": ""}})
 	kho.van_don = [{"sdt": "84900000001", "dia_chi": "12 Đường Thử, Phường Thử", "phuong": "Phường Thử", "lat": 10.7, "lng": 106.7, "ngay_giao": "2026-11-01"},
 		{"sdt": "0900000001", "dia_chi": "12 Đường Thử, Phường Thử", "ngay_giao": "2026-11-20"},
+		{"sdt": "0900000001", "dia_chi": "7 Đường Mới, Xã Thử Ba", "ngay_giao": "2026-10-01"},
 		{"sdt": "0911111111", "dia_chi": "99 Đường Người Khác, Phường Khác"}]
-	pc = {"khach": [_kh_pancake("0900000001", "12 duong thu, phuong thu", "7 Đường Mới, Xã Thử Ba")]}
-	with Moi(kho, pc):
-		la("thêm 2 dòng (một Vận đơn, một Pancake mới)", sdc.gom_cho_khach("KH-1"), 2)
+	with Moi(kho):
+		la("thêm 2 địa chỉ", sdc.gom_cho_khach("KH-1"), 2)
 		la("nguồn từng dòng", [(r["dia_chi"], r["nguon"]) for r in kho.so],
-			[("12 Đường Thử, Phường Thử", "Vận đơn"), ("7 Đường Mới, Xã Thử Ba", "Pancake")])
+			[("12 Đường Thử, Phường Thử", "Vận đơn"), ("7 Đường Mới, Xã Thử Ba", "Vận đơn")])
 		la("dòng Vận đơn mang số lần, toạ độ, phường", (kho.so[0]["so_lan"], kho.so[0]["lat"], kho.so[0]["phuong"]), (2, 10.7, "Phường Thử"))
-		la("phường của dòng Pancake tách từ chữ", kho.so[1]["phuong"], "Xã Thử Ba")
+		la("vận đơn không có phường thì tách từ chữ", kho.so[1]["phuong"], "Xã Thử Ba")
 		la("chỉ dòng đầu là mặc định", [r["mac_dinh"] for r in kho.so], [1, 0])
 		dung("đã khoá hồ sơ khách trước khi đọc sổ", kho.khoa and kho.khoa[0] == "KH-1")
 		dung("không lấy Vận đơn của số khác", all("Người Khác" not in r["dia_chi"] for r in kho.so))
@@ -287,13 +249,8 @@ def _gom():
 @ca("v751 gom tối đa 20 dòng một lượt; nối khách xếp việc nền sau commit, khoá việc theo khách")
 def _tran_va_noi():
 	kho = Kho({"KH-1": {"mobile_no": "0900000001"}})
-	pc = {"khach": [_kh_pancake("0900000001", *["%d Đường Thử Số, Phường Thử" % i for i in range(1, 31)])]}
-	with Moi(kho, pc):
-		la("thêm tối đa 20", sdc.gom_cho_khach("KH-1"), 20)
-		la("lượt sau thêm phần còn lại", sdc.gom_cho_khach("KH-1"), 10)
-	kho = Kho({"KH-1": {"mobile_no": "0900000001"}})
 	kho.van_don = [{"sdt": "0900000001", "dia_chi": "%d Đường Vận Đơn, Phường Thử" % i, "ngay_giao": "2026-11-%02d" % (i % 28 + 1)} for i in range(30)]
-	with Moi(kho, {"khach": []}):
+	with Moi(kho):
 		la("Vận đơn 30 địa chỉ: lượt đầu 20 (Codex #689)", sdc.gom_cho_khach("KH-1"), 20)
 		la("Vận đơn: lượt sau lấy 10 địa chỉ còn lại", sdc.gom_cho_khach("KH-1"), 10)
 	hd = []
@@ -308,50 +265,6 @@ def _tran_va_noi():
 	k = hd[0][1]
 	la("sau commit, theo khách, không trùng việc", (k.get("khach"), k.get("enqueue_after_commit"), k.get("job_id"), k.get("deduplicate")),
 		("KH-9", True, "gom_dc_KH-9", True))
-
-
-@ca("v751 nhập sổ từ Pancake: chỉ khách có hồ sơ, số trùng hai hồ sơ bỏ, khách lẻ bỏ, đọc hết mọi trang, ghi tiến độ; chỉ quản trị hệ thống")
-def _nhap():
-	try:
-		from vagabond.ban_hang import KHACH_LE
-	except ImportError:
-		# Máy CI không có requests: ban_hang kéo nó ở đầu tệp. Nạp với bản rỗng, chỉ cần hằng số.
-		with um.patch.dict(sys.modules, {"requests": types.ModuleType("requests")}):
-			from vagabond.ban_hang import KHACH_LE
-	kho = Kho({"KH-1": {"mobile_no": "0900000001"}, "KH-2": {"mobile_no": "0900000002"}, "KH-3": {"mobile_no": "+84900000002"},
-		KHACH_LE: {"mobile_no": "0900000004"}, "KH-5": {"mobile_no": "0900000005", "disabled": 1}})
-	ds = [_kh_pancake("0900000099", "1 Đường Lạ, Phường Lạ") for _ in range(150)]
-	ds[3] = _kh_pancake("0900000001", "1 Đường Một, Phường Thử", "2 Đường Hai, Phường Thử")
-	ds[120] = _kh_pancake("0900000002", "3 Đường Trùng, Phường Thử")
-	ds[121] = _kh_pancake("0900000004", "4 Đường Khách Lẻ, Phường Thử")
-	ds[149] = _kh_pancake("0900000005", "5 Đường Đã Tắt, Phường Thử")
-	with Moi(kho, {"khach": ds}) as m:
-		sdc._nhap_nen()
-		la("đọc đủ 2 trang", [g["page_number"] for g in m.goi], [1, 2])
-		la("chỉ khách có hồ sơ được thêm", sorted({r["khach"] for r in kho.so}), ["KH-1"])
-		la("số trùng hai hồ sơ, khách lẻ, khách đã tắt: bỏ", len(kho.so), 2)
-		td = sdc.tien_do()
-		la("tiến độ", {k: td.get(k) for k in ("dang_chay", "xong", "trang", "tong_trang", "khach", "them")},
-			{"dang_chay": 0, "xong": 1, "trang": 2, "tong_trang": 2, "khach": 1, "them": 2})
-		sdc._nhap_nen()
-		la("nhập lại: không thêm trùng", len(kho.so), 2)
-	kho2 = Kho({"KH-1": {"mobile_no": "0900000001"}})
-	with Moi(kho2, {"khach": [_kh_pancake("0900000001", "1 Đường Một, Phường Thử")] * 150, "hong": 2}):
-		sdc._nhap_nen()
-		td = sdc.tien_do()
-		dung("Pancake hỏng giữa chừng: dừng, có câu lỗi, giữ phần đã ghi", td.get("dang_chay") == 0 and "trang 2" in (td.get("loi") or "") and len(kho2.so) == 1)
-	hd = []
-	kho3 = Kho()
-	with Moi(kho3, hang_doi=hd, vai=("Sales User",)):
-		nem("Sales không bấm được nhập", sdc.nhap_tu_pancake, frappe.PermissionError)
-		la("Sales không đọc được tiến độ", sdc.tien_do(), {})
-		la("không xếp việc", hd, [])
-	with Moi(kho3, hang_doi=hd):
-		la("quản trị: xếp việc", sdc.nhap_tu_pancake()["ok"], 1)
-		la("đang chạy: bấm lại không xếp thêm", sdc.nhap_tu_pancake()["ok"], 0)
-		la("một việc, hàng dài, khoá job", [(a[0], k.get("queue"), k.get("job_id")) for a, k in hd],
-			[("vagabond.so_dia_chi._nhap_nen", "long", "nhap_dc_pancake")])
-	dung("hai hàm gọi từ màn có trong cửa ngõ", getattr(sdc.nhap_tu_pancake, "__vgb_methods__", None) == ["POST"])
 
 
 @ca("v751 thẻ Tạo đơn chạy thật trong node: viền đỏ đúng ô thiếu, dòng Còn thiếu nhảy tới ô, gợi ý Goong điền phường; danh sách cập nhật khi khung chat có tin mới; bỏ chữ Pickup ở ô cửa hàng; hàng chip lọc một dòng")
@@ -384,3 +297,20 @@ def _hanh_vi():
 	la("đổi kênh: chữ đang gõ giữ nguyên và đã lưu", dk.get("chu"), ["Chị Thử Hai", "Chị Thử Hai"])
 	la("lên đơn ở kênh vừa đổi", dk.get("len_don"), ["IG"])
 	la("hàng chip một dòng: lăn chuột lướt ngang, tới mép thì trả cho trang", kq.get("luot_ngang"), [120, 300, 2, 2])
+
+
+@ca("v1338 trang đặt bánh gọi lại địa chỉ đã lưu: đọc sổ trong ERP, đúng khách của số đã xác thực, không lộ người nhận số khác")
+def _tra_khach():
+	kho = Kho({"KH-1": {"mobile_no": "0900000001", "customer_name": "Chị Thử"}})
+	kho.so = [{"khach": "KH-1", "dia_chi": "12/3 Đường Thử, Phường Thử", "nguoi_nhan": "", "sdt_nhan": ""},
+		{"khach": "KH-1", "dia_chi": "7 Đường Người Nhận, Phường Thử", "nguoi_nhan": "Người Khác", "sdt_nhan": "0900000009"},
+		{"khach": "KH-2", "dia_chi": "1 Đường Khách Khác, Phường Thử", "nguoi_nhan": "", "sdt_nhan": ""}]
+
+	def doc(dtp, filters=None, **k):
+		if dtp == "Customer":
+			return [Doi(name=m, customer_name=x.get("customer_name")) for m, x in kho.khach.items() if x["mobile_no"].endswith(filters["mobile_no"][1].lstrip("%"))]
+		return [Doi(r) for r in kho.so if r["khach"] in filters["khach"][1]]
+	with um.patch.object(frappe, "get_all", doc):
+		la("đúng khách, bỏ người nhận số khác", sdc.cua_so("+84900000001"), [{"ho_ten": "Chị Thử", "dia_chi": "12/3 Đường Thử, Phường Thử"}])
+		la("số lạ: rỗng", sdc.cua_so("0911111111"), [])
+		la("số quá ngắn: rỗng", sdc.cua_so("12"), [])

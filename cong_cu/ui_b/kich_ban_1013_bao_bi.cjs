@@ -40,7 +40,7 @@ async function vao(t, dich) {
 }
 function toi(t, sel) { return t.evaluate(function (s) { document.querySelector(s).scrollIntoView({ block: 'start' }); }, sel); }
 function m(ten, dl, dich, fn) { return { ten: ten, cho: '.gwrap', du_lieu: Object.assign({ 'vagabond.atelier.cua_toi': { message: { duoc_tao: 0 } } }, dl), mo: async function (t) { await t.waitForTimeout(500); await vao(t, dich); await fn(t); await t.waitForTimeout(500); } }; }
-var DLDM = { 'vagabond.danh_muc.cai_dat': DM, 'vagabond.danh_muc.xem_truoc': { message: { bao_bi: V } }, 'vagabond.danh_muc.gan_day': { message: { mon: [{ name: 'BPKG90002', item_name: 'Hộp con Tết 2027', item_group: 'Bao bì', disabled: 0, standard_rate: 0, day_duoc: 0, web: '' }] } }, 'vagabond.bao_bi.xem': XEM };
+var DLDM = { 'vagabond.danh_muc.cai_dat': DM, 'vagabond.danh_muc.xem_truoc': { message: { bao_bi: V } }, 'vagabond.danh_muc.gan_day': { message: { mon: [{ name: 'BPKG90002', item_name: 'Hộp con Tết 2027', item_group: 'Bao bì', disabled: 0, standard_rate: 0, ban_duoc: 0, web: '' }] } }, 'vagabond.bao_bi.xem': XEM };
 var DLNHAN = { 'vagabond.nhan_hang.chi_tiet': NHAN, 'vagabond.nhan_hang.danh_sach': { message: { don: [{ name: 'DMH-MAU-001', ncc: 'Công ty Bao bì Mẫu', ngay: '2026-11-18', hen: '2026-11-20', tre_ngay: 0, da_nhan_pt: 0, so_mon_con: 3, so_mon: 3, so_dot: 0 }] } }, 'frappe.client.get_list': { message: [{ name: 'PNK-MAU-001', supplier: 'NCC-MAU', supplier_name: 'Công ty Bao bì Mẫu', posting_date: '2026-12-24', docstatus: 0, parent: 'PNK-MAU-001', item_code: 'BPKG90001', warehouse: 'Kho tổng 307 - TV' }] }, 'frappe.client.get': PNK };
 async function moNhan(t) {
   await t.evaluate(function () { document.querySelector('[data-tb="po"]').click(); }); await t.waitForTimeout(700);

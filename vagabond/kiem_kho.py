@@ -952,7 +952,6 @@ def _con_tren_quay_web_tinh():
 	"""
 	from vagabond import diem_ban, goi_mon_ban, kiem_banh
 	from vagabond.anh_web import anh_cong_khai, chon_anh, la_anh_pancake_da_chep
-	from vagabond.lib import cfg as _cfg, key as _key
 
 	ngay = getdate()
 	ra = {"ngay": str(ngay), "cap_nhat": str(now_datetime())[:16], "quay": []}
@@ -960,10 +959,6 @@ def _con_tren_quay_web_tinh():
 		cac_diem = _diem_co_quay()
 	except Exception:
 		return ra
-
-	c = _cfg()
-	k = _key(c, "pancake_api_key")
-	co_pancake = bool(k and c.pancake_shop_id)
 
 	for d in cac_diem:
 		q = {
@@ -988,17 +983,18 @@ def _con_tren_quay_web_tinh():
 				menu_diem = bien_tap_menu.menu_dang_chay(d["ma"])[0]
 			except Exception:
 				frappe.log_error(frappe.get_traceback(), "kiem_kho: doc menu banh rieng loi")
+		ho_so = {}
+		try:
+			ho_so = kiem_banh.ho_so_mon([x["ma"] for x in cac_banh])
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "kiem_kho: doc anh kem mon loi")
 		for x in cac_banh:
 			anh_rieng, mo_ta = rieng_banh_menu(menu_diem, x)
-			# #367: anh ho so mon ERP truoc, Pancake sau, anh nen cuoi cung.
+			# #367: anh ho so mon ERP truoc, anh dinh kem mon sau, anh nen cuoi cung.
 			# Mot thu tu cho moi tab, xem vagabond/anh_web.py.
 			anhs = []
-			if not anh_rieng and co_pancake and (not anh_cong_khai(x["anh_goc"])
-					or la_anh_pancake_da_chep(x["anh_goc"], x["ma"])):
-				try:
-					anhs = kiem_banh._anh_pancake(c, k, x["ma"]) or []
-				except Exception:
-					anhs = []
+			if not anh_rieng and (not anh_cong_khai(x["anh_goc"]) or la_anh_pancake_da_chep(x["anh_goc"], x["ma"])):
+				anhs = (ho_so.get(x["ma"]) or {}).get("anhs") or []
 			anh = chon_anh(anh_rieng or x["anh_goc"], anhs, ma_hang=x["ma"])[0]
 			q["mon"].append({
 				"ma": x["ma"],

@@ -433,7 +433,6 @@ DANH_BA = (
     {'ma': 'CDTB', 'ten': 'Thông báo trên điện thoại', 'vi_tri': [['KHAC', 17, [(4, 2)]]], 'dieu_kien': ['hoac', ['va']], 'ai_cung_vao': True},
     {'ma': 'CDZR', 'ten': 'Nhận tin việc qua Zalo', 'vi_tri': [['KHAC', 18, [(4, 3)]]], 'dieu_kien': ['hoac', ['va']], 'ai_cung_vao': True},
     {'ma': 'CDZRDS', 'ten': 'Ai đã nhận tin Zalo', 'vi_tri': [['KHAC', 19, [(4, 4)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'coQuyenZrDs']]], 'ai_cung_vao': False},
-    {'ma': 'CDWEB', 'ten': 'Trang đặt bánh web', 'vi_tri': [['KHAC', 20, [(1, 6)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['hoac', ['hoac', ['luat', 'coQuyenMua'], ['vai', 'Sales User']], ['vai', 'Sales Manager']], ['vai', 'System Manager']]]], 'ai_cung_vao': False},
     {'ma': 'PTDON', 'ten': 'Dọn chứng từ thử', 'vi_tri': [['KHAC', 21, [(3, 4)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['vai', 'System Manager'], ['vai', 'Giám đốc']]]], 'ai_cung_vao': False},
     {'ma': 'PTCH', 'ten': 'Chuyển bán thành phẩm sang Phantom', 'vi_tri': [['KHAC', 22, [(2, 4)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['vai', 'System Manager'], ['vai', 'Giám đốc']]]], 'ai_cung_vao': False},
     {'ma': 'QLND', 'ten': 'Quản lý người dùng', 'vi_tri': [['KHAC', 23, [(5, 0)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['vai', 'System Manager'], ['vai', 'Quản lý người dùng']]]], 'ai_cung_vao': False},

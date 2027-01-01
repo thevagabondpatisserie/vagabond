@@ -64,8 +64,6 @@ def _():
 	dung("bắt lỗi khi kéo đơn", "except LoiPancake as e:" in src)
 	dung("giấu khoá trước khi ghi nhật ký",
 		'frappe.log_error(_giau_khoa(frappe.get_traceback())' in src)
-	dung("ô chẩn đoán cũng giấu khoá",
-		'ra["_loi"] = _giau_khoa(frappe.get_traceback()[-400:])' in src)
 	# `raise_for_status` la cho da nem nguyen van thong diep co khoa.
 	la("không còn raise_for_status trong kiểm bánh", src.count("raise_for_status"), 0)
 

@@ -544,13 +544,10 @@ function scrDxmPhieu(name) {
   if (coMa.length) {
     html += '<div class="card" style="padding:12px 14px;background:#f0fdf4;border:1.5px solid #86efac">' +
       '<div style="font-size:13px;color:#15803d;font-weight:800">ĐÃ CÓ ' + (coMa.length > 1 ? coMa.length + ' MÃ' : 'MÃ') + '</div>' +
-      (DXM.cai.la_duyet && coMa.length > 1 ? '<div class="row2" style="margin-top:9px"><button class="btn gh" id="dxmPanHet" style="margin:0;' + DXM_NUT + '">Cả ' + coMa.length + ' mã sang Pancake</button>' +
-        '<button class="btn gh" id="dxmWebHet" style="margin:0;' + DXM_NUT + '">Cả ' + coMa.length + ' size lên web</button></div>' : '') +
+      (DXM.cai.la_duyet && coMa.length > 1 ? '<button class="btn gh" id="dxmWebHet" style="margin:9px 0 0;' + DXM_NUT + '">Cả ' + coMa.length + ' size lên web</button>' : '') +
       coMa.map(function (x) {
         return '<div style="margin-top:10px"><div style="font-size:16px;font-weight:800">' + h(x.ma_mon) + (coMa.length > 1 ? ' <span style="font-weight:600">· ' + h(x.ngan) + '</span>' : '') + '</div>' +
-          (DXM.cai.la_duyet ? '<div class="row2" style="margin-top:6px"><button class="btn gh" data-dxmpan="' + h(x.ma_mon) + '" style="margin:0;' + DXM_NUT + '">Sang Pancake</button>' +
-            '<button class="btn gh" data-dxmweb="' + h(x.ma_mon) + '" style="margin:0;' + DXM_NUT + '">Đưa lên web</button></div>' +
-            '<div id="dmBao_' + h(x.ma_mon) + '" style="font-size:13px;margin-top:4px;line-height:1.5"></div>' +
+          (DXM.cai.la_duyet ? '<button class="btn gh" data-dxmweb="' + h(x.ma_mon) + '" style="margin:6px 0 0;' + DXM_NUT + '">Đưa lên web</button>' +
             '<div id="dxmWebBao_' + h(x.ma_mon) + '" style="font-size:13px;line-height:1.5"></div>' : '') + '</div>';
       }).join('') + '</div>';
   }
@@ -620,22 +617,18 @@ function scrDxmPhieu(name) {
   noi('dxmDuyet', function () { dxmDuyet(); });
   noi('dxmTra', dxmTra);
   noi('dxmHuy', dxmHuy);
-  var nutMa = function (loai, ma) { return b.querySelector('[data-dxm' + loai + '="' + ma + '"]'); };
-  var chay = { pan: function (ma) { return dmDayMot(ma, nutMa('pan', ma), 0); }, web: function (ma) { return dmWebMot(ma, nutMa('web', ma), 'dxmWebBao_' + ma); } };
-  coMa.forEach(function (x) {
-    ['pan', 'web'].forEach(function (l) { var o = nutMa(l, x.ma_mon); if (o) o.onclick = function () { chay[l](x.ma_mon); }; });
-  });
+  var nutWeb = function (ma) { return b.querySelector('[data-dxmweb="' + ma + '"]'); };
+  var lenWeb = function (ma) { return dmWebMot(ma, nutWeb(ma), 'dxmWebBao_' + ma); };
+  coMa.forEach(function (x) { var o = nutWeb(x.ma_mon); if (o) o.onclick = function () { lenWeb(x.ma_mon); }; });
   /* Lần lượt từng mã, không gửi cùng lúc: web gom các size cùng tên vào một bánh. Mã đã xong
      (nút đã khoá) thì bỏ qua, nên bấm lại chỉ làm phần còn thiếu. */
-  [['dxmPanHet', 'pan'], ['dxmWebHet', 'web']].forEach(function (c) {
-    noi(c[0], async function () {
-      var nut = this; nut.disabled = true;
-      for (var i = 0; i < coMa.length; i++) {
-        var o = nutMa(c[1], coMa[i].ma_mon);
-        if (o && !o.disabled && o.textContent !== 'Kiểm lại') await chay[c[1]](coMa[i].ma_mon);
-      }
-      nut.disabled = false;
-    });
+  noi('dxmWebHet', async function () {
+    var nut = this; nut.disabled = true;
+    for (var i = 0; i < coMa.length; i++) {
+      var o = nutWeb(coMa[i].ma_mon);
+      if (o && !o.disabled) await lenWeb(coMa[i].ma_mon);
+    }
+    nut.disabled = false;
   });
   if (sua) {
     var ot = document.getElementById('dxmTen');

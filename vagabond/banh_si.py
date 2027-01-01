@@ -20,7 +20,7 @@ NƠI LƯU GIÁ RIÊNG (vì sao không để chung bảng giá bán mặc định
 ==============================================================
 Item Price có ô `customer`, lõi ERPNext lọc đúng theo khách. Nhưng ba chỗ cũ
 của app đọc bảng giá bán mặc định mà KHÔNG lọc khách: chon_mon._gia_ban (giá
-hiện trên web), pancake_sp._gia_niem_yet (giá đẩy sang Pancake), doi_soat
+hiện trên web), doi_soat
 (ghi đè giá theo mã). Để giá riêng chung bảng đó là giá sỉ của một quán có
 thể thành giá công khai trên web hay trên Pancake. Nên giá riêng nằm ở MỘT
 bảng giá bán RIÊNG "Giá sỉ theo khách" (BANG_GIA), mỗi dòng mang `customer`.

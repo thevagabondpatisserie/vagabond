@@ -1164,7 +1164,7 @@ function srvErr(status, body) {
 }
 /* Hạn giờ cho MỌI lời gọi máy chủ (anh Việt báo 18/08/2026).
 
-   Triệu chứng: bấm Đồng bộ Pancake thì màn đứng im ở khung chờ, mãi mãi.
+   Triệu chứng: bấm Kéo đơn ngay thì màn đứng im ở khung chờ, mãi mãi.
    Đọc bản ghi thì thấy máy chủ chạy xong cả ba lần anh bấm, mà màn vẫn nằm
    ở khung chờ. Nguyên nhân: fetch KHÔNG có hạn giờ mặc định, nên một lần
    mạng chập giữa chừng là lời hứa treo vĩnh viễn, không thành công cũng

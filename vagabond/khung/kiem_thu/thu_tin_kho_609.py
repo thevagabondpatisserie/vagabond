@@ -400,7 +400,7 @@ def _don_web():
 	la("món cắt ở 5", (d[2], d[7]), ("Bánh 0 x2", "+1 món khác"))
 	# v613 (anh Việt 27/10/2026): tin đơn hàng không hiện tiền; phí chưa rõ vẫn nói Sales báo phí.
 	la("phí chưa rõ: không tiền, nói Sales báo phí", d[8], "Phí giao CHƯA RÕ (đơn vị giao không báo được), Sales báo phí khi gọi khách")
-	la("mã Pancake", d[9:], ["Đã vào Pancake, mã PK-77"])
+	la("mã Pancake", d[9:], ["Đã vào sổ đơn, mã PK-77"])
 	dung("không lộ họ tên đầy đủ", not any("Nguyễn Văn An" in x for x in d))
 	# Bốn trạng thái phí, chạy đúng hàm quyet_phi_giao thật.
 	mp = quyet_phi_giao(1200000, 1000000, False, None)
@@ -475,7 +475,7 @@ def _noi_day():
 	dung("truyền nguyên phi, không ép phí chưa rõ thành 0 (Codex #495)", ast.unparse(goi[0].args[8]) == "phi" and "or 0" not in ast.unparse(goi[0]))
 	# Lời gọi nằm trong nhánh da_nhan: tìm If bao quanh.
 	bao_quanh = [n for n in ast.walk(td) if isinstance(n, ast.If) and any(c is goi[0] for c in ast.walk(n)) and "da_nhan" in ast.unparse(n.test)]
-	dung("chỉ khi Pancake đã nhận", len(bao_quanh) >= 1)
+	dung("chỉ khi sổ đơn đã nhận", len(bao_quanh) >= 1)
 
 
 @ca("#610 tin nhắc hàng về chưa có hoá đơn chỉ xét phiếu nhập từ 01/11/2026 (anh Việt chốt 23/11/2026)")

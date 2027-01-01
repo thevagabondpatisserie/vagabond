@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1338
+- Đơn lên từ Pancake đã chép về ERP
+- Lên đơn đặt bánh ngay trong ERP
+Mới: Đơn hàng, danh mục món và ảnh món nằm hẳn trong ERP. Đơn cũ chưa giao tự chép về, giữ nguyên số, sửa, huỷ, gửi mã QR như đơn mới. | Đơn lên từ Pancake đã chép về ERP
+Mới: Món tạo ở Danh mục là lên đơn được ngay, đưa ra web bằng nút Đưa lên web. Không còn nút Sang Pancake. | Đơn lên từ Pancake đã chép về ERP
+Việc Sales / Quầy: Không lên đơn bên Pancake nữa, bấm + Tạo đơn ở màn Đơn hàng hoặc thẻ Tạo đơn trong Madeleine. Thấy chuông báo đơn vừa lên bên Pancake thì mở đơn kiểm lại. | Đơn lên từ Pancake đã chép về ERP
+Việc Marketing: Đổi ảnh, mô tả bánh thì sửa ở thẻ Bánh hoặc hồ sơ món trong ERP, web tự theo. | Đơn lên từ Pancake đã chép về ERP
+
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
@@ -928,10 +936,10 @@ Việc Kế toán / Thu mua: Thu mua xem dòng Đặt mua và theo đơn mua qu�
 ## v1162
 - Đơn hàng: gợi ý sẵn người giao, hãng xe
 - Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
-- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+- Lên đơn đặt bánh ngay trong ERP
 Mới: Đơn cần phân công có sẵn gợi ý người giao hoặc hãng xe kèm lý do, đứng đầu bảng Phân công giao hàng, Sales bấm là xong. | Đơn hàng: gợi ý sẵn người giao, hãng xe
 Mới: Còn 90 phút tới giờ giao mà khách chưa trả tiền thì điện thoại của Sales đang trong ca nhận thông báo để gửi lại mã QR. | Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
-Mới: Đơn đang giao mà khách mới trả tiền thì Sales vẫn mở đơn bấm Ghi đã trả hoặc Mã QR, link được. Đơn đã giao xong hoặc đã ghi sổ vẫn khoá. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Đơn đang giao mà khách mới trả tiền thì Sales vẫn mở đơn bấm Ghi đã trả hoặc Mã QR, link được. Đơn đã giao xong hoặc đã ghi sổ vẫn khoá. | Lên đơn đặt bánh ngay trong ERP
 Việc Sales / Quầy: Nhân viên giao hàng nhớ chấm công vào ca thì mới có tên trong gợi ý. | Đơn hàng: gợi ý sẵn người giao, hãng xe
 
 ## v1161
@@ -969,12 +977,12 @@ Việc Kế toán / Thu mua: Ở Gom yêu cầu mua, món có chip Xin hai lần
 ## v1156
 - Madeleine: huỷ đơn, báo khách và hoàn tiền
 - Sửa, huỷ đơn đặt bánh trong ERP
-- Hoàn tiền đơn Pancake đã huỷ
+- Hoàn tiền đơn đặt đã huỷ
 Mới: Madeleine có nút Huỷ đơn ở từng đơn và ở thẻ Sửa đơn. Hệ thống chọn sẵn lý do theo tin khách, soạn sẵn tin báo khách, tự khoá mã QR, trả bánh, huỷ vận đơn, báo Bếp. | Madeleine: huỷ đơn, báo khách và hoàn tiền
 Mới: Khách đã chuyển khoản thì huỷ xong hồ sơ hoàn tiền tự mở, điền sẵn tài khoản khách nhắn trong chat và ảnh khung chat. | Madeleine: huỷ đơn, báo khách và hoàn tiền
-Sửa: Đơn trả bằng thẻ hoặc tiền mặt rồi huỷ nay nằm trong danh sách chờ hoàn, trước đây không hiện là còn phải hoàn. | Hoàn tiền đơn Pancake đã huỷ
+Sửa: Đơn trả bằng thẻ hoặc tiền mặt rồi huỷ nay nằm trong danh sách chờ hoàn, trước đây không hiện là còn phải hoàn. | Hoàn tiền đơn đặt đã huỷ
 Việc Sales / Quầy: Khách xin huỷ thì bấm Huỷ đơn ngay trong chat, đọc lý do và tin báo khách rồi xác nhận. Không cần nhắn riêng cho Bếp. | Madeleine: huỷ đơn, báo khách và hoàn tiền
-Việc Kế toán / Thu mua: Đơn trả thẻ, tiền mặt đã huỷ thì hoàn theo đúng cách khách trả, rồi mở đơn ở màn Đơn đã huỷ chờ hoàn, bấm Đã hoàn xong. | Hoàn tiền đơn Pancake đã huỷ
+Việc Kế toán / Thu mua: Đơn trả thẻ, tiền mặt đã huỷ thì hoàn theo đúng cách khách trả, rồi mở đơn ở màn Đơn đã huỷ chờ hoàn, bấm Đã hoàn xong. | Hoàn tiền đơn đặt đã huỷ
 
 ## v1155
 - Soát và duyệt đợt dự chi công nợ
@@ -1352,8 +1360,8 @@ Việc Bếp / Kho: Đếm xong xem lại đơn vị (gram hay kg) rồi bấm C
 Việc Kế toán / Thu mua: Không phải duyệt phiếu Đếm hôm nay nữa. Chỉ xử phiếu máy báo chưa vào sổ được và phiếu kiểm kê lập tay. | Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
 
 ## v1084
-- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
-Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên đơn
+Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên đơn
 
 ## v1082
 - Madeleine: tên người đặt tự điền kèm cách xưng hô
@@ -1721,9 +1729,9 @@ Việc Bếp / Kho: Xin mua chọn mã chung, cần đúng hãng nào thì ghi �
 Việc Kế toán / Thu mua: Gom yêu cầu mua có dòng cam Chưa thấy ghi hãng được mua thì xem lại hãng trước khi chốt đơn. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 
 ## v1018
-- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
-Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
-Việc Sales / Quầy: Khách xin dĩa nĩa thì bấm số bộ trên thẻ Tạo đơn, đừng ghi vào ghi chú, bếp mới thấy số để chuẩn bị. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+- Lên đơn đặt bánh ngay trong ERP
+Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP
+Việc Sales / Quầy: Khách xin dĩa nĩa thì bấm số bộ trên thẻ Tạo đơn, đừng ghi vào ghi chú, bếp mới thấy số để chuẩn bị. | Lên đơn đặt bánh ngay trong ERP
 
 ## v1017
 - Gửi link từng mục trên web đặt bánh
@@ -1759,7 +1767,7 @@ Mới: Nút báo có bản mới đổi sang hình lấp lánh để không lẫ
 - Khách của Sales trả tiền tại quầy
 - Đối soát tiền COD shipper nộp về
 Sửa: Khách cọc trước một phần thì Vận đơn ghi đúng phần còn lại phải thu, không còn thu thiếu hay thu cả đơn. | Đối soát tiền COD shipper nộp về
-Sửa: Khách đã trả online trên đơn web thì Vận đơn không ghi phải thu lần hai, kể cả khi Pancake chưa nhận khoản đó. | Đơn web khách trả thẻ OnePay ghi lên Pancake
+Sửa: Khách đã trả online trên đơn web thì Vận đơn không ghi phải thu lần hai, kể cả khi Pancake chưa nhận khoản đó. | Đơn web khách trả thẻ OnePay ghi lên đơn
 Mới: Thẻ Thu tại quầy nhận mọi đơn Pancake (Zalo, Instagram, Facebook), không chỉ đơn web. | Khách của Sales trả tiền tại quầy
 Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy mở Đơn giao của quầy, thẻ Thu tại quầy, bấm Thu ở đúng đơn. | Khách của Sales trả tiền tại quầy
 
@@ -1901,15 +1909,15 @@ Việc Kế toán / Thu mua: Nối Zalo với app nếu chưa nối. Có thông 
 Việc Marketing: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
 
 ## v983
-- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+- Lên đơn đặt bánh ngay trong ERP
 - Sửa, huỷ đơn đặt bánh trong ERP
-- Bỏ Pancake, chuyển mọi đơn vào ERP
+- Đơn lên từ Pancake đã chép về ERP
 - Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
-Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
-Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Bỏ Pancake, chuyển mọi đơn vào ERP
+Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP
+Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Đơn lên từ Pancake đã chép về ERP
 Mới: Bấm Tạo đơn thì hệ thống chặn ngày giờ đã qua, nhắc đơn trùng số cùng ngày, giao gấp dưới 3 giờ, thiếu bánh hôm nay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
 Mới: Sales chốt đơn trên thẻ tự sang ô Người bán của hoá đơn để tính hoa hồng, không phải gán tay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
-Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Tạo đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Tạo đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP
 
 ## v982
 - Điền giúp cả bài đăng
@@ -2647,7 +2655,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Madeleine: form và Gửi món chỉ có món bán lẻ
 
 ## v789
-- Madeleine: đơn huỷ trên Pancake tự báo Đã huỷ
+- Madeleine: huỷ đơn, báo khách và hoàn tiền
 
 ## v788
 - Không đổi thao tác: nút Chấm công lớn đầu phân hệ Nhân sự đổi sang nền xanh ngọc sáng, đồng hồ nằm đúng giữa vòng tròn
@@ -2878,7 +2886,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Lịch làm việc và gửi yêu cầu
 - Xếp lịch làm việc theo tuần
 - Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
-- Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ bên Pancake tự huỷ trên web
+- Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ tự huỷ trên web
 
 ## v718
 - Gắn sao kê ngân hàng cho bút toán
@@ -2894,7 +2902,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Tiêu đề và mô tả trên Google của từng trang
 
 ## v715
-- Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
+- Tặng quà khách VIP: Lên đơn tặng và Sao chép đơn tặng
 - Tặng quà khách VIP: Huỷ tặng, Đã nhận và hoá đơn Hàng tặng
 
 ## v714
@@ -2921,7 +2929,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Đọc Lịch dự chi và lịch chi hằng tháng
 
 ## v710
-- Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
+- Tặng quà khách VIP: Lên đơn tặng và Sao chép đơn tặng
 - Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
 
 ## v709
@@ -3065,7 +3073,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Voucher Grab Dine-Out: giảm đúng phần tiệm chịu
 - Tin Zalo đối soát: tệp đọc lỗi gửi nhóm Hệ thống
 - Web đặt bánh: ngày đã chọn hết bánh thì báo hết, không tự đổi ngày
-- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên đơn
 
 ## v677
 - Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn
@@ -3172,7 +3180,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 
 ## v659
 - Khách trả một đơn bằng nhiều phương thức
-- Đơn web chuyển khoản: Pancake ghi MBBank, máy không ghi thêm
+- Đơn web khách trả thẻ OnePay ghi lên đơn
 - In bảng quà chào mừng để ở quầy
 - Thanh Đang xem và bảng chọn mục trên trang đặt bánh
 
@@ -3273,7 +3281,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v645
 - Cấp mã đền bù cho khách gặp sự cố
 - Ưu đãi đơn đầu tiên trên web: bật, tắt, mức giảm, mã Zalo
-- Đơn web khách trả thẻ OnePay ghi lên Pancake
+- Đơn web khách trả thẻ OnePay ghi lên đơn
 - Biên tập menu theo điểm bán và ảnh món
 - Áp mã quà chỉ người nhận được dùng
 - Bật tin Zalo tự động cho khách
@@ -3305,7 +3313,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v638
 - Nhận đơn khách gọi món tại bàn qua QR
 - Xem hoa hồng giới thiệu của nhân viên
-- Đơn web khách trả thẻ OnePay ghi lên Pancake
+- Đơn web khách trả thẻ OnePay ghi lên đơn
 
 ## v637
 - Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh

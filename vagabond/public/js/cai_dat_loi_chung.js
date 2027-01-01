@@ -86,11 +86,11 @@ var VGB_ZALO_TIN_GOP = {
 	v8_bh: ['Bán hàng, cửa hàng', 'Khách tại bàn cần quầy', 'Gồm: Khách gọi món tại bàn qua QR; Bàn đã chuyển khoản, bill tự chốt; Khách cần trợ giúp tại bàn; Hàng tặng chờ quản lý duyệt tại quầy; Đơn tặng chưa khai xong hoặc bị từ chối.', 'Việc cần làm', ['bh_goi_mon_tai_ban', 'bh_ban_da_chuyen_khoan', 'bh_khach_can_tro_giup', 'bh_tang_cho_ql', 'bh_tang_can_khai']],
 	v9_bh: ['Bán hàng, cửa hàng', 'Bánh khách đặt: ngày mai còn thiếu, menu đặt trước chờ duyệt', 'Gồm: Bánh khách đặt ngày mai còn thiếu; Menu đặt trước trên web chờ duyệt.', 'Việc cần làm', ['bh_banh_thieu_ngay_mai', 'bh_menu_dat_truoc']],
 	v14_bh: ['Bán hàng, cửa hàng', 'Hàng cửa hàng xin đã đặt mà trễ hẹn', 'Gồm: Hàng cửa hàng xin đã đặt mà trễ hẹn (08:00).', 'Việc cần làm', ['bh_hang_cho_ve']],
-	v16_bh: ['Bán hàng, cửa hàng', 'Đơn web treo chưa vào Pancake', 'Gồm: Đơn web treo quá 30 phút chưa vào Pancake.', 'Việc cần làm', ['bh_don_web_treo']],
-	c4_bh: ['Bán hàng, cửa hàng', 'Sales cần kiểm đơn ngay', 'Gồm: Lỗi kiểm tồn khi khách đặt web; Thông tin xuất hoá đơn sai, đơn chưa ghi sổ; Đơn web lệch tổng tiền trên Pancake; Không lấy được phí giao Ahamove.', 'Cảnh báo khẩn', ['bh_ton_web_loi', 'bh_thong_tin_hd_sai', 'bh_pancake_lech_tong', 'bh_ahamove_phi']],
+	v16_bh: ['Bán hàng, cửa hàng', 'Đơn web treo chưa vào sổ đơn', 'Gồm: Đơn web treo quá 30 phút chưa vào sổ đơn.', 'Việc cần làm', ['bh_don_web_treo']],
+	c4_bh: ['Bán hàng, cửa hàng', 'Sales cần kiểm đơn ngay', 'Gồm: Lỗi kiểm tồn khi khách đặt web; Thông tin xuất hoá đơn sai, đơn chưa ghi sổ; Đơn web lệch tổng tiền trong sổ đơn; Không lấy được phí giao Ahamove.', 'Cảnh báo khẩn', ['bh_ton_web_loi', 'bh_thong_tin_hd_sai', 'bh_pancake_lech_tong', 'bh_ahamove_phi']],
 	c7_bh: ['Bán hàng, cửa hàng', 'Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh', 'Gồm: Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh.', 'Cảnh báo khẩn', ['bh_bao_tri']],
 	b3_bh: ['Bán hàng, cửa hàng', 'Bánh có sẵn hôm nay', 'Gồm: Bánh có sẵn hôm nay, kèm ảnh bánh.', 'Bản tin', ['bh_banh_co_san']],
-	b4_bh: ['Bán hàng, cửa hàng', 'Đơn web từng đơn', 'Gồm: Đơn web khách đã thanh toán online; Đơn web mới đã vào Pancake.', 'Bản tin', ['bh_don_web_da_tra', 'bh_don_web_moi']],
+	b4_bh: ['Bán hàng, cửa hàng', 'Đơn web từng đơn', 'Gồm: Đơn web khách đã thanh toán online; Đơn web mới đã vào sổ đơn.', 'Bản tin', ['bh_don_web_da_tra', 'bh_don_web_moi']],
 	v3_bep: ['Bếp', 'Đề xuất món, công thức của Bếp: đã có mã hoặc bị trả lại', 'Gồm: Kế toán trả lại phiếu đề xuất công thức; Đề xuất món mới: đã có mã hoặc bị trả lại.', 'Việc cần làm', ['bep_cong_thuc_tra_lai', 'bep_mon_moi']],
 	v4_bep: ['Bếp', 'Đơn thiết kế riêng đã cọc, đơn event cho bếp', 'Gồm: Đơn thiết kế riêng đã cọc, lên lịch bếp; Đơn event mới, đổi món, huỷ; đơn đặt trước huỷ.', 'Việc cần làm', ['bep_tkr_da_coc', 'bep_event']],
 	v5_bep: ['Bếp', 'Đơn sỉ web cần làm', 'Gồm: Đơn sỉ web cần làm.', 'Việc cần làm', ['bep_si_don']],
@@ -182,8 +182,8 @@ var VGB_ZALO_TIN = {
 	kt_ds_phi_cao: ['Hoá đơn, kế toán', 'Đối tác thu phí cao hơn biểu phí hợp đồng', 'Ngay khi báo cáo Shinhan POS có giao dịch bị thu phí cao hơn biểu phí khai trong Cài đặt.'],
 	kt_ds_don_thieu_erp: ['Hoá đơn, kế toán', 'Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30)', '08:30 mỗi sáng: giao dịch bán trong báo cáo đối tác ngày hôm qua chưa nối được với đơn hay bill nào.'],
 	kt_ds_bill_lech: ['Hoá đơn, kế toán', 'Bill thẻ, sàn không khớp báo cáo đối tác (08:30)', '08:30 mỗi sáng: bill chọn thẻ, sàn mà báo cáo đối tác không có, sai mã chuẩn chi hoặc lệch tiền.'],
-	bh_don_web_treo: ['Bán hàng, cửa hàng', 'Đơn web treo quá 30 phút chưa vào Pancake', 'Đơn đặt bánh trên web quá 30 phút mà chưa tạo được trên Pancake.'],
-	bh_don_web_da_tra: ['Bán hàng, cửa hàng', 'Đơn web khách đã thanh toán online', 'Khách trả web xong (chuyển khoản hoặc thẻ): mã đơn, cách trả, COD trên Pancake đã giảm chưa.'],
+	bh_don_web_treo: ['Bán hàng, cửa hàng', 'Đơn web treo quá 30 phút chưa vào sổ đơn', 'Đơn đặt bánh trên web quá 30 phút mà chưa tạo được trong sổ đơn.'],
+	bh_don_web_da_tra: ['Bán hàng, cửa hàng', 'Đơn web khách đã thanh toán online', 'Khách trả web xong (chuyển khoản hoặc thẻ): mã đơn, cách trả, COD trong sổ đơn đã giảm chưa.'],
 	bh_ton_web_loi: ['Bán hàng, cửa hàng', 'Lỗi kiểm tồn khi khách đặt web', 'Phép kiểm tồn bánh lỗi lúc khách đặt; Sales kiểm lại tồn trước khi xác nhận.'],
 	bh_ahamove_huy: ['Bán hàng, cửa hàng', 'Tài xế Ahamove huỷ hoặc giao thất bại', 'Tài xế huỷ hoặc giao không được, vận đơn về Chờ giao để phân công lại.'],
 	bh_goi_mon_tai_ban: ['Bán hàng, cửa hàng', 'Khách gọi món tại bàn qua QR', 'Khách quét QR trên bàn và gọi món; quầy nhận đơn trên màn Tính tiền trong 10 phút.'],
@@ -207,9 +207,9 @@ var VGB_ZALO_TIN = {
 	bh_si_da_tt: ['Bán hàng, cửa hàng', 'Đơn sỉ web đã nhận tiền', 'Tiền đơn sỉ trả trước đã về, máy lập phiếu thu chờ kế toán ghi sổ; Sales xác nhận ngày giao.'],
 	bh_si_gia_hd: ['Bán hàng, cửa hàng', 'Giá hợp đồng sỉ đã duyệt hoặc bị trả lại', 'Kế toán đã duyệt hoặc trả lại giá hợp đồng Sales gửi cho một quán sỉ.'],
 	bh_si_hd_het_han: ['Bán hàng, cửa hàng', 'Giá hợp đồng sỉ sắp hết hạn', '15 ngày trước khi giá hợp đồng của quán hết hạn; hết hạn thì quán trả giá bảng được gán.'],
-	bh_pancake_lech_tong: ['Bán hàng, cửa hàng', 'Đơn web lệch tổng tiền trên Pancake', 'Tổng tiền trên Pancake khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.'],
+	bh_pancake_lech_tong: ['Bán hàng, cửa hàng', 'Đơn web lệch tổng tiền trong sổ đơn', 'Tổng tiền trong sổ đơn khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.'],
 	bh_ahamove_phi: ['Bán hàng, cửa hàng', 'Không lấy được phí giao Ahamove', 'Trang đặt bánh không tính được phí giao vì Ahamove không trả lời.'],
-	bh_don_web_moi: ['Bán hàng, cửa hàng', 'Đơn web mới đã vào Pancake', 'Khách vừa đặt trên web: giờ nhận, món, tổng tiền, miễn phí giao hay không.'],
+	bh_don_web_moi: ['Bán hàng, cửa hàng', 'Đơn web mới đã vào sổ đơn', 'Khách vừa đặt trên web: giờ nhận, món, tổng tiền, miễn phí giao hay không.'],
 	bh_hoan_tien_xong: ['Bán hàng, cửa hàng', 'Đã hoàn tiền cho khách', 'Kế toán đã chuyển xong tiền hoàn, Sales báo khách.'],
 	bh_banh_thieu_ngay_mai: ['Bán hàng, cửa hàng', 'Bánh khách đặt ngày mai còn thiếu', '17:00 và 21:00 (sửa được): món khách đặt ngày mai mà tồn và bếp đã lên chưa đủ.'],
 	bh_mon_moi: ['Bán hàng, cửa hàng', 'Đề xuất món mới: đã có mã hoặc bị trả lại', 'Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.'],
@@ -395,7 +395,7 @@ var VGB_CD = (function () {
 		{ hau: 'Tiền chuyển khoản không tự về app, phải đối chiếu tay.', ten: 'SePay ngân hàng', canMot: [['sepay_khoa'], ['sepay_khoa_2'], ['sepay_hmac'], ['sepay_hmac_2'], ['sepay_hmac_3']], bat: 'sepay_bat', toi: 'sepay_bat', muc: 'sec_sepay' },
 		// v633 onepay.dung_duoc: bật và đủ cổng, Merchant ID, Access Code, Hash code.
 		{ hau: 'Phiếu đề nghị thanh toán chưa có mã trả bằng thẻ.', ten: 'Thẻ OnePay', can: ['onepay_cong', 'onepay_merchant', 'onepay_access_code', 'onepay_hash_code'], bat: 'onepay_bat', toi: 'onepay_bat', muc: 'sec_onepay' },
-		{ hau: 'Không kéo được đơn Pancake về doanh số.', ten: 'Pancake', can: ['pancake_api_key', 'pancake_shop_id'], toi: 'pancake_api_key', muc: 'sec_pancake' },
+		{ hau: 'Không kéo được đơn về doanh số.', ten: 'Pancake', can: ['pancake_api_key', 'pancake_shop_id'], toi: 'pancake_api_key', muc: 'sec_pancake' },
 		// Codex #433 vòng 3: "đã khai" phải đủ MỌI ô máy chủ đòi, không thì chip xanh
 		// cho một cấu hình chắc chắn hỏng. Mỗi dòng ghi chỗ máy chủ kiểm.
 		// van_don.py: key(ahamove_api_key) and ahamove_base and ahamove_mobile
@@ -672,7 +672,7 @@ var VGB_CD = (function () {
 		dong.push(demDs('vgb_mau_in_quay', 'Mẫu in của quầy', 'mẫu', '/mau-in'));
 		dong.push(demDs('vgb_can_tem', 'Cân in tem', 'cân'));
 		var nhip = docJson(doc.vgb_pancake_nhip);
-		var nhipDong = { ten: 'Nhịp kéo đơn Pancake', duong: '/phan-he-cai-dat', o: 'vgb_pancake_nhip' };
+		var nhipDong = { ten: 'Nhịp kéo đơn', duong: '/phan-he-cai-dat', o: 'vgb_pancake_nhip' };
 		if (nhip && typeof nhip === 'object') {
 			nhipDong.ghi = co(nhip.loi) ? 'Lần gần nhất báo lỗi' : ('Kéo được lần cuối ' + (nhip.ok_luc_nao || '?'));
 			if (co(nhip.loi)) nhipDong.loi = 1;

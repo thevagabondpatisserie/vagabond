@@ -336,6 +336,8 @@ from vagabond.khung.kiem_that import thu_ra_app_976  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_doi_chieu_ncc_977  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cong_ncc_1060  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_so_don_erp_965  # noqa: F401,E402
+# v1338 gỡ hẳn Pancake: bản vá, chép đơn cũ, bàn giao.
+from vagabond.khung.kiem_that import thu_go_pancake_1338  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_noi_tien_don_1124  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tk_rieng_1145  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_huy_don_1149  # noqa: F401,E402
@@ -419,7 +421,6 @@ from vagabond.khung.kiem_that import thu_don_hom_truoc_1132  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bill_quay_cu_1229  # noqa: F401,E402
 # v1144 Zalo riêng chỉ chủ số Zalo xem: hook quyền, mã hoá, cửa màn chat trên bảng thật.
 from vagabond.khung.kiem_that import thu_chat_rieng_1144  # noqa: F401,E402
-from vagabond.khung.kiem_that import thu_anh_mon_nen_1103  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_toc_do_1146  # noqa: F401,E402
 # v1114 đổi điểm tích lũy trên bill Tạm tính (Order QR), bill tạm tính ngày trước.
 from vagabond.khung.kiem_that import thu_doi_diem_bill_1114  # noqa: F401,E402

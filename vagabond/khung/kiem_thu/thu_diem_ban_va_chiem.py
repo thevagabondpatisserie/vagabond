@@ -511,7 +511,7 @@ def _sales_khong_ve_qr_pancake():
 	i_ve = than.find("posQrUrl")
 	dung("chặn nằm trước chỗ dựng ảnh QR", 0 <= i_chan < i_ve)
 	# Va phai noi ro vi sao, khong thi sales lai tuong app hong.
-	dung("nói rõ Pancake đã cấp tài khoản riêng", "Pancake đã cấp riêng" in than)
+	dung("nói rõ mã QR gửi từ màn Đơn hàng", "gửi từ màn Đơn hàng" in than)
 
 
 @ca("man Sales: phep soi nguon Pancake doi CA nguon LAN so don")
@@ -524,7 +524,7 @@ def _soi_dung_don_pancake():
 	dung("soi nguồn đơn", "custom_nguon" in than)
 	# Nguon Pancake ma KHONG co so don thi khong phai don dong bo ve, do la
 	# don nhap tay chon nguon Pancake - don do van can QR that.
-	dung("soi cả số đơn Pancake", "custom_pancake_display_id" in than)
+	dung("soi cả số đơn", "custom_pancake_display_id" in than)
 
 
 @ca("man bill quay: don Pancake cung khong ve QR, va khong in QR len phieu")

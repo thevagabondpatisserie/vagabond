@@ -133,7 +133,7 @@ var XEM = { doi: 1, tong_cu: 535000, tong_moi: 500000, da_tra: 535000, chenh: { 
   a.den(); await mo(a, L1); await chon(a, 'doigiao');
   la('khách cần giao: mở thẻ Sửa đơn chọn sẵn giao, chưa phân công', [goi(a), a.g.S.stack[a.g.S.stack.length - 1].toString().indexOf('scrTaoDonNgoai(ma, 1)') >= 0], [[], true]);
   await a.mo(); a.toast = []; await mo(a, '101001'); await chon(a, 'doigiao');
-  la('đơn Pancake cũ: chỉ đúng chỗ đổi', [goi(a), /Pancake POS/.test(a.toast[0])], [[], true]);
+  la('đơn cũ mang dãy số: mở thẻ Sửa đơn như đơn mới', [goi(a), a.g.S.stack[a.g.S.stack.length - 1].toString().indexOf('scrTaoDonNgoai(ma, 1)') >= 0], [[], true]);
 
   /* Giao sang tự lấy. */
   await a.mo(); a.dap['sua_don.doi_tu_lay'] = XEM;
@@ -153,7 +153,7 @@ var XEM = { doi: 1, tong_cu: 535000, tong_moi: 500000, da_tra: 535000, chenh: { 
   a.dap['sua_don.doi_tu_lay'] = new Error('Đơn vừa được đổi ở máy khác.'); await chon(a, 'doi');
   la('đổi đơn hỏng thì không gắn điểm', [goi(a).map(function (x) { return x[0]; }), /máy khác/.test(a.toast[0])], [['sua_don.doi_tu_lay'], true]);
   a.dap['sua_don.doi_tu_lay'] = XEM; await mo(a, '101002'); await chon(a, 'diem:TCV');
-  la('đơn Pancake cũ: gắn thẳng', goi(a), [['van_don.gan_shipper', { name: 'VD-101002', diem: 'TCV' }]]);
+  la('đơn cũ mang dãy số: tính tiền trước như đơn mới', goi(a), [['sua_don.doi_tu_lay', { ma: '101002', diem: 'TCV', xem: 1 }]]);
 
   g.sdd.chon = { de: 'gop', ngay: '', ds: {} };
   la('Chọn tất cả để gộp chuyến bỏ đơn hẹn tự lấy', g.sddChonDuoc(a.ds).map(function (r) { return r.ma; }), [G1, '101002']);

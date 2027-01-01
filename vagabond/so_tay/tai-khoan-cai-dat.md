@@ -1150,24 +1150,24 @@ Từ khoá: Pancake còn giữ, chưa gửi được Instagram, sót tin Instagr
 |---|---|
 | Cuộc chat này Pancake còn giữ nên app chưa gửi được. | Trả lời khách này trên Pancake. Hai bên nghỉ nhắn 24 giờ thì tin sau về app |
 
-## Bỏ Pancake, chuyển mọi đơn vào ERP
-Từ khoá: bỏ Pancake, công tắc chuyển đơn, ngày chuyển, sổ đơn ERP, quay lại Pancake, ngưng gói Pancake
+## Đơn lên từ Pancake đã chép về ERP
+Từ khoá: Pancake, đơn cũ, số đơn cũ, sổ đơn ERP, chép đơn, ngưng gói Pancake, ảnh món, danh mục sản phẩm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản trị hệ thống | Madeleine, bánh răng, Kết nối kênh | [[Lưu kết nối]] |
+| Sales, quản lý cửa hàng | Đơn hàng | [[+ Tạo đơn]] |
 
-**Các bước**
-1. Bật "Bỏ Pancake, lên đơn trong ERP". Chọn ngày bắt đầu, để trống là chuyển ngay khi lưu.
-2. Giữ "Vẫn đọc đơn cũ trên Pancake" bật, để đơn đã nằm trên Pancake còn hiện ở Đơn hàng, Kiểm bánh.
-3. Bấm [[Lưu kết nối]]. Từ 0 giờ ngày đã chọn, đơn web, chat, đơn tặng, đơn lên tay vào ERP.
-4. Dặn Sales thôi lên đơn trên Pancake, bấm + Tạo đơn ở màn Đơn hàng.
-5. Đơn cũ giao hết thì tắt "Vẫn đọc đơn cũ trên Pancake".
+Từ v1338 đơn hàng, danh mục món và ảnh món nằm hẳn trong ERP. Món tạo ở Danh mục là lên đơn được ngay, đưa ra web bằng [[Đưa lên web]]; không còn bước đẩy sang Pancake.
+
+**Máy tự làm một lần sau khi cập nhật**
+- Chép mọi đơn chưa giao từ Pancake về sổ đơn, giữ nguyên số đơn, món, giờ giao, tiền đã trả.
+- Chép ảnh món về máy chủ của mình.
+- Chép xong thì thôi đọc đơn bên Pancake. Trong 14 ngày sau đó máy còn dò lại: ai lỡ lên hay sửa đơn bên Pancake thì Sales nhận chuông.
 
 **Lưu ý**
-- Tắt công tắc: đơn mới lại lên Pancake; đơn đã vào ERP vẫn giao, thu tiền, ra hoá đơn đủ.
-- Chưa ngưng gói Pancake khi Facebook, Instagram còn nhận tin qua Pancake hoặc còn đơn cũ chưa giao.
-- Hoá đơn vẫn là bản nháp chờ Kế toán ghi sổ như trước.
+- Đơn cũ mở, sửa, huỷ, gửi mã QR, thu tiền như đơn mới.
+- Không lên đơn bên Pancake nữa. Bấm [[+ Tạo đơn]] ở màn Đơn hàng hoặc thẻ Tạo đơn trong Madeleine.
+- Chưa ngưng gói Pancake: tin TikTok, Zalo cá nhân và Zalo riêng vẫn đi qua đó.
 
 ## Nhận tin Facebook, Instagram, TikTok qua Pancake
 Từ khoá: Pancake, Meta, nguồn tin, tin nhắn Pancake, mã truy cập trang, Public API access token, mã trang, Facebook, Instagram, TikTok

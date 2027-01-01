@@ -108,7 +108,7 @@ def xem(ma=None, ht=None):
 	ra = {"ma": ma, "khoa": "", "ly_do_ds": don_huy.ly_do_chon(), "ly_do": "", "can_cu": "", "trung": [], "viec": [], "da_nhan": 0, "khac": "",
 		"tong_tra": 0, "tin": None}
 	if not cua_don.la_ma(ma):
-		return dict(ra, khoa="Đơn này lên trên Pancake từ trước nên huỷ trên Pancake. Máy tự cập nhật sang đây trong khoảng 30 phút.")
+		return dict(ra, khoa="Đơn này không có trong sổ đơn nên không huỷ ở đây được. Đơn đã có hoá đơn thì làm phiếu hoàn tiền ở màn Doanh thu.")
 	r, o = don_erp._doc(ma)
 	ra.update(ma=r.name, ten=o.get("bill_full_name") or "")
 	vd = frappe.db.get_value("Van Don", {"pancake_id": r.name}, ["trang_thai", "chuyen"], as_dict=True) or {}
@@ -147,7 +147,7 @@ def huy(ma=None, ly_do=None, gui_tin=0, chu=None, ht=None):
 	don_erp._kiem_ghi()
 	ma = str(ma or "").strip().upper()
 	if not cua_don.la_ma(ma):
-		frappe.throw("Đơn này lên trên Pancake từ trước nên huỷ trên Pancake.", title="Chưa huỷ được")
+		frappe.throw("Đơn này không có trong sổ đơn nên không huỷ ở đây được. Đơn đã có hoá đơn thì làm phiếu hoàn tiền ở màn Doanh thu.", title="Chưa huỷ được")
 	vua_ve = 0
 	if cint(frappe.db.get_value(cua_don.DT, ma, "trang_thai")) in S.DA_HUY:
 		kq = {"loi_nhan": "Đơn %s đã huỷ rồi." % ma, "lap": 1}

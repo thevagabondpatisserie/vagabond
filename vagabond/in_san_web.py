@@ -67,23 +67,22 @@ NHAN_MAC_DINH = {
 }
 # du-lieu.js cakesGoc(): danh mục nền của trang (thứ tự thẻ, tên hiện, nhãn theo mùa). Tên,
 # giá, ảnh thật do máy chủ làm tươi qua tron_mon; ca thu_in_san_715 so danh sách này với tệp JS.
-_CDN = "https://content.pancake.vn/"
 BANH_GOC = (
-	{"k": "CANDLE", "img": _CDN + "2-2606/2026/6/30/139b1df386ce67703afce4788cf08cdef7a420be.png",
+	{"k": "CANDLE", "img": "",
 		"sizes": ((12, 650000, "BAWC00139"), (16, 880000, "BAWC00140"), (18, 1100000, "BAWC00141"))},
-	{"k": "Phi Tử Tiếu", "img": _CDN + "2-2606/2026/6/15/91be1cf434f8adadd8782baab5422eee03463a84.png",
+	{"k": "Phi Tử Tiếu", "img": "",
 		"sizes": ((12, 660000, "BAWC00135"), (16, 880000, "BAWC00136"), (18, 1060000, "BAWC00137"), (20, 1300000, "BAWC00138"))},
 	{"k": "Roman de la Rose", "img": "", "seasonal": "Bánh theo mùa",
 		"sizes": ((12, 660000, "BAWC00066"), (16, 880000, "BAWC00067"), (18, 1060000, "BAWC00068"))},
-	{"k": "Kankin", "img": _CDN + "2-2604/2026/4/16/17b4c63d0601ba527e237131c0860ad0f167cb8b.jpg",
+	{"k": "Kankin", "img": "",
 		"sizes": ((12, 680000, "BAWC00122"), (16, 910000, "BAWC00123"), (18, 1090000, "BAWC00124"))},
-	{"k": "BOHOL Cheesecake", "img": _CDN + "2-2604/2026/4/8/85760695886bee709e8e23064b23c69891918140.jpg",
+	{"k": "BOHOL Cheesecake", "img": "",
 		"sizes": ((12, 600000, "BAWC00125"), (16, 750000, "BAWC00126"), (18, 1060000, "BAWC00120"))},
-	{"k": "MEKONG Cheesecake", "img": _CDN + "2-2604/2026/4/14/9a782d9a301b7f2be3bfd2891f699943f786ffdf.png",
+	{"k": "MEKONG Cheesecake", "img": "",
 		"sizes": ((12, 600000, "BAWC00117"), (16, 750000, "BAWC00118"), (18, 1060000, "BAWC00119"))},
-	{"k": "VERGER Cheesecake", "img": _CDN + "2-2605/2026/5/8/23464664f9a9f707557968343d22124a6f43a076.jpg",
+	{"k": "VERGER Cheesecake", "img": "",
 		"sizes": ((12, 600000, "BAWC00127"), (16, 750000, "BAWC00128"), (18, 1060000, "BAWC00129"))},
-	{"k": "Meraki", "img": _CDN + "2-2604/2026/4/29/ef3303b65f4a7a68064cf6590eb223ad51a93be6.png",
+	{"k": "Meraki", "img": "",
 		"sizes": ((16, 740000, "BAWC00131"), (18, 1060000, "BAWC00132"))},
 )
 # noi-dung.js LOAI_RIENG, LOAI_AN_O_BANH, GAP_TU.

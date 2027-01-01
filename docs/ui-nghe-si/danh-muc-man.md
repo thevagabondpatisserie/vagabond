@@ -260,7 +260,6 @@ Cách đọc cột: **Thành phần** là khung dùng chung màn đó dùng (PR 
 | scrSePay | SePay | Cài đặt | 17 | thẻ, ô nhập | baoTin, sheet | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
 | scrNhapSaoKe | Nhập sao kê ngân hàng | Cài đặt | 17 | thẻ, ô nhập, tiền | baoTin, hoiCo | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, số lớn, âm, 0, hộp thoại mở, bàn phím ảo | - |
 | scrThongBao | Thông báo trên điện thoại | Cài đặt | 17 | thẻ | baoTin | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở | - |
-| scrCaiDatWeb | Trang đặt bánh web | Cài đặt | 17 | thẻ | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi | - |
 | scrCaiDatKho | Ngưỡng kho | Cài đặt | 17 | nút nổi, thẻ, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
 | scrMayIn | Máy in | Cài đặt | 18 | thanh đáy, thẻ, ô nhập | baoTin | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
 | scrMayIn0 | Máy in | Cài đặt | 18 | thanh đáy, thẻ, ô nhập | baoTin | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
