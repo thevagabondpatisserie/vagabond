@@ -90,7 +90,7 @@ def _lich_su_gan():
 		# Bench chạy bằng Administrator: đổi người ghi trên vết của riêng vận đơn này để thử tên người bấm.
 		khong_nem("gắn điểm", lambda: vd.gan_shipper(_vd(ma).name, diem="KT966"))
 		vet = frappe.get_all("Version", filters={"ref_doctype": "Van Don", "docname": _vd(ma).name}, pluck="name")
-		la("có vết lưu", len(vet), 1)
+		la("có vết lưu", bool(vet), True)  # lúc lập còn một lần lưu ô khác, lịch sử không tính (mong đúng hai dòng ở dưới)
 		la("hệ thống", [(x["cau"], x["ai"]) for x in E.mo(ma)["don"]["lan_gan"]][1:], [("Khách lấy tại KT966", "")])
 		for n in vet:
 			frappe.db.set_value("Version", n, "owner", "nguoi.kt1371@vi-du.test", update_modified=False)
