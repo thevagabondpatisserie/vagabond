@@ -265,3 +265,17 @@ def _():
 	la("sao kê trống tiền", noi([dict(d, thuc_nhan=None)], [c]), {})
 	la("hai cuốc", noi([d], [c, dict(c, don=["B"])]), {})
 	la("không kêu lệch", cn.ghi_chu_cuoc(d, c, "ma"), "")
+
+
+@ca("v1340 hai đường gần giống tên, cùng số nhà: KHÔNG tự ghép vào cuốc, chỉ gợi ý; viết khác mà cùng đường thì vẫn nhận")
+def _():
+	def g(a, b):
+		return cn.giong_dia_chi(a, b), cn.giong_dia_chi(b, a)
+	for a, b in (("12 Nguyễn Thị Minh Khai", "12 Nguyễn Thị Thập"), ("12 Nguyễn Văn Cừ, Phường 1", "12 Nguyễn Văn Linh, Phường 1"), ("12 Lê Văn Sỹ", "12 Lê Văn"), ("12 Đường số 7", "12 Đường số 9"),
+			("12 Trần Hưng Đạo", "12 Trần Hưng"), ("Tầng 5, 12 Lê Lợi", "Tầng 5, 14 Lê Lợi"), ("Tầng 5", "Tầng 5")):
+		la("khác nơi: %s | %s" % (a, b), g(a, b), (False, False))
+	for a, b in (("12 Nguyễn Thị Minh Khai, P. Bến Thử, Q.1", "12 Đ. Nguyễn Thị Minh Khai Phường Bến Thử"), ("12 Đường số 7, Quận 2", "12 Đường Số 7"), ("Tầng 5, 12 Lê Lợi, Q1", "12 Lê Lợi"),
+			("12 Lê Lợi P3 Q1", "12 lê lợi"), ("12 Thành Thái, Quận 10", "12 Thành Thái Thành phố Hồ Chí Minh"), ("1 / 2 Lê Lợi", "1/2 Lê Lợi")):
+		la("cùng nơi: %s | %s" % (a, b), g(a, b), (True, True))
+	don = [dict(DON[0], name="A", dia_chi="12 Nguyễn Thị Minh Khai"), dict(DON[1], name="B", dia_chi="12 Nguyễn Thị Thập")]
+	la("điểm của A không kéo B", [(x["don"], x["gan"]) for x in cn.khop_diem([_d(dia_chi="12 Nguyễn Thị Minh Khai"), _d(dia_chi="12 Nguyễn Thị Định")], don, "A")], [(["A"], []), ([], ["B"])])

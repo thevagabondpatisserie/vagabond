@@ -98,29 +98,38 @@ def chia_cuoc(tong, km):
 	return ra
 
 
-# Chữ chỉ cấp hành chính: có ở mọi địa chỉ nên không nói lên hai địa chỉ giống nhau.
-_BO = {"duong", "phuong", "quan", "huyen", "thanh", "pho", "tp", "hcm", "ho", "chi", "minh", "viet", "nam", "vietnam", "p", "q", "d",
-	"city", "district", "ward", "street", "st", "so", "nha", "can", "tang", "lau", "sai", "gon"}
+# Chữ báo hết tên đường, sang phường, quận. "p3", "q1" viết liền cũng vậy.
+_HET_DUONG = re.compile(r"^(phuong|quan|huyen|tp|hcm|ward|district|city|p\d*|q\d*)$")
+_TRUOC_TANG = {"tang", "lau", "can", "phong", "block", "toa", "khu"}
 
 
 def _tach_dia_chi(v):
-	"""(số nhà, tập chữ tên đường) của một địa chỉ. THUẦN."""
-	chu = re.sub(r"(\d)\s*/\s*(\d)", r"\1xet\2", str(v or ""))
-	tu = bo_dau(chu).split()
-	so = next((t for t in tu if t[0].isdigit()), "")
-	# Chỉ lấy vài chữ sau số nhà: phần sau là phường, quận, hai app viết khác nhau.
-	dau = tu.index(so) + 1 if so else 0
-	return so, [t for t in tu[dau:] if t not in _BO and not t.isdigit()]
+	"""(số nhà, tên đường) của một địa chỉ. THUẦN. Tên đường giữ đủ chữ, kể cả số (đường số 7), để không lẫn hai đường gần giống."""
+	for doan in re.split(r"[,;\n]", re.sub(r"(\d)\s*/\s*(\d)", r"\1xet\2", str(v or ""))):
+		tu = bo_dau(doan).split()
+		for i, t in enumerate(tu):
+			if not t[0].isdigit() or (i and tu[i - 1] in _TRUOC_TANG):
+				continue
+			sau = tu[i + 1:]
+			while sau and sau[0] in ("duong", "d", "pho", "so", "street"):
+				sau = sau[1:]
+			het = next((k for k, x in enumerate(sau) if k and (_HET_DUONG.match(x) or sau[k:k + 2] == ["thanh", "pho"])), len(sau))
+			if sau:
+				return t, sau[:het]
+			break
+	return "", []
 
 
 def giong_dia_chi(a, b):
-	"""Hai địa chỉ là một nơi: cùng số nhà và cùng tên đường. THUẦN."""
+	"""Hai địa chỉ là một nơi: cùng số nhà và trùng CẢ tên đường. THUẦN. Trùng một phần thì để người chọn (gan_dia_chi)."""
 	(so_a, tu_a), (so_b, tu_b) = _tach_dia_chi(a), _tach_dia_chi(b)
-	if not so_a or so_a != so_b or not tu_a or not tu_b:
-		return False
-	dau_a, dau_b = tu_a[:3], tu_b[:3]
-	chung = [t for t in dau_a if t in dau_b]
-	return len(chung) >= min(2, len(dau_a), len(dau_b))
+	return bool(so_a) and so_a == so_b and tu_a == tu_b
+
+
+def gan_dia_chi(a, b):
+	"""Cùng số nhà, tên đường chỉ trùng một phần: gợi ý chứ không tự nhận. THUẦN."""
+	(so_a, tu_a), (so_b, tu_b) = _tach_dia_chi(a), _tach_dia_chi(b)
+	return bool(so_a) and so_a == so_b and bool(set(tu_a) & set(tu_b))
 
 
 def _so_duoi(v):
@@ -141,6 +150,8 @@ def diem_giong(d, don):
 	ten = bo_dau(d.get("ten"))
 	if len(ten) >= 4 and ten in (bo_dau(don.get("khach")), bo_dau(don.get("nguoi_nhan"))):
 		n += 2
+	if not n and gan_dia_chi(d.get("dia_chi"), don.get("dia_chi")):
+		n = 1
 	return n
 
 
