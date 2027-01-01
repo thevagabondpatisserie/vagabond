@@ -11,6 +11,18 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1351
+- Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+- Việc trên hệ thống trước khi Ra ca
+- Công việc: theo dõi, chấm điểm, điểm tháng
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: Việc nào ở Giao việc tự động cũng có ba nút Khoá Ra ca, Chỉ nhắc, Tắt, kể cả việc quản lý tự thêm. Bấm là có tác dụng ngay. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Mới: Có thêm việc Gửi giấy bếp, hệ thống tự biết xong từ ảnh gửi nhóm Zalo bếp. Đang để Tắt. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Việc Kế toán / Thu mua: Muốn thêm việc bắt buộc trước khi về thì bấm + Thêm việc mới, chọn Khoá Ra ca. | Công việc: theo dõi, chấm điểm, điểm tháng
+Mới: Người về sau cùng ở quầy và ở Sales phải đếm hết bánh trong tủ mới Ra ca được. Bấm việc là mở thẳng tấm Đếm bánh. | Việc trên hệ thống trước khi Ra ca
+Sửa: Bấm Chốt ngày khi còn món chưa đếm thì hệ thống báo còn bao nhiêu món. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Trước khi về, đếm hết bánh ở tấm Đếm bánh rồi mới bấm Chốt ngày và Ra ca. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
 ## v1350
 - Đơn lên từ Pancake đã chép về ERP
 - Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn

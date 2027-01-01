@@ -1121,3 +1121,5 @@ vagabond.patches.dong_bo_cau_truc #v1348
 vagabond.patches.dong_bo_cau_truc #v1349
 vagabond.patches.v1338_bo_han_pancake #v1350
 vagabond.patches.dong_bo_cau_truc #v1350
+vagabond.patches.v1334_dem_banh_giu_ra_ca
+vagabond.patches.dong_bo_cau_truc #v1351

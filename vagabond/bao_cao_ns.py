@@ -66,13 +66,16 @@ def nhan_dao_tao(dem):
 
 
 def nhan_cong_viec(viec):
-	"""THUẦN: nhãn nhóm Công việc (v752): số cấu hình đang bật, công tắc chặn Ra ca."""
+	"""THUẦN: nhãn nhóm Công việc (v752): số việc tự thêm đang bật, mấy việc khoá Ra ca."""
 	if not viec:
 		return ("Chưa khai", "x")
 	bat = len([q for q in viec.get("quy_tac") or [] if q.get("hoat_dong", 1)])
 	if not bat:
 		return ("Chưa giao việc nào", "x")
-	return ("%d cấu hình, %s chặn Ra ca" % (bat, "có" if (viec.get("cai_dat") or {}).get("chan_ra") else "không"), "g")
+	from vagabond import cong_viec as cv
+	moi = [cv.che_do(q) for q in viec.get("quy_tac") or []] + [x.get("che_do") for x in (viec.get("he_thong") or {}).values()]
+	khoa = len([x for x in moi if x == cv.NAC_KHOA])
+	return ("%d việc tự thêm, %s" % (bat, "%d việc khoá Ra ca" % khoa if khoa else "không khoá Ra ca"), "g")
 
 
 # ------------------------------------------------------------- thuần: báo cáo tổng quan

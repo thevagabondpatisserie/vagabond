@@ -343,8 +343,8 @@ def _gom():
 	t2 = bc.tinh_trang_gom(cd2, {"email_phong_nhan_su": "nhansu@example.com", "muc_ho_so": "{}"}, 2, ("Đã khai bậc", "g"))
 	la("đã khai", (t2["chung"], t2["ho_so"], t2["ca"], t2["cham"], t2["quyen"], t2["hh"]), (("Đã khai", "g"), ("Đã chỉnh", "g"),
 		("Đã khai 1 ca, 2 mẫu lịch", "g"), ("Nhắc quên chấm: bật", "g"), ("Đã gán 1 tài khoản", "g"), ("Đã khai bậc", "g")))
-	la("v752 nhóm Công việc", (t["viec"], bc.nhan_cong_viec({"cai_dat": {"chan_ra": 1}, "quy_tac": [{"hoat_dong": 1}, {"hoat_dong": 0}]})),
-		(("Chưa khai", "x"), ("1 cấu hình, có chặn Ra ca", "g")))
+	la("v752 nhóm Công việc", (t["viec"], bc.nhan_cong_viec({"quy_tac": [{"hoat_dong": 1, "chan_ra": 1}, {"hoat_dong": 0}], "he_thong": {"a": {"che_do": 2}, "b": {"che_do": 1}}})),
+		(("Chưa khai", "x"), ("1 việc tự thêm, 2 việc khoá Ra ca", "g")))
 	la("v898 nhóm Pâtisserie University", (t["dt"], bc.nhan_dao_tao({"dung": 12, "bo": 1}), bc.nhan_dao_tao({"dung": 12, "cho_duyet": 3})),
 		(("Chưa có câu hỏi", "x"), ("12 câu đang dùng", "g"), ("3 câu chờ duyệt", "y")))
 

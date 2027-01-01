@@ -46,7 +46,8 @@ def _luu(che_do=None):
 		cu = T.lay(tho.get(KHOA))
 		che_do = che_do or cu["che_do"]
 		tho[KHOA] = {"che_do": che_do, "tu": cu["tu"] if cu["tu"] and cu["che_do"] == che_do else luc}
-		_loi, tho["he_thong"] = ht.doi(tho.get("he_thong"), {ma: ht.NHAC if che_do == T.GIAO else ht.TAT for ma in ht.MA_SALES}, luc)
+		dang = ht.lay(tho.get("he_thong"))  # việc đang Khoá Ra ca thì giữ Khoá
+		_loi, tho["he_thong"] = ht.doi(tho.get("he_thong"), {ma: (dang[ma]["che_do"] or ht.NHAC) if che_do == T.GIAO else ht.TAT for ma in ht.MA_SALES}, luc)
 		frappe.db.set_single_value(cv._cc().DT_CD, {"cong_viec": json.dumps(tho, ensure_ascii=False), "ban_cong_viec": cv._ban(khoa=True) + 1})
 		frappe.db.commit()
 		return T.lay(tho[KHOA])

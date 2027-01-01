@@ -187,6 +187,35 @@ def _dong_mua(ngay):
 		return {}
 
 
+def con_phai_dem(diem, ngay):
+	"""v1334 (món chưa đếm, món đã đếm) của tủ này trong ngày, cùng luật với danh sách trên tấm Đếm bánh. CHỈ ĐỌC: gọi lúc
+	Ra ca nên không dựng bảng, không ghi, không commit. Bảng đã chốt mà món chưa đếm thì vẫn là chưa đếm."""
+	from vagabond import kiem_banh, kiem_kho, mua_vu_dem
+
+	sales, con, xong, mua = _la_sales(diem), [], [], {}
+	dt, ten = ("Kiem Banh Ngay", "KB-%s" % getdate(ngay)) if sales else (kiem_kho.DT, kiem_kho.ten_phieu(diem, getdate(ngay)))
+	dong = []
+	if frappe.db.exists(dt, ten):
+		doc = frappe.get_doc(dt, ten)
+		if sales and doc.tinh_trang != "Da chot":
+			kiem_banh.dat_chua_roi(doc)
+		elif not sales and doc.tinh_trang != kiem_kho.TT_CHOT:
+			kiem_kho._tinh_lai(doc)  # số bán mới nhất, chỉ tính trong bộ nhớ: bán thêm sau lần mở bảng cuối vẫn phải đếm (Codex #1420)
+		dong = [d for d in doc.dong if d.get("ma_hang")]
+	elif not sales:
+		# Cả ngày chưa ai mở bảng: bánh còn từ hôm trước vẫn phải đếm.
+		cu = kiem_kho._phieu_truoc(str(diem).strip().upper(), getdate(ngay))
+		con = [d.ma_hang for d in cu.dong if kiem_kho.ton_sang_mai(d)] if cu else []
+		con += [m for m, n in sorted(kiem_kho.da_ban(diem, getdate(ngay)).items()) if cint(n) and m not in con and kiem_kho.la_banh(m)]
+	if sales:
+		mua = set(_dong_mua(ngay))
+		con, xong = mua_vu_dem.con_phai_dem(getdate(ngay)) if mua else ([], [])
+	for d in dong:
+		if d.ma_hang not in mua and co_so(sales, d):
+			(xong if da_dem(sales, d) else con).append(d.ma_hang)
+	return con, xong
+
+
 def _ten_noi(diem):
 	from vagabond import diem_ban
 

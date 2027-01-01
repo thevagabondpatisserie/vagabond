@@ -34,7 +34,7 @@ def _chan_ra():
 	tag = uuid.uuid4().hex[:6]
 	hs, nv, bp, _t, _d = _chuyen(tag)
 	ip = "203.0.113.%d" % (int(tag[:2], 16) % 200 + 1)
-	cd, cvc = _cd_ca(ip), cv.lay_cai_dat({"cai_dat": {"chan_ra": 0, "bao_khong": 0}})
+	cd, cvc = _cd_ca(ip), cv.lay_cai_dat({"cai_dat": {"bao_khong": 0}})
 	ho = frappe._dict(frappe.db.get_value(hs_m.DT, hs[0], ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv"], as_dict=True))
 	dy = {"anh": 0, "vi_tri": 1, "thiet_bi": 1, "phien_ban": cc.PHIEN_BAN_DONG_Y}
 	nay = str(frappe.utils.getdate(frappe.utils.nowdate()))

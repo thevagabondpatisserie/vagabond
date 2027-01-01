@@ -50,9 +50,10 @@ DIEM_DUNG_HAN = 10
 DIEM_MUON = 5
 DIEM_KHONG = 0
 
-MAC_DINH = {"chan_ra": 1, "chan_dem": 1, "muc_dat": 8, "giu_video_ngay": 30, "bao_khong": 1}
+MAC_DINH = {"chan_dem": 1, "muc_dat": 8, "giu_video_ngay": 30, "bao_khong": 1}
 GIOI_HAN = {"muc_dat": (0, 10), "giu_video_ngay": (1, 365)}
-CONG_TAC = ("chan_ra", "chan_dem", "bao_khong")
+CONG_TAC = ("chan_dem", "bao_khong")
+NAC_TAT, NAC_NHAC, NAC_KHOA = 0, 1, 2    # v1351: ba nấc của MỌI việc, việc tự thêm lẫn việc trên hệ thống
 TOI_DA_QUY_TAC = 60
 TOI_DA_VIEC = 30
 TOI_DA_MAU = 30
@@ -81,9 +82,50 @@ def _so(v, mac_dinh, gh):
 	return n if gh[0] <= n <= gh[1] else mac_dinh
 
 
+def bo_cong_tac_chung(tho):
+	"""THUẦN: bỏ công tắc chung "Xong việc mới được Ra ca" (anh Việt 01/01/2027: nút khoá nằm ở từng việc). Khối lưu từ trước mà
+	công tắc chung đang tắt thì việc nào cũng thành Chỉ nhắc, đúng như đang chạy: lên bản mới không tự khoá ai."""
+	tho = dict(tho) if isinstance(tho, dict) else {}
+	cd = tho.get("cai_dat")
+	if not isinstance(cd, dict) or "chan_ra" not in cd:
+		return tho
+	tho["cai_dat"] = {k: v for k, v in cd.items() if k != "chan_ra"}
+	if cd["chan_ra"] is not None and not cd["chan_ra"]:
+		tho["quy_tac"] = [dict(q, chan_ra=0) if isinstance(q, dict) else q for q in tho.get("quy_tac") or []]
+	return tho
+
+
+def che_do(q):
+	"""THUẦN: nấc của một việc tự thêm."""
+	if not q.get("hoat_dong", 1):
+		return NAC_TAT
+	return NAC_KHOA if q.get("chan_ra", 1) else NAC_NHAC
+
+
+def doi_che_do(ds, gui, hom_nay, bay_gio):
+	"""THUẦN: đổi nấc từng việc tự thêm, không kiểm lại phần khác của việc: danh mục đã đổi thì vẫn tắt được. Đang Tắt mà bật
+	thì giao từ lúc này, không tính Quá hạn cho ca đã qua. Trả (lỗi, danh sách)."""
+	if not isinstance(gui, dict):
+		return "Cài đặt việc không đúng.", None
+	la = set(gui) - {q.get("ma") for q in ds}
+	if la:
+		return "Việc này vừa bị xoá. Mở lại màn rồi chọn lại.", None
+	ra = []
+	for q in ds:
+		if q.get("ma") in gui:
+			cd = gui[q["ma"]]
+			if isinstance(cd, bool) or cd not in (NAC_TAT, NAC_NHAC, NAC_KHOA):
+				return "Việc %s không có chế độ này." % q.get("ten"), None
+			if cd and che_do(q) == NAC_TAT:
+				q = dict(q, tu_ngay=hom_nay, tu_luc=bay_gio)
+			q = dict(q, hoat_dong=1 if cd else 0, chan_ra=(1 if cd == NAC_KHOA else 0) if cd else q.get("chan_ra", 1))
+		ra.append(q)
+	return "", ra
+
+
 def lay_cai_dat(tho):
 	"""THUẦN: khối Công việc đã lưu gộp mặc định. Giá trị 0 là 0 (đọc bằng is None)."""
-	tho = tho if isinstance(tho, dict) else {}
+	tho = bo_cong_tac_chung(tho)
 	cd_tho = tho.get("cai_dat") if isinstance(tho.get("cai_dat"), dict) else {}
 	cd = dict(MAC_DINH)
 	for k, gh in GIOI_HAN.items():
@@ -211,7 +253,7 @@ def chuan_quy_tac(q, danh_muc, hom_nay):
 def _moc_ap(g, cu_q, hom_nay, bay_gio):
 	"""THUẦN: mốc bắt đầu áp của một cấu hình. Cấu hình mới hay vừa sửa áp từ lúc lưu (không dựng
 	việc cho ca đã qua rồi tính Quá hạn); cấu hình không đổi giữ mốc cũ. Mốc người gửi lên không tin."""
-	bo = ("tu_ngay", "tu_luc")
+	bo = ("tu_ngay", "tu_luc", "chan_ra")  # đổi khoá sang nhắc không phải giao việc lại
 	if cu_q and {k: v for k, v in cu_q.items() if k not in bo} == {k: v for k, v in g.items() if k not in bo}:
 		return cu_q.get("tu_ngay") or hom_nay, cu_q.get("tu_luc") or ""
 	return hom_nay, bay_gio or (hom_nay + " 00:00:00")
@@ -222,7 +264,7 @@ def kiem_khoi(du, cu, danh_muc, hom_nay, bay_gio=None):
 	bay_gio: "YYYY-MM-DD HH:MM:SS" lúc lưu, làm mốc áp cho cấu hình mới hay vừa sửa."""
 	if not isinstance(du, dict):
 		return "Dữ liệu cài đặt công việc không đúng.", None
-	cu = cu if isinstance(cu, dict) else {}
+	cu = bo_cong_tac_chung(cu)
 	ra = {"cai_dat": dict(cu.get("cai_dat") or {}), "quy_tac": list(cu.get("quy_tac") or []), "mau": list(cu.get("mau") or [])}
 	if isinstance(du.get("cai_dat"), dict):
 		for k, gh in GIOI_HAN.items():
@@ -265,6 +307,10 @@ def kiem_khoi(du, cu, danh_muc, hom_nay, bay_gio=None):
 			g["tu_ngay"], g["tu_luc"] = _moc_ap(g, cu_q, hom_nay, bay_gio)
 			ds.append(g)
 		ra["quy_tac"] = ds
+	if "che_do" in du:
+		loi, ra["quy_tac"] = doi_che_do(ra["quy_tac"], du["che_do"], hom_nay, bay_gio or hom_nay + " 00:00:00")
+		if loi:
+			return loi, None
 	if "mau" in du:
 		if not isinstance(du["mau"], list) or len(du["mau"]) > TOI_DA_MAU:
 			return "Tối đa %d mẫu công việc." % TOI_DA_MAU, None
@@ -516,11 +562,16 @@ def xong_hay_muon(v, bay_gio):
 	return XONG_MUON if v.get("cho_muon") else None
 
 
-def con_chan(viec, cd):
-	"""THUẦN: các việc còn chặn Ra ca (công tắc chung bật, cấu hình bật chặn, chưa đánh dấu)."""
-	if not cd.get("chan_ra"):
-		return []
-	return [v for v in viec if (v.get("trang_thai") or CHUA) == CHUA and v.get("chan_ra")]
+def ma_khoa(quy_tac):
+	"""THUẦN: mã các việc tự thêm đang Khoá Ra ca."""
+	return {q["ma"] for q in quy_tac or [] if che_do(q) == NAC_KHOA}
+
+
+def con_chan(viec, quy_tac):
+	"""THUẦN: các việc còn chặn Ra ca. Đọc nút HIỆN TẠI của việc chứ không đọc ô chan_ra chép lúc giao, nên đổi nút là có tác
+	dụng ngay với việc đã giao."""
+	khoa = ma_khoa(quy_tac)
+	return [v for v in viec if (v.get("trang_thai") or CHUA) == CHUA and v.get("cau_hinh") in khoa]
 
 
 def cau_chan(ds):
@@ -863,11 +914,13 @@ def viec_cua_dong(r, chuc_vu=None):
 	return ds
 
 
-def cho_man_nv(v, bay_gio):
+def cho_man_nv(v, bay_gio, khoa=None):
+	"""v1351: chan_ra theo nút HIỆN TẠI của việc (khoa: mã các việc đang Khoá), không theo lúc giao."""
+	khoa = ma_khoa(cai_dat()["quy_tac"]) if khoa is None else khoa
 	t = tinh_viec(v, bay_gio)
 	return {"ma": v.name, "ten": v.ten_viec, "han": "%s - %s" % (str(v.han_tu or "")[11:16], str(v.han_den or "")[11:16]),
 		"bang_chung": v.bang_chung or "", "tt": v.trang_thai, "k": t["k"], "chu": t["chu"], "mau": t["mau"],
-		"ai_xong": v.ho_ten_xong or "", "ly_do": v.ly_do or "", "chan_ra": int(v.chan_ra or 0),
+		"ai_xong": v.ho_ten_xong or "", "ly_do": v.ly_do or "", "chan_ra": 1 if v.cau_hinh in khoa else 0,
 		"duoc_xong": 1 if (v.trang_thai == CHUA and not chua_toi_gio(v, bay_gio) and xong_hay_muon(v, bay_gio)) else 0,
 		"chua_toi": chua_toi_gio(v, bay_gio) if v.trang_thai == CHUA else "", "chung": 1 if v.cach == "chung" else 0}
 
@@ -921,16 +974,17 @@ def cho_cua_toi(hs, ca, bay_gio):
 	ht = _viec_ht(dong, cv, bay_gio)
 	if not ds and not d and not ht:
 		return None
-	chan = con_chan(ds, cv["cai_dat"])
+	khoa = ma_khoa(cv["quy_tac"])
+	chan = con_chan(ds, cv["quy_tac"])
 	thieu = 1 if d and not d["xong"] else 0
 	from vagabond import viec_he_thong
 	giu = viec_he_thong.con_khoa(ht)
 	cau = ([cau_chan_dem(d)] if thieu else []) + ([viec_he_thong.cau_khoa(giu)] if giu else []) + ([cau_chan(chan)] if chan else [])
-	return {"ds": ([dong_dem(d)] if d else []) + ht + [cho_man_nv(v, bay_gio) for v in ds],
+	return {"ds": ([dong_dem(d)] if d else []) + ht + [cho_man_nv(v, bay_gio, khoa) for v in ds],
 		"xong": len([v for v in ds if v.trang_thai != CHUA]) + (1 if d and d["xong"] else 0) + len([x for x in ht if x["k"] != "chua"]),
 		"tong": len(ds) + (1 if d else 0) + len(ht), "con_chan": len(chan) + thieu + len(giu),
 		"con_ten": ([d["ten"]] if thieu else []) + [x["ten"] for x in giu] + [v.ten_viec for v in chan], "cau_chan": " ".join(cau),
-		"chan_bat": 1 if cv["cai_dat"]["chan_ra"] or thieu or giu else 0}
+		"chan_bat": 1 if khoa or thieu or giu else 0}
 
 
 def kiem_ra_ca(dong_ra):
@@ -939,20 +993,20 @@ def kiem_ra_ca(dong_ra):
 	cv = cai_dat()
 	if not dong_ra:
 		return
-	# v1146: phiếu Đếm hôm nay có công tắc riêng, chặn cả khi công tắc chung của Công việc đang tắt.
+	# v1146: phiếu Đếm hôm nay có công tắc riêng.
 	d = _viec_dem(dong_ra, cv)
 	if d and not d["xong"]:
 		frappe.throw(cau_chan_dem(d))
-	# v1163: việc trên hệ thống, mỗi việc một công tắc riêng, cũng không theo công tắc chung.
+	# v1163: việc trên hệ thống, mỗi việc một công tắc riêng.
 	from vagabond import viec_he_thong
 	giu, ht = viec_he_thong.ra_ca(dong_ra, cv["he_thong"])
 	if giu:
 		frappe.throw(giu)
-	if cv["cai_dat"]["chan_ra"]:
+	if ma_khoa(cv["quy_tac"]):
 		dam_bao(dong_ra, cv)
 		chan = []
 		for r in dong_ra:
-			chan += con_chan(viec_cua_dong(r), cv["cai_dat"])
+			chan += con_chan(viec_cua_dong(r), cv["quy_tac"])
 		if chan:
 			frappe.throw(cau_chan(chan))
 	viec_he_thong.ghi_ket_qua(dong_ra, cv["he_thong"], co=ht)
@@ -1329,7 +1383,7 @@ def chi_tiet(ma=None):
 		"vi_pham": t["vi_pham"], "tien": t["tien"], "cau_hinh": v.ten_cau_hinh or ""})
 	if v.cau_hinh == MA_HE_THONG and v.trang_thai != XONG:
 		from vagabond import viec_he_thong
-		x["con_sot"] = viec_he_thong.doc_ma(v.gia_tri)
+		x["con_sot"] = viec_he_thong.ten_sot(v.ma_viec, viec_he_thong.doc_ma(v.gia_tri))
 	return x
 
 

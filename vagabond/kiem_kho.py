@@ -267,11 +267,15 @@ def _kiem_diem(diem):
 	frappe.throw("Điểm bán %s không có quầy bán trực tiếp." % (ma or "(trống)"))
 
 
-def _duoc_sua():
-	vai = set(frappe.get_roles())
+def vai_sua():
+	"""Các vai ghi được bảng của quầy. MỘT nguồn cho chỗ chặn ghi và chỗ giao việc đếm."""
 	from vagabond.vai_cua_hang import VAI_QLCH
 
-	return bool(vai & (QUYEN_SUA | {VAI_QLCH}))
+	return QUYEN_SUA | {VAI_QLCH}
+
+
+def _duoc_sua():
+	return bool(set(frappe.get_roles()) & vai_sua())
 
 
 def _chan_neu_khong_duoc_sua():

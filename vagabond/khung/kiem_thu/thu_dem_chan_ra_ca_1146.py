@@ -71,7 +71,7 @@ def _ra(dem, chan_ra, viec=(), chan_dem=1):
 		if isinstance(dem, Exception):
 			raise dem
 		return dem
-	cd, nk = cv.lay_cai_dat({"cai_dat": {"chan_ra": chan_ra, "chan_dem": chan_dem}}), []
+	cd, nk = cv.lay_cai_dat({"cai_dat": {"chan_dem": chan_dem}, "quy_tac": [{"ma": "q1", "ten": "Q", "chan_ra": chan_ra}]}), []
 	dong = [_fr._dict(name="LC-1", ngay=NGAY, bo_phan="Bếp Pastry - TV", ca="", phat_sinh=1)]
 	with um.patch.object(cv, "cai_dat", lambda: cd), um.patch.object(cv, "dam_bao", lambda *a: 0), um.patch.object(cv, "viec_cua_dong", lambda r: list(viec)), \
 			um.patch.object(kk, "viec_dem_cua_toi", doc), um.patch.object(_fr, "log_error", lambda *a, **k: nk.append("log")), \
@@ -85,20 +85,20 @@ def _ra(dem, chan_ra, viec=(), chan_dem=1):
 
 
 def _viec(tt):
-	return _fr._dict(name="VC-1", ten_viec="Quét sân", trang_thai=tt, chan_ra=1, han_den=NGAY + " 15:00:00",
+	return _fr._dict(name="VC-1", ten_viec="Quét sân", trang_thai=tt, cau_hinh="q1", han_den=NGAY + " 15:00:00",
 		han_tu=None, ten_ca="", bang_chung="", ho_ten_xong="", ly_do="", cach="chung")
 
 
-@ca("v1146: chưa đếm thì chặn Ra ca kể cả Ca phát sinh và khi công tắc chung đang tắt; việc khác vẫn theo công tắc chung")
+@ca("v1146: chưa đếm thì chặn Ra ca kể cả Ca phát sinh ; việc khác theo nút của chính việc đó")
 def _chan():
 	ra, the, _n = _ra(_d(0), 0, [_viec(cv.CHUA)])
 	dung("chặn, nói cách gỡ: " + ra, "Bếp Pastry chưa đếm xong 10 món hôm nay (đã đếm 3)" in ra and "Chốt phiếu" in ra)
 	la("thẻ: việc đếm đứng đầu, chỉ việc đếm chặn", (the["con_chan"], the["chan_bat"], the["tong"], the["xong"], the["ds"][0]["ten"], "Quét sân" in the["cau_chan"]),
 		(1, 1, 2, 0, "Đếm 10 món Bếp Pastry", False))
 	ra, the, _n = _ra(_d(1), 0, [_viec(cv.CHUA)])
-	la("đếm xong, công tắc chung tắt: ra được, không khoá nút", (ra, the["con_chan"], the["chan_bat"], the["xong"]), ("ra", 0, 0, 1))
+	la("đếm xong, việc kia Chỉ nhắc: ra được, không khoá nút", (ra, the["con_chan"], the["chan_bat"], the["xong"]), ("ra", 0, 0, 1))
 	ra, the, _n = _ra(_d(1), 1, [_viec(cv.CHUA)])
-	la("đếm xong, công tắc chung bật: việc khác vẫn chặn", ("Quét sân" in ra, the["con_chan"]), (True, 1))
+	la("đếm xong, việc kia Khoá: vẫn chặn", ("Quét sân" in ra, the["con_chan"]), (True, 1))
 	la("hai thứ cùng thiếu", _ra(_d(0), 1, [_viec(cv.CHUA)])[1]["con_chan"], 2)
 
 

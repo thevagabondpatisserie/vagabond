@@ -1985,7 +1985,7 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 |---|---|---|
 | Sales, quầy | Kiểm bánh hôm nay (/kiem-banh), tab của nơi mình | [[Đếm bánh]] |
 
-Đếm tủ trước khi chốt ngày. Ghi số xong hệ thống mới báo khớp hay lệch.
+Ghi số xong hệ thống mới báo khớp hay lệch.
 
 **Các bước**
 1. Mở tab của nơi mình, bấm [[Đếm bánh]].
@@ -2001,7 +2001,7 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
-| Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ phần bán sau lúc đếm |
+| Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ |
 | Nhận thêm bánh sau khi đếm | Hệ thống bỏ số đếm cũ của món đó, đếm lại |
 | Bánh giao hỏng mang về tủ | Đếm cả, báo dư là đúng |
 | Món không có trong danh sách | Bấm [[Thêm mã]] rồi đếm |
@@ -2009,9 +2009,10 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 
 **Lưu ý**
 - Quầy: từ 20:00, đếm món nào mới hiện số Còn của món đó.
-- Lệch chỉ để nhắc, không chặn chốt ngày, không trừ tồn kho.
+- Người về sau cùng đếm hết món mới Ra ca được. Lỡ chốt ngày ở quầy thì bấm [[Mở lại ngày]] rồi đếm.
+- Lệch chỉ để nhắc, không trừ tồn kho.
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
-- Sales đếm trong hôm nay. Quầy đếm khi bảng chưa chốt.
+- Sales đếm trong hôm nay.
 
 ## Chụp khay bánh, hệ thống điền số đếm
 Từ khoá: chụp khay, chụp tủ bánh, đếm bằng ảnh, đếm bánh bằng ảnh, ảnh khay, tự đếm, đếm bánh

@@ -407,6 +407,10 @@ from vagabond.khung.kiem_that import thu_dem_ngay_vao_so_1085  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dem_chan_ra_ca_1146  # noqa: F401,E402
 # v1163 việc trên hệ thống trước khi Ra ca.
 from vagabond.khung.kiem_that import thu_viec_he_thong_1163  # noqa: F401,E402
+# v1334 đếm bánh cuối ngày giữ Ra ca.
+from vagabond.khung.kiem_that import thu_dem_banh_ra_ca_1334  # noqa: F401,E402
+# v1351 việc nào cũng có nút Khoá Ra ca, Chỉ nhắc, Tắt; gửi giấy bếp.
+from vagabond.khung.kiem_that import thu_nut_khoa_1340  # noqa: F401,E402
 # v1083 gộp mã bánh sỉ về mã bánh lẻ.
 from vagabond.khung.kiem_that import thu_gop_ma_si_1083  # noqa: F401,E402
 # v1091 nhận bánh và in tem hộp.
