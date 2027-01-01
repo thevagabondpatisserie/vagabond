@@ -23,6 +23,9 @@ def _():
 	ten = "Bánh màn khách " + nen.chu_thu()
 	ma = _mon_thu("KT1367-" + frappe.generate_hash(length=8))
 	frappe.db.set_value("Item", ma, {"item_name": ten, "item_group": "Bánh lạnh", "image": "/files/kt1367.png", "standard_rate": 123000, "is_sales_item": 1})
+	# Nạp sẵn cấu trúc hai doctype: lần nạp đầu, chính Frappe đọc Custom DocPerm bằng get_all.
+	for dt in ("Item", banh_web.DT):
+		frappe.get_meta(dt)
 	loi, doc, that = [], [], frappe.get_all
 
 	def rieng(dt, *a, **k):
