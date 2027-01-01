@@ -80,6 +80,23 @@ def _ke_242_moi():
 			la("đọc lại không nhân đôi", _gon(K.but_toan()), [("ke_242_cho_khai", 1, 210000.0)])
 
 
+@ca("v1361 bench 242 (Codex #1434): lập nháp phân bổ tháng này thì hiện ngay trong tháng; ghi sổ xong mới mất")
+@_cach_ly
+def _ke_242_thang_nay():
+	ct, nay = cong_ty(), BN.ky_cua(nowdate())
+	tkcp = _tk(ct, "6273", "Expense", "KT674 Chi phí dụng cụ sản xuất")
+	with um.patch.object(P, "_cty", lambda cty=None: ct), um.patch.object(M, "_cty", lambda cty=None: ct):
+		ten, _tk242, cc = _khoan_242(ct, 300000)
+		that = P._rows
+		with um.patch.object(P, "_rows", lambda cty: [r for r in that(cty) if r.name == ten]):
+			P.khai(ten, so_ky=3, ky_bat_dau=nay, bo_phan=cc, tk_chi_phi=tkcp, da_phan_bo_truoc=0)
+			la("chưa lập thì tháng này chưa nhắc", K.but_toan(), [])
+			_DA_TAO.append(("Journal Entry", P.lap_thang(nay)["journal_entry"]))
+			la("nháp tháng này", [(d["ma"], d["tien"], d["tt"]) for d in K.but_toan()], [("ke_242_" + nay, 100000.0, "cho_duyet")])
+			P.ghi_so_thang(nay)
+			la("ghi sổ xong", K.but_toan(), [])
+
+
 @ca("v1361 bench: câu đọc đơn còn treo chạy được trên cơ sở dữ liệu thật, phạm vi rỗng thì không có việc")
 def _don_treo():
 	from vagabond import ban_hang

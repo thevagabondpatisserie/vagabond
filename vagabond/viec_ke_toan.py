@@ -142,13 +142,28 @@ def _hom_nay():
 	return str(nowdate())
 
 
+def _ky_nhap(loai, cty):
+	"""Mọi kỳ còn bút toán nháp chưa ghi sổ, mới trước. Nháp để quá tháng không được rơi khỏi Việc cần làm (Codex #1434)."""
+	from vagabond import but_toan_nhap as BN
+
+	ds = frappe.get_all(BN.DT, filters={"loai": loai, "company": cty, "journal_entry": ["is", "set"]},
+		fields=["ky", "journal_entry"], limit_page_length=0)
+	if not ds:
+		return []
+	nhap = set(frappe.get_all("Journal Entry", filters={"name": ["in", [d.journal_entry for d in ds]], "docstatus": 0},
+		pluck="name", limit_page_length=0))
+	return sorted({d.ky for d in ds if d.journal_entry in nhap}, reverse=True)
+
+
 def _ky_meta():
-	"""[(kỳ, trạng thái bút toán)] chi phí Meta của tháng này và ba tháng trước."""
+	"""[(kỳ, trạng thái bút toán)] chi phí Meta của tháng này, ba tháng trước và mọi kỳ cũ hơn còn nháp."""
 	from vagabond import but_toan_nhap as BN
 	from vagabond import chi_phi_meta as M
 
 	cty, nay = M._cty(), BN.ky_cua(_hom_nay())
-	return [(ky, BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_META, cty, ky))[0]) for ky in (BN.cong_thang(nay, -i) for i in range(4))]
+	gan = [BN.cong_thang(nay, -i) for i in range(4)]
+	return [(ky, BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_META, cty, ky))[0])
+		for ky in gan + [k for k in _ky_nhap(BN.LOAI_META, cty) if k not in gan]]
 
 
 def sao_ke():
@@ -192,7 +207,13 @@ def but_toan():
 	truoc = BN.cong_thang(BN.ky_cua(_hom_nay()), -1)
 	can, _cho = P._can_thang(cty, truoc)
 	khoan = [{"ngay": r.ngay, "tien": r.nguyen_gia} for r in P._rows(cty) if r["trang_thai_hien"] == P.TT_CHO]
-	return dong_242(khoan, can, BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_242, cty, truoc))[0], truoc) + dong_meta(_ky_meta())
+	tt = lambda ky: BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_242, cty, ky))[0]
+	ra = dong_242(khoan, can, tt(truoc), truoc)
+	# Tháng liền trước là kỳ nhắc lập; nháp của tháng này hay tháng cũ hơn vẫn phải còn tới khi ghi sổ hoặc bỏ.
+	for ky in _ky_nhap(BN.LOAI_242, cty):
+		if ky != truoc and tt(ky) in (BN.TT_NHAP, BN.TT_SUA_TAY):
+			ra += dong_242([], P._can_thang(cty, ky)[0], tt(ky), ky)
+	return ra + dong_meta(_ky_meta())
 
 
 HAM = {"kt_sao_ke": sao_ke, "kt_hoa_don": hoa_don, "kt_don_treo": don_treo, "kt_but_toan": but_toan}

@@ -148,13 +148,40 @@ def _quet_truoc():
 	with um.patch.object(P, "_cty", lambda cty=None: "CT A"), um.patch.object(P, "quet", quet), um.patch.object(K, "_hom_nay", lambda: NAY), \
 			um.patch.object(P, "_can_thang", lambda c, k: nhat.append("doc") or ([], [])), um.patch.object(P, "_rows", lambda c: []), \
 			um.patch.object(BN, "doc_ban_ghi", lambda *a: None), um.patch.object(BN, "tinh_trang", lambda b: (BN.TT_CHUA,)), \
-			um.patch.object(K, "_ky_meta", lambda: []), um.patch.object(frappe, "db", db), \
+			um.patch.object(K, "_ky_meta", lambda: []), um.patch.object(K, "_ky_nhap", lambda *a: []), um.patch.object(frappe, "db", db), \
 			um.patch.object(frappe, "UniqueValidationError", Trung, create=True), um.patch.object(frappe, "DuplicateEntryError", Trung, create=True):
 		la("không việc", K.but_toan(), [])
 		la("thứ tự", (nhat, lui), (["quet CT A", "doc"], []))
 		hong.append(1)
 		la("quét trùng", K.but_toan(), [])
 		la("lùi đúng điểm lưu", lui, ["vgb_quet_242"])
+
+
+@ca("v1361 (Codex #1434): nháp 242 của tháng này và tháng cũ vẫn hiện tới khi ghi sổ, không mất khi sang tháng; nháp Meta cũ quá ba tháng cũng vậy")
+def _nhap_cu():
+	from vagabond import chi_phi_242 as P
+	from vagabond import chi_phi_meta as M
+
+	tt = {("242", "2027-01"): BN.TT_NHAP, ("242", "2026-10"): BN.TT_SUA_TAY, ("meta", "2026-06"): BN.TT_NHAP}
+	loai = {BN.LOAI_242: "242", BN.LOAI_META: "meta"}
+	je = {("242", "2027-01"): "A", ("242", "2026-10"): "B", ("242", "2026-09"): "C", ("meta", "2026-06"): "D"}
+
+	def doc(dt, filters=None, pluck=None, **k):
+		if dt == BN.DT:
+			return [frappe._dict(ky=ky, journal_entry=j) for (l, ky), j in je.items() if l == loai[filters["loai"]]]
+		la("chỉ hỏi bút toán nháp", (dt, filters["docstatus"]), ("Journal Entry", 0))
+		return [j for j in filters["name"][1] if j != "C"]
+
+	with um.patch.object(P, "_cty", lambda cty=None: "CT A"), um.patch.object(M, "_cty", lambda cty=None: "CT A"), \
+			um.patch.object(K, "_quet_242", lambda c: None), um.patch.object(P, "_rows", lambda c: []), \
+			um.patch.object(P, "_can_thang", lambda c, ky: ([{"so_tien": 40}] if (("242", ky) in tt) else [], [])), \
+			um.patch.object(BN, "doc_ban_ghi", lambda l, c, ky: (loai[l], ky)), um.patch.object(BN, "tinh_trang", lambda b: (tt.get(b, BN.TT_CHUA),)), \
+			um.patch.object(frappe, "get_all", doc):
+		for nay in (NAY, "2027-03-05"):
+			with um.patch.object(K, "_hom_nay", lambda: nay):
+				la(nay, [(d["ma"], d["tt"], d["tien"], d["ky"]) for d in K.but_toan()], [
+					("ke_242_2027-01", "cho_duyet", 40, "2027-01"), ("ke_242_2026-10", "cho_duyet", 40, "2026-10"),
+					("meta_2026-06", "cho_duyet", 0, "2026-06")])
 
 
 @ca("v1361 chạy app thật: bấm từng dòng mở đúng màn, lọc sẵn đúng nhóm, bộ lọc cũ bị xoá")
