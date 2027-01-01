@@ -25,6 +25,8 @@ BAM_SAN = (4, 4)
 NGAY_NGHI_CAU = 28  # câu hỏi đã có bài trong chừng này ngày thì nhường câu khác
 THU = (2, 4, 6, 1, 3)  # xen với ba ngày của bánh mùa (de_xuat_tuan.THU_DANG)
 LO = 500
+# Bánh sỉ, tiệc, và topping: "Hũ sốt panettone" đang bán không có nghĩa là còn panettone.
+KHONG_LA_BANH = ("BAWS", "BAEV", "BATP")
 
 # Dòng bánh: (khoá, tên trên màn, mẫu tìm trong tin khách, mẫu tìm trong tên món). Mẫu viết không dấu: khách hay gõ không dấu.
 DONG = (
@@ -123,14 +125,20 @@ def _ai_hoi(chat, mau):
 	return {ht for ht, ds in chat.items() if any(mau.search(c) for c in ds)}
 
 
+def gan_het(ds):
+	"""THUẦN: các món này đều là bánh mùa (có số còn) mà cộng lại không đủ cho số cuộc chat ít nhất thì gọi khách tới cũng không có bánh."""
+	return all(m.get("con") is not None for m in ds) and sum(int(m["con"]) for m in ds) < IT_NHAT
+
+
 def dong_dang_ban(mon):
-	"""THUẦN: dòng bánh và món có tên riêng đang bán: [{ma, ten, anh, mau}]. mon: [{ten, anh}] chỉ gồm món khách mua được lúc này."""
+	"""THUẦN: dòng bánh và món có tên riêng đang bán: [{ma, ten, anh, mau}]. mon: [{ten, anh, con}] chỉ gồm món khách mua được lúc này;
+	con: số còn của bánh mùa, món thường thì không có."""
 	ra, da = [], set()
 	ten = [(khong_dau(m.get("ten")), m) for m in mon or []]
 	for k, nhan, hoi, co in DONG:
 		c = _mau(co)
 		khop = [m for t, m in ten if c.search(t)]
-		if khop:
+		if khop and not gan_het(khop):
 			ra.append({"ma": k, "ten": nhan, "anh": next((m["anh"] for m in khop if m.get("anh")), ""), "mau": _mau(hoi)})
 	chung = [_mau(x[2]) for x in DONG] + [_mau(x[3]) for x in DONG]
 	for _t, m in ten:
@@ -138,6 +146,8 @@ def dong_dang_ban(mon):
 		if not k or k in da or any(c.search(k) for c in chung):
 			continue
 		da.add(k)
+		if gan_het([x for _t2, x in ten if ten_rieng(x.get("ten")) == k]):
+			continue
 		ra.append({"ma": "m_" + k.replace(" ", "_")[:40], "ten": " ".join(re.split(r"[(,]| - ", m["ten"])[0].split()), "anh": m.get("anh") or "", "mau": _mau(re.escape(k))})
 	return ra
 
@@ -281,9 +291,9 @@ def _mon_ban(chi=None):
 
 	ds = frappe.get_all("Item", filters=[["disabled", "=", 0], ["is_sales_item", "=", 1], ["standard_rate", ">", 0], ["item_code", "like", "BA%"]] + ([["item_code", "in", list(chi) or ["__khong__"]]] if chi is not None else []),
 		fields=["item_code", "item_name", "image"], limit_page_length=0, ignore_permissions=True)
-	ds = [d for d in ds if phan_tich.la_mon_ban(d.item_code) and not phan_tich.la_mua_vu(d.item_code) and not d.item_code.upper().startswith(("BAWS", "BAEV"))]
+	ds = [d for d in ds if phan_tich.la_mon_ban(d.item_code) and not phan_tich.la_mua_vu(d.item_code) and not d.item_code.upper().startswith(KHONG_LA_BANH)]
 	tat = tat_ban_web.bang([d.item_code for d in ds])
-	return [{"ten": m["ten"], "anh": m["anh"]} for m in _mon_mua()[0] if int(m.get("con") or 0) > 0] + [
+	return [{"ten": m["ten"], "anh": m["anh"], "con": int(m["con"])} for m in _mon_mua()[0] if int(m.get("con") or 0) > 0] + [
 		{"ten": d.item_name, "anh": d.image or ""} for d in ds if not int((tat.get(d.item_code) or {}).get("tat") or 0)]
 
 

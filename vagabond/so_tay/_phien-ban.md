@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1387
+- Gợi ý bài từ câu khách hỏi trong chat
+Sửa: Bánh mùa chỉ còn dưới 5 cái, hay chỉ còn hũ sốt cùng tên, thì hệ thống không gợi ý viết bài nữa. | Gợi ý bài từ câu khách hỏi trong chat
+
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
 - Đối chiếu tiền về của đối tác giao đồ ăn

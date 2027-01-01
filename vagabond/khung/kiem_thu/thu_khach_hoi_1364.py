@@ -72,6 +72,16 @@ def _mon():
 	la("bốn khách thì không nêu", K.chon_mon([dict(ds[0], ai={"a", "b", "c", "d"})], {}), [])
 
 
+@ca("v1387 bánh mùa gần hết thì không gợi ý viết bài; món thường và bánh mùa còn nhiều vẫn nêu")
+def _():
+	nhan = lambda *mon: [d["ten"] for d in K.dong_dang_ban([dict({"ten": t, "anh": ""}, **({} if c is None else {"con": c})) for t, c in mon])]
+	la("cả dòng còn 4", nhan(("Bánh Classic Panettone", 1), ("Bánh Mini Saigonettone", 3)), [])
+	la("cả dòng vừa đủ 5", nhan(("Bánh Classic Panettone", 1), ("Bánh Mini Saigonettone", 4)), ["Panettone"])
+	la("món thường không có số còn", nhan(("Bánh Tiramisu (16cm)", None)), ["Tiramisu"])
+	la("dòng có cả món thường lẫn bánh mùa gần hết", nhan(("Bánh Tiramisu (16cm)", None), ("Tiramisu Mẫu Mùa", 1)), ["Tiramisu"])
+	la("món có tên riêng: cộng các cỡ", (nhan(("Bánh Zorina (18cm)", 2), ("Bánh Zorina (16cm)", 2)), nhan(("Bánh Zorina (18cm)", 2), ("Bánh Zorina (16cm)", 3))), ([], ["Bánh Zorina"]))
+
+
 @ca("v1367 ý ra màn và bài nháp: chỉ số đếm, không câu chat, giờ không trùng nhau, khoá đổi theo tuần")
 def _y():
 	rieng = "Mình là Khách Giả 0900000000"
