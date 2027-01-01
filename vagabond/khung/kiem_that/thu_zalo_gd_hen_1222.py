@@ -190,7 +190,7 @@ def _():
 			k = frappe.db.get_value(Z.DT_TIN, {"chu": chu})
 			frappe.set_user(may)
 			la("nguyên văn", xem(), mong)
-			la("trả lời bị chặn", _thu(lambda: H.tra_loi(k, frappe.db.get_value(Z.DT_TIN, k, "tin_cuoi"), "Em mở màn Kiểm bánh")).split(":")[0], "ValidationError")
+			la("trả lời bị chặn", _thu(lambda: H.tra_loi(k, frappe.db.get_value(Z.DT_TIN, k, "tin_cuoi"), "Mở màn Kiểm bánh")).split(":")[0], "ValidationError")
 			frappe.set_user("Administrator")
 			frappe.db.set_value(Z.DT_TIN, k, {"trang_thai": T.XONG, "muc": "", "kin": ""})
 			frappe.db.set_single_value(Z.DT, "moc", bay + 99)

@@ -1030,6 +1030,9 @@ def _():
 	kho.dong[k].update(trang_thai=T.CHO_DUYET, muc=T.TRA_LOI, kin=Z_dong(dict(Z_mo(kho, k), tu=1, soan="Em mở màn Kiểm bánh", tin=Z_mo(kho, k)["tin"][:1])))
 	_quet(kho, 1)
 	la("cửa tự gửi vẫn chặn", kho.gui, [])
+	with _g(kho, MAY, (H.VAI_SOAN,)):
+		kho.dong[k]["kin"] = Z_dong(dict(Z_mo(kho, k), tu=0))
+		la("xếp nhầm mức thì người soạn vẫn không trả lời vào được", (H.cau_hoi(), _thu(H.tra_loi, k, kho.dong[k]["tin_cuoi"], "Em mở màn Kiểm bánh")[0], Z_mo(kho, k)["tu"]), ([], "loi", 0))
 
 
 def Z_mo(kho, k):
@@ -1096,6 +1099,11 @@ def _():
 		_quet(kho, 1)
 		la("lượt sau chỉ đọc một ngày, vẫn đủ", ([t["chu"] for t in _chua(kho)["chua_tra_loi"][0]["tin"]], goi), (["hôm kia", "sáng nay", "mới"], [1]))
 		kho = KhoHen(tu=int(time.time()) - 20 * NGAY)
+		kho.hong = 0
+		_vgb(kho, [_tin("b%d" % i, "câu %d" % i, 9000 - i) for i in range(80)])
+		_quet(kho, 0)
+		la("quá nhiều tin: cắt bớt thì ghi rõ", [(len(r["tin"]), r["thieu"]) for r in _chua(kho)["chua_tra_loi"]], [(T.SO_CHO, 1)])
+		kho = KhoHen(tu=int(time.time()) - 20 * NGAY)
 		kho.hong = 1
 		_vgb(kho, [_tin("b%d" % i, "câu %d" % i, 9000 - i) for i in range(80)])
 		_quet(kho, 0)
@@ -1121,4 +1129,14 @@ def _():
 	_cuoc(kho, [_tin("m1", "Đếm bánh ở màn nào vậy anh", 2 * 86400)])
 	_chon(kho, "Người Giả")
 	_quet(kho, 0)
+	la("đọc lại không đổi dòng đang mở", _doi_moc(), T.CHO_DUYET)
 	la("câu hai ngày trước", (len(_chua(kho)["chua_tra_loi"]), kho.gui, kho.viec.count("ai")), (1, [], 0))
+
+
+def _doi_moc():
+	"""Pancake báo cuộc vừa đổi mà không có tin mới (đã xem, đổi tên): dòng đang chờ giữ nguyên."""
+	kho, k = _nv(ai=[HOI % "", '{"du": false}', "Để anh xem"])
+	_quet(kho, 0)
+	kho.ht[0]["updated_at"] = "9"
+	_quet(kho, 1)
+	return kho.dong[k]["trang_thai"]
