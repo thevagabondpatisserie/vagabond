@@ -34420,7 +34420,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1326';
+var APPVER = '1327';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -39572,6 +39572,7 @@ function veBuoc(buoc, hienTai, nhan) {
 var LCG_NHIEU = 8;
 var LCG_DAU_X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
+/* Chip nhãn rút gọn khai data-lcgdu="tên đầy đủ": bảng chọn một và bảng Chọn nhiều hiện tên đầy đủ, chip vẫn gọn. */
 var LCG_CHIP = '.posc,.chip,[aria-pressed]';
 /* THUẦN: chip có đang chọn không. Chip có lớp posc, chip thì theo lớp: màn đổi lớp tại chỗ mà aria-pressed do
    vgbChipPhim gắn lúc vẽ vẫn còn giá trị cũ (Codex #939). Chip không có hai lớp đó mới theo aria-pressed. */
@@ -39599,7 +39600,7 @@ function locGonDoc(html) {
   while ((m = mau.exec(String(html || '')))) {
     var lop = (m[2].match(/\bclass="([^"]*)"/) || ['', ''])[1].split(/\s+/);
     var tron = m[3].replace(/<[^>]*>/g, ' ').replace(/^[^0-9a-zà-ỹđ]+/i, '').trim();
-    ra.push({ chu: m[3], on: locGonDang(lop, /\baria-pressed="true"/.test(m[2])), ca: /^(tất cả|mọi|cả các|xem hết)(\s|$)/i.test(tron), ma: locGonMa(m[2], m[3]) });
+    ra.push({ chu: m[3], du: locGonGiaiMa((m[2].match(/\bdata-lcgdu="([^"]*)"/) || ['', ''])[1]), on: locGonDang(lop, /\baria-pressed="true"/.test(m[2])), ca: /^(tất cả|mọi|cả các|xem hết)(\s|$)/i.test(tron), ma: locGonMa(m[2], m[3]) });
   }
   return ra;
 }
@@ -39849,7 +39850,7 @@ function locGonBam(e) {
       var dang = -1;
       var muc = chip.map(function (c, j) {
         if (locGonDang(String(c.className || '').split(/\s+/), c.getAttribute('aria-pressed') === 'true')) dang = j;
-        return { value: String(j), label: c.textContent.replace(/\s+/g, ' ').trim(), tim: c.getAttribute('title') || '' };
+        return { value: String(j), label: c.getAttribute('data-lcgdu') || c.textContent.replace(/\s+/g, ' ').trim(), tim: c.getAttribute('title') || '' };
       });
       muc.sort(function (a, b) { return (chip[+b.value].hasAttribute('data-locnhieu') ? 1 : 0) - (chip[+a.value].hasAttribute('data-locnhieu') ? 1 : 0); });
       var nho = locGonNho(o);
@@ -39922,14 +39923,14 @@ function locNhieuChip(ho, v, ds, mau) {
 function locTapTen(chu) {
   return locGonGiaiMa(String(chu).replace(/<(b|span)\b[^>]*>\s*\(?[\d.,]+\)?\s*<\/\1>/g, '').replace(/<[^>]*>/g, ' ')).replace(/^[^0-9a-zà-ỹđ]+/i, '').replace(/\s+/g, ' ').trim().replace(/\s*(·\s*[\d.,]+|\([\d.,]+\))$/, '');
 }
-/* THUẦN: các lựa chọn của hàng { thuoc: 'ptt', ds: [{ k, ten }] }. Rỗng khi chip không mang đúng một thuộc tính. */
+/* THUẦN: các lựa chọn của hàng { thuoc: 'ptt', ds: [{ k, ten, du }] }, ten là chữ trên chip, du là tên đầy đủ nếu có. Rỗng khi chip không mang đúng một thuộc tính. */
 function locTapDs(html) {
   var thuoc = '', ds = [];
   locGonDoc(html).forEach(function (c) {
     var m = /^([a-z0-9-]+)=((?:(?!&[a-z0-9-]+=)[\s\S])*)$/.exec(c.ma);
     if (!m || m[1] === 'chu' || (thuoc && m[1] !== thuoc)) return;
     thuoc = m[1];
-    if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: locTapTen(c.chu), n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || /(· |\()([\d.,]+)\)?\s*$/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
+    if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: locTapTen(c.chu), du: c.du, n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || /(· |\()([\d.,]+)\)?\s*$/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
   });
   return { thuoc: thuoc, ds: ds };
 }
@@ -39991,7 +39992,7 @@ function locTapMo(nut) {
   var v = nut.getAttribute('data-locnhieu'), bat = locGonDoc(o.innerHTML).filter(function (c) { return c.on && !c.ca; })[0];
   v = v.slice(v.indexOf('|') + 1) || (bat ? bat.ma.slice(x.thuoc.length + 1) : '');
   locGonMo(khoi, null);
-  locNhieuMo({ ten: ten, ds: x.ds, dem: dem, v: v, xong: function (m) { var n = nho(); if (n) locTapDat(n, 'data-' + x.thuoc, m); } });
+  locNhieuMo({ ten: ten, ds: x.ds.map(function (d) { return { k: d.k, ten: d.du || d.ten }; }), dem: dem, v: v, xong: function (m) { var n = nho(); if (n) locTapDat(n, 'data-' + x.thuoc, m); } });
 }
 /* Bảng chọn nhiều. o: { ten, ds [{ k, ten, ic }], dem, v, xong(v) }. */
 function locNhieuMo(o) {
@@ -116329,12 +116330,18 @@ async function scrBangCong() {
   bcVe();
 }
 
-/* THUẦN v1300: tên gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ); hai nơi cắt ra trùng nhau thì giữ
-   phần đuôi. Tên đầy đủ có ở dòng Đang xem khi lọc và trong tệp Excel. */
+/* THUẦN v1300: tên gọn trên chip (tối đa 16 ký tự, cắt giữa hai chữ). Từ v1327 các tên cắt ra trùng nhau thì bỏ đoạn
+   đầu giống nhau, giữ phần giúp phân biệt ("Ca Sáng…", "Ca Tối…"). Tên đủ nằm ở data-lcgdu cho bảng chọn. */
 function bcTenChip(ten, moi) {
-  var cat = function (s) { return s.length > 16 ? s.slice(0, 16).replace(/\s+\S*$/, '').slice(0, 15) + '…' : s; };
-  var gon = cat(ten);
-  return gon !== ten && (moi || []).filter(function (x) { return cat(x) === gon; }).length > 1 ? '…' + ten.slice(-15).trim() : gon;
+  var cat = function (s) { return s.length > 16 ? (s.slice(0, 16).replace(/\s+\S*$/, '').slice(0, 15)) + '…' : s; };
+  var gon = cat(ten), nhom = (moi || []).filter(function (x) { return cat(x) === gon; });
+  if (gon === ten || nhom.length < 2) return gon;
+  var tu = nhom.map(function (x) { return x.split(/\s+/); }), chung = 0;
+  while (tu.every(function (t) { return t.length > chung + 1 && t[chung] === tu[0][chung]; })) chung++;
+  var rieng = function (bo) { return function (x) { return cat(x.split(/\s+/).slice(bo).join(' ')); }; };
+  var cach = [rieng(Math.max(chung - 1, 0)), rieng(chung), function (x) { return '…' + x.slice(-15).trim(); }];
+  var hop = cach.filter(function (f) { return nhom.map(f).filter(function (x) { return x === f(ten); }).length === 1; })[0];
+  return (hop || cach[2])(ten);
 }
 /* THUẦN v1305: một hàng lọc của màn: chip "mọi" đứng đầu, mỗi mục một chip, giá trị đang chọn luôn có mặt để bỏ được
    dù kỳ này không ai có. Chỉ một mục mà chưa lọc thì không bày. ds: [{ k, ten, so }]. */
@@ -116344,7 +116351,7 @@ function bcHangChon(ten, attr, moi, dang, ds) {
   if (ds.length < 2 && !dang) return null;
   var ca = ds.map(function (d) { bcTenNho[attr + d.k] = d.ten; return d.ten; });
   return { ten: ten, tap: dang || '', html: ccHang(ccNutChip(attr + '=""', moi, null, !dang, '#0d9488') + ds.map(function (d) {
-    return ccNutChip(attr + '="' + h(d.k) + '" title="' + h(d.ten) + '"', h(bcTenChip(d.ten, ca)), d.so, dang === d.k, '#0d9488');
+    return ccNutChip(attr + '="' + h(d.k) + '" data-lcgdu="' + h(d.ten) + '" title="' + h(d.ten) + '"', h(bcTenChip(d.ten, ca)), d.so, dang === d.k, '#0d9488');
   }).join('')) };
 }
 /* Tên của các mục từng hiện, để mục đang lọc mà kỳ này không có ai vẫn ghi đúng tên. */

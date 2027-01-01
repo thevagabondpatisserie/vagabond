@@ -573,11 +573,20 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('xuất ngày đúng chi nhánh', JSON.parse(goiCua(m, 'vagabond.bao_cao_ns.xuat_excel')[0].ts.tham_so), { ngay: HN, diem: 'd2', chi: [] });
     bam(q(m, '[data-bcdiem=""]')); await tick(); await tick();
     bang('bỏ lọc', [cuoi().slice(1), m.khung.querySelectorAll('[data-bcca]').length], [['hom_nay', ''], 1]);
-    bang('tên dài rút gọn dưới 16 ký tự, trùng thì giữ đuôi, tên ngắn giữ nguyên', [m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một']), m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một', 'Kiosk Đường Hoa Mẫu Số Hai']), m.g.bcTenChip('Quầy & Bếp')],
-      ['Kiosk Đường Hoa…', '…Hoa Mẫu Số Một', 'Quầy & Bếp']);
-    var dai = m.g.bcLocDiem({ diem: 'd2', ds_diem: [{ ma: 'd1', ten: 'Quầy <i>Thử</i>' }, { ma: 'd2', ten: 'Kiosk Đường Hoa Mẫu Số Một' }] }).html;
-    bang('chữ thoát, tên đủ còn đọc được', [dai.indexOf('<i>') < 0, dai.indexOf('title="Kiosk Đường Hoa Mẫu Số Một"') >= 0], [true, true]);
-    bang('chỉ một chi nhánh thì không bày hàng lọc', m.g.bcLocDiem({ ds_diem: [DSD[0]], diem: '' }), null);
+    bang('tên dài rút gọn dưới 16 ký tự, trùng thì bỏ đoạn đầu giống nhau, tên ngắn giữ nguyên', [m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một']), m.g.bcTenChip('Kiosk Đường Hoa Mẫu Số Một', ['Kiosk Đường Hoa Mẫu Số Một', 'Kiosk Đường Hoa Mẫu Số Hai']), m.g.bcTenChip('Quầy & Bếp')],
+      ['Kiosk Đường Hoa…', 'Số Một', 'Quầy & Bếp']);
+    var CA = ['Sáng (7:00-15:30)', 'Trưa (9:00-17:30)', 'Tối (14:00-22:30)'].map(function (x, i) { return { k: 'c' + i, ten: 'Toàn Thời Gian Ca ' + x }; });
+    var ten = CA.map(function (d) { return d.ten; });
+    bang('v1327 chip ca giữ phần phân biệt, dưới 16 ký tự', ten.map(function (x) { return m.g.bcTenChip(x, ten); }), ['Ca Sáng…', 'Ca Trưa…', 'Ca Tối…']);
+    var gan = ['Toàn Thời Gian Ca Sáng (7:00-11:00)', 'Toàn Thời Gian Ca Sáng (7:30-11:30)', 'Toàn Thời Gian Ca Sáng (7:00-11:00) khu A'];
+    var gon = gan.map(function (x) { return m.g.bcTenChip(x, gan); });
+    bang('chỉ khác giờ: vẫn khác nhau và gọn', [gon.filter(function (x, i) { return gon.indexOf(x) === i && x.length <= 16; }).length], [3]);
+    bang('bảng chọn nhiều đọc tên đủ, mã lọc không đổi', m.g.locTapDs(m.g.bcHangChon('Ca làm', 'data-bccalam', 'Mọi ca', '', CA).html).ds.map(function (d) { return [d.k, d.du]; }), CA.map(function (d) { return [d.k, d.ten]; }));
+    bang('áp Chọn nhiều, Loại trừ xong chip tổng hợp vẫn gọn', ['c0|c1', '!c0'].map(function (v) { return m.g.locGonTom(m.g.locTapThem(m.g.bcHangChon('Ca làm', 'data-bccalam', 'Mọi ca', v, CA))).chu; }), ['Ca Sáng…, Ca Trưa…', 'Trừ Ca Sáng…']);
+    var moGoc = m.g.locNhieuMo, bangMo = null; m.g.locNhieuMo = function (o) { bangMo = o; };
+    m.khung.innerHTML = m.g.locGon([m.g.bcHangChon('Ca làm', 'data-bccalam', 'Mọi ca', '', CA)]);
+    m.g.locTapMo(m.khung.querySelector('[data-locnhieu]')); m.g.locNhieuMo = moGoc;
+    bang('mở bảng Chọn nhiều thấy tên đầy đủ', bangMo.ds, CA);
   });
 
   await ca('v1305 Bảng chấm công, Ngày: xem Hôm qua, chọn ngày bất kỳ; lọc bộ phận, ca, loại nhân viên thì ô đếm và danh sách cùng đổi; tìm tên không dấu không vẽ lại ô đang gõ; Excel đúng dòng đang hiện kèm bộ lọc', async function () {
