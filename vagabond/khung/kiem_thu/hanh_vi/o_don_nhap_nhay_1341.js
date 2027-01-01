@@ -1,4 +1,4 @@
-/* Ca kiểm HÀNH VI v1339 (anh Việt 01/01/2027): ô đơn khách đang xin đổi thì nhấp nháy, ghi luôn khách muốn gì, có dòng đếm đầu màn.
+/* Ca kiểm HÀNH VI v1341 (anh Việt 01/01/2027): ô đơn khách đang xin đổi thì nhấp nháy, ghi luôn khách muốn gì, có dòng đếm đầu màn.
  * Nạp thật các tệp màn qua khung của mot_man_don_hang_1090.js, chỉ giả biên API. Dữ liệu giả. */
 'use strict';
 var M = require('./mot_man_don_hang_1090.js');

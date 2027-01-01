@@ -2668,7 +2668,7 @@ html.ui-b .sdd-sap{margin:4px 0 0}
 .sdd-sap>button.on{background:#fff;color:#0b2a33;box-shadow:0 1px 4px rgba(16,24,40,.18)}
 .sdd-tre{box-sizing:border-box;width:calc(100% - 32px)!important;margin:12px 16px}
 html.ui-b .sdd-tre{width:100%!important;margin:0 0 12px}
-/* v1339 (anh Việt 01/01/2027): ô đơn khách đang xin đổi giờ, địa chỉ nhấp nháy viền cho tới khi Sales bấm Đã sắp xếp. */
+/* v1341 (anh Việt 01/01/2027): ô đơn khách đang xin đổi giờ, địa chỉ nhấp nháy viền cho tới khi Sales bấm Đã sắp xếp. */
 .xd-nhay{position:relative}
 .xd-nhay::after{content:"";position:absolute;inset:0;border:2.5px solid #e5484d;border-radius:inherit;background:rgba(229,72,77,.07);pointer-events:none;animation:xdNhay 1.6s ease-in-out infinite}
 .vdhub.xd-nhay::after{inset:3px;border-radius:22px}
@@ -34206,7 +34206,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1339';
+var APPVER = '1341';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -89170,7 +89170,7 @@ function sddNutCo(rows, demCo) {
   }).join('') + '</div>' : '';
   return chip + '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:10px">' + (n ? coNut('data-sddinco="1"', '🖨️ ' + (x.lai ? 'In lại cờ · ' : 'In cờ · ') + n + ' đơn', k + '140px') : '') + coNut('data-conhanh="1"', '+ Tạo cờ nhanh', k + '140px') + '</div>';
 }
-/* v1339: cả trăm đơn thì ô nhấp nháy có khi nằm khuất dưới. Một dòng đầu màn, bấm là chỉ còn các đơn khách xin đổi, bấm lại là hết lọc. */
+/* v1341: cả trăm đơn thì ô nhấp nháy có khi nằm khuất dưới. Một dòng đầu màn, bấm là chỉ còn các đơn khách xin đổi, bấm lại là hết lọc. */
 function sddDongDoi(n) {
   var dang = sdd.dau === 'xndoi';
   if (!n && !dang) return '';

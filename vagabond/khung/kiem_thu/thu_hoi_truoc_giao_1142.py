@@ -607,9 +607,9 @@ def _dau_app():
 	dung("số nhận hộ bấm gọi được", 'href="tel:0900000009"' in k["ho"])
 
 
-@ca("v1339 (anh Việt 01/01/2027): ô đơn khách xin đổi nhấp nháy ở Đơn hàng và Vận đơn, ghi luôn khách muốn gì; dòng đếm đầu màn bấm lọc, bấm lại bỏ; sắp xếp rồi thì thôi nháy (hanh_vi/o_don_nhap_nhay_1339.js)")
+@ca("v1341 (anh Việt 01/01/2027): ô đơn khách xin đổi nhấp nháy ở Đơn hàng và Vận đơn, ghi luôn khách muốn gì; dòng đếm đầu màn bấm lọc, bấm lại bỏ; sắp xếp rồi thì thôi nháy (hanh_vi/o_don_nhap_nhay_1341.js)")
 def _nhap_nhay():
-	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "o_don_nhap_nhay_1339.js")
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "o_don_nhap_nhay_1341.js")
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
 	la("node: " + (r.stderr or "")[-600:], r.returncode, 0)
 	k = json.loads(r.stdout)
