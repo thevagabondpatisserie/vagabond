@@ -232,7 +232,7 @@ td.stt { width:4%; text-align:center; color:#4a5455; }
 .bang td { height:20px; font-size:8.6pt; border:1px solid #9aa3a4; padding:1px 5px; }
 .bang td.s { width:5%; text-align:center; font-weight:700; }
 </style></head><body>
-<div class="dau"><h1 class="ten">SỔ KHO BẾP TRONG NGÀY</h1><div class="nho">The Vagabond Pâtisserie · mỗi bếp một tờ mỗi ngày<br>Ghi hàng huỷ, hàng dùng nội bộ, số đếm sáng. Bánh làm xong ghi ở Sổ lệnh sản xuất</div></div>
+<div class="dau"><h1 class="ten">SỔ KHO BẾP TRONG NGÀY</h1><div class="nho">The Vagabond Pâtisserie · mỗi bếp một tờ mỗi ngày<br>Ghi hàng huỷ, hàng dùng nội bộ, số đếm sáng</div></div>
 <div class="hang"><div>Ngày:&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/ 20</div><div>Bếp: <span style="font-weight:400">☐ Pastry ☐ Baker ☐ Lab ☐ D1</span></div><div>Người ghi:</div></div>
 
 <h2>1. Hàng huỷ <span>(hỏng, hết hạn, lỗi, rơi vỡ)</span></h2>
