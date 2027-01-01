@@ -53,6 +53,16 @@ def _():
 	la("không có mùa", m.tu_mua(None), [])
 
 
+@ca("v1369 (Codex #1450): cỡ rẻ nhất đã hết thì giá trên màn khách là giá cỡ còn bán, chữ Từ theo đúng các cỡ đó, cả trang các vị")
+def _():
+	vi = [{"ten": "Vị %s" % i, "anh": "/files/v%s.jpg" % i} for i in range(3)]
+	gia = lambda *co: [(x["loai"], x["gia"], x["gia_tu"]) for x in m.tu_mua({"nhom": [{"ten": "Hộp mẫu", "anh": "/files/h.jpg", "gia_tu": min(c[0] for c in co),
+		"sizes": [{"gia": g, "het": h} for g, h in co], "vi_hinh": vi}]})]
+	la("còn một cỡ", gia((800000, 0), (500000, 1)), [("mua", 800000, 0), ("vi", 800000, 0)])
+	la("còn hai cỡ", gia((900000, 0), (800000, 0), (500000, 1)), [("mua", 800000, 1), ("vi", 800000, 1)])
+	la("còn đủ", gia((800000, 0), (500000, 0)), [("mua", 500000, 1), ("vi", 500000, 1)])
+
+
 @ca("Banner Marketing đứng đầu, rồi bánh mùa, món mới, ưu đãi; trùng ảnh chỉ một trang; thiếu thì thêm bánh đang bán cho đủ vòng")
 def _():
 	t = lambda loai, n: m.trang(loai, loai + str(n), "/files/%s%s.jpg" % (loai, n))

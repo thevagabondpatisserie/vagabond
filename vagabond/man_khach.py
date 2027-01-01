@@ -102,13 +102,15 @@ def tu_mua(mua):
 	for g in mua.get("nhom") or []:
 		if g.get("het"):
 			continue
-		co = [s for s in g.get("sizes") or [] if not s.get("het")]
+		# Giá và chữ "Từ" cùng lấy từ cỡ CÒN BÁN: gia_tu của thẻ web tính cả cỡ đã hết (Codex #1450).
+		gia = sorted({_tien(s.get("gia")) for s in g.get("sizes") or [] if not s.get("het") and _tien(s.get("gia"))})
+		thap, tu = (gia[0] if gia else 0), len(gia) > 1
 		mo_ta = "Nhận bánh đến hết ngày %s" % ngay_viet(den) if ngay_viet(den) else ""
-		ra.append(trang("mua", g.get("ten"), g.get("anh"), nhan, mo_ta, g.get("gia_tu"), len({_tien(s.get("gia")) for s in co}) > 1, den))
+		ra.append(trang("mua", g.get("ten"), g.get("anh"), nhan, mo_ta, thap, tu, den))
 		# Ô hình nhỏ: bỏ chữ "Bánh" đầu tên cho vừa một dòng, cả trang đang nói về bánh.
 		vi = [{"ten": re.sub(r"^Bánh\s+", "", _chu(v.get("ten"), 60)), "anh": _anh(v.get("anh"))} for v in g.get("vi_hinh") or [] if _anh(v.get("anh"))][:SO_VI]
 		if len(vi) >= 3:
-			ra.append(trang("vi", g.get("ten"), vi[0]["anh"], nhan, gia=g.get("gia_tu"), den=den, vi=vi))
+			ra.append(trang("vi", g.get("ten"), vi[0]["anh"], nhan, gia=thap, gia_tu=tu, den=den, vi=vi))
 	return ra
 
 
