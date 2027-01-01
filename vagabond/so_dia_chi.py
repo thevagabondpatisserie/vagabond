@@ -1,7 +1,7 @@
 """Sổ địa chỉ khách: tự gom địa chỉ cũ từ Vận đơn (v751).
 
 Anh Việt 08/12/2026: nối thông tin khách thì sổ tự có địa chỉ. Địa chỉ trên Pancake đã nhập hết về sổ ngày 08/12/2026;
-từ v1347 sổ này là nguồn duy nhất, không đọc Pancake nữa. Một hàm ghi (_them_vao_so), một phép so trùng (khoa_dia_chi).
+từ v1350 sổ này là nguồn duy nhất, không đọc Pancake nữa. Một hàm ghi (_them_vao_so), một phép so trùng (khoa_dia_chi).
 gom_cho_khach(khach) chạy khi nối khách (việc nền) hoặc khi mở sổ còn trống."""
 
 import re

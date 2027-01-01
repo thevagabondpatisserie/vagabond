@@ -1,4 +1,4 @@
-"""v1347 Gỡ hẳn Pancake (anh Việt 01/01/2027: "pancake là dẹp rồi nha, huỷ luồng nào liên quan đến pancake đi").
+"""v1350 Gỡ hẳn Pancake (anh Việt 01/01/2027: "pancake là dẹp rồi nha, huỷ luồng nào liên quan đến pancake đi").
 
 Ca chốt:
   - không chỗ nào tự gọi máy chủ Pancake, trừ việc chép một lần và ba kênh chat anh giữ lại;
@@ -39,7 +39,7 @@ def _qua_cua(n):
 	return goc in ("cua_don.qua(requests)", "_mang()", "mang or _mang()")
 
 
-@ca("v1347 một cửa: mọi câu hỏi đơn đi qua cua_don; ngoài việc chép một lần và kênh chat thì không nơi nào gọi Pancake")
+@ca("v1350 một cửa: mọi câu hỏi đơn đi qua cua_don; ngoài việc chép một lần và kênh chat thì không nơi nào gọi Pancake")
 def _mot_cua():
 	sot, khac = [], []
 	for p in sorted(GOC.glob("*.py")):
@@ -62,7 +62,7 @@ def _mot_cua():
 		dung(ten + ": _mang là cửa đơn", "cua_don.qua(requests)" in ast.unparse(ham))
 
 
-@ca("v1347 không còn nút, công tắc, hàm nào đưa món hay đơn sang Pancake")
+@ca("v1350 không còn nút, công tắc, hàm nào đưa món hay đơn sang Pancake")
 def _het_nut():
 	js = "\n".join(p.read_text(encoding="utf-8") for p in sorted((GOC / "public/js/bep").glob("*.js")))
 	for x in ("day_sang_pancake", "kiem_ma_tren_pancake", "'bo_pancake'", "pancake_doc_cu", "sua_don_pancake", "len_don_erp", "Đồng bộ Pancake", "Lên đơn Pancake", "trên Pancake POS",
@@ -77,7 +77,7 @@ def _het_nut():
 		dung(ten + " đã gỡ", not (GOC / ten).exists())
 
 
-@ca("v1347 ảnh bánh: trang đặt bánh không trỏ về kho ảnh Pancake")
+@ca("v1350 ảnh bánh: trang đặt bánh không trỏ về kho ảnh Pancake")
 def _anh_web():
 	con = [str(p.relative_to(GOC)) for g in ("public/web_vue/**/*.js", "public/web_order/*.js", "www/**/*.html", "trang/*.html", "www/**/*.py") for p in GOC.glob(g)
 		if "content.pancake.vn" in p.read_text(encoding="utf-8")]
@@ -96,7 +96,7 @@ def _don(**k):
 		"customer_pay_fee": True}, **k)
 
 
-@ca("v1347 chép đơn: giữ số đơn, giữ tới từng đồng tiền khách phải trả và đã trả, món tặng vẫn 0 đ")
+@ca("v1350 chép đơn: giữ số đơn, giữ tới từng đồng tiền khách phải trả và đã trả, món tặng vẫn 0 đ")
 def _tien():
 	def co(tong, **k):
 		return _don(total_price=tong, total_price_after_sub_discount=tong, **k)
@@ -110,14 +110,14 @@ def _tien():
 	dung("bỏ nhật ký nặng", "histories" not in T.gon(_don()))
 
 
-@ca("v1347 chép đơn: tiền sao kê đã có trong ERP không cộng lần nữa, phần còn lại ở ô Chuyển khoản")
+@ca("v1350 chép đơn: tiền sao kê đã có trong ERP không cộng lần nữa, phần còn lại ở ô Chuyển khoản")
 def _sao_ke():
 	m = T.chuan(T.gon(_don()), [{"name": "BT-GIA-1", "tien": 150000, "luc": "2026-12-30 09:00:00"}])
 	la("tách", (m["bank_payments"], m["transfer_money"], S._tron(gia_pancake.da_tra(m))), ({"BT-GIA-1": 150000}, 50000, 200000))
 	la("sao kê đủ", T.chuan(T.gon(_don()), [{"name": "BT-GIA-1", "tien": 200000, "luc": ""}])["transfer_money"], 0)
 
 
-@ca("v1347 gặp lại đơn bên Pancake: chưa ai sửa ở ERP thì theo, ERP đã sửa thì chỉ báo, lượt cũ thì thôi")
+@ca("v1350 gặp lại đơn bên Pancake: chưa ai sửa ở ERP thì theo, ERP đã sửa thì chỉ báo, lượt cũ thì thôi")
 def _viec():
 	o = _don()
 	cu = T.gon(o)
@@ -128,7 +128,7 @@ def _viec():
 	la("bảng", [T.viec(None, o), T.viec(cu, o), T.viec(cu, moi), T.viec(sua, moi), T.viec(sua, chi_tien)], ["them", "", "ghi", "bao", ""])
 
 
-@ca("v1347 mã số: chỉ là đơn ERP khi có trong sổ; lúc còn chép thì chưa; mã QR giữ dạng mà mọi chỗ khớp tiền đang đọc")
+@ca("v1350 mã số: chỉ là đơn ERP khi có trong sổ; lúc còn chép thì chưa; mã QR giữ dạng mà mọi chỗ khớp tiền đang đọc")
 def _ma_so():
 	from vagabond import cua_don as C
 
@@ -143,7 +143,7 @@ def _ma_so():
 		la("nội dung chuyển khoản", (C.noi_dung_ck("900001"), C.noi_dung_ck("vgb2701e0001")), ("S77O900001T", "VGB2701E0001"))
 
 
-@ca("v1347 khoảng chép: phủ kín từ 125 ngày trước tới 400 ngày sau, không hở ngày nào")
+@ca("v1350 khoảng chép: phủ kín từ 125 ngày trước tới 400 ngày sau, không hở ngày nào")
 def _khuc():
 	k = T.khuc(datetime.datetime(2027, 1, 1, 10))
 	giao = [(a, b) for kieu, a, b, _m in k if kieu == "estimate_delivery_date"]
@@ -156,7 +156,7 @@ def _khuc():
 	la("giờ Việt Nam sang Unix", T.unix(datetime.datetime(1970, 1, 1, 7)), 0)
 
 
-@ca("v1347 một lần chuyển ghi hai đơn, mã số hay VGB: không tự chia, mọi chỗ đọc cùng một phép")
+@ca("v1350 một lần chuyển ghi hai đơn, mã số hay VGB: không tự chia, mọi chỗ đọc cùng một phép")
 def _hai_ma():
 	from vagabond import chiem_sao_ke
 
@@ -166,7 +166,7 @@ def _hai_ma():
 		la(cau or "trống", (S.nhieu_ma(cau), chiem_sao_ke.ghi_nhieu_ma(cau)), (mong, mong))
 
 
-@ca("v1347 đơn cũ đã trả trước: tiền chuyển sau mốc chép luôn cộng thêm (đủ, một phần, dư, nhiều đợt, đúng bằng cọc); khoản cũ về muộn không cộng hai lần; đơn VGB giữ luật cũ")
+@ca("v1350 đơn cũ đã trả trước: tiền chuyển sau mốc chép luôn cộng thêm (đủ, một phần, dư, nhiều đợt, đúng bằng cọc); khoản cũ về muộn không cộng hai lần; đơn VGB giữ luật cũ")
 def _tra_them():
 	# Đi đúng đường thật: chuan lúc chép, hien như cua_don.doc trả, ghi_ngan_hang, rồi ap_than như cua_don.sua.
 	TRUOC, SAU, MOC = "2026-12-30 09:00:00", "2027-01-02 09:00:00", "2026-12-30 10:00:00"
@@ -211,14 +211,14 @@ def _tra_them():
 	la("đơn VGB", S.ghi_ngan_hang(S.hien("VGB2701E0001", vgb, luc, luc), [{"name": "G1", "tien": 230000}])["transfer_money"], 0)
 
 
-@ca("v1347 đơn đã giao còn nợ thì vẫn dò tiền; đã giao đủ tiền, đã hoàn, đã huỷ thì chỉ giữ để đọc")
+@ca("v1350 đơn đã giao còn nợ thì vẫn dò tiền; đã giao đủ tiền, đã hoàn, đã huỷ thì chỉ giữ để đọc")
 def _da_giao_con_no():
 	k = {"total_price": 550000, "total_price_after_sub_discount": 550000}
 	for tt, tra, mong in ((3, 100000, False), (16, 100000, False), (3, 550000, True), (4, 0, True), (5, 0, True), (6, 0, True), (7, 0, True), (1, 550000, False)):
 		la("trạng thái %s đã trả %s" % (tt, tra), T.giu_nguyen(_don(status=tt, transfer_money=tra, **k)), mong)
 
 
-@ca("v1347 khoảng quá 1.000 đơn thì chẻ đôi, không kẹt; lỗi khác vẫn báo ra")
+@ca("v1350 khoảng quá 1.000 đơn thì chẻ đôi, không kẹt; lỗi khác vẫn báo ra")
 def _che_doi():
 	from vagabond import chuyen_pancake as P, kiem_banh as K
 
@@ -240,7 +240,7 @@ def _che_doi():
 			la("mã lỗi", e.ma, 500)
 
 
-@ca("v1347 đổi địa chỉ ảnh: chỉ đổi ảnh Pancake, giữ ảnh của mình; ô danh sách đổi đúng chỗ")
+@ca("v1350 đổi địa chỉ ảnh: chỉ đổi ảnh Pancake, giữ ảnh của mình; ô danh sách đổi đúng chỗ")
 def _anh():
 	a = "https://content.pancake.vn/2/a.jpg"
 	gt = json.dumps(["/files/x.jpg", a, "https://noi.khac/b.jpg"])
@@ -249,7 +249,7 @@ def _anh():
 	la("tên miền giống", T.la_anh_pancake("https://pancake.vn.gia.com/a.jpg"), False)
 
 
-@ca("v1347 xe giao, hoá đơn: màn Vận đơn nhận đơn mã số như đơn VGB")
+@ca("v1350 xe giao, hoá đơn: màn Vận đơn nhận đơn mã số như đơn VGB")
 def _man_van_don():
 	import subprocess
 
@@ -259,7 +259,7 @@ console.log(JSON.stringify([f({ma_don:'vgb2701e0001'}),f({ma_don:'900001'}),f({m
 	la("bảng", json.loads(r.stdout or "null"), ["VGB2701E0001", "900001", "900001", "", "", ""])
 
 
-@ca("v1347 chữ người dùng đọc về đơn: không còn câu nào nói đơn nằm ở Pancake (anh Việt 01/01/2027)")
+@ca("v1350 chữ người dùng đọc về đơn: không còn câu nào nói đơn nằm ở Pancake (anh Việt 01/01/2027)")
 def _chu_don():
 	import ast
 	import re
@@ -289,7 +289,7 @@ def _chu_don():
 	la("phiếu đơn web mở từ tin báo", [f["fieldname"] for f in o["fields"] if "Pancake" in str(f.get("label")) + str(f.get("description"))], [])
 
 
-@ca("v1347 ghi chú hoá đơn của đơn VGB: ghi Đơn #, tên và số khách vẫn đọc ra được; đơn mã số giữ chữ cũ để đối soát")
+@ca("v1350 ghi chú hoá đơn của đơn VGB: ghi Đơn #, tên và số khách vẫn đọc ra được; đơn mã số giữ chữ cũ để đối soát")
 def _ghi_chu_hd():
 	import ast
 
@@ -305,7 +305,7 @@ def _ghi_chu_hd():
 	la("đọc lại", hoan_tien.tach_ghi_chu_don(f("VGB2701E0001")), ("Lan Thử", "0900000111"))
 
 
-@ca("v1347 nhịp đồng bộ hôm nay lập cả đơn bấm Đã giao trễ theo đúng ngày giao của nó; đồng bộ ngày cũ thì không kéo theo; chạy trong ca kiểm thì không chạm đơn thật")
+@ca("v1350 nhịp đồng bộ hôm nay lập cả đơn bấm Đã giao trễ theo đúng ngày giao của nó; đồng bộ ngày cũ thì không kéo theo; chạy trong ca kiểm thì không chạm đơn thật")
 def _giao_tre():
 	import ast
 	import unittest.mock as um

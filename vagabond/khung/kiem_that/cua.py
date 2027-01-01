@@ -249,6 +249,7 @@ from vagabond.khung.kiem_that import thu_tu_ghi_nhan_727  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sao_ke_duyet_728  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tra_no_the_925  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_may_soan_sao_ke_1230  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_may_nhan_tien_ra_1339  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lich_su_don_731  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_meta_don_that_762  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lo_chi_780  # noqa: F401,E402
@@ -339,7 +340,7 @@ from vagabond.khung.kiem_that import thu_ra_app_976  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_doi_chieu_ncc_977  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cong_ncc_1060  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_so_don_erp_965  # noqa: F401,E402
-# v1347 gỡ hẳn Pancake: bản vá, chép đơn cũ, bàn giao.
+# v1350 gỡ hẳn Pancake: bản vá, chép đơn cũ, bàn giao.
 from vagabond.khung.kiem_that import thu_go_pancake_1338  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_noi_tien_don_1124  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tk_rieng_1145  # noqa: F401,E402
@@ -539,3 +540,9 @@ from vagabond.khung.kiem_that import thu_gio_may_1329  # noqa: F401,E402
 
 # v1343 món thử R&D đọc từ giấy: lần thử, phiếu xuất nháp, quyền, sổ kho và sổ cái khi kho ghi sổ.
 from vagabond.khung.kiem_that import thu_mon_thu_1334  # noqa: F401,E402
+
+# v1346 bán thành phẩm cân đủ 3 lần thì thôi in phiếu, thôi đòi giấy.
+from vagabond.khung.kiem_that import thu_can_ba_lan_1343  # noqa: F401,E402
+
+# v1349 app ngưng đúng giờ vào ca thì tính đúng giờ.
+from vagabond.khung.kiem_that import thu_app_ngung_1342  # noqa: F401,E402

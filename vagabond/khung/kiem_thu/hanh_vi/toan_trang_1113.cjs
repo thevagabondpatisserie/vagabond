@@ -84,7 +84,7 @@ async function open(app,c,typing,mode,ui){
  // v1290 (anh Việt 31/12/2026): bỏ ô Xuất bán sỉ, vai nào có phân hệ Xuất kho thì bớt đúng một nghiệp vụ. Tập API không đổi.
  const xk=/(<div class="gn">Xuất kho<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
  before.html=before.html.replace(xk,(_,a,n,b)=>a+(+n-1)+b);
- // v1347 (anh Việt 01/01/2027): gỡ Pancake, bỏ ô Cài đặt web (chỉ còn việc đồng bộ Pancake) ở phân hệ Cài đặt của vai từng có ô này.
+ // v1350 (anh Việt 01/01/2027): gỡ Pancake, bỏ ô Cài đặt web (chỉ còn việc đồng bộ Pancake) ở phân hệ Cài đặt của vai từng có ô này.
  const cw=/(<div class="gn">Cài đặt<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
  if(['sales','quay','ketoan','giamdoc'].includes(name)) before.html=before.html.replace(cw,(_,a,n,b)=>a+(+n-1)+b);
 

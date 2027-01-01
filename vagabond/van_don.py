@@ -945,7 +945,7 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None, den=None):
 		from vagabond import cua_don
 
 		if not cua_don.doc_pancake():
-			# v1347: vận đơn cũ từ trước đợt chép đơn về ERP không còn nơi nào để hỏi lại; người đóng tay trên Vận đơn.
+			# v1350: vận đơn cũ từ trước đợt chép đơn về ERP không còn nơi nào để hỏi lại; người đóng tay trên Vận đơn.
 			qua_han = {x for x in qua_han if cua_don.la_ma(x)}
 	bat_dau = time.monotonic()
 	khoa = "van_don_237_v2:" + str(c.pancake_shop_id) + ":"

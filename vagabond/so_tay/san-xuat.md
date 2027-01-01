@@ -279,9 +279,9 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 **Các bước**
 1. Trang chủ, bấm [[In giấy cho bếp]].
 2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
-3. Kế toán chạm món bếp đánh dấu hoặc [[Chọn tất cả]] (thiếu thì [[+ Món khác ngoài danh sách]]), bấm [[In phiếu cân mẻ: ...]]. Món chưa có công thức hiện ở cuối danh sách.
+3. Kế toán chạm món bếp đánh dấu hoặc [[Chọn tất cả]] (thiếu thì [[+ Món khác ngoài danh sách]]), bấm [[In phiếu cân mẻ: ...]]. Món chưa có công thức ở cuối; cần tờ trống thì chọn số tờ.
 4. Giấy ghi hằng ngày (chữ chìm theo loại): [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục thành phẩm]], [[Danh mục nguyên liệu]].
-5. In thêm: [[+ Bán thành phẩm]] hoặc [[+ Thành phẩm]], tối đa 30 món.
+5. Thêm: [[+ Bán thành phẩm]] hoặc [[+ Thành phẩm]], tối đa 30 món.
 6. Chọn số tờ mỗi món, bấm [[In N tờ]].
 7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]]. Món đang thử: [[Tờ thử món trống]].
 8. Xem "Tờ giấy Hướng dẫn chế biến".
@@ -296,6 +296,29 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 - Ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
 - Tên nguyên liệu chép đúng Danh mục.
 - Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Cách điền đã in sẵn trong ô.
+
+## Bán thành phẩm chỉ cân 3 lần
+Từ khoá: cân 3 lần, ngày nào cũng cân, số trung bình, đủ 3 lần, thôi in phiếu, không thấy phiếu cân, lần cân, tiến độ cân, cân lại, ô sao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, bếp phó, kế toán | In giấy cho bếp (/in-giay-cho-bep) | [[Tiến độ cân 3 lần]] |
+
+**Các bước**
+1. Mỗi bán thành phẩm cân ở 3 ngày khác nhau rồi thôi. Phiếu in sẵn Lần cân 1, 2 hay 3 trên 3.
+2. Cân xong ghi số gram vào ô ★ viền đậm, làm nhiều mẻ thì ghi thêm số mẻ. Chụp gửi nhóm Zalo của bếp, hệ thống tự đọc và đếm.
+3. Món đủ 3 lần thì không còn phiếu cân và không bị đòi giấy. Cứ làm theo công thức.
+4. Muốn biết món nào đủ: trang chủ, [[In giấy cho bếp]], bấm [[Tiến độ cân 3 lần]].
+5. Hệ thống chưa đọc được một tờ: chạm món, chọn Ghi một lần cân, chọn ngày trên giấy, gõ số gram một mẻ.
+6. Đổi công thức hay số đọc sai: chạm món, chọn Cân lại từ đầu. Phiếu in trở lại.
+
+**Lưu ý**
+- Bỏ trống ô ★ thì lần cân đó không tính.
+- Cân nhiều tờ trong một ngày vẫn là một lần, lấy tờ gửi sau.
+- Mousse, cheesecake đủ 3 lần thì thôi cân, vẫn chọn được để in tờ chỉ ghi số cái.
+- Món đã đủ thì số đã chốt, ảnh gửi thêm không cộng vào.
+- Số trung bình chỉ để xem. Công thức chỉ đổi khi người có quyền sửa và ghi sổ.
+- Hệ thống đọc ảnh chụp, chưa đọc tệp PDF gửi trong nhóm.
 
 ## Món thử của R&D: ghi giấy rồi chụp
 Từ khoá: R&D, món thử, thử món, test món, thử công thức, tờ thử món, lần thử, mẫu thử, xuất kho thử món, Sonneto Lab
@@ -369,6 +392,7 @@ Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp g
 - Bộ Dùng chung gồm bán thành phẩm từ 2 bánh đã chọn trong lần in cùng dùng. Nên chọn hết bánh của bếp rồi in một lần.
 - Tờ ráp bánh in công thức cho 1 cái, số bánh cần làm ở góc phải đầu mục. Cột Cân lấy ra thật ghi tổng cho cả số bánh làm.
 - Cột Lấy ở đâu chỉ đúng mục, đúng tờ. Phần bếp khác làm thì ghi tên bếp đó và nằm ở xấp của bếp đó.
+- Bán thành phẩm đã đủ 3 lần cân không còn bảng cân trong bộ. Cột Lấy ở đâu ghi "đủ 3 lần cân, làm theo công thức".
 - Bán thành phẩm còn sẵn trong tủ thì gạch chéo cả mục.
 - Góc phải đầu mỗi tờ có ảnh món. Ảnh lấy từ hồ sơ món; thiếu hoặc sai ảnh thì đổi ảnh bìa ở thẻ Bánh.
 - Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất.

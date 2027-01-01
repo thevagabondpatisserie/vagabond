@@ -301,7 +301,7 @@ def ghi_ngan_hang(o, gd):
 	# Khoản đã ghi trước ở ô Chuyển khoản (Sales ghi tay, web ghi) nay sao kê báo về: chuyển sang phần sao
 	# kê chứ không cộng thêm. Khách chuyển thêm ngoài mã đơn thì Sales ghi lại tổng ở Ghi đã trả.
 	tay = so(o.get("transfer_money"))
-	# Đơn cũ chép từ Pancake (v1347): phần "ck" trong ô Chuyển khoản là tiền Pancake đã nhận từ trước mốc "moc". Tiền chuyển SAU
+	# Đơn cũ chép từ Pancake (v1350): phần "ck" trong ô Chuyển khoản là tiền Pancake đã nhận từ trước mốc "moc". Tiền chuyển SAU
 	# mốc là lần trả mới của khách, không trừ vào phần đó; chuyển trước mốc mà sao kê về muộn thì chính là khoản đó. Không đủ
 	# giờ để biết thì coi là khoản cũ (không cộng hai lần) và cua_don báo người soát.
 	chot = o.get("pancake_chot") or {}

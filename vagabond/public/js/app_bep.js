@@ -15346,6 +15346,14 @@ var IG_NUT = 'display:flex;gap:12px;align-items:center;width:100%;min-height:64p
 /* Số tờ sẽ in của phiếu in sẵn. THUẦN. */
 function igSoTo(soMon, soTo) { return Math.max(0, soMon | 0) * Math.max(1, Math.min(7, soTo | 0)); }
 
+/* Bán thành phẩm chỉ cân 3 lần (anh Việt 01/01/2027): món đã cân mấy lần thì chỉ in số tờ còn thiếu. THUẦN. */
+var IG_LAN = 3, IG_SO_CAI = 11;
+function igTongTo(chon, soTo) {
+  /* Mousse, cheesecake đủ 3 lần gom chung tờ chỉ ghi số cái, cùng số món một tờ với SO_CAI_MOI_TO ở máy chủ. */
+  return Math.ceil(chon.filter(function (x) { return x.so_cai; }).length / IG_SO_CAI) + chon.filter(function (x) { return !x.so_cai; }).reduce(function (t, x) { return t + (x.tp ? igSoTo(1, soTo) : Math.min(igSoTo(1, soTo), Math.max(0, IG_LAN - (x.lan | 0)))); }, 0);
+}
+function igChuLan(lan, soCai) { return soCai ? 'Đủ 3 lần, chỉ ghi số cái' : 'Đã cân ' + (lan | 0) + '/' + IG_LAN; }
+
 function igNutMau(m) {
   return '<button data-ig="' + m[0] + '" style="' + IG_NUT + '"><span style="flex:none;font-size:24px">' + m[1] + '</span>' +
     '<span style="flex:1;min-width:0"><b style="font-size:15px;display:block">' + h(m[2]) + '</b>' +
@@ -15478,7 +15486,7 @@ function igYcKhung() {
     var nhom = function (c, tieu) {
       var r = dsMon.filter(function (x) { return !!x.chac === c; });
       return r.length ? '<div class="lb" style="font-size:13px;margin-top:10px">' + tieu + ' (' + r.length + ')</div>' + r.map(function (x) {
-        return igYcDong(x, chon, 'Cần ' + num(x.can) + ' g' + (x.me ? ', một mẻ ' + num(x.me) + ' g' : ''), yc.tim);
+        return igYcDong(x, chon, 'Cần ' + num(x.can) + ' g' + (x.me ? ', một mẻ ' + num(x.me) + ' g' : '') + ' · ' + igChuLan(x.lan, x.so_cai), yc.tim);
       }).join('') : '';
     };
     var nutTep = function (phan, icon, ten, ta, mo, so) {
@@ -15497,7 +15505,8 @@ function igYcKhung() {
       '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:2px 0 4px">' + (xemBo ?
         'Mỗi bánh một bộ, mọi size chung một bộ. Thứ từ 2 bánh đã chọn cùng dùng nằm ở bộ Dùng chung, cân một lần. Mỗi bếp một xấp riêng.' : xemTp ?
         'Bánh trên phiếu Yêu cầu sản xuất. Chạm bánh cần ghi nguyên liệu; số bánh làm ra vẫn ghi Sổ lệnh sản xuất.' :
-        'Nhìn ảnh Sổ kho phần 3 bếp gửi, chạm đúng các món đã đánh dấu Làm hôm nay. Máy in mỗi món một phiếu cân mẻ có sẵn công thức.') + '</div>' +
+        'Nhìn ảnh Sổ kho phần 3 bếp gửi, chạm đúng các món đã đánh dấu Làm hôm nay. Máy in mỗi món một phiếu cân mẻ có sẵn công thức.') +
+        (yc.du_can ? ' ' + yc.du_can + ' bán thành phẩm đã đủ 3 lần cân nên không in phiếu nữa.' : '') + '</div>' +
       (dsMon.length + them.length > 0 ? '<input id="igYcTim" type="search" placeholder="Tìm tên hoặc mã món" value="' + h(yc.tim || '') + '" ' +
         'style="width:100%;min-height:44px;font-size:16px;padding:0 12px;border:1.5px solid #d7dce5;border-radius:12px;margin:4px 0 2px;box-sizing:border-box">' +
         '<div id="igYcTimRong" class="mut" style="font-size:13px;padding:8px 0;display:' + (igYcDemKhop(dsMon.concat(them), yc.tim) ? 'none' : 'block') + '">Không có món khớp chữ tìm. Xoá chữ tìm để thấy cả danh sách.</div>' +
@@ -15574,7 +15583,7 @@ function igYcLoc(tim) {
 /* v942 (Codex #921 vòng 3): một dòng bán thành phẩm cho mọi ô chọn (sheet). Món chưa có ảnh vẫn có ô
    giữ chỗ 🍰 qua icon của sheet(), như anhMon trên màn. */
 function igMucBtp(x) {
-  return { value: x.ma, label: x.ten, phu: x.ma, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', icon: x.anh ? '' : '🍰', anh: x.anh || '' };
+  return { value: x.ma, label: x.ten, phu: x.ma + (x.lan === undefined ? '' : ' · ' + igChuLan(x.lan, x.so_cai)), lan: x.lan, so_cai: x.so_cai, tim: x.ma + ' ' + x.ten, img: x.anh ? h(x.anh) : '', icon: x.anh ? '' : '🍰', anh: x.anh || '' };
 }
 function igTenLoai(tp) { return tp ? 'thành phẩm' : 'bán thành phẩm'; }
 
@@ -15601,7 +15610,7 @@ async function igYcThem() {
   if (!items.length) return toast('Không còn ' + igTenLoai(tp) + ' nào khác có công thức đang dùng.');
   sheet(tp ? 'Thành phẩm khác bếp làm hôm nay' : 'Món khác bếp làm hôm nay', items, null, function (it) {
     if (IG.yc !== yc) return;
-    yc.them.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0 });
+    yc.them.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0, lan: it.lan, so_cai: it.so_cai });
     if (yc.chon.indexOf(it.value) < 0) yc.chon.push(it.value);
     scrInGiay();
   }, 'tim');
@@ -15628,27 +15637,28 @@ async function igYcSoan() {
 }
 
 function scrInGiay() {
-  try { var t = parseInt(localStorage.getItem('vgb_ig_so_to'), 10); if (t >= 1 && t <= 7) IG.soTo = t; } catch (e) { }
+  try { var t = parseInt(localStorage.getItem('vgb_ig_so_to'), 10); if (t >= 1 && t <= 7) IG.soTo = Math.min(t, 3); } catch (e) { }
   if (!IG.ngay) IG.ngay = ngayCong(today(), 1);
-  var n = igSoTo(IG.chon.length, IG.soTo);
+  var n = igTongTo(IG.chon, IG.soTo);
   var body = '<div class="mut" style="font-size:13px;line-height:1.5;margin-bottom:10px">In ra cho bếp ghi tay. Ghi xong chụp ảnh từng tờ gửi quản lý, máy nhập lên hệ thống.</div>' +
+    igNutTienDo() +
     igYcKhung() +
     '<div class="sec">Giấy ghi hằng ngày</div>' + IG_MAU.map(igNutMau).join('') +
     '<div class="sec">Phiếu cân mẻ</div>' +
     '<div class="card" style="padding:12px 14px;margin-bottom:10px">' +
       '<b style="font-size:15px;display:block">⚖️ Phiếu cân mẻ in sẵn công thức</b>' +
-      '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 10px">Có sẵn nguyên liệu và số công thức, bếp ghi số cân lấy ra thật. Bán thành phẩm: mỗi mẻ một tờ, máy ghi sản xuất theo tờ này. Thành phẩm: chỉ ghi nguyên liệu, số bánh làm ra vẫn ghi Sổ lệnh sản xuất.</div>' +
+      '<div style="font-size:13px;line-height:1.4;color:#4b5563;margin:3px 0 10px">Có sẵn nguyên liệu và số công thức, bếp ghi số cân lấy ra thật. Bán thành phẩm: mỗi món chỉ cân 3 lần ở 3 ngày khác nhau, đủ rồi thì không còn trong danh sách. Thành phẩm: chỉ ghi nguyên liệu, số bánh làm ra vẫn ghi Sổ lệnh sản xuất.</div>' +
       (IG.chon.length ? IG.chon.map(function (x, i) {
         return '<div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid #eef0f4">' + anhMon(x.anh) +
           '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">' + h(x.ten) + '</div>' +
-          '<div style="font-size:13px;color:#5a6070">' + h((x.tp ? 'Thành phẩm' : 'Bán thành phẩm') + ' · ' + x.ma) + '</div></div>' +
+          '<div style="font-size:13px;color:#5a6070">' + h((x.tp ? 'Thành phẩm' : 'Bán thành phẩm') + ' · ' + x.ma + (x.tp ? '' : ' · ' + igChuLan(x.lan, x.so_cai))) + '</div></div>' +
           '<button class="btn gh" data-igbo="' + i + '" aria-label="Bỏ ' + h(x.ten) + '" style="flex:none;width:48px;min-height:44px;padding:0;font-size:16px">✕</button></div>';
       }).join('') : '<div class="emp" style="padding:8px 0"><div class="e2">Chưa chọn món nào để cân.</div></div>') +
       '<div style="display:flex;gap:8px;margin-top:8px">' +
         '<button class="btn gh" id="igChon" style="flex:1;min-width:0;min-height:44px;font-size:14px;padding:0 6px">+ Bán thành phẩm</button>' +
         '<button class="btn gh" id="igChonTp" style="flex:1;min-width:0;min-height:44px;font-size:14px;padding:0 6px">+ Thành phẩm</button></div>' +
-      '<div class="lb" style="font-size:13px;margin-top:12px">Số tờ mỗi món (mỗi mẻ một tờ, 7 tờ đủ một tuần)</div><div class="chips" style="margin-top:4px">' +
-      [1, 3, 7].map(function (k) {
+      '<div class="lb" style="font-size:13px;margin-top:12px">Số tờ mỗi món (3 tờ là đủ 3 lần cân)</div><div class="chips" style="margin-top:4px">' +
+      [1, 3].map(function (k) {
         return '<div class="chip' + (IG.soTo === k ? ' on' : '') + '" data-igto="' + k + '" style="min-height:44px;font-size:14px">' + k + ' tờ</div>';
       }).join('') + '</div>' +
       '<button class="btn gr" id="igInSan" style="min-height:48px;font-size:15px;width:100%;margin-top:12px"' + (n ? '' : ' disabled') + '>' +
@@ -15663,6 +15673,7 @@ function scrInGiay() {
   var oTim = document.getElementById('igYcTim');
   if (oTim) oTim.oninput = function () { igYcLoc(oTim.value); };
   b.onclick = function (e) {
+    if (e.target.closest('#igTienDo')) return igTienDo();
     var m = e.target.closest('[data-ig]');
     if (m) return igIn(m.getAttribute('data-ig'));
     var bo = e.target.closest('[data-igbo]');
@@ -15711,6 +15722,58 @@ function scrInGiay() {
     if (hin) return hin.getAttribute('disabled') !== null ? null : igIn('huong_dan');
     if (e.target.closest('#igInSan')) return igIn('can_me_in_san');
   };
+}
+
+function igNutTienDo() {
+  return '<button id="igTienDo" style="' + IG_NUT + '"><span style="flex:none;font-size:24px">⚖️</span>' +
+    '<span style="flex:1;min-width:0"><b style="font-size:15px;display:block">Tiến độ cân 3 lần</b>' +
+    '<span style="font-size:13px;line-height:1.4;color:#4b5563">Mỗi bán thành phẩm chỉ cân 3 lần rồi lấy số trung bình. Xem món nào đã đủ, món nào còn thiếu.</span></span>' +
+    '<span style="flex:none;font-size:14px;font-weight:700;color:#2a2c6b">Xem</span></button>';
+}
+
+/* Một món trong tiến độ: số lần, từng số, trung bình so với công thức. THUẦN. */
+function igTdPhu(x) {
+  var p = [x.du ? 'Đủ 3 lần, đã thôi in' : x.so ? igChuLan(x.so) : 'Chưa cân lần nào'];
+  if (x.so) p.push('một mẻ ra ' + x.lan.map(function (l) { return num(l.mot_me) + ' g (' + dmy(l.ngay).slice(0, 5) + ')'; }).join(', '));
+  if (x.du) p.push('trung bình ' + num(x.tb) + ' g' + (x.me ? ', công thức ' + num(x.me) + ' g' : ''));
+  (x.chua || []).forEach(function (c) { p.push('Giấy ' + dmy(c.ngay).slice(0, 5) + ' chưa tính: ' + c.vi); });
+  return p.join(' · ');
+}
+
+/* Màn con của scrInGiay: xem đã cân mấy lần, ghi số từ tờ máy chưa đọc được, đếm lại từ đầu. Danh sách chọn có ô tìm. */
+async function igTienDo(san) {
+  var kq = san;
+  if (!kq) {
+    busy(1);
+    try { kq = await api('vagabond.can_ba_lan.tien_do', {}); } catch (e) { return toast(errMsg(e)); } finally { busy(0); }
+  }
+  if (!kq.ds.length) return toast('Chưa có bán thành phẩm nào có công thức đang dùng.');
+  sheet('Cân 3 lần: ' + kq.du + ' món đã đủ, ' + kq.dang + ' món đang cân', kq.ds.map(function (x) {
+    return { value: x.ma, label: x.ten, phu: igTdPhu(x), tim: x.ma + ' ' + x.ten + (x.du ? ' đã đủ' : x.so ? ' đang cân' : ' chưa cân'), img: x.anh ? h(x.anh) : '', icon: x.anh ? '' : (x.du ? '✅' : '🍰'), x: x };
+  }), null, function (it) { if (kq.sua) igTdMon(it.x); }, 'tim');
+}
+
+async function igTdMon(x) {
+  var chon = [{ k: 'ghi', nhan: 'Ghi một lần cân', mo_ta: 'Khi máy chưa đọc được tờ giấy. Chọn ngày trên giấy rồi gõ số gram một mẻ ra được.' }];
+  if (x.so || x.chua.length) chon.push({ k: 'lai', nhan: 'Cân lại từ đầu', mo_ta: 'Khi đổi công thức hay số đọc sai. Các lần cũ không tính nữa, phiếu in trở lại.' });
+  var k = await hoiChon(x.ten, h(igTdPhu(x)), chon, null, 1), goi = null;
+  if (k === 'lai') {
+    if (!(await xacNhan('Bỏ ' + x.so + ' lần đã cân của ' + x.ten + ' và đếm lại từ đầu?', 'Cân lại từ đầu', 'Cân lại'))) return;
+    goi = ['can_lai', { ma: x.ma }];
+  } else if (k === 'ghi') {
+    var ngay = await hoiNgay(today(), 'Ngày cân trên giấy');
+    if (!ngay) return;
+    var g = await hoiSo(x.ten, 'Một mẻ ra bao nhiêu gram? Làm nhiều mẻ thì lấy số ô ★ chia cho số mẻ.' + (x.me ? ' Công thức đang ghi ' + num(x.me) + ' g.' : ''));
+    if (!g) return;
+    goi = ['ghi_tay', { ma: x.ma, ngay: ngay, mot_me: g }];
+  } else return;
+  busy(1);
+  try {
+    var kq = await api('vagabond.can_ba_lan.' + goi[0], goi[1]);
+    IG.ds = null;
+    toast('Đã lưu');
+    igTienDo(kq);
+  } catch (e) { toast(errMsg(e)); } finally { busy(0); }
 }
 
 /* Tờ Hướng dẫn chế biến (anh Việt 23/12/2026): mỗi món ghi MỘT LẦN theo mẻ lớn, chụp đủ các mặt gửi
@@ -15769,7 +15832,7 @@ async function igChon(tp) {
   if (!items.length) return toast(ds.length ? 'Đã chọn hết ' + loai + '.' : 'Chưa có ' + loai + ' nào có công thức đang dùng.');
   sheet('Chọn ' + loai, items, null, function (it) {
     if (IG.chon.length >= 30) return toast('Mỗi lần in tối đa 30 món. In đợt này trước rồi chọn tiếp.');
-    IG.chon.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0 });
+    IG.chon.push({ ma: it.value, ten: it.label, anh: it.anh || '', tp: tp ? 1 : 0, lan: it.lan, so_cai: it.so_cai });
     scrInGiay();
   }, 'tim');
 }
@@ -34594,7 +34657,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1347';
+var APPVER = '1350';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -34949,7 +35012,7 @@ var VD_APPS = [
    roi book xe cho ra 9TCV cho khach den lay (anh Viet 05/09/2026). Muon bo
    diem thi co dong rieng, chi hien khi don dang co diem.
    Khách hẹn tự lấy (anh Việt 28/12/2026): điểm khách hẹn đứng đầu, kèm lối đổi sang giao tận nơi. */
-/* Mã đơn trong sổ đơn ERP: VGB..., hay dãy số của đơn lên từ trước 27/12/2026 (v1347, sổ đơn giữ nguyên số). */
+/* Mã đơn trong sổ đơn ERP: VGB..., hay dãy số của đơn lên từ trước 27/12/2026 (v1350, sổ đơn giữ nguyên số). */
 function vdDonVgb(d) {
   return [d && d.ma_don, d && d.pancake_id].map(function (x) { return String(x || '').trim().toUpperCase(); })
     .filter(function (x) { return /^(VGB\d{4}E\d+|\d{5,7})$/.test(x); })[0] || '';
@@ -46213,7 +46276,7 @@ function dmVeXem() {
       '<div style="font-size:13.5px;color:#374151;margin-top:2px">' + h(dmVuaTao.ten) + '</div>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:3px">' + h(dmVuaTao.nhom) + ' · ' + h(dmVuaTao.dvt) +
       (dmVuaTao.gia_ban ? ' · ' + money(dmVuaTao.gia_ban) + ' đ' : ' · chưa có giá bán') + '</div>' +
-      /* v1347: ERP là gốc của danh mục. Tạo mã xong là bán được ở mọi màn, chỉ còn bước Đưa lên web. */
+      /* v1350: ERP là gốc của danh mục. Tạo mã xong là bán được ở mọi màn, chỉ còn bước Đưa lên web. */
       '<button class="btn gh" id="dmWeb" style="margin-top:10px">Đưa lên web</button>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:4px;line-height:1.5">Tạo thẻ bánh trên trình biên tập web và nhắn Marketing thêm ảnh. Khách chưa thấy tới khi Marketing bật. Giá, tồn vẫn lấy từ ERP.</div>' +
       '<div id="dmWebBao" style="font-size:13px;color:#374151;margin-top:7px;line-height:1.5"></div></div>';
@@ -46855,8 +46918,8 @@ function spkSoPhu(p) {
   if (!p) return '';
   var du = p.so_thieu + p.so_thua === 0;
   var html = '<div class="card" style="padding:13px 15px">' +
-    spkDauThe('Sổ phụ ' + dmy(p.tu) + ' tới ' + dmy(p.den), p.cuoi == null ? 'Không có số dư' : (p.can ? 'Đủ dòng' : (p.kiem_duoc ? 'Tệp thiếu dòng' : 'Chưa kiểm được')),
-      p.can ? 'khop' : (p.kiem_duoc && p.cuoi != null ? 'lech' : 'cho')) +
+    spkDauThe('Sổ phụ ' + dmy(p.tu) + ' tới ' + dmy(p.den), p.cuoi == null ? 'Không có số dư' : (p.can ? 'Đủ dòng' : (p.kiem_duoc ? 'Tệp thiếu dòng' : (du ? 'Giao dịch đã đủ' : 'Chưa kiểm được'))),
+      p.can || (du && !p.kiem_duoc && p.cuoi != null) ? 'khop' : (p.kiem_duoc && p.cuoi != null ? 'lech' : 'cho')) +
     spkHang('Số dư đầu kỳ', p.dau) + spkHang('Tiền vào', p.vao, '#047857') + spkHang('Tiền ra', p.ra, '#b3261e') + spkHang('Số dư cuối kỳ', p.cuoi) +
     (p.lech_can ? spkNho('Đầu kỳ cộng vào trừ ra lệch số dư cuối ' + money(Math.abs(p.lech_can)) + ' đ. Vui lòng tải lại sổ phụ đủ kỳ.', '#b3261e') : '') +
     (p.dut || []).slice(0, 2).map(function (d) { return spkNho('Ngày ' + dmy(d.ngay) + ' số dư không nối tiếp, lệch ' + money(Math.abs(d.lech)) + ' đ: ' + h(d.noi_dung), '#b3261e'); }).join('') +
@@ -56486,7 +56549,7 @@ function skcNhanNhom(ma, ten) {
 }
 
 /* THUẦN: chữ nút duyệt theo việc máy làm. Phiếu thu chỉ là bản nháp nên không ghi "ghi sổ". */
-function skcNutDuyet(r) { return r.cach === 'thu' ? 'Lập phiếu thu nháp' : (r.cach === 'lo' || r.cach === 'ho_so') ? 'Ghi nhận đã thanh toán' : 'Duyệt và ghi sổ'; }
+function skcNutDuyet(r) { return r.cach === 'gan' ? 'Gắn vào bút toán đó' : r.cach === 'thu' ? 'Lập phiếu thu nháp' : (r.cach === 'lo' || r.cach === 'ho_so') ? 'Ghi nhận đã thanh toán' : 'Duyệt và ghi sổ'; }
 
 function skcGhiDau(ten, kq) { if (kq.nhan) skcDaXong[ten] = kq.nhan; else skcDaGan[ten] = kq.ma; }
 
@@ -56529,7 +56592,7 @@ function scrSaoKeChoXem(r) {
         '<span class="vxtag ' + (+x.no ? 'd">Nợ' : 'c2">Có') + '</span>' +
         '<div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(x.nhan || x.tk) + '<div style="font-size:13px;color:#475467">' + h(x.tk) + '</div></div>' +
         '<b style="white-space:nowrap">' + money(+x.no || +x.co) + ' đ</b></div>';
-    }).join('') + (r.cach === 'the' || r.cach === 'lai'
+    }).join('') + (['the', 'lai', 'phi_nh', 'hd_mua'].indexOf(r.cach) >= 0
       ? '<div style="font-size:13px;color:#475467;padding:10px 0">' + h(r.may_viec || '') + '</div></div>'
       : r.nhom === 'tra_no_the'
       ? '<div style="font-size:13px;color:#475467;padding:10px 0">Ngân hàng tự trừ đúng số Đến hạn thanh toán của ' + h(r.nhan_ky_the || 'kỳ sao kê thẻ') + '. Không lập hồ sơ thanh toán cho khoản này.</div></div>'
@@ -108011,7 +108074,7 @@ async function cp2SheetThang(ky) {
       Số tham khảo, không phải số trừ thẻ; không gắn nhãn ROAS.
    2. Đối soát chi phí Meta (Kế toán): mỗi tháng ba con số tách riêng (Đã tiêu trên Meta,
       Đã trừ trên thẻ, Đã ghi sổ), giao dịch thẻ đã loại trùng, quyết định tay của kế toán,
-      và MỘT bút toán nháp Nợ 6417 / Có 3411 (phí thẻ đi kèm vào 6427) chờ ghi sổ.
+      và MỘT bút toán nháp Nợ 6417 / Có 3411 (phí thẻ Shinhan vào 6427, phí thẻ Visa MB vào 331 ngân hàng) chờ ghi sổ.
    Máy chủ chốt mọi con số (QT-19). */
 var QCM_P = 'vagabond.quang_cao_meta.';
 var DSM_P = 'vagabond.chi_phi_meta.';
@@ -108429,7 +108492,7 @@ async function scrDsMetaThang(ky) {
       }
       if (id === 'dsmLap') { var r = await api(DSM_P + 'lap', { ky: ky }); toast((r.cap_nhat ? 'Đã cập nhật ' : 'Đã lập nháp ') + r.journal_entry); return scrDsMetaThang(ky); }
       if (id === 'dsmGhi') {
-        if (!await xacNhan('Ghi sổ bút toán chi phí Meta tháng ' + ky.slice(5, 7) + '/' + ky.slice(0, 4) + '?\n\nSổ cái ghi Nợ 6417 (và 6427 nếu có phí thẻ), Có 3411 phần thẻ Shinhan, Có tài khoản MB phần thẻ Visa MB.', 'Ghi sổ', 'Ghi sổ')) return;
+        if (!await xacNhan('Ghi sổ bút toán chi phí Meta tháng ' + ky.slice(5, 7) + '/' + ky.slice(0, 4) + '?\n\nSổ cái ghi Nợ 6417 (phí thẻ Visa MB ghi Nợ 331 ngân hàng, phí thẻ Shinhan ghi Nợ 6427), Có 3411 phần thẻ Shinhan, Có tài khoản MB phần thẻ Visa MB.', 'Ghi sổ', 'Ghi sổ')) return;
         await api(DSM_P + 'ghi_so', { ky: ky }); toast('Đã ghi sổ.'); return scrDsMetaThang(ky);
       }
       if (id === 'dsmBoNhap') {

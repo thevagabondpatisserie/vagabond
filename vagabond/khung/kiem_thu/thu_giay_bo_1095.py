@@ -108,7 +108,7 @@ def _giay():
 		la("ô size %s có chữ cái" % z, h.count('<td>Size %s<span class="dvr">cái</span></td>' % z), 4)
 	la("size khác, không theo size cũng có chữ cái", (len(re.findall(r'Size khác: \.+<span class="dvr">cái</span>', h)), h.count('Không theo size<span class="dvr">cái</span>')), (4, 4))
 	la("mẻ, bỏ đi, dùng được có đơn vị", (h.count('Làm mấy mẻ<span class="dvr">mẻ</span>'), h.count('Phần bỏ đi<span class="dvr">gram</span>'),
-		len(re.findall(r'★ Phần dùng được <small>[^<]*</small><span class="dvr">gram</span>', h))), (4, 4, 4))
+		len(re.findall(r'★ Phần dùng được, BỎ TRỐNG LÀ PHẢI CÂN LẠI <small>[^<]*</small><span class="dvr">gram</span>', h))), (4, 4, 4))
 	dung("không còn ô ghi gộp số cái với size", "Ra mấy cái" not in h)
 	dong = re.findall(r'<tr(?: class="cum")?><td class="stt">.*?</tr>', h)
 	dung("mỗi dòng cân đều có đơn vị in sẵn", len(dong) > 15 and all('<span class="dvr">' in x for x in dong))

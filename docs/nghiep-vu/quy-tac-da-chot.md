@@ -132,6 +132,11 @@
   - Từ lúc hết ca (v1057): bấm Ra ca thì hỏi về bây giờ hay còn làm tiếp; điện thoại đã bật thông báo được nhắc riêng, mỗi giờ
     một lần, nhiều nhất 3 lần. Thông báo chỉ mở app, không tự ghi. Ra ca VẪN chụp ảnh (anh Việt chọn 25/12/2026).
 
+  - App ngưng đúng giờ vào ca thì máy tự bù (anh Việt chọn 01/01/2027 "Máy tự bù giờ", v1349): "Ca bắt đầu đúng lúc app ngưng,
+    bấm trong 10 phút sau khi app chạy lại thì tính đúng giờ. Không ai phải sửa tay." Chỉ giờ vào của ca có lịch; giờ ngưng do
+    máy chủ tự ghi, không tin giờ trên điện thoại; cập nhật phiên bản cũng là app ngưng. Không tính lại ngày cũ. Một nguồn
+    `app_ngung.lan_duoc_bu`; ca chốt `thu_app_ngung_1342` (khung và bench).
+
 - **QT-34. Hoá đơn của MỌI nguồn đơn đều phải xuất hoá đơn điện tử.** Anh Việt chốt
   23/12/2026, sau khi 61 tờ gọi món QR tại bàn và đơn web đã ghi sổ mà không có hoá
   đơn điện tử vì tên nguồn không nằm trong danh sách xuất, và không chuông nào kêu.
@@ -781,6 +786,11 @@
 - Thẻ Visa MB ngoài Meta theo tài khoản các lần trước, kể cả lần quẹt thẻ tín dụng. Đơn vị mới: phần mềm 6417, còn lại 3311 chờ hoá đơn; lãi tiền gửi 515.
 - Tin 08:00 không bắt làm khoản chưa tới lúc: Meta trong tháng, đơn đặt trước trong 14 ngày.
 
+## Tiền ra chưa có chứng từ: máy nhận hết phần nhận được (anh Việt 01/01/2027, v1348)
+- Nguyên văn: "rà kỹ xem có tự làm được hay không vậy. Xử lý hết đi". Máy soạn, kế toán bấm Duyệt mới ghi sổ. Việc cho máy tự ghi sổ hằng ngày anh chưa quyết.
+- Phí ngân hàng và phí thẻ Visa MB ghi Nợ 331 chính ngân hàng, vì ngân hàng xuất hoá đơn riêng và hoá đơn đó đã vào 6427. Thay phần phí của cách ghi 19/11/2026 (Nợ 6427), cách cũ tính chi phí hai lần. Một nguồn `may_soan_sao_ke.ncc_phi`.
+- Bút toán Meta của tháng đã hết do lịch 07:20 soạn NHÁP. Kế toán đã sửa hay đã bỏ nháp thì máy để yên.
+
 ## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1231)
 - *"cái bộ phận Vận hành thực ra không có nhé nó là chức danh"*. Người quản lý cửa hàng thuộc bộ phận Quản lý cửa hàng; người đứng quầy vẫn thuộc bộ phận mình đứng ca.
 - Đặt tên bộ phận mới trên site thì thêm tên đó vào `chuong.BO_PHAN_TIN` và `zalo_rieng.BO_PHAN_NHAN` trước, không thì người của bộ phận không thấy tin nào.
@@ -1023,7 +1033,14 @@
 - Máy chưa duyệt mà đúng Wifi, đủ ảnh: lượt Vào ca, Ra ca được ghi giờ, chờ xác nhận. Duyệt điện thoại xong thì hệ thống tự duyệt lượt đủ bằng chứng, giờ giữ nguyên. Từ chối điện thoại thì bỏ các lượt đang chờ của máy đó. Máy đã bị từ chối vẫn bị chặn.
 - Hệ thống vẫn không tự duyệt điện thoại. Lý do trên lượt: một nguồn `cham_cong.LY_DO_TB`. Ca chốt `thu_man_treo_913` (khung), `thu_cham_cong_703` (bench).
 
-## Đơn hàng Madeleine (anh Việt 01/01/2027, v1347)
+## Bán thành phẩm chỉ cân 3 lần rồi thôi in phiếu (anh Việt 01/01/2027, v1346)
+- Nguyên văn: "chỉ cần cân 3 lần thôi là lấy số trung bình để dùng được rồi" và "cái số nào của bán thành phẩm nào dùng chung mà đã xong rồi thì em đừng cho in nữa".
+- Một lần cân là một NGÀY có số ô ★ (gram dùng được), quy về một mẻ. Nhiều tờ cùng ngày là một lần, lấy tờ sau. Ô ★ trống thì không tính.
+- Đủ 3 lần: thôi in phiếu ở mọi cửa (in riêng, in theo phiếu, in bộ), thôi đòi giấy ở Bảng thông báo. Cân lại từ đầu thì in trở lại. Mousse, cheesecake vẫn in ô số cái vì Kiểm bánh cần.
+- Số trung bình KHÔNG tự ghi vào công thức, người có quyền xem rồi mới sửa.
+- Một nguồn `can_ba_lan.da_can`, luật tính ở `can_ba_lan_thuan.py`. Ca chốt `thu_can_ba_lan_1343` (khung và bench).
+
+## Đơn hàng Madeleine (anh Việt 01/01/2027, v1350)
 - Ô, màn "Đơn hàng" của Sales tên là "Đơn hàng Madeleine". Đường dẫn và mã ô QLDT giữ nguyên. Tên nội bộ, không đưa vào tin gửi khách. "Đơn mua hàng" không đổi.
 - Tin báo đơn web ghi "Đã vào Đơn hàng Madeleine" và link mở thẳng đúng đơn. Một nguồn `bao_du_tien.link_don_web`.
 - Đơn đã giao mà máy chưa lập được hoá đơn: màn Doanh số và tin 23:55 nêu mã đơn, lý do. Ca chốt `thu_go_pancake_1338` (khung và bench).

@@ -1,4 +1,4 @@
-/* v1347: các màn đã bỏ phần Pancake: Kết nối kênh, Đề xuất món đã có mã, Danh mục sản phẩm. Dữ liệu bịa.
+/* v1350: các màn đã bỏ phần Pancake: Kết nối kênh, Đề xuất món đã có mã, Danh mục sản phẩm. Dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1338_go_pancake.cjs --che-do bat --khung 390x844 --ra /tmp/anh1338
  */
 'use strict';

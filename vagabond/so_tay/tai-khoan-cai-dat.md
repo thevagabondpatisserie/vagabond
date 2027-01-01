@@ -1202,7 +1202,7 @@ Từ khoá: Pancake, đơn cũ, số đơn cũ, sổ đơn ERP, chép đơn, ng�
 |---|---|---|
 | Sales, quản lý cửa hàng | Đơn hàng Madeleine | [[+ Tạo đơn]] |
 
-Từ v1347 đơn hàng, danh mục món và ảnh món nằm hẳn trong ERP. Món tạo ở Danh mục là lên đơn được ngay, đưa ra web bằng [[Đưa lên web]]; không còn bước đẩy sang Pancake.
+Từ v1350 đơn hàng, danh mục món và ảnh món nằm hẳn trong ERP. Món tạo ở Danh mục là lên đơn được ngay, đưa ra web bằng [[Đưa lên web]]; không còn bước đẩy sang Pancake.
 
 **Máy tự làm một lần sau khi cập nhật**
 - Chép mọi đơn chưa giao từ Pancake về sổ đơn, giữ nguyên số đơn, món, giờ giao, tiền đã trả.

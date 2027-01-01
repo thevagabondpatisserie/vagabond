@@ -1100,7 +1100,7 @@ del _cu_dw
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_web.doi_soat_tu_dong")
 # v965: tiền chuyển khoản mang mã đơn ERP thì ghi số đã trả lên đơn (việc Pancake từng làm).
 scheduler_events["cron"]["*/5 * * * *"].append("vagabond.cua_don.quet_tien")
-# v1347: chép đơn và ảnh còn bên Pancake về ERP rồi ngắt; xong thì mỗi nhịp chỉ còn một câu đọc.
+# v1350: chép đơn và ảnh còn bên Pancake về ERP rồi ngắt; xong thì mỗi nhịp chỉ còn một câu đọc.
 scheduler_events["cron"]["*/5 * * * *"].append("vagabond.chuyen_pancake.chay")
 # Trang bien nhan /banh/xong/<token> va ba trang chinh sach. Noi them vao
 # luat dinh tuyen cua app, KHONG thay: bo luat do mang moi man hinh cua /bep.
@@ -1300,7 +1300,7 @@ page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_
 # v1022: thay hai hàm tìm mã hàng của ERPNext cho ô chọn (Frappe 16.36 không áp
 # override_whitelisted_methods cho search_link). Xem vagabond/tim_mon.py.
 # v1340: bảng đường dẫn dựng một lần cho mỗi tiến trình. Xem vagabond/dinh_tuyen_nhanh.py.
-before_request = ["vagabond.ten_mien.truoc_request", "vagabond.dinh_tuyen_nhanh.gan_vao_frappe", "vagabond.tim_mon.gan_vao_erpnext", "vagabond.may_quet.truoc_request"]
+before_request = ["vagabond.ten_mien.truoc_request", "vagabond.app_ngung.truoc_request", "vagabond.dinh_tuyen_nhanh.gan_vao_frappe", "vagabond.tim_mon.gan_vao_erpnext", "vagabond.may_quet.truoc_request"]
 # v1146: Facebook quét dồn một trang khách thì trả bản đã dựng. Xem vagabond/may_quet.py.
 after_request = ["vagabond.may_quet.sau_request", "vagabond.dinh_tuyen_nhanh.sau_request"]
 
@@ -1782,3 +1782,6 @@ after_migrate.append("vagabond.chu_ky_nguoi.dua_ve_rieng_tu")
 
 # v1344 (anh Việt 01/01/2027): 07:40 nhắc riêng người giữ xe giao hàng khi tới hạn nhớt, kiểm tra, giấy tờ (so_xe.py).
 scheduler_events.setdefault("cron", {}).setdefault("40 7 * * *", []).append("vagabond.so_xe.nhac")
+
+# v1348: 07:20 mỗi sáng soạn sẵn bút toán NHÁP chi phí Meta của tháng đã hết, kế toán ghi sổ (anh Việt 01/01/2027).
+scheduler_events.setdefault("cron", {}).setdefault("20 7 * * *", []).append("vagabond.chi_phi_meta.tu_lap")

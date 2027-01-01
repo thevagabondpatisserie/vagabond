@@ -275,7 +275,7 @@ def _dem_banh(dons, dang_theo_doi=None):
 
 
 def _tra_anh_ten(ma):
-	"""Tên và ảnh của một mã, đọc ở danh mục Hàng hoá trong ERP (v1347: thôi hỏi Pancake, ERP là gốc)."""
+	"""Tên và ảnh của một mã, đọc ở danh mục Hàng hoá trong ERP (v1350: thôi hỏi Pancake, ERP là gốc)."""
 	it = frappe.db.get_value("Item", ma, ["item_name", "image"], as_dict=True)
 	if not it:
 		return "", ""
@@ -1564,7 +1564,7 @@ def _sach_html(s):
 
 
 def ho_so_mon(cac_ma):
-	"""{mã: {"anhs": [...], "mo_ta": "..."}} đọc ở hồ sơ món trong ERP: ảnh công khai đính kèm món và ô Mô tả (v1347).
+	"""{mã: {"anhs": [...], "mo_ta": "..."}} đọc ở hồ sơ món trong ERP: ảnh công khai đính kèm món và ô Mô tả (v1350).
 
 	Trước đây hỏi danh mục Pancake. Tệp `sp-*` là bản chép tự động từ hồi đó, có khi của size khác (Hannari 17/10/2026),
 	nên không kể vào bộ ảnh; anh_web.chon_anh vẫn dùng nó làm dự phòng khi món không có ảnh nào khác."""

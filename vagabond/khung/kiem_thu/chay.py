@@ -443,6 +443,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1249 máy đọc giấy bếp, điền Bếp làm và BTP sẵn.
 	thu_giay_bep_so_banh_1249,
 	thu_giay_bep_zalo_1251,
+	thu_can_ba_lan_1343,
 	# v1268 đơn bánh mùa hiện ở Kiểm bánh ngày, BTP âm hiện 0.
 	thu_don_mua_1268,
 	# v1046 Bốn số lãi trên màn đó (anh Việt chọn cả bốn số 25/12/2026).
@@ -1042,6 +1043,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tra_banh_1227,
 	# v1230 máy soạn thêm cho Sao kê chưa có chứng từ (anh Việt 30/12/2026).
 	thu_may_soan_sao_ke_1230,
+	thu_may_nhan_tien_ra_1339,
 	# v1268 đối chiếu sổ phụ ngân hàng (anh Việt 30/12/2026).
 	thu_so_phu_1268,
 	# #1120 sổ mẫu lỗi chạy được, Claude, Codex và CI cùng đọc.
@@ -1056,7 +1058,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_huy_khong_lap_lai_1331,
 	# v1343 món thử R&D đọc từ giấy bếp: lần thử, phiếu xuất nháp.
 	thu_mon_thu_1334,
-	# v1347 gỡ hẳn Pancake (anh Việt 01/01/2027).
+	thu_app_ngung_1342,
+	# v1350 gỡ hẳn Pancake (anh Việt 01/01/2027).
 	thu_go_pancake_1338,
 )
 

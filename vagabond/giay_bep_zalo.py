@@ -214,7 +214,7 @@ def _doc_lo(nho, lo):
 			d = _them({"trang_thai": XONG, "banh": json.dumps(banh, ensure_ascii=False), "kq": json.dumps(to, ensure_ascii=False),
 				"khoa": json.dumps([k for _b, _l, k in tep]), "xong": "[]"}, lo)
 			anh = {}
-			for i in sorted({t["anh"] for t in to if t.get("anh")}):
+			for i in T.anh_giu(to, len(tep)):
 				b, loai, _k = tep[i - 1]
 				f = frappe.get_doc({"doctype": "File", "file_name": "giay-bep-%s-%d.jpg" % (d.name, i), "content": b, "is_private": 1,
 					"attached_to_doctype": DT, "attached_to_name": d.name})

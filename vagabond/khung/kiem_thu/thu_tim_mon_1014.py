@@ -167,4 +167,4 @@ def _thay():
 def _hook_truoc():
 	from vagabond import hooks
 	la("before_request", [h for h in hooks.before_request if "dinh_tuyen_nhanh" not in h],
-		["vagabond.ten_mien.truoc_request", "vagabond.tim_mon.gan_vao_erpnext", "vagabond.may_quet.truoc_request"])
+		["vagabond.ten_mien.truoc_request", "vagabond.app_ngung.truoc_request", "vagabond.tim_mon.gan_vao_erpnext", "vagabond.may_quet.truoc_request"])

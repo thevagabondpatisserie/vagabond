@@ -1,7 +1,7 @@
 /* Dữ liệu tĩnh của trang đặt bánh, chép nguyên từ banh.html cũ (nguồn gốc
    và lý do từng con số ghi ở bản cũ). Tên, giá, ảnh thật được làm tươi từ
    máy chủ qua tronMon(); danh sách ở đây chỉ là nền khi máy chủ chưa trả.
-   v1347: ảnh bánh chỉ lấy từ ERP, chưa có thì hiện ảnh nền của trang, không trỏ về kho ảnh Pancake. */
+   v1350: ảnh bánh chỉ lấy từ ERP, chưa có thì hiện ảnh nền của trang, không trỏ về kho ảnh Pancake. */
 import {ROSE, ANH_DUNG_CU, ANH_NEN_SO, ANH_PHU_KIEN} from './anh.js';
 
 export const CONFIG = {

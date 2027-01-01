@@ -67,7 +67,7 @@ import frappe
 # Khong co gang bat het moi truong hop cua RFC. Chi can bat dung nhung cai
 # Frappe se tu choi, va bat duoc cai da gap: thieu dau cham o phan mien.
 #
-# v1347: phần trước @ theo đúng khuôn Frappe: dấu chấm không đứng đầu, đứng cuối hay đi liền nhau. Khách gõ "a.b.@c.vn"
+# v1350: phần trước @ theo đúng khuôn Frappe: dấu chấm không đứng đầu, đứng cuối hay đi liền nhau. Khách gõ "a.b.@c.vn"
 # lọt qua khuôn cũ rồi bị Frappe từ chối, cả đơn không vào được doanh thu.
 _CHU = r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+"
 _KHUC = r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"

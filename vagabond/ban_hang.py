@@ -2154,7 +2154,7 @@ SO_NGAY_GIAO_TRE = 60
 
 
 def _don_giao_tre(ngay, chi=None):
-	"""[(đơn, ngày giao)] đơn trong sổ đơn ERP đã giao TRƯỚC hôm nay mà chưa từng có hoá đơn (v1347).
+	"""[(đơn, ngày giao)] đơn trong sổ đơn ERP đã giao TRƯỚC hôm nay mà chưa từng có hoá đơn (v1350).
 
 	Nhịp đồng bộ chỉ đọc đơn giao đúng hôm nay và đã bấm Đã giao. Sales bấm trễ sang hôm sau là đơn không bao giờ thành hoá đơn:
 	quý 4/2026 sót 28 đơn khách đã trả tiền. Hoá đơn nháp mang ngày giao, rồi đi đường tự ghi sổ đơn hôm trước có sẵn
@@ -4823,7 +4823,7 @@ def canh_bao_don_treo(chi_don=None):
 		ds = _quet_don_treo(14, chi_don, ca_hom_nay=1)
 		# Thứ Hai nhắc thêm đơn nháp đã quá 14 ngày (v1229), để không đơn nào lặng lẽ rơi khỏi mọi tin.
 		cu = _nhap_qua_lau(chi_don) if getdate(nowdate()).weekday() == 0 else (0, 0)
-		# Đơn đã giao mà lập hoá đơn hỏng thì không có nháp nào để đếm, trước đây chỉ nằm trong Error Log (v1347).
+		# Đơn đã giao mà lập hoá đơn hỏng thì không có nháp nào để đếm, trước đây chỉ nằm trong Error Log (v1350).
 		chua_lap = json.loads(cache_get("bh_loi_%s" % nowdate()) or "[]") if chi_don is None else []
 		if not ds and not cu[0] and not chua_lap:
 			return

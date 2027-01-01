@@ -88,7 +88,7 @@ def key(doc, field):
 	if not val and field == "pancake_api_key":
 		from vagabond import cua_don
 
-		# v1347: đơn đã nằm hết ở ERP. Nhiều chỗ còn kiểm "có khoá Pancake không" trước khi gọi cửa đơn; khoá để trống thì
+		# v1350: đơn đã nằm hết ở ERP. Nhiều chỗ còn kiểm "có khoá Pancake không" trước khi gọi cửa đơn; khoá để trống thì
 		# trả chữ giữ chỗ cho qua, vì cửa đơn không ra mạng nữa.
 		if not cua_don.doc_pancake():
 			return "khong-dung"

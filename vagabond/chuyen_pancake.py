@@ -1,4 +1,4 @@
-"""Chép đơn và ảnh còn nằm bên Pancake về ERP, xong thì ngắt hẳn (v1347).
+"""Chép đơn và ảnh còn nằm bên Pancake về ERP, xong thì ngắt hẳn (v1350).
 
 Anh Việt 01/01/2027: "pancake là dẹp rồi nha, huỷ luồng nào liên quan đến pancake đi, phải làm ngay từ lõi của mình, erp".
 

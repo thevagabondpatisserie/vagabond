@@ -331,6 +331,17 @@ def chia_lo(anh, nay_ms):
 	return [x for x in lo if nay_ms - x[-1]["ms"] >= NGUNG_MS]
 
 
+def anh_giu(to, n):
+	"""Số thứ tự các ảnh phải giữ trong lượt n ảnh: ảnh có số, và ảnh liền trước, liền sau của phiếu cân mẻ. Một phiếu hay nằm
+	trên hai ảnh (tên ở ảnh đầu, số gram ở ảnh sau) mà mỗi tờ chỉ nhớ một ảnh. Ảnh khác không giữ. THUẦN."""
+	ra = set()
+	for t in to:
+		i = t.get("anh")
+		if i:
+			ra |= {i - 1, i, i + 1} if t.get("loai") == "can_me" else {i}
+	return [i for i in sorted(ra) if 1 <= i <= n]
+
+
 def to_giay_bep(v, so_anh):
 	"""Các tờ đúng là giấy bếp trong câu trả lời của máy đọc. Số ảnh sai thì bỏ số ảnh."""
 	ds = v.get("to") if isinstance(v, dict) else None
