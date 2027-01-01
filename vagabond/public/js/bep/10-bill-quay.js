@@ -1674,16 +1674,16 @@ async function scrPosBill(name) {
     if (!dsItemsCache) {
       busy(true);
       try {
-        dsItemsCache = await getList('Item', { filters: { is_sales_item: 1, disabled: 0 }, fields: ['name', 'item_name', 'image', 'standard_rate', 'item_group'], limit_page_length: 0, order_by: 'item_name' });
+        await posTaiMon();
       } catch (er) { busy(false); return toast('Không tải được danh mục món'); }
       busy(false);
     }
     /* v631: bill ở điểm có giá riêng (NVH) thêm món theo giá điểm đó; máy chủ tính lại y như vậy. */
     var qBill = posDiemTheoQuay(d.vgb_quay);
-    posSheetMon(dsItemsCache.map(function (x) {
+    posSheetMon(posDonMon(dsItemsCache.map(function (x) {
       var giaQ = posGiaMon(x, qBill);
       return { value: x.name, label: x.item_name, icon: '🎂', img: x.image || '', gia: giaQ, nhom: x.item_group || '', phu: (giaQ ? money(giaQ) + ' đ' : 'chưa có giá') + ' · ' + x.name, tim: x.name + ' ' + (x.ma_vach || '') };
-    }), function (o) {
+    }), new Date().getMonth() + 1), function (o) {
       /* Phi giao: hoi SO TIEN, mot dong qty 1 (Loan Anh 18/09/2026). Co san
          thi cong them tien vao dong do. May chu gom lai lan nua (phi_giao.gom). */
       if (posLaPhiGiao(o.value)) {

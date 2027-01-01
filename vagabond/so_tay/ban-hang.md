@@ -130,7 +130,7 @@ Hệ thống nhắc khi:
 - Đơn GrabFood, BeFood, ShopeeFood, GreenSM: chọn ở Nguồn đơn.
 
 ## Màn Tính tiền trên máy tính, iPad để ngang
-Từ khoá: màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
+Từ khoá: mở rộng cột hoá đơn, cột hoá đơn nhỏ, bánh sỉ ở quầy, màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -144,10 +144,12 @@ Món nằm bên trái, hoá đơn và nút thu tiền luôn nằm bên phải. �
 3. Bên phải: chọn Tại chỗ, Mang về hoặc tên app; bấm ô Bàn để chọn bàn, ô Tên khách để gõ khách.
 4. Cần giảm giá, phí giao: mở [[Giảm giá, phí giao]]. Cần ghi chú, hoá đơn công ty: mở [[Khách, ghi chú, hoá đơn]].
 5. Chọn cách trả ở cuối cột; bấm [[Cách khác]] để thấy đủ. Bấm [[Thu tiền]].
+6. Cột hoá đơn nhỏ, khó bấm: bấm [[Mở rộng]] ở đầu cột; bấm [[Thu nhỏ]] để về cỡ cũ. Máy nhớ cỡ đã chọn.
 
 **Lưu ý**
 - Số trên ảnh món là số đang có trong hoá đơn.
-- Món chưa có giá nằm cuối lưới, chạm vào thì máy nhắc nhờ Sales đặt giá.
+- Bánh sỉ không hiện ở quầy.
+- Món chưa có giá, vé lớp học, phụ thu, dòng chọn màu bánh, bánh trung thu ngoài mùa không bày sẵn: gõ tên hoặc mã vào ô tìm thì ra. Chạm món chưa có giá thì máy nhắc nhờ Sales đặt giá.
 
 ## Điểm bán tự nhận theo tài khoản và bảng giá riêng từng điểm
 Từ khoá: chọn nhầm điểm bán, chọn quầy, điểm bán của tôi, nhân viên đứng điểm, giá NVH, giá riêng, bảng giá theo điểm bán, giá Nhà Văn Hóa

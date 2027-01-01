@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1366
+- Màn Tính tiền trên máy tính, iPad để ngang
+Mới: Cột hoá đơn ở màn Tính tiền có nút Mở rộng: cột rộng hơn nửa màn, chữ và nút to hơn. Bấm Thu nhỏ để về cỡ cũ. | Màn Tính tiền trên máy tính, iPad để ngang
+Sửa: Bảng chọn món ở quầy bỏ bánh sỉ, không bày vé lớp học, món chưa có giá; nhóm bán chạy đứng trước. | Màn Tính tiền trên máy tính, iPad để ngang
+Việc Sales / Quầy: Cột hoá đơn nhỏ thì bấm Mở rộng. Không thấy món thì gõ tên vào ô tìm. | Màn Tính tiền trên máy tính, iPad để ngang
+
 ## v1365
 - Lên đơn có combo ở thẻ Tạo đơn
 - Bán theo set: mở mã một cái rồi khai combo

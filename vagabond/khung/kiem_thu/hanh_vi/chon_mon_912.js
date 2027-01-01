@@ -19,7 +19,7 @@ var src = fs.readFileSync(process.argv[2] || path.join(BEP, '00-nen.js'), 'utf8'
   fs.readFileSync(process.argv[3] || path.join(BEP, '09-tinh-tien-quay.js'), 'utf8');
 var mt = require('./moi_truong_hop.js').dung(src, ['vgbChuan', 'vgbKhop', 'posSheetMon'], {
   scanBarcode: function () { return Promise.resolve(null); },
-  posXepNhom: function (n) { return n; },
+  posNhomBay: function (ds) { var n = []; ds.forEach(function (x) { if (x.nhom && n.indexOf(x.nhom) < 0) n.push(x.nhom); }); return n; },
   posChipCon: function () { return ''; },
   money: function (n) { return String(n); },
   posNhomChon: ''

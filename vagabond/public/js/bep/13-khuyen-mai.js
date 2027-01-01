@@ -1781,14 +1781,15 @@ async function kmChonMon(onPick, onDong, laTang) {
   if (!ds) {
     busy(true);
     try {
-      ds = await getList('Item', {
-        filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định'].concat(laTang ? [] : ['Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm'])] },
+      if (!laTang) { await posTaiMon(); ds = dsItemsCache; }
+      else ds = await getList('Item', {
+        filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định']] },
         fields: ['name', 'item_name', 'image', 'standard_rate', 'item_group'],
         limit_page_length: 0, order_by: 'item_name'
       });
     } catch (e) { busy(false); return toast('Không tải được danh mục món'); }
     busy(false);
-    if (laTang) kmDsQua = ds; else dsItemsCache = ds;
+    if (laTang) kmDsQua = ds;
   }
   posSheetMon(ds.map(function (x) {
     return {
