@@ -953,6 +953,11 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 @frappe.whitelist()
 def ds_combo(quay=None, nguon=None, tat_ca=0):
 	_kiem_quyen()
+	return {"combo": doc_ds_combo(quay, nguon, tat_ca)}
+
+
+def doc_ds_combo(quay=None, nguon=None, tat_ca=0):
+	"""Danh sách combo, chưa kiểm quyền: bên gọi tự kiểm (màn Khuyến mãi, thẻ Tạo đơn)."""
 	loc = {} if cint(tat_ca) else {"bat": 1}
 	ds = frappe.get_all(
 		"Vagabond Combo",
@@ -1037,7 +1042,7 @@ def ds_combo(quay=None, nguon=None, tat_ca=0):
 		except Exception:
 			o["so_hom_nay"] = 0
 		ra.append(o)
-	return {"combo": ra}
+	return ra
 
 
 @frappe.whitelist()
@@ -1397,11 +1402,12 @@ def xem_truoc(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 # --------------------------------------------------------------- ghi vet dung
 
 def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
-                ngay=None, cach_duyet="", ghi_chu=""):
+                ngay=None, cach_duyet="", ghi_chu="", commit=True):
 	"""Ghi vet moi chuong trinh da ap len mot hoa don, va tieu ma voucher.
 
 	Goi tu ban_hang.tao_don_tay SAU khi hoa don da luu thanh cong. Neu ghi vet
 	loi thi chi log, khong lam hong hoa don - tien da thu cua khach roi.
+	commit=False: goi tu hook dang ghi so (combo_don), giao dich do Frappe giu toi khi ghi so xong.
 	"""
 	ngay = str(getdate(ngay or nowdate()))
 	so = re.sub(r"\D", "", str(sdt or ""))
@@ -1466,7 +1472,8 @@ def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
 				_dem_lai_lo(v.lo)
 		except Exception:
 			frappe.log_error(title="Vagabond: tieu ma voucher", message=frappe.get_traceback())
-	frappe.db.commit()
+	if commit:
+		frappe.db.commit()
 
 
 def _dem_lai_lo(lo):
@@ -1888,10 +1895,19 @@ def luu_combo(du_lieu, ma=None):
 				"nhom": str(r.get("nhom") or "").strip(),
 				"chon_trong_nhom": cint(r.get("chon_trong_nhom") or 0),
 			})
+	cap_ma = cint(du_lieu.get("cap_ma")) and not d.get("ma_hang")
+	if cap_ma and d.nhom:
+		frappe.throw("Combo cho khách chọn món thì bấm thẳng ở nhóm Combo tại quầy, không cần mã hàng. Bỏ phần cấp mã rồi lưu lại.")
 	d.flags.ignore_permissions = True
 	d.save()
+	if cap_ma:
+		# Mã KMCB chỉ mở ở đây, khi combo đã khai đủ món (ma_theo_set, anh Việt 01/01/2027).
+		from vagabond import danh_muc, ma_theo_set
+		d.ma_hang = danh_muc.mo_ma(nhom=ma_theo_set.NHOM_COMBO, loai="dich_vu", ten=d.ten, gia_ban=flt(d.gia_combo),
+			tien_to=ma_theo_set.DAU_COMBO, tu_combo=True)["ma"]
+		d.save()
 	frappe.db.commit()
-	return {"ma": d.name, "ten": d.ten, "tiet_kiem": flt(d.tiet_kiem), "gia_goc": flt(d.gia_goc)}
+	return {"ma": d.name, "ten": d.ten, "tiet_kiem": flt(d.tiet_kiem), "gia_goc": flt(d.gia_goc), "ma_hang": d.get("ma_hang") or ""}
 
 
 @frappe.whitelist()

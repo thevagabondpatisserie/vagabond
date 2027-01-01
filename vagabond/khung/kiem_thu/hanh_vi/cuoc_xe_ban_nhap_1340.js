@@ -39,8 +39,10 @@ function appMoi(kho, may) {
     vdUpload: () => Promise.resolve('/private/files/cuoc.jpg'), vdChupAnh: cb => cb('BLOB'), vdHoiXungDot: () => Promise.resolve(true), vdApp: () => null,
     api: async (m, a) => {
       goi.push({ m, a });
+      if (/\.mo$/.test(m) && may.matMang) throw new Error('mất mạng');
       if (/\.mo$/.test(m)) return { dau: may.dau, don: [don(1), don(2)], diem: [], kenh: 'BE', goi_tu_app: 0, cuoc: null, phi_cu: 0, diem_lay: '' };
       if (/\.doc$/.test(m)) return { hang: 'BE', ma: 'GIA9', ma_giam: '', giam: null, tra: 88000, da_huy: 0, diem_lay: '', diem: [] };
+      if (/doc_link$/.test(m)) return may.link;
       if (/\.luu$/.test(m)) return may.tra.shift() || { ok: 1, so_don: 2, don: [] };
       return {};
     } });
@@ -53,7 +55,7 @@ function appMoi(kho, may) {
     bam: async sel => { const e = tl.querySelector(sel); assert(e, 'thiếu ' + sel); await ban('click', e); await nghi(); },
     go: async (id, v) => { const e = tl.getElementById(id); e.value = v; await ban('input', e); },
     tua: async ms => { gio += ms; const toi = hen.filter(x => x.luc <= gio); hen = hen.filter(x => x.luc > gio); toi.forEach(x => x.f()); await nghi(); },
-    mo: async () => { await g.reset(g.scrHome); await nghi(); g.go(() => g.scrVdCuoc('VD-1', 'BE')); await nghi(); await nghi(); },
+    mo: async (n) => { await g.reset(g.scrHome); await nghi(); g.go(() => g.scrVdCuoc(n || 'VD-1', 'BE')); await nghi(); await nghi(); },
     luu: async () => { await tl.getElementById('cxLuu').onclick(); await nghi(); },
     don: () => tl.querySelectorAll('[data-cxdon]').map(x => x.getAttribute('data-cxdon')),
     ghi: () => goi.filter(x => /\.luu$/.test(x.m)).map(x => ({ du: JSON.parse(x.a.du), thay: JSON.parse(x.a.thay) })) };
@@ -96,6 +98,23 @@ async function soan(kho, may) {
     const kho = khoMay(), may = { dau: 'CU', tra: [] }; await soan(kho, may);
     const b = appMoi(kho, may); await b.g.reset(b.g.scrHome); await nghi(); b.g.sdMoLai(nhap(kho)[0]); await nghi(); await nghi();
     assert.deepStrictEqual([b.o('cxTra'), b.hoi.length], ['91000', 0]);
+  });
+  await ca('v1364 chuyển link dán nhầm sang đúng đơn: đơn cũ không còn bản nháp, đơn đúng giữ được link khi trang bị tải lại', async () => {
+    const L = 'https://gia.greensm.com/b', may = { dau: 'CU', tra: [], link: { link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: { hang: 'GreenSM', ma: 'GIA22', ma_giam: '', giam: null, tra: 29000, da_huy: 0, diem_lay: '', diem: [{ dia_chi: '2 Đường Giả', km: 3, don: ['VD-2'] }], lac: ['VD-2'] } } };
+    const kho = khoMay(), a = appMoi(kho, may); await a.mo(); await a.go('cxLink', L); await a.tl.getElementById('cxLink').onchange(); await nghi(); await a.tua(700);
+    assert.strictEqual(nhap(kho).length, 1); await a.bam('[data-cxchuyen]'); await nghi();
+    assert.deepStrictEqual([a.o('cxLink'), a.o('cxMa')], [L, 'GIA22']); assert.strictEqual(nhap(kho).filter(x => /VD-1/.test(x)).length, 0, 'đơn cũ còn bản nháp');
+    assert.strictEqual(nhap(kho).filter(x => /VD-2/.test(x)).length, 1, 'chưa gõ gì thêm cũng phải giữ nháp');
+    const t = appMoi(kho, may); await t.mo('VD-2'); assert.deepStrictEqual([t.o('cxLink'), t.o('cxMa')], [L, 'GIA22'], 'tải lại trang ngay sau khi chuyển');
+    await a.go('cxMaGiam', 'T1'); await a.tua(700); assert(/VD-2/.test(nhap(kho)[0])); assert.strictEqual(nhap(kho).length, 1);
+    await a.luu(); assert.deepStrictEqual(a.ghi()[0].du.don, [{ name: 'VD-2', km: 3 }]); assert.strictEqual(nhap(kho).length, 0);
+  });
+  await ca('v1364 mất mạng lúc mở đơn đích rồi tải lại trang: bản nháp đơn gửi còn, chuyển lại được', async () => {
+    const L = 'https://gia.greensm.com/b', may = { dau: 'CU', tra: [], link: { link: L, hang: 'GreenSM', ma: '', trung: [], cuoc: { hang: 'GreenSM', ma: 'GIA22', ma_giam: '', giam: null, tra: 29000, da_huy: 0, diem_lay: '', diem: [{ dia_chi: '2 Đường Giả', km: 3, don: ['VD-2'] }], lac: ['VD-2'] } } };
+    const kho = khoMay(), a = appMoi(kho, may); await a.mo(); await a.go('cxLink', L); await a.tl.getElementById('cxLink').onchange(); await nghi();
+    may.matMang = 1; await a.bam('[data-cxchuyen]'); await nghi(); assert.strictEqual(nhap(kho).filter(x => /VD-1/.test(x)).length, 1, 'mất bản nháp đơn gửi');
+    may.matMang = 0; const b = appMoi(kho, may); await b.mo('VD-1'); await b.bam('[data-cxchuyen]'); await nghi();
+    assert.deepStrictEqual([b.o('cxLink'), b.o('cxMa')], [L, 'GIA22']); assert.deepStrictEqual(nhap(kho).map(x => /VD-2/.test(x)), [true]);
   });
   console.log('\n' + dat + ' ca đạt, ' + hong + ' ca hỏng.'); process.exit(hong ? 1 : 0);
 })();

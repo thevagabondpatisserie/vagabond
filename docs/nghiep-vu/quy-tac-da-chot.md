@@ -233,6 +233,18 @@
   - Giờ chuẩn tuần chỉ giới hạn lúc máy đề xuất lịch, không giới hạn người.
   - Ca chốt: `thu_tu_lo_lich_953` (khung và bench).
 
+- **QT-54. Mã hàng chỉ mở cho một cái; bán theo set thì khai combo.** Anh Việt 01/01/2027: "nghiêm cấm tạo những cái
+  code như vậy. Nó phải là tạo từ code đơn vị đi lên", v1362. Chặn ở Đề xuất món mới, Danh mục sản phẩm, máy tính và
+  nhập hàng loạt, một nguồn `ma_theo_set.xet`. Mã combo KMCB chỉ do `khuyen_mai.luu_combo` cấp khi combo đã khai đủ
+  món. Không áp: Hộp bánh theo mùa (anh chọn 26/12/2026 giữ mã riêng), dịch vụ, khoá học, hàng mua vào, set trà theo
+  số người. Mã theo set có từ trước vẫn sửa được.
+
+- **QT-55. Chỉ thu ngân và quản lý tính tiền ở quầy; Ra ca thì màn Tính tiền đăng xuất.** Anh Việt 01/01/2027: "Màn này
+  mà tính tiền được là chỉ để cho thu ngân với lại quản lý thôi nhé" và "bắt bạn đã check out thì nó cũng sẽ tự out luôn
+  ở trên cái màn tính tiền... ca sau mà vào thì phải đăng nhập tiếp", v1372. Anh chọn siết theo tài khoản, không khoá máy,
+  không mã riêng. Một nguồn `cua_tinh_tien.kiem`, chặn ở máy chủ. Xét theo phiên đăng nhập: phiên mở trước lượt Ra ca thì
+  hết quyền, đăng nhập lại là dùng được. Điểm không có quầy (Sales Online) giữ cửa cũ; kế toán xem, đối soát và xử lý
+  bill ngày trước.
 - **QT-49. Máy đề xuất lịch, người phụ trách gửi.** Anh Việt chọn "Nút đề xuất + báo ngày bận" 30/12/2026, v1234, thay lịch
   tự lặp vì "mỗi tuần mỗi khác hết". Máy chỉ ghi Nháp, KHÔNG tự gửi, không đụng ca xếp tay và ca đã gửi.
   - Cửa hàng chốt cùng ngày: "Nhân viên đăng ký lịch trễ nhất tối thứ 6"; "Thu ngân off. MOD mở ca"; "làm tối rồi làm sáng
@@ -433,6 +445,9 @@
 - Chọn món ở kho bếp: món có tồn sổ cao hơn cả lượng nhận 30 ngày qua lên trước, món đắt trước (anh Việt chọn "Đếm trước món sổ vô lý" 31/12/2026, v1284).
   Đã đếm trong 30 ngày thì không đẩy lên nữa. Vẫn 10 món. Kho tổng giữ dự trữ nên không áp. Một nguồn `kiem_ke.ton_vo_ly`, ca chốt `thu_kiem_ke_xoay_646`.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
+- Nhắc lại 01/01/2027, v1368, nguyên văn: "Anh đã đồng ý cứ kiểm kê thì nhập luôn mà. Đâu cần duyệt". Áp cho mọi số đếm nhân viên lưu hằng ngày, gồm đếm bánh mùa:
+  lưu là có hiệu lực ngay, không thiết kế bước chờ người khác nhận. Lệch hẳn (từ 10 cái và gấp 10 lần) thì hỏi lại chính người đếm một câu, không chặn, không nói số hệ thống.
+  Một nguồn `mua_vu_dem.luu`, mốc `mua_vu_dem_thuan.lech_han`; ca chốt `thu_mua_vu_dem_1229` (khung), `thu_truong_phong_sales_1229` (bench).
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
   Bếp Pastry, Bếp Baker, Sonneto Lab, Kho; một người đếm là cả bộ phận xong. Xong nghĩa là đã nhập đủ món và chốt phiếu, không có lối Không làm được.
@@ -1079,4 +1094,31 @@
 - Một cuốc nhiều điểm: máy tự dò điểm ra từng đơn và chia cước (theo km khi ảnh có đủ km, không thì chia đều), cộng lại đúng bằng cước thực trả. Không bắt nhân viên ghi từng đơn.
 - Sao kê hãng nối theo mã cuốc: một mã là một cuốc, dù chở nhiều đơn. Cước đơn đã đối soát không bị chia lại.
 - Gọi xe phải chọn được nơi lấy hàng (bếp 307/1 hoặc quầy).
+- Máy phải chống dán nhầm link xe giữa hai khách (anh Việt 01/01/2027 15:24): đọc được điểm giao thì tự so, báo xe giao cho ai và mời chuyển sang đúng đơn; không đọc được thì hỏi lại tên khách khi lưu. Chỉ nhắc, không chặn.
+- Chuyến GreenSM gọi từ hệ thống thì máy tự lấy tên, số điện thoại tài xế và tự chuyển Đã giao khi MỌI điểm giao đã xong (Sales báo lỗi 01/01/2027, v1371). Mang bánh về, giao hỏng thì là Không giao được. Cuốc ghi tay bằng link dán (GreenSM, Be): hiện tài xế và nhắc khi hãng báo đã giao, không bao giờ tự đóng đơn vì link có thể dán nhầm.
+- Be không có API. Link chia sẻ của Be (tracking.be.com.vn) có đủ mã cuốc, cước gốc, được giảm, thực trả, tài xế, vị trí: máy đọc từ link, không bắt gõ hay chụp màn hình (anh Việt 01/01/2027 10:18, v1371). Grab ít dùng, làm sau (anh Việt 01/01/2027 18:31).
 - Một nguồn `cuoc_ngoai.py`; ca chốt `thu_cuoc_ngoai_1340` (khung và bench), `ghi_cuoc_xe_1340.js`.
+
+## Bước chờ ai thì hiện ở Việc cần làm của người đó (anh Việt 01/01/2027, v1361)
+- Anh Việt: "Cứ tới bước nào của người nào thì nó phải hiện vào đúng màn cần làm của người đó chứ". Luồng mới có bước chờ người bấm thì làm sẵn dòng ở Việc cần làm ngay trong PR đó.
+- Kế toán: mỗi nhóm việc một dòng, đọc từ chính hàm của màn đích (`viec_ke_toan.py`), làm xong tự mất. Chỉ người ghi sổ thấy (vai AP Kiểm soát), quản lý bếp mang vai kế toán để xem giá vốn thì không.
+- Việc chi tiền và việc ghi sổ không gắn nhãn "trễ hẹn", không đếm "đã quá hạn" ở Duyệt phiếu chi. Anh Việt 01/01/2027: "nhiều khi trễ hẹn mà không có đủ tiền hoặc là cần ưu tiên tiền cho chuyện khác thì tùy vào kế toán sắp xếp thôi chứ". Hạn trả vẫn xem được ở Hồ sơ thanh toán. Nhãn này còn cho việc có ngày hẹn thật: hàng về, chuyển kho, quà tặng.
+- Ca chốt `thu_viec_ke_toan_1348` (khung và bench).
+
+## Duyệt xong thì phiếu rời màn người duyệt (anh Việt 01/01/2027, v1374)
+- Anh Việt: "Mấy phiếu này là anh đã duyệt hết rồi mà sao nó vẫn nằm ở trong cái màn việc cần làm của anh nhỉ?". Việc cần làm của giám đốc chỉ giữ việc tới lượt giám đốc bấm, kể cả khi giám đốc mang thêm vai kế toán.
+- Nguồn việc có bước chờ bên khác phải ghi ô `ben_cho`. Một nguồn lọc: `viec_can_lam.tach_cho_giam_doc`, cùng luật với khối Anh cần quyết.
+- Việc của kế toán không giao đích danh cho giám đốc (`giao_viec.bo_giam_doc`), trừ khi không còn ai khác giữ vai.
+- Ca chốt `thu_viec_da_duyet_1373` (khung và bench).
+
+## Bảng chọn món ở quầy (anh Việt 01/01/2027, v1366)
+- Bánh mã sỉ (BAWS, nhóm Bánh Wholesale) không hiện ở quầy. Ẩn bằng bộ lọc, không tắt mã: kế toán vẫn cần mã để xuất hoá đơn cho khách sỉ.
+- Món ít bán tại quầy (chưa có giá, vé lớp học, phụ thu, chọn màu bánh, bánh trung thu ngoài mùa) không bày sẵn nhưng gõ tên vẫn ra, không chặn thu ngân. Một nguồn `posMonAn`, `posDonMon` (09-tinh-tien-quay.js).
+- Cột hoá đơn giữ cỡ mặc định, có nút Mở rộng màn (mũi tên chéo hai đầu), nhớ riêng từng máy.
+- Ca chốt `pos_o_anh_1296.js`.
+
+## Trang quét QR tại bàn: máy làm trước, cần người mới gọi người (anh Việt 01/01/2027, v1370)
+- "Xin tính tiền" là mời khách tự trả ngay trên điện thoại (số tiền, món, điểm, voucher, hoá đơn công ty, chuyển khoản). Gọi nhân viên chỉ là lựa chọn phụ, khi khách vẫn muốn. Thêm việc trợ giúp mới thì hỏi trước: máy làm trọn được không.
+- Điểm và voucher tự trừ đã có sẵn mà khách không biết, nên phải MỜI ở đúng chỗ khách trả tiền, không giấu trong màn khác.
+- Chỗ trợ giúp (trang khách và màn quầy) dùng chip, mỗi loại việc một màu. Không tô đỏ cả dải, cả thẻ; đỏ chỉ dành cho chữ số phút khi bàn chờ từ 5 phút.
+- Khách ghi thông tin xuất hoá đơn được khi ô còn trống hoặc do chính khách ghi; không đè thông tin thu ngân nhập.

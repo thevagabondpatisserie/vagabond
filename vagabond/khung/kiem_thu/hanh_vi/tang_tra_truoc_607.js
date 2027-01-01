@@ -724,6 +724,9 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     vm.runInContext(doc('09-tinh-tien-quay.js').match(/^var POS_MA_PHI_GIAO = .*$/m)[0], g);
     vm.runInContext(['function posLaPhiGiao(', 'function posTachDuoc(', 'function posNutTach('].map(function (dau) {
       var s9 = doc('09-tinh-tien-quay.js'), i9 = s9.indexOf(dau); return s9.slice(i9, s9.indexOf('\n}', i9) + 2); }).join('\n'), g);
+    /* v1369: màn bill đẩy sang màn hình khách. Nạp THẬT tệp 25; DOM giả không có BroadcastChannel nên nó tự đứng yên. */
+    vm.runInContext('var posSepayMa = "", posSepayNhan = 0, posSepayGoiY = 0, posSepayNhieu = null;', g);
+    vm.runInContext(doc('25-man-hinh-khach.js'), g);
     vm.runInContext(doc('10-bill-quay.js'), g);
     vm.runInContext(doc('49-tru-kho-bu.js'), g);
     vm.runInContext(doc('54-ly-do-tang.js'), g);

@@ -25,6 +25,7 @@ def _combo_giao():
 	cha = frappe.copy_doc(frappe.get_doc("Item", mon))
 	cha.item_code = "KMCB-KIEM670-" + frappe.generate_hash(length=8)
 	cha.item_name = "Combo kiểm đơn giao"
+	cha.flags.vgb_tu_combo = True
 	cha.insert(ignore_permissions=True)
 	nen._DA_TAO.append((cha.doctype, cha.name))
 	cb = frappe.get_doc(dict(doctype="Vagabond Combo", ten="Combo kiểm đơn giao", ma_hang=cha.name, bat=1,

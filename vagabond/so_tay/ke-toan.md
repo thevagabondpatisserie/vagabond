@@ -813,7 +813,7 @@ Từ khoá: thưởng, thưởng sự kiện, tiền thưởng, bonus, thưởng
 - Sai thì giám đốc bấm [[Huỷ phiếu (giám đốc)]] rồi lập lại. Kỳ lương đã chốt thì Kế toán mở lại kỳ công, khoá lại để gửi bản thay thế.
 
 ## Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
-Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, trễ hẹn, uỷ nhiệm chi, UNC, SePay
+Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, uỷ nhiệm chi, UNC, SePay
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -979,6 +979,32 @@ Tin 08:00 nhắc từng dòng sao kê chưa có chứng từ. Ghi sổ bút toá
 - Hệ thống chỉ gợi ý khi có đúng một dòng cùng tài khoản, đúng số tiền, lệch tối đa 3 ngày, chưa chứng từ nào dùng. Hệ thống không tự gắn.
 - Chip Không cần gắn: tài khoản chưa đồng bộ sao kê, hoặc bút toán trước 01/11/2026.
 - Huỷ bút toán thì dòng sao kê đã gắn tự rời ra và tin nhắc lại.
+
+## Việc của Kế toán hiện trong Việc cần làm
+Từ khoá: việc kế toán, chờ duyệt, chờ ghi sổ, sao kê, hoá đơn mua, đơn treo, 242, bút toán tháng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán ghi sổ | Việc cần làm | Bấm vào dòng |
+
+1. Mở Việc cần làm. Mỗi dòng là một nhóm, ghi sẵn số chứng từ và số tiền. Ngày trên dòng là chứng từ cũ nhất. Làm trước làm sau do Kế toán sắp xếp.
+2. Bấm dòng: hệ thống mở đúng màn, lọc sẵn đúng nhóm.
+3. Làm xong, quay lại thì dòng đó tự mất.
+
+| Dòng | Mở ra |
+|---|---|
+| Sao kê chưa có chứng từ | Khoản máy soạn sẵn thì bấm Duyệt; khoản khác thì lập hoặc gắn bút toán |
+| Hoá đơn mua vào (60 ngày) | Đối chiếu hoá đơn mua, đúng nhóm chờ ghi sổ, lệch tiền, chờ đối chiếu hay không thấy phiếu nhập |
+| Hoá đơn bán ra (14 ngày) | Đơn còn treo, các đơn ngày cũ đã đủ điều kiện |
+| Chi phí trả trước 242 | Khoản chờ khai số tháng, bút toán phân bổ tháng trước |
+| Chi phí Meta | Bút toán tháng đã soạn sẵn |
+
+**Vì sao không thấy**
+| Chuyện | Lý do |
+|---|---|
+| Con số ở trang chủ chưa giảm | Con số này cập nhật sau tối đa 5 phút. Trong màn Việc cần làm thì mất ngay |
+| Khoản quảng cáo Meta tháng này không hiện | Hết tháng mới lập được bút toán, chưa phải việc hôm nay |
+| Có quyền kế toán mà không thấy các dòng này | Chỉ hiện với người ghi sổ (vai AP Kiểm soát) |
 
 ## Sao kê chưa có chứng từ: lập bút toán hoặc gắn bút toán có sẵn
 Từ khoá: sao kê chưa có chứng từ, tiền vào chưa gắn chứng từ, tiền ra chưa có chứng từ, lập bút toán từ sao kê, gắn bút toán có sẵn, tin 8 giờ kế toán, chưa rõ nguồn

@@ -164,7 +164,7 @@ LUAT = {
 	"lo_can_han": {"ten": "Lô sắp hết hạn", "muc": "vua", "bo_phan": ["kho", "bep"], "han": 1, "an_sau_xong": 3, "bo_qua_toi_da": 7},
 	"mon_tang": {"ten": "Món đang lên", "muc": "vua", "bo_phan": ["marketing"], "han": 3, "an_sau_xong": 7, "bo_qua_toi_da": 14},
 	# v1229: bốn luật bánh mùa, số lấy từ mua_vu_dem.tinh_hinh. Đếm chưa tin được thì chỉ báo đếm lại, không báo thừa.
-	"mua_lech": {"ten": "Số đếm bánh mùa đang lệch", "muc": "cao", "bo_phan": ["sales"], "han": 0, "an_sau_xong": 0, "bo_qua_toi_da": 1},
+	"mua_lech": {"ten": "Số đếm bánh mùa lệch hẳn", "muc": "cao", "bo_phan": ["sales"], "han": 0, "an_sau_xong": 0, "bo_qua_toi_da": 1},
 	"mua_dem_cu": {"ten": "Bánh mùa cần đếm lại", "muc": "cao", "bo_phan": ["sales"], "han": 0, "an_sau_xong": 0, "bo_qua_toi_da": 2},
 	"mua_thua": {"ten": "Bánh mùa đang thừa", "muc": "cao", "bo_phan": ["sales", "marketing"], "han": 0, "an_sau_xong": 1, "bo_qua_toi_da": 3},
 	"mua_web_dong": {"ten": "Còn bánh mà web đang tắt", "muc": "vua", "bo_phan": ["sales"], "han": 0, "an_sau_xong": 1, "bo_qua_toi_da": 3},
@@ -522,9 +522,9 @@ def nhan_dinh_mua(ds):
 	Lệch và đếm cũ gom một việc cho cả mùa: người đếm đi một vòng tủ là đếm hết, tách từng món thì thành chục việc."""
 	ra, lech, cu = [], {}, {}
 	for d in ds or []:
-		if cint(d.get("cho_chot")):
+		if cint(d.get("lech_han")):
 			lech.setdefault(d["mua"], []).append(d)
-		elif d.get("dem_cu"):
+		if d.get("dem_cu"):
 			cu.setdefault(d["mua"], []).append(d)
 		elif not cint(d.get("tren_web")):
 			if cint(d["con"]) >= CON_NHIEU:
@@ -537,9 +537,9 @@ def nhan_dinh_mua(ds):
 				"Sales mời thêm khách đang hỏi bánh, Marketing đăng bài món này, và báo bếp khoan làm thêm.", _doi_mua(d),
 				{"con": cint(d["con"]), "nhip": d["nhip"], "thua": cint(d["thua"])}, diem=d["thua"]))
 	for mua, x in lech.items():
-		ra.append(_nd("mua_lech", mua, "", "%s: %d món đếm lệch, chờ nhận số" % (x[0]["ten_mua"], len(x)),
-			"%s đếm khác số máy. Chưa nhận thì web vẫn bán theo số cũ." % _ke([d["ten"] for d in x]),
-			"Quản lý Sales mở Kiểm bánh, tab Sales, tấm Đếm bánh: xem lý do rồi bấm Nhận số đếm này, hoặc đếm lại.", _doi_mua(x[0], mua), {"mon": [d["ma"] for d in x]}, diem=len(x)))
+		ra.append(_nd("mua_lech", mua, "", "%s: %d món đếm lệch hẳn" % (x[0]["ten_mua"], len(x)),
+			"%s: người đếm đã xác nhận, web đang bán theo số đếm." % _ke([d["ten"] for d in x]),
+			"Mở Kiểm bánh, tab Sales, tấm Đếm bánh, xem chỗ lệch. Đếm sai thì gõ số đúng rồi lưu, số đổi ngay.", _doi_mua(x[0], mua), {"mon": [d["ma"] for d in x]}, diem=len(x)))
 	for mua, x in cu.items():
 		ra.append(_nd("mua_dem_cu", mua, "", "%s: %d món cần đếm lại" % (x[0]["ten_mua"], len(x)),
 			"%s. Số còn bán trên web và số đang thừa chưa chắc đúng." % _ke(["%s %s" % (d["ten"], d["dem_cu"]) for d in x]),

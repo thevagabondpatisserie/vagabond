@@ -67,6 +67,7 @@ def combo_cu():
     cha=frappe.copy_doc(frappe.get_doc('Item',ma_goc))
     cha.item_code='KMCB-290-'+frappe.generate_hash(length=8)
     cha.item_name='Combo kiểm '+cha.item_code
+    cha.flags.vgb_tu_combo = True
     cha.insert(ignore_permissions=True);nen._DA_TAO.append((cha.doctype,cha.name))
     cb=frappe.get_doc(dict(doctype='Vagabond Combo',ten='Combo hồi quy 290',ma_hang=cha.name,bat=1,
         kieu='Gia tron goi',gia_combo=1900000,dong=[dict(item_code=ma_goc,so_luong=1,gia_goc=1900000)]))

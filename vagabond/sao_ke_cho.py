@@ -256,6 +256,17 @@ def danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa=""):
 	return _doc_danh_sach(chieu, nhom, so_ngay, tu_khoa, cong_ty=ct, chi_doc=ct is not None)
 
 
+def moi_khoan(nhan=None, cty_tk=None, cho=None, tk=None):
+	"""Mọi khoản chưa có chứng từ kèm việc máy soạn sẵn, CHƯA lọc, CHƯA cắt: một nguồn cho màn này và
+	cho màn Việc cần làm của Kế toán (viec_ke_toan)."""
+	nhan = _nhan_tk() if nhan is None else nhan
+	cty_tk = cong_ty_cua_tk() if cty_tk is None else cty_tk
+	cho = {} if cho is None else cho
+	tk = tk_cong_ty() if tk is None else tk
+	return [dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
+		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]
+
+
 def _doc_danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa="", cong_ty=None, chi_doc=False):
 	"""Màn "Sao kê chưa có chứng từ": đúng các khoản tin 08:00 nhắc, cộng khoản mới dưới 24 giờ."""
 	from vagabond import but_toan as bt
@@ -266,8 +277,7 @@ def _doc_danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa="", cong_ty=None, chi_d
 	# v839: khoản tiền vào mang mã đơn web DW ghi rõ "Đơn web DW-...". Codex #812: khoản vào tài
 	# khoản ảo (VAGABOND1 và tài khoản ảo điểm bán) KHÔNG vào màn này (tien_vao chỉ lấy tài khoản
 	# chính, các khoản đó đối chiếu theo đơn), nên không truyền bảng tài khoản ảo.
-	tho = ([dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
-		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]) if not chi_doc else []
+	tho = moi_khoan(nhan, cty_tk, cho, tk) if not chi_doc else []
 	if chi_doc:
 		tho = [dong_cua(g, VAO, nhan, cty_tk, cho, chi_doc=True) for g in tien_vao(0, tk, cong_ty)] + \
 			[dong_cua(g, RA, nhan, cty_tk, cho, chi_doc=True) for g in tien_ra(0, tk)]

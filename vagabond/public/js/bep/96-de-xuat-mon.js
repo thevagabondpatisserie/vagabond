@@ -254,8 +254,10 @@ function dxmNutNho(attr, chu) {
   return '<button class="btn gh" ' + attr + ' style="width:auto;margin:0;min-height:44px;padding:0 14px;font-size:14px">' + chu + '</button>';
 }
 function dxmHtmlTen() {
-  var k = DXM.goiY || {}, f = DXM.f, ra = '';
-  if (k.size_ten) ra += '<div style="' + DXM_CHU + ';color:#92400e;margin:7px 0 5px">Tên chỉ ghi tên món, còn size chọn ở mục Size và giá.</div>' +
+  var k = DXM.goiY || {}, f = DXM.f, ra = '', st = k.theo_set;
+  if (st) ra += '<div role="alert" style="' + DXM_CHU + ';color:#991b1b;background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:10px 12px;margin:8px 0 6px">' + h(st.cau) + '</div>' +
+    (st.o_ten && String(st.ten_le || '').length >= 3 && !(st.le || []).length ? dxmNutNho('data-dxmle="1"', 'Đổi tên thành một cái') : '');
+  else if (k.size_ten) ra += '<div style="' + DXM_CHU + ';color:#92400e;margin:7px 0 5px">Tên chỉ ghi tên món, còn size chọn ở mục Size và giá.</div>' +
     dxmNutNho('data-dxmtach="1"', 'Chuyển ' + h(k.size_ten.ngan) + ' xuống mục Size');
   else if (k.dau_ten && String(f.ten_mon || '').trim().length >= 3 && vgbChuan(f.ten_mon).indexOf(vgbChuan(k.dau_ten)) !== 0)
     ra += '<div style="' + DXM_CHU + ';color:#4b5563;margin:7px 0 5px">Món nhóm này thường bắt đầu bằng "' + h(k.dau_ten) + '".</div>' +
@@ -432,7 +434,8 @@ async function dxmBatSize(k) {
 }
 function dxmSizeKhac() {
   var kh = (DXM.cai && DXM.cai.size) || {}, f = DXM.f;
-  var ds = (kh.loai || []).map(function (l) { return { value: l.k, label: l.ten, phu: 'Đo bằng ' + l.dv + ', từ ' + money(l.tu) + ' đến ' + money(l.den) }; })
+  /* Hộp nhiều cái chỉ là mã riêng ở nhóm Hộp bánh theo mùa; nhóm khác bán theo hộp thì khai combo. */
+  var ds = (kh.loai || []).filter(function (l) { return l.k !== 'cai' || f.nhom === DXM.cai.nhom_hop; }).map(function (l) { return { value: l.k, label: l.ten, phu: 'Đo bằng ' + l.dv + ', từ ' + money(l.tu) + ' đến ' + money(l.den) }; })
     .concat((kh.chu || []).map(function (c) { return { value: c.k, label: c.ngan, phu: 'Không ghi số đo' }; }));
   sheet('Size khác', ds, '', async function (it) {
     var l = (kh.loai || []).filter(function (x) { return x.k === it.value; })[0];
@@ -509,6 +512,7 @@ function dxmBamKhoi(e) {
     k.size_ten = null;
     return dxmDongSize(s) ? dxmDoiXong() : dxmBatSize(s);
   }
+  if (co('le')) { f.ten_mon = ten.value = k.theo_set.ten_le; k.theo_set = null; return dxmDoiXong(); }
   if (co('dau')) { f.ten_mon = ten.value = k.dau_ten + ' ' + String(f.ten_mon).trim(); return dxmDoiXong(); }
   if (co('dung') || co('het')) {
     (f.cac_size || []).forEach(function (d) {
@@ -772,6 +776,7 @@ async function dxmGui() {
   try { ky = await api('vagabond.de_xuat_mon.goi_y', dxmGuiGoiY()); } catch (e) { ky = null; }
   busy(false);
   if (DXM.f !== f) return;
+  if (ky && ky.theo_set) { DXM.goiY = ky; dxmVeGoiY(); return baoTin(ky.theo_set.cau); }
   if (ky && (ky.nhac || []).length && !(await confirmSheet('Soát lại giá trước khi gửi', ky.nhac.join('\n'), 'Giá đúng, gửi Kế toán'))) return;
   if (DXM.f !== f) return;
   busy(true);

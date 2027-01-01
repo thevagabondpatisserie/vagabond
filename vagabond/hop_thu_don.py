@@ -30,7 +30,7 @@ import json
 import frappe
 from frappe.utils import cint, flt, get_datetime, now_datetime, nowdate
 
-from vagabond import chat_rieng, cua_don, hang_tang_don
+from vagabond import chat_rieng, combo_don, cua_don, hang_tang_don
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import so_don_erp_thuan as SD
@@ -88,7 +88,7 @@ def _them_gia(p, khach=None, tinh_si=True):
 			x["gia_si"] = 1
 		else:
 			x.pop("gia_si", None)
-	return p
+	return combo_don.gan(p)
 
 
 def _sach(du_lieu, khach=None):
@@ -105,7 +105,9 @@ def _doi_qua(p, khach):
 	tính theo số cái còn lại: giỏ vừa đổi được đọc lại giá ngay trong phép đổi (Codex #1160)."""
 	from vagabond import qua_tang_don
 
-	return qua_tang_don.thay_mon_tay(p, lambda gio: _them_gia(gio, khach))
+	ra = qua_tang_don.thay_mon_tay(p, lambda gio: _them_gia(gio, khach))
+	combo_don.gan(p)  # món vừa thành quà không còn tính tiền nên cũng không nằm trong combo nữa
+	return ra
 
 
 def la_ma_si(ma):
@@ -129,10 +131,13 @@ def _loc_ban_le(tim):
 
 
 @frappe.whitelist()
-def tim_mon(tim=None):
-	"""Ô chọn món có tìm: món đang bán, có giá, kèm ảnh. Tối đa 30 món."""
+def tim_mon(tim=None, combo=0):
+	"""Ô chọn món có tìm: món đang bán, có giá, kèm ảnh. Tối đa 30 món. combo=1: combo bán được hôm nay đứng đầu, mã combo
+	(KMCB) của chính các combo đó thôi hiện thành món lẻ. Màn đời cũ không gửi cờ nên vẫn nhận đúng danh sách món."""
 	hop_thu._kiem()
-	return _mon_khong_tien(tim) + _tim_mon(tim, 30)
+	cb = combo_don.tim(tim) if cint(combo) else []
+	ma_hang = {c["ma_hang"] for c in cb}
+	return cb + _mon_khong_tien(tim) + [m for m in _tim_mon(tim, 30) if m["ma"] not in ma_hang]
 
 
 def _dia_nia():
@@ -384,7 +389,7 @@ def _the_tao_don(ht):
 			p.update({"ma_dia_chi": m.name, "dia_chi": m.dia_chi, "lat": m.lat, "lng": m.lng})
 			if m.nguoi_nhan and ten_goi.tran(m.nguoi_nhan) != ten_goi.tran(goi["ten"]):
 				p.update({"nguoi_nhan_la_nguoi_dat": 0, "ten_nhan": m.nguoi_nhan, "sdt_nhan": m.sdt_nhan or ""})
-	tong = t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), 0)
+	tong = t.tong_don(p)
 	# v751: Thẻ qua link chỉ mở cho đơn lên thẳng ERP (OnePay ghi sổ như đơn đặt trước).
 	erp, the_dung_nay = _erp_bat(), the_dung()
 	diem = 0
@@ -827,7 +832,7 @@ def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 	qua, doi, lai = (qua_tang_don.cho_the(p, don), [], []) if ma_sua else _doi_qua(p, khach)
 	from vagabond import si_phi_giao
 
-	return {"tong": diem_don.tong_sua(don, p), "nhac_phi_si": "" if ma_sua else si_phi_giao.nhac_the(p), "qua_tang": qua, "qua_doi": doi, "qua_lai": lai, "mon": p["mon"], "loi": loi,
+	return {"tong": diem_don.tong_sua(don, p), "nhac_phi_si": "" if ma_sua else si_phi_giao.nhac_the(p), "qua_tang": qua, "qua_doi": doi, "qua_lai": lai, "mon": p["mon"], "combo": p.get("combo") or [], "loi": loi,
 		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
 
 
@@ -870,7 +875,7 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 
 		# Chỉ tìm hồ sơ đã có theo số điện thoại để mở sổ địa chỉ; hồ sơ mới lập lúc đơn vào ERP.
 		h.khach = nhap_khach.tim_theo_sdt(p["sdt"]) or None
-	tong = t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0)["tong"]
+	tong = t.tong_don(p)["tong"]
 	luu = json.dumps({k: v for k, v in p.items()}, ensure_ascii=False)
 	if ma:
 		frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT, ma)
@@ -1529,7 +1534,7 @@ def len_don(ma=None, soat=0, tam=0):
 			frappe.throw("Món %s chưa có trong danh mục của ERP nên chưa lên đơn được. Mở Danh mục kiểm lại mã món." % x["ten"])
 		hang_goc.append({"variation_id": x["ma"], "quantity": x["sl"]})
 		hang.append({"variation_id": vid, "quantity": x["sl"]})
-	tong = t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0)
+	tong = t.tong_don(p)
 	ten_sales = frappe.db.get_value("User", p["sales"], "full_name") or p["sales"]
 	h = _ht(d.hoi_thoai, ["kenh", "nguon_qc"])
 	from vagabond import pickup
@@ -1538,7 +1543,7 @@ def len_don(ma=None, soat=0, tam=0):
 	body = t.than_don_pancake(p, hang, c.pancake_shop_id, d.name, ten_sales, nguon_chu(h),
 		don_hang._ngay_pancake(t.moc_giao(p["ngay"], p["khung_gio"])), c.get("pancake_order_source_id"), cua_hang=ch)
 	if tong["giam"]:
-		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"])
+		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"], combo_don.theo_mon(p))
 	hd = _hoa_don(p, cua_don.bat())
 	if hd:
 		body["invoice_info_list"] = hd

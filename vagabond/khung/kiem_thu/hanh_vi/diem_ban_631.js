@@ -30,7 +30,7 @@ function layHam(src, ten) {
 }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KM = doc('13-khuyen-mai.js'), KHO = doc('03-kho-chung-tu.js'), CD = doc('17-cai-dat.js');
 var HAM = ['h', 'money', 'vgbChuan', 'vgbKhop', 'anhMon'].map(function (t) { return layHam(NEN, t); })
-  .concat(['posChipNut', 'posDiemCuaToi', 'posDsDiemChon', 'posGiaMon', 'posDiemTheoQuay', 'posDiemVua', 'scrPosChonQuay', 'posDongBoQuay', 'posGiaVuaDoi', 'posDocGiaChung', 'posSuaGiaVuaDoi'].map(function (t) { return layHam(POS, t); }))
+  .concat(['posChipNut', 'posDiemCuaToi', 'posDiemDuocVao', 'posDsDiemChon', 'posGiaMon', 'posDiemTheoQuay', 'posDiemVua', 'scrPosChonQuay', 'posDongBoQuay', 'posGiaVuaDoi', 'posDocGiaChung', 'posSuaGiaVuaDoi'].map(function (t) { return layHam(POS, t); }))
   .concat([layHam(KM, 'kmHangChip'), layHam(KM, 'posGiaTang'), layHam(POS, 'posDongCong'), layHam(KM, 'posThemMonTang'), layHam(KM, 'posNoiKm'), layHam(KHO, 'errMsg'), "var POS_MA_PHI_GIAO = 'DVBH00001';"])
   .concat(['dbTenNguoi', 'dbChipNguoi', 'scrDiemBanSua', 'dbDoc', 'dbLuu', 'dbChipNguon', 'dbBamNguon', 'dbChuNguon'].map(function (t) { return layHam(CD, t); }))
   .concat(['var dbDs = null, dbSuaDuoc = 0, dbMo = null, dbMoi = 0, dbNguonCoSan = [], dbKhoTang = [], dbGoiY = {}, dbNguoiDung = [], dsItemsCache = null, posSua = null;'])

@@ -11,7 +11,7 @@
      2. lăn chuột dọc trên hàng thì hàng lướt ngang (chỉ khi hàng còn lướt được về phía đó,
         hết hàng thì trang cuộn như thường);
      3. kéo chuột trên hàng cũng lướt; lần nhả chuột sau khi kéo không tính là bấm chip.
-   Hàng không tràn thì không có mũi tên. Điện thoại vẫn vuốt như cũ.
+   Hàng không tràn thì không có mũi tên. Điện thoại, iPad vuốt bằng ngón tay, không có mũi tên (v1374).
    Kiểm: vagabond/khung/kiem_thu/thu_cuon_ngang_727.py (phép thuần) và
    cong_cu/ui_b/kich_ban_727_cuon_ngang.cjs (Chromium có CSS). */
 
@@ -43,6 +43,12 @@ var CN_CSS = '.cn-mui{position:sticky;z-index:3;flex:0 0 auto;align-self:center;
   '.cn-mui:focus-visible{outline:3px solid #52d8f0;outline-offset:1px}' +
   '.cn-trai{left:0;order:-1;margin-right:-6px}.cn-phai{right:0;order:9999;margin-left:auto}' +
   '.cn-co-trai>.cn-trai,.cn-co-phai>.cn-phai{display:inline-flex}' +
+  /* v1374: máy cảm ứng vuốt được sẵn, nút tròn 44 điểm chỉ che mất chip ở mép (ảnh anh Việt 01/01/2027). Bỏ nút, mép còn
+     chip khuất thì mờ dần. */
+  '@media (hover:none) and (pointer:coarse){#vgb .cuon-ngang>.cn-mui,.cuon-ngang>.cn-mui{display:none!important}' +
+  '.cuon-ngang.cn-co-phai{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}' +
+  '.cuon-ngang.cn-co-trai{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px);mask-image:linear-gradient(90deg,transparent,#000 22px)}' +
+  '.cuon-ngang.cn-co-trai.cn-co-phai{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}}' +
   '.cuon-ngang.cn-dang-keo{cursor:grabbing;user-select:none}.cuon-ngang.cn-dang-keo *{cursor:grabbing}';
 
 /* Mép dính của position:sticky tính từ mép trong lớp đệm của hàng, nên hàng có padding thì
