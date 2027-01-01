@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1380
+- Đơn hàng: lịch sử thanh toán của đơn
+Mới: khách đặt và quẹt thẻ trên web thì Lịch sử thanh toán có ngày giờ quẹt thẻ, trước đây ghi Chưa rõ ngày. | Đơn hàng: lịch sử thanh toán của đơn
+
 ## v1379
 - Đếm bánh mùa cuối ngày
 Mới: Đếm hộp bánh Tết ra 0 thì hệ thống nhắc đếm cả hộp chưa xếp bánh, và báo trước là web sẽ ngưng bán hộp. Vẫn lưu được. | Đếm bánh mùa cuối ngày
