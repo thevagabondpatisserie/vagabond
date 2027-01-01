@@ -65,6 +65,7 @@ def _tron_chuoi():
 			d.save(ignore_permissions=True)
 		_chan("đổi số tiền qua API", lambda: sua(p1, hoa_hong=9000000), "không sửa")
 		_chan("đổi tháng lương qua API", lambda: sua(p1, thang_luong="2001-04"), "chỉ đổi bằng nút")
+		_chan("đổi ngày cuối kỳ qua API", lambda: sua(p2, den_ngay="2001-04-30"), "không sửa")
 		_chan("tự đặt đã duyệt qua API", lambda: sua(p2, trang_thai=kpi.TT_VAO_LUONG), "chỉ đổi bằng nút")
 
 		kpi.tra_lai(p1, "Ca kiểm: rút để duyệt lại")
@@ -97,4 +98,9 @@ def _cho_bam():
 		_chan("chưa nối hồ sơ", lambda: kpi.cong_luong(cu), "chưa nối")
 		with patch.object(kpi, "_nhan_vien_cua", lambda x: nv[0]):
 			la("vào tháng trước, không lùi xa hơn", kpi.cong_luong(cu)["thang_luong"], "2001-03")
+			lech = _phieu(u, 340000, ky="2001-03", tt_dau=kpi.TT_GIAM_DOC)
+			frappe.db.set_value(kpi.DT, lech, "den_ngay", "2001-04-30")
+			kpi.duyet(lech)
+			la("ngày cuối kỳ bị sửa lệch từ trước: vẫn vào đúng tháng của kỳ", _xem(lech).thang_luong, "2001-03")
+			la("tháng 4 không có khoản nào", tt.cua_thang("2001-04", nv), [])
 		_chan("bấm lần hai", lambda: kpi.cong_luong(cu), "đã giám đốc duyệt")

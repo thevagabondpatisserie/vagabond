@@ -393,7 +393,7 @@ def _khong_sua_thang():
 	la("lưu không đổi gì", kpi.ly_do_chan_sua(cu, dict(cu, hoa_hong="1000000", dong_bang=None)), "")
 	la("ghi chú thì được", kpi.ly_do_chan_sua(cu, dict(cu, ghi_chu_duyet="x")), "")
 	for o, v in (("trang_thai", kpi.TT_DUYET), ("trang_thai", kpi.TT_VAO_LUONG), ("thang_luong", "2026-12"), ("nhan_vien", "NV"),
-			("nguoi_giam_doc", "a@x"), ("dong_bang", 1), ("hoa_hong", 9), ("vgb_hh_gioi_thieu", 9), ("nguoi", "b@x"), ("ky", "2026-11")):
+			("nguoi_giam_doc", "a@x"), ("dong_bang", 1), ("hoa_hong", 9), ("vgb_hh_gioi_thieu", 9), ("nguoi", "b@x"), ("ky", "2026-11"), ("den_ngay", "2026-11-30"), ("tu_ngay", "2026-11-01")):
 		dung("chặn đổi %s" % o, kpi.ly_do_chan_sua(cu, dict(cu, **{o: v})))
 	dai = dict(cu, nguoi="nhanvien-tai-khoan-dai-a@example.test", nguoi_ke_toan="nhanvien-tai-khoan-dai-a@example.test")
 	for o in ("nguoi", "nguoi_ke_toan"):

@@ -86,7 +86,7 @@ NHAN_TT = {
 O_MAY = ("trang_thai", "thang_luong", "nhan_vien", "phieu_chi", "dong_bang", "tu_khai",
 	"nguoi_ke_toan", "luc_ke_toan", "nguoi_giam_doc", "luc_giam_doc")
 # Phiếu đã rời bước quản lý thì người, kỳ và số tiền cũng giữ nguyên.
-O_TIEN = ("ky", "nguoi", "hoa_hong", "vgb_hh_gioi_thieu")
+O_TIEN = ("ky", "tu_ngay", "den_ngay", "nguoi", "hoa_hong", "vgb_hh_gioi_thieu")
 
 
 def ly_do_chan_sua(cu, moi):
@@ -1143,7 +1143,8 @@ def _vao_luong(doc):
 		return ("Chưa cộng vào lương được vì tài khoản của %s chưa nối với hồ sơ nhân viên nào. Nối ở Hồ sơ "
 			"nhân sự rồi mở phiếu này bấm Cộng vào lương." % (doc.ten_nguoi or "người này"))
 	doc.nhan_vien = nv
-	doc.thang_luong = ttnb_thuong.thang_mo(doc.den_ngay)
+	# Theo kỳ đã duyệt, không theo ô den_ngay: phiếu cũ có thể đã bị sửa ngày lệch kỳ.
+	doc.thang_luong = ttnb_thuong.thang_mo(_hai_dau_ky(doc.ky)[1])
 	doc.trang_thai = TT_VAO_LUONG
 	cau = "Đã cộng vào lương tháng %s." % ttnb_thuong.nhan_thang(doc.thang_luong)
 	if nv in bang_ns.an({nv}):
@@ -1295,7 +1296,7 @@ def chi_tiet(ma=None):
 	ra["ky_truoc"] = kt or None
 	# Bang ke dinh kem cua phieu tu khai, doi thanh duong dan xem duoc.
 	ra["tep_hien"] = tep_dinh_kem.hien(doc.get("tep_dinh_kem"))
-	if doc.trang_thai == TT_QUAN_LY and not cint(doc.dong_bang):
+	if doc.trang_thai == TT_QUAN_LY and not cint(doc.dong_bang) and not cint(doc.tu_khai):
 		sl = so_lieu_tu_dong(doc.ky)
 		da = _don_da_gan(doc.ky, tru_phieu=doc.name)
 		ra["chua_gan"] = [x for x in (sl.get("chua_gan") or []) if x["ma"] not in da][:200]
