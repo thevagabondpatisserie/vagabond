@@ -33,7 +33,9 @@ DIEM = [{"ma": "QGIA", "ten": "Quầy giả", "ten_ngan": "", "ngan": "", "nhan"
 def _don(tai_quay):
 	o = {"received_at_shop": tai_quay, "shipping_address": {"address": DIEM[0]["dia_chi"] if tai_quay else "99 Phố Khác, Quận 3"}}
 	d = frappe.get_doc({"doctype": "Vagabond So Don", "trang_thai": 1, "ten_khach": "Khách Giả", "sdt": "0900000000",
-		"giao_luc": "2001-03-10 10:00:00", "du_lieu": json.dumps(o)}).insert(ignore_permissions=True)
+		"giao_luc": "2001-03-10 10:00:00", "du_lieu": json.dumps(o)})
+	d.flags.qua_cua_don = True
+	d.insert(ignore_permissions=True)
 	nen._DA_TAO.append((d.doctype, d.name))
 	return d.name
 
