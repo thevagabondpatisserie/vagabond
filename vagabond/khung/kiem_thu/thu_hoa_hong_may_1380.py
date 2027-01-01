@@ -182,6 +182,7 @@ def _tra_don_quy_truoc():
 	giu, ky4 = (D(2027, 1, 1), None), m.dau_ky_tinh(m.SALES, "2027-04")
 	thu = m.thu_hoi(m.SALES, (giu[0], D(2027, 3, 31)), hd, {}, lambda k: dict(m.MUC), [], "2027-03-31", "2027-04-30")
 	la("3% x (1.900 trừ 1.800)", (str(ky4), thu), ("2027-04-01", 3 * TR))
+	la("giữa quý: Sales tính từ đầu quý, cửa hàng từ đầu tháng", [str(m.dau_ky_tinh(v, "2027-05")) for v in (m.SALES, m.CUA_HANG)], ["2027-04-01", "2027-05-01"])
 	doc = lambda a, b: m.gom(hd, {}, a, b, (), (ky4, None))
 	la("không trừ thêm lần nữa vào doanh thu quý này", doc("2027-04-01", "2027-04-30")["bo_online"], 0)
 	k = m.tinh_phieu(m.SALES, "2027-04", giu, doc, dict(m.MUC), (), 1 * TR, thu=thu)
