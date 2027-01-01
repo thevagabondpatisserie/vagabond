@@ -2676,9 +2676,9 @@ Từ khoá: hoa hồng tự tính, máy tính hoa hồng, commission, phiếu ho
 6. Giám đốc duyệt xong, hoa hồng vào tệp tính lương của tháng.
 
 **Lưu ý**
-- Bánh nhận tại quầy tính cho Quản lý cửa hàng. Giao tận nơi, nhận ở văn phòng Sales là đơn online.
+- Bánh nhận tại quầy tính cho Quản lý cửa hàng, còn lại là đơn online.
 - Hàng trả lại trừ vào tháng trả, trừ đúng người đã hưởng đơn đó. Hàng tặng, nội bộ, hợp đồng không tính.
 - Phiếu kỳ trước chưa duyệt xong thì phiếu kỳ sau chờ. Hoa hồng giới thiệu nằm trong trần.
-- Tháng cuối quý tính lại cả quý cho Sales, Marketing. Chi thừa thì trừ hoa hồng kỳ sau, không trừ lương.
+- Tháng cuối quý tính lại cả quý cho Sales, Marketing. Chi thừa trừ hoa hồng kỳ sau, không trừ lương.
 - Mức Sales, Marketing đổi thì áp từ quý sau; mức Quản lý cửa hàng áp từ tháng sau.
 - Một người mỗi tháng giữ một vị trí, đổi thì bắt đầu từ đầu tháng sau.
