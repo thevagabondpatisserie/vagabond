@@ -52,12 +52,12 @@ def _xem_gia():
 
 
 def _kiem_xem():
-	"""Cùng một bảng vai với ô Món đang thử ở trang chủ (danh_ba_o.VAI), thêm người xem giá mở từ Giá vốn tạm tính."""
+	"""Cùng một bảng vai với ô Món đang thử ở trang chủ (danh_ba_o.VAI)."""
 	from vagabond.quyen_vao import kiem_doc_o
 
 	def cu():
-		if not (set(VAI["coQuyenMonThu"]) | G.QUYEN_XEM) & _vai():
-			frappe.throw("Phần này dành cho bếp, R&D, kho và kế toán giá thành.", frappe.PermissionError)
+		if not set(VAI["coQuyenMonThu"]) & _vai():
+			frappe.throw("Phần này dành cho bếp, R&D và quản lý kho.", frappe.PermissionError)
 	kiem_doc_o("MTHU", cu)
 
 
