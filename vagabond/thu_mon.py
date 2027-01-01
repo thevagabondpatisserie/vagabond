@@ -314,8 +314,8 @@ def _soan(ten, tay=False):
 		if t == "nhap":
 			can = T.tong_theo_phieu(dong, p)
 			if can != so.get(p):
-				lech += _sua_nhap(p, so.get(p) or {}, can, d.kho)
-				so[p] = can
+				loi, so[p] = _sua_nhap(p, so.get(p) or {}, can, d.kho)
+				lech += loi
 	d.dong, d.phieu = _ghi(dong), _ghi(so)
 	if lech:
 		d.lech = "\n".join(dict.fromkeys((d.lech or "").splitlines() + lech))[:2000]
@@ -329,10 +329,11 @@ def _o_dvt(ma):
 
 
 def _sua_nhap(p, cu, can, kho):
-	"""Đổi số trên phiếu nháp theo giấy gửi lại. Dòng kho đã tự sửa thì giữ số của kho và nêu ra."""
+	"""Đổi số trên phiếu nháp theo giấy gửi lại. Dòng kho đã tự sửa thì giữ số của kho và nêu ra.
+	Trả (câu nêu ra, mốc mới). Dòng bị giữ thì mốc cũng giữ nguyên, không thì lần gửi sau sẽ tưởng kho chưa sửa mà ghi đè."""
 	from vagabond import chung_tu
 
-	se, lech, doi = frappe.get_doc("Stock Entry", p), [], False
+	se, lech, doi, moc = frappe.get_doc("Stock Entry", p), [], False, dict(can)
 	mau = se.items[0] if se.items else None
 	for ma in dict.fromkeys(list(cu) + list(can)):
 		if cu.get(ma) == can.get(ma):
@@ -340,6 +341,7 @@ def _sua_nhap(p, cu, can, kho):
 		r = [x for x in se.items if x.item_code == ma]
 		if ma in cu and (len(r) != 1 or abs(flt(r[0].qty) - cu[ma]) > 0.0001):
 			lech.append("%s: kho đã sửa trên phiếu %s nên giữ số của kho" % (frappe.db.get_value("Item", ma, "item_name") or ma, p))
+			moc[ma] = cu[ma]
 			continue
 		doi = True
 		if ma not in can:
@@ -354,7 +356,7 @@ def _sua_nhap(p, cu, can, kho):
 	elif doi:
 		se.flags.ignore_permissions = True
 		se.save()
-	return lech
+	return lech, moc
 
 
 def _soan_rieng(ten, tay=False):

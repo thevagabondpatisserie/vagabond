@@ -137,6 +137,17 @@ def _tron():
 
 		o.gui(dict(to1, ma_to=lan, dong=[_d(a, "110"), _d(b, "1.500")]))
 		la("chụp lại cùng tờ: vẫn một lần, một phiếu, số mới", (len(o.lan()), o.phieu(lan), _sl(p[0])), (1, p, {o.a: 110.0, o.b: 150.0}))
+		for so, ten in ((120, "giấy trùng số kho vừa sửa"), (130, "giấy đổi nữa")):
+			nhap = frappe.get_doc("Stock Entry", p[0])
+			next(x for x in nhap.items if x.item_code == o.a).qty = 120
+			nhap.save(ignore_permissions=True)
+			o.gui(dict(to1, ma_to=lan, dong=[_d(a, str(so)), _d(b, "150")]))
+			la("kho sửa tay trên nháp, %s: giữ số của kho" % ten, _sl(p[0]), {o.a: 120.0, o.b: 150.0})
+		nhap = frappe.get_doc("Stock Entry", p[0])
+		next(x for x in nhap.items if x.item_code == o.a).qty = 110
+		nhap.save(ignore_permissions=True)
+		o.gui(dict(to1, ma_to=lan, dong=[_d(a, "110"), _d(b, "150")]))
+
 		o.gui(to1)
 		la("gửi lại mà không có mã, cùng ngày: để người xem, không tự thành lần 2, không ra phiếu", [(x.trang_thai, x.lan or 0, len(M._json(x.phieu, {}))) for x in o.lan() if x.name != lan],
 			[(T.CHO_XEM, 0, 0)])
