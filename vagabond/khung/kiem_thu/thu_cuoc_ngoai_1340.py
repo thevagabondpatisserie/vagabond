@@ -200,11 +200,18 @@ def _():
 @ca("v1360 chỉ gọi đúng địa chỉ của GreenSM: link miền khác, mã lạ, http, tên miền giả thì KHÔNG gọi ra ngoài")
 def _():
 	la("đúng link", lc.ma_chia_se("https://tracking.greensm.com/Gia123?x=1"), "Gia123")
+	G = "https://tracking.greensm.com/"
+	for duoi in ("vnm-vi/Gia123", "vnm-en/Gia123", "vnm-vi/Gia123/", "vnm-vi/Gia123?x=1", "vnm-vi/Gia123#a", "Gia123", "Gia123/"):
+		la("nhận %s" % duoi, lc.ma_chia_se(G + duoi), "Gia123")
+	tin = cn.tach_link("Tài xế: Tên Giả\nPhương tiện: Xe giả, 59X1-000.00\nĐường dẫn: %svnm-vi/Gia123" % G)
+	la("dán cả tin app chia sẻ", (tin["link"], tin["hang"], tin["ma"], lc.ma_chia_se(tin["link"])), (G + "vnm-vi/Gia123", "GreenSM", "", "Gia123"))
 	goi, cu = [], lc._goi
 	lc._goi = lambda d: goi.append(d)
 	try:
 		for u in ("", None, "http://tracking.greensm.com/Gia123", "https://tracking.greensm.com.la.example/Gia123", "https://la.example/tracking.greensm.com/Gia123", "https://a@tracking.greensm.com/Gia123",
-				"https://tracking.greensm.com/../Gia123", "https://tracking.greensm.com/Gia123/locations", "https://tracking.greensm.com/Gia%2F12", "https://gia.be.com.vn/t/1"):
+				"https://tracking.greensm.com/../Gia123", "https://tracking.greensm.com/Gia123/locations", "https://tracking.greensm.com/Gia%2F12", 
+				G + "vnm-vi/", G + "vnm-vi/vnm-vi/Gia123", G + "abc/Gia123", G + "vnm-vi/../Gia123", G + "vnm-vi/Gia123/them", "https://tracking.greensm.com.la.example/vnm-vi/Gia123", "http://tracking.greensm.com/vnm-vi/Gia123",
+				"https://gia.be.com.vn/t/1"):
 			la("không đọc %s" % u, (lc.chuyen(u), lc.vi_tri(u)), (None, None))
 		la("không lần nào gọi ra ngoài", goi, [])
 	finally:

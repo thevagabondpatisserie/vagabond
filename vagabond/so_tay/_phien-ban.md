@@ -14,6 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1362
 - Ghi cuốc xe đặt trên app của hãng
 Mới: Dán nhầm link chuyến xe của khách khác, máy báo đỏ xe giao cho ai và có nút chuyển sang đúng đơn. Link máy chưa đọc được thì hỏi lại tên khách trước khi lưu. | Ghi cuốc xe đặt trên app của hãng
+Sửa: Dán link GreenSM chép thẳng từ app (có đoạn vnm-vi) là đọc được mã cuốc, cước và điểm giao. | Ghi cuốc xe đặt trên app của hãng
 Việc Sales / Quầy: Dán link xe mà thấy khung đỏ Nhầm khách thì bấm Chuyển sang đơn đúng, không cần dán lại. Link Be, Grab thì đọc tên khách máy hỏi rồi mới bấm Đúng, lưu. | Ghi cuốc xe đặt trên app của hãng
 
 ## v1360
