@@ -1592,7 +1592,7 @@ Nhân viên nhắn hỏi thì máy tự trả lời từ Zalo của giám đốc
 - Máy chỉ tự gửi từ 7 giờ tới 19 giờ (v1310), tin sau 19 giờ chờ 7 giờ sáng. Mỗi chat tối đa 10 câu một ngày.
 - Giám đốc trả lời trước trên điện thoại thì máy không gửi nữa.
 - Máy xưng "anh", gọi "em". Giám đốc đang gọi ai là chị trong chat riêng thì máy tự nhớ.
-- Máy trả lời một hai câu, không kèm link.
+- Máy đáp một hai câu, không link.
 - Xem lại tin máy đã gửi ngay trong khung chat Zalo.
 
 ## Tin Zalo của giám đốc: chọn nhóm bếp gửi giấy
