@@ -570,3 +570,4 @@ from vagabond.khung.kiem_that import thu_man_khach_1367  # noqa: F401,E402
 # v1370 bàn tự tính tiền: khách khai hoá đơn công ty, chốt xong lời xin tính tiền tự xong.
 from vagabond.khung.kiem_that import thu_tu_tinh_tien_1369  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_kpi_tu_khai_1379  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_hoa_hong_may_1380  # noqa: F401,E402

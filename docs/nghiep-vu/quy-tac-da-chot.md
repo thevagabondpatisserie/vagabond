@@ -1127,3 +1127,7 @@
 - Phiếu thưởng, phiếu phạt và phiếu hoa hồng là sổ ghi trong tháng. Cuối tháng máy tổng kết vào tệp tính lương, trả một lần. Không đi qua luồng chi của tiệm, không lập đề nghị chi.
 - Giám đốc duyệt phiếu hoa hồng xong là vào lương luôn. Phiếu của kỳ cũ hơn tháng trước thì người xem lại đã trả chưa rồi mới bấm Cộng vào lương, tránh trả hai lần.
 - Một nguồn: `ttnb_thuong.cua_thang` gộp phiếu thưởng và `kpi.khoan_luong`. Ca chốt `thu_kpi` (khung), `thu_kpi_tu_khai_1379` (bench).
+## Máy tự tính hoa hồng ba vị trí (anh Việt 01/01/2027, v1380)
+- Nguyên văn: "sau này máy phụ trách hết nhé"; chọn "3 vị trí trước, cả tiệm sau". Từ kỳ 01/2027 máy tự tính, tự lập phiếu cho Sales, Marketing, Quản lý cửa hàng. Kế toán chỉ soát, giám đốc duyệt. Bếp, quầy làm đợt sau.
+- Mức và luật lấy từ `docs/de-xuat-chinh-sach-hoa-hong-11-2026.md` (3.0 tới 3.3, 3.7, 3.8, 7.1). Một nguồn tính: `hoa_hong_may.py`.
+- Cách hiểu của người làm, sửa được: món bán kèm là mọi món trong đơn có bánh ổ trừ bánh ổ, bánh theo mùa, phí giao, hàng sỉ, tiệc; đơn nhận ở quầy nào cũng tính cho quầy; hàng của đơn bán trước 2027 trả lại sau không trừ theo luật mới.

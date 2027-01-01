@@ -2656,3 +2656,31 @@ Sales ghi khách đã trả trên đơn event; phiếu nằm chờ tới khi k�
 **Lưu ý**
 - Ghi sổ xong, đề nghị thanh toán của đơn cộng tiền, đủ thì Đã thu. Huỷ phiếu nạp thì trừ lại.
 - Hoá đơn của đơn cấn đúng các khoản trả trước này.
+
+## Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
+Từ khoá: hoa hồng tự tính, máy tính hoa hồng, commission, phiếu hoa hồng, mức hoa hồng, bảng chỉ tiêu, thử tính, bỏ khoản app, người giữ vị trí
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | KPI (/kpi) | [[Bỏ khoản app, app không đạt điều kiện]] |
+| Giám đốc | Bảng chỉ tiêu và bậc hoa hồng | [[Lưu mức và người giữ vị trí]] |
+
+Áp từ kỳ tháng 01/2027. Hệ thống đọc hoá đơn đã ghi sổ và chi phí quảng cáo, không dùng bảng kê.
+
+**Các bước**
+1. Giám đốc mở Bảng chỉ tiêu và bậc hoa hồng, chọn người giữ từng vị trí, ngày bắt đầu, rồi bấm [[Lưu mức và người giữ vị trí]]. Chưa chọn người thì hệ thống không lập phiếu.
+2. Muốn đổi mức: gõ số mới, chọn tháng, bấm [[Thử tính]] xem chênh bao nhiêu, rồi mới lưu.
+3. Sáng ngày 1 hệ thống lập phiếu tháng trước và báo cho người nhận. Người nhận góp ý tới hết ngày 5.
+4. Ngày 6 phiếu sang bước kế toán. Kế toán đọc dòng nhắc trên phiếu, soát từng khoản, bấm duyệt.
+5. Phiếu Marketing: xem tỷ lệ huỷ đơn và điểm đánh giá trên app giao hàng. Huỷ quá 3% hoặc điểm dưới 4,7 thì bấm [[Bỏ khoản app, app không đạt điều kiện]].
+6. Giám đốc duyệt xong, hoa hồng vào tệp tính lương của tháng.
+
+**Cách tính**
+- Bánh nhận tại quầy tính cho Quản lý cửa hàng. Giao tận nơi và nhận ở văn phòng Sales tính là đơn online.
+- Hàng trả lại trừ vào tháng trả. Hàng tặng, nội bộ, hợp đồng, bill tạm tính không tính.
+- Sales và Marketing tạm tính tháng, tháng cuối quý tính lại cả quý. Chi thừa thì trừ dần vào hoa hồng kỳ sau, không trừ lương.
+
+**Lưu ý**
+- Mức của Sales, Marketing đổi bây giờ thì áp từ đầu quý sau; mức Quản lý cửa hàng áp từ đầu tháng sau.
+- Chưa khai chỉ tiêu ShopeeFood thì phần ShopeeFood là 0 đ.
+- Người giữ hai vị trí, hay đổi vị trí giữa tháng, hệ thống chưa tính được: cho bắt đầu từ đầu tháng sau.

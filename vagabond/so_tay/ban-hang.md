@@ -1951,9 +1951,10 @@ Từ khoá: KPI, hoa hồng, commission, thưởng doanh số, chỉ tiêu, đi�
 
 **Các bước**
 1. Mở KPI của tôi xem điểm từng tiêu chí, số đạt so với mục tiêu, tiền hoa hồng, nhận xét của quản lý.
-2. Thấy chưa đúng: gõ vào ô Anh chị thấy chưa đúng chỗ nào, bấm [[Gửi ý kiến]].
-3. Kỳ máy chưa có số: bấm [[Tạo phiếu duyệt KPI và commission]], chọn tháng, năm, gõ tổng tiền, diễn giải cách tính.
-4. Bấm [[Tải lên bảng kê (ảnh hoặc PDF)]], rồi [[Gửi]].
+2. Sales, Marketing, Quản lý cửa hàng từ kỳ tháng 01/2027: hệ thống tự tính, mở ra thấy số đang chạy của tháng và từng khoản tính từ đâu. Không cần tự khai.
+3. Thấy chưa đúng: gõ vào ô ý kiến, bấm [[Gửi ý kiến]].
+4. Kỳ máy chưa có số: bấm [[Tạo phiếu duyệt KPI và commission]], chọn tháng, năm, gõ tổng tiền, diễn giải cách tính.
+5. Bấm [[Tải lên bảng kê (ảnh hoặc PDF)]], rồi [[Gửi]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |

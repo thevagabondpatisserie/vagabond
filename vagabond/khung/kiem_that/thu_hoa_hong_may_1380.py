@@ -1,0 +1,130 @@
+"""v1380 bench: máy đọc hoá đơn thật trong điểm lưu, tự lập phiếu hoa hồng, đi hết chuỗi duyệt rồi vào bảng lương.
+
+Tầng khung đã kiểm phép tính. Tầng này hỏi điều bản giả không trả lời được: câu đọc hoá đơn, tờ trả hàng, sổ đơn có
+đúng cột không, số trên phiếu có bằng tỷ lệ nhân tiền hoá đơn không, duyệt xong có còn đúng số đó không.
+
+Người, hoá đơn, đơn là dữ liệu giả của ca, đưa về tháng 3 năm 2001 để không dính số khác trên site.
+"""
+import json
+import uuid
+from contextlib import contextmanager
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import flt
+
+from vagabond import de_nghi_chi as dc
+from vagabond import hoa_hong_lap as lap
+from vagabond import hoa_hong_may as m
+from vagabond import kpi, so_don, thong_bao
+from vagabond import ttnb_thuong as tt
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, la
+from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _hoa_don, _nen, _sach
+from vagabond.khung.kiem_that.thu_kpi_tu_khai_1379 import _tk
+from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
+from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi
+from vagabond.khung.kiem_that.thu_ttnb_may_1040 import _chan, _ky
+
+TR = 1000000
+DIEM = [{"ma": "QGIA", "ten": "Quầy giả", "ten_ngan": "", "ngan": "", "nhan": "", "dia_chi": "12 Đường Giả 1380, Quận 1"}]
+
+
+def _don(tai_quay):
+	o = {"received_at_shop": tai_quay, "shipping_address": {"address": DIEM[0]["dia_chi"] if tai_quay else "99 Phố Khác, Quận 3"}}
+	d = frappe.get_doc({"doctype": "Vagabond So Don", "trang_thai": 1, "ten_khach": "Khách Giả", "sdt": "0900000000",
+		"giao_luc": "2001-03-10 10:00:00", "du_lieu": json.dumps(o)}).insert(ignore_permissions=True)
+	nen._DA_TAO.append((d.doctype, d.name))
+	return d.name
+
+
+def _to(ct, mon, tien, nhom, **o):
+	"""Một hoá đơn đã ghi sổ của ca, đưa về 10/03/2001 với đúng tiền và nhóm món cần thử."""
+	hd = _hoa_don(ct, mon, 1)
+	hd.submit()
+	frappe.db.set_value("Sales Invoice", hd.name, dict({"posting_date": "2001-03-10", "custom_nguon": "Pancake"}, **o), update_modified=False)
+	frappe.db.set_value("Sales Invoice Item", hd.items[0].name, {"amount": tien, "item_group": nhom}, update_modified=False)
+	return hd.name
+
+
+@contextmanager
+def _canh(nguoi, nv=None):
+	chuong = []
+	ds = [{"nguoi": u, "vai": v, "tu": "2001-01-01", "den": ""} for u, v in nguoi]
+	for t in ("2001-01", "2001-02", "2001-03"):
+		if frappe.db.exists("Sales Invoice", {"posting_date": ["like", t + "%"], "docstatus": 1}):
+			raise AssertionError("Tháng giả của ca đã có hoá đơn: %s" % t)
+	with patch.object(m, "KY_DAU", "2001-03"), patch.object(lap, "_cf", lambda: {"nguoi": ds, "muc": []}), \
+			patch.object(so_don, "_ds_diem", lambda: DIEM), patch.object(kpi, "nowdate", lambda: "2001-04-10"), \
+			patch.object(kpi, "_nhan_vien_cua", lambda u: (nv or {}).get(u, "")), \
+			patch.object(thong_bao, "gui", lambda *a, **k: chuong.append(a)), \
+			patch.object(thong_bao, "bao_cho_vai", lambda *a, **k: chuong.append(a)):
+		yield chuong
+
+
+def _phieu(u):
+	ten = frappe.db.get_value(kpi.DT, {"ky": "2001-03", "nguoi": u}, "name")
+	if ten and (kpi.DT, ten) not in nen._DA_TAO:
+		nen._DA_TAO.append((kpi.DT, ten))
+	return frappe.get_doc(kpi.DT, ten) if ten else None
+
+
+@ca("v1380 máy lập phiếu hoa hồng: đúng tỷ lệ nhân tiền hoá đơn, trừ hàng trả, tách nhận tại quầy; ngày 6 chuyển kế toán; duyệt xong giữ số, vào lương, không đề nghị chi, không ghi sổ")
+@_sach
+def _chuoi():
+	ct, *_ = _nen("KT1380-")
+	mon = _mon_thu("KT1380B" + nen.chu_thu(6).upper())
+	_hs, nv, _bp, _ho = _nguoi("KM" + uuid.uuid4().hex[:5], 3)
+	sl, mk, ch = _tk("Kiểm Sales"), _tk("Kiểm Marketing"), _tk("Kiểm Cửa Hàng")
+	ho_so = dict(zip((sl, mk, ch), nv))
+	with _canh([(sl, m.SALES), (mk, m.MARKETING), (ch, m.CUA_HANG)], ho_so):
+		goc = _to(ct, mon, 2000 * TR, m.NHOM_BO, custom_pancake_id=_don(False))
+		_to(ct, mon, -10 * TR, m.NHOM_BO, is_return=1, return_against=goc)
+		_to(ct, mon, 10 * TR, m.NHOM_BO, custom_pancake_id=_don(True))
+		_to(ct, mon, 8 * TR, "Bánh miếng", custom_nguon="GrabFood")
+		_to(ct, mon, 900 * TR, m.NHOM_BO, vgb_huy=1)
+		so_gl, so_chi = frappe.db.count("GL Entry"), frappe.db.count(dc.DT)
+
+		r = lap.chay([sl, mk, ch], "2001-04-01")
+		la("ngày 1 lập ba phiếu, không lỗi", (len(r["tao"]), r["chuyen"], r["loi"]), (3, [], []))
+		# Quý I đủ ba tháng nên mốc 1.800 triệu.
+		mong = {sl: 0.03 * (1990 - 1800) * TR, mk: 0.015 * (2000 - 1800) * TR + 0.01 * 8 * TR, ch: 0.05 * 10 * TR}
+		for u, so in mong.items():
+			la("tiền trên phiếu", (round(flt(_phieu(u).hoa_hong)), _phieu(u).trang_thai), (round(so), kpi.TT_QUAN_LY))
+		r = lap.chay([sl, mk, ch], "2001-04-02")
+		la("sáng hôm sau không lập thêm phiếu", (r["tao"], frappe.db.count(kpi.DT, {"ky": "2001-03", "nguoi": ["in", list(mong)]})), ([], 3))
+
+		kpi.bo_app(_phieu(mk).name, 1)
+		la("bỏ khoản app", round(flt(_phieu(mk).hoa_hong)), 3 * TR)
+		lap.chay([mk], "2001-04-03")
+		la("máy tính lại vẫn nhớ đã bỏ", round(flt(_phieu(mk).hoa_hong)), 3 * TR)
+		kpi.bo_app(_phieu(mk).name, 0)
+		la("tính lại khoản app", round(flt(_phieu(mk).hoa_hong)), round(mong[mk]))
+		_chan("phiếu không phải Marketing", lambda: kpi.bo_app(_phieu(sl).name, 1), "Marketing")
+
+		r = lap.chay([sl, mk, ch], "2001-04-06")
+		la("ngày 6 chuyển kế toán", (len(r["chuyen"]), {_phieu(u).trang_thai for u in mong}), (3, {kpi.TT_KE_TOAN}))
+		# Hoá đơn đổi sau khi kế toán nhận thì số trên phiếu đứng yên.
+		frappe.db.set_value("Sales Invoice", goc, "vgb_huy", 1, update_modified=False)
+		lap.chay([sl, mk, ch], "2001-04-07")
+		with _ky(nv, "2001-04-10"):
+			for u, so in mong.items():
+				kpi.duyet(_phieu(u).name)
+				kpi.duyet(_phieu(u).name)
+				p = _phieu(u)
+				la("duyệt xong: đúng số, vào lương tháng 3", (round(flt(p.hoa_hong)), p.trang_thai, p.thang_luong), (round(so), kpi.TT_VAO_LUONG, "2001-03"))
+			la("bảng lương cộng đúng tổng", round(sum(flt(x.get("tien")) for x in tt.cua_thang("2001-03", nv))), round(sum(mong.values())))
+		la("không đề nghị chi, không ghi sổ", (frappe.db.count(dc.DT), frappe.db.count("GL Entry")), (so_chi, so_gl))
+
+
+@ca("v1380 Bảng chỉ tiêu: lưu mức và người giữ giữ nguyên phần cấu hình khác, có nhật ký; hai người một vị trí bị chặn")
+def _cai_dat():
+	a, b = _tk("Kiểm Giữ Một"), _tk("Kiểm Giữ Hai")
+	with nen.singles_rieng("Vagabond Settings"):
+		frappe.db.set_single_value("Vagabond Settings", kpi.TRUONG_CAU_HINH, json.dumps({"giu_lai": 7}))
+		kpi.luu_may(muc=json.dumps({"ch_sp_ct": 30 * TR}), nguoi=json.dumps([{"nguoi": a, "vai": m.CUA_HANG, "tu": "2027-01-01", "den": ""}]))
+		cf = json.loads(frappe.db.get_single_value("Vagabond Settings", kpi.TRUONG_CAU_HINH))
+		la("phần khác còn nguyên", cf.get("giu_lai"), 7)
+		la("người giữ, nhật ký", ([x["nguoi"] for x in cf["may"]["nguoi"]], len(cf["may"]["nhat_ky"])), ([a], 2))
+		_chan("hai người một vị trí", lambda: kpi.luu_may(nguoi=json.dumps([{"nguoi": x, "vai": m.SALES, "tu": "2027-01-01", "den": ""}
+			for x in (a, b)])), "hai người")

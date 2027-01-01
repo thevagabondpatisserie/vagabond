@@ -132,6 +132,15 @@ def _xep():
 	la("mã phí giao một nguồn", m.MA_PHI_GIAO, phi_giao.MA_PHI_GIAO)
 
 
+@ca("v1380 kế toán bỏ khoản app của một tháng: tháng đó và quyết toán quý đều không tính, tháng khác giữ nguyên")
+def _bo_app():
+	hd = [m.xep_hoa_don(_hd(custom_nguon="ShopeeFood", posting_date=d), [{"item_code": "A", "item_group": "Bánh nướng", "amount": 1000000}])
+		for d in ("2027-01-05", "2027-02-05")] + [m.xep_hoa_don(_hd(), [{"item_code": "A", "item_group": m.NHOM_BO, "amount": 700000}])]
+	s = m.gom(hd, {}, "2027-01-01", "2027-03-31", {"2027-01"})
+	la("chỉ còn app tháng 2, bánh ổ tháng 1 còn nguyên", (s["app"], s["shopee"], s["bo_online"]), (1000000, 1000000, 700000))
+	la("không bỏ tháng nào", m.gom(hd, {}, "2027-01-01", "2027-03-31")["app"], 2000000)
+
+
 @ca("v1380 đổi mức: Sales, Marketing từ đầu quý sau, cửa hàng từ đầu tháng sau; số 0 khác ô trống; phiếu tháng cũ giữ mức cũ")
 def _doi():
 	la("ngày áp", [str(m.hieu_luc_som_nhat(n, "2027-02-10")) for n in ("chung", m.SALES, m.CUA_HANG)], ["2027-04-01", "2027-04-01", "2027-03-01"])
