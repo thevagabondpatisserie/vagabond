@@ -3401,3 +3401,10 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 
 ## Hoá đơn đơn sỉ mang mã "SALES" nên lượt xuất hoá đơn điện tử bỏ sót, cảnh báo cũng im (31/12/2026, v1292)
 - Đơn online để TRỐNG ô `vgb_quay` trên hoá đơn; "SALES" là mã điểm bán, chỉ dùng tra tài khoản nhận tiền và trên phiếu thu. Hoá đơn ghi "SALES" thì bộ lọc điểm bán (dấu @ là quầy trống) loại cả lúc xuất lẫn lúc đếm tờ sót. Ca của mọi đường lập hoá đơn mới phải hỏi `hddt_cho_xuat.thuoc_diem_dang_xuat`.
+
+## Máy tự nhớ món cho tên hàng nên ghi nhớ sai sửa hoài không hết (01/01/2027, v1337)
+
+- Mỗi lần lưu hoá đơn mua, hệ học mọi mã đang nằm trên tờ. Xoá một ghi nhớ sai xong, tờ nháp cũ lưu lại là ghi nhớ sai sống dậy. Mã do máy điền, máy đổi theo phiếu nhập hay dựng lại tờ cũng tự thành "đã có người chọn".
+- Luật: chỉ học mã NGƯỜI vừa chọn trong đúng lần lưu đó. Chỗ nào máy đặt mã lên dòng hoá đơn mua thì gọi `dung_lai_hddt.ghi_ma_may`, hoặc đặt cờ `vgb_may_dien_ma` nếu cả lượt lưu là của máy. Cờ nằm trên tay nên đọc lại tờ bằng `get_doc` là mất, chép dòng bằng `as_dict` cũng mất: xét theo cặp tên hàng và mã của cả tờ.
+- Lưu xong một bước giữa chừng rồi mới biết không nối được thì phải lùi về điểm lưu, không chỉ `return`. Lưu nháp có thể kéo giá về hoá đơn gốc, nên so khớp lại sau mỗi lần lưu.
+- Ca bench cần bản ghi kiểu cũ (ánh xạ đuôi `-001`) thì đặt bằng `db.set_value`: `insert()` chạy phép chuẩn hoá nên ca xanh hay đỏ đều không nói lên điều định kiểm.
