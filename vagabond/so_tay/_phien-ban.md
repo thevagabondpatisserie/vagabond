@@ -1,7 +1,20 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1339
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## vNNN` liệt kê tên các mục sổ
+tay đã thêm hoặc sửa cho bản đó, đúng từng chữ như dòng `## ` trong chương.
+
+Anh Việt chốt 08/11/2026: mỗi lần deploy gì cũng phải kèm hướng dẫn trong sổ tay.
+Ca kiểm `thu_so_tay_phien_ban_645` đọc APPVER trên nhánh và chặn bàn giao khi
+bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có trong sổ tay.
+
+Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
+`- Không đổi thao tác: <lý do>` thay cho tên mục.
+
+## v1340
+- Không đổi thao tác: mở trang web, màn Công nợ phải thu nhẹ máy hơn; màn Đơn hàng để không thì ba phút mới đọc lại một lần. Để không chạm trần giờ máy mỗi ngày của Frappe Cloud.
+
+## v1339
 - Tin Zalo Bánh có sẵn hôm nay
 Sửa: Ảnh trong tin Bánh có sẵn hôm nay hiện đủ. Trước đây nhiều bánh đã có ảnh mà tin vẫn ghi Chưa có ảnh. | Tin Zalo Bánh có sẵn hôm nay
 
@@ -105,16 +118,6 @@ Việc Sales / Quầy: Nhập tên và mật khẩu wifi của từng điểm b�
 - Hướng dẫn máy có hình từng bước
 Mới: Cân, tủ đông, tủ mát, lò, máy trộn bột, máy cán bột có bài hướng dẫn từng bước kèm hình. Người nhận xem ngay lúc Nhận tài sản. | Hướng dẫn máy có hình từng bước
 Việc Bếp / Kho: Mở máy, xem khung Hướng dẫn máy. Chỗ khó lau thì chụp ảnh thật thay hình vẽ; máy nào chưa có bài cách dùng thì bấm Sửa hướng dẫn, Thêm bài mới. | Hướng dẫn máy có hình từng bước
-
-## vNNN` liệt kê tên các mục sổ
-tay đã thêm hoặc sửa cho bản đó, đúng từng chữ như dòng `## ` trong chương.
-
-Anh Việt chốt 08/11/2026: mỗi lần deploy gì cũng phải kèm hướng dẫn trong sổ tay.
-Ca kiểm `thu_so_tay_phien_ban_645` đọc APPVER trên nhánh và chặn bàn giao khi
-bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có trong sổ tay.
-
-Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
-`- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
