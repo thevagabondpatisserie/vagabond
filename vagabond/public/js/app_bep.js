@@ -80598,12 +80598,17 @@ function mthLoi(td, e, lai) {
   return b;
 }
 
+/* Phần riêng của Món đang thử, lắp vào khung danh sách chung (gvtVeThu). */
+function mthKhung() {
+  return { goi: function (ts) { return api('vagabond.thu_mon.ds_mon', ts); }, tieu_de: MTH_TIEU_DE, nhan: MTH_KL, the: mthThe, ve: mthVeDs, cau_rong: mthCauRong };
+}
+
 /* Màn mới: đã so với scrGiaVonTam (tab Món thử), anh Việt chọn 01/01/2027 cùng nút R&D. Dùng chung danh sách của tab đó. */
 function scrMonThu() {
   /* Mở thẳng các lần thử của một món, từ nút Xem các lần thử ở Giá vốn tạm tính. */
   if (MTH_MO) { var mo = MTH_MO; MTH_MO = null; return go(function () { return scrMonThuLan(mo); }); }
   if (!GVT.rd) {
-    GVT.rd = { goi: function (ts) { return api('vagabond.thu_mon.ds_mon', ts); }, tieu_de: MTH_TIEU_DE, nhan: MTH_KL, the: mthThe, ve: mthVeDs, cau_rong: mthCauRong };
+    GVT.rd = mthKhung();
     gvtXoaLoc();
   }
   GVT.tab = 'thu';
