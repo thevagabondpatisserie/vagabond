@@ -282,7 +282,7 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 3. Kế toán chạm món bếp đánh dấu hoặc [[Chọn tất cả]] (thiếu thì [[+ Món khác ngoài danh sách]]), bấm [[In phiếu cân mẻ: ...]]. Món chưa có công thức hiện ở cuối danh sách.
 4. Giấy ghi hằng ngày (chữ chìm theo loại): [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục thành phẩm]], [[Danh mục nguyên liệu]].
 5. In thêm: [[+ Bán thành phẩm]] hoặc [[+ Thành phẩm]], tối đa 30 món.
-6. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
+6. Chọn số tờ mỗi món, bấm [[In N tờ]].
 7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]]. Món đang thử: [[Tờ thử món trống]].
 8. Xem "Tờ giấy Hướng dẫn chế biến".
 
