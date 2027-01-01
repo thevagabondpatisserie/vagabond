@@ -68,7 +68,8 @@ def _tra_lai(ht, nhan):
 		return 0
 	# Kênh khác cùng hồ sơ: cũng phải bỏ tin tự động của kênh đó ra, không thì hai kênh cùng có câu chào sẽ che lẫn nhau (Codex #1449).
 	for k in gop_kenh.nhom(ht, h.khach)[1:]:
-		if tach(frappe.db.get_value(H.DT_HT, k, "kenh"), _tin_tu(k, moc), None)[1]:
+		truoc = frappe.get_all(H.DT_TIN, filters={"hoi_thoai": k, "chieu": "Vào", "luc": ["<", moc]}, pluck="luc", order_by="luc desc", limit_page_length=1)
+		if tach(frappe.db.get_value(H.DT_HT, k, "kenh"), _tin_tu(k, moc), get_datetime(truoc[0]) if truoc else None)[1]:
 			return 0
 	for x in may:
 		if x.nguoi_gui != t.TU_BAT:

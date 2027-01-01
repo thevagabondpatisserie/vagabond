@@ -75,6 +75,31 @@ def _tach():
 		la("ngoài giờ tự báo", ten(V.tach("facebook", [x("a", "Ra", 6, ""), x("b", "Ra", 9, "Hiện ngoài giờ", "Hệ thống")], GIO)), (["a"], []))
 
 
+@ca("v1372 bản vá, hai kênh cùng hồ sơ: máy của kênh kia đáp tin khách nhắn NGAY TRƯỚC mốc của kênh này thì vẫn là tin tự động (Codex #1449); Sales đáp thật thì thôi")
+def _va_hai_kenh():
+	from unittest.mock import patch
+
+	from vagabond import gop_kenh
+	from vagabond.patches import v1372_khach_bi_the_tu_dong_an as V
+
+	def chay(them=()):
+		kho = Kho(CD_BAT)
+		ht, tin = kho.bang["Vagabond Hoi Thoai"], kho.bang["Vagabond Tin Nhan"]
+		for ten, kenh, giay, luu in (("FB", "facebook", 2, 0), ("IG", "instagram", 0, 1)):
+			ht[ten] = {"name": ten, "kenh": kenh, "khach": "K1", "khach_nhan_cuoi": GIO + dt.timedelta(seconds=giay), "cho_tra_loi": 0, "so_chua_doc": 0, "luu_tru": luu}
+		for i, (ten, chieu, giay, chu, nguon) in enumerate([("IG", "Vào", 0, "alo", "Khách"), ("FB", "Vào", 2, "Giá bao nhiêu", "Khách"),
+				("IG", "Ra", 3, "Dạ", "Trang hoặc Pancake"), ("FB", "Ra", 8, "", "Trang hoặc Pancake")] + list(them)):
+			tin["T%d" % i] = {"name": "T%d" % i, "hoi_thoai": ten, "chieu": chieu, "luc": GIO + dt.timedelta(seconds=giay), "noi_dung": chu, "loai": "Chữ",
+				"tep": "", "nguon": nguon, "nguoi_gui": "", "trang_thai": "Đã nhận" if chieu == "Vào" else "Đã gửi"}
+		with Moi(kho), patch.object(V, "get_datetime", lambda v: v), patch.object(gop_kenh, "nhom", lambda a, k: [a] + [x for x in ht if x != a]):
+			doi = V._tra_lai("FB", {"nguon": "Hệ thống", "nguoi_gui": t.TU_BAT})
+		return doi, ht["FB"]["cho_tra_loi"], ht["FB"].get("tin_cuoi"), ht["IG"]["cho_tra_loi"], ht["IG"]["luu_tru"]
+
+	la("Facebook về lại, Instagram giữ nguyên", chay(), (1, 1, "Giá bao nhiêu", 0, 1))
+	la("Sales đáp bên Instagram", chay([("IG", "Ra", 60, "Giá 300.000đ", "Sales")])[:2], (0, 0))
+	la("nhân viên đáp bên Instagram từ Pancake", chay([("IG", "Ra", 60, "Giá 300.000đ", "Trang hoặc Pancake")])[:2], (0, 0))
+
+
 @ca("v1372 gợi ý bánh và mốc chờ cũng bỏ qua tin tự động; chuông và danh sách dùng chung một điều kiện")
 def _noi_khac():
 	luc = lambda g: GIO + dt.timedelta(seconds=g)

@@ -56,6 +56,23 @@ def _va_hai_kenh():
 		_bi_an(x)
 	_ra(ds[0], 420, "Hiện ngoài giờ làm việc.", "Hệ thống")
 	la("cả hai", sorted(V.execute(ds)), sorted(ds))
+	# Codex #1449: máy của Instagram đáp tin khách nhắn 2 giây trước mốc của Facebook. Instagram đã lưu trữ nên chỉ xét Facebook.
+	for dap in (0, 1):
+		so = _so()
+		k = _khach(so)
+		fb, ig = _ht("facebook", so, 20, khach=k, cho=0), _ht("instagram", "", 20, khach=k, cho=0)
+		moc = get_datetime(frappe.db.get_value(H.DT_HT, ig, "khach_nhan_cuoi"))
+		frappe.db.set_value(H.DT_HT, fb, "khach_nhan_cuoi", add_to_date(moc, seconds=2), update_modified=False)
+		frappe.db.set_value(H.DT_TIN, {"hoi_thoai": fb, "chieu": "Vào"}, "luc", add_to_date(moc, seconds=2), update_modified=False)
+		_ra(ig, 3, "Dạ")
+		_ra(fb, 6)
+		if dap:
+			_ra(ig, 60, "Giá 300.000đ", "Sales")
+		_bi_an(fb)
+		_bi_an(ig)
+		frappe.db.set_value(H.DT_HT, ig, "luu_tru", 1, update_modified=False)
+		la("Sales đáp thật: %s" % dap, V.execute([fb, ig]), [] if dap else [fb])
+		la("Instagram vẫn lưu trữ", frappe.db.get_value(H.DT_HT, ig, ["luu_tru", "cho_tra_loi"]), (1, 0))
 
 
 @ca("1372 cửa nhận tin thật, chuông và hàng chờ: thẻ rỗng tới sau tin khách thì khách vẫn chờ tính từ lúc khách nhắn; Sales đáp thì thôi")
