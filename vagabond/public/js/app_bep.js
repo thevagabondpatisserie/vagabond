@@ -35374,32 +35374,45 @@ function vdCxDien(c, kq) {
   c.sodiem = diem.length;
   return c;
 }
+/* THUẦN: danh sách không rõ độ dài thì vài mục đầu rồi đếm phần còn lại, khung nhắc không đẩy nút xuống dưới. */
+function vdCxGon(ds, noi) { return ds.slice(0, 2).join(noi) + (ds.length > 2 ? ' và ' + (ds.length - 2) + ' đơn nữa' : ''); }
+/* THUẦN: gộp kết luận của LINK và của ẢNH, mỗi bên giữ riêng ở c.so: bỏ ảnh hay dán link khác không làm mất cảnh báo của bên kia.
+   Trả {k, lac, tu, hoi}: khung hiện bên đáng ngờ hơn, còn lúc lưu hỏi đủ cả hai. Link mới mà chưa kiểm được thì coi như chưa đọc. */
+function vdCxKet(c, name) {
+  var so = c.so || {}, hang = { do: 3, vang: 2, xanh: 1, xam: 0 }, hoi = [];
+  var ds = [['link', so.link || (c.link && c.link !== c.linkCu ? { soi: { tu: 'link', doc: 0, diem: [], trung: [] } } : null)], ['anh', so.anh]].filter(function (x) { return x[1]; }).map(function (x) {
+    return { tu: x[0], lac: x[1].lac || null, k: vdCxSoi(Object.assign({}, c, { soi: x[1].soi, lac: x[1].lac || null }), name) };
+  }).filter(function (x) { return x.k; });
+  ds.forEach(function (x) { if (x.k.hoi && hoi.indexOf(x.k.hoi) < 0) hoi.push(x.k.hoi); });
+  var dau = ds.slice().sort(function (a, b) { return hang[b.k.mau] - hang[a.k.mau]; })[0] || { k: null, lac: null, tu: '' };
+  return { k: dau.k, lac: dau.lac, tu: dau.tu, hoi: hoi };
+}
 /* THUẦN: kết luận link hoặc ảnh vừa đưa vào có đúng đơn đang mở không. Trả {mau, tieu, phu, diem, mo, hoi}; hoi là câu hỏi lại lúc lưu. */
 function vdCxSoi(c, name) {
   var s = c.soi; if (!s) return null;
   var la = s.tu === 'ảnh' ? 'cuốc' : 'link', minh = vdCxDon(c, name), ten = function (d) { return [d.khach || d.ma, d.dia_chi].filter(Boolean).join(', '); };
-  var don1 = { nhan: 'Đơn đang mở ' + minh.ma, ten: minh.khach, sdt: minh.sdt, dia_chi: minh.dia_chi };
+  var don1 = { minh: 1, nhan: 'Đơn đang mở ' + minh.ma, ten: minh.khach, sdt: minh.sdt, dia_chi: minh.dia_chi };
   var diem = s.diem.map(function (p, i) {
     var ds = p.khac ? [] : (p.don || []).map(function (n) { return vdCxDon(c, n); }), d = ds[0] || {};
     return { nhan: (s.tu === 'ảnh' ? 'Ảnh ghi giao tới' : 'Link này giao tới') + (s.diem.length > 1 ? ', điểm ' + (i + 1) : ''), ten: p.ten || d.khach || '', sdt: p.sdt || d.sdt || '', dia_chi: p.dia_chi || d.dia_chi || '',
-      khop: ds.length ? 'Khớp đơn ' + ds.map(function (x) { return x.ma + (x.khach ? ' · ' + x.khach : ''); }).join(', ') : p.khac ? '' : 'Chưa khớp đơn nào', la: !ds.length, co: ds.some(function (x) { return x.name === name; }), ro: !!ds.length };
+      khop: ds.length ? 'Khớp đơn ' + vdCxGon(ds.map(function (x) { return x.ma + (x.khach ? ' · ' + x.khach : ''); }), ', ') : p.khac ? '' : 'Chưa khớp đơn nào', la: !ds.length, co: ds.some(function (x) { return x.name === name; }), ro: !!ds.length };
   });
   var kq = { mau: 'xanh', tieu: '', phu: '', diem: diem, mo: 0, hoi: '' }, khac = s.diem.filter(function (p) { return p.khac; })[0], chua = diem.filter(function (x) { return !x.ro; }).length;
   /* Đã thêm đúng đơn đang giữ link vào cuốc này thì link đó là của chung, hết cảnh báo. */
   var trung = (s.trung || []).filter(function (m) { return !c.don.some(function (x) { return vdCxDon(c, x.name).ma === m; }); });
   if (trung.length) {
-    Object.assign(kq, { mau: 'do', tieu: 'Link này đang gắn cho đơn ' + trung.join(', '), phu: 'Đi chung cuốc thì bấm Thêm đơn đi chung. Không thì chép lại link của chuyến này.' });
+    Object.assign(kq, { mau: 'do', tieu: 'Link này đang gắn cho đơn ' + vdCxGon(trung, ', '), phu: 'Đi chung cuốc thì bấm Thêm đơn đi chung. Không thì chép lại link của chuyến này.' });
     kq.diem = diem.length ? diem : [don1]; kq.hoi = kq.tieu + ', không phải chỉ của đơn đang mở.';
   } else if (c.lac) {
-    Object.assign(kq, { mau: 'do', tieu: 'Nhầm khách: ' + la + ' này không giao tới đơn đang mở', hoi: 'Chuyến này giao cho ' + c.lac.don.map(function (n) { return ten(vdCxDon(c, n)); }).join('; ') + ', không phải đơn đang mở.' });
+    Object.assign(kq, { mau: 'do', tieu: 'Nhầm khách: ' + la + ' này không giao tới đơn đang mở', hoi: 'Chuyến này giao cho ' + vdCxGon(c.lac.don.map(function (n) { return ten(vdCxDon(c, n)); }), '; ') + ', không phải đơn đang mở.' });
     kq.diem = diem.concat([don1]);
   } else if (s.nhan) Object.assign(kq, { mau: 'vang', tieu: 'Đã xác nhận xe chở đơn này', phu: 'Địa chỉ trên ' + la + ' không có đơn đang mở.' });
   else if (!s.doc) {
     Object.assign(kq, { mau: 'xam', tieu: 'Máy chưa đọc được link này', phu: 'Mở link xem có đúng giao cho khách này không.', mo: 1, diem: [don1] });
-    kq.hoi = c.link && c.link !== c.linkCu ? 'Máy chưa đọc được link này nên không biết xe giao cho ai. Link đúng là chuyến giao cho:\n' + c.don.map(function (x) { return ten(vdCxDon(c, x.name)); }).join('\n') + '?' : '';
+    kq.hoi = c.link && c.link !== c.linkCu ? 'Máy chưa đọc được link này nên không biết xe giao cho ai. Link đúng là chuyến giao cho:\n' + vdCxGon(c.don.map(function (x) { return ten(vdCxDon(c, x.name)); }), '\n') + '?' : '';
   } else if (!diem.length) return null;
   else if (khac) {
-    Object.assign(kq, { mau: 'vang', tieu: khac.hoi ? 'Có thể nhầm ' + la + ': địa chỉ khác đơn đang mở' : 'Gần đúng: địa chỉ ghi khác đơn một chút', phu: (khac.gan || []).length ? 'Gần giống đơn ' + khac.gan.map(function (n) { var d = vdCxDon(c, n); return d.ma + ' · ' + d.khach; }).join(', ') + '.' : 'So hai địa chỉ dưới đây.', diem: diem.concat([don1]) });
+    Object.assign(kq, { mau: 'vang', tieu: khac.hoi ? 'Có thể nhầm ' + la + ': địa chỉ khác đơn đang mở' : 'Gần đúng: địa chỉ ghi khác đơn một chút', phu: (khac.gan || []).length ? 'Gần giống đơn ' + vdCxGon(khac.gan.map(function (n) { var d = vdCxDon(c, n); return d.ma + ' · ' + d.khach; }), ', ') + '.' : 'So hai địa chỉ dưới đây.', diem: diem.concat([don1]) });
     if (khac.hoi) kq.hoi = 'Chuyến này ghi giao tới ' + khac.dia_chi + ', khác địa chỉ của đơn: ' + (minh.dia_chi || 'chưa có') + '. Đúng là xe chở đơn này?';
   } else if (!diem.some(function (x) { return x.co; })) {
     Object.assign(kq, { mau: 'vang', tieu: 'Chưa thấy điểm nào của đơn đang mở', diem: diem.concat([don1]) });
@@ -35421,12 +35434,12 @@ async function scrVdCuoc(name, kenh) {
   var giu = vdCx && vdCx.name === name && vdCx.sua && (vdCx.nhap || (SD.dk && SD.loai === 'cuoc_xe'));
   if (!giu) {
     var cu = dl.cuoc;
-    vdCx = { name: name, sua: 0, dau: dl.dau || '', thay: {}, cho: [], anh: cu ? cu.anh.slice() : [], kenh: (!cu && kenh) || dl.kenh || kenh || '', ma: cu ? cu.ma : '', ma_giam: cu ? cu.ma_giam : '', link: cu ? (cu.link || '') : '', linkCu: cu ? (cu.link || '') : '', lac: null, soi: null,
+    vdCx = { name: name, sua: 0, dau: dl.dau || '', thay: {}, cho: [], anh: cu ? cu.anh.slice() : [], kenh: (!cu && kenh) || dl.kenh || kenh || '', ma: cu ? cu.ma : '', ma_giam: cu ? cu.ma_giam : '', link: cu ? (cu.link || '') : '', linkCu: cu ? (cu.link || '') : '', so: {},
       tra: cu ? cu.tra : (dl.phi_cu || ''), giam: cu ? (cu.giam || '') : '', diem_lay: dl.diem_lay, don: cu ? cu.don.map(function (n) { return { name: n, km: 0 }; }) : [] };
     if (cu) vdCx.don.forEach(function (x) { x.km = (dl.don.filter(function (d) { return d.name === x.name; })[0] || {}).km || 0; });
     if (!vdCx.don.some(function (x) { return x.name === name; })) vdCx.don.unshift({ name: name, km: 0 });
   }
-  var c = vdCx; c.dl = dl; c.nhap = 0;
+  var c = vdCx; c.dl = dl; c.nhap = 0; c.so = c.so || {};
   /* Đơn đã chọn giữ trạng thái lúc chọn, kể cả khi mở lại bản nháp: máy chủ so với nó để biết có người sửa ở giữa. */
   dl.don.forEach(function (d) { if (!c.thay[d.name] || !c.don.some(function (x) { return x.name === d.name; })) c.thay[d.name] = d.thay; });
   var tc = function (v) { return v === null || v === undefined ? '' : v; };
@@ -35434,31 +35447,35 @@ async function scrVdCuoc(name, kenh) {
   var KHOI = '<div class="card" style="display:block;padding:12px 14px">', oSt = ' style="height:48px;padding:0 12px;font-size:16px"';
   /* Nhận một kết quả đọc link hay ảnh. Chuyến của khách khác thì KHÔNG điền gì, chỉ báo và mời chuyển sang đúng đơn. */
   function nhan1(kq, tu) {
-    c.soi = { tu: tu, doc: 1, diem: kq.diem || [], huy: kq.da_huy ? 1 : 0, trung: [] };
-    if ((kq.lac || []).length) { c.lac = { don: kq.lac, cuoc: kq }; return false; }
-    c.lac = null;
-    if (tu === 'link') c.linkDoc = (kq.diem || []).some(function (p) { return p.hoi; }) ? 0 : 1;
+    var lac = (kq.lac || []).length ? { don: kq.lac, cuoc: kq } : null;
+    c.so[tu] = { soi: { tu: tu === 'anh' ? 'ảnh' : 'link', doc: 1, diem: kq.diem || [], huy: kq.da_huy ? 1 : 0, trung: [] }, lac: lac };
+    if (lac) return false;
     vdCxDien(c, kq);
     return true;
   }
-  function tenDon(n) { var d = vdCxDon(c, n); return [d.khach || d.ma, d.dia_chi].filter(Boolean).join(', '); }
   /* Ngay dưới ô link: cuốc này giao tới đâu, cho ai, đúng đơn đang mở hay không (anh Việt 01/01/2027). */
   function khoiSoi() {
-    var k = vdCxSoi(c, name); if (!k) return '';
+    var ket = vdCxKet(c, name), k = ket.k, lac = ket.lac; if (!k) return '';
     var m = { xanh: ['#079455', '#ecfdf3', '#05603a', '✅'], vang: ['#dc6803', '#fffaeb', '#93370d', '⚠️'], do: ['#d92d20', '#fef3f2', '#912018', '⛔'], xam: ['#98a2b3', '#f9fafb', '#344054', 'ℹ️'] }[k.mau];
     var nguoi = function (x) { return '<div style="overflow-wrap:anywhere">' + [x.ten ? '<b>' + h(x.ten) + '</b>' : '', h(x.sdt || '')].filter(Boolean).join(' · ') + '</div>' + (x.dia_chi ? '<div style="overflow-wrap:anywhere">' + h(x.dia_chi) + '</div>' : ''); };
+    /* Hiện một điểm đáng xem nhất (của đơn đang mở nếu có) và đơn đang mở để so; cuốc nhiều điểm thì phần còn lại thu gọn, nằm dưới nút. */
+    var diem = k.diem.filter(function (x) { return !x.minh; }), chinh = diem.filter(function (x) { return x.co; })[0] || diem[0];
+    var hien = k.diem.filter(function (x) { return x.minh || x === chinh; }), con1 = diem.filter(function (x) { return x !== chinh; });
+    var khoiDiem = function (x) { return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(16,24,40,.12)"><div style="font-size:13.5px;color:#475467">' + h(x.nhan) + '</div>' + nguoi(x) + (x.khop ? '<div style="font-size:13.5px;font-weight:600;color:' + (x.la ? '#93370d' : '#05603a') + '">' + h(x.khop) + '</div>' : '') + '</div>'; };
     return '<div role="' + (k.mau === 'do' ? 'alert' : 'status') + '" data-cxsoi="' + k.mau + '" style="margin:4px 0 12px;padding:12px;border:1.5px solid ' + m[0] + ';border-radius:12px;background:' + m[1] + ';font-size:14.5px;line-height:1.5;color:#1d2939">' +
       '<div style="font-size:15.5px;font-weight:700;color:' + m[2] + '">' + m[3] + ' ' + h(k.tieu) + '</div>' + (k.phu ? '<div style="color:' + m[2] + '">' + h(k.phu) + '</div>' : '') +
-      k.diem.map(function (x) { return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(16,24,40,.12)"><div style="font-size:13.5px;color:#475467">' + h(x.nhan) + '</div>' + nguoi(x) + (x.khop ? '<div style="font-size:13.5px;font-weight:600;color:' + (x.la ? '#93370d' : '#05603a') + '">' + h(x.khop) + '</div>' : '') + '</div>'; }).join('') +
+      hien.map(khoiDiem).join('') +
       (k.mo && /^https:\/\//i.test(c.link) ? '<a class="btn gh" data-cxmo="1" href="' + h(c.link) + '" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;text-decoration:none">Mở link xem thử</a>' : '') +
-      (c.lac ? '<button type="button" class="btn" data-cxchuyen="1" style="min-height:48px;margin-top:12px">Chuyển sang đơn ' + h(vdCxDon(c, c.lac.don[0]).ma) + '</button>' +
-        '<button type="button" class="btn gh" data-cxvan="1" style="min-height:44px;margin-top:8px">Đúng là xe chở đơn này</button>' : '') + '</div>';
+      (lac ? '<button type="button" class="btn" data-cxchuyen="1" style="min-height:48px;margin-top:12px">Chuyển sang đơn ' + h(vdCxDon(c, lac.don[0]).ma) + '</button>' +
+        '<button type="button" class="btn gh" data-cxvan="1" style="min-height:44px;margin-top:8px">Đúng là xe chở đơn này</button>' : '') +
+      (con1.length ? '<details data-cxdiem="' + con1.length + '" style="margin-top:8px"><summary style="min-height:44px;line-height:44px;font-size:14px;font-weight:600;cursor:pointer">Xem ' + con1.length + ' điểm giao còn lại</summary>' + con1.map(khoiDiem).join('') + '</details>' : '') + '</div>';
   }
   /* Mang link, ảnh sang đúng đơn rồi bỏ khỏi đơn này, cả bản soạn dở: mở lại đơn này không gặp link của khách khác. */
   function chuyenDon() {
-    var toi = c.lac.don[0], cuoc = c.lac.cuoc;
-    cuoc = Object.assign({}, cuoc, { lac: [] });
-    vdCxMang = { name: toi, link: c.link, anh: c.anh.slice(), cuoc: cuoc };
+    var ket = vdCxKet(c, name), toi = ket.lac.don[0], cuoc = Object.assign({}, ket.lac.cuoc, { lac: [] });
+    /* Bên kia đã đọc ra đúng là của đơn này thì không mang theo sang đơn khác. */
+    var theo = function (k) { var x = c.so[k]; return k === ket.tu || !x || !x.soi.doc || !!x.lac; };
+    vdCxMang = { name: toi, tu: ket.tu, link: theo('link') ? c.link : '', anh: theo('anh') ? c.anh.slice() : [], cuoc: cuoc };
     if (SD.dk && SD.loai === 'cuoc_xe') sdDaLuu(SD.dk);
     vdCx = null;
     return go(function () { return scrVdCuoc(toi, c.kenh); }, true);
@@ -35528,7 +35545,7 @@ async function scrVdCuoc(name, kenh) {
   }
   /* Link của GreenSM cho đọc luôn mã cuốc, cước, các điểm giao. Mã giảm giá thì link không có, nhắc gõ thêm. */
   function nhanCuoc(kq) {
-    if (!kq) { c.soi = { tu: 'link', doc: 0, diem: [], trung: [] }; return; }
+    if (!kq) { c.so.link = { soi: { tu: 'link', doc: 0, diem: [], trung: [] } }; return; }
     if (!nhan1(kq, 'link')) return;
     c.tuLink = c.ma && c.tra !== '' && c.tra !== null ? 1 : 0;
     c.doc = 'Đã đọc link' + (kq.tra !== null ? ': cước ' + money(kq.tra) + ' đ' : '') + (c.sodiem > 1 ? ', ' + c.sodiem + ' điểm giao' : '') + '. Có mã giảm giá thì gõ thêm, xem lại rồi bấm Lưu.';
@@ -35540,7 +35557,7 @@ async function scrVdCuoc(name, kenh) {
     if (khay) { c.link = khay.replace(/\s+/g, ' ').trim().slice(0, 3000); document.getElementById('cxLink').value = c.link; }
     var chu = c.link;
     c.linkLa = '';
-    c.lac = null; c.soi = null; c.linkDoc = 0;
+    c.so.link = null;
     if (!chu) return ve();
     c.doc = ''; c.tuLink = 0;
     busy(true);
@@ -35557,7 +35574,7 @@ async function scrVdCuoc(name, kenh) {
         /* GreenSM xoá link khi chuyến xong (thử link thật 01/01/2027): nói rõ để nhân viên chụp màn hình, không dán đi dán lại. */
         if (kq.hang === 'GreenSM' && !kq.cuoc) c.linkLa = 'Chưa đọc được chuyến này. Link GreenSM chỉ xem được khi xe đang chạy, chuyến xong rồi thì chụp màn hình cuốc xe.';
         if (!(kq.trung || []).length) nhanCuoc(kq.cuoc);
-        else c.soi = { tu: 'link', doc: kq.cuoc ? 1 : 0, diem: (kq.cuoc || {}).diem || [], trung: kq.trung, huy: (kq.cuoc || {}).da_huy ? 1 : 0 };
+        else c.so.link = { soi: { tu: 'link', doc: kq.cuoc ? 1 : 0, diem: (kq.cuoc || {}).diem || [], trung: kq.trung, huy: (kq.cuoc || {}).da_huy ? 1 : 0 } };
       }
     } catch (e) { c.linkLa = errMsg(e) || 'Chưa kiểm được link.'; }
     finally { busy(false); }
@@ -35601,18 +35618,27 @@ async function scrVdCuoc(name, kenh) {
     busy(true); c.loi = ''; c.doc = '';
     try {
       var kq = await api('vagabond.cuoc_ngoai.doc', { name: name, anh: JSON.stringify(c.anh) });
-      if (nhan1(kq, 'ảnh')) c.doc = 'Đã đọc ảnh' + (c.sodiem > 1 ? ', cuốc có ' + c.sodiem + ' điểm giao' : '') + '. Xem lại rồi bấm Lưu.' + (c.ma ? '' : ' Ảnh không có mã cuốc, vui lòng gõ thêm.');
+      if (nhan1(kq, 'anh')) c.doc = 'Đã đọc ảnh' + (c.sodiem > 1 ? ', cuốc có ' + c.sodiem + ' điểm giao' : '') + '. Xem lại rồi bấm Lưu.' + (c.ma ? '' : ' Ảnh không có mã cuốc, vui lòng gõ thêm.');
     } catch (e) { c.loi = errMsg(e) || 'Chưa đọc được ảnh, vui lòng gõ tay.'; }
     busy(false); ve();
   }
   function bam(e) {
     var t = function (k) { var x = e.target.closest('[data-' + k + ']'); return x ? x.getAttribute('data-' + k) : null; }, v;
-    if ((v = t('cxgo')) !== null) { e.stopPropagation(); c.anh.splice(+v, 1); c.sua = 1; if (c.soi && c.soi.tu === 'ảnh') c.soi = c.lac = null; return ve(); }
+    if ((v = t('cxgo')) !== null) { e.stopPropagation(); c.anh.splice(+v, 1); c.sua = 1; 
+      /* Hết ảnh thì bỏ kết luận của ảnh, kết luận của link còn nguyên. Còn ảnh mà đang bị nghi nhầm thì đọc lại phần còn lại. */
+      if (!c.anh.length) c.so.anh = null;
+      else if (c.so.anh && (vdCxSoi(Object.assign({}, c, { soi: c.so.anh.soi, lac: c.so.anh.lac }), name) || {}).hoi) return doc();
+      return ve();
+    }
     if ((v = t('cxxem'))) return rndXemAnh(v);
     if (t('cxweb')) { roiDi(); return; }
     if (t('cxdan')) return dan();
     if (t('cxchuyen')) return chuyenDon();
-    if (t('cxvan')) { var k0 = c.lac.cuoc; c.lac = null; c.sua = 1; c.soi.nhan = 1; vdCxDien(c, k0); return ve(); }
+    if (t('cxvan')) {
+      var k0 = vdCxKet(c, name).lac; c.sua = 1;
+      ['link', 'anh'].forEach(function (k) { var x = c.so[k]; if (x && x.lac && x.lac.don.join() === k0.don.join()) { x.lac = null; x.soi.nhan = 1; } });
+      vdCxDien(c, k0.cuoc); return ve();
+    }
     if ((v = t('cxchep'))) {
       var cua = vdCxDon(c, e.target.closest('[data-cxchep]').getAttribute('data-cxcua'));
       return navigator.clipboard.writeText(String(cua[v] || '')).then(function () { toast(v === 'sdt' ? 'Đã chép số điện thoại' : 'Đã chép địa chỉ'); }, function () { baoTin('Chưa chép được: ' + cua[v]); });
@@ -35639,11 +35665,7 @@ async function scrVdCuoc(name, kenh) {
     if (c.tra === '' || c.tra === null) thieu.push('Chưa có cước thực trả.');
     if (c.cho.length) thieu.push('Còn ' + c.cho.length + ' điểm giao chưa chọn đơn.');
     /* Gom mọi điều cần nhắc vào MỘT hộp hỏi. Link máy không đọc được thì chỉ người biết xe giao cho ai. */
-    var nhac = [];
-    var soi = vdCxSoi(c, name);
-    if (soi && soi.hoi) nhac.push(soi.hoi);
-    /* Link đọc không được mà có ảnh: ảnh đúng khách chưa chắc link đúng khách, vẫn hỏi. */
-    else if (c.link && c.link !== c.linkCu && c.soi && c.soi.tu === 'ảnh' && !c.linkDoc) nhac.push('Máy mới so được ảnh, chưa chắc link. Link đúng là chuyến giao cho:\n' + c.don.map(function (x) { return tenDon(x.name); }).join('\n') + '?');
+    var ket = vdCxKet(c, name), nhac = ket.hoi.slice(), soi = ket.k;
     if (thieu.length) nhac.push(thieu.join('\n') + '\nThiếu thì sao kê của hãng về khó khớp, bổ sung sau được.');
     if (nhac.length && !await confirmSheet('Kiểm lại trước khi lưu', nhac.join('\n\n'), (soi && soi.mau === 'do') || thieu.length ? 'Vẫn lưu' : 'Đúng, lưu')) return;
     var thay = {}, dongY = [];
@@ -35668,7 +35690,7 @@ async function scrVdCuoc(name, kenh) {
   if (mang && !giu) {
     c.link = mang.link; c.anh = mang.anh; c.sua = 1;
     if (dl.cuoc && dl.cuoc.ma && dl.cuoc.ma !== mang.cuoc.ma) c.linkLa = 'Đơn này đã ghi cuốc ' + h(dl.cuoc.ma) + '. Bấm Lưu là thay bằng cuốc vừa chuyển sang.';
-    nhanCuoc(mang.cuoc);
+    if (mang.tu === 'anh') nhan1(mang.cuoc, 'anh'); else nhanCuoc(mang.cuoc);
     c.doc = 'Đã chuyển sang đúng đơn. Xem lại rồi bấm Lưu.';
     if (!c.link) c.tuLink = 0;
   }

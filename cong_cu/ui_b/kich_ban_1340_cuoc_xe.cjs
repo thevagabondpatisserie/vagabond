@@ -66,6 +66,8 @@ module.exports = [
   canhLink('da-gan-don-khac', docLink, Object.assign({}, NHAM, { trung: ['VGB2701D0001'] })),
   canhLink('nham-khach', docLink, NHAM),
   canhLink('nham-khach-chuyen', async function (t) { await docLink(t); await t.click('[data-cxchuyen]'); await t.waitForTimeout(900); }, NHAM),
+  canhLink('nhieu-diem', docLink, linkTra([2, 0, 1].map(function (i) { return { ten: 'Người nhận ' + i, dia_chi: VD[i].dia_chi, km: 2, don: ['VD-THU-' + i], gan: [] }; }))),
+  canhLink('nhieu-diem-nham', docLink, Object.assign({}, NHAM, { cuoc: Object.assign({}, NHAM.cuoc, { lac: ['VD-THU-1', 'VD-THU-2'], diem: [1, 2].map(function (i) { return { ten: 'Người nhận ' + i, dia_chi: VD[i].dia_chi, km: 2, don: ['VD-THU-' + i], gan: [] }; }) }) })),
   canhLink('hoi-ten-khach', async function (t) { await docLink(t); await t.fill('#cxMa', 'GIATHU0009'); await t.fill('#cxTra', '45000'); await t.click('#cxLuu'); await t.waitForTimeout(600); }, { link: 'https://gia.be.com.vn/t/1', hang: 'BE', ma: '', trung: [], cuoc: null }),
   canh('doc-link', docLink),
   canh('doc-link-duoi', async function (t) { await docLink(t); await cuon('[data-cxthem]')(t); }),
