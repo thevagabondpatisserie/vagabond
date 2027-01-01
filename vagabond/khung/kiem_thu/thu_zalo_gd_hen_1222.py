@@ -861,6 +861,8 @@ def _():
 	for chu, mong in (("Xem %s rồi nhận hàng" % LINK_DON, "có link không nằm ở cuối"), ("Xem %s %s" % (LINK_DON, LINK_DON), "có nhiều hơn một link"), (LINK_DON, "chỉ có link, chưa nói việc phải làm"),
 			(DAI_BA_CAU, "dài quá 2 câu"), (DAI_BA_CAU + " " + LINK_DON, "dài quá 2 câu"), ("Mở màn A\nBấm Thêm\nBấm Lưu", "dài quá 2 câu"), ("Được! Em làm đi? Nhớ lưu\u2026", "dài quá 2 câu"), ("x" * 201, "dài quá 200 chữ cái")):
 		la("sai khuôn: " + chu[:60], T.loi_ngan(chu), mong)
+	for luat in (T.LUAT_TU_GUI, T.LUAT_SOAN_ZALO):
+		la("lời dặn mô hình: ngắn, một link, bình tĩnh", [x in luat for x in ("nhiều nhất HAI câu", "Nhiều nhất MỘT link", "không dấu chấm than", "không tự quyết")], [True] * 4)
 
 
 @ca("v1324 máy tự trả lời ngắn, link khi cần: link đúng phiếu thì gửi, không link vẫn gửi; dài hay link sai chỗ thì soạn lại một lần; link lạ, mã lạ, link phiếu khác, nói chung chung thì KHÔNG gửi")

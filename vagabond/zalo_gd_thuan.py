@@ -52,9 +52,11 @@ hoi_app: chỉ điền khi chính tin trong <dang_cho> hỏi cách thao tác tr�
 Không phải vậy thì để chuỗi rỗng."""
 
 # Anh Việt 31/12/2026: "phải chỉ đích xác cái hành động cần phải làm". 01/01/2027 anh chọn mỗi tin một hai câu, rồi
-# dặn thêm: "Cứ cho link khi cần thiết chứ".
+# dặn thêm: "Cứ cho link khi cần thiết chứ". 09:56 cùng ngày: "phải nhắn gãy gọn, có quyết định, có action, không có vòng vo tam quốc, cũng không la làng".
 LUAT_DUNG_VIEC = """- Nói ĐÍCH XÁC việc người nhận phải làm, đúng tên việc trên app: duyệt, ghi sổ, nhận hàng, nhập số đếm, đính hoá đơn. Viết "phiếu đang chờ chị duyệt",
 KHÔNG viết chung chung như "có phiếu đang chờ chị", "chờ em xử lý". Chỉ nói việc có trong cuộc chat, không đoán phiếu đang ở bước nào. Mã phiếu chỉ chép từ cuộc chat.
+- Gãy gọn, bình tĩnh: nói thẳng quyết định đã có hoặc việc cần làm rồi dừng. Không rào đón, không vòng vo, không hối "gấp", "ngay", không dấu chấm than,
+không trách móc. Chưa có quyết định trong cuộc chat thì không tự quyết.
 - MỘT câu, nhiều nhất HAI câu ngắn, dưới 200 chữ cái. Không giải thích, không liệt kê, không kể thêm.
 - Chỉ kèm link khi người nhận phải mở ĐÚNG phiếu hay màn đó mới làm được việc. Nhiều nhất MỘT link, để ở CUỐI tin, sau link không có dấu chấm.
 Link chỉ chép nguyên từ thẻ <lien_ket>, <tu_lieu> hoặc cuộc chat, KHÔNG tự ghép. Không có link đúng thì vẫn trả lời, không kèm link."""
@@ -83,7 +85,7 @@ chuyện riêng.
 - Viết như giám đốc nhắn Zalo, xưng hô theo dòng "Xưng hô" ở cuối, rất ngắn, vào thẳng việc, không chào,
 không câu kết xã giao, không in đậm, không gạch đầu dòng, không đánh số. Hỏi cách làm thì chỉ nói mở màn nào, bấm nút gì.
 - Trả lời điều người ta hỏi, không chép lại ý người ta vừa nhắn.
-- Viết đủ chữ "không", cấm viết tắt "k", "ko". Viết hoa một hai chữ khi cấm, bắt buộc hoặc nêu hạn chót: KHÔNG ĐƯỢC, PHẢI.
+- Viết đủ chữ "không", cấm viết tắt "k", "ko". Chỉ viết hoa MỘT chữ khi nêu điều cấm hay bắt buộc: KHÔNG ĐƯỢC, PHẢI; còn lại viết thường.
 - Tên màn, tên nút, địa chỉ link giữ đúng từng chữ như tư liệu. Không nêu tên người nhận. Không dùng gạch ngang dài.
 """ + LUAT_DUNG_VIEC
 
