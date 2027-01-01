@@ -190,6 +190,11 @@ def anh_nhan_hop_le(v):
 # đây: nội dung đã lưu trên site có thể còn giữ khoá đó, thiếu ở đây thì mọi lần lưu ở Biên tập
 # web bị chặn. Ca thu_nhan_da_go_727 đối chiếu với danh sách khoá đã phát hành để bắt việc quên.
 NHAN_DA_GO = frozenset((
+    # v1370 (anh Việt 01/01/2027) trang bàn: tính tiền là tự thanh toán, nút Gọi nhân viên thành Trợ giúp.
+    "goi_ban_thanh_toan", "goi_ban_cung_bill", "goi_ban_chuong_nut", "goi_ban_xin_tinh_tien", "goi_ban_chuong_qua_lau",
+    "goi_ban_chuong_hoi", "goi_ban_ly_2", "goi_ban_tra_xong_ban", "goi_ban_tra_hd", "goi_ban_tra_hd_goi",
+    "goi_ban_tra_hd_phu", "goi_ban_tra_gui", "goi_ban_sec_cach", "goi_ban_sec_hd", "goi_ban_sec_ck",
+    "goi_ban_ck_lay", "goi_ban_ly_1", "goi_ban_ly_3", "goi_ban_ly_4", "goi_ban_ly_5",
     'huong_size_meo_980',  # v1171: câu khuyên "ăn thay bữa", anh Việt bỏ 28/12/2026
     # v722 vẽ lại trang Khách sỉ.
     "bsi_dang_nhap", "bsi_dk_tieu_de", "bsi_dn_tieu_de", "bsi_goi", "bsi_meta_phai", "bsi_meta_trai", "bsi_tieu_de",

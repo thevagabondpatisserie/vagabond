@@ -1080,6 +1080,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_app_ngung_1342,
 	# v1350 gỡ hẳn Pancake (anh Việt 01/01/2027).
 	thu_go_pancake_1338,
+	# v1370 bàn tự tính tiền trên điện thoại, chỗ trợ giúp vẽ lại (anh Việt 01/01/2027).
+	thu_tu_tinh_tien_1369,
 )
 
 

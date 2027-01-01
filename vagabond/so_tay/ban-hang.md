@@ -2667,27 +2667,25 @@ Từ v720 (Sales báo 04/12/2026, giám đốc chốt).
 3. Sales: món thêm tay vào đơn web được tính vào số khi bảng Kiểm bánh của ngày đó đếm đơn, như mọi đơn khác.
 
 ## Khách chuyển khoản ngay tại bàn, bill tự chốt
-Từ khoá: chuyển khoản ngay, app ngân hàng, tự chốt bill, O2O, gọi món tại bàn, thanh toán tại bàn, đối soát tay, bàn đã chuyển khoản
+Từ khoá: tính tiền, tự trả, chuyển khoản ngay, app ngân hàng, tự chốt bill, O2O, thanh toán tại bàn, voucher, điểm, đối soát tay, bàn đã chuyển khoản
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách tại bàn; Quầy | Trang gọi món tại bàn (Thanh toán); danh sách bill trên app | Chuyển khoản ngay; Hiện cách chuyển khoản |
+| Khách tại bàn; Quầy | Trang quét QR (Thanh toán); danh sách bill trên app | Tính tiền; Thanh toán |
 
-Từ v678 (giám đốc chốt 20/11/2026: hệ thống tự chốt).
-
-**Trước đây:** khách gọi món qua QR muốn chuyển khoản thì phải báo quầy, thu ngân mở bill đưa mã QR rồi chờ và tự chốt bill.
-**Từ nay:**
-- Bảng Thanh toán trên trang gọi món có cách Chuyển khoản ngay: khách chọn app ngân hàng, app mở ra với số tiền và nội dung điền sẵn (MB, VietinBank, BIDV, ACB, OCB); app khác thì nội dung đã chép sẵn để dán. Có cả mã QR và nút chép.
-- Tiền về đủ, nội dung có mã bill, thì hệ thống tự chốt bill tạm tính: phương thức theo ngân hàng tiền về. Trang của khách báo Đã nhận tiền.
-- Cũng áp cho bill tạm tính ở quầy: khách quét mã QR trên tờ tạm tính, tiền về là bill tự chốt.
-- Nhóm Zalo của quầy nhận tin "Bàn N đã chuyển khoản, bill tự chốt" (nhóm đang nhận tin gọi món tại bàn được tích sẵn).
+Khách bấm Tính tiền là tự trả ngay trên điện thoại, không phải chờ tờ tạm tính.
 
 **Bạn cần làm**
-1. Quầy: thấy tin bàn đã chuyển khoản thì không thu nữa.
-2. Bill không tự chốt (chuyển thiếu, thiếu mã bill, một lần chuyển ghi hai mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
+1. Khách hỏi tính tiền: chỉ khách quét QR trên bàn, bấm Tính tiền. Trang hiện món, số tiền, điểm và voucher, hoá đơn công ty, app ngân hàng và mã QR.
+2. Khách muốn trả tiền mặt hoặc thẻ thì bấm Gọi nhân viên, trả tiền mặt hoặc thẻ. Lúc đó mới mang bill, máy thẻ ra bàn.
+3. Tiền về đủ thì bill tự chốt, nhóm Zalo của quầy có tin, lời Xin tính tiền của bàn tự thành Đã xong. Không thu nữa.
+4. Bill không tự chốt (chuyển thiếu, thiếu mã bill, một lần chuyển ghi hai mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
 
 **Lưu ý**
-- Hệ thống chỉ chốt, ghi sổ vẫn theo nhịp và kiểm tiền lại lần nữa. Khách gọi thêm món sau khi lấy mã thì trang tự lấy số tiền mới.
+- Máy nào ở bàn quét QR cũng trả được, kể cả bàn do quầy nhập món. Khách quét mã trên tờ tạm tính cũng tự chốt.
+- Còn lượt chờ nhận thì trang nhắc khách chờ: quầy nhận món sớm.
+- Khách tự nhập mã số thuế, email. Bill thu ngân đã nhập thông tin xuất hoá đơn thì khách không đổi được.
+- Hệ thống chỉ chốt, ghi sổ vẫn theo nhịp và kiểm tiền lại lần nữa.
 
 ## Tích điểm cho bill gọi món tại bàn
 Từ khoá: tích điểm, thành viên, khách bàn, bill QR, tạm tính, gắn khách, gỡ khách, The Vagabond Club, đăng nhập Zalo
@@ -3056,7 +3054,7 @@ Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tín
 1. Thẻ đơn tại bàn hiện trên màn Tính tiền, hoặc bấm dải báo nổi ở màn khác: xem bàn, món, tuỳ chọn.
 2. Bấm [[Nhận đơn và in phiếu pha chế]], hoặc [[Từ chối đơn]] kèm lý do. Đơn dài thì kéo xem món; hai nút luôn ở đáy thẻ.
    Phiếu chỉ có món của lượt vừa nhận; khách gọi thêm thì tờ mới ghi GỌI THÊM.
-3. Khách bấm chuông thì thẻ đỏ hiện: tới bàn rồi bấm [[Đã tới bàn]].
+3. Khách nhờ trợ giúp thì thẻ của bàn hiện, mỗi việc một chip (tính tiền, nước, dao nĩa, gọi nhân viên). Tới bàn làm hết các việc trên thẻ rồi bấm [[Đã tới bàn]]. Chữ số phút đỏ là bàn đã chờ từ 5 phút.
 4. Tính tiền: bấm [[Mở bill bàn]].
 5. In mã QR: xem mục In mã QR bàn theo khu.
 
@@ -3073,7 +3071,7 @@ Từ khoá: O2O, quét QR, gọi món tại bàn, được gọi nhiều, món b
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách tại bàn; Marketing lo ảnh món | Biên tập menu (/bien-tap-menu) | [[Gọi nhân viên]] |
+| Khách tại bàn; Marketing lo ảnh món | Biên tập menu (/bien-tap-menu) | Trợ giúp, Thanh toán |
 
 Khách quét QR trên bàn thì thấy món dạng thẻ ảnh. Trang này giúp phục vụ chỉ khách khi khách hỏi.
 
@@ -3081,12 +3079,13 @@ Khách quét QR trên bàn thì thấy món dạng thẻ ảnh. Trang này giúp
 1. Khách chạm nhóm món ở hàng trên, hoặc gõ ô tìm món.
 2. Bấm dấu cộng trên ảnh để thêm. Món nước mở bảng chọn: đá hay nóng, mức đá, mức đường, topping, và Ghi chú pha chế (Ít cà phê, Đậm trà, Đường riêng, Mang đi).
 3. Bấm [[Xem giỏ]], chạm Ghi chú cho quầy nếu cần (Mang đi cả đơn, Mang ra cùng lúc, Xin nước lọc), rồi bấm [[Gọi món]].
-4. Cần giúp thì bấm [[Gọi nhân viên]] ở đầu trang.
-5. Vào wifi: chạm dòng có tên wifi dưới ô tìm món để chép mật khẩu, rồi vào Cài đặt, Wifi, chọn đúng tên và dán.
+4. Dùng xong thì bấm Thanh toán ở thanh đáy.
+5. Cần giúp thì bấm Trợ giúp ở đầu trang. Cần nhân viên thì chọn chip rồi bấm Báo quầy.
+6. Vào wifi: chạm dòng có tên wifi dưới ô tìm món để chép mật khẩu, rồi vào Cài đặt, Wifi, chọn đúng tên và dán.
 
 **Lưu ý**
-- Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy, không phải chọn tay. Có từ ba món đang bán và có ảnh mới hiện.
-- Khách chạm để chọn ghi chú, không gõ chữ. Yêu cầu khác thì bấm Gọi nhân viên.
+- Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy. Có từ ba món đang bán, có ảnh mới hiện.
+- Yêu cầu ngoài ghi chú có sẵn thì bấm Trợ giúp, chọn Việc khác.
 - Món chưa có ảnh: Marketing thêm ở Biên tập menu.
 - Bánh còn từ ba cái trở xuống thì thẻ ghi Chỉ còn.
 - Ngoài giờ mở cửa khách vẫn xem được món, chưa gọi được.

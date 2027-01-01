@@ -35047,7 +35047,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1369';
+var APPVER = '1370';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -95235,7 +95235,7 @@ function bgdApNap(ds) {
       goi_mon_ban.QUYEN_IN_QR; danh sách dưới chỉ để ẩn ô menu, phải trùng).
    3. v639 (anh Việt duyệt mẫu 05/11/2026): khách bấm chuông Gọi nhân viên trên
       trang bàn thì dem_cho trả thêm `tro_giup`; dải chờ ghi "M bàn cần trợ
-      giúp", thẻ đỏ đứng trước các đơn, nút "Đã tới bàn" gọi
+      giúp", thẻ đứng trước các đơn, nút "Đã tới bàn" gọi
       goi_mon_ban.xong_tro_giup; khách xin tính tiền thì có nút mở bill của bàn. */
 var QUYEN_GMB_QR = ['System Manager', 'Giám đốc', 'VGB - Quản lý cửa hàng'];
 function coQuyenGmbQr() {
@@ -95379,27 +95379,26 @@ function gmbVeDai() {
   }
   GMB_VE_EL = dai;
   gmbTieuDe(GMB_DS.length + GMB_TG.length + GMB_WEB + GMB_WH);
-  var ban = GMB_DS.map(function (x) { return 'Bàn ' + x.ban; });
-  var phu = ban.slice(0, 4).join(', ') + (ban.length > 4 ? ' và ' + (ban.length - 4) + ' bàn nữa' : '');
-  var tg = GMB_TG.map(function (x) { return 'Bàn ' + x.ban + ' ' + gmbLyDoNgan(x.ly_do); });
   var dong1 = [GMB_DS.length ? GMB_DS.length + ' đơn gọi món tại bàn đang chờ nhận' : '',
-    GMB_TG.length ? GMB_TG.length + ' bàn cần trợ giúp' : '',
+    GMB_TG.length ? gmbNhomBan(GMB_TG).length + ' bàn cần trợ giúp' : '',
     GMB_WH ? GMB_WH + ' đơn giao tài xế đã huỷ, tìm tài xế mới' : '',
     GMB_WEB ? GMB_WEB + ' đơn giao đã trả tiền chờ xác nhận' : ''].filter(Boolean).join(' · ');
-  var dong2 = (GMB_DS.length ? phu : '') + (GMB_DS.length && GMB_TG.length ? ' · ' : '') + tg.slice(0, 3).join(', ') +
-    (tg.length > 3 ? ' và ' + (tg.length - 3) + ' bàn nữa' : '');
+  var chip = GMB_TG.map(function (x) { return gmbChip(x.ly_do, 'Bàn ' + x.ban + ' ' + gmbLyDoNgan(x.ly_do)); })
+    .concat(GMB_DS.map(function (x) { return gmbChip('mon', 'Bàn ' + x.ban + ' gọi món'); }));
+  var con = chip.length - 4;
   var bat = gmbChuongBat();
-  /* v727: tài xế huỷ là việc gấp như khách cần trợ giúp: dải đỏ. */
-  var gap = GMB_TG.length || GMB_WH;
-  var mau = gap ? 'background:#fef2f2;border:1.5px solid #fca5a5' : 'background:#fff7ed;border:1.5px solid #fdba74';
-  var chu = gap ? '#991b1b' : '#9a3412';
-  dai.innerHTML = '<div class="card" style="padding:11px 13px;' + mau + ';display:flex;flex-direction:row;align-items:center;gap:10px">' +
-    '<button data-gmbmo="1" style="flex:1;min-width:0;text-align:left;background:none;border:0;padding:4px 0;min-height:44px;cursor:pointer;color:' + chu + '">' +
-    '<div style="font-weight:800;font-size:15px">🔔 ' + h(dong1) + '</div>' +
-    '<div style="font-size:13px;margin-top:2px">' + h(dong2) + ' · bấm để xem</div></button>' +
-    '<button data-gmbchuong="1" aria-label="' + (bat ? 'Tắt chuông' : 'Bật chuông') + '" style="flex:none;min-width:44px;min-height:44px;border:1px solid #fdba74;background:#fff;border-radius:10px;font-size:13px;color:#9a3412;cursor:pointer">' +
-    (bat ? '🔔 Tắt chuông' : '🔕 Bật chuông') + '</button>' +
-    '<button data-gmbchon="1" aria-label="Chọn tiếng chuông" style="flex:none;min-width:44px;min-height:44px;border:1px solid #fdba74;background:#fff;border-radius:10px;font-size:13px;color:#9a3412;cursor:pointer">🎵 Chọn chuông</button></div>';
+  /* v1370 (anh Việt 01/01/2027: "nhìn cho nó nghệ thuật hơn. Chip các thứ vào đấy. Sao cứ tô
+     đỏ hết mọi thứ vậy"): một nền xanh đêm cho mọi loại việc, mỗi bàn một chip màu theo việc. */
+  var nut = 'flex:none;min-height:44px;padding:0 13px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);border-radius:999px;font-size:13px;color:#fff;cursor:pointer';
+  dai.innerHTML = '<div data-gmbnen="1" style="position:relative;overflow:hidden;border-radius:18px;padding:12px 14px;background:linear-gradient(115deg,#121619 0%,#1B2140 58%,#23245C 100%);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px">' +
+    GMB_QUY_DAO +
+    '<button data-gmbmo="1" style="position:relative;flex:1 1 420px;min-width:0;text-align:left;background:none;border:0;padding:2px 0;min-height:44px;cursor:pointer;color:#fff">' +
+    '<div style="font-weight:600;font-size:15px;line-height:1.35">' + h(dong1) + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;font-size:13px">' + chip.slice(0, 4).join('') +
+    (con > 0 ? '<span>và ' + con + ' việc nữa</span>' : '') + '<span style="color:#9FE9F7">Bấm để xem</span></div></button>' +
+    '<div style="position:relative;display:flex;gap:8px">' +
+    '<button data-gmbchuong="1" aria-label="' + (bat ? 'Tắt chuông' : 'Bật chuông') + '" style="' + nut + '">' + (bat ? 'Tắt chuông' : 'Bật chuông') + '</button>' +
+    '<button data-gmbchon="1" aria-label="Chọn tiếng chuông" style="' + nut + '">Chọn chuông</button></div></div>';
   dai.onclick = function (e) {
     if (e.target.closest('[data-gmbchuong]')) { gmbDatChuong(!gmbChuongBat()); gmbVeDai(); return; }
     if (e.target.closest('[data-gmbchon]')) { gmbMoChonChuong(); return; }
@@ -95417,28 +95416,69 @@ function gmbLyDoNgan(ly) {
     'Xin thêm dao, nĩa, khăn giấy': 'xin dao nĩa', 'Việc khác': 'cần hỗ trợ' }[ly] || 'cần hỗ trợ';
 }
 
-/* Thẻ "bàn cần trợ giúp" (v639): lý do, chữ khách nhắn, bill tạm tính nếu xin tính tiền. */
-function gmbTheTroGiup(x) {
-  return '<div class="card" data-gmbtg="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px;border:1.5px solid #fca5a5;background:#fff">' +
-    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">' +
-    '<span style="background:#fee2e2;color:#991b1b;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;white-space:nowrap">BÀN ' + h(x.ban) + ' CẦN TRỢ GIÚP</span>' +
-    '<span style="font-size:12.5px;color:#6b7280;white-space:nowrap">' + (x.phut ? x.phut + ' phút trước' : 'vừa xong') + '</span></div>' +
-    '<div style="font-size:15px;font-weight:700;margin:8px 0 2px">' + h(x.ly_do) + '</div>' +
-    (x.chi_tiet ? '<div style="font-size:13.5px;background:#f8fafc;border-radius:8px;padding:7px 9px;margin-top:4px">💬 ' + h(x.chi_tiet) + '</div>' : '') +
-    (x.bill ? '<div style="font-size:13.5px;color:#475467;margin-top:6px">Bill tạm tính ' + h(x.bill) + (x.tam_tinh ? ' · ' + money(x.tam_tinh) + ' đ' : '') + '</div>'
-      : (x.ly_do === 'Xin tính tiền' ? '<div style="font-size:13.5px;color:#475467;margin-top:6px">Bàn này chưa có phiếu tạm tính hôm nay.</div>' : '')) +
-    '<div style="display:flex;gap:8px;margin-top:10px">' +
-    '<button class="btn" data-gmbxong="' + h(x.ma) + '" style="flex:1;margin-top:0;background:#1570ef">Đã tới bàn</button>' +
-    (x.hoa_don ? '<button class="btn gh" data-gmbbill="' + h(x.hoa_don) + '" style="flex:1;margin-top:0">Mở bill bàn ' + h(x.ban) + '</button>' : '') +
+/* v1370 chip một việc: hình nét mảnh cùng bộ với trang khách quét QR, màu theo LOẠI việc.
+   Màu đỏ chỉ còn ở chữ đếm phút khi khách đã chờ từ GMB_CHO_LAU phút. */
+var GMB_CHO_LAU = 5;
+var GMB_LOAI = {
+  'Xin tính tiền': ['#DDF7FC', '#0A5F71', '<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>'],
+  'Xin thêm nước lọc, đá': ['#E3EDFF', '#234A86', '<path d="M5.5 4h13l-1.6 15.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8z"/><path d="M6.3 9.5h11.4"/>'],
+  'Xin thêm dao, nĩa, khăn giấy': ['#FAF0D9', '#6F4C0E', '<path d="M7 3v5.5a2 2 0 0 0 4 0V3M9 3v18"/><path d="M16.5 21V3c-2 1.2-3 3.6-3 6.5 0 2.2 1 3.6 3 4"/>'],
+  'Gọi nhân viên tới bàn': ['#E0F3E8', '#0F5B3F', '<circle cx="9" cy="7" r="3"/><path d="M3.5 20v-1.8a4.7 4.7 0 0 1 4.7-4.7h1.6a4.7 4.7 0 0 1 4.7 4.7V20M17.5 4.5c1.6.7 2.6 2 3 3.6"/>'],
+  'mon': ['#F3EFE7', '#3C3A35', '<path d="M4 18h16M5.5 18a6.5 6.5 0 0 1 13 0M12 11.5V9.5"/>'],
+  'Việc khác': ['#ECE8FA', '#4C3A86', '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.2V17A2.5 2.5 0 0 1 4 14.5z"/>']
+};
+function gmbChip(loai, chu) {
+  var m = GMB_LOAI[loai] || GMB_LOAI['Việc khác'];
+  return '<span data-gmbchip="' + h(loai) + '" style="display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 11px 3px 8px;border-radius:999px;background:' + m[0] + ';color:' + m[1] + ';font-size:13px;font-weight:600;line-height:1.3">' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">' + m[2] + '</svg>' + h(chu) + '</span>';
+}
+/* Quỹ đạo mảnh ở góc dải, lấy từ hành tinh trong logo The Vagabond. Chỉ để trang trí. */
+var GMB_QUY_DAO = '<svg aria-hidden="true" viewBox="0 0 200 120" style="position:absolute;right:-26px;top:-22px;width:210px;height:126px;pointer-events:none" fill="none" stroke="#4FDBF2">' +
+  '<ellipse cx="110" cy="60" rx="84" ry="24" transform="rotate(-18 110 60)" opacity=".34"/><ellipse cx="110" cy="60" rx="58" ry="16" transform="rotate(-18 110 60)" opacity=".2"/>' +
+  '<circle cx="110" cy="60" r="17" fill="#4FDBF2" fill-opacity=".13" stroke="none"/><circle cx="188" cy="37" r="3" fill="#4FDBF2" stroke="none"/></svg>';
+
+/* Các lời gọi gom theo BÀN: một bàn gọi hai việc vẫn là một thẻ, một lần đi. THUẦN. */
+function gmbNhomBan(ds) {
+  var ra = [], vt = {};
+  (ds || []).forEach(function (x) {
+    var k = String(x.ban);
+    if (!Object.prototype.hasOwnProperty.call(vt, k)) { vt[k] = ra.length; ra.push({ ban: x.ban, phut: 0, ds: [] }); }
+    var n = ra[vt[k]];
+    n.ds.push(x); n.phut = Math.max(n.phut, Number(x.phut) || 0);
+  });
+  return ra;
+}
+
+/* Thẻ "bàn cần trợ giúp" (v639, vẽ lại v1370): số bàn, chip từng việc, chữ khách nhắn, bill tạm tính. */
+function gmbTheTroGiup(n) {
+  var lau = n.phut >= GMB_CHO_LAU, bill = n.ds.filter(function (x) { return x.hoa_don; })[0], dai = String(n.ban).length > 2;
+  var thieu = n.ds.some(function (x) { return x.ly_do === 'Xin tính tiền'; }) && !bill;
+  var nhan = n.ds.filter(function (x) { return x.chi_tiet; }).map(function (x) {
+    return '<div style="font-size:14px;line-height:1.45;color:#3f474d;margin-top:8px;padding-left:10px;border-left:2px solid #4FDBF2">' + h(x.chi_tiet) + '</div>'; }).join('');
+  return '<div class="card" data-gmbtg="' + h(n.ds[0].ma) + '" style="padding:14px;margin-bottom:10px">' +
+    '<div style="display:flex;align-items:flex-start;gap:13px">' +
+    '<div style="position:relative;flex:none;width:58px;height:58px;border-radius:50%;background:linear-gradient(150deg,#121619,#23245C);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center">' +
+    '<svg aria-hidden="true" viewBox="0 0 76 76" style="position:absolute;inset:-9px;width:76px;height:76px" fill="none" stroke="#4FDBF2"><ellipse cx="38" cy="38" rx="37" ry="13" transform="rotate(-24 38 38)" stroke-dasharray="74 16 200" opacity=".6"/></svg>' +
+    '<span style="position:relative;font-size:13px;line-height:1;color:#9FE9F7">Bàn</span><b style="position:relative;font-size:' + (dai ? 16 : 22) + 'px;line-height:1.15;font-weight:600">' + h(n.ban) + '</b></div>' +
+    '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span style="font-size:15px;font-weight:600">Cần trợ giúp</span>' +
+    '<span style="font-size:13px;white-space:nowrap;color:' + (lau ? '#B3261E;font-weight:600' : '#5b646a') + '">' + (n.phut ? 'chờ ' + n.phut + ' phút' : 'vừa xong') + '</span></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + n.ds.map(function (x) { return gmbChip(x.ly_do, x.ly_do); }).join('') + '</div>' + nhan +
+    (bill ? '<div style="font-size:13.5px;color:#4B5359;margin-top:8px">Bill tạm tính ' + h(bill.bill) + (bill.tam_tinh ? ' · ' + money(bill.tam_tinh) + ' đ' : '') + '</div>'
+      : (thieu ? '<div style="font-size:13.5px;color:#4B5359;margin-top:8px">Bàn này chưa có phiếu tạm tính hôm nay.</div>' : '')) + '</div></div>' +
+    '<div style="display:flex;gap:8px;margin-top:13px">' +
+    '<button class="btn" data-gmbxong="' + h(n.ds.map(function (x) { return x.ma; }).join(',')) + '" style="flex:1;margin-top:0">Đã tới bàn</button>' +
+    (bill ? '<button class="btn gh" data-gmbbill="' + h(bill.hoa_don) + '" style="flex:1;margin-top:0">Mở bill bàn ' + h(n.ban) + '</button>' : '') +
     '</div></div>';
 }
 
 async function gmbXongTroGiup(ma, veLai) {
+  /* Một bàn có thể có nhiều lời gọi, xong từng lời một. */
+  var ds = String(ma).split(','), da = [];
   busy(true);
-  try { await api('vagabond.goi_mon_ban.xong_tro_giup', { ma: ma }); }
-  catch (e) { busy(false); return toast((e && e.message) || 'Chưa ghi được, thử lại.', 5000); }
+  try { for (var i = 0; i < ds.length; i++) { await api('vagabond.goi_mon_ban.xong_tro_giup', { ma: ds[i] }); da.push(ds[i]); } }
+  catch (e) { busy(false); GMB_TG = GMB_TG.filter(function (d) { return da.indexOf(d.ma) < 0; }); gmbVeDai(); if (veLai) veLai(); return toast((e && e.message) || 'Chưa ghi được, thử lại.', 5000); }
   busy(false);
-  GMB_TG = GMB_TG.filter(function (d) { return d.ma !== ma; });
+  GMB_TG = GMB_TG.filter(function (d) { return ds.indexOf(d.ma) < 0; });
   gmbVeDai();
   toast('Đã ghi: nhân viên đã tới bàn.');
   if (veLai) veLai();
@@ -95494,7 +95534,7 @@ function gmbMoDs() {
         GMB_WH + ' đơn giao tài xế đã huỷ · tìm tài xế mới</button>' : '') +
       (GMB_WEB ? '<button data-gmbweb="1" style="width:100%;min-height:48px;margin-bottom:10px;border:1.5px solid #7FE5F6;background:#E4F9FD;color:#0B7C93;font-weight:700;font-size:14.5px;border-radius:12px;cursor:pointer">🛵 ' +
         GMB_WEB + ' đơn giao đã trả tiền chờ xác nhận · mở</button>' : '') +
-      GMB_TG.map(gmbTheTroGiup).join('') +
+      gmbNhomBan(GMB_TG).map(gmbTheTroGiup).join('') +
       (GMB_DS.length ? GMB_DS.map(gmbThe).join('')
         : (GMB_TG.length ? '' : '<div class="emp"><div class="e1">✅</div><div>Không còn đơn nào chờ. Đơn mới sẽ hiện ở dải trên cùng màn.</div></div>')) +
       gmbDongChuong() +
