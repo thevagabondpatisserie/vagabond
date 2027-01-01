@@ -496,7 +496,7 @@ async function xktBootNb() {
   return XKT.bootNb;
 }
 
-/* Màn con của scrXkNbList: cùng danh sách, chỉ phiếu mẫu thử, cho ô Hàng dùng thử của R&D. */
+/* Màn mới: đã so với scrXkNbList, anh Việt chọn 01/01/2027 cùng nút R&D. Vẫn là danh sách đó, chỉ phiếu mẫu thử. */
 function scrHangThu() { return scrXkNbList('rnd'); }
 
 async function scrXkNbList(che) {

@@ -85,7 +85,7 @@ class _Canh:
 def _canh():
 	o = _Canh()
 	with patch.object(M, "_goi_ai", lambda anh: o.tra), patch.object(M, "_het_luot", lambda: False), patch.object(M, "KHO_LAB", o.kho), \
-			patch.object(M, "ten_dang_thu", lambda: [o.ten]), patch.object(frappe.db, "commit", lambda *a, **k: None), \
+			patch.object(M, "ten_dang_thu", lambda: frappe.get_all(M.DT_MON, filters={"ten_mon": ["like", o.ten + "%"]}, pluck="ten_mon")), patch.object(frappe.db, "commit", lambda *a, **k: None), \
 			patch.object(frappe.db, "rollback", lambda *a, **k: None), patch.object(xuat_kho, "_duoc_xuat", lambda: True), patch.object(xuat_kho, "duoc_duyet", lambda: True):
 		yield o
 
