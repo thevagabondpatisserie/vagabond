@@ -597,9 +597,11 @@ def chay():
 				_bang('F4 đọc đúng ngày lập', str(ban_hang._ngay_so_hddt_moi_nhat()), str(hom_nay))
 				# cua_con_mo(ngay, hom_nay, ngay_so_moi_nhat): tham so thu ba la
 				# NGAY LAP cua to mang so/ID moi nhat, khong phai ngay so.
-				_bang('F4 cửa hôm qua đã đóng',
+				# Riêng ngày 01/01: hôm qua là 31/12, thuộc dải ký hiệu năm cũ, tờ 01/01 không đóng
+				# cửa của nó (hddt_cho_xuat.truoc_moc), nên phải còn mở.
+				_bang('F4 cửa hôm qua theo dải số',
 					hddt_cho_xuat.cua_con_mo(
-						hom_qua, hom_nay, ban_hang._ngay_so_hddt_moi_nhat()), False)
+						hom_qua, hom_nay, ban_hang._ngay_so_hddt_moi_nhat()), str(hom_nay).endswith('-01-01'))
 				# Thành công có ID nhưng GetInfoInvoice chưa trả số vẫn là một tờ
 				# đã tồn tại. Biên phải giữ ngày lập của nó, không chỉ tờ có số.
 				frappe.db.set_value('Sales Invoice', keo.name, 'custom_hddt_so', '', update_modified=False)
