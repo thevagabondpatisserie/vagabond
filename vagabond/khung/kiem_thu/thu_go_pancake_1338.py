@@ -160,8 +160,20 @@ def _khuc():
 def _hai_ma():
 	from vagabond import chiem_sao_ke
 
+	for cau in ("S77O900001T TCVAC345", "VGB2701E0001 TCVAC345"):
+		la("đơn với bill quầy: " + cau, chiem_sao_ke.ghi_nhieu_ma(cau), True)
 	for cau, mong in (("S77O900001T1 S77O900002T2", True), ("S77O900001T1 VGB2701E0001", True), ("CK S77O900001T121 S77O900001T121", False), ("S77O900001T1 WOO2749", False), ("VGB2701E0001", False), ("", False)):
 		la(cau or "trống", (S.nhieu_ma(cau), chiem_sao_ke.ghi_nhieu_ma(cau)), (mong, mong))
+
+
+@ca("v1338 đơn cũ đã ghi trả trước một phần: khoản mới đúng bằng số còn nợ thì cộng thêm; khoản cũ về muộn thì không cộng hai lần; đơn VGB giữ luật cũ")
+def _tra_them():
+	o = {"cu_pancake": {"nguyen": 0}, "transfer_money": 100000, "con_thu": 230000, "bank_payments": {}}
+	gh = lambda o, n: S.ghi_ngan_hang(o, [{"name": "G1", "tien": n}]).get("transfer_money", "giữ")  # noqa: E731
+	la("trả nốt", gh(o, 230000), "giữ")
+	la("khoản cũ về muộn", gh(o, 100000), 0)
+	la("cọc một nửa, chưa rõ khoản nào: không cộng hai lần", gh(dict(o, transfer_money=165000, con_thu=165000), 165000), 0)
+	la("đơn VGB", gh(dict(o, cu_pancake=None), 230000), 0)
 
 
 @ca("v1338 khoảng quá 1.000 đơn thì chẻ đôi, không kẹt; lỗi khác vẫn báo ra")

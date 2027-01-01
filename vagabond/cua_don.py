@@ -463,7 +463,7 @@ def quet_tien(chi=None):
 	from vagabond.ban_hang import _sepay_theo_don
 	from vagabond.lib import cfg
 
-	loc = [["trang_thai", "not in", list(t.DA_HUY)], ["giao_luc", ">=", add_days(nowdate(), -NGAY_DO_TIEN)], ["cu_nguyen", "=", 0]]
+	loc = [["trang_thai", "not in", list(t.DA_HUY)], ["cu_nguyen", "=", 0]]
 	if doc_pancake():
 		loc.append(["name", ">=", "A"])
 	if chi is not None:
@@ -471,7 +471,9 @@ def quet_tien(chi=None):
 	# Đơn đã trả đủ bằng thẻ vẫn dò: trang của đơn có cả hai cách, khách chuyển khoản thêm lần nữa thì kế toán phải biết để hoàn.
 	# Đơn đủ tiền nhờ điểm cũng vẫn dò: khách có thể đã chuyển theo mã QR trước lúc dùng điểm, tiền về thì ghi và trả lại điểm (Codex #1098).
 	giu = set(diem_don.ma_dang_giu(chi))
-	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra", "onepay_gd"], order_by="creation desc",
+	# Đơn cũ thời Pancake có thể chưa ghi ngày giao: còn mở là còn dò.
+	con_do = [["giao_luc", ">=", add_days(nowdate(), -NGAY_DO_TIEN)], ["giao_luc", "is", "not set"]]
+	ds = [r.name for r in frappe.get_all(DT, filters=loc, or_filters=con_do, fields=["name", "phai_tra", "da_tra", "onepay_gd"], order_by="creation desc",
 		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5 or "da_ghi" in str(r.onepay_gd or "") or r.name in giu]
 	ra = 0
 	for i in range(0, len(ds), 100):
@@ -494,9 +496,11 @@ def quet_tien(chi=None):
 
 
 def _ghi_tien(ma, ten_gd):
+	from vagabond.chiem_sao_ke import ghi_nhieu_ma  # gồm cả mã bill quầy
+
 	gd = [{"name": r.name, "tien": (r.deposit or 0) - (r.withdrawal or 0), "luc": str(r.creation)[:19]} for r in frappe.get_all("Bank Transaction",
 		filters={"name": ["in", ten_gd or [""]]}, fields=["name", "deposit", "withdrawal", "creation", "description"],
-		order_by="creation asc", limit_page_length=0) if not t.nhieu_ma(r.description)]
+		order_by="creation asc", limit_page_length=0) if not ghi_nhieu_ma(r.description)]
 	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,))
 	o = doc(ma)
 	than = t.ghi_ngan_hang(o or {}, gd)

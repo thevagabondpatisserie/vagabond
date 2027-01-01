@@ -150,6 +150,10 @@ def _khong_ngay():
 		khong_nem("một lượt", P.mot_luot)
 		la("đã ngắt, đơn mở còn đủ tiền, đơn đã giao không chép", (C.doc_pancake(), C.la_ma(N), C.la_ma(X)), (False, True, False))
 		la("phải thu", (C.doc(N) or {}).get("total_price_after_sub_discount"), 330000)
+		_sao_ke(_tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name, 230000, "CK S1338O%sT1" % N)
+		for _ in range(2):
+			khong_nem("quét", lambda: C.quet_tien([N]))
+			la("tiền về sau khi ngắt: nhận đúng một lần", (C.doc(N)["prepaid"], C.doc(N)["con_thu"]), (330000, 0))
 
 
 @ca("v1338 một lần chuyển ghi hai đơn (hai mã số, hay mã số kèm mã VGB): quét hai lần cả hai đơn vẫn giữ nguyên số nợ; khoản ghi một mã thì vào đúng đơn")
@@ -163,6 +167,7 @@ def _hai_ma():
 		la("lúc đầu", no(), [(100000, 230000)] * 2)
 		_sao_ke(ba, 230000, "CK S1338O%sT1 S1338O%sT2" % (A, M))
 		_sao_ke(ba, 230000, "CK S1338O%sT1 VGB2701E9999" % A)
+		_sao_ke(ba, 230000, "CK S1338O%sT1 TCVAC345" % A)
 		for _ in range(2):
 			khong_nem("quét", lambda: C.quet_tien([A, M]))
 			la("không tự chia", no(), [(100000, 230000)] * 2)

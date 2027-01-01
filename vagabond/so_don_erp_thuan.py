@@ -297,7 +297,10 @@ def ghi_ngan_hang(o, gd):
 	# Khoản đã ghi trước ở ô Chuyển khoản (Sales ghi tay, web ghi) nay sao kê báo về: chuyển sang phần sao
 	# kê chứ không cộng thêm. Khách chuyển thêm ngoài mã đơn thì Sales ghi lại tổng ở Ghi đã trả.
 	tay = so(o.get("transfer_money"))
-	if tay > 0 and them > 0:
+	# Đơn cũ chép từ Pancake (v1338): lúc chép đã khớp mọi dòng sao kê có sẵn. Khoản tới sau đúng bằng số còn nợ, khác số đã
+	# ghi, là lần trả mới của khách, không phải khoản cũ về muộn.
+	tra_moi = bool(o.get("cu_pancake")) and them == so(o.get("con_thu")) and them != tay
+	if tay > 0 and them > 0 and not tra_moi:
 		ra["transfer_money"] = _tron(max(0, tay - them))
 	return ra
 

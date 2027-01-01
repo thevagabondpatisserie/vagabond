@@ -254,6 +254,7 @@ def _gio_vn(v):
 def _sao_ke(ma):
 	"""{mã đơn: [{name, tien, luc}]} các dòng sao kê mang đúng một mã đơn."""
 	from vagabond.ban_hang import _sepay_theo_don
+	from vagabond.chiem_sao_ke import ghi_nhieu_ma
 	from vagabond.lib import cfg
 
 	ra = {}
@@ -264,7 +265,7 @@ def _sao_ke(ma):
 		dong = {r.name: r for r in frappe.get_all("Bank Transaction", filters={"name": ["in", ten or [""]]},
 			fields=["name", "deposit", "withdrawal", "creation", "description"], limit_page_length=0)}
 		for m, x in theo.items():
-			ds = [dong[g] for g in x.get("gd") or [] if g in dong and not S.nhieu_ma(dong[g].description)]
+			ds = [dong[g] for g in x.get("gd") or [] if g in dong and not ghi_nhieu_ma(dong[g].description)]
 			ra[str(m)] = [{"name": g.name, "tien": (g.deposit or 0) - (g.withdrawal or 0), "luc": str(g.creation)[:19]} for g in ds]
 	return ra
 

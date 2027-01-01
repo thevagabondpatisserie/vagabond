@@ -3527,7 +3527,7 @@ la("dong SePay da nhan khong con bi khoa theo loai phieu",
    "htCtDong('SePay đã nhận', money(d.don.da_nhan_sepay)" in _js33
    and "(d.loai_hoan === 'Tien nop thua'\n        ? htCtDong('SePay đã nhận'" not in _js33, True)
 la("khi ra 0 thi man hinh noi ro vi sao", "function htCtSepayTrong(d)" in _js33, True)
-la("noi rieng hai nguyen nhan khac nhau", "d.don.ma_pancake\n    ? 'Đơn có mã Pancake" in _js33, True)
+la("noi rieng hai nguyen nhan khac nhau", "d.don.ma_pancake\n    ? 'Đơn có mã " in _js33, True)
 
 # --- Gan tay giao dich tien vao ---
 la("gan tay chi cho ke toan va giam doc",
