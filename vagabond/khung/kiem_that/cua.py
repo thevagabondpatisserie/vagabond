@@ -574,3 +574,7 @@ from vagabond.khung.kiem_that import thu_man_khach_1367  # noqa: F401,E402
 # v1370 bàn tự tính tiền: khách khai hoá đơn công ty, chốt xong lời xin tính tiền tự xong.
 from vagabond.khung.kiem_that import thu_tu_tinh_tien_1369  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_kpi_tu_khai_1379  # noqa: F401,E402
+
+
+# v1383 đối soát đối tác: máy tự khớp tiền, tự đọc lại tệp, tự xác nhận; không ghi sổ.
+from vagabond.khung.kiem_that import thu_doi_soat_may_tu_lo_1378  # noqa: F401,E402

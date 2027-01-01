@@ -205,13 +205,13 @@ TIN = {
 	# v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
 	"kt_ds_thu_gia_danh": ("Hoá đơn, kế toán", "Thư đối soát giả danh đối tác bị chặn",
 		"Ngay khi hộp thư doisoat@ nhận thư tự xưng đối tác mà không có chữ ký số đúng tên miền: không nhận số liệu.", "canh_bao", "cong_no"),
-	"kt_ds_thieu_thu": ("Hoá đơn, kế toán", "Thư đối soát chưa về (12:30, nhắc 18:30)",
-		"12:30 mỗi ngày: thư đối tác dự kiến đã quá hạn mà chưa về; 18:30 nhắc lại nếu vẫn chưa về.", "viec", "cong_no"),
+	"kt_ds_thieu_thu": ("Hoá đơn, kế toán", "Báo cáo đối tác quá hạn chưa về (08:30)",
+		"08:30 mỗi sáng: báo cáo quá 2 tới 3 ngày làm việc chưa về. Mỗi báo cáo nhắc một lần.", "viec", "cong_no"),
 	# v678: "kt_ds_tep_loi" (tệp đối soát đọc lỗi gửi Kế toán) bỏ, thay bằng ht_ds_tep_loi.
-	"kt_ds_lech_tien": ("Hoá đơn, kế toán", "Tiền về khác số đối tác báo chuyển",
-		"Ngay khi tiền về ngân hàng (SePay) khác số đối tác báo chuyển, từ ngưỡng khai trong Cài đặt.", "canh_bao", "cong_no"),
+	"kt_ds_lech_tien": ("Hoá đơn, kế toán", "Tiền về lệch số đối tác báo chuyển (08:30)",
+		"08:30 mỗi sáng: tiền về lệch từ ngưỡng trong Cài đặt mà máy không tìm ra lý do. Mỗi đợt nhắc một lần.", "viec", "cong_no"),
 	"kt_ds_chua_thay_tien": ("Hoá đơn, kế toán", "Chưa thấy tiền đối tác chuyển về (08:30)",
-		"08:30 mỗi sáng: đợt đối tác báo đã chuyển, quá ngày tiền về mà ngân hàng chưa thấy tiền.", "viec", "cong_no"),
+		"08:30 mỗi sáng: đối tác báo đã chuyển quá 2 ngày làm việc mà chưa thấy tiền. Mỗi đợt nhắc một lần.", "viec", "cong_no"),
 	"kt_ds_phi_cao": ("Hoá đơn, kế toán", "Đối tác thu phí cao hơn biểu phí hợp đồng",
 		"Ngay khi báo cáo Shinhan POS có giao dịch bị thu phí cao hơn biểu phí khai trong Cài đặt.", "canh_bao", "cong_no"),
 	"kt_ds_don_thieu_erp": ("Hoá đơn, kế toán", "Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30)",

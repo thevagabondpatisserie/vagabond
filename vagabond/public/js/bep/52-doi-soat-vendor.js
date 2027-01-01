@@ -13,7 +13,7 @@
  *
  * v641 (anh Việt duyệt 8 ảnh 06/11/2026): đối soát tự động qua hộp thư
  * doisoat@. Khối Hộp thư đầu màn, dải Tiến độ sáu bước (1 Nhận thư, 2 Xác thực,
- * 3 Đọc tệp, 4 Khớp tiền, 5 Nối chứng từ, 6 Kế toán xác nhận), chip Đường vào,
+ * 3 Đọc tệp, 4 Khớp tiền, 5 Nối chứng từ, 6 Xác nhận), chip Đường vào,
  * mỗi nguồn một thanh sáu bước; màn Thư bị chặn / Chưa về / Tải tay chờ duyệt;
  * tải tay phải ghi lý do và chờ giám đốc duyệt; nút Xác nhận chỉ mở khi năm
  * bước trước xanh. Máy chủ quyết mọi bước (doi_soat_thu.buoc_nguon).
@@ -96,7 +96,7 @@ function dsvnNhan(nhom) {
 /* v641: sáu bước. Mã bước (x, v, d, n) chỉ là giá trị máy chủ gửi; người dùng
    chỉ thấy chấm màu và một dòng chữ. Xanh xong, vàng đang chờ, đỏ có sự cố,
    xám chưa tới. */
-var DSVN_BUOC = ['Nhận thư', 'Xác thực', 'Đọc tệp', 'Khớp tiền', 'Nối chứng từ', 'Kế toán xác nhận'];
+var DSVN_BUOC = ['Nhận thư', 'Xác thực', 'Đọc tệp', 'Khớp tiền', 'Nối chứng từ', 'Xác nhận'];
 var DSVN_MAU_BUOC = { x: ['#12a150', '#fff'], v: ['#f5b40b', '#fff'], d: ['#d93a2b', '#fff'], n: ['#edf0f5', '#8994a4'] };
 function dsvnThanhBuoc(tt, ghi) {
   tt = String(tt || '');

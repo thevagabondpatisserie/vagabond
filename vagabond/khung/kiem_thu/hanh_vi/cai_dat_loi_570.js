@@ -732,18 +732,18 @@ function moTab(m, fn) { bam(m, mot(m, '[data-cdltab="' + fn + '"]')); }
     var o = box.querySelectorAll('[data-cdlttim]');
     bang('có một ô tìm', o.length, 1);
     o = o[0];
-    o.value = 'doi soat';
+    o.value = 'doi tac';
     box.oninput({ target: o });
     var mong = Object.keys(TIN).filter(function (ma) {
       var c = V.chuTimTin({ ma: ma, ten: TIN[ma][1], giai_thich: TIN[ma][2] }, TIN[ma][0]);
-      return c.indexOf('doi') >= 0 && c.indexOf('soat') >= 0;
+      return c.indexOf('doi') >= 0 && c.indexOf('tac') >= 0;
     });
-    dung('tìm "doi soat" ra việc kế toán trong ngày (gộp thư đối soát chưa về)', mong.indexOf('v16_kt') >= 0);
+    dung('tìm "doi tac" ra thư giả danh đối tác', mong.indexOf('c3_kt') >= 0);
     bang('chỉ hiện đúng các tin khớp, gõ không dấu', box.querySelectorAll('[data-cdlt]').map(function (d) { return d.getAttribute('data-cdlt'); }), mong);
     dung('nói đang hiện bao nhiêu trên tổng', chu(box).indexOf('Đang hiện ' + mong.length + ' trên ' + tong + ' tin') >= 0);
     bang('không lộ mã tin nào trong chữ của hộp', Object.keys(TIN).filter(function (ma) { return chu(box).indexOf(ma) >= 0; }), []);
-    box.onclick({ target: box.querySelectorAll('[data-cdlt]').filter(function (d) { return d.getAttribute('data-cdlt') === 'v16_kt'; })[0] });
-    dung('tích xong ô tìm vẫn là ô cũ, giữ chữ', box.querySelectorAll('[data-cdlttim]')[0] === o && o.value === 'doi soat');
+    box.onclick({ target: box.querySelectorAll('[data-cdlt]').filter(function (d) { return d.getAttribute('data-cdlt') === 'c3_kt'; })[0] });
+    dung('tích xong ô tìm vẫn là ô cũ, giữ chữ', box.querySelectorAll('[data-cdlttim]')[0] === o && o.value === 'doi tac');
     bang('tích xong vẫn chỉ hiện các tin khớp', box.querySelectorAll('[data-cdlt]').length, mong.length);
     // Chọn cả khi đang tìm: chỉ các tin kế toán đang hiện, không đụng tin kế toán đang ẩn.
     var ktHien = mong.filter(function (ma) { return TIN[ma][0] === 'Hoá đơn, kế toán'; });

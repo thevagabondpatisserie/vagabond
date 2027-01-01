@@ -45,7 +45,7 @@ LOAI_MOI = {
 	"v21": ("Việc cần làm", "Marketing tới lượt bạn"),
 	"c1": ("Cảnh báo khẩn", "Cuối ngày chưa chốt sổ, hoá đơn"),
 	"c2": ("Cảnh báo khẩn", "Tiền mặt lệch"),
-	"c3": ("Cảnh báo khẩn", "Tiền đối tác lệch, thư giả danh"),
+	"c3": ("Cảnh báo khẩn", "Thư giả danh đối tác, phí cao hơn hợp đồng"),
 	"c4": ("Cảnh báo khẩn", "Sales cần kiểm đơn ngay"),
 	"c5": ("Cảnh báo khẩn", "Hàng nhận thiếu, kho xuất thiếu"),
 	"c6": ("Cảnh báo khẩn", "Kênh gửi cho khách, quảng cáo đang dừng"),
@@ -94,9 +94,9 @@ LOAI_CUA_MA = {
 	# v930: hàng đã đặt chưa về (don_mua_cho.py).
 	"tm_bo_phan_hoi_hang": "v14", "bep_hang_cho_ve": "v14", "bh_hang_cho_ve": "v14",
 	"hd_dau_vao": "v15", "kt_diem_het_han": "v15", "kt_tien_chua_gan": "v15", "kt_tien_ra_chua_gan": "v15",
-	"kt_nop_nh_chua_khop": "v15", "kt_ds_chua_thay_tien": "v15", "kt_ds_don_thieu_erp": "v15", "kt_ds_bill_lech": "v15",
+	"kt_nop_nh_chua_khop": "v15", "kt_ds_thieu_thu": "v15", "kt_ds_lech_tien": "v15", "kt_ds_chua_thay_tien": "v15", "kt_ds_don_thieu_erp": "v15", "kt_ds_bill_lech": "v15",
 	"kt_tra_truoc_erp": "v16", "kt_tra_truoc_kiem": "v16", "kt_hop_dong_dc": "v16", "kt_the_onepay": "v16",
-	"kt_ds_thieu_thu": "v16", "bh_don_web_treo": "v16",
+	"bh_don_web_treo": "v16",
 	# #780 (gộp đợt #782): quầy cà thẻ cho hoá đơn trong phiếu đòi nợ, cùng loại với kt_the_onepay.
 	"kt_tnq_phieu": "v16",
 	# v1183: phiếu sản xuất thiếu dòng hộp, đế, túi (bao_bi_sx.py).
@@ -120,7 +120,7 @@ LOAI_CUA_MA = {
 	# Cảnh báo khẩn
 	"hd_ket_ghi_so": "c1", "hd_don_chua_ghi_so": "c1", "hd_hddt_sot": "c1", "hd_giu_ngay_cu": "c1", "hd_trung": "c1",
 	"bgd_ket_lech": "c2",
-	"kt_ds_thu_gia_danh": "c3", "kt_ds_lech_tien": "c3", "kt_ds_phi_cao": "c3",
+	"kt_ds_thu_gia_danh": "c3", "kt_ds_phi_cao": "c3",
 	"bh_ton_web_loi": "c4", "bh_thong_tin_hd_sai": "c4", "bh_pancake_lech_tong": "c4", "bh_ahamove_phi": "c4",
 	"bep_hang_tra_thieu": "c5", "kho_nhan_thieu_ton": "c5",
 	"mkt_zalo_mau_loi": "c6", "mkt_meta_loi": "c6",
@@ -262,7 +262,7 @@ def them_khi_tich_ca_loai(tin_nhan, gop, tin_gop):
 GIO_GOM = {}
 for _ma in ("kho_lo_sap_het_han", "kho_ton_duoi_muc", "kho_ton_am", "kho_ycdc_treo", "bep_kiem_ke_sang", "kho_kiem_ke_sang"):
 	GIO_GOM[_ma] = ("06:00",)
-for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "kt_ds_chua_thay_tien",
+for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "kt_ds_thieu_thu", "kt_ds_lech_tien", "kt_ds_chua_thay_tien",
 		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han", "kt_hd_mua_thay_the"):
 	GIO_GOM[_ma] = ("09:00",)
 # v1071 (anh Việt 26/12/2026): phiếu nhập chờ đếm và hàng chuyển tới chưa nhận chung một tin, 2 lần mỗi ngày.
