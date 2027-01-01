@@ -34,25 +34,22 @@ def _xuat():
 		return {"thang": "2027-01", "tu": "2027-01-04", "den": "2027-01-10", "ky": {}, "ten_diem": "", "diem": "", "nguoi": [
 			{"nhan_vien": x, "ho_ten": x, "bo_phan": "PHA", "tong": {}, "mot_phan": 0} for x in "ABC"]}
 
-	class Tep:
-		def getvalue(self):
-			return b"x"
-
-	def make(dong, ten):
-		ghi.append([d[1] for d in dong[2:]])
-		return Tep()
-	import sys
-	import types
-	gia = types.ModuleType("frappe.utils.xlsxutils")
-	gia.make_xlsx = make
-	from vagabond import onboard
+	def lam(kq, tong_hop, ghi_chu, du_nguoi=False):
+		ghi.append([d[1] for d in tong_hop[1:]])
+		la("trang theo ngày và trang số tổng cùng người", [n["ho_ten"] for n in kq["nguoi"]], ghi[-1])
+		du.append(du_nguoi)
+		return b"x"
+	from vagabond import bang_cong_ngay, onboard
+	du = []
 	with patch.object(cc, "lam_bang_cong", bang), patch.object(cc, "la_ke_toan_gd", lambda *a: True), patch.object(onboard, "_ten_bp", lambda b: "Pha chế"), \
-			patch.object(frappe, "get_all", lambda *a, **k: [], create=True), patch.dict(sys.modules, {"frappe.utils.xlsxutils": gia}):
+			patch.object(frappe, "get_all", lambda *a, **k: [], create=True), patch.object(bang_cong_ngay, "lam_tep", lam), \
+			patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())):
 		het = cc.xuat("2027-01")
 		loc = cc.xuat("2027-01", chi=json.dumps(["B", "NGOAI"]), loc=json.dumps({"van_de": "di_muon"}))
 		tuan = cc.xuat(tuan="2027-01-06", chi="[]", loc='{"ten":"zz"}')
 		la("tên tệp", [x["ten"] for x in (het, loc, tuan)], ["bang-cong-2027-01.xlsx", "bang-cong-2027-01-da-loc.xlsx", "bang-cong-tuan-2027-01-04-da-loc.xlsx"])
 		la("dòng trong tệp: người ngoài phạm vi gửi kèm không lọt", ghi, [["A", "B", "C"], ["B"], []])
+		la("chỉ tệp không lọc mới thêm người nghỉ cả kỳ", du, [True, False, False])
 		la("đọc đúng kỳ", hoi, [("thang", None, "2027-01")] * 2 + [("tuan", "2027-01-06", None)])
 		cc.xuat("2027-01", chi=[], loc={"ten": "zz"})
 		la("danh sách rỗng gửi dạng danh sách: tệp rỗng, không thành đủ người", ghi[-1], [])

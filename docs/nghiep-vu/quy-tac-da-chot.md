@@ -375,6 +375,7 @@
 - Mỗi lượt Vào ca, Ra ca báo lên điện thoại giám đốc và quản lý của nhân viên đó, có tên nhân viên, bộ phận, ca, điểm chấm công.
 - Quản lý chỉ nhận người trong phạm vi mình xem được ở Bảng chấm công. Một nguồn: `bao_cham_cong.nguoi_quan_ly`; ca chốt `thu_bao_cham_cong_1079`.
 - (anh Việt 30/12/2026, v1258) Người làm Ca phát sinh là chính (quản lý bộ phận, văn phòng, kho) phải được báo tháng này còn phải làm bao nhiêu tiếng: trên màn Chấm công, sau mỗi lần chấm, và trên điện thoại sau Ra ca. Chỉ chính người đó và giám đốc nhận số này, không gửi nhóm. Báo từ tháng 1/2027. Chỉ nhắc, không chặn. Một nguồn: `gio_thang.py`, số lấy từ `cham_cong.tong_hop`; ca chốt `thu_gio_thang_1252` (khung và bench).
+- (anh Việt 01/01/2027, v1352) Xuất Excel ở Bảng chấm công ra theo từng ngày, mỗi nhân viên một dòng, mỗi ngày một cột như mẫu Phòng Nhân sự, tải được khi chưa khoá kỳ. Một khuôn với trang chấm công của tệp tính lương: `tep_luong_mau._cham`.
 - (anh Việt 30/12/2026, v1258) Chuẩn tháng của Ca phát sinh theo số ngày nghỉ mỗi tuần của TỪNG người, áp từ tháng 1/2027: nghỉ hai ngày thì đếm Thứ Hai tới Thứ Sáu, nghỉ một ngày thì trừ các Chủ Nhật, khớp cột Công chuẩn của bảng lương Adecco. Tháng 12/2026 về trước giữ (số ngày của tháng trừ 4). Một nguồn: `nghi_tuan_ns.py`; Kế toán, giám đốc khai ở Bảng chấm công, chip Tháng; tháng đã khoá kỳ thì chặn đổi.
 - Tên nhân viên đứng đầu tin, một mình ở tiêu đề để điện thoại không cắt (anh Việt 27/12/2026, v1088).
 

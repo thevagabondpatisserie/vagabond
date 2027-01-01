@@ -3576,7 +3576,8 @@ def xuat(thang=None, diem=None, chi=None, loc=None, tuan=None):
 	người trong phạm vi của người đó (lam_bang_cong lọc); Phòng Nhân sự vẫn xuất được như trước.
 	diem (v1300): chỉ ca ở chi nhánh đang chọn trên màn, tên tệp và dòng đầu ghi rõ chi nhánh.
 	v1305: tuan (ngày bất kỳ trong tuần) thì xuất bảng công tuần. chi: những người đang qua bộ lọc của màn, chỉ thu hẹp
-	trong phạm vi đã lọc theo quyền; loc: các bộ lọc đó, để dòng đầu tệp ghi rõ."""
+	trong phạm vi đã lọc theo quyền; loc: các bộ lọc đó, để dòng đầu tệp ghi rõ.
+	v1352: trang đầu mỗi ngày một cột theo mẫu Phòng Nhân sự, trang sau là số tổng (bang_cong_ngay)."""
 	if not (la_ke_toan_gd() or VAI_PNS in _vai()):
 		_kiem_quan_ly("bang_cong")
 	if tuan and not ngay(tuan):
@@ -3596,13 +3597,14 @@ def xuat(thang=None, diem=None, chi=None, loc=None, tuan=None):
 		n["ten_bo_phan"] = _ten_bp(n["bo_phan"]) if n.get("bo_phan") else ""
 	ma = {e.name: e.employee_number for e in frappe.get_all("Employee", filters={"name": ["in", [n["nhan_vien"] for n in kq["nguoi"]] or [""]]},
 		fields=["name", "employee_number"], limit_page_length=0)}
-	from frappe.utils.xlsxutils import make_xlsx
 	import base64
+	from vagabond import bang_cong_ngay
 	mot_phan = sum(n["mot_phan"] for n in kq["nguoi"])
 	ky_chu = tuple(ngay(kq[k]).strftime("%d/%m/%Y") for k in ("tu", "den")) if tuan else None
-	x = make_xlsx(bang_xuat(kq["nguoi"], ma, ghi_chu_ky(kq["thang"], kq.get("ky"), kq["ten_diem"], mot_phan, chu, ky_chu)), "Bang cong %s" % (kq["tu"] if tuan else kq["thang"]))
+	x = bang_cong_ngay.lam_tep(kq, bang_xuat(kq["nguoi"], ma), ghi_chu_ky(kq["thang"], kq.get("ky"), kq["ten_diem"], mot_phan, chu, ky_chu),
+		du_nguoi=chi is None and not kq["diem"] and quan_ly_cua(chuc="bang_cong")[0])
 	return {"ten": "bang-cong-%s%s%s.xlsx" % ("tuan-" + kq["tu"] if tuan else kq["thang"], duoi_tep_diem(kq["diem"]), "-da-loc" if chu or chi is not None else ""),
-		"tep": base64.b64encode(x.getvalue()).decode()}
+		"tep": base64.b64encode(x).decode()}
 
 
 # ---------- việc nền

@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1352
+- Tệp Excel bảng chấm công theo từng ngày
+Mới: Xuất Excel ở Bảng chấm công ra từng ngày: mỗi nhân viên một dòng, mỗi ngày một cột, tải được khi chưa khoá kỳ. | Tệp Excel bảng chấm công theo từng ngày
+Việc Kế toán / Thu mua: Mở Bảng chấm công, chọn Tháng, bấm Xuất Excel. Sửa giờ các ô đỏ dấu ? trước khi khoá kỳ. | Tệp Excel bảng chấm công theo từng ngày
+
 ## v1351
 - Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
 - Việc trên hệ thống trước khi Ra ca
