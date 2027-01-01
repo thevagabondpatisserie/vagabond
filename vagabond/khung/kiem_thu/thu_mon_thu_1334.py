@@ -260,3 +260,30 @@ def _chu_chim():
 	la("danh mục dán tường giữ nguyên", C.chim("<body>x", "danh_muc"), "<body>x")
 	ma = (GOC / "giay_bep.py").read_text()
 	dung("cửa in nào cũng qua chữ chìm", all("chim(" in d or "danh_muc" in d or "html_to()" in d for d in ma.splitlines() if 'return {"html"' in d))
+
+
+@ca("v1343 kho sửa tay trên phiếu nháp: giấy gửi lại trùng số của kho rồi lại đổi, số của kho vẫn giữ")
+def _giu_so_kho():
+	import json
+	from types import SimpleNamespace
+	from unittest.mock import MagicMock, patch
+
+	from vagabond import thu_mon as M
+	o = lambda ma, qty: SimpleNamespace(item_code=ma, qty=qty, expense_account="", cost_center="")  # noqa: E731
+	se = SimpleNamespace(items=[o("A", 100), o("B", 50)], flags=SimpleNamespace(), save=lambda: None)
+	d = SimpleNamespace(trang_thai=T.DA_DOC, kho="K", phieu=json.dumps({"P": {"A": 100, "B": 50}}), dong="[]", lech="")
+	gia = MagicMock()
+	gia.get_doc.return_value = se
+	gia.db.get_value.return_value = "Đường"
+
+	def giay(a, b):
+		d.dong = json.dumps([{"ten": m, "ma": m, "sl": n, "dvt": "Gram", "chac": 1, "phieu": "P"} for m, n in (("A", a), ("B", b))])
+		with patch.object(M, "frappe", gia), patch.object(M, "_khoa", lambda ten: d), patch.object(M, "_phieu_cua", lambda x: {"P": "nhap"}), \
+				patch.object(M, "_luu", lambda x: None), patch.object(M.T, "du_xuat", lambda x: True):
+			M._soan("L")
+		return [x.qty for x in se.items]
+	la("giấy đổi, kho chưa đụng: theo giấy", giay(110, 50), [110, 50])
+	se.items[0].qty = 120
+	la("giấy gửi lại trùng số của kho", giay(120, 60), [120, 60])
+	la("giấy đổi nữa: dòng kho sửa giữ nguyên, dòng khác theo giấy", giay(130, 70), [120, 70])
+	dung("có nêu ra cho người xem", "giữ số của kho" in d.lech)
