@@ -357,12 +357,100 @@ def moc_dem(doc_or_luc):
 	return t.strftime("%Y-%m-%d"), t.strftime("%H:%M:%S")
 
 
+def giu_gio_chot(doc):
+	"""Phiếu lập tay: nhớ giờ người đếm chốt (Đang kiểm sang Chờ duyệt). Máy chủ giữ, không nhận giờ màn gửi lên.
+
+	Phiếu chốt đúng ngày kiểm mà hôm sau quản lý mở ra sửa rồi chốt lại thì giữ giờ cũ: số đó vẫn là số đếm của ngày kiểm."""
+	cu = doc.get_doc_before_save()
+	truoc = cu.get("vgb_chot_luc") if cu else None
+	doc.vgb_chot_luc = truoc
+	if not cu or cu.get("trang_thai") != "Đang kiểm" or doc.get("trang_thai") not in ("Chờ duyệt", "Đã chốt"):
+		return
+	nay = str(frappe.utils.now())
+	ngay = str(doc.get("ngay_kiem") or "")[:10]
+	if truoc and str(truoc)[:10] == ngay and nay[:10] != ngay:
+		return
+	doc.vgb_chot_luc = nay
+
+
+def moc_so_kho(doc):
+	"""(ngày, giờ, kiểu) mà phiếu đếm phải vào sổ kho. None: phiếu của hôm nay, chưa có giờ chốt, lấy giờ lúc ghi sổ.
+
+	01/01/2027: phiếu đếm cho ngày 31/12 bị ghi lúc 21:35 ngày 31/12, chỉ vì quản lý bấm Ghi sổ lúc 21:35 hôm sau. Các phiếu
+	xuất cuối ngày 23:30 đã nằm trong số đếm lại bị trừ thêm lần nữa, tồn âm, sổ kho từ chối. Giờ bấm nút không nói gì về
+	lúc đếm: đếm xong trong đúng ngày kiểm thì lấy giờ chốt, đếm hôm sau cho ngày trước thì là tồn cuối ngày kiểm."""
+	if la_phieu_dem_hang_ngay(doc.get("ghi_chu")):
+		moc = moc_dem(doc)
+		return (moc[0], moc[1], "hang_ngay") if moc else None
+	ngay = str(doc.get("ngay_kiem") or "")[:10]
+	chot = str(doc.get("vgb_chot_luc") or "").replace("T", " ")
+	if ngay and chot[:10] == ngay:
+		return ngay, chot[11:26], "chot"
+	if ngay and ngay < str(nowdate())[:10]:
+		return ngay, "23:59:59", "cuoi_ngay"
+	return None
+
+
+def mon_am_sau_moc(dong, sau):
+	"""THUẦN: đặt tồn bằng số đếm rồi chạy tiếp các chứng từ sau mốc, món nào xuống dưới 0. `sau` theo thứ tự thời gian."""
+	theo = {}
+	for s in sau:
+		theo.setdefault(s["item_code"], []).append(s)
+	ra = []
+	for r in dong:
+		ton = flt(r.get("so_luong"))
+		thap, luc = 0.0, None
+		for s in theo.get(r.get("item_code")) or []:
+			if s["voucher_type"] == "Stock Reconciliation":
+				# Lần kiểm kê sau đặt lại tồn, từ đó trở đi không còn phụ thuộc số đếm này.
+				break
+			ton += flt(s["actual_qty"])
+			if ton < thap - 0.0005:
+				thap, luc = ton, luc or s["posting_datetime"]
+		if luc:
+			ra.append({"ma": r.get("item_code"), "ten": r.get("item_name") or r.get("item_code"), "dem": flt(r.get("so_luong")), "thieu": -thap,
+				"dvt": r.get("dvt") or "", "ngay": str(luc)[:10]})
+	return ra
+
+
+def cau_mon_am(am, ngay):
+	"""THUẦN: câu báo cho người ghi sổ, kể đủ món một lượt."""
+	from vagabond.tin_kho import so
+
+	def nv(n):
+		return "/".join(reversed(str(n)[:10].split("-")))
+	ke = ["%s: đếm %s, từ %s bị thiếu %s %s" % (x["ten"], so(x["dem"]), nv(x["ngay"]), so(x["thieu"]), x["dvt"]) for x in am[:15]]
+	if len(am) > 15:
+		ke.append("và %d món nữa" % (len(am) - 15))
+	return ("Chưa ghi sổ được. %d món bán, xuất sau lúc đếm nhiều hơn số đếm:<br>%s<br><br>"
+		"Thường là thiếu phiếu nhập hoặc phiếu chuyển hàng về kho này sau ngày %s. Lập đủ phiếu đúng ngày giờ hàng về rồi ghi sổ lại. "
+		"Đếm sai thì mở lại phiếu và sửa số đếm. Chưa lập kịp phiếu thì ghi sổ các món còn lại trước." % (len(am), "<br>".join(ke), nv(ngay)))
+
+
+def _mon_am(dong, kho, luc):
+	"""Các dòng đếm mà ghi vào sổ lúc `luc` thì chứng từ về sau kéo tồn xuống dưới 0."""
+	sau = frappe.db.sql("""select item_code, posting_datetime, actual_qty, voucher_type from `tabStock Ledger Entry`
+		where warehouse = %(kho)s and item_code in %(ma)s and is_cancelled = 0 and posting_datetime > %(moc)s
+		order by posting_datetime, creation""", {"kho": kho, "ma": tuple(r.item_code for r in dong),
+		"moc": luc}, as_dict=True)
+	return mon_am_sau_moc(dong, sau)
+
+
+def _bao_mon_am(doc, sr, loi):
+	"""Sổ kho từ chối vì tồn âm về sau: lõi chỉ nói một món mỗi lần bấm. Gọi SAU khi đã lùi điểm lưu. Không tính ra được
+	món nào thì thôi, câu của lõi đi lên như cũ."""
+	am = _mon_am([r for r in doc.get("items") or [] if cint(r.da_dem)], doc.kho, "%s %s" % (sr.posting_date, sr.posting_time))
+	if am:
+		frappe.throw(cau_mon_am(am, sr.posting_date), type(loi))
+
+
 def chup_lai_khi_chot(doc, method=None):
 	"""Phieu dem hang ngay: luc bep chot (Dang kiem -> Cho duyet/Da chot) chup
 	lai ton so va moc. Chenh lech va ghi so cung tinh tai moc do; phat sinh sau
 	moc (truoc luc quan ly duyet) giu nguyen trong so. Phieu thuong da khoa ma
 	tu luc tao nen giu anh chup cu."""
 	if not la_phieu_dem_hang_ngay(doc.get("ghi_chu")):
+		giu_gio_chot(doc)
 		return
 	if doc.get("trang_thai") not in ("Chờ duyệt", "Đã chốt"):
 		return
@@ -639,6 +727,15 @@ TRUONG_MOI = {
 			),
 		},
 		{
+			"fieldname": "vgb_chot_luc",
+			"insert_after": "vgb_chup_luc",
+			"label": "Người đếm chốt lúc",
+			"fieldtype": "Datetime",
+			"read_only": 1,
+			"no_copy": 1,
+			"description": "Giờ người đếm chốt phiếu. Ghi sổ lấy giờ này, không lấy giờ bấm Ghi sổ.",
+		},
+		{
 			"fieldname": "vgb_may_chia",
 			"insert_after": "vgb_chup_luc",
 			"label": "Phiếu máy chia Đếm hôm nay",
@@ -659,6 +756,24 @@ TRUONG_MOI = {
 }
 
 
+def moc_khoa(p):
+	"""Phiếu đã chốt thì số đếm vào sổ đúng mốc của nó: chứng từ SAU mốc không làm sai số đếm, chỉ chứng từ từ mốc trở về
+	trước mới phải chặn. Trả mốc "YYYY-MM-DD HH:MM:SS", rỗng là chặn hết (đang đếm dở, hoặc chưa có mốc).
+
+	01/01/2027: phiếu đếm bánh 31/12 chờ duyệt khoá 315 mã suốt ngày hôm sau, phiếu chuyển bánh về quầy không lập được, bill
+	vẫn bán, tới lúc ghi sổ thì âm kho: phiếu đếm và phiếu chuyển chặn lẫn nhau."""
+	moc = moc_so_kho(p) if p.get("trang_thai") != "Đang kiểm" else None
+	return "%s %s" % moc[:2] if moc else ""
+
+
+def sau_moc(ngay, gio, moc):
+	"""THUẦN: chứng từ ghi sổ sau mốc đếm. Giờ từ CSDL có thể thiếu số 0 đầu ("9:22:17")."""
+	g = str(gio or "")
+	if g[1:2] == ":":
+		g = "0" + g
+	return bool(moc and ngay and g and "%s %s" % (str(ngay)[:10], g) > moc)
+
+
 def _phieu_dang_khoa():
 	"""Cac phieu kiem dang khoa ma, kem danh sach ma cua tung phieu."""
 	from vagabond import kho_sap
@@ -666,7 +781,7 @@ def _phieu_dang_khoa():
 	phieu = frappe.get_all(
 		"Phieu Kiem Ke",
 		filters={"trang_thai": ["in", list(kho_sap.TRANG_THAI_KHOA)]},
-		fields=["name", "kho", "trang_thai", "ngay_kiem", "ghi_chu"],
+		fields=["name", "kho", "trang_thai", "ngay_kiem", "ghi_chu", "vgb_chot_luc"],
 		limit_page_length=0,
 	)
 	# Codex #527: phieu dem hang ngay khong khoa ma (xem la_phieu_dem_hang_ngay).
@@ -689,6 +804,7 @@ def _phieu_dang_khoa():
 			"phieu": p["name"],
 			"kho": p["kho"],
 			"trang_thai": p["trang_thai"],
+			"moc": moc_khoa(p),
 			"ma": ma_cua.get(p["name"]) or [],
 			"con_hieu_luc": kho_sap.con_hieu_luc_khoa(
 				getdate(p["ngay_kiem"]) if p.get("ngay_kiem") else None, hom_nay
@@ -727,7 +843,7 @@ def chan_khi_dang_kiem(doc, method=None):
 	from vagabond import kho_sap
 
 	try:
-		mo = _phieu_dang_khoa()
+		mo = [p for p in _phieu_dang_khoa() if not sau_moc(doc.get("posting_date"), doc.get("posting_time"), p.get("moc"))]
 		if not mo:
 			return
 		khoa = kho_sap.khoa_dang_kiem(mo)
@@ -781,7 +897,9 @@ def mo_phieu(name):
 	ra["dem_bao_bi"] = 1 if la_dem_bao_bi(doc.get("ghi_chu")) else 0
 	# Codex #527 vòng 4: phiếu đếm hằng ngày ghi sổ đúng mốc bếp chốt; màn Ghi sổ
 	# tra giá vốn theo cùng mốc (máy chủ vẫn tự đặt mốc lúc ghi sổ).
-	ra["moc_ghi_so"] = list(moc_dem(doc) or []) if la_phieu_dem_hang_ngay(doc.get("ghi_chu")) else []
+	moc = moc_so_kho(doc)
+	ra["moc_ghi_so"] = list(moc[:2]) if moc else []
+	ra["moc_kieu"] = moc[2] if moc else ""
 	return ra
 
 
@@ -930,6 +1048,7 @@ def _ghi_so(name, phieu, tu_dong=False):
 	if doc.trang_thai not in ("Chờ duyệt", "Đã chốt"):
 		frappe.throw("Chốt phiếu đếm trước rồi mở lại màn ghi sổ.")
 	frappe.db.savepoint("kiem_ke_ghi_so")
+	tin_dau, sr = len(frappe.message_log), None
 	try:
 		vao = frappe.parse_json(phieu)
 		dong = [r for r in doc.get("items") or [] if cint(r.da_dem)]
@@ -945,17 +1064,18 @@ def _ghi_so(name, phieu, tu_dong=False):
 			frappe.throw("Chọn điều chỉnh tồn hoặc tồn đầu kỳ rồi thử lại.")
 		sr.posting_date = doc.ngay_kiem
 		sr.posting_time = vao.get("posting_time")
-		moc = moc_dem(doc) if la_phieu_dem_hang_ngay(doc.get("ghi_chu")) else None
+		moc = moc_so_kho(doc)
 		if moc:
-			# Codex #527 vòng 4: phiếu đếm hằng ngày không khoá nhập xuất, ghi sổ
-			# đúng mốc bếp chốt đếm, không lấy giờ trình duyệt gửi lên.
-			sr.posting_date, sr.posting_time = moc
+			# Codex #527 vòng 4: ghi sổ đúng mốc đếm, không lấy giờ trình duyệt gửi lên.
+			sr.posting_date, sr.posting_time = moc[:2]
 		sr.set_posting_time = 1
 		sr.set_warehouse = doc.kho
 		sr.expense_account = vao.get("expense_account")
 		if tu_dong:
 			sr.vgb_tk_thua = vao.get("tk_thua")
 		sr.cost_center = vao.get("cost_center")
+		if vao.get("bo_mon_am") and not tu_dong:
+			dong = _de_rieng_mon_am(doc, dong, "%s %s" % (sr.posting_date, sr.posting_time))
 		for r in dong:
 			g = gia.get(r.item_code) or {}
 			sr.append("items", {
@@ -987,9 +1107,44 @@ def _ghi_so(name, phieu, tu_dong=False):
 		tin_kho.bao_kiem_ke_da_ghi_so(doc, ma)
 		tin_kho.bao_ke_toan_kiem_ke_lech(doc, ma)
 		return {"name": ma, "khong_doi": not bool(ma)}
-	except Exception:
+	except Exception as e:
 		frappe.db.rollback(save_point="kiem_ke_ghi_so")
+		if sr and "NegativeStockError" in [c.__name__ for c in type(e).__mro__]:
+			cu = frappe.message_log[tin_dau:]
+			del frappe.message_log[tin_dau:]
+			_bao_mon_am(doc, sr, e)
+			frappe.message_log.extend(cu)
 		raise
+
+
+def _de_rieng_mon_am(doc, dong, luc):
+	"""Người ghi sổ chọn ghi các món còn lại trước. Máy chủ tự tính món nào âm, không nhận danh sách từ màn. Món để riêng trở
+	về chưa đếm (tồn máy giữ nguyên, mọi nơi đọc lần đếm đều bỏ qua nó), số đã đếm ghi lại ở ghi chú của dòng."""
+	from vagabond import chung_tu
+	from vagabond.tin_kho import so
+
+	am = {x["ma"]: x for x in _mon_am(dong, doc.kho, luc)}
+	if not am:
+		return dong
+	con = [r for r in dong if r.item_code not in am]
+	if not con:
+		frappe.throw(cau_mon_am(list(am.values()), luc))
+	for r in dong:
+		if r.item_code in am:
+			r.da_dem = 0
+			r.ghi_chu = "Đếm %s, chưa vào sổ: thiếu phiếu nhập hoặc chuyển hàng" % so(am[r.item_code]["dem"])
+	chung_tu._ghi_vet("Phieu Kiem Ke", doc.name, "Ghi sổ %d món, để riêng %d món chưa vào sổ: %s" % (
+		len(con), len(am), ", ".join(x["ten"] for x in am.values())))
+	return con
+
+
+def _nop(sr):
+	"""Trên 100 dòng lõi chỉ XẾP việc nộp chạy nền rồi trả về ngay: phiếu đếm thành "Đã ghi sổ" trong khi phiếu điều chỉnh còn
+	nháp, việc nền hỏng thì không ai biết (01/01/2027, phiếu 113 dòng). Nộp tại chỗ để cùng xong hoặc cùng lùi."""
+	if len(getattr(sr, "items", None) or []) > 100:
+		sr._submit()
+	else:
+		sr.submit()
 
 
 def _nop_dieu_chinh(sr, tu_dong):
@@ -998,14 +1153,14 @@ def _nop_dieu_chinh(sr, tu_dong):
 	trả lại người gọi ngay, chủ phiếu vẫn là người đếm."""
 	if not tu_dong:
 		sr.insert()
-		sr.submit()
+		_nop(sr)
 		return
 	from vagabond import thu_tien
 
 	with thu_tien.nang_quyen_lap_phieu() as goc:
 		sr.insert()
 		thu_tien._giu_chu(sr, goc)
-		sr.submit()
+		_nop(sr)
 
 
 # ------------------------------------ dem hom nay: chot la vao so (v1085)
@@ -1017,6 +1172,22 @@ def _nop_dieu_chinh(sr, tu_dong):
 # khoa) phieu moi nam lai "Cho duyet" kem ly do cho ke toan xu.
 
 SO_NGAY_THU_LAI = 2
+
+
+def tra_phieu_chua_vao_so():
+	"""Phiếu đếm mang "Đã ghi sổ" mà phiếu điều chỉnh còn NHÁP thì chưa có gì vào sổ: trả về Chờ duyệt, bỏ liên kết, đánh dấu
+	bỏ phiếu nháp để không ai nộp nhầm về sau. Không đụng phiếu điều chỉnh đã nộp hay đã huỷ. Chạy lại không đổi gì thêm."""
+	from vagabond import chung_tu
+
+	ds = frappe.db.sql("""select p.name, s.name as sr from `tabPhieu Kiem Ke` p
+		join `tabStock Reconciliation` s on s.name = p.stock_reconciliation
+		where p.trang_thai = 'Đã ghi sổ' and s.docstatus = 0""", as_dict=True)
+	for r in ds:
+		frappe.db.set_value("Phieu Kiem Ke", r.name, {"trang_thai": "Chờ duyệt", "stock_reconciliation": None})
+		if frappe.db.has_column("Stock Reconciliation", "vgb_huy"):
+			frappe.db.set_value("Stock Reconciliation", r.sr, {"vgb_huy": 1, "vgb_huy_ly_do": "Chưa vào sổ, ghi sổ lại từ phiếu đếm %s" % r.name})
+		chung_tu._ghi_vet("Phieu Kiem Ke", r.name, "Phiếu điều chỉnh %s chưa vào sổ kho, máy trả phiếu đếm về Chờ duyệt để ghi sổ lại." % r.sr)
+	return [r.name for r in ds]
 
 
 def _vao_tu_dong(kho):

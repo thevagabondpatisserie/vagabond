@@ -1150,14 +1150,29 @@ function sessionGone() {
   goneOnce = 1;
   setTimeout(function () { try { busy(0); reset(scrLogin); } catch (e) { } }, 60);
 }
+/* v1375: máy chủ trả nhiều câu một lượt, câu đầu có khi chỉ là lời nhắc phụ. Câu chặn
+   thật mang raise_exception. 01/01/2027: kế toán thấy "Đã xóa sản phẩm không có thay
+   đổi..." thay vì tên món bị âm, bấm lại hơn tám lần. */
+function cauChan(ds) {
+  var dau = '', chan = '';
+  (ds || []).forEach(function (x) {
+    var t = null;
+    try { t = typeof x === 'string' ? JSON.parse(x) : x; } catch (e) { return; }
+    if (!t || !t.message) return;
+    if (!dau) dau = t.message;
+    if (t.raise_exception) chan = t.message;
+  });
+  return chan || dau;
+}
 function srvErr(status, body) {
   var msg = '', exc = '';
   try {
     var j = JSON.parse(body);
     exc = j.exc_type || '';
-    if (j._server_messages) { try { msg = JSON.parse(JSON.parse(j._server_messages)[0]).message || ''; } catch (x) { } }
+    if (j._server_messages) { try { msg = cauChan(JSON.parse(j._server_messages)); } catch (x) { } }
     if (!msg) msg = j.message || j._error_message || '';
   } catch (x) { }
+  var dayDu = (msg + '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').trim();
   msg = (msg + '').replace(/<[^>]*>/g, '');
   if (!msg) {
     msg = status === 401 ? 'Phiên đăng nhập đã hết hạn'
@@ -1167,7 +1182,7 @@ function srvErr(status, body) {
       : 'Lỗi máy chủ (mã ' + status + ')';
   }
   var e = new Error(msg.slice(0, 200));
-  e.status = status; e.exc_type = exc;
+  e.status = status; e.exc_type = exc; e.day_du = dayDu;
   return e;
 }
 /* Hạn giờ cho MỌI lời gọi máy chủ (anh Việt báo 18/08/2026).
