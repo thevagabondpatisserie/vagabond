@@ -1271,7 +1271,7 @@ Từ khoá: lịch cả tuần, xếp lịch tổng thể, từng giờ, số ng
 - Muốn giờ thiếu người tô đỏ: vào Cài đặt chấm công, mở điểm làm, khai Số người cần lúc 10h, 15h, 19h. Để trống thì chỉ đếm. Số này tính cho cả điểm nên chỉ so khi chọn Tất cả và người xem được xếp mọi bộ phận ở điểm đó.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
-Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công, lọc chi nhánh, lọc bộ phận, lọc ca, tìm nhân viên
+Từ khoá: bảng chấm công, bảng công tháng, bảng chấm công theo ngày, sửa giờ chấm, khoá kỳ, xuất bảng công, lọc chi nhánh, lọc bộ phận, lọc ca, tìm nhân viên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1282,7 +1282,7 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 2. Chạm một ca để mở màn Chi tiết ca (giờ máy chấm, giờ công, số công, nhật ký sửa giờ). Cần sửa thì chọn lý do ở thẻ Điều chỉnh giờ, sửa giờ vào, giờ ra, bấm [[Lưu điều chỉnh]]. Giờ sửa dùng để tính công.
 3. Chip Tháng: mặc định chỉ người Cần xem. Hàng Kỳ công chọn tháng (tháng này và ba tháng trước), đầu tháng mới vẫn khoá được tháng trước. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất Excel]] để gửi Phòng Nhân sự.
 4. Lọc thêm: Chi nhánh, Bộ phận, Loại nhân viên, tìm tên. Ở Ngày có Ca làm; ở Tuần, Tháng có Vấn đề (đi muộn, quên chấm, tăng ca...).
-5. [[Xuất Excel]] có ở Ngày, Tuần, Tháng, chỉ gồm phần đang lọc; tên tệp và dòng đầu ghi rõ bộ lọc.
+5. [[Xuất Excel]] có ở Ngày, Tuần, Tháng, chỉ gồm phần đang lọc; đầu tệp ghi bộ lọc. Tuần, Tháng ra từng ngày.
 
 **Lưu ý**
 - Khoá kỳ xong máy tự gửi tệp tính lương, luôn đủ người, không theo bộ lọc.
@@ -1290,6 +1290,27 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 - Ai xem được bảng thì xuất được, tệp chỉ gồm người trong phạm vi của người đó. Khoá kỳ vẫn chỉ Kế toán, giám đốc.
 - Tháng chưa khoá kỳ thì dòng đầu tệp ghi Chưa khoá kỳ: số còn có thể đổi.
 - Người làm nhiều chi nhánh: lọc nơi nào chỉ cộng ca nơi đó.
+
+## Tệp Excel bảng chấm công theo từng ngày
+Từ khoá: bảng chấm công theo ngày, xuất theo ngày, mẫu Phòng Nhân sự, mẫu Adecco, AL, PH, KP, quên chấm, công chuẩn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, quản lý | Nhân sự, Bảng chấm công (/bang-cham-cong), chip Tuần, Tháng | [[Xuất Excel]] |
+
+**Trước đây** tệp chỉ có số tổng; bản theo ngày phải chờ khoá kỳ mới tải được.
+
+**Từ nay** (v1342) trang đầu mỗi nhân viên một dòng, mỗi ngày một cột: số giờ làm hoặc mã nghỉ, cuối dòng là các cột tổng. Trang Tong hop giữ bảng số tổng. Tải được khi chưa khoá kỳ.
+
+**Các bước**
+1. Chọn chip Tháng, chọn tháng, bấm [[Xuất Excel]].
+2. Ô đỏ dấu ? là quên chấm vào hoặc ra: sửa giờ trước khi khoá kỳ.
+3. Ô vàng KP là có ca mà không đi làm, chưa có đơn nghỉ: nhắc nhân viên gửi đơn.
+
+**Lưu ý**
+- PH là ngày lễ khai ở Cài đặt chấm công, chỉ ghi cho người toàn thời gian không có ca ngày đó.
+- Người nghỉ phép cả tháng chỉ có dòng khi người xem cả công ty xuất mà không lọc.
+- Cột chưa có số để trống cho Kế toán điền: tổng công tính lương, tiền ăn giữa ca, tiền gửi xe, PC Service Charge, Incentive.
 
 ## Ca phát sinh theo giờ tháng và nhật ký sửa giờ
 Từ khoá: ca phát sinh, chấm khi chưa có lịch, giờ tháng, làm bù, làm từ xa, số công, sửa giờ chấm công, nhật ký sửa giờ, chi tiết ca, lý do sửa giờ
