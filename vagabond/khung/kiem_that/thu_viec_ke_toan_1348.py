@@ -21,6 +21,12 @@ from vagabond.khung.kiem_that.thu_sao_ke_but_toan_718 import _hai_tk, _sao_ke
 from vagabond.khung.kiem_that.thu_sao_ke_duyet_728 import _tk_cho
 
 
+def _so_cua(ten):
+	"""Sổ cái 242 chỉ còn chứng từ của khoản này: khoản khác trên site không lọt vào số đếm của ca."""
+	so, khoa = P._dong_tu_so_cai, frappe.db.get_value(P.DT, ten, "khoa")
+	return um.patch.object(P, "_dong_tu_so_cai", lambda cty: [r for r in so(cty) if "%s:%s" % (r.voucher_type, r.voucher_no) == khoa])
+
+
 def _gon(ds):
 	return sorted((d["ma"], d["so"], d["tien"]) for d in ds)
 
@@ -51,7 +57,7 @@ def _ke_242():
 		# Chứng từ của ca ghi hôm nay; cho lùi về tháng trước để tới lượt phân bổ tháng đó.
 		frappe.db.set_value(P.DT, ten, "ngay", truoc + "-01", update_modified=False)
 		that = P._rows
-		with um.patch.object(P, "_rows", lambda cty: [r for r in that(cty) if r.name == ten]):
+		with um.patch.object(P, "_rows", lambda cty: [r for r in that(cty) if r.name == ten]), _so_cua(ten):
 			la("chờ khai", _gon(K.but_toan()), [("ke_242_cho_khai", 1, 300000.0)])
 			P.khai(ten, so_ky=3, ky_bat_dau=truoc, bo_phan=cc, tk_chi_phi=tkcp, da_phan_bo_truoc=0)
 			frappe.db.set_value(P.DT, ten, "ngay", truoc + "-01", update_modified=False)
@@ -74,10 +80,14 @@ def _ke_242_moi():
 		khoa = frappe.db.get_value(P.DT, ten, "khoa")
 		# Bỏ dòng bảng kê của riêng ca: đúng tình trạng sổ cái đã có, bảng kê chưa quét.
 		frappe.db.delete(P.DT, {"name": ten})
-		that = P._rows
-		with um.patch.object(P, "_rows", lambda cty: [r for r in that(cty) if r.khoa == khoa]):
+		that, so = P._rows, P._dong_tu_so_cai
+		dem = lambda: (frappe.db.count(P.DT), frappe.db.count("GL Entry"), frappe.db.count("Journal Entry"))
+		truoc = dem()
+		with um.patch.object(P, "_rows", lambda cty: [r for r in that(cty) if r.khoa == khoa]), \
+				um.patch.object(P, "_dong_tu_so_cai", lambda cty: [r for r in so(cty) if "%s:%s" % (r.voucher_type, r.voucher_no) == khoa]):
 			la("thấy khoản mới", _gon(K.but_toan()), [("ke_242_cho_khai", 1, 210000.0)])
 			la("đọc lại không nhân đôi", _gon(K.but_toan()), [("ke_242_cho_khai", 1, 210000.0)])
+			la("mở lặp lại không sinh bảng kê, sổ cái, bút toán", dem(), truoc)
 
 
 @ca("v1361 bench 242 (Codex #1434): lập nháp phân bổ tháng này thì hiện ngay trong tháng; ghi sổ xong mới mất")
@@ -88,7 +98,7 @@ def _ke_242_thang_nay():
 	with um.patch.object(P, "_cty", lambda cty=None: ct), um.patch.object(M, "_cty", lambda cty=None: ct):
 		ten, _tk242, cc = _khoan_242(ct, 300000)
 		that = P._rows
-		with um.patch.object(P, "_rows", lambda cty: [r for r in that(cty) if r.name == ten]):
+		with um.patch.object(P, "_rows", lambda cty: [r for r in that(cty) if r.name == ten]), _so_cua(ten):
 			P.khai(ten, so_ky=3, ky_bat_dau=nay, bo_phan=cc, tk_chi_phi=tkcp, da_phan_bo_truoc=0)
 			la("chưa lập thì tháng này chưa nhắc", K.but_toan(), [])
 			_DA_TAO.append(("Journal Entry", P.lap_thang(nay)["journal_entry"]))

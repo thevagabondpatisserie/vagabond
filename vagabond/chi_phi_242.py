@@ -443,6 +443,30 @@ def _rows(cty):
 	return ds
 
 
+def khoan_cho_khai(cty):
+	"""CHỈ ĐỌC: [{"ngay", "tien"}] các khoản chờ khai số tháng, tính cả chứng từ vừa ghi Nợ 242 mà bảng kê chưa
+	quét tới. Việc cần làm và chuông hỏi liên tục nên không gọi quet() (có ghi bảng kê); đọc thẳng sổ cái bằng
+	cùng câu _dong_tu_so_cai (Codex #1434)."""
+	so = {"%s:%s" % (r.voucher_type, r.voucher_no): r for r in _dong_tu_so_cai(cty)}
+	ra, co = [], set()
+	for r in _rows(cty):
+		co.add(r.khoa)
+		g = so.get(r.khoa)
+		con = BN.lam_tron_dong(g.con) if g else BN.lam_tron_dong(r.nguyen_gia)
+		# Chứng từ gốc vừa huỷ thì thôi; đang Huỷ mà sổ cái có lại thì quet() cũng mở lại khoản đó.
+		song_lai = r["trang_thai_hien"] == TT_HUY and g and not (cint(r.so_ky) and r.ky_bat_dau)
+		if con > 0 and (r["trang_thai_hien"] == TT_CHO or song_lai):
+			ra.append({"ngay": r.ngay, "tien": con})
+	moi = [r for k, r in so.items() if k not in co and BN.lam_tron_dong(r.con) > 0]
+	# Phiếu xuất CCDC đã ghi sẵn số tháng thì quet() tự khai, không phải việc của kế toán.
+	px = [r.voucher_no for r in moi if r.voucher_type == "Stock Entry"]
+	tu_khai = set()
+	if px and frappe.db.has_column("Stock Entry", "vgb_so_ky_phan_bo"):
+		tu_khai = set(frappe.get_all("Stock Entry", filters={"name": ["in", px], "vgb_so_ky_phan_bo": [">", 0]}, pluck="name", limit_page_length=0))
+	return ra + [{"ngay": r.ngay, "tien": BN.lam_tron_dong(r.con)} for r in moi
+		if not (r.voucher_type == "Stock Entry" and r.voucher_no in tu_khai)]
+
+
 def _anh_dau(ds):
 	"""Ảnh món đầu tiên của chứng từ gốc (phiếu xuất CCDC, hoá đơn mua) cho dòng bảng kê."""
 	from vagabond import xuat_kho

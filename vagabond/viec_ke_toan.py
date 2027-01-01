@@ -13,8 +13,7 @@ Zalo, kế toán phải tự mở từng màn mới biết còn việc:
 Mỗi NHÓM việc là một dòng, không phải mỗi chứng từ một dòng: mấy chục khoản sao kê sẽ đẩy trôi hồ sơ
 chờ duyệt. Số liệu đọc lại từ chính hàm của màn đích (một nguồn), nên làm xong ở màn đó là dòng tự mất.
 
-Không ghi sổ: việc ghi sổ vẫn do kế toán bấm ở màn đích. Riêng bảng kê 242 thì quét lại từ sổ cái
-trước khi đếm (_quet_242), đúng như khi mở màn Bảng kê 242.
+Chỉ ĐỌC. Ghi sổ vẫn do kế toán bấm ở màn đích.
 """
 
 import frappe
@@ -186,27 +185,14 @@ def don_treo():
 	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON))
 
 
-def _quet_242(cty):
-	"""Dựng khoản 242 mới từ sổ cái trước khi đếm, không thì khoản ghi sáng nay chờ tới lượt quét đêm mới hiện
-	(Codex #1434). Hai người mở cùng lúc thì người sau gặp khoá trùng: lùi phần quét, đọc bảng người trước dựng."""
-	from vagabond import chi_phi_242 as P
-
-	frappe.db.savepoint("vgb_quet_242")
-	try:
-		P.quet(cty)
-	except (frappe.UniqueValidationError, frappe.DuplicateEntryError):
-		frappe.db.rollback(save_point="vgb_quet_242")
-
-
 def but_toan():
 	from vagabond import but_toan_nhap as BN
 	from vagabond import chi_phi_242 as P
 
 	cty = P._cty()
-	_quet_242(cty)
 	truoc = BN.cong_thang(BN.ky_cua(_hom_nay()), -1)
 	can, _cho = P._can_thang(cty, truoc)
-	khoan = [{"ngay": r.ngay, "tien": r.nguyen_gia} for r in P._rows(cty) if r["trang_thai_hien"] == P.TT_CHO]
+	khoan = P.khoan_cho_khai(cty)
 	tt = lambda ky: BN.tinh_trang(BN.doc_ban_ghi(BN.LOAI_242, cty, ky))[0]
 	ra = dong_242(khoan, can, tt(truoc), truoc)
 	# Tháng liền trước là kỳ nhắc lập; nháp của tháng này hay tháng cũ hơn vẫn phải còn tới khi ghi sổ hoặc bỏ.

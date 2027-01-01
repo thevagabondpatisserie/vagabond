@@ -130,31 +130,22 @@ def _nho_hai_cong_ty():
 		la("A vẫn dùng bản nhớ của mình", len(K.viec("kt_but_toan")), 2)
 
 
-@ca("v1361 (Codex #1434): đếm việc 242 quét sổ cái trước khi đọc bảng kê; hai người quét trùng nhau thì vẫn đọc được")
-def _quet_truoc():
+@ca("v1361 (Codex #1434) CỔNG CHẶN: khoản 242 vừa ghi sổ hiện ngay mà không ghi gì vào bảng kê; khoản đã huỷ, phiếu xuất đã có số tháng không tính")
+def _khoan_moi():
 	from vagabond import chi_phi_242 as P
 
-	class Trung(Exception):
-		pass
-
-	nhat, lui, hong = [], [], []
-	db = um.Mock(savepoint=lambda t: None, rollback=lambda save_point=None: lui.append(save_point))
-
-	def quet(cty):
-		nhat.append("quet " + cty)
-		if hong:
-			raise Trung()
-
-	with um.patch.object(P, "_cty", lambda cty=None: "CT A"), um.patch.object(P, "quet", quet), um.patch.object(K, "_hom_nay", lambda: NAY), \
-			um.patch.object(P, "_can_thang", lambda c, k: nhat.append("doc") or ([], [])), um.patch.object(P, "_rows", lambda c: []), \
-			um.patch.object(BN, "doc_ban_ghi", lambda *a: None), um.patch.object(BN, "tinh_trang", lambda b: (BN.TT_CHUA,)), \
-			um.patch.object(K, "_ky_meta", lambda: []), um.patch.object(K, "_ky_nhap", lambda *a: []), um.patch.object(frappe, "db", db), \
-			um.patch.object(frappe, "UniqueValidationError", Trung, create=True), um.patch.object(frappe, "DuplicateEntryError", Trung, create=True):
-		la("không việc", K.but_toan(), [])
-		la("thứ tự", (nhat, lui), (["quet CT A", "doc"], []))
-		hong.append(1)
-		la("quét trùng", K.but_toan(), [])
-		la("lùi đúng điểm lưu", lui, ["vgb_quet_242"])
+	g = lambda vt, vn, con: frappe._dict(voucher_type=vt, voucher_no=vn, ngay="2027-01-09", con=con)
+	k = lambda khoa, tt, gia, so_ky=0: frappe._dict(khoa=khoa, trang_thai_hien=tt, nguyen_gia=gia, so_ky=so_ky, ky_bat_dau="2027-01" if so_ky else "", ngay="2027-01-02")
+	so = [g("Purchase Invoice", "M1", 70), g("Journal Entry", "M2", 0), g("Stock Entry", "M3", 50), g("Stock Entry", "M4", 30),
+		g("Journal Entry", "C1", 12), g("Journal Entry", "C2", 0), g("Journal Entry", "C3", 9), g("Journal Entry", "C4", 8)]
+	bang = [k("Journal Entry:C1", P.TT_CHO, 10), k("Journal Entry:C2", P.TT_CHO, 20), k("Journal Entry:C3", P.TT_DANG, 9, 3),
+		k("Journal Entry:C4", P.TT_HUY, 8), k("Tay:1", P.TT_CHO, 5)]
+	cam = lambda *a, **b: dung("việc chỉ đọc mà lại ghi", False)
+	db = um.Mock(has_column=lambda *a: True, set_value=cam, sql=cam)
+	with um.patch.object(P, "_dong_tu_so_cai", lambda c: so), um.patch.object(P, "_rows", lambda c: bang), um.patch.object(P, "quet", cam), \
+			um.patch.object(frappe, "db", db), um.patch.object(frappe, "new_doc", cam, create=True), um.patch.object(frappe, "get_all", lambda dt, **b: ["M4"]):
+		for _lan in (1, 2):
+			la("tiền từng khoản", [x["tien"] for x in P.khoan_cho_khai("CT A")], [12, 8, 5, 70, 50])
 
 
 @ca("v1361 (Codex #1434): nháp 242 của tháng này và tháng cũ vẫn hiện tới khi ghi sổ, không mất khi sang tháng; nháp Meta cũ quá ba tháng cũng vậy")
@@ -173,7 +164,7 @@ def _nhap_cu():
 		return [j for j in filters["name"][1] if j != "C"]
 
 	with um.patch.object(P, "_cty", lambda cty=None: "CT A"), um.patch.object(M, "_cty", lambda cty=None: "CT A"), \
-			um.patch.object(K, "_quet_242", lambda c: None), um.patch.object(P, "_rows", lambda c: []), \
+			um.patch.object(P, "khoan_cho_khai", lambda c: []), \
 			um.patch.object(P, "_can_thang", lambda c, ky: ([{"so_tien": 40}] if (("242", ky) in tt) else [], [])), \
 			um.patch.object(BN, "doc_ban_ghi", lambda l, c, ky: (loai[l], ky)), um.patch.object(BN, "tinh_trang", lambda b: (tt.get(b, BN.TT_CHUA),)), \
 			um.patch.object(frappe, "get_all", doc):
