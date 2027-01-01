@@ -36,6 +36,7 @@ TEN_NAP = (
 	"_upsert_hoa_don",
 	# v619: _upsert_hoa_don gọi giu_ten_dong khi thêm lại bảng món.
 	"giu_ten_dong",
+	"to_nhap_da_huy_cua_don",
 )
 MAC_DINH = "Bán cho người tiêu dùng"
 

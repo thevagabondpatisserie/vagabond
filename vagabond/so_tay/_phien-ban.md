@@ -1,7 +1,14 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1330
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1331
+- Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Sửa: Hoá đơn đã huỷ không còn tự lập lại sau 30 phút. Phiếu thu nháp của đơn đặt trước đã huỷ không còn tính là tiền đã nhận. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Sales / Quầy: Huỷ một lần là đủ, không phải huỷ lại. Huỷ nhầm thì báo kế toán. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Kế toán / Thu mua: Doanh số, mở đơn đã huỷ nhầm, bấm Gỡ dấu huỷ. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Kế toán / Thu mua: Phiếu thu đơn đặt trước đã ghi sổ mà huỷ thì hệ thống không tự lập lại. Cần lập lại: mở phiếu trên máy tính, bấm Amend. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+
+## v1330
 - Phòng Sales trên Hôm nay của giám đốc
 Sửa: Việc Sales để quá giờ nay chuyển đúng quản lý phòng Sales theo Nhân sự, không vào người bộ phận khác có vai quản lý Sales trên app. | Phòng Sales trên Hôm nay của giám đốc
 

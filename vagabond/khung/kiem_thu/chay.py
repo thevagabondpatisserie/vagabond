@@ -1048,6 +1048,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_man_ban_hang_1296,
 	thu_chong_nham_1309,
 	thu_doi_cach_tra_1310,
+	# v1331 huỷ tờ nháp thì nhịp sau không lập lại (anh Việt 31/12/2026).
+	thu_huy_khong_lap_lai_1331,
 )
 
 

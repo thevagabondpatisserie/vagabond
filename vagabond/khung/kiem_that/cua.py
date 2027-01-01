@@ -526,3 +526,5 @@ from vagabond.khung.kiem_that import thu_kho_story_1310  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_giao_lai_1309  # noqa: F401,E402
 # v1313 đổi cách trả của đơn đã lên: link, số phải thu, tiền thẻ về muộn, đơn đã trả hay đã giao thì khoá.
 from vagabond.khung.kiem_that import thu_doi_cach_tra_1310  # noqa: F401,E402
+# v1331 người bấm Huỷ hoá đơn nháp, phiếu thu nháp thì nhịp chạy sau không lập lại.
+from vagabond.khung.kiem_that import thu_huy_khong_lap_lai_1331  # noqa: F401,E402
