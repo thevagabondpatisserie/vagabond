@@ -146,7 +146,7 @@ function dsMay(ts) {
 
   await ca('v923 bước xong không theo thứ tự (Nguồn đối soát: bước 2 chờ duyệt, bước 3-5 máy đã xong): vẽ dấu xanh, đoạn nối chỉ xanh sau bước đã xong', async function () {
     var m = dungMoi({});
-    var ds = ['Nhận thư', 'Xác thực', 'Đọc tệp', 'Khớp tiền', 'Nối chứng từ', 'Kế toán xác nhận'].map(function (ten, i) { return { ten: ten, xong: 'xvxxxn'.charAt(i) === 'x' }; });
+    var ds = ['Nhận thư', 'Xác thực', 'Đọc tệp', 'Khớp tiền', 'Nối chứng từ', 'Xác nhận'].map(function (ten, i) { return { ten: ten, xong: 'xvxxxn'.charAt(i) === 'x' }; });
     m.khung.innerHTML = m.g.veBuoc(ds, 1, 'Tiến độ đối soát');
     bang('trạng thái từng bước', m.khung.querySelectorAll('.b').map(function (x) { return x.getAttribute('class'); }),
       ['b xong', 'b dang lien', 'b xong', 'b xong lien', 'b xong lien', 'b cho']);

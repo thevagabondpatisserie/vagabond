@@ -22,6 +22,7 @@ function kpiMau(tt) {
     'Cho ke toan': '#4338ca',
     'Cho giam doc': '#be123c',
     'Da duyet': '#0f766e',
+    'Cong vao luong': '#0f766e',
     'Da day chi': '#0f766e',
     'Da huy': '#6b7280'
   }[tt] || '#6b7280';
@@ -105,7 +106,7 @@ async function scrKPI() {
           '<span style="color:' + kpiMau(r.trang_thai) + ';font-weight:700">' +
           h((kq.nhan_trang_thai || {})[r.trang_thai] || r.trang_thai) + '</span>' +
           (r.con_thieu ? ' · còn ' + r.con_thieu + ' tiêu chí chưa chấm' : '') +
-          (r.phieu_chi ? ' · ' + h(r.phieu_chi) : '') + '</div></div>' +
+          (r.thang_luong ? ' · lương ' + h(r.thang_luong.slice(5) + '/' + r.thang_luong.slice(0, 4)) : r.phieu_chi ? ' · ' + h(r.phieu_chi) : '') + '</div></div>' +
           '<div style="text-align:right">' +
           '<div style="font-size:15px;font-weight:800">' + money(r.hoa_hong) + ' đ</div>' +
           (+r.hh_gioi_thieu ? '<div style="font-size:11.5px;color:#0f766e">+ ' + money(r.hh_gioi_thieu) + ' đ giới thiệu</div>' : '') +
@@ -250,11 +251,11 @@ async function scrKPICt() {
     '<div style="display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-top:1px solid #e5e7eb">' +
     '<b style="color:#0f766e">Hoa hồng phải trả</b><b style="color:#0f766e">' + money(d.hoa_hong) + ' đ</b></div>' +
     /* v638: hoa hồng giới thiệu là khoản CỘNG THÊM, không nhân hệ số, không
-       vào trần; đẩy chi chung một đề nghị chi, một dòng riêng. */
+       vào trần; vào bảng lương là một dòng riêng. */
     (+d.vgb_hh_gioi_thieu ? '<div data-kpigt="1" style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0">' +
       '<span style="color:#6b7280">Hoa hồng giới thiệu (cộng thêm)</span><span>' + money(d.vgb_hh_gioi_thieu) + ' đ</span></div>' +
       '<div style="display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-top:1px solid #e5e7eb">' +
-      '<b>Tổng chuyển khoản</b><b>' + money((+d.hoa_hong || 0) + (+d.vgb_hh_gioi_thieu || 0)) + ' đ</b></div>' : '') +
+      '<b>Tổng cộng vào lương</b><b>' + money((+d.hoa_hong || 0) + (+d.vgb_hh_gioi_thieu || 0)) + ' đ</b></div>' : '') +
     (d.bi_tran ? '<div style="font-size:11.5px;color:#b45309;line-height:1.6;margin-top:4px">' +
       'Đã chạm trần một kỳ. Phần vượt trần không được cộng dồn sang kỳ sau.</div>' : '') +
     '</div>';
@@ -320,16 +321,16 @@ async function scrKPICt() {
     }
   }
 
-  if (d.duoc_bam && d.trang_thai !== 'Cho quan ly' && d.trang_thai !== 'Da duyet') {
+  if (d.rut_duoc || (d.duoc_bam && d.trang_thai !== 'Cho quan ly' && d.trang_thai !== 'Da duyet')) {
     html += '<div style="padding:12px 0 2px">' +
       '<button class="btn gh" id="kpiTra" style="margin:0;width:100%;border-color:#fecaca;color:#b3261e">' +
-      '↩︎ Trả phiếu về bước trước</button></div>';
+      (d.rut_duoc ? '↩︎ Rút khỏi bảng lương, duyệt lại' : '↩︎ Trả phiếu về bước trước') + '</button></div>';
   }
 
   var chan = '';
-  if (d.duoc_bam) {
+  if (d.duoc_bam && !(d.trang_thai === 'Da duyet' && !(d.tien_phieu > 0))) {
     var nhan = { 'Cho quan ly': '✅ Xác nhận, chuyển kế toán', 'Cho ke toan': '✅ Soát xong, chuyển giám đốc',
-      'Cho giam doc': '✅ Duyệt và chốt kỳ', 'Da duyet': '💸 Đẩy sang đề nghị chi' }[d.trang_thai] || '';
+      'Cho giam doc': '✅ Duyệt và chốt kỳ', 'Da duyet': d.tien_phieu > 0 ? '💸 Cộng vào lương' : '' }[d.trang_thai] || '';
     chan = '<div style="display:flex;gap:8px">' +
       (suaDuoc ? '<button class="btn gh" id="kpiLuu" style="margin:0;flex:1">💾 Lưu chấm</button>' : '') +
       '<button class="btn" id="kpiDuyet" style="margin:0;flex:2">' + nhan + '</button></div>';
@@ -372,22 +373,20 @@ async function scrKPICt() {
     if (d.trang_thai === 'Cho quan ly' && !(await luu(1))) return;
     if (d.trang_thai === 'Cho giam doc') {
       var ok = await confirmSheet('Duyệt và chốt kỳ',
-        'Duyệt phiếu của ' + (d.ten_nguoi || d.nguoi) + ', hoa hồng ' + money(d.hoa_hong) + ' đ. ' +
+        'Duyệt phiếu của ' + (d.ten_nguoi || d.nguoi) + ', hoa hồng ' + money(d.tien_phieu) + ' đ. ' +
+        'Khoản này cộng vào bảng lương của tháng, trả cùng lương. ' +
         'Bấm xong số liệu ĐÓNG BĂNG: dữ liệu gốc sau này có đổi thì phiếu này không đổi theo.',
         'Đúng, duyệt và chốt', 1);
       if (!ok) return;
     }
+    if (d.trang_thai === 'Da duyet' && !(await confirmSheet('Cộng vào lương',
+      'Cộng ' + money(d.tien_phieu) + ' đ kỳ ' + d.ky + ' của ' + (d.ten_nguoi || d.nguoi) +
+      ' vào bảng lương. Khoản đã trả bằng đường khác thì đừng bấm, kẻo trả hai lần.', 'Chưa trả, cộng vào lương', 1))) return;
     busy(true);
     try {
-      if (d.trang_thai === 'Da duyet') {
-        var r = await api('vagabond.kpi.day_chi', { ma: d.name });
-        busy(false);
-        baoTin(r.nhac || 'Đã đẩy sang đề nghị chi.', 'Xong');
-      } else {
-        await api('vagabond.kpi.duyet', { ma: d.name });
-        busy(false);
-        toast('Đã chuyển bước');
-      }
+      var r = await api(d.trang_thai === 'Da duyet' ? 'vagabond.kpi.cong_luong' : 'vagabond.kpi.duyet', { ma: d.name });
+      busy(false);
+      if (r && r.nhac) baoTin(r.nhac, 'Đã duyệt'); else toast('Đã chuyển bước');
       go(scrKPICt, true);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không bấm được'); }
   };
@@ -398,7 +397,7 @@ async function scrKPICt() {
   var nt = document.getElementById('kpiTra');
   if (nt) {
     nt.onclick = async function () {
-      var ly = await hoiChu('Trả phiếu về bước trước', 'Ghi lý do để người nhận biết sửa chỗ nào', '');
+      var ly = await hoiChu(d.rut_duoc ? 'Rút khỏi bảng lương' : 'Trả phiếu về bước trước', 'Ghi lý do để người nhận biết sửa chỗ nào', '');
       if (!ly) return;
       busy(true);
       try { await api('vagabond.kpi.tra_lai', { ma: d.name, ly_do: ly }); busy(false); toast('Đã trả lại'); go(scrKPICt, true); }
@@ -724,7 +723,7 @@ async function scrKPITuKhai() {
     'background:#eff6ff"><div style="font-size:12.5px;color:#1e40af;line-height:1.7">' +
     '<b>Sau khi gửi</b><br>Phiếu sang thẳng bước <b>chờ kế toán soát</b>, rồi tới ' +
     '<b>giám đốc duyệt</b>. Không ai tự duyệt phiếu của chính mình. Duyệt xong ' +
-    'kế toán đẩy sang đề nghị chi, tiền chuyển tách khỏi lương cứng.</div></div>';
+    'máy cộng vào bảng lương, tiền trả cùng kỳ lương.</div></div>';
 
   var b = frame('Phiếu duyệt commission', html, {
     footer: '<button class="btn" id="kpiTkGui" style="width:100%;margin:0">Gửi</button>',

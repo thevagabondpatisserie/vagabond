@@ -207,6 +207,31 @@ def _():
 	_dem_gia(chay)
 
 
+@ca("v1379 hộp bánh đếm ra 0: nhắc đếm cả hộp chưa xếp bánh, web đang bán thì báo sẽ ngưng; chỉ nhắc, đáp đúng vẫn lưu")
+def _():
+	import unittest.mock as um
+
+	from vagabond import mua_vu_dem as MD
+
+	hoi_web = []
+	cau = lambda n, dem, hop, ban: (lambda c: (bool(c), "web ngưng bán" in c))(T.nhac_hop_khong(n, dem, hop, lambda: hoi_web.append(1) or ban))
+	la("hộp đếm 0, web đang bán", cau(0, 0, True, True), (True, True))
+	la("web không bán, hay quầy còn hộp: không doạ web ngưng", (cau(0, 0, True, False), cau(0, 3, True, True)), ((True, False), (True, False)))
+	la("bánh lẻ, hay đếm ra số khác 0: không nhắc", (cau(0, 0, False, True), cau(5, 5, True, True)), ((False, False), (False, False)))
+	la("chỉ hỏi trạng thái web khi cần", len(hoi_web), 2)
+
+	def chay(doc, luu, vai, dang):
+		mo = [{"B"}]
+		with um.patch.object(MD, "_dang_mo_ban", lambda d: mo[0]):
+			la("bánh lẻ giữ nguyên khuôn cũ", MD.luu(D, {"B": 0})[1], [{"ma": "B", "ten": "Bánh B", "dem": 0}])
+			doc["dinh_muc"] = [_Dong(ma_hop="B", ma_banh="RUOT", so_luong=9)]
+			doc["dinh_muc"][0].as_dict = lambda: {"ma_hop": "B", "ma_banh": "RUOT", "so_luong": 9}
+			h = MD.luu(D, {"B": 0})[1][0]
+			la("hộp: có câu nhắc, không lộ số máy", ("chưa xếp bánh" in h["nhac"], "web ngưng bán" in h["nhac"], any(c in h["nhac"] for c in ("100", "70"))), (True, True, False))
+			la("đáp đúng vẫn vào số ngay", (luu(0, ("B",)), dang().dem_tu, dang().cho_chot), ([], 0, 0))
+	_dem_gia(chay)
+
+
 @ca("v1368 bản vá: số đang chờ nhận cho vào luôn, lệch hẳn thì để nguyên chờ đếm lại")
 def _():
 	from vagabond import mua_vu_dem as MD

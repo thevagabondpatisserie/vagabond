@@ -109,3 +109,29 @@ def _lich_su_gan():
 		E.mo(ma)
 		la("mở xem không đổi vận đơn", frappe.db.get_value("Van Don", _vd(ma).name, "modified"), sua)
 		la("không chứng từ", _so_sach(ma), (0, 0, 0))
+
+
+@ca("v1380 thật: đơn khách đặt và quẹt thẻ trên web thì lịch sử thanh toán có giờ quẹt thẻ; thẻ của đơn web khác không lẫn vào; chỉ đọc")
+def _the_web():
+	import json
+
+	from vagabond import thanh_toan_web as tw
+	from vagabond.khung.kiem_that.thu_noi_tien_don_1124 import _don_web
+
+	banh = _banh(270000)
+	with _hai_tiem():
+		d = _len(_p(banh, phi_giao=0, giam=0))
+		if not d:
+			return
+		ma, w, khac = d["ma"], _don_web(540000), _don_web(540000)
+		gd = lambda luc, so: json.dumps([{"ma": "GDKT", "trang_thai": "da_ghi", "so_ghi": so, "ghi_luc": luc}])  # noqa: E731
+		frappe.db.set_value(tw.DT, w, {"pancake_id": ma, tw.O_NK: gd("2027-01-01 09:15:20", 200000)}, update_modified=False)
+		frappe.db.set_value(tw.DT, khac, tw.O_NK, gd("2027-01-01 08:00:00", 200000), update_modified=False)
+		o = json.loads(frappe.db.get_value("Vagabond So Don", ma, "du_lieu"))
+		o.update({"charged_by_onepay": 200000, "prepaid": 200000})
+		frappe.db.set_value("Vagabond So Don", ma, "du_lieu", json.dumps(o, ensure_ascii=False))
+		sua = frappe.db.get_value(tw.DT, w, "modified")
+		x = E.mo(ma)["don"]
+		la("có giờ quẹt thẻ, tổng bằng Đã trả", ([(k["cach"], k["tien"], k["luc"]) for k in x["lan_tra"]], x["tien"]["da_tra"]), ([("Thẻ OnePay", 200000, "2027-01-01 09:15")], 200000))
+		la("chỉ đọc", frappe.db.get_value(tw.DT, w, "modified"), sua)
+		la("không chứng từ", _so_sach(ma), (0, 0, 0))

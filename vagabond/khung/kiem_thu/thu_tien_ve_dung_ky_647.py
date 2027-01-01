@@ -10,7 +10,7 @@ trưa 10/11. Hai lỗi:
   2. _tien_ve chỉ chạy lúc đọc báo cáo, tiền về muộn thì nguồn kẹt "Chưa thấy".
 
 Các ca dưới chạy THẬT doi_soat_khop.khop_ngan_hang, doi_soat_vendor._tien_ve,
-doi_soat_vendor.do_lai_tien_ve và doi_soat_thu._bao_lech; chỉ thay tầng chạm
+doi_soat_vendor.do_lai_tien_ve; chỉ thay tầng chạm
 hệ (frappe.get_all, get_doc, db) bằng kho trong bộ nhớ.
 """
 import datetime
@@ -113,7 +113,6 @@ class Kho:
 		self.nguon = {n["name"]: dict(n) for n in nguon}
 		self.gd = list(gd)
 		self.loc_ds = None
-		self.tin = []
 		self.loi = []
 
 	def _doc(self, name):
@@ -134,6 +133,8 @@ class Kho:
 			tu, den = filters["date"][1]
 			return [NS(name=g[0], date=g[1], deposit=g[2], description=g[3], reference_number="")
 				for g in self.gd if str(tu) <= g[1] <= str(den)]
+		if dt == "Vagabond Doi Soat Dong":
+			return [NS(**d) for d in getattr(self, "dong", []) if d["nguon"] == filters["nguon"]]
 		if pluck == "giao_dich_ngan_hang":
 			return [n.get("giao_dich_ngan_hang") for x, n in self.nguon.items()
 				if x != filters["name"][1] and n.get("giao_dich_ngan_hang")]
@@ -150,7 +151,6 @@ class Kho:
 		return nullcontext()
 
 	def chay(self, ham, *a):
-		from vagabond import doi_soat_thu as T
 		from vagabond import doi_soat_vendor as V
 		with ExitStack() as st:
 			st.enter_context(patch.object(V.frappe, "get_all", self.get_all, create=True))
@@ -167,8 +167,6 @@ class Kho:
 			# Khoá đối soát thật cần get_lock của MariaDB; kho trong bộ nhớ chạy một
 			# luồng nên khoá là rỗng, ghi lại số lần lấy. KhoXenKe thay bằng khoá thật.
 			st.enter_context(patch.object(V, "khoa_doi_chieu", self._khoa))
-			st.enter_context(patch.object(T, "bao_lech_tien", lambda name, cu: self.tin.append(
-				(name, cu, self.nguon[name]["trang_thai_tien"]))))
 			return ham(*a)
 
 
@@ -221,33 +219,31 @@ def _():
 	la("lượt 2 (sau 12:03 ngày 10/11)", (k.nguon["DSN-2611-06683"]["trang_thai_tien"],
 		k.nguon["DSN-2611-06683"]["giao_dich_ngan_hang"]), ("Đã thấy tiền về", "ACC-BTN-2026-10232"))
 	la("lượt 2 chỉ dò nguồn còn chờ", kq, {"so_nguon": 1, "doi": 1})
-	la("không nguồn nào thành Lệch, không có tin lệch", [t for t in k.tin if t[2] == "Lệch tiền về"], [])
+	la("không nguồn nào thành Lệch", [n for n in k.nguon.values() if n["trang_thai_tien"] == "Lệch tiền về"], [])
 	la("không lỗi", k.loi, [])
 
 
-@ca("v647 dò lại: tiền đúng kỳ về mà khác số thì thành Lệch tiền về và đi qua cửa báo lệch đúng một lần")
+@ca("v647 dò lại: tiền đúng kỳ về mà khác số thì thành Lệch tiền về, ghi đủ hai con số cho tin sáng (v1383)")
 def _():
 	from vagabond import doi_soat_vendor as V
 	k = Kho([_nguon("DSN-2611-06683", "2026-11-09", 1613010, "Chưa thấy tiền về")],
 		[("BT-09", "2026-11-10", 1600000, ND % "09 11")])
 	k.chay(V.do_lai_tien_ve)
 	la("lệch thật", k.nguon["DSN-2611-06683"]["trang_thai_tien"], "Lệch tiền về")
-	la("gọi báo lệch một lần", k.tin, [("DSN-2611-06683", "Chưa thấy tiền về", "Lệch tiền về")])
 	la("số cho tin là số thật", k.nguon["DSN-2611-06683"]["_ghi"]["lech_tien"], {"gd": "BT-09", "nhan": 1600000, "bao": 1613010})
-	k.chay(V.do_lai_tien_ve)
-	la("lượt sau không đổi thì không gọi lại", len(k.tin), 1)
+	la("lượt sau không đổi gì", k.chay(V.do_lai_tien_ve), {"so_nguon": 1, "doi": 0})
 
 
-@ca("v647 dò lại chỉ lấy nguồn Tiền bán đã nhận, còn chờ tiền, 14 ngày gần đây; bỏ nguồn giám đốc từ chối")
+@ca("v647 dò lại chỉ lấy nguồn Tiền bán đã nhận, còn chờ tiền, 120 ngày gần đây (v1383, trước là 14); bỏ nguồn giám đốc từ chối")
 def _():
 	from vagabond import doi_soat_vendor as V
-	k = Kho([_nguon("CU", "2026-10-20", 1613010, "Chưa thấy tiền về"),
+	k = Kho([_nguon("CU", "2026-07-12", 1613010, "Chưa thấy tiền về"),
 		_nguon("TU-CHOI", "2026-11-09", 1613010, "Chưa thấy tiền về", duong_vao="Từ chối"),
 		_nguon("DSN-2611-06683", "2026-11-09", 1613010, "Chưa thấy tiền về")], [GD_10_11])
 	kq = k.chay(V.do_lai_tien_ve)
 	la("bộ lọc", (k.loc_ds["nhom"], k.loc_ds["trang_thai"], sorted(k.loc_ds["trang_thai_tien"][1]), k.loc_ds["den_ngay"]),
-		("Tiền bán", "Đã nhận", sorted(K.CHO_TIEN_VE), [">=", "2026-10-27"]))
-	la("nguồn cũ hơn 14 ngày không đụng", k.nguon["CU"]["trang_thai_tien"], "Chưa thấy tiền về")
+		("Tiền bán", "Đã nhận", sorted(K.CHO_TIEN_VE), [">=", "2026-07-13"]))
+	la("nguồn cũ hơn 120 ngày không đụng", k.nguon["CU"]["trang_thai_tien"], "Chưa thấy tiền về")
 	la("nguồn từ chối không đụng", k.nguon["TU-CHOI"]["trang_thai_tien"], "Chưa thấy tiền về")
 	la("nguồn trong hạn khớp", k.nguon["DSN-2611-06683"]["giao_dich_ngan_hang"], "ACC-BTN-2026-10232")
 	la("đếm", kq, {"so_nguon": 2, "doi": 1})
@@ -293,59 +289,6 @@ def _():
 			patch.object(V.frappe, "set_user", lambda u: None, create=True):
 		V.quet_moi_gio()
 	la("thứ tự", viec, ["thu", "tien"])
-
-
-# ------------------------------------------------------------ tin Zalo
-
-def _chay_bao(n, d, cu):
-	import sys
-	import vagabond
-	from vagabond import doi_soat_thu as T
-	gui = []
-	gia = NS(bao_hoac_ghi_loi=lambda *a, **k: gui.append(k.get("khoa")))
-	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia, create=True), \
-			patch.object(T, "_link", lambda: "/app/doi-soat"):
-		T._bao_lech(n, d, cu, {"nguong_lech": 1000})
-	return gui
-
-
-@ca("v647 tin Lệch tiền về: chỉ khi chuyển sang lệch thật, khoá theo nguồn, không tin đính chính khi đã khớp")
-def _():
-	from vagabond import doi_soat_thu as T
-	from vagabond.khung.kiem_thu.nen import Doi
-	n = Doi(name="DSN-1", vendor="ShopeeFood", mau="shopeefood", tu_ngay="2026-11-09", den_ngay="2026-11-09",
-		trang_thai_tien="Lệch tiền về")
-	d = {"lech_tien": {"gd": "BT-09", "nhan": 1600000, "bao": 1613010}}
-	la("chuyển sang lệch: một tin, khoá theo nguồn", _chay_bao(n, d, "Chưa thấy tiền về"), [T.khoa_lech("DSN-1")])
-	la("khoá không mang số tiền", T.khoa_lech("DSN-1"), "ds_lech:DSN-1")
-	la("đã lệch từ trước: không gửi lại", _chay_bao(n, d, "Lệch tiền về"), [])
-	n.trang_thai_tien = "Đã thấy tiền về"
-	la("đổi sang đã thấy: không gửi tin đính chính", _chay_bao(n, d, "Lệch tiền về"), [])
-	n.trang_thai_tien = "Chưa thấy tiền về"
-	la("chưa thấy: không gửi", _chay_bao(n, {}, "Lệch tiền về"), [])
-
-
-@ca("v647 bao_lech_tien (lượt dò lại gọi) đọc nguồn rồi đi đúng _bao_lech: lệch thật gửi một tin, đã thấy thì im")
-def _():
-	import json
-	import sys
-	import vagabond
-	from vagabond import doi_soat_thu as T
-	from vagabond.khung.kiem_thu.nen import Doi
-	gui, loi = [], []
-	n = Doi(name="DSN-1", vendor="ShopeeFood", mau="shopeefood", nhom="Tiền bán", tu_ngay="2026-11-09",
-		den_ngay="2026-11-09", thuc_nhan=1613010, trang_thai_tien="Lệch tiền về", company="CT",
-		du_lieu=json.dumps({"lech_tien": {"gd": "BT-09", "nhan": 1600000, "bao": 1613010}}))
-	gia_f = NS(db=NS(get_value=lambda dt, name, f, as_dict=False: n), log_error=lambda *a, **k: loi.append(k))
-	gia = NS(bao_hoac_ghi_loi=lambda *a, **k: gui.append(k.get("khoa")))
-	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia, create=True), \
-			patch.object(T, "_frappe", lambda: gia_f), patch.object(T, "_link", lambda: "/app/doi-soat"), \
-			patch.object(T, "cau_hinh", lambda: {"nguong_lech": 1000}):
-		T.bao_lech_tien("DSN-1", "Chưa thấy tiền về")
-		n["trang_thai_tien"] = "Đã thấy tiền về"
-		T.bao_lech_tien("DSN-1", "Lệch tiền về")
-	la("một tin", gui, ["ds_lech:DSN-1"])
-	la("không lỗi", loi, [])
 
 
 # ------------------------------------------------------------ v647 mở rộng: Payoo, OnePay, GrabFood
@@ -554,4 +497,3 @@ def _():
 	k.chay(V.do_lai_tien_ve)
 	la("giữ lựa chọn của kế toán", (k.nguon["DSN-B"]["trang_thai_tien"], k.nguon["DSN-B"]["giao_dich_ngan_hang"]),
 		("Đã thấy tiền về", "BT-TAY"))
-	la("không tin", k.tin, [])
