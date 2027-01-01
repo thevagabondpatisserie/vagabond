@@ -146,21 +146,46 @@ def _ban(ngay, trieu, goc=None):
 	return dict(d, goc=goc) if goc else d
 
 
-@ca("v1384 trả hàng sau khi đổi người: trừ người đã hưởng đơn đó, không trừ người mới; chạy lại không trừ hai lần")
+def _da_tra(ky, thuong, vai=m.SALES, mua=0, **o):
+	return dict({"ky": ky, "vai": vai, "thuong": thuong, "mua": mua, "gt": 0, "no_sau": 0}, **o)
+
+
+@ca("v1384 trả hàng sau khi đổi người: thu người đã nhận tiền theo tỷ lệ tiền hoàn trên tiền đơn (F2b, F2c), không trừ người mới, mỗi tờ một lần, chưa trả thì không thu")
 def _tra_sau_ban_giao():
 	hd = [_ban("2027-01-10", 800), _ban("2027-02-10", 700), _ban("2027-02-20", -100, "2027-01-10"), _ban("2027-03-05", -50, "2027-01-10")]
 	a, b = (D(2027, 1, 1), D(2027, 1, 31)), (D(2027, 2, 1), None)
 	muc = lambda ky: dict(m.MUC)
-	la("người mới tháng 2", m.tinh_phieu(m.SALES, "2027-02", b, lambda t, d: m.gom(hd, {}, t, d, (), b), dict(m.MUC))["hoa_hong"], 3 * TR)
-	# Tháng 1: mốc theo quý 1.800 x 31/90 = 620 triệu; 3% x 180 = 5,4 triệu. Trả 100 thì còn 2,4, trả thêm 50 thì còn 0,9.
-	thu = lambda t, d: m.thu_hoi(m.SALES, a, hd, {}, muc, [], t, d)
-	la("thu đúng người cũ, từng tháng", (thu("2027-01-31", "2027-02-28"), thu("2027-02-28", "2027-03-31")), (3 * TR, 1500000))
-	la("gộp hai tháng bằng tổng", thu("2027-01-31", "2027-03-31"), 4500000)
+	la("người mới tháng 2", m.tinh_phieu(m.SALES, "2027-02", b, lambda t, d: m.gom(hd, {}, t, d), dict(m.MUC))["hoa_hong"], 3 * TR)
+	# Đơn duy nhất 800 triệu đã trả 5,4 triệu: trả 100 thu 675.000, trả thêm 50 thu 337.500.
+	cu = [_da_tra("2027-01", 5400000)]
+	thu = lambda t, d, cu=cu: m.thu_hoi(m.SALES, a, hd, {}, muc, cu, t, d)
+	la("thu đúng người cũ, từng tháng", (thu("2027-01-31", "2027-02-28"), thu("2027-02-28", "2027-03-31")), (675000, 337500))
+	la("gộp hai tháng bằng tổng", thu("2027-01-31", "2027-03-31"), 1012500)
 	la("không có hàng trả mới thì 0", thu("2027-03-31", "2027-04-30"), 0)
+	la("chưa trả đồng nào thì không thu", (thu("2027-01-31", "2027-03-31", []), thu("2027-01-31", "2027-03-31", [_da_tra("2027-01", 0)])), (0, 0))
+	het = hd[:2] + [_ban("2027-02-20", -800, "2027-01-10")]
+	la("trả hết đơn thì thu đúng số đã trả, không hơn", m.thu_hoi(m.SALES, a, het, {}, muc, cu, "2027-01-31", "2027-02-28"), 5400000)
+	la("tờ trả phiếu cũ đã trừ rồi thì nền là phần còn lại", m.thu_hoi(m.SALES, a, hd, {}, muc, [_da_tra("2027-01", 2400000, hoan_den="2027-02-28")], "2027-02-28", "2027-03-31"),
+		round(2400000 * 50 / 700))
 	k = m.tinh_phieu(m.CUA_HANG, "2027-02", (D(2027, 2, 1), None), _so(bo_d1={"2027-02-10": 20}), dict(m.MUC), thu=3 * TR)
 	la("trừ vào hoa hồng vị trí mới, còn lại mang sang", (k["hoa_hong"], k["no_sau"]), (0, 2 * TR))
-	la("trả hàng trong tháng thôi giữ trừ ngay", m.gom([_ban("2027-01-05", 100), _ban("2027-01-25", -40, "2027-01-05")], {}, "2027-01-01",
-		"2027-01-15", (), (D(2027, 1, 1), D(2027, 1, 15)), "2027-01-31")["bo_online"], 60 * TR)
+	la("trả hàng trước khi chốt phiếu thì trừ ngay vào phiếu đó", [m.gom([_ban("2027-01-05", 100), _ban("2027-02-03", -40, "2027-01-05")], {}, "2027-01-01",
+		"2027-01-31", (), x)["bo_online"] for x in ("2027-02-05", "2027-02-02")], [60 * TR, 100 * TR])
+
+
+@ca("v1384 mỗi khoản chia theo tiền của khoản đó: đơn app, món kèm, ShopeeFood, tháng bị bỏ khoản app")
+def _thu_tung_khoan():
+	giu, muc = (D(2027, 1, 1), D(2027, 3, 31)), (lambda k: dict(m.MUC, ch_sp_ct=50 * TR))
+	def app(ngay, trieu, goc=None):
+		d = m.xep_hoa_don(_hd(posting_date=ngay, custom_nguon="ShopeeFood"), [{"item_code": "B", "item_group": "Bánh nướng", "amount": trieu * TR}])
+		return dict(d, goc=goc) if goc else d
+	hd = [_ban("2027-01-10", 2000), app("2027-01-11", 300), app("2027-04-10", -30, "2027-01-11")]
+	# Bánh ổ 1,5% x 200 = 3 triệu, app 1% x 300 = 3 triệu. Trả 30 trên 300 triệu app: 10% của 3 triệu.
+	thu = lambda cu: m.thu_hoi(m.MARKETING, giu, hd, {}, muc, cu, "2027-03-31", "2027-04-30")
+	la("app", thu([_da_tra("2027-03", 6 * TR, m.MARKETING)]), 300000)
+	la("bị trần còn một nửa thì thu một nửa", thu([_da_tra("2027-03", 3 * TR, m.MARKETING)]), 150000)
+	la("tháng đã bỏ khoản app thì đơn app không có gì để thu", thu([_da_tra("2027-01", 3 * TR, m.MARKETING, app_bo=1)]), 0)
+	la("ShopeeFood vượt chỉ tiêu: 1% x 250 triệu, trả 10%", m.thu_hoi(m.CUA_HANG, giu, hd, {}, muc, [_da_tra("2027-01", 2500000, m.CUA_HANG)], "2027-03-31", "2027-04-30"), 250000)
 
 
 @ca("v1384 giới thiệu nằm trong trần: một mình cũng không quá 6 triệu một tháng, 18 triệu một quý")
@@ -180,11 +205,12 @@ def _tran_gioi_thieu():
 def _tra_don_quy_truoc():
 	hd = [_ban("2027-01-10", 1900), _ban("2027-04-20", -100, "2027-01-10")]
 	giu, ky4 = (D(2027, 1, 1), None), m.dau_ky_tinh(m.SALES, "2027-04")
-	thu = m.thu_hoi(m.SALES, (giu[0], D(2027, 3, 31)), hd, {}, lambda k: dict(m.MUC), [], "2027-03-31", "2027-04-30")
-	la("3% x (1.900 trừ 1.800)", (str(ky4), thu), ("2027-04-01", 3 * TR))
+	thu = m.thu_hoi(m.SALES, (giu[0], D(2027, 3, 31)), hd, {}, lambda k: dict(m.MUC), [_da_tra("2027-03", 3 * TR)], "2027-03-31", "2027-04-30")
+	la("3 triệu x 100 / 1.900", (str(ky4), thu), ("2027-04-01", round(3 * TR / 19)))
 	la("giữa quý: Sales tính từ đầu quý, cửa hàng từ đầu tháng", [str(m.dau_ky_tinh(v, "2027-05")) for v in (m.SALES, m.CUA_HANG)], ["2027-04-01", "2027-05-01"])
-	doc = lambda a, b: m.gom(hd, {}, a, b, (), (ky4, None))
+	doc = lambda a, b: m.gom(hd, {}, a, b)
 	la("không trừ thêm lần nữa vào doanh thu quý này", doc("2027-04-01", "2027-04-30")["bo_online"], 0)
+	thu = 3 * TR
 	k = m.tinh_phieu(m.SALES, "2027-04", giu, doc, dict(m.MUC), (), 1 * TR, thu=thu)
 	la("giới thiệu 1 triệu trừ hết, nợ còn 2", (k["hoa_hong"], k["gt_tra"], k["no_sau"]), (0, 0, 2 * TR))
 	no = [{"ky": "2027-03", "vai": m.SALES, "thuong": 0, "mua": 0, "gt": 0, "no_sau": 6 * TR}]
@@ -195,24 +221,24 @@ def _tra_don_quy_truoc():
 	la("tổng các dòng", sum(d["tien"] for d in k["dong"]), k["hoa_hong"])
 
 
-@ca("v1384 hàng trả qua nhiều quý: quý nào thu quý đó; thưởng mùa vụ so trên cả mùa, còn đủ trần thì không thu")
+@ca("v1384 hàng trả qua nhiều quý: quý nào thu quý đó; thưởng mùa vụ của mùa đã hết thu theo tỷ lệ, mùa đang chạy không thu ở đây")
 def _tra_nhieu_quy():
 	muc, giu = (lambda k: dict(m.MUC)), (D(2027, 1, 1), None)
-	hd = [_ban("2027-01-10", 1900), _ban("2027-04-10", 1900), _ban("2027-04-20", -100, "2027-01-10"), _ban("2027-07-20", -100, "2027-04-10")]
-	thu = lambda cuoi, t, d: m.thu_hoi(m.SALES, (giu[0], cuoi), hd, {}, muc, [], t, d)
-	la("tháng 4 thu quý I, tháng 7 thu quý II", (thu(D(2027, 3, 31), "2027-03-31", "2027-04-30"), thu(D(2027, 6, 30), "2027-06-30", "2027-07-31")), (3 * TR, 3 * TR))
+	hd = [_ban("2027-01-10", 1900), _ban("2027-04-10", 2000), _ban("2027-04-20", -95, "2027-01-10"), _ban("2027-07-20", -100, "2027-04-10")]
+	cu = [_da_tra("2027-03", 3 * TR), _da_tra("2027-06", 6 * TR)]
+	thu = lambda cuoi, t, d: m.thu_hoi(m.SALES, (giu[0], cuoi), hd, {}, muc, cu, t, d)
+	la("tháng 4 thu quý I 5% của 3, tháng 7 thu quý II 5% của 6", (thu(D(2027, 3, 31), "2027-03-31", "2027-04-30"), thu(D(2027, 6, 30), "2027-06-30", "2027-07-31")), (150000, 300000))
 
 	def mua(ngay, trieu, goc=None):
 		d = m.xep_hoa_don(_hd(posting_date=ngay), [{"item_code": "M", "item_group": m.NHOM_MUA, "amount": trieu * TR}])
 		return dict(d, goc=goc) if goc else d
 	ban = [mua("2027-07-10", 2000), mua("2027-10-10", 1000)]
-	tra = lambda hd, t, d: m.thu_hoi_mua([(m.SALES, giu)], hd, muc, (), t, d, "")
-	la("trả hết đơn tháng 10, tháng 7 vẫn đủ trần", tra(ban + [mua("2028-01-10", -1000, "2027-10-10")], "2027-12-31", "2028-01-31"), 0)
-	la("trả đơn tháng 7 trong tháng 10, cả mùa còn đủ trần", tra(ban + [mua("2027-10-20", -1000, "2027-07-10")], "2027-09-30", "2027-10-31"), 0)
-	# Trần đổi từ 4 lên 6 triệu ở 01/10, mùa đã trả 6 triệu: trả hết 2.000 của tháng 7 thì còn quyền hưởng 3 triệu.
-	la("trần đổi giữa mùa: lấy trần của phiếu cuối mùa", m.thu_hoi_mua([(m.SALES, giu)], ban + [mua("2028-01-10", -2000, "2027-07-10")], lambda k: dict(m.MUC, tran_mua=(6 if k >= "2027-10" else 4) * TR),
-		[{"ky": "2027-07"}, {"ky": "2027-10"}, {"ky": "2027-11"}], "2027-12-31", "2028-01-31", "Tết 2028"), 3 * TR)
-	la("trả 1.000 đơn tháng 7, cả mùa còn 1.000: thu 1 triệu", tra([ban[0], mua("2027-10-20", -1000, "2027-07-10")], "2027-09-30", "2027-10-31"), 1 * TR)
+	cu = [_da_tra("2027-07", 0, mua=4 * TR), _da_tra("2027-10", 0), _da_tra("2027-12", 0)]
+	tra = lambda hd, nay, cu=cu: m.thu_hoi_mua([(m.SALES, giu)], hd, muc, cu, "2027-12-31", "2028-01-31", nay)
+	la("mùa đã trả 4 triệu cho 3.000: trả 300 thu 10%", tra(ban + [mua("2028-01-10", -300, "2027-07-10")], "Tết 2028"), 400000)
+	la("trả hết đơn tháng 10 thu một phần ba", tra(ban + [mua("2028-01-10", -1000, "2027-10-10")], "Tết 2028"), round(4 * TR / 3))
+	la("mùa đang chạy không thu ở đây", tra(ban + [mua("2028-01-10", -300, "2027-07-10")], "Trung thu 2027"), 0)
+	la("mùa chưa trả thì không thu", tra(ban + [mua("2028-01-10", -300, "2027-07-10")], "Tết 2028", []), 0)
 	la("đọc đủ mùa và quý", [m.dau_mua(k) for k in ("2027-10", "2027-11", "2027-09", "2027-02")], ["2027-07", "2027-10", "2027-07", "2027-01"])
 
 
@@ -244,29 +270,50 @@ def _mot_nam(cac, rd):
 	for ky in thang:
 		i = next(i for i, (_v, g) in enumerate(cac) if m.giao(*m.dau_cuoi(ky), *g))
 		vai, giu, da = cac[i][0], cac[i][1], cac[:i + 1]
-		den, mo = m.dau_cuoi(ky)[1], m.dau_ky_tinh(vai, ky)
-		co = [h for h in hd if h["ngay"] <= str(den)]
+		den = m.dau_cuoi(ky)[1]
+		toi = den + datetime.timedelta(rd.randint(0, 8))
+		co = [h for h in hd if h["ngay"] <= str(toi)]
 		thu = 0
 		if truoc:
-			tu = m.dau_cuoi(truoc[-1]["ky"])[1]
-			thu = sum(m.thu_hoi(v, g, co, qc, muc, truoc, tu, den) for v, g in [(vai, (giu[0], mo - datetime.timedelta(1)))] + cac[:i]) + m.thu_hoi_mua(
-				da, co, muc, truoc, tu, den, m.mua_cua(ky))
-		k = m.tinh_phieu(vai, ky, giu, lambda a, b: m.gom(co, qc, a, b, bo_app, (max(mo, giu[0]), giu[1])), muc(ky), truoc,
-			rd.choice([0, 0, 2 * TR]) if ky < "2028" else 0, thu=thu, mua_ca=m.mua_duoc(da, co, muc, m.mua_cua(ky), den, den))
-		k["app_bo"] = ky in bo_app
+			tu = m.hoan_toi(truoc[-1])
+			thu = sum(m.thu_hoi(v, g, co, qc, muc, truoc, tu, toi) for v, g in [(vai, (giu[0], m.dau_ky_tinh(vai, ky) - datetime.timedelta(1)))] + cac[:i]) + m.thu_hoi_mua(
+				da, co, muc, truoc, tu, toi, m.mua_cua(ky))
+		k = m.tinh_phieu(vai, ky, giu, lambda a, b: m.gom(co, qc, a, b, bo_app, toi), muc(ky), truoc,
+			rd.choice([0, 0, 2 * TR]) if ky < "2028" else 0, thu=thu, mua_ca=m.mua_duoc(da, co, muc, m.mua_cua(ky), toi, den))
+		k.update(app_bo=ky in bo_app, hoan_den=str(toi))
 		truoc.append(k)
 		tra += k["hoa_hong"] + k["gt_tra"]
-	# Số đúng: coi mọi tờ trả như trừ thẳng vào ngày bán của đơn gốc, rồi tính từng quý (tháng) và từng mùa một lần.
-	goc, dung_ = [dict(h, ngay=h.get("goc") or h["ngay"]) for h in hd], 0
+	# Số đúng, tính thẳng từng tờ trả: tờ phiếu chốt kỳ đã thấy thì trừ vào doanh thu kỳ đó; tờ sau đó thu theo tỷ lệ tiền.
+	dung_, tra_hang = 0, [h for h in hd if h.get("goc")]
+	rong = lambda o, h: sum(h[x] for x in o)
 	for v, g in cac:
 		for q in ([thang[i:i + 3] for i in range(0, 18, 3)] if v in m.THEO_QUY else [[k] for k in thang]):
 			ky = (m.dau_cuoi(q[0])[0], m.dau_cuoi(q[-1])[1])
 			kt = m.giao(*ky, *g)
-			if kt:
-				he = float(len(q)) * m.so_ngay(kt) / m.so_ngay(ky)
-				x = sum(d["tien"] for d in m.tinh_thuong(v, m.gom(goc, qc, *kt, bo_app), muc(q[-1]), he))
-				dung_ += min(muc(q[-1])["tran_thang"] * he, x + sum(p["gt"] for p in truoc if p["ky"] in q and p["vai"] == v and m.giao(*m.dau_cuoi(p["ky"]), *g)))
-	dung_ += sum(min(muc(max(k for k in thang if m.mua_cua(k) == s))["tran_mua"], m.mua_duoc(cac, hd, muc, s, "9999", "9999")) for s in {m.mua_cua(k) for k in thang})
+			if not kt:
+				continue
+			p = [p for p in truoc if p["ky"] in q and p["vai"] == v and m.giao(*m.dau_cuoi(p["ky"]), *g)]
+			he, chot = float(len(q)) * m.so_ngay(kt) / m.so_ngay(ky), p[-1]["hoan_den"]
+			s = m.gom([dict(h, ngay=h.get("goc") or h["ngay"]) for h in hd if not h.get("goc") or h["ngay"] <= chot], qc, *kt, bo_app)
+			dong = [d["tien"] for d in m.tinh_thuong(v, s, muc(q[-1]), he)]
+			gt = sum(x["gt"] for x in p)
+			duoc = min(muc(q[-1])["tran_thang"] * he - gt, sum(dong))
+			dung_ += duoc + gt
+			for h in tra_hang:
+				if h["ngay"] <= chot or not m.trong(h["goc"], kt) or not sum(dong) or (h["kenh"] == "app" and h["goc"][:7] in bo_app):
+					continue
+				x = {m.SALES: (0 if h["d1"] else h["bo"], 0 if h["d1"] else h["kem"]), m.MARKETING: (h["bo"], h["tong"] if h["kenh"] == "app" else 0),
+					m.CUA_HANG: (rong(("bo", "mua"), h) if h["d1"] and h["kenh"] == "dat" else 0, h["tong"] if h["shopee"] and h["kenh"] == "app" else 0)}[v]
+				nen = {m.SALES: (s["bo_online"], s["kem_online"]), m.MARKETING: (s["bo_online"] + s["bo_d1"], s["app"]), m.CUA_HANG: (s["bo_d1"] + s["mua_d1"], s["shopee"])}[v]
+				dung_ += sum(duoc * d / sum(dong) * r / n for d, r, n in zip(dong, x, nen) if n > 0)
+	for ten in {m.mua_cua(k) for k in thang}:
+		p = [p for p in truoc if m.mua_cua(p["ky"]) == ten]
+		ty = lambda h: next((muc((h.get("goc") or h["ngay"])[:7])["sl_mua" if v == m.SALES else "mk_mua"] / 100.0 * h["mua"] for v, g in cac
+			if v in m.THEO_QUY and m.trong(h.get("goc") or h["ngay"], g) and not (v == m.SALES and h["d1"])), 0.0)
+		cua = [h for h in hd if h["mua"] and m.mua_cua(h.get("goc") or h["ngay"]) == ten]
+		ca = sum(ty(h) for h in cua if not h.get("goc") or h["ngay"] <= p[-1]["hoan_den"])
+		duoc = min(muc(p[-1]["ky"])["tran_mua"], ca)
+		dung_ += duoc + (sum(duoc * ty(h) / ca for h in cua if h.get("goc") and h["ngay"] > p[-1]["hoan_den"]) if ca else 0)
 	return tra - truoc[-1]["no_sau"] - dung_
 
 

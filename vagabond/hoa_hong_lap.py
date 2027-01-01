@@ -117,16 +117,17 @@ def doc_quang_cao(tu, den):
 
 
 class So:
-	"""Số của một tháng và cả quý chứa nó, đọc một lần cho mọi người."""
+	"""Số của một tháng và cả quý chứa nó, đọc một lần cho mọi người. Hàng trả sau khi hết tháng mà phiếu còn đang tính
+	thì trừ luôn vào phiếu (F2a): hoan_den là hôm qua, vì hôm nay còn có thể thêm tờ trả, và không sớm hơn cuối tháng."""
 
-	def __init__(self, ky):
+	def __init__(self, ky, hom_nay=None):
 		self.tu, self.den = m.dau_cuoi(m.dau_mua(ky))[0], m.dau_cuoi(ky)[1]
-		self.hd, self.khong_ro = doc_hoa_don(self.tu, self.den)
+		self.hoan_den = max(self.den, getdate(hom_nay or nowdate()) - datetime.timedelta(days=1))
+		self.hd, self.khong_ro = doc_hoa_don(self.tu, self.hoan_den)
 		self.qc = doc_quang_cao(self.tu, self.den)
 
-	def gom(self, tu, den, bo_app=(), giu=None):
-		# Thôi giữ giữa tháng: đơn của mình trả lại tới cuối tháng vẫn trừ ngay vào phiếu cuối này.
-		return m.gom(self.hd, self.qc, tu, den, bo_app, giu, self.den if giu and giu[1] and den >= giu[1] else None)
+	def gom(self, tu, den, bo_app=()):
+		return m.gom(self.hd, self.qc, tu, den, bo_app, self.hoan_den)
 
 	def nhac(self, vai, tu, den):
 		"""Chỗ số liệu của tháng còn thiếu, ghi lên phiếu để kế toán thấy."""
@@ -164,7 +165,7 @@ def _truoc(nguoi, ky, vai):
 			limit_page_length=0, ignore_permissions=True) if ky > m.KY_DAU else []:
 		k = doc_kq(p)
 		if k:
-			ra.append(dict({x: k.get(x) or 0 for x in ("ky", "vai", "thuong", "mua", "gt", "no_sau", "app_bo")}, mo=not cint(p.dong_bang)))
+			ra.append(dict({x: k.get(x) or 0 for x in ("ky", "vai", "thuong", "mua", "gt", "no_sau", "app_bo", "hoan_den")}, mo=not cint(p.dong_bang)))
 		elif cint(p.tu_khai):
 			ra.append({"ky": p.ky, "vai": vai, "thuong": int(flt(p.hoa_hong)), "mua": 0, "gt": 0, "no_sau": 0, "mo": not cint(p.dong_bang)})
 	return ra
@@ -195,16 +196,15 @@ def _cac_giu(nguoi, vai, giu):
 		if x["nguoi"] == nguoi and x.get("den") and m.ngay(x["den"]) < giu[0]]
 
 
-def _thu_hoi(nguoi, vai, giu, ky, truoc):
-	"""Tiền thu lại vì đơn của các kỳ đã quyết toán bị trả hàng, tính từ sau phiếu gần nhất của người này. Gồm kỳ trước
-	của chính vị trí đang giữ và các lần giữ vị trí trước."""
-	cac = _cac_giu(nguoi, vai, giu)
-	hom = m.dau_ky_tinh(vai, ky) - datetime.timedelta(days=1)
-	gan = max([m.ky_truoc(ky)] if not truoc else [p["ky"] for p in truoc])
-	tu, den = m.dau_cuoi(gan)[1], m.dau_cuoi(ky)[1]
-	viec = [(vai, (giu[0], hom), tu)] + [(v, g, m.dau_cuoi(max(gan, g[1].strftime("%Y-%m")))[1]) for v, g in cac[1:]]
+def _thu_hoi(nguoi, vai, giu, ky, truoc, den):
+	"""Tiền thu lại vì đơn của các kỳ đã quyết toán bị trả hàng, tính từ sau các tờ mà phiếu gần
+	nhất đã trừ tới hết ngày `den`. Gồm kỳ trước của chính vị trí đang giữ và các lần giữ vị trí trước."""
+	if not truoc:
+		return 0
+	cac, tu = _cac_giu(nguoi, vai, giu), m.hoan_toi(truoc[-1])
+	viec = [(vai, (giu[0], m.dau_ky_tinh(vai, ky) - datetime.timedelta(days=1)))] + cac[1:]
 	# Chỉ đọc lại cả kỳ cũ khi thật có tờ trả hàng của kỳ đó.
-	goc = [h["goc"] for h in doc_hoa_don(tu, den)[0] if h.get("goc") and h["ngay"] > str(tu) and (any(m.trong(h["goc"], g) for _v, g, _t in viec)
+	goc = [h["goc"] for h in doc_hoa_don(tu, den)[0] if h.get("goc") and h["ngay"] > str(tu) and (any(m.trong(h["goc"], g) for _v, g in viec)
 		or (h["mua"] and m.mua_cua(h["goc"]) != m.mua_cua(ky) and any(m.trong(h["goc"], g) for _v, g in cac)))]
 	if not goc:
 		return 0
@@ -212,7 +212,7 @@ def _thu_hoi(nguoi, vai, giu, ky, truoc):
 	hd, _kr = doc_hoa_don(dau, den)
 	qc = doc_quang_cao(dau, den)
 	muc = lambda k: m.muc_cua(ds_ban(), k)
-	return sum(m.thu_hoi(v, g, hd, qc, muc, truoc, t, den) for v, g, t in viec) + m.thu_hoi_mua(cac, hd, muc, truoc, tu, den, m.mua_cua(ky))
+	return sum(m.thu_hoi(v, g, hd, qc, muc, truoc, tu, den) for v, g in viec) + m.thu_hoi_mua(cac, hd, muc, truoc, tu, den, m.mua_cua(ky))
 
 
 def ly_do_cho(doc, khoa=False):
@@ -250,10 +250,11 @@ def tinh(nguoi, vai, giu, ky, so=None, app_bo=0):
 	truoc = _truoc(nguoi, ky, vai)
 	bo = {p["ky"] for p in truoc if p.get("app_bo")} | ({ky} if app_bo else set())
 	gt, don = _gioi_thieu(nguoi, ky)
-	kq = m.tinh_phieu(vai, ky, giu, lambda a, b: so.gom(a, b, bo, (max(giu[0], m.dau_ky_tinh(vai, ky)), giu[1])), m.muc_cua(ds_ban(), ky), truoc, gt, _nghi_viec(nguoi),
-		thu=_thu_hoi(nguoi, vai, giu, ky, truoc), mua_ca=m.mua_duoc(_cac_giu(nguoi, vai, giu), so.hd, lambda k: m.muc_cua(ds_ban(), k), m.mua_cua(ky), so.den, so.den))
+	kq = m.tinh_phieu(vai, ky, giu, lambda a, b: so.gom(a, b, bo), m.muc_cua(ds_ban(), ky), truoc, gt, _nghi_viec(nguoi),
+		thu=_thu_hoi(nguoi, vai, giu, ky, truoc, so.hoan_den), mua_ca=m.mua_duoc(_cac_giu(nguoi, vai, giu), so.hd, lambda k: m.muc_cua(ds_ban(), k), m.mua_cua(ky), so.hoan_den, so.den))
 	if kq:
 		kq["app_bo"] = 1 if app_bo else 0
+		kq["hoan_den"] = str(so.hoan_den)
 		if app_bo:
 			kq["nhac"].append("Kế toán đã bỏ khoản app giao hàng của tháng này vì không đạt điều kiện huỷ đơn, điểm đánh giá.")
 		kq["nhac"] += so.nhac(vai, *m.giao(*m.dau_cuoi(ky), *giu))
@@ -336,7 +337,7 @@ def chay(chi_nguoi=None, hom_nay=None):
 	ra = {"ky": ky, "tao": [], "chuyen": [], "giu": [], "loi": []}
 	if not ds:
 		return ra
-	so = So(ky)
+	so = So(ky, hn)
 	for nguoi, vai, giu in ds:
 		frappe.db.savepoint("vgb_hh_may")
 		try:

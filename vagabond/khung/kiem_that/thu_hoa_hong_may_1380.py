@@ -59,7 +59,7 @@ def _canh(nguoi, nv=None):
 			raise AssertionError("Tháng giả của ca đã có hoá đơn: %s" % t)
 	with patch.object(m, "KY_DAU", "2001-03"), patch.object(lap, "_cf", lambda: {"nguoi": ds, "muc": []}), \
 			patch.object(so_don, "_ds_diem", lambda: DIEM), patch.object(kpi, "nowdate", lambda: "2001-04-10"), \
-			patch.object(kpi, "_nhan_vien_cua", lambda u: (nv or {}).get(u, "")), \
+			patch.object(lap, "nowdate", lambda: "2001-04-10"), patch.object(kpi, "_nhan_vien_cua", lambda u: (nv or {}).get(u, "")), \
 			patch.object(thong_bao, "gui", lambda *a, **k: chuong.append(a)), \
 			patch.object(thong_bao, "bao_cho_vai", lambda *a, **k: chuong.append(a)):
 		yield chuong
@@ -127,6 +127,20 @@ def _chuoi():
 		la("không đề nghị chi, không ghi sổ", (frappe.db.count(dc.DT), frappe.db.count("GL Entry")), (so_chi, so_gl))
 
 
+def _may(ky, vai, thuong):
+	return {"ky": ky, "vai": vai, "thuong": thuong, "mua": 0, "gt": 0, "no_sau": 0, "app_bo": 0, "dau_van": []}
+
+
+def _phieu_cu(u, vai, ky, thuong, tt_=kpi.TT_VAO_LUONG, dong=1, **may):
+	d = frappe.get_doc({"doctype": kpi.DT, "ky": ky, "tu_ngay": ky + "-01", "den_ngay": ky + "-28", "nguoi": u, "ten_nguoi": "Kiểm Phiếu Cũ",
+		"bo": vai, "hoa_hong": thuong, "hoa_hong_tho": thuong, "xep_loai": "Máy tính", "he_so": 1, "trang_thai": tt_, "dong_bang": dong,
+		"so_lieu": json.dumps({"may": dict(_may(ky, vai, thuong), **may)})})
+	d.flags.ignore_permissions = d.flags.vgb_kpi_buoc = True
+	d.insert(ignore_permissions=True)
+	nen._DA_TAO.append((d.doctype, d.name))
+	return d.name
+
+
 @ca("v1384 vẫn giữ vị trí, đơn tháng trước bị trả hàng: máy đọc đúng tờ gốc và thu lại đúng phần đã trả")
 @_sach
 def _tra_thang_sau():
@@ -136,10 +150,14 @@ def _tra_thang_sau():
 	with _canh([(ch, m.CUA_HANG)]):
 		goc = _to(ct, mon, 10 * TR, m.NHOM_BO, custom_pancake_id=_don(True))
 		_to(ct, mon, -4 * TR, m.NHOM_BO, is_return=1, return_against=goc, posting_date="2001-04-05")
-		kq = lap.tinh(ch, m.CUA_HANG, (lap.getdate("2001-01-01"), None), "2001-04")
-		la("5% của 4 triệu, chưa có gì để trừ thì mang sang", (kq["thu"], kq["hoa_hong"], kq["no_sau"], kq["so"]["bo_d1"]), (200000, 0, 200000, 0))
-		kq = lap.tinh(ch, m.CUA_HANG, (lap.getdate("2001-01-01"), None), "2001-03")
-		la("tháng 3 giữ nguyên số đã trả", (kq["thu"], kq["hoa_hong"]), (0, 500000))
+		tinh = lambda ky: lap.tinh(ch, m.CUA_HANG, (lap.getdate("2001-01-01"), None), ky)
+		thu = lambda: [(k["thu"], k["hoa_hong"], k["no_sau"], k["so"]["bo_d1"]) for k in [tinh("2001-04")]]
+		la("tháng 3 còn đang tính: trừ ngay, không ghi nợ (F2a)", [(k["thu"], k["hoa_hong"], k["hoan_den"]) for k in [tinh("2001-03")]], [(0, 300000, "2001-04-09")])
+		la("chưa trả đồng nào thì không thu", thu(), [(0, 0, 0, 0)])
+		ten = _phieu_cu(ch, m.CUA_HANG, "2001-03", 500000, hoan_den="2001-03-31")
+		la("đã trả 500.000 cho đơn 10 triệu, trả hàng 4 triệu: thu 200.000 (F2c), chưa có gì trừ thì mang sang", thu(), [(200000, 0, 200000, 0)])
+		frappe.db.set_value(kpi.DT, ten, "so_lieu", json.dumps({"may": dict(_may("2001-03", m.CUA_HANG, 300000), hoan_den="2001-04-09")}))
+		la("phiếu tháng 3 đã trừ tờ trả đó rồi thì không thu nữa", thu(), [(0, 0, 0, 0)])
 
 
 @ca("v1384 Bảng chỉ tiêu: lưu mức và người giữ giữ nguyên phần cấu hình khác, có nhật ký; hai người một vị trí bị chặn")
@@ -160,17 +178,11 @@ def _cho_ky_truoc():
 	u = _tk("Kiểm Nối Kỳ")
 
 	def dat(ky, tt_, thuong, dau, dong):
-		d = frappe.get_doc({"doctype": kpi.DT, "ky": ky, "tu_ngay": ky + "-01", "den_ngay": ky + "-28", "nguoi": u, "ten_nguoi": "Kiểm Nối Kỳ",
-			"bo": m.SALES, "hoa_hong": thuong, "hoa_hong_tho": thuong, "xep_loai": "Máy tính", "he_so": 1, "trang_thai": tt_, "dong_bang": dong,
-			"so_lieu": json.dumps({"may": {"ky": ky, "vai": m.SALES, "thuong": thuong, "mua": 0, "gt": 0, "no_sau": 0, "app_bo": 0, "dau_van": dau}})})
-		d.flags.ignore_permissions = d.flags.vgb_kpi_buoc = True
-		d.insert(ignore_permissions=True)
-		nen._DA_TAO.append((d.doctype, d.name))
-		return d.name
+		return _phieu_cu(u, m.SALES, ky, thuong, tt_, dong, dau_van=dau)
 	with patch.object(m, "KY_DAU", "2001-02"), patch.object(kpi, "nowdate", lambda: "2001-04-10"), \
 			patch.object(lap, "_cf", lambda: {"nguoi": [{"nguoi": u, "vai": m.SALES, "tu": "2001-02-01", "den": ""}]}):
 		truoc = dat("2001-02", kpi.TT_KE_TOAN, 6 * TR, [], 0)
-		sau = dat("2001-03", kpi.TT_KE_TOAN, 0, [["2001-02", m.SALES, 6 * TR, 0, 0, 0, 0]], 0)
+		sau = dat("2001-03", kpi.TT_KE_TOAN, 0, [["2001-02", m.SALES, 6 * TR, 0, 0, 0, 0, "2001-02-28"]], 0)
 		_chan("kỳ trước còn mở", lambda: kpi.duyet(sau), "chưa duyệt xong")
 		frappe.db.set_value(kpi.DT, truoc, {"dong_bang": 1, "trang_thai": kpi.TT_VAO_LUONG})
 		kpi.duyet(sau)
