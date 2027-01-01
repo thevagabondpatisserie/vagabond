@@ -402,12 +402,13 @@ def ds_mon(tu_khoa="", bat_dau=0, trang_thai="", nhom="", khoang=""):
 	"""Danh sách món thử cho ô Món đang thử: cùng phiếu với tab Món thử của Giá vốn tạm tính, nhưng nói về các lần thử.
 	Người không có quyền xem giá thì không nhận con số tiền nào."""
 	from vagabond import tim_kiem
+	from vagabond.bo_loc_luu import tri_sach
 
 	_kiem_xem()
 	gia = _xem_gia()
 	tu, bd = G.chuan_trang(tu_khoa, bat_dau)
 	_tt, nh, kh = G.chuan_loc_thu("", nhom, khoang)
-	tt = trang_thai if trang_thai in KET_LUAN else ""
+	tt = tri_sach(trang_thai, KET_LUAN)
 	loc = [["da_bo", "=", 0]]
 	moc = G.moc_khoang(kh, getdate())
 	if moc:

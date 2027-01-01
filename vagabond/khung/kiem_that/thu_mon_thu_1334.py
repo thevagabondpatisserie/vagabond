@@ -13,6 +13,7 @@ import frappe
 from frappe.utils import flt, now_datetime
 
 from vagabond import chung_tu, de_xuat_cong_thuc as dx, thu_mon as M, thu_mon_thuan as T, xuat_kho, xuat_noi_bo
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, chu_thu, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_giay_bep_so_banh_1249 import _la
 from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _gl, _so, _tk, _tt_bep
@@ -110,6 +111,7 @@ def _tron():
 		if len(ds) != 1:
 			return
 		lan = ds[0].name
+		la("lọc nhiều trạng thái và loại trừ", [[x["name"] for x in M.ds_mon(o.ten, trang_thai=v)["ds"]] for v in ("dat|bo", "dat|dang_thu", "!dang_thu")], [[], [ds[0].mon], []])
 		dung("mã tờ đúng khuôn máy nhận", bool(T.RE_MA_TO.match(lan)))
 		p = o.phieu(lan)
 		la("một phiếu", len(p), 1)
@@ -234,3 +236,7 @@ def _quyen():
 			r = _la(ktt, lambda: M.mot_lan(lan.name))
 			la("giám đốc thấy tiền theo giá kho", isinstance(r, dict) and "tien" in r, True)
 		la("ảnh riêng tư", frappe.get_all("File", filters={"attached_to_name": lo}, pluck="is_private"), [1])
+
+
+# Cài đặt kho và Cài đặt của tiệm là bản riêng của ca: bản thật không bị đọc hay ghi, khung so lại tabSingles sau từng ca.
+nen.cai_dat_rieng_cho_tep(__name__, "Stock Settings", "Vagabond Settings")

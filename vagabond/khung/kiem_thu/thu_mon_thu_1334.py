@@ -182,8 +182,47 @@ def _to():
 def _nhan_ra():
 	v = {"to": [{"loai": "thu_mon", "anh": 2, "ten": "Tart"}, {"loai": "khac", "anh": 1}]}
 	la("đúng ảnh", GB.anh_thu_mon(v, 2, []), [2])
+	la("một tờ hai ảnh", GB.anh_thu_mon({"to": [{"loai": "thu_mon", "anh": [1, 2]}, {"loai": "khac", "anh": 3}]}, 3, []), [1, 2])
+	la("máy chỉ nói ảnh đầu: ảnh chưa xếp vào tờ nào cũng đọc kỹ, ảnh đã là giấy khác thì không", GB.anh_thu_mon({"to": [{"loai": "thu_mon", "anh": 1}, {"loai": "so_lenh", "anh": 3}]}, 3, []), [1, 2])
 	la("số ảnh bịa", GB.anh_thu_mon({"to": [{"loai": "thu_mon", "anh": 7}]}, 2, []), [1, 2])
 	la("không có tờ thử", GB.anh_thu_mon({"to": [{"loai": "khac", "anh": 1, "ten": ""}]}, 2, ["Tart"]), [])
+
+
+@ca("v1337 một tờ thử chụp nửa trên và nửa dưới: cả hai ảnh tới tay bước đọc kỹ, ảnh giấy khác thì không")
+def _hai_nua():
+	import json
+	from unittest.mock import patch
+
+	from vagabond import giay_bep_zalo as Q, thu_mon as M
+	from vagabond.khung.kiem_thu.thu_giay_bep_zalo_1251 import TR, _chay, _kho_nhom, _q, _tin
+
+	for tra in ([{"loai": "thu_mon", "ten": "Tart", "anh": 1}, {"loai": "khac", "anh": 3}], [{"loai": "thu_mon", "ten": "Tart", "anh": [1, 2]}, {"loai": "khac", "anh": 3}]):
+		kho, nhan = _kho_nhom(), []
+		with _q(kho):
+			Q.luu_nhom(json.dumps([x["k"] for x in Q.khung()["ds"] if x["ten"] == "Nhóm Bếp Giả"]))
+		kho.tin["pzl_g_%s_70" % TR[4:]] = [_tin("h1", "", 900, attachments=[{"type": "photo", "url": "https://a.test/%s.jpg" % k} for k in ("tren", "duoi", "meo")])]
+		with patch.object(M, "nhan_anh", lambda tep, luc: nhan.append([b.decode().rsplit("/", 1)[1] for b, _l, _k in tep])), patch.object(M, "ten_dang_thu", lambda: []):
+			_chay(kho, tra)
+		la("hai nửa, không có ảnh khác", nhan, [["tren.jpg", "duoi.jpg"]])
+
+
+@ca("v1337 Món đang thử: chọn nhiều trạng thái và loại trừ đều lọc thật ở máy chủ, giá trị lạ thì bỏ")
+def _loc_nhieu():
+	from types import SimpleNamespace
+	from unittest.mock import patch
+
+	from vagabond import tim_kiem, thu_mon as M
+	from vagabond.khung.kiem_thu.nen import Doi
+
+	mon = [Doi({"name": n, "ten_mon": n, "nhom": ""}) for n in ("m-chua", "m-dang", "m-dat")]
+	lan = [Doi({"name": "L-" + m, "mon": m, "trang_thai": T.DA_DOC, "chot": c, "dong": "[]"}) for m, c in (("m-dang", "Sửa tiếp"), ("m-dat", "Đạt"))]
+	gia = SimpleNamespace(get_all=lambda dt, **k: list(mon if dt == M.DT_MON else lan))
+	with patch.object(M, "frappe", gia), patch.object(M, "_kiem_xem", lambda: None), patch.object(M, "_xem_gia", lambda: False), patch.object(M, "_gon", lambda r: {}), \
+			patch.object(M, "_vai", lambda: set()), patch.object(M, "_dem_cho", lambda: 0), patch.object(M, "getdate", lambda *a: NAY), patch.object(M.G, "_nhom_ban", lambda: []), \
+			patch.object(tim_kiem, "them_loc", lambda loc, *a: loc):
+		ra = {v: ([x["name"] for x in M.ds_mon(trang_thai=v)["ds"]], M.ds_mon(trang_thai=v)["trang_thai"]) for v in ("", "dat", "dat|dang_thu", "!chua_thu", "la|dat", "la")}
+	la("kết quả", ra, {"": (["m-chua", "m-dang", "m-dat"], ""), "dat": (["m-dat"], "dat"), "dat|dang_thu": (["m-dang", "m-dat"], "dat|dang_thu"),
+		"!chua_thu": (["m-dang", "m-dat"], "!chua_thu"), "la|dat": (["m-dat"], "dat"), "la": (["m-chua", "m-dang", "m-dat"], "")})
 
 
 @ca("v1337 quyền: vai đặt hàng, Sales, quầy không có ô R&D; mọi cửa của thu_mon đều kiểm quyền trước khi trả lời")
