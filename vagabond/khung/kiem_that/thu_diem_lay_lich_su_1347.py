@@ -74,3 +74,38 @@ def _lich_su():
 		E.mo(ma)
 		la("mở xem không đổi đơn", frappe.db.get_value("Vagabond So Don", ma, "modified"), sua)
 		la("không chứng từ", _so_sach(ma), (0, 0, 0))
+
+
+@ca("v1371 thật: lịch sử phân công đọc đúng vết lưu của vận đơn, có người bấm; lượt hệ thống ghi Hệ thống; chỉ đọc nên vận đơn giữ nguyên")
+def _lich_su_gan():
+	banh = _banh(270000)
+	with _hai_tiem():
+		d = _len(_p(banh, tai_quay=1, dia_chi="", phi_giao=0, giam=0))
+		if not d:
+			return
+		ma = d["ma"]
+		_keo()
+		rut = lambda: [x["cau"] for x in E.mo(ma)["don"]["lan_gan"]]  # noqa: E731
+		la("mới lập", rut(), ["Lập vận đơn, khách hẹn tự lấy"])
+		# Bench chạy bằng Administrator: đổi người ghi trên vết của riêng vận đơn này để thử tên người bấm.
+		khong_nem("gắn điểm", lambda: vd.gan_shipper(_vd(ma).name, diem="KT966"))
+		vet = frappe.get_all("Version", filters={"ref_doctype": "Van Don", "docname": _vd(ma).name}, pluck="name")
+		la("có vết lưu", len(vet), 1)
+		la("hệ thống", [(x["cau"], x["ai"]) for x in E.mo(ma)["don"]["lan_gan"]][1:], [("Khách lấy tại KT966", "")])
+		for n in vet:
+			frappe.db.set_value("Version", n, "owner", "nguoi.kt1371@vi-du.test", update_modified=False)
+		la("người bấm", [(x["cau"], x["ai"]) for x in vd.dau_chong_nham(_vd(ma).name)["lan_gan"]][1:], [("Khách lấy tại KT966", "nguoi.kt1371@vi-du.test")])
+		x = _vd(ma)
+		vd.nhat_ky.ghi("van_don", ma, "Van Don", x.name, "huy don khi dang giao", "trang_thai", "Đang giao", "Huỷ")
+		la("lời báo huỷ giữa đường không thành lần đổi", len(E.mo(ma)["don"]["lan_gan"]), 2)
+		vd.nhat_ky.ghi_nhieu("van_don", ma, "Van Don", x.name, "sua theo don", {"cach_nhan": ("Tự lấy", "Giao tận nơi"), "diem_pickup": ("KT966", "")})
+		la("đơn đổi cách nhận thì nói rõ", E.mo(ma)["don"]["lan_gan"][-1]["cau"], "Đơn đổi sang giao tận nơi. Gỡ điểm lấy KT966")
+		E._vet(ma, "Sửa đơn: Đổi sang giao tận nơi")
+		c = frappe.get_all("Comment", filters={"reference_doctype": "Vagabond So Don", "reference_name": ma, "content": "Sửa đơn: Đổi sang giao tận nơi"}, pluck="name")
+		la("một vết sửa đơn", len(c), 1)
+		frappe.db.set_value("Comment", c[0], {"owner": "nguoi.kt1371@vi-du.test", "creation": frappe.utils.add_to_date(None, minutes=-1)}, update_modified=False)
+		la("đơn có người sửa thì ghi tên người đó", E.mo(ma)["don"]["lan_gan"][-1]["ai"], "nguoi.kt1371@vi-du.test")
+		sua = frappe.db.get_value("Van Don", _vd(ma).name, "modified")
+		E.mo(ma)
+		la("mở xem không đổi vận đơn", frappe.db.get_value("Van Don", _vd(ma).name, "modified"), sua)
+		la("không chứng từ", _so_sach(ma), (0, 0, 0))

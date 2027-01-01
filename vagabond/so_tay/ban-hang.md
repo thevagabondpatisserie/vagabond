@@ -5042,6 +5042,22 @@ Từ khoá: lịch sử thanh toán, ngày trả tiền, khách trả lúc nào,
 - Dòng có chữ Sales ghi là khoản bấm [[Ghi đã trả]], giờ là lúc bấm.
 - Chưa rõ ngày: khoản được ghi thẳng lúc lên đơn, không có giao dịch kèm theo.
 
+## Đơn hàng: lịch sử phân công của vận đơn
+Từ khoá: ai phân công, tự gắn, khách tự lấy, người giao, lịch sử vận đơn, gắn nhầm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Đơn hàng | Lịch sử phân công |
+
+**Các bước**
+1. Mở Đơn hàng, bấm vào đơn. Đơn không có mã VGB thì mở tiếp [[Chi tiết vận đơn]].
+2. Kéo xuống dưới các nút, bấm dòng Lịch sử phân công. Mỗi dòng là một lần: giờ, việc đã làm, người bấm.
+
+**Lưu ý**
+- Có người sửa đơn sang giao tận nơi hay tự lấy thì thẻ vận đơn đổi theo. Dòng đó ghi tên người đã sửa đơn.
+- Dòng ghi Hệ thống là hệ thống làm theo đơn mà không có người bấm, ví dụ lúc lập vận đơn.
+- Khách hẹn tự lấy thì vận đơn ghi Khách tự lấy ngay từ lúc lập. Vẫn phải bấm [[Phân công giao hàng]] để chọn cửa hàng.
+
 ## Đơn hàng: khách đổi cửa hàng lấy bánh
 Từ khoá: tự lấy, đổi điểm lấy, sai cửa hàng, District 1, Sales Online, Tân Bình, 307/1
 
