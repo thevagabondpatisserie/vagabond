@@ -20,13 +20,15 @@ def execute(tep=TEP):
 	cu = frappe.get_site_path("public", "files", tep)
 	cat = frappe.get_site_path("private", "files", "cu-v1334-" + tep)
 	try:
-		if not thay_ruot(cu, moi, cat):
+		if not os.path.isfile(cu):
 			return
+		thay_ruot(cu, moi, cat)
 	except OSError as loi:
 		print("v1334: chưa thay được hình xem trước cũ:", loi)
 		return
 	with open(moi, "rb") as f:
 		ruot = f.read()
+	# Ghi cả khi tệp đã mang hình mới: lượt trước có thể đổi xong tệp rồi mới lỗi ở bước này.
 	# Frappe nhận ra tệp trùng bằng mã băm: để mã cũ thì ai tải lại đúng hình cũ sẽ bị trỏ nhầm sang hình mới.
 	for ten in frappe.get_all("File", filters={"file_url": "/files/" + tep}, pluck="name"):
 		frappe.db.set_value("File", ten, {"content_hash": hashlib.md5(ruot, usedforsecurity=False).hexdigest(), "file_size": len(ruot)}, update_modified=False)
@@ -37,11 +39,16 @@ def thay_ruot(cu, moi, cat):
 	if not os.path.isfile(cu) or _doc(cu) == _doc(moi):
 		return False
 	if not os.path.exists(cat):
-		shutil.copyfile(cu, cat)
-	tam = cu + ".v1334"
-	shutil.copyfile(moi, tam)
-	os.replace(tam, cu)
+		_chep(cu, cat)
+	_chep(moi, cu)
 	return True
+
+
+def _chep(tu, den):
+	"""Chép ra tệp tạm rồi đổi tên: đứt giữa chừng không để lại tệp dở ở địa chỉ thật."""
+	tam = den + ".v1334"
+	shutil.copyfile(tu, tam)
+	os.replace(tam, den)
 
 
 def _doc(duong):

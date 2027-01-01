@@ -25,6 +25,9 @@ def thay_hinh():
 		d = frappe.db.get_value("File", f.name, ["file_url", "content_hash", "file_size"], as_dict=True)
 		la("ruột mới, bản cũ cất nguyên", (V._doc(cu) == moi, V._doc(cat) == goc), (True, True))
 		la("địa chỉ giữ, cỡ đúng, mã băm đổi", (d.file_url, d.file_size, d.content_hash != bam), (f.file_url, len(moi), True))
+		frappe.db.set_value("File", f.name, {"content_hash": bam, "file_size": 1}, update_modified=False)
+		V.execute(tep)
+		la("tệp đã mới mà bản ghi còn cũ: chạy lại thì bản ghi đúng", tuple(frappe.db.get_value("File", f.name, ["content_hash", "file_size"])), (d.content_hash, len(moi)))
 		V.execute("khong-co-1334.jpg")
 		la("tệp thật của site nguyên vẹn", V._doc(that) if os.path.isfile(that) else None, truoc)
 	finally:
