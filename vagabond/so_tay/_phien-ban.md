@@ -13,8 +13,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1341
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
-Mới: Khách xin đổi giờ hoặc địa chỉ thì ô đơn nhấp nháy viền đỏ, nhãn ghi rõ xin đổi giờ giao hay địa chỉ. Trang khách tách riêng ô giờ, ô địa chỉ. Đầu màn Đơn hàng có dòng đếm, bấm Xem là ra đúng các đơn đó. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
-Việc Sales / Quầy: Thấy ô đơn nhấp nháy thì mở đơn, sửa giờ hoặc địa chỉ, gọi hay nhắn khách rồi bấm Đã báo lại khách (trước là Đã sắp xếp), ô đơn thôi nháy. Kịp tới đâu làm tới đó. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Khách xin đổi thì ô đơn nhấp nháy đỏ, nhãn ghi rõ đổi giờ giao hay địa chỉ. Trang khách có ô riêng cho giờ và địa chỉ. Đầu màn Đơn hàng bấm Xem là lọc các đơn đó. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Thấy ô đơn nhấp nháy thì mở đơn, sửa giờ hoặc địa chỉ, gọi hay nhắn khách rồi bấm Đã báo lại khách (trước là Đã sắp xếp). | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 
 ## v1318
 - Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
