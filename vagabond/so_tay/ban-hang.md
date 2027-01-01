@@ -1692,11 +1692,12 @@ Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xa
 | Mã ... là cuốc đã gọi từ hệ thống cho đơn ... | Xem lại mã trên app của hãng |
 
 **Lưu ý**
-- Cước tự chia theo km từng chặng, ảnh không có km thì chia đều. Cộng lại đúng bằng cước thực trả.
-- Máy tính hỏi quyền đọc phần vừa chép thì bấm Cho phép, lần sau hệ thống tự điền link.
+- Dưới ô link có khung ghi xe giao cho ai: xanh là đúng đơn, vàng nên so lại, đỏ nhầm khách bấm [[Chuyển sang đơn ...]].
+- Cước tự chia theo km, thiếu km thì chia đều.
+- Máy tính hỏi quyền đọc phần vừa chép thì bấm Cho phép.
 - Thiếu mã hay cước vẫn lưu được, bổ sung bằng [[Sửa cuốc xe]].
-- Chuyển đơn sang người giao khác thì đơn tự rời cuốc.
-- Đang ghi dở mà máy tắt: mở lại đơn để làm tiếp.
+- Đổi người giao thì đơn tự rời cuốc.
+- Đang ghi dở: mở lại đơn để làm tiếp.
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver
