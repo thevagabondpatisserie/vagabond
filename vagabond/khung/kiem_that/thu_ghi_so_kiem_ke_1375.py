@@ -34,6 +34,11 @@ def _se(cty, kho, ma, so, ngay, gio, gia=400):
 	return se
 
 
+def _moi_so(cty, kho, ngay):
+	"""Site trắng chưa có dòng sổ kho nào thì ERPNext coi phiếu kiểm kê là tồn đầu kỳ và đòi tài khoản khác."""
+	_se(cty, kho, _mon("NVLT-KT1375M"), 1, ngay, "00:10:00")
+
+
 def _kk(kho, ngay, dong):
 	doc = frappe.get_doc({"doctype": "Phieu Kiem Ke", "kho": kho, "ngay_kiem": ngay, "pham_vi": "Tất cả", "trang_thai": "Đang kiểm",
 		"items": [{"item_code": m, "item_name": m, "dvt": "Gram", "so_luong": s, "da_dem": 1, "vgb_ly_do_lech": "lech_don_vi"} for m, s in dong]})
@@ -121,6 +126,7 @@ def _am_kho():
 def _tren_100():
 	cty, ngay = cong_ty(), NGAY()
 	kho = _kho_rieng(cty, "KK1375C")[0]
+	_moi_so(cty, kho, ngay)
 	dong = [(_mon("NVLT-KT1375C%03d" % i), 1) for i in range(101)]
 	doc = _kk(kho, ngay, dong)
 	kq = khong_nem("ghi sổ", lambda: kiem_ke.ghi_so(doc.name, _vao(cty, dong)))
@@ -138,6 +144,7 @@ def _ban_va():
 
 	cty, ngay = cong_ty(), NGAY()
 	kho = _kho_rieng(cty, "KK1375D")[0]
+	_moi_so(cty, kho, ngay)
 	a, b = _mon("NVLT-KT1375D1"), _mon("NVLT-KT1375D2")
 	tot = _kk(kho, ngay, [(b, 7)])
 	kq = kiem_ke.ghi_so(tot.name, _vao(cty, [(b, 7)]))
