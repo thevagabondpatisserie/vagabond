@@ -14,6 +14,7 @@ import frappe
 from frappe.utils import flt
 
 from vagabond import de_nghi_chi as dc
+from vagabond import gioi_thieu as gt
 from vagabond import hoa_hong_lap as lap
 from vagabond import hoa_hong_may as m
 from vagabond import kpi, so_don, thong_bao
@@ -130,3 +131,37 @@ def _cai_dat():
 		la("người giữ, nhật ký", ([x["nguoi"] for x in cf["may"]["nguoi"]], len(cf["may"]["nhat_ky"])), ([a], 2))
 		_chan("hai người một vị trí", lambda: kpi.luu_may(nguoi=json.dumps([{"nguoi": x, "vai": m.SALES, "tu": "2027-01-01", "den": ""}
 			for x in (a, b)])), "hai người")
+
+
+@ca("v1380 phiếu kỳ sau chờ phiếu kỳ trước chốt: còn mở thì không chuyển bước; kỳ trước đổi số thì phải tính lại; không rút ngược; giới thiệu không ghi đè phiếu máy")
+def _cho_ky_truoc():
+	u = _tk("Kiểm Nối Kỳ")
+
+	def dat(ky, tt_, thuong, dau, dong):
+		d = frappe.get_doc({"doctype": kpi.DT, "ky": ky, "tu_ngay": ky + "-01", "den_ngay": ky + "-28", "nguoi": u, "ten_nguoi": "Kiểm Nối Kỳ",
+			"bo": m.SALES, "hoa_hong": thuong, "hoa_hong_tho": thuong, "xep_loai": "Máy tính", "he_so": 1, "trang_thai": tt_, "dong_bang": dong,
+			"so_lieu": json.dumps({"may": {"ky": ky, "vai": m.SALES, "thuong": thuong, "mua": 0, "gt": 0, "no_sau": 0, "app_bo": 0, "dau_van": dau}})})
+		d.flags.ignore_permissions = d.flags.vgb_kpi_buoc = True
+		d.insert(ignore_permissions=True)
+		nen._DA_TAO.append((d.doctype, d.name))
+		return d.name
+	with patch.object(m, "KY_DAU", "2001-02"), patch.object(kpi, "nowdate", lambda: "2001-04-10"), \
+			patch.object(lap, "_cf", lambda: {"nguoi": [{"nguoi": u, "vai": m.SALES, "tu": "2001-02-01", "den": ""}]}):
+		truoc = dat("2001-02", kpi.TT_KE_TOAN, 6 * TR, [], 0)
+		sau = dat("2001-03", kpi.TT_KE_TOAN, 0, [["2001-02", m.SALES, 6 * TR, 0, 0, 0, 0]], 0)
+		_chan("kỳ trước còn mở", lambda: kpi.duyet(sau), "chưa duyệt xong")
+		frappe.db.set_value(kpi.DT, truoc, {"dong_bang": 1, "trang_thai": kpi.TT_VAO_LUONG})
+		kpi.duyet(sau)
+		la("kỳ trước chốt thì đi tiếp", frappe.db.get_value(kpi.DT, sau, "trang_thai"), kpi.TT_GIAM_DOC)
+		kq = json.loads(frappe.db.get_value(kpi.DT, truoc, "so_lieu"))
+		kq["may"]["thuong"] = 0
+		frappe.db.set_value(kpi.DT, truoc, "so_lieu", json.dumps(kq))
+		_chan("kỳ trước đổi số", lambda: kpi.duyet(sau), "đã đổi")
+		frappe.db.set_value(kpi.DT, sau, "dong_bang", 0)
+		with patch.object(gt, "_dong_thang", lambda ky=None, *a: ("2001-03", [])), patch.object(gt, "_phieu_thang", lambda ky: []), \
+				patch.object(gt, "ke_hoach_kpi", lambda *a: [{"viec": "cap_nhat", "nguoi": u, "so": 9 * TR, "don": [], "phieu": sau}]):
+			r = gt.dua_vao_kpi("2001-03")
+		la("giới thiệu không ghi đè phiếu máy", (len(r["giu"]), flt(frappe.db.get_value(kpi.DT, sau, gt.O_KPI_HH))), (1, 0.0))
+		frappe.db.set_value(kpi.DT, sau, {"dong_bang": 1, "trang_thai": kpi.TT_VAO_LUONG, "thang_luong": "2001-03"})
+		frappe.db.set_value(kpi.DT, truoc, "thang_luong", "2001-02")
+		_chan("rút kỳ trước khi kỳ sau đã chốt", lambda: kpi.tra_lai(truoc, "Ca kiểm"), "Rút phiếu kỳ đó trước")

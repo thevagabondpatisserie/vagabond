@@ -89,6 +89,11 @@ def giao(tu, den, tu2, den2):
 	return (a, b) if a <= b else None
 
 
+def trong(d, giu):
+	"""Ngày d nằm trong khoảng giữ vị trí (từ, tới hoặc None)."""
+	return str(giu[0]) <= str(d)[:10] <= str(giu[1] or "9999")
+
+
 def so_ngay(k):
 	return (k[1] - k[0]).days + 1 if k else 0
 
@@ -247,16 +252,23 @@ def nguoi_cua_ky(ds, ky):
 O_SO = ("bo_online", "bo_d1", "kem_online", "mua_online", "mua_d1", "app", "app_km", "shopee", "qc")
 
 
-def gom(hoa_don, quang_cao, tu, den, bo_app=()):
+def gom(hoa_don, quang_cao, tu, den, bo_app=(), giu=None, hoan_den=None):
 	"""Cộng hoá đơn và quảng cáo trong khoảng ngày.
 
 	hoa_don: [{ngay, kenh: dat|app|khac, shopee, d1, bo, mua, kem, tong, km}] đã có VAT, đã trừ giảm giá, không gồm phí
 	giao; tờ trả hàng mang số âm nên tự trừ ở tháng hoàn. quang_cao: {ngày: tiền}. bo_app: các tháng app giao hàng không
-	đạt điều kiện huỷ đơn, điểm đánh giá nên không tính."""
+	đạt điều kiện huỷ đơn, điểm đánh giá nên không tính.
+
+	giu: (từ, tới) người này giữ vị trí. Tờ trả hàng mang `goc` là ngày bán của đơn gốc; đơn bán lúc người khác giữ thì
+	trừ người đó, không trừ người này (F2b). hoan_den: tờ trả ghi sổ tới ngày này vẫn tính, dù đã qua `den`."""
 	ra = dict.fromkeys(O_SO, 0.0)
 	a, b = str(tu), str(den)
+	b_hoan = max(b, str(hoan_den or b))
 	for h in hoa_don or []:
-		if not a <= str(h["ngay"])[:10] <= b:
+		goc = h.get("goc") or ""
+		if not a <= str(h["ngay"])[:10] <= (b_hoan if goc else b):
+			continue
+		if goc and giu and not trong(goc, giu):
 			continue
 		if h["kenh"] == "app" and str(h["ngay"])[:7] in bo_app:
 			continue
@@ -331,12 +343,49 @@ def tinh_thuong(vai, so, m, he_moc):
 	return ra
 
 
-def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False, thang_le=False):
+def thu_hoi(vai, giu, hoa_don, quang_cao, muc, truoc, tu, den):
+	"""Hoa hồng phải thu lại của một vị trí ĐÃ THÔI GIỮ, vì đơn của thời gian đó bị trả hàng trong khoảng (tu, den].
+
+	Tính lại từng kỳ quyết toán hai lần, trước và sau các tờ trả đó, rồi lấy chênh lệch: trần, mốc áp đúng như lúc trả,
+	chạy lại bao nhiêu lần cũng ra một số (F2b, F2c). muc(ky): mức có hiệu lực ở kỳ đó, không phải mức đang dùng. truoc: phiếu cũ, để lấy khoản giới thiệu đã chiếm trần."""
+	ky = {}
+	for h in hoa_don or []:
+		if h.get("goc") and str(tu) < str(h["ngay"])[:10] <= str(den) and trong(h["goc"], giu):
+			k = str(h["goc"])[:7]
+			ky[tuple(cac_thang_quy(k)) if vai in THEO_QUY else (k,)] = 1
+	tong = 0
+	for cac in sorted(ky):
+		m = muc(cac[-1])
+		dau, cuoi = dau_cuoi(cac[0])[0], dau_cuoi(cac[-1])[1]
+		kt = giao(dau, cuoi, *giu)
+		he = float(len(cac)) * so_ngay(kt) / so_ngay((dau, cuoi))
+		cu = [p for p in truoc if p["ky"] in cac and p["vai"] == vai]
+		bo = [p["ky"] for p in cu if p.get("app_bo")]
+		con = max(0.0, m["tran_thang"] * (he if vai in THEO_QUY else 1.0) - sum(p["gt"] for p in cu))
+
+		def duoc(moc):
+			cua_ky = [h for h in hoa_don if not h.get("goc") or trong(h["goc"], kt) or trong(h["ngay"], kt)]
+			s = gom(cua_ky, quang_cao, kt[0], kt[1], bo, giu, moc)
+			t = min(con, sum(d["tien"] for d in tinh_thuong(vai, s, m, he)))
+			if vai in THEO_QUY:
+				dt = max(0.0, s["mua_online"] + (s["mua_d1"] if vai == MARKETING else 0.0))
+				t += min(m["tran_mua"], m["sl_mua" if vai == SALES else "mk_mua"] / 100.0 * dt)
+			return t
+		tong += max(0, int(round(duoc(tu) - duoc(den))))
+	return tong
+
+
+def dau_van(truoc):
+	"""Các số của phiếu kỳ trước mà phiếu này dựa vào. Đổi một số là phiếu này phải tính lại."""
+	return [[p["ky"], p["vai"]] + [int(p.get(k) or 0) for k in ("thuong", "mua", "gt", "no_sau", "app_bo")] for p in truoc]
+
+
+def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False, thang_le=False, thu=0):
 	"""Một phiếu của một người một kỳ.
 
 	giu: (ngày bắt đầu, ngày kết thúc hoặc None) giữ vị trí. doc_so(tu, den): số gom trong khoảng ngày.
 	truoc: các phiếu máy tính của người này ở các kỳ trước [{ky, vai, thuong, mua, gt, no_sau}], cũ trước mới sau.
-	thang_le: ô thử tính, bỏ phần quyết toán quý.
+	thang_le: ô thử tính, bỏ phần quyết toán quý. thu: tiền thu lại của vị trí đã giữ trước đây (thu_hoi).
 	Trả {dong, hoa_hong, truoc_tran, thuong, mua, no_dau, tru_no, no_sau, quyet_toan, nhac}. None nếu không giữ vị trí."""
 	dau, cuoi = dau_cuoi(ky)
 	kt = giao(dau, cuoi, giu[0], giu[1])
@@ -357,6 +406,8 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 		dong = tinh_thuong(vai, doc_so(*kq), m, heq)
 		tong, tran = sum(d["tien"] for d in dong), m["tran_thang"] * heq
 		da = sum(p["thuong"] for p in cu)
+		# Giới thiệu nằm trong trần (3.7): chỉ trả tới phần trần còn lại sau các khoản đã trả trong quý.
+		gt = min(gt, max(0.0, tran - da - sum(p["gt"] for p in cu)))
 		con = max(0.0, tran - gt - sum(p["gt"] for p in cu))
 		for d in dong:
 			d["ten"] += " (cả quý)"
@@ -368,10 +419,14 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 	else:
 		dong = tinh_thuong(vai, so, m, he)
 		tong, tran = sum(d["tien"] for d in dong), m["tran_thang"] * (he if vai in THEO_QUY else 1.0)
+		gt = min(gt, tran)
 		con = max(0.0, tran - gt)
 		if tong > con:
 			dong.append(_dong("Vượt trần tháng", "trần %s đ, gồm cả hoa hồng giới thiệu" % tien(tran), con - tong))
 		thuong = int(round(min(tong, con)))
+	if float(gioi_thieu or 0) > gt:
+		nhac.append("Hoa hồng giới thiệu %s đ vượt trần nên chỉ trả %s đ. Phần còn lại chỉ ghi nhận, muốn trả thêm thì giám đốc duyệt thưởng riêng."
+			% (tien(float(gioi_thieu)), tien(gt)))
 	if he < 1:
 		nhac.append("Giữ vị trí %d trên %d ngày của tháng, mốc tính theo số ngày." % (so_ngay(kt), so_ngay((dau, cuoi))))
 
@@ -393,7 +448,9 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 			nhac.append("Khoản app giao hàng cần huỷ đơn không quá 3% và điểm đánh giá từ 4,7. Máy chưa đọc được hai số này, kế toán xem trên app, không đạt thì bấm Bỏ khoản app.")
 
 	no_dau = int(truoc[-1]["no_sau"]) if truoc else 0
-	duoc = thuong + mua
+	if thu:
+		dong.append(_dong("Trả hàng của đơn bán khi giữ vị trí trước", "tính lại kỳ đã trả hoa hồng, trừ phần chênh", -thu))
+	duoc = thuong + mua - int(thu)
 	tru = min(no_dau, max(0, duoc))
 	no_sau = no_dau - tru + max(0, -duoc)
 	if tru:
@@ -404,5 +461,5 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 	elif no_sau:
 		nhac.append("Chi thừa %s đ, trừ dần vào hoa hồng các kỳ sau, không trừ lương." % tien(no_sau))
 	return {"vai": vai, "ky": ky, "dong": dong, "hoa_hong": max(0, duoc - tru), "truoc_tran": int(round(tong)) + mua,
-		"thuong": thuong, "mua": mua, "gt": int(round(gt)), "no_sau": no_sau, "quyet_toan": 1 if quyet else 0, "so": {k: int(round(v)) for k, v in so.items()},
+		"thuong": thuong, "mua": mua, "gt": int(round(gt)), "thu": int(thu), "dau_van": dau_van(truoc), "no_sau": no_sau, "quyet_toan": 1 if quyet else 0, "so": {k: int(round(v)) for k, v in so.items()},
 		"nhac": nhac}

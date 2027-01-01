@@ -1036,10 +1036,18 @@ def duyet(ma=None, ghi_chu=None):
 	if not duoc:
 		frappe.throw(vi_sao)
 	nhac = ""
+	may = doc.bo in hoa_hong_may.VAI
+	if may and doc.trang_thai in (TT_KE_TOAN, TT_GIAM_DOC):
+		cho = hoa_hong_lap.ly_do_cho(doc, khoa=True)
+		if cho:
+			frappe.throw(cho)
 	if doc.trang_thai == TT_QUAN_LY:
-		if doc.bo in hoa_hong_may.VAI:
+		if may:
 			if not hoa_hong_lap.tinh_vao(doc):
 				frappe.throw("Người này không còn giữ vị trí có hoa hồng trong kỳ %s. Xem lại ở Bảng chỉ tiêu." % doc.ky)
+			cho = hoa_hong_lap.ly_do_cho(doc, khoa=True)
+			if cho:
+				frappe.throw(cho)
 		else:
 			tinh_lai(doc)
 		if cint(doc.con_thieu):
@@ -1182,6 +1190,11 @@ def _rut_khoi_luong(doc):
 	if int(luong_ky._ky_khoa_dong(doc.thang_luong).khoa or 0):
 		frappe.throw("Lương tháng %s đã chốt và gửi đi, không rút phiếu này được nữa. Sai thì điều chỉnh ở kỳ sau."
 			% ttnb_thuong.nhan_thang(doc.thang_luong))
+	sau = frappe.get_all(DT, filters={"nguoi": doc.nguoi, "ky": [">", doc.ky], "bo": ["in", list(hoa_hong_may.VAI)], "dong_bang": 1,
+		"trang_thai": ["!=", TT_HUY]}, pluck="ky", ignore_permissions=True) if doc.ky >= hoa_hong_may.KY_DAU else []
+	if sau:
+		frappe.throw("Phiếu kỳ %s đã chốt và đã trừ theo số của phiếu này. Rút phiếu kỳ đó trước." % ", ".join(
+			x[5:7] + "/" + x[:4] for x in sorted(sau)))
 	doc.trang_thai = TT_GIAM_DOC
 	doc.dong_bang = 0
 	doc.thang_luong = doc.nhan_vien = None

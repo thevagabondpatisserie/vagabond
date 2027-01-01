@@ -141,6 +141,41 @@ def _bo_app():
 	la("không bỏ tháng nào", m.gom(hd, {}, "2027-01-01", "2027-03-31")["app"], 2000000)
 
 
+def _ban(ngay, trieu, goc=None):
+	d = m.xep_hoa_don(_hd(posting_date=ngay), [{"item_code": "A", "item_group": m.NHOM_BO, "amount": trieu * TR}])
+	return dict(d, goc=goc) if goc else d
+
+
+@ca("v1380 trả hàng sau khi đổi người: trừ người đã hưởng đơn đó, không trừ người mới; chạy lại không trừ hai lần")
+def _tra_sau_ban_giao():
+	hd = [_ban("2027-01-10", 800), _ban("2027-02-10", 700), _ban("2027-02-20", -100, "2027-01-10"), _ban("2027-03-05", -50, "2027-01-10")]
+	a, b = (D(2027, 1, 1), D(2027, 1, 31)), (D(2027, 2, 1), None)
+	muc = lambda ky: dict(m.MUC)
+	la("người mới tháng 2", m.tinh_phieu(m.SALES, "2027-02", b, lambda t, d: m.gom(hd, {}, t, d, (), b), dict(m.MUC))["hoa_hong"], 3 * TR)
+	# Tháng 1: mốc theo quý 1.800 x 31/90 = 620 triệu; 3% x 180 = 5,4 triệu. Trả 100 thì còn 2,4, trả thêm 50 thì còn 0,9.
+	thu = lambda t, d: m.thu_hoi(m.SALES, a, hd, {}, muc, [], t, d)
+	la("thu đúng người cũ, từng tháng", (thu("2027-01-31", "2027-02-28"), thu("2027-02-28", "2027-03-31")), (3 * TR, 1500000))
+	la("gộp hai tháng bằng tổng", thu("2027-01-31", "2027-03-31"), 4500000)
+	la("không có hàng trả mới thì 0", thu("2027-03-31", "2027-04-30"), 0)
+	k = m.tinh_phieu(m.CUA_HANG, "2027-02", (D(2027, 2, 1), None), _so(bo_d1={"2027-02-10": 20}), dict(m.MUC), thu=3 * TR)
+	la("trừ vào hoa hồng vị trí mới, còn lại mang sang", (k["hoa_hong"], k["no_sau"]), (0, 2 * TR))
+	la("trả hàng trong tháng thôi giữ trừ ngay", m.gom([_ban("2027-01-05", 100), _ban("2027-01-25", -40, "2027-01-05")], {}, "2027-01-01",
+		"2027-01-15", (), (D(2027, 1, 1), D(2027, 1, 15)), "2027-01-31")["bo_online"], 60 * TR)
+
+
+@ca("v1380 giới thiệu nằm trong trần: một mình cũng không quá 6 triệu một tháng, 18 triệu một quý")
+def _tran_gioi_thieu():
+	giu, doc = (D(2027, 1, 1), None), _so(bo_online={"2027-01-10": 1000})
+	k = m.tinh_phieu(m.SALES, "2027-01", giu, doc, dict(m.MUC), (), 7 * TR)
+	la("giới thiệu 7 triệu chỉ trả 6", (k["gt"], k["thuong"]), (6 * TR, 0))
+	dung("phiếu ghi phần vượt", any("vượt trần" in x for x in k["nhac"]))
+	cu = [{"ky": ky, "vai": m.SALES, "thuong": 6 * TR, "mua": 0, "gt": 0, "no_sau": 0} for ky in Q1[:2]]
+	k = m.tinh_phieu(m.SALES, "2027-03", giu, _so(), dict(m.MUC), cu, 20 * TR)
+	la("quý: 12 triệu đã trả, giới thiệu chỉ còn 6", k["gt"], 6 * TR)
+	la("phần đã trả thừa thành nợ", k["no_sau"], 12 * TR)
+	la("đổi số kỳ trước thì dấu vân đổi", m.dau_van(cu) == m.dau_van([dict(cu[0], thuong=0), cu[1]]), False)
+
+
 @ca("v1380 đổi mức: Sales, Marketing từ đầu quý sau, cửa hàng từ đầu tháng sau; số 0 khác ô trống; phiếu tháng cũ giữ mức cũ")
 def _doi():
 	la("ngày áp", [str(m.hieu_luc_som_nhat(n, "2027-02-10")) for n in ("chung", m.SALES, m.CUA_HANG)], ["2027-04-01", "2027-04-01", "2027-03-01"])

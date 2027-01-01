@@ -99,6 +99,8 @@ def doc_hoa_don(tu, den):
 		ma = str((g or h).custom_pancake_id or "")
 		co_bo = any(x.item_group == m.NHOM_BO and flt(x.amount) for x in mon.get(g.name, [])) if g else None
 		d = m.xep_hoa_don(h, mon.get(h.name), diem.get(ma, ""), co_bo)
+		if cint(h.is_return):
+			d["goc"] = str((g or h).posting_date)[:10]
 		ra.append(d)
 		if d["kenh"] == "dat" and d["bo"] and ma not in diem:
 			khong_ro[d["ngay"]] = khong_ro.get(d["ngay"], 0) + d["bo"]
@@ -121,8 +123,9 @@ class So:
 		self.hd, self.khong_ro = doc_hoa_don(self.tu, self.den)
 		self.qc = doc_quang_cao(self.tu, self.den)
 
-	def gom(self, tu, den, bo_app=()):
-		return m.gom(self.hd, self.qc, tu, den, bo_app)
+	def gom(self, tu, den, bo_app=(), giu=None):
+		# Thôi giữ giữa tháng: đơn của mình trả lại tới cuối tháng vẫn trừ ngay vào phiếu cuối này.
+		return m.gom(self.hd, self.qc, tu, den, bo_app, giu, self.den if giu and giu[1] and den >= giu[1] else None)
 
 	def nhac(self, vai, tu, den):
 		"""Chỗ số liệu của tháng còn thiếu, ghi lên phiếu để kế toán thấy."""
@@ -156,13 +159,13 @@ def _truoc(nguoi, ky, vai):
 
 	ra = []
 	for p in frappe.get_all(kpi.DT, filters={"nguoi": nguoi, "ky": ["between", [m.KY_DAU, m.ky_truoc(ky)]],
-			"trang_thai": ["!=", kpi.TT_HUY]}, fields=["ky", "bo", "tu_khai", "hoa_hong", "so_lieu"], order_by="ky asc",
+			"trang_thai": ["!=", kpi.TT_HUY]}, fields=["ky", "bo", "tu_khai", "hoa_hong", "so_lieu", "dong_bang"], order_by="ky asc",
 			limit_page_length=0, ignore_permissions=True) if ky > m.KY_DAU else []:
 		k = doc_kq(p)
 		if k:
-			ra.append({x: k.get(x) or 0 for x in ("ky", "vai", "thuong", "mua", "gt", "no_sau", "app_bo")})
+			ra.append(dict({x: k.get(x) or 0 for x in ("ky", "vai", "thuong", "mua", "gt", "no_sau", "app_bo")}, mo=not cint(p.dong_bang)))
 		elif cint(p.tu_khai):
-			ra.append({"ky": p.ky, "vai": vai, "thuong": int(flt(p.hoa_hong)), "mua": 0, "gt": 0, "no_sau": 0})
+			ra.append({"ky": p.ky, "vai": vai, "thuong": int(flt(p.hoa_hong)), "mua": 0, "gt": 0, "no_sau": 0, "mo": not cint(p.dong_bang)})
 	return ra
 
 
@@ -185,6 +188,43 @@ def _gioi_thieu(nguoi, ky):
 	return sum(x[1] for x in don), don
 
 
+def _thu_hoi(nguoi, giu, ky, truoc):
+	"""Tiền thu lại vì đơn của các lần giữ vị trí trước bị trả hàng, tính từ sau phiếu gần nhất của người này."""
+	cu = [(x["vai"], (m.ngay(x["tu"]), m.ngay(x["den"]))) for x in nguoi_giu()
+		if x["nguoi"] == nguoi and x.get("den") and m.ngay(x["den"]) < giu[0]]
+	if not cu:
+		return 0
+	dau = m.dau_cuoi(m.cac_thang_quy(max(m.KY_DAU, min(g[0] for _v, g in cu).strftime("%Y-%m")))[0])[0]
+	den = m.dau_cuoi(ky)[1]
+	hd, _kr = doc_hoa_don(dau, den)
+	qc = doc_quang_cao(dau, den)
+	tong = 0
+	for vai, g in cu:
+		tu = m.dau_cuoi(max([g[1].strftime("%Y-%m")] + [p["ky"] for p in truoc]))[1]
+		tong += m.thu_hoi(vai, g, hd, qc, lambda k: m.muc_cua(ds_ban(), k), truoc, tu, den)
+	return tong
+
+
+def ly_do_cho(doc, khoa=False):
+	"""Vì sao phiếu máy chưa được chuyển bước, rỗng là được. Phiếu này trừ số đã tính ở các kỳ trước, nên các kỳ đó
+	phải chốt xong và không đổi từ lúc máy tính."""
+	from vagabond import kpi
+
+	kq = doc_kq(doc)
+	if not kq or doc.ky <= m.KY_DAU:
+		return ""
+	if khoa:
+		frappe.db.sql("select name from `tab%s` where nguoi=%%s and ky>=%%s for update" % kpi.DT, (doc.nguoi, m.KY_DAU))
+	cho = frappe.get_all(kpi.DT, filters={"nguoi": doc.nguoi, "ky": ["between", [m.KY_DAU, m.ky_truoc(doc.ky)]],
+		"trang_thai": ["!=", kpi.TT_HUY], "dong_bang": 0}, pluck="ky", order_by="ky asc", ignore_permissions=True)
+	if cho:
+		return "Phiếu kỳ %s của người này chưa duyệt xong. Duyệt phiếu đó trước vì phiếu này trừ phần đã tính ở đó." % ", ".join(
+			x[5:7] + "/" + x[:4] for x in cho)
+	if kq.get("dau_van") != m.dau_van(_truoc(doc.nguoi, doc.ky, kq["vai"])):
+		return "Số của phiếu kỳ trước đã đổi sau khi máy tính phiếu này. Trả phiếu về bước đầu để máy tính lại."
+	return ""
+
+
 def _nghi_viec(nguoi):
 	from vagabond import kpi
 
@@ -200,13 +240,17 @@ def tinh(nguoi, vai, giu, ky, so=None, app_bo=0):
 	truoc = _truoc(nguoi, ky, vai)
 	bo = {p["ky"] for p in truoc if p.get("app_bo")} | ({ky} if app_bo else set())
 	gt, don = _gioi_thieu(nguoi, ky)
-	kq = m.tinh_phieu(vai, ky, giu, lambda a, b: so.gom(a, b, bo), m.muc_cua(ds_ban(), ky), truoc, gt, _nghi_viec(nguoi))
+	kq = m.tinh_phieu(vai, ky, giu, lambda a, b: so.gom(a, b, bo, giu), m.muc_cua(ds_ban(), ky), truoc, gt, _nghi_viec(nguoi),
+		thu=_thu_hoi(nguoi, giu, ky, truoc))
 	if kq:
 		kq["app_bo"] = 1 if app_bo else 0
 		if app_bo:
 			kq["nhac"].append("Kế toán đã bỏ khoản app giao hàng của tháng này vì không đạt điều kiện huỷ đơn, điểm đánh giá.")
 		kq["nhac"] += so.nhac(vai, *m.giao(*m.dau_cuoi(ky), *giu))
 		kq["gt_don"] = don
+		cho = [p["ky"] for p in truoc if p.get("mo")]
+		if cho:
+			kq["nhac"].append("Phiếu kỳ %s chưa duyệt xong, phiếu này chờ phiếu đó rồi mới chuyển bước được." % ", ".join(x[5:7] + "/" + x[:4] for x in cho))
 	return kq
 
 
@@ -293,7 +337,7 @@ def chay(chi_nguoi=None, hom_nay=None):
 				ra["giu"].append(ten)
 			elif hn.day > NGAY_GOP_Y:
 				doc = frappe.get_doc(kpi.DT, ten)
-				if not doc.tra_lai_boi:
+				if not doc.tra_lai_boi and not ly_do_cho(doc):
 					doc.trang_thai, doc.vao_buoc_luc = kpi.TT_KE_TOAN, now_datetime()
 					_luu(doc)
 					ra["chuyen"].append(ten)
