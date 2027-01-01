@@ -125,7 +125,7 @@ class _Dong(dict):
 
 
 class _Mua(dict):
-	"""Bản ghi mùa giả, đủ cho mua_vu_dem.luu và chot: một món, máy đang còn bán 70, khách đang giữ 30."""
+	"""Bản ghi mùa giả, đủ cho mua_vu_dem.luu: một món, máy đang còn bán 70, khách đang giữ 30."""
 	goc = 70
 
 	def __init__(self):
@@ -153,7 +153,7 @@ class _Mua(dict):
 
 
 def _dem_gia(ham):
-	"""Chạy luu, chot thật trên mùa giả. ham(mùa, lưu, chốt, đặt vai)."""
+	"""Chạy luu thật trên mùa giả. ham(mùa, lưu, đặt vai, dòng đang xem). Lưu trả các món bị hỏi lại."""
 	import datetime
 	import sys
 	import types
@@ -174,47 +174,59 @@ def _dem_gia(ham):
 			um.patch.object(MD, "_van_don", lambda ds: {}), um.patch.object(MD, "sx_toi", lambda d, n: {"B": d.dong[0].san_xuat}), um.patch.object(MD, "la_quan_ly", lambda: ql[0]), \
 			um.patch.object(M, "_ban_ghi_mua", lambda m: doc), um.patch.object(M, "bang_ngay", lambda *a: {}), um.patch.object(M, "getdate", ngay), um.patch.object(M, "now_datetime", lambda: DEM), \
 			um.patch.object(frappe, "PermissionError", ValueError, create=True), um.patch.dict(sys.modules, {"vagabond.ban_hang": types.SimpleNamespace(_kiem_quyen=lambda *a: None)}), um.patch.object(frappe, "db", um.Mock(), create=True):
-		def chot():
-			ql[0] = True
-			MD.chot(D, "B")
-			ql[0] = False
 		doc.mo = lambda so, go=0, ngay=MAI: M.dat_ton_dau("MUA", ngay, "B", so, go)
-		ham(doc, lambda n: MD.luu(D, {"B": n}), chot, lambda v: ql.__setitem__(0, v), lambda: MD._dong_dem(doc, "B", D))
+		ham(doc, lambda n, chac=(): [h["ma"] for h in MD.luu(D, {"B": n}, chac)[1]], lambda v: ql.__setitem__(0, v), lambda: MD._dong_dem(doc, "B", D))
 
 
-@ca("v1229 đã nhận số rồi đếm lại mà lệch: số đã nhận còn hiệu lực tới khi lần mới được nhận; bỏ lần mới thì còn nguyên")
+@ca("v1367 lưu số đếm là vào số ngay dù lệch, không ai phải nhận; đếm lại thì thay lần trước và vẫn so với số máy gốc")
 def _():
-	def chay(doc, luu, chot, vai, dang):
-		luu(90)
-		la("đếm lệch lần đầu, chờ nhận, web vẫn 70", (doc.web, dang().cho_chot), (70, 1))
-		chot()
-		la("nhận rồi còn 60", doc.web, 60)
-		luu(110)
-		la("đếm lại 110 còn chờ: web vẫn 60, máy so với số đã nhận", (doc.web, dang().dem_tu, dang().dem_may, dang().cho_chot), (60, 110, 90, 1))
-		luu(105)
-		la("đếm lại lần nữa thì thay lần chờ, không chồng thêm", (doc.web, len(doc.chot_ton), dang().dem_tu), (60, 2, 105))
+	def chay(doc, luu, vai, dang):
+		la("đếm lệch, không bị hỏi", luu(90), [])
+		la("web theo số đếm ngay", (doc.web, dang().dem_may, dang().cho_chot), (60, 100, 0))
+		for n, web in ((110, 80), (105, 75), (105, 75)):
+			luu(n)
+			la("đếm lại %d: thay lần trước, số máy vẫn 100" % n, (doc.web, len(doc.chot_ton), dang().dem_tu, dang().dem_may), (web, 1, n, 100))
 		luu(None)
-		la("bỏ lần đang chờ", (doc.web, len(doc.chot_ton), dang().dem_tu), (60, 1, 90))
+		la("bỏ lần đếm thì về số máy", (doc.web, len(doc.chot_ton)), (70, 0))
+	_dem_gia(chay)
+
+
+@ca("v1367 lệch hẳn: chưa ghi, hỏi lại người đếm; đáp đúng thì vào luôn; không hỏi khi lệch thường hay lần đếm đầu")
+def _():
+	la("mốc", [T.lech_han(*x) for x in ((0, 425), (0, 10), (0, 9), (1, 10), (42, 425), (43, 425), (50, 5), (49, 5), (10, 0), (9, 0), (10, -30), (400, 425))],
+		[True, True, False, False, True, False, True, False, True, False, True, False])
+
+	def chay(doc, luu, vai, dang):
+		la("đếm 0 mà máy còn 100: hỏi", luu(0), ["B"])
+		la("chưa ghi gì", (doc.web, doc.chot_ton), (70, []))
 		luu(90)
-		la("đếm lại đúng số đã nhận", (doc.web, len(doc.chot_ton), dang().cho_chot), (60, 1, 0))
-		try:
-			luu(None)
-			cau = ""
-		except ValueError as e:
-			cau = str(e)
-		la("Sales không tự xoá được số quản lý đã nhận", ("quản lý nhận" in cau, doc.web, len(doc.chot_ton)), (True, 60, 1))
-		luu(110)
-		chot()
-		la("nhận lần mới thì chỉ còn lần mới", (doc.web, len(doc.chot_ton)), (80, 1))
-		vai(True)
-		luu(None)
-		la("quản lý xoá thì về số máy", (doc.web, len(doc.chot_ton)), (70, 0))
+		la("gõ dư một số 0: hỏi", luu(1000), ["B"])
+		la("số đếm trước còn nguyên", (doc.web, dang().dem_tu), (60, 90))
+		la("đáp đúng thì vào luôn", (luu(0, ("B",)), doc.web, dang().dem_tu, dang().cho_chot), ([], -30, 0, 0))
+		la("sửa lại số thường không bị hỏi nữa", (luu(95), doc.web, dang().dem_may), ([], 65, 100))
+	_dem_gia(chay)
+
+
+@ca("v1367 bản vá: số đang chờ nhận cho vào luôn, lệch hẳn thì để nguyên chờ đếm lại")
+def _():
+	from vagabond import mua_vu_dem as MD
+
+	def chay(doc, luu, vai, dang):
+		for n, nhan, web in ((90, ["B"], 60), (0, [], 70)):
+			luu(n, ("B",))
+			dang().cho_chot = 1
+			doc.save()
+			la("đang chờ thì web theo số máy", doc.web, 70)
+			la("đếm %d" % n, (MD.nhan_so_cho(doc), doc.web, dang().cho_chot), (nhan, web, int(not nhan)))
+			la("chạy lại không đổi", (MD.nhan_so_cho(doc), doc.web), ([], web))
+		luu(80)
+		la("đếm lại thay dòng cũ", (doc.web, len(doc.chot_ton), dang().cho_chot), (50, 1, 0))
 	_dem_gia(chay)
 
 
 @ca("v1229 ô Tồn đầu mang số đếm: Sales không sửa, không gỡ được; ô khác Sales gõ thì chỉ đổi bảng ngày; quản lý sửa được; lưu ở Desk cũng bị chặn")
 def _():
-	def chay(doc, luu, chot, vai, dang):
+	def chay(doc, luu, vai, dang):
 		def bi_chan(ham):
 			try:
 				ham()
@@ -222,8 +234,6 @@ def _():
 				return "quản lý Sales" in str(e)
 			return False
 		luu(90)
-		dung("số còn chờ nhận cũng không gỡ được bằng đường này", bi_chan(lambda: doc.mo(0, 1)))
-		chot()
 		dung("không gỡ được", bi_chan(lambda: doc.mo(0, 1)))
 		dung("không gõ đè được", bi_chan(lambda: doc.mo(999)))
 		la("còn nguyên", (doc.web, len(doc.chot_ton)), (60, 1))
@@ -237,7 +247,7 @@ def _():
 		doc.flags.vgb_dem = False
 		MD.chan_sua_dem(doc)
 		x = doc.chot_ton[0]
-		for o, moi in (("so_luong", 999), ("cho_chot", 1), ("dem_tu", 5), ("giu", "[]"), ("ap_mua", 0), ("chot_boi", "")):
+		for o, moi in (("so_luong", 999), ("cho_chot", 1), ("dem_tu", 5), ("giu", "[]"), ("ap_mua", 0), ("chot_boi", "x")):
 			cu_o = getattr(x, o)
 			setattr(x, o, moi)
 			dung("Desk đổi riêng ô %s thì chặn" % o, bi_chan(lambda: MD.chan_sua_dem(doc)))
@@ -261,28 +271,19 @@ def _():
 	_dem_gia(chay)
 
 
-@ca("v1270 món mùa trước chưa ai ghi số làm: đếm lần đầu ra 0 đúng bằng số máy vẫn chờ quản lý nhận; đã nhận mà khách huỷ hết thì vẫn còn trong tấm đếm")
+@ca("v1270 món mùa trước chưa ai ghi số làm: lần đếm đầu là số bắt đầu, không so với số máy, không hỏi; khách huỷ hết thì vẫn còn trong tấm đếm")
 def _():
 	from vagabond import mua_vu_dem as MD
 
-	def chay(doc, luu, chot, vai, dang):
+	def chay(doc, luu, vai, dang):
 		d = doc.dong[0]
 		doc.goc = d.co_the_ban = -30
 		d.san_xuat, d.da_dat = 0, 30
-		luu(0)
-		x = dang()
-		la("đếm 0, máy cũng 0, vẫn chờ nhận", (x.dem_may, x.cho_chot, x.chot_boi, MD._da_co_so(doc, "B"), MD._ket(x)["lech"], MD._ket(x)["cho"]), (0, 1, "", False, 0, 1))
-		dung("nói rõ vì sao", T.CAU_CHUA_SO in x.dem_ghi)
-		luu(0)
-		la("lưu lại lần nữa vẫn chờ, không chồng dòng", (dang().cho_chot, len(doc.chot_ton)), (1, 1))
-		d.da_dat = 0
-		dung("khách huỷ hết lúc còn chờ nhận: món vẫn ở tấm đếm cho quản lý nhận", "B" in MD.ma_dem(doc))
-		d.da_dat = 30
-		luu(35)
-		chot()
-		la("nhận rồi thì có hiệu lực", (MD._da_co_so(doc, "B"), dang().cho_chot), (True, 0))
-		luu(35)
-		la("đếm lại đúng số đã nhận thì không phải nhận lần nữa", (dang().cho_chot, len(doc.chot_ton)), (0, 1))
+		for n in (0, 35, 35):
+			la("đếm %d không bị hỏi" % n, luu(n), [])
+			k = MD._ket(dang())
+			la("vào số ngay, không báo lệch", (MD._da_co_so(doc, "B"), k["lech"], k["cho"], k["dau"], len(doc.chot_ton), doc.web), (True, 0, 0, 1, 1, n - 30))
+		dung("nói rõ vì sao", T.CAU_CHUA_SO in dang().dem_ghi)
 		d.da_dat = 0
 		la("khách huỷ hết mà còn bánh: vẫn phải đếm", (MD.ma_dem(doc), MD._ban_het(doc, d)), ({"B"}, False))
 		luu(34)

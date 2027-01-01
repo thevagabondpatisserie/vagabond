@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1367
+- Đếm bánh mùa cuối ngày
+Sửa: Sales lưu số đếm bánh mùa là vào số ngay, kể cả khi lệch. Bỏ nút Nhận số đếm này, không ai phải duyệt. | Đếm bánh mùa cuối ngày
+Mới: Số đếm lệch hẳn so với hệ thống thì hỏi lại người đếm một câu trước khi lưu. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh, lưu là xong. Hỏi lại thì nhìn tủ lần nữa rồi bấm OK, hoặc bấm Huỷ và gõ số đúng. | Đếm bánh mùa cuối ngày
+
 ## v1360
 - Ghi cuốc xe đặt trên app của hãng
 - Gọi xe GreenSM hoặc Ahamove cho vận đơn
@@ -502,11 +508,11 @@ Mới: Nhận đủ tiền thì mã QR tự ẩn. Mã đã nhận tiền mà ho�
 Sửa: Khoản chuyển khoản đã gắn tay cho hoá đơn nào thì chỉ tính cho hoá đơn đó. | Khách sau quét nhầm mã QR của hoá đơn trước
 
 ## v1280
-- Đếm bánh mùa cuối ngày, nhận số lệch
+- Đếm bánh mùa cuối ngày
 - Bánh mùa còn bán: biết nên đăng món nào
 - Phòng Sales trên Hôm nay của giám đốc
-Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày, nhận số lệch
-Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày
 
 ## v1279
 - Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
@@ -727,16 +733,16 @@ Việc Marketing: Khai từ 2 tới 6 món quà ở mục Ưu đãi để khách
 Việc Marketing: Muốn thay bìa, nền trời, ngôi sao hay hành tinh thì đổi ở trình biên tập web, mục Ảnh trên trang. Để trống thì dùng hình có sẵn. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
 
 ## v1241
-- Đếm bánh mùa cuối ngày, nhận số lệch
+- Đếm bánh mùa cuối ngày
 - Bánh mùa còn bán: biết nên đăng món nào
 - Phòng Sales trên Hôm nay của giám đốc
 - Việc hôm nay: xem nhận định và giao việc
-Mới: Bánh mùa đếm chung tấm Đếm bánh cuối ngày. Số còn bán trên web đi theo lần đếm, lệch thì quản lý Sales nhận số. | Đếm bánh mùa cuối ngày, nhận số lệch
-Mới: Xin bếp làm thêm bánh mùa mà số đếm đã cũ hoặc đang thừa thì hệ thống nhắc đếm lại trước, vẫn gửi được. | Đếm bánh mùa cuối ngày, nhận số lệch
+Mới: Bánh mùa đếm chung tấm Đếm bánh cuối ngày. Số còn bán trên web đi theo lần đếm, lệch thì quản lý Sales nhận số. | Đếm bánh mùa cuối ngày
+Mới: Xin bếp làm thêm bánh mùa mà số đếm đã cũ hoặc đang thừa thì hệ thống nhắc đếm lại trước, vẫn gửi được. | Đếm bánh mùa cuối ngày
 Mới: Kế hoạch marketing có khối Bánh mùa còn bán: món nào nên đăng, món nào khoan đăng, bấm là có bài nháp. | Bánh mùa còn bán: biết nên đăng món nào
 Mới: Hôm nay của giám đốc có khối Phòng Sales: bốn ô số, thanh bánh mùa đã bán và còn, bảng cột việc Sales, báo cáo lúc 21 giờ. | Phòng Sales trên Hôm nay của giám đốc
 Mới: Việc giao nhầm người thì quản lý chuyển được sang người khác. | Việc hôm nay: xem nhận định và giao việc
-Việc Sales / Quầy: Cuối mỗi ngày đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales xem món lệch rồi bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+Việc Sales / Quầy: Cuối mỗi ngày đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales xem món lệch rồi bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày
 Việc Marketing: Trước khi soạn bài bánh mùa, xem nhãn ở khối Bánh mùa còn bán trong Kế hoạch marketing. | Bánh mùa còn bán: biết nên đăng món nào
 
 ## v1240

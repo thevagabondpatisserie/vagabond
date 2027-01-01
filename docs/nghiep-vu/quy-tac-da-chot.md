@@ -433,6 +433,9 @@
 - Chọn món ở kho bếp: món có tồn sổ cao hơn cả lượng nhận 30 ngày qua lên trước, món đắt trước (anh Việt chọn "Đếm trước món sổ vô lý" 31/12/2026, v1284).
   Đã đếm trong 30 ngày thì không đẩy lên nữa. Vẫn 10 món. Kho tổng giữ dự trữ nên không áp. Một nguồn `kiem_ke.ton_vo_ly`, ca chốt `thu_kiem_ke_xoay_646`.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
+- Nhắc lại 01/01/2027, v1367, nguyên văn: "Anh đã đồng ý cứ kiểm kê thì nhập luôn mà. Đâu cần duyệt". Áp cho mọi số đếm nhân viên lưu hằng ngày, gồm đếm bánh mùa:
+  lưu là có hiệu lực ngay, không thiết kế bước chờ người khác nhận. Lệch hẳn (từ 10 cái và gấp 10 lần) thì hỏi lại chính người đếm một câu, không chặn, không nói số hệ thống.
+  Một nguồn `mua_vu_dem.luu`, mốc `mua_vu_dem_thuan.lech_han`; ca chốt `thu_mua_vu_dem_1229` (khung), `thu_truong_phong_sales_1229` (bench).
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
   Bếp Pastry, Bếp Baker, Sonneto Lab, Kho; một người đếm là cả bộ phận xong. Xong nghĩa là đã nhập đủ món và chốt phiếu, không có lối Không làm được.

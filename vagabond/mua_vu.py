@@ -1617,7 +1617,7 @@ def _chot_ton_tu_doc(doc, trong_khoang=None):
 		ng = str(getdate(x.ngay))
 		if trong_khoang is not None and ng not in trong_khoang:
 			continue
-		# v1229: số đếm đang lệch, chờ quản lý Sales chốt thì chưa đổi số nào.
+		# v1367: dòng cũ chưa được tính (lệch hẳn, chưa đếm lại) thì không đổi số nào.
 		if cint(x.get("cho_chot")):
 			continue
 		ra[(x.ma_hang, ng)] = cint(x.so_luong)
