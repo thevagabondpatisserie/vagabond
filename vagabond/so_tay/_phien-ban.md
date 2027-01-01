@@ -1,7 +1,11 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1327
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1328
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Tên hoặc cỡ viết trên Sổ lệnh khác với mã bánh hệ thống nhận ra thì món hiện chữ cam, không tích sẵn. | Số từ giấy bếp: món hiện chữ cam
+
+## v1327
 - Không đổi thao tác: bộ lọc Ca làm ở Bảng chấm công hiện đủ tên ca trong danh sách chọn, chip giữ phần phân biệt; trước đây tên dài bị cắt chỉ còn mẩu giờ.
 
 ## v1326
