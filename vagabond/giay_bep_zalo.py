@@ -191,9 +191,11 @@ def _them(cap, lo):
 
 
 def _trang_pdf(b, tu):
-	"""(số trang, ảnh các trang từ `tu`, tối đa 6) của một tệp PDF. Không phải PDF thì (0, [])."""
+	"""(số trang, ảnh các trang từ `tu`, tối đa 6, số trang hỏng trong khúc này) của một tệp PDF. Không phải PDF thì (0, [], 0).
+
+	Một trang hỏng không được kéo theo các trang khác: bỏ trang đó, đếm lại để báo."""
 	if b"%PDF" not in b[:1024]:
-		return 0, []
+		return 0, [], 0
 	try:
 		import pymupdf as fitz
 	except ImportError:
@@ -201,22 +203,25 @@ def _trang_pdf(b, tu):
 	with fitz.open(stream=b, filetype="pdf") as tl:
 		if tl.needs_pass:
 			raise ValueError("tệp PDF có mật khẩu")
-		n, ra = tl.page_count, []
+		n, ra, hong = tl.page_count, [], 0
 		if n > TRANG_TEP:
 			raise ValueError("tệp PDF quá %d trang" % TRANG_TEP)
 		for i in range(tu, min(n, tu + T.ANH_MOI_LO)):
-			k = tl[i].rect
-			z = 2200 / max(k.width, k.height, 1)
-			ra.append(tl[i].get_pixmap(matrix=fitz.Matrix(z, z), alpha=False).tobytes("jpeg"))
-	return n, ra
+			try:
+				trang = tl[i]
+				z = 2200 / max(trang.rect.width, trang.rect.height, 1)
+				ra.append(trang.get_pixmap(matrix=fitz.Matrix(z, z), alpha=False).tobytes("jpeg"))
+			except Exception:
+				hong += 1
+	return n, ra, hong
 
 
 def _anh_cua(lo, tu):
 	"""Ảnh của lô. Tệp PDF thì mỗi trang một ảnh, và ghi số trang vào lô để biết còn trang nào chưa đọc."""
 	if not lo[0].get("tep"):
 		return [_tai(x["url"]) for x in lo]
-	lo[0]["tong"], ra = _trang_pdf(_tai(lo[0]["url"], BYTE_TEP), tu)
-	if not ra and lo[0]["tep"] == 2:
+	lo[0]["tong"], ra, lo[0]["hong"] = _trang_pdf(_tai(lo[0]["url"], BYTE_TEP), tu)
+	if not lo[0]["tong"] and lo[0]["tep"] == 2:
 		# Pancake vừa chép tệp từ Zalo về có lúc trả rỗng: để lượt sau thử lại, đừng coi là đã đọc.
 		raise ValueError("tệp PDF tải về không mở được")
 	return ra
@@ -249,6 +254,8 @@ def _doc_lo(nho, lo, tu=0):
 				f.save(ignore_permissions=True)
 				anh[str(i)] = f.name
 			frappe.db.set_value(DT, d.name, {"anh": json.dumps(anh), "so_anh": len(anh)}, update_modified=False)
+	if lo[0].get("hong"):
+		_them({"trang_thai": HONG, "so_anh": lo[0]["hong"]}, lo)
 	nho["da"] += moi
 
 

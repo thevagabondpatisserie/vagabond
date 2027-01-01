@@ -223,11 +223,13 @@ def _pdf():
 		Q.luu_nhom(json.dumps([x["k"] for x in Q.khung()["ds"] if x["ten"] == "Nhóm Bếp Giả"]))
 	nhom = kho.tin["pzl_g_%s_70" % TR[4:]]
 	nhom[:] = [_tin("p1", "", 900, attachments=[{"type": "file", "name": "can me.pdf", "url": "https://a.test/17"}])]
-	tran = []
+	tran, HU = [], {"https://c.test/9": (0, 7), "https://d.test/8": tuple(range(6))}
 
 	def trang(b, tu):
 		n = int(b.decode().rsplit("/", 1)[1])
-		return n, [b"%s-%d" % (b, 11 if i == 12 else i) for i in range(tu, min(n, tu + 6))]
+		hu = HU.get(b.decode(), ())
+		ds = range(tu, min(n, tu + 6))
+		return n, [b"%s-%d" % (b, 11 if i == 12 else i) for i in ds if i not in hu], len([i for i in ds if i in hu])
 
 	def luot(tra=({"loai": "so_lenh", "anh": 1, "dong": []},)):
 		with um.patch.object(Q, "_trang_pdf", trang):
@@ -244,11 +246,18 @@ def _pdf():
 	hong = [[(x["trang_thai"], x["so_anh"]) for x in luot(ValueError("rối"))[1]] for _i in range(3)]
 	la("khúc đầu hỏng ba lần: báo sáu trang", hong, [[], [], [(Q.HONG, 6)]])
 	la("hai trang sau vẫn đọc", [luot()[3] for _i in range(2)], [[2], []])
+	nhom.append(_tin("p6", "", 640, attachments=[{"type": "document", "mime_type": "pdf", "url": "https://c.test/9"}]))
+	r = luot()
+	la("trang 1 và trang 8 hỏng: bảy trang còn lại đọc ngay trong lượt, mỗi trang hỏng báo một", (r[3], [(x["trang_thai"], x["so_anh"]) for x in r[1] if x["trang_thai"] == Q.HONG]), ([5, 2], [(Q.HONG, 1)] * 2))
+	nhom.append(_tin("p7", "", 630, attachments=[{"type": "document", "mime_type": "pdf", "url": "https://d.test/8"}]))
+	r = luot()
+	la("cả khúc đầu hỏng: vẫn sang khúc sau", (r[3], [x["so_anh"] for x in r[1] if x["trang_thai"] == Q.HONG]), ([2], [6]))
+	la("xong thì không đọc lại", luot()[1:], ([], [], []))
 
 
 @ca("v1343 tệp không phải PDF thì không mở")
 def _pdf_khac():
-	la("tệp Word", Q._trang_pdf(b"PK\x03\x04 abc", 0), (0, []))
+	la("tệp Word", Q._trang_pdf(b"PK\x03\x04 abc", 0), (0, [], 0))
 
 
 @ca("v1251 ghi: Sales ghi BTP được khi dòng có thật trên tờ của nhóm, sai mã, sai ảnh hay không có tờ thì chặn; ghi xong đánh dấu đúng dòng")
