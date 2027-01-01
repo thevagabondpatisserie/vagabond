@@ -349,24 +349,18 @@ def dau_ky_tinh(vai, ky):
 	return dau_cuoi(cac_thang_quy(ky)[0] if vai in THEO_QUY else ky)[0]
 
 
-def thu_hoi(vai, giu, hoa_don, quang_cao, muc, truoc, tu, den, ca=None, bo_mua=""):
+def thu_hoi(vai, giu, hoa_don, quang_cao, muc, truoc, tu, den):
 	"""Hoa hồng phải thu lại vì đơn của kỳ ĐÃ QUYẾT TOÁN bị trả hàng trong khoảng (tu, den]. giu: phần thời gian giữ
 	vị trí nằm trong các kỳ đó.
 
 	Tính lại từng kỳ quyết toán hai lần, trước và sau các tờ trả đó, rồi lấy chênh lệch: trần, mốc áp đúng như lúc trả,
-	chạy lại bao nhiêu lần cũng ra một số (F2b, F2c). muc(ky): mức có hiệu lực ở kỳ đó, không phải mức đang dùng. truoc: phiếu cũ, để lấy khoản giới thiệu đã chiếm trần. Thưởng mùa vụ so
-	trên cả mùa vì trần tính theo mùa, một mùa có thể nằm ở hai quý. ca: trọn thời gian giữ vị trí, để tính mùa.
-	bo_mua: mùa đang chạy của chính vị trí này, tinh_phieu đã tính lại cả mùa nên không thu ở đây."""
-	ca = ca or giu
-	ky, mua = {}, {}
+	chạy lại bao nhiêu lần cũng ra một số (F2b, F2c). muc(ky): mức có hiệu lực ở kỳ đó, không phải mức đang dùng. truoc: phiếu cũ, để lấy khoản giới thiệu đã chiếm trần. Thưởng mùa vụ đi
+	đường riêng (thu_hoi_mua)."""
+	ky = {}
 	for h in hoa_don or []:
-		if h.get("goc") and str(tu) < str(h["ngay"])[:10] <= str(den) and trong(h["goc"], ca):
+		if h.get("goc") and str(tu) < str(h["ngay"])[:10] <= str(den) and trong(h["goc"], giu):
 			k = str(h["goc"])[:7]
-			if trong(h["goc"], giu):
-				ky[tuple(cac_thang_quy(k)) if vai in THEO_QUY else (k,)] = 1
-			# Mùa đã hết mà quý chưa hết (đơn tháng 10 trả trong tháng 11) vẫn phải thu phần mùa.
-			if vai in THEO_QUY and h["mua"] and mua_cua(k) != bo_mua:
-				mua[mua_cua(k)] = max(k, mua.get(mua_cua(k), ""))
+			ky[tuple(cac_thang_quy(k)) if vai in THEO_QUY else (k,)] = 1
 	tong = 0
 	for cac in sorted(ky):
 		m = muc(cac[-1])
@@ -382,23 +376,43 @@ def thu_hoi(vai, giu, hoa_don, quang_cao, muc, truoc, tu, den, ca=None, bo_mua="
 			s = gom(cua_ky, quang_cao, kt[0], kt[1], bo, giu, moc)
 			return min(con, sum(d["tien"] for d in tinh_thuong(vai, s, m, he)))
 		tong += max(0, int(round(duoc(tu) - duoc(den))))
-	for ten, k in sorted(mua.items()):
-		a, b = (min(muc(k)["tran_mua"], mua_duoc(vai, ca, hoa_don, muc, ten, x, den)) for x in (tu, den))
-		tong += max(0, int(round(a - b)))
 	return tong
 
 
-def mua_duoc(vai, giu, hoa_don, muc, ten, hoan_den, den):
-	"""Thưởng mùa vụ của cả mùa `ten`, trước trần, hàng trả tới hết ngày hoan_den trừ vào tháng bán của đơn gốc."""
-	thang = {}
-	for h in hoa_don:
-		d = str(h.get("goc") or h["ngay"])[:10]
-		if h["kenh"] != "dat" or mua_cua(d) != ten or not trong(d, giu) or (vai == SALES and h["d1"]):
+def mua_duoc(cac_giu, hoa_don, muc, ten, hoan_den, den):
+	"""Thưởng mùa vụ của cả mùa `ten`, trước trần, cộng mọi lần người này giữ Sales, Marketing: trần tính theo người.
+
+	cac_giu: [(vai, (từ, tới))]. Hàng trả tới hết ngày hoan_den trừ vào tháng bán của đơn gốc."""
+	tong = 0
+	for vai, giu in cac_giu:
+		if vai not in THEO_QUY:
 			continue
-		if str(h["ngay"])[:10] <= str(hoan_den if h.get("goc") else den):
-			thang[d[:7]] = thang.get(d[:7], 0) + h["mua"]
-	o = "sl_mua" if vai == SALES else "mk_mua"
-	return sum(muc(k)[o] / 100.0 * max(0.0, v) for k, v in thang.items())
+		thang = {}
+		for h in hoa_don:
+			d = str(h.get("goc") or h["ngay"])[:10]
+			if h["kenh"] != "dat" or mua_cua(d) != ten or not trong(d, giu) or (vai == SALES and h["d1"]):
+				continue
+			if str(h["ngay"])[:10] <= str(hoan_den if h.get("goc") else den):
+				thang[d[:7]] = thang.get(d[:7], 0) + h["mua"]
+		o = "sl_mua" if vai == SALES else "mk_mua"
+		tong += sum(muc(k)[o] / 100.0 * max(0.0, v) for k, v in thang.items())
+	return tong
+
+
+def thu_hoi_mua(cac_giu, hoa_don, muc, tu, den, mua_nay):
+	"""Thưởng mùa vụ phải thu lại của các mùa ĐÃ HẾT, vì hàng trả trong khoảng (tu, den]. Mùa đang chạy (mua_nay) thì
+	tinh_phieu tính lại cả mùa nên không thu ở đây."""
+	mua = {}
+	for h in hoa_don or []:
+		if h.get("goc") and h["mua"] and str(tu) < str(h["ngay"])[:10] <= str(den):
+			k = str(h["goc"])[:7]
+			if mua_cua(k) != mua_nay:
+				mua[mua_cua(k)] = max(k, mua.get(mua_cua(k), ""))
+	tong = 0
+	for ten, k in mua.items():
+		a, b = (min(muc(k)["tran_mua"], mua_duoc(cac_giu, hoa_don, muc, ten, x, den)) for x in (tu, den))
+		tong += max(0, int(round(a - b)))
+	return tong
 
 
 def cac_thang_mua(ky):
@@ -471,18 +485,24 @@ def tinh_phieu(vai, ky, giu, doc_so, m, truoc=(), gioi_thieu=0, nghi_viec=False,
 	if he < 1:
 		nhac.append("Giữ vị trí %d trên %d ngày của tháng, mốc tính theo số ngày." % (so_ngay(kt), so_ngay((dau, cuoi))))
 
+	# Mùa vụ: tính lại cả mùa tới nay rồi trừ phần đã tính, nên hàng trả lại và trần đều đúng theo mùa. Người đã thôi giữ
+	# Sales, Marketing mà mùa chưa hết vẫn qua đây, để hàng trả về sau trừ đúng.
+	def mot_thang(x):
+		return m["sl_mua" if vai == SALES else "mk_mua"] / 100.0 * max(0.0, x["mua_online"] + (x["mua_d1"] if vai == MARKETING else 0.0))
 	mua = 0
-	if vai in THEO_QUY:
-		def mot_thang(x):
-			return m["sl_mua" if vai == SALES else "mk_mua"] / 100.0 * max(0.0, x["mua_online"] + (x["mua_d1"] if vai == MARKETING else 0.0))
-		cu_mua = [] if thang_le else [p for p in truoc if mua_cua(p["ky"]) == mua_cua(ky) and p["ky"] < ky]
-		cung = sum(p["mua"] for p in cu_mua if p["vai"] == vai and dau_cuoi(p["ky"])[1] >= giu[0])
-		if mua_ca is None:
-			mua_ca = mot_thang(so) if thang_le else sum(mot_thang(doc_so(*giao(*dau_cuoi(k), *giu))) for k in cac_thang_mua(ky) if giao(*dau_cuoi(k), *giu))
-		# Tính lại cả mùa tới nay rồi trừ phần đã tính, nên hàng trả lại và trần đều đúng theo mùa.
-		duoc_mua = min(mua_ca, max(0.0, m["tran_mua"] - sum(p["mua"] for p in cu_mua) + cung))
-		d = _dong("Bánh theo mùa (%s)" % mua_cua(ky), "cả mùa tới nay được %s đ%s" % (tien(duoc_mua), ", đã tính %s đ ở các tháng trước" % tien(cung) if cung else ""),
-			duoc_mua - cung)
+	cu_mua = [] if thang_le else [p for p in truoc if mua_cua(p["ky"]) == mua_cua(ky) and p["ky"] < ky]
+	da_mua = sum(p["mua"] for p in cu_mua)
+	if mua_ca is None:
+		if thang_le:
+			mua_ca = mot_thang(so) if vai in THEO_QUY else 0
+		else:
+			khac = sum(p["mua"] for p in cu_mua if p["vai"] != vai or dau_cuoi(p["ky"])[1] < giu[0])
+			mua_ca = khac + (sum(mot_thang(doc_so(*giao(*dau_cuoi(k), *giu))) for k in cac_thang_mua(ky) if giao(*dau_cuoi(k), *giu))
+				if vai in THEO_QUY else 0)
+	duoc_mua = min(mua_ca, m["tran_mua"])
+	if vai in THEO_QUY or int(round(duoc_mua - da_mua)):
+		d = _dong("Bánh theo mùa (%s)" % mua_cua(ky), "cả mùa tới nay được %s đ%s" % (tien(duoc_mua), ", đã tính %s đ ở các tháng trước" % tien(da_mua) if da_mua else ""),
+			duoc_mua - da_mua)
 		if mua_ca > duoc_mua:
 			d["cach"] += ", chạm trần %s đ một mùa" % tien(m["tran_mua"])
 		dong.append(d)
