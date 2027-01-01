@@ -121,14 +121,13 @@ Hệ thống nhắc khi:
 2. Hộp "Có chọn nhầm không?": bấm [[Đổi sang ...]], kiểm lại rồi bấm lưu lần nữa.
 3. Hộp "Có lưu trùng không?": bấm [[Để tôi kiểm lại]], tìm bill vừa nêu. Đúng là hai đơn thì bấm [[Không trùng, lưu tiếp]].
 4. Hộp "Khách trả bằng gì?" hiện khi chưa chọn cách trả: bấm một cách.
-5. Mã gõ sai thì bấm [[Để tôi kiểm lại]]. Chắc chắn đúng thì bấm [[Không nhầm, giữ ...]].
+5. Mã gõ sai hoặc hiện "Hoá đơn vừa thay đổi": xem lại rồi bấm lưu lần nữa. Chắc chắn đúng: [[Không nhầm, giữ ...]].
 
 **Lưu ý**
-- Chỉ nhắc, không chặn. Mạng chậm quá 3 giây thì bỏ qua lời nhắc.
+- Chỉ nhắc, không chặn.
 - Mã Payoo và Shinhan cùng dạng 6 ký tự, hệ thống không phân biệt được: nhìn tên trên bill cà thẻ.
 - Bill đã lưu không đổi được nguồn đơn: huỷ bill rồi lập lại đúng nguồn.
-- Đơn GrabFood, BeFood, ShopeeFood, GreenSM: chọn ở Nguồn đơn. Đơn Tại chỗ, Mang về không có các nút này ở phần cách trả.
-- Hiện "Hoá đơn vừa thay đổi": xem lại món, nguồn, cách trả rồi bấm lưu lần nữa.
+- Đơn GrabFood, BeFood, ShopeeFood, GreenSM: chọn ở Nguồn đơn.
 
 ## Màn Tính tiền trên máy tính, iPad để ngang
 Từ khoá: màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
