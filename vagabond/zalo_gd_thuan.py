@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from urllib.parse import unquote
 
 CHO_SOAN, CHO_DUYET, DANG_GUI, CHUA_RO, XONG = "Chờ soạn", "Chờ duyệt", "Đang gửi", "Chưa rõ", "Xong"
 # v1222 tự gửi cho nhân viên: trần tin máy tự trả lời một cuộc chat trong một ngày, để hai máy không nhắn qua lại mãi.
@@ -179,6 +180,8 @@ MAN_PHIEU = {
 }
 TRAN_PHIEU = 10
 _RE_MA = re.compile(r"(?<![\w-])[A-Z]{2,6}-(?:\d{6}|\d{4}|\d{2}-\d{2})-\d{3,8}(?:-\d{1,3})?(?![\w-])", re.I)
+# Mã hay số dài bất kỳ kiểu nào: PKT-261224-000001, VGB-PQ-270101-000001, VGB2612E0001, 101001. Chỉ để chặn câu máy soạn nhắc mã không có trong nguồn.
+_RE_MA_SO = re.compile(r"[^\W_](?:[\w-]*[^\W_])?")
 _RE_URL = re.compile(r"https?://[^\s<>\"']+", re.I)
 _DUOI = ".,;:!?)]}\u2026"
 _LOAI_PHIEU = r"(?:phiếu|đơn|hồ sơ|hoá đơn|hóa đơn|đề nghị|yêu cầu)"
@@ -188,6 +191,15 @@ _RE_CHUNG = re.compile(r"(?<!\w)%s(?!\w)[^.!?\n;]*(?<!\w)(?:chờ|đợi)\s+(?:c
 def ma_phieu(chu):
 	"""Các mã phiếu trong một đoạn chữ, không tính mã nằm trong link."""
 	return list(dict.fromkeys(x.upper() for x in _RE_MA.findall(_RE_URL.sub(" ", str(chu or "")))))
+
+
+def ma_so(chu):
+	"""Mọi mã, số có từ bốn chữ số liền nhau, không tính số năm và phần trong link."""
+	return _ma_trong(_RE_URL.sub(" ", str(chu or "")))
+
+
+def _ma_trong(s):
+	return {x.upper() for x in _RE_MA_SO.findall(s) if re.search(r"\d{4}", x) and not re.fullmatch(r"20\d\d", x)}
 
 
 def cac_link(chu):
@@ -203,14 +215,16 @@ def khoi_lien_ket(lien_ket):
 	return "\n<lien_ket>\n%s\n</lien_ket>" % "\n".join("%s: %s" % x for x in lien_ket.items()) if lien_ket else ""
 
 
-def loi_link(chu, lien_ket, nguon):
-	"""True khi câu máy soạn có link không nằm trong nguồn nào đã đưa, nhắc mã phiếu lạ, hay kèm link của phiếu khác với phiếu đang nhắc."""
-	co, ma, lk = cac_link(chu), ma_phieu(chu), lien_ket or {}
+def loi_link(chu, lien_ket, nguon, hoi=""):
+	"""True khi câu máy soạn có link không nằm trong nguồn nào đã đưa, nhắc mã hay số dài không có trong nguồn, hay kèm link của phiếu khác:
+	mã nằm trong link phải là mã câu đó nhắc, câu không nhắc mã nào thì là mã trong tin đang hỏi (hoi)."""
+	co, lk = cac_link(chu), lien_ket or {}
 	if any(x not in lk.values() and not any(x in cac_link(n) for n in nguon) for x in co):
 		return True
-	if set(ma) - set(ma_phieu("\n".join(nguon))):
+	if ma_so(chu) - ma_so("\n".join(nguon)):
 		return True
-	return bool(ma) and any(x == v and k not in ma for x in co for k, v in lk.items())
+	ma = ma_so(chu) or ma_so(hoi)
+	return bool(ma) and any(_ma_trong(unquote(x)) - ma for x in co)
 
 
 def noi_chung(chu):
@@ -233,6 +247,11 @@ def loi_ngan(chu):
 		return "dài quá %d chữ cái" % DAI_NGAN
 	cau = [x for x in re.split(r"[.!?\u2026]+(?=\s|$)|\n", s) if re.search(r"[^\W\d_]", x)]
 	return "dài quá %d câu" % SO_CAU if len(cau) > SO_CAU else ""
+
+
+def loi_khuon(chu):
+	"""Lý do một tin tự gửi chưa được đi: nói chung chung hay sai khuôn ngắn. Mọi đường gửi hỏi hàm này, lúc nhận tin lẫn ngay trước khi gửi."""
+	return "mới báo có phiếu đang chờ, chưa ghi việc phải làm, ví dụ đang chờ chị duyệt" if noi_chung(chu) else loi_ngan(chu)
 
 
 # ---------------------------------------------------------------- tin máy tự gửi (anh Việt 30/12/2026: "tin tự động nên không cần trả lời")
@@ -379,7 +398,7 @@ def doc_tu_gui(chu, vai="", tin=None, lien_ket=None, tu_lieu=""):
 	if not d or d.get("du") is not True or not isinstance(d.get("tra_loi"), str) or not hoi_that(d.get("cau_hoi"), tin):
 		return "", ""
 	s = sach_duoi_link(du_chu_khong(gon(d["tra_loi"])))
-	if not s or cau_nhay(s) or loi_cau(s, vai, tin) or loi_link(s, lien_ket, [tu_lieu] + [x["chu"] for x in tin or []]):
+	if not s or cau_nhay(s) or loi_cau(s, vai, tin) or loi_link(s, lien_ket, [tu_lieu] + [x["chu"] for x in tin or []], "\n".join(x["chu"] for x in chua_dap(tin))):
 		return "", ""
 	loi = loi_ngan(s)
 	return ("", loi) if loi else (s, "")

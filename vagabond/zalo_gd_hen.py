@@ -95,9 +95,7 @@ def them(nguoi=None, chu=None, hen=None):
 def _ro_viec(cac):
 	"""Nói đúng việc phải làm (anh Việt 31/12/2026), mỗi tin một hai câu, nhiều nhất một link ở cuối khi cần (01/01/2027). Sai thì trả lại cho người soạn viết lại."""
 	for x in cac:
-		if T.noi_chung(x):
-			frappe.throw("Câu mới báo có phiếu đang chờ. Ghi rõ việc phải làm, ví dụ đang chờ chị duyệt.")
-		loi = T.loi_ngan(x)
+		loi = T.loi_khuon(x)
 		if loi:
 			frappe.throw("Tin gửi thay giám đốc %s. Mỗi tin chỉ một hai câu, cần mở đúng phiếu thì một link ở cuối; hướng dẫn thì đưa lên Bảng thông báo." % loi)
 
@@ -385,9 +383,11 @@ def _gui_mot(c, ma):
 		_luu(ma, {"hen": T.gio_gui(nay)})
 		frappe.db.commit()
 		return 0
-	if tu and (nd.get("k") not in Z.nhan_vien(Z._cd()) or T.cau_nhay(nd.get("chu"))):
+	# Xét mọi đoạn trước khi gửi đoạn đầu: tin xếp từ bản cũ có thể dài hay nhiều link (#1387).
+	sai = next((x for x in map(T.loi_khuon, doan) if x), "") if tu else ""
+	if tu and (sai or nd.get("k") not in Z.nhan_vien(Z._cd()) or T.cau_nhay(nd.get("chu"))):
 		# Chủ vừa bỏ chọn khung chat này: tin về chờ duyệt.
-		_luu(ma, {"trang_thai": T.CHO_DUYET, "da_bao": 0, "kin": Z._dong(dict(nd, tu=0), c.chu)})
+		_luu(ma, {"trang_thai": T.CHO_DUYET, "da_bao": 0, "kin": Z._dong(dict(nd, tu=0, loi="Chưa gửi vì tin %s." % sai if sai else ""), c.chu)})
 		frappe.db.commit()
 		return 0
 	nd, tong, chua = dict(nd, tu=0), len(doan), nd.get("chu")

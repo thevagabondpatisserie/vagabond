@@ -444,7 +444,7 @@ def _tu_gui(c):
 		if not cint(cd.bat):
 			frappe.db.commit()
 			break
-		if loi or d.name not in nhan_vien(cd) or not con_luot(d.name) or T.cau_nhay(cau) or not T.tu_gui_duoc(nd.get("tin")):
+		if loi or T.loi_khuon(cau) or d.name not in nhan_vien(cd) or not con_luot(d.name) or T.cau_nhay(cau) or not T.tu_gui_duoc(nd.get("tin")):
 			_luu(d.name, {"kin": _dong(dict(nd, tu=0), c.chu)})
 			frappe.db.commit()
 			continue
