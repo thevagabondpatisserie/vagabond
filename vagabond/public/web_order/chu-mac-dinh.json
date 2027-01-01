@@ -11569,6 +11569,12 @@
     "mac_dinh": "Thông tin vừa được sửa. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.",
     "nhieu_dong": true
   },
+  "goi_ban_mst_thieu_dc": {
+    "ten": "Gọi món tại bàn: Đã tìm thấy {ten} nhưng chưa có địa chỉ. Quý khách điền địa chỉ trên hoá đơn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã tìm thấy {ten} nhưng chưa có địa chỉ. Quý khách điền địa chỉ trên hoá đơn.",
+    "nhieu_dong": true
+  },
   "goi_ban_hd_loi": {
     "ten": "Gọi món tại bàn: Chưa lưu được thông tin hoá đơn. Quý khách thử lại.",
     "nhom": "dat_banh",
