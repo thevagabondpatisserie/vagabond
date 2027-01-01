@@ -20,6 +20,14 @@ Mới: Chuông khách nhắn nhắc lại 30 phút một lần, từ 7 giờ t�
 Sửa: Facebook, Zalo tự bật thẻ xin địa chỉ hay câu chào thì khách vẫn nằm ở Chưa trả lời, chuông vẫn nhắc. Trước đây khách biến mất khỏi danh sách chờ. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 Việc Sales / Quầy: Mở Madeleine, xem lọc Chưa trả lời và Hết giờ nhắn: có khách mấy ngày qua bị ẩn nay hiện lại. Hết giờ nhắn thì gọi điện. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 
+## v1371
+- Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+- Ghi cuốc xe đặt trên app của hãng
+Mới: Dán link Be là tự có mã cuốc, cước, số tiền được giảm và nơi giao, không cần gõ hay chụp màn hình. Khách thấy xe Be trên bản đồ ngay trong trang đơn. | Ghi cuốc xe đặt trên app của hãng
+Mới: Gọi xe GreenSM từ đơn hoặc dán link Be thì đơn hiện tên, biển số và nút gọi điện cho tài xế. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Sửa: GreenSM báo giao xong thì đơn tự sang Đã giao. Trước đây đơn đứng ở Đang giao dù khách đã nhận bánh. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Việc Sales / Quầy: Cần gặp tài xế GreenSM thì mở đơn, bấm Gọi tài xế. Xe gọi từ đơn không cần bấm Đã giao; xe đặt trên app của hãng thì thấy khung vàng Hãng báo đã giao là kiểm rồi bấm. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+
 ## v1370
 - Khách chuyển khoản ngay tại bàn, bill tự chốt
 - Nhận đơn khách gọi món tại bàn qua QR

@@ -59,7 +59,15 @@ async function docLink(t) { await moGhi(t); await t.fill('#cxLink', 'https://gia
 var NHAM = Object.assign({}, DL['vagabond.cuoc_ngoai.doc_link'].message, { cuoc: { hang: 'GreenSM', ma: '01GIATHU0000000000000002AB', ma_giam: '', giam: null, tra: 29000, da_huy: 0, diem_lay: 'TCV', lac: ['VD-THU-1'], diem: [{ dia_chi: VD[1].dia_chi, km: 1.8, don: ['VD-THU-1'], gan: [] }] } });
 function linkTra(diem) { return Object.assign({}, NHAM, { cuoc: Object.assign({}, NHAM.cuoc, { lac: [], diem: diem }) }); }
 function canhLink(ten, mo, tra) { var c = canh(ten, mo); c.du_lieu = Object.assign({}, c.du_lieu, { 'vagabond.cuoc_ngoai.doc_link': { message: tra } }); return c; }
+/* v1371: tài xế GreenSM của cuốc gọi từ hệ thống. */
+var TXG = Object.assign({}, VD[0], { kenh: 'GreenSM', booking_id: 'GIA1', phi_giao: 46000, tracking_url: 'https://gia.greensm.com/t/1',
+  tai_xe: JSON.stringify({ cuoc: 'GIA1', tt: 'Tài xế đang giao', ten: 'Nguyễn Văn Tài Xế Giả', sdt: '0900000001', bien: '59X1-000.00', xe: 'Xe Giả Evo200 xanh', luc: '14:05' }) });
+function canhTx(ten, mo, v) { var c = canh(ten, mo, v), r = JSON.parse(JSON.stringify(DL['vagabond.so_don.danh_sach'])); r.message.rows[0].vdo = v; r.message.rows[0].nguoi_giao = 'GreenSM'; c.du_lieu = Object.assign({}, c.du_lieu, { 'vagabond.so_don.danh_sach': r }); return c; }
 module.exports = [
+  canh('tai-xe', moCt, TXG),
+  canhTx('tai-xe-don-hang', async function (t) { await moDon(t); await t.click('[data-sddthe$="0000"]', { position: { x: 30, y: 20 } }); await t.waitForSelector('[data-goitx]'); await cuon('[data-goitx]')(t); }, TXG),
+  canh('tai-xe-be', moCt, Object.assign({}, DA, { kenh: 'BE', booking_id: '1000000001', tai_xe: JSON.stringify({ cuoc: DA.tracking_url, tt: 'Tài xế đã giao hàng', ten: 'Trần Văn Tài Xế Giả', sdt: '0900000002', bien: '59X2-0000', xe: 'Honda Wave', luc: '18:38', viec: 'xong' }) })),
+  canh('tai-xe-cho', moCt, Object.assign({}, TXG, { tai_xe: '' })),
   canhLink('dung-khach', docLink, linkTra([{ ten: 'Ngọc Lan', dia_chi: VD[0].dia_chi, km: 3.2, don: ['VD-THU-0'], gan: [] }])),
   canhLink('dia-chi-khac', docLink, linkTra([{ ten: 'Lễ tân toà nhà Thử', dia_chi: '77 Đường Khác, Phường Thử', km: 3.2, don: ['VD-THU-0'], gan: ['VD-THU-2'], khac: 1, hoi: 1 }])),
   canhLink('chua-doc-duoc', docLink, { link: 'https://gia.be.com.vn/t/1', hang: 'BE', ma: '', trung: [], cuoc: null }),

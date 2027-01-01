@@ -11,7 +11,7 @@ import re
 CHO_PHUT = 30
 LAN_TOI_DA = 2
 _BAO_SN = re.compile(r"^\W*hôm nay là sinh nhật của\b", re.I)
-_XONG = frozenset("""dạ da vâng vang ừ uh um uhm ok oke okie okay okela oki okee k cảm cám cam ơn on thanks thank thankyou thanku you tks thks ty thx
+CHU_KHACH_KET = frozenset("""dạ da vâng vang ừ uh um uhm ok oke okie okay okela oki okee k cảm cám cam ơn on thanks thank thankyou thanku you tks thks ty thx
 	ạ a ah à nha nhé nhe nhen nhoa hen nè em e shop sốp tiệm vagabond the bạn b chị c anh mình m nhiều nhìu lắm rất so much rồi r được đc dc
 	haha hihi hehe yes yep chúc ngày vui vẻ tốt lành cả nhà good bye""".split())
 
@@ -25,7 +25,7 @@ def khong_can_dap(ds):
 			continue
 		if x.get("loai") not in (None, "", "Chữ") or "?" in chu:
 			return False
-		if any(tu not in _XONG for tu in re.findall(r"\w+", chu)):
+		if any(tu not in CHU_KHACH_KET for tu in re.findall(r"\w+", chu)):
 			return False
 	return True
 

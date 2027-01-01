@@ -63,6 +63,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_cuoc_ngoai_1340,
+	thu_tai_xe_gsm_1369,
 	thu_phi_book_app,
 	thu_doi_soat_sepay, thu_don_du_lieu, thu_don_huy, thu_don_rac_tep,
 	thu_don_dep_db_284,

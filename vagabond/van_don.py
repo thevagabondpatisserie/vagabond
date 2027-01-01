@@ -19,7 +19,7 @@ import time
 import re
 
 import frappe
-from frappe.utils import add_days, cint, flt, get_datetime, now_datetime, nowdate
+from frappe.utils import add_days, cint, flt, now_datetime, nowdate
 
 from vagabond import chong_nham
 from vagabond import gia_pancake
@@ -1792,20 +1792,7 @@ def giao_xong(name, file_url=None, khach_lay=None):
 	if doc.diem_pickup and _la_shipper() and not (_la_sales() or _la_ke_toan()):
 		if file_url:
 			doc.anh_giao = file_url
-		doc.shipper = None
-		doc.chuyen = ""
-		doc.thu_tu = 0
-		doc.trang_thai = pickup.TRANG_THAI
-		doc.flags.ignore_permissions = True
-		doc.save()
-		# v757: tin Bánh sẵn sàng tại cửa hàng (nếu bật) cho đơn lên từ Chat tư vấn khách.
-		from vagabond import tin_tu_dong
-
-		tin_tu_dong.sau_van_don(doc, "san_sang")
-		return {"name": doc.name, "da_bao_pancake": False, "toi_quay": 1,
-			"diem_pickup": doc.diem_pickup}
-	doc.trang_thai = "Đã giao"
-	doc.giao_luc = now_datetime()
+		return _toi_quay(doc)
 	if not doc.shipper and _la_shipper():
 		doc.shipper = frappe.session.user
 	# Don pickup khong co shipper nao ca. Nguoi bam hoan tat chinh la nguoi
@@ -1815,6 +1802,29 @@ def giao_xong(name, file_url=None, khach_lay=None):
 		doc.nguoi_trao = frappe.session.user
 	if file_url:
 		doc.anh_giao = file_url
+	return _ghi_da_giao(doc, now_datetime())
+
+
+def _toi_quay(doc, bao_khach=True):
+	"""Bánh của đơn khách tự lấy vừa tới quầy: gỡ người chở, chờ khách."""
+	doc.shipper = None
+	doc.chuyen = ""
+	doc.thu_tu = 0
+	doc.trang_thai = pickup.TRANG_THAI
+	doc.flags.ignore_permissions = True
+	doc.save()
+	# v757: tin Bánh sẵn sàng tại cửa hàng (nếu bật) cho đơn lên từ Chat tư vấn khách.
+	from vagabond import tin_tu_dong
+
+	if bao_khach:
+		tin_tu_dong.sau_van_don(doc, "san_sang")
+	return {"name": doc.name, "da_bao_pancake": False, "toi_quay": 1, "diem_pickup": doc.diem_pickup}
+
+
+def _ghi_da_giao(doc, luc, bao_khach=True):
+	"""Một đường ghi Đã giao cho nút bấm và cho hãng xe báo giao xong (tai_xe_gsm). luc: giờ giao thật."""
+	doc.trang_thai = "Đã giao"
+	doc.giao_luc = luc
 	bao = False
 	if doc.pancake_id:
 		bao = _day_trang_thai_pancake(doc.pancake_id, 3)
@@ -1826,10 +1836,38 @@ def giao_xong(name, file_url=None, khach_lay=None):
 	# v757: tin Đã giao xong (nếu bật) cho đơn lên từ Chat tư vấn khách.
 	from vagabond import theo_doi_giao, tin_tu_dong
 
-	tin_tu_dong.sau_van_don(doc, "giao_xong")
+	if bao_khach:
+		tin_tu_dong.sau_van_don(doc, "giao_xong")
 	# v930: đơn kế tiếp của cùng người giao nhận tin Bánh sắp tới kèm link theo dõi.
 	theo_doi_giao.bao_diem_ke_tiep(doc)
 	return {"name": doc.name, "da_bao_pancake": bao}
+
+
+def xe_giao_xong(doc, luc, bao_khach=True):
+	"""Hãng xe báo đã giao. Đơn khách tự lấy thì xe chỉ chở bánh ra quầy, khách chưa cầm hộp nào."""
+	return _toi_quay(doc, bao_khach) if doc.diem_pickup else _ghi_da_giao(doc, luc, bao_khach)
+
+
+def xe_giao_hong(doc, ly_do):
+	"""Hãng xe báo không giao được: như nút Không giao được, kèm chuông Sales."""
+	_ghi_giao_loi(doc, ly_do)
+
+
+def xe_huy(doc, hang, bao_khach=True):
+	"""Hãng xe báo chuyến đã huỷ: gỡ mã chuyến, đơn về Chờ giao, báo Sales gọi xe khác."""
+	from vagabond import tin_tu_dong
+
+	doc.booking_id = ""
+	doc.tracking_url = ""
+	doc.trang_thai = "Chờ giao"
+	doc.ly_do_loi = "Tài xế %s huỷ đơn" % hang
+	doc.flags.ignore_permissions = True
+	doc.save()
+	# v757: tin Tài xế huỷ (nếu bật) cho đơn lên từ Chat tư vấn khách; xếp trước commit.
+	if bao_khach:
+		tin_tu_dong.sau_van_don(doc, "tai_xe_huy")
+	frappe.db.commit()
+	_bao_tai_xe_huy(doc)
 
 
 @frappe.whitelist()
@@ -1841,6 +1879,12 @@ def giao_loi(name, ly_do):
 	_kiem_don(doc)
 	if doc.trang_thai == "Huỷ":
 		frappe.throw("Đơn đã ở trạng thái Huỷ, không báo giao lỗi được.")
+	_ghi_giao_loi(doc, ly_do)
+	return doc.name
+
+
+def _ghi_giao_loi(doc, ly_do):
+	"""Một đường ghi Không giao được cho nút bấm và cho hãng xe báo. Chuông Sales chỉ kêu lần đầu."""
 	moi = doc.trang_thai != "Không giao được"
 	doc.trang_thai = "Không giao được"
 	doc.ly_do_loi = ly_do
@@ -1848,7 +1892,6 @@ def giao_loi(name, ly_do):
 	doc.save()
 	if moi and not cint(doc.get("la_dieu_chuyen")):
 		_chuong_sales(doc, "Không giao được", "Đơn %s: %s. Mở để hẹn khách giao lại." % (doc.ma_don or doc.name, " ".join(str(ly_do or "").split())[:80]), "loi-")
-	return doc.name
 
 
 def _chuong_sales(doc, tieu_de, than, tag):
@@ -2892,18 +2935,7 @@ def aha_webhook():
 			doc = frappe.get_doc("Van Don", name)
 			if doc.trang_thai in ("Đã giao", "Huỷ"):
 				return {"ok": 1}
-			doc.booking_id = ""
-			doc.tracking_url = ""
-			doc.trang_thai = "Chờ giao"
-			doc.ly_do_loi = "Tài xế Ahamove huỷ đơn"
-			doc.flags.ignore_permissions = True
-			doc.save()
-			# v757: tin Tài xế huỷ (nếu bật) cho đơn lên từ Chat tư vấn khách; xếp trước commit.
-			from vagabond import tin_tu_dong
-
-			tin_tu_dong.sau_van_don(doc, "tai_xe_huy")
-			frappe.db.commit()
-			_bao_tai_xe_huy(doc)
+			xe_huy(doc, "Ahamove")
 		return {"ok": 1}
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "vagabond: aha webhook loi")
