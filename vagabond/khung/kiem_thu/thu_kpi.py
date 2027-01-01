@@ -395,6 +395,11 @@ def _khong_sua_thang():
 	for o, v in (("trang_thai", kpi.TT_DUYET), ("trang_thai", kpi.TT_VAO_LUONG), ("thang_luong", "2026-12"), ("nhan_vien", "NV"),
 			("nguoi_giam_doc", "a@x"), ("dong_bang", 1), ("hoa_hong", 9), ("vgb_hh_gioi_thieu", 9), ("nguoi", "b@x"), ("ky", "2026-11")):
 		dung("chặn đổi %s" % o, kpi.ly_do_chan_sua(cu, dict(cu, **{o: v})))
+	dai = dict(cu, nguoi="nhanvien-tai-khoan-dai-a@example.test", nguoi_ke_toan="nhanvien-tai-khoan-dai-a@example.test")
+	for o in ("nguoi", "nguoi_ke_toan"):
+		dung("chặn đổi %s dù 19 ký tự đầu giống nhau" % o, kpi.ly_do_chan_sua(dai, dict(dai, **{o: "nhanvien-tai-khoan-dai-b@example.test"})))
+	la("giờ lệch phần lẻ giây không tính là đổi", kpi.ly_do_chan_sua(dict(cu, luc_ke_toan="2027-01-01 08:00:00.123"),
+		dict(cu, luc_ke_toan="2027-01-01 08:00:00")), "")
 	la("bước quản lý còn sửa tiền được", kpi.ly_do_chan_sua(dict(cu, trang_thai=kpi.TT_QUAN_LY), dict(cu, trang_thai=kpi.TT_QUAN_LY, hoa_hong=5)), "")
 	la("phiếu mới ở bước đầu", kpi.ly_do_chan_sua(None, {"trang_thai": kpi.TT_QUAN_LY}), "")
 	dung("phiếu mới đã duyệt sẵn thì chặn", kpi.ly_do_chan_sua(None, {"trang_thai": kpi.TT_DUYET}))

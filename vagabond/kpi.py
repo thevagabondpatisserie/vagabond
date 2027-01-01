@@ -95,7 +95,8 @@ def ly_do_chan_sua(cu, moi):
 		v = d.get(o)
 		if o in ("hoa_hong", "vgb_hh_gioi_thieu", "dong_bang", "tu_khai"):
 			return float(v or 0)
-		return str(v or "")[:19]
+		# Chỉ giờ mới cắt phần lẻ giây. Mã người, mã phiếu so đủ: hai tài khoản có thể giống nhau 19 ký tự đầu.
+		return str(v or "")[:19] if o.startswith("luc_") else str(v or "")
 	if cu is None:
 		if (moi.get("trang_thai") or TT_QUAN_LY) != TT_QUAN_LY or any(chu(moi, o) for o in O_MAY if o != "trang_thai"):
 			return "Phiếu KPI mới phải bắt đầu ở bước Chờ quản lý xác nhận."
