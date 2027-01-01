@@ -23,6 +23,7 @@ from vagabond import van_don as vd
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _sao_ke as _sao_ke_747
 from vagabond.khung.kiem_that.thu_so_don_erp_965 import NGAY, _cam_mang, _tai_khoan_cong_ty_moi, _tk_ngan_hang
 
@@ -225,7 +226,7 @@ def _giao_tre():
 	with _canh({A: _don(A, mon, status=3, transfer_money=330000)}) as (tt, _ch):
 		P._chep([_don(A, mon, status=3, transfer_money=330000)])
 		for m, tt_don in ((v1, 3), (v2, 1), (v3, 3)):
-			o = dict(_don(A, mon, status=tt_don), id=m, display_id=m, so_don_erp=1)
+			o = S.tinh_tien(dict(_don(A, mon, status=tt_don, shipping_fee=0, transfer_money=0), id=m, display_id=m))
 			d = frappe.new_doc(C.DT)
 			d.update(dict(S.o_tim(o), trang_thai=tt_don, giao_luc=qua + " 09:00:00", du_lieu=json.dumps(o, ensure_ascii=False)))
 			d.flags.qua_cua_don = True
@@ -242,11 +243,13 @@ def _giao_tre():
 		with patch.object(bh, "NGAY_TU_LAP_DON_CU", "2999-01-01"):
 			la("đơn số cũ trước mốc: để anh Việt quyết", tim(), [v1, v3])
 			but = frappe.db.count("GL Entry")
-			with patch.object(frappe.local, "vgb_dong_bo", True, create=True):
+			ct, khach = nen.cong_ty(), _khach()
+			with patch.object(frappe.local, "vgb_dong_bo", True, create=True), patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", _mau_thue(ct)), \
+					patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach):
 				for o, n in bh._don_giao_tre(nay, [v1, v3]):
-					la("tạo mới", bh._upsert_hoa_don(o, n, nen.cong_ty(), bh._khach_le())[0], "tao_moi")
-			hd = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": v1}, fields=["name", "docstatus", "posting_date", "grand_total", "remarks"])
-			la("một tờ nháp, đúng ngày giao, đúng tổng đơn", [(x.docstatus, str(x.posting_date), flt(x.grand_total)) for x in hd], [(0, qua, flt(C.doc(v1)["total_price_after_sub_discount"]))])
+					khong_nem("lập nháp " + o["id"], lambda o=o, n=n: la("tạo mới", bh._upsert_hoa_don(o, n, ct, khach)[0], "tao_moi"))
+			hd = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": v1}, fields=["name", "docstatus", "posting_date", "grand_total", "rounded_total", "remarks"])
+			la("một tờ nháp, đúng ngày giao, đúng tổng đơn", [(x.docstatus, str(x.posting_date), flt(x.rounded_total) or flt(x.grand_total)) for x in hd], [(0, qua, 300000.0)])
 			la("ghi chú không nhắc Pancake", hd[0].remarks.startswith("Đơn #" + v1), True)
 			la("không bút toán nào", frappe.db.count("GL Entry"), but)
 			la("đã có tờ: thôi", tim(), [])
