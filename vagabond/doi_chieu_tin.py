@@ -77,17 +77,19 @@ def luc_chat(chat):
 
 
 def phan_thieu(co, khoa, tin):
-	"""THUẦN: các phần của MỘT tin (chữ, từng ảnh, từng tệp) chưa có trong sổ. co: {khoá đã ghi: loại}; khoa: mọi khoá có thể đã ghi; tin: [(khoá, phần)].
-	Phần chữ thiếu thì luôn bù. Tệp thì đếm: kênh gọi tên mỗi nơi một kiểu nên đã đủ số tệp là thôi, thiếu mấy tệp bù đúng mấy tệp. Tin đã có
-	một phần thì chỉ bù tệp khách gửi mở xem được."""
-	da = [co[k] for k in set(khoa) if k in co]
-	thieu = len([1 for _, x in tin if x["loai"] != "Chữ"]) - len([1 for loai in da if loai != "Chữ"])
+	"""THUẦN: các phần của MỘT tin (chữ, từng ảnh, từng tệp) chưa có trong sổ. co: {khoá đã ghi: loại}; khoa: cac_khoa của tin; tin: [(khoá, phần)].
+	Tệp nhận theo vị trí trong tin: tin không chữ thì tệp đầu mang mã trần, có chữ thì mang mã#0, hai cách là một tệp. Kênh gọi tên tệp mỗi nơi
+	một kiểu nên đủ số tệp là thôi. Tin đã có một phần thì chỉ bù tệp khách gửi mở xem được."""
+	vi = {k: max(i, 1) for i, k in enumerate(khoa)}
+	da = {vi[k] for k in khoa if co.get(k, "Chữ") != "Chữ"}
+	co_phan = any(k in co for k in khoa)
+	thieu = len([1 for _, x in tin if x["loai"] != "Chữ"]) - len(da)
 	ra = []
 	for k, x in tin:
 		if k in co:
 			continue
-		if da and x["loai"] != "Chữ":
-			if thieu <= 0 or x["chieu"] != "Vào" or not x["tep"]:
+		if co_phan and x["loai"] != "Chữ":
+			if vi[k] in da or thieu <= 0 or x["chieu"] != "Vào" or not x["tep"]:
 				continue
 			thieu -= 1
 		ra.append(x)
