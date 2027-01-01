@@ -34501,7 +34501,9 @@ async function scrVdView(name) {
   if (!conMan()) return;
   /* Đơn đổi sau khi phân công, hộp đã kiểm chưa: đọc hỏng thì màn vẫn mở như thường. */
   var cn = {};
-  if (d.trang_thai !== 'Huỷ') { try { cn = await api('vagabond.van_don.dau_chong_nham', { name: name }) || {}; } catch (eN) { cn = {}; } if (!conMan()) return; }
+  try { cn = await api('vagabond.van_don.dau_chong_nham', { name: name }) || {}; } catch (eN) { cn = {}; }
+  if (!conMan()) return;
+  if (d.trang_thai === 'Huỷ') cn = { lan_gan: cn.lan_gan }; /* vận đơn huỷ chỉ còn xem lại lịch sử phân công */
   d.diem_hen = cn.diem_hen || '';
   var hopO = { vd: 1, name: name, khach: d.khach, ma: d.ma_don || name, sdt: d.sdt, loi_chuc: d.ghi_chu_in, mon: cn.mon || (d.mon || []).map(function (m) { return { ten: m.ten || m.ma_hang, sl: m.so_luong }; }) };
   /* v617: thanh tiến độ 1-2-3-4 của vận đơn, ngay đầu màn (anh Việt 28/10/2026). */
@@ -34646,6 +34648,7 @@ async function scrVdView(name) {
       (d.khong_ky ? '' : '<button class="btn gh" data-va="khongky" style="flex:1">Khách không ký</button>') +
       '</div>';
   }
+  html += vdLanGan(cn.lan_gan);
   var b = frame('Chi tiết vận đơn', html);
   if (coTien) tdwVdNap(b.querySelector('#vdTien') || document.getElementById('vdTien'), d);
   b.addEventListener('click', async function (e) {
@@ -35148,7 +35151,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1372';
+var APPVER = '1373';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -36050,7 +36053,17 @@ async function vdDoiCachNhan(o, d) {
   if (chon === 'doigiao') return vdSangGiao(d);
   return chon === 'gan' ? {} : { diem: chon.slice(5) };
 }
-/* Chọn cửa hàng khác nơi khách hẹn (đơn 307 bị gắn District 1, Loan Anh 01/01/2027): hỏi lại một lần, không chặn.
+/* Lịch sử phân công (Sales xin 01/01/2027): ai hay hệ thống gắn người giao, xe, điểm lấy, lúc nào. Một dòng đếm số, bấm mới mở
+   (nguyên tắc 17), đặt dưới các nút. Dùng chung cho chi tiết vận đơn và bảng xem đơn. */
+function vdLanGan(ds) {
+  if (!(ds || []).length) return '';
+  return '<details data-vdlangan style="background:#f8fafc;border:1px solid #eaecf0;border-radius:12px;padding:2px 12px;margin:12px 0 0"><summary style="min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer"><span>Lịch sử phân công</span><b style="flex:none">' + (ds.length > 1 ? (ds.length - 1) + ' lần' : 'Chưa phân công') + ' ▾</b></summary>' +
+    ds.map(function (x) {
+      var l = String(x.luc || '');
+      return '<div style="padding:6px 0;font-size:14px;line-height:1.4"><b>' + h(l.slice(11, 16) + ' ' + l.slice(8, 10) + '/' + l.slice(5, 7)) + '</b> ' + h(x.cau) + '<span style="display:block;font-size:13px;color:#475467">' + h(x.ai || 'Hệ thống, theo đơn') + '</span></div>';
+    }).join('') + '</details>';
+}
+/* Chọn cửa hàng khác nơi khách hẹn (đơn hẹn Tân Bình bị gắn District 1, 01/01/2027): hỏi lại một lần, không chặn.
    Khách đổi thật thì đổi luôn trên đơn để thẻ, biên nhận, tin gửi khách cùng ghi một nơi. */
 async function vdDoiNoiLay(d, diem, ma) {
   var hen = vdDiemNgan(d.diem_hen), moi = vdDiemNgan(diem);
@@ -92633,7 +92646,7 @@ function ddeVe(d) {
     /* v1162: đơn đang giao khoá sửa nhưng vẫn gửi mã QR, ghi đã trả được (anh Việt 28/12/2026). */
     (khoa ? (d.ghi && don.khoa_tra === '' && tra ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (con ? nut('ddeQr', 'Mã QR, link') : '') + nut('ddeTra', 'Ghi đã trả', con ? '' : ';grid-column:1/-1') + '</div>' : '') : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (don.tt === 0 ? nut('ddeChot', 'Khách đã chốt đơn', ';grid-column:1/-1') : '') +
       (con ? nut('ddeQr', 'Mã QR, link') : '') + (tra ? nut('ddeTra', 'Ghi đã trả', con ? '' : ';grid-column:1/-1') : '') +
-      nut('ddeHuy', 'Huỷ đơn', ';color:#b42318;grid-column:1/-1') + '</div>') +
+      nut('ddeHuy', 'Huỷ đơn', ';color:#b42318;grid-column:1/-1') + '</div>') + vdLanGan(don.lan_gan) +
     '<div style="height:12px"></div><div style="position:sticky;bottom:-18px;background:#f8fafc;padding:10px 0;display:flex;flex-direction:row;gap:10px;border-top:1px solid #eaecf0">' +
     '<button type="button" class="btn gh" id="ddeGoc" style="margin:0;flex:1 1 0;width:auto;min-width:0;min-height:48px">' + (r.man === 'HTK' && r.mo ? 'Mở chat' : 'Chi tiết vận đơn') + '</button>' +
     (khoa ? '' : '<button type="button" class="btn" id="ddeSua" style="margin:0;flex:1.3 1 0;width:auto;min-width:0;min-height:48px">Sửa đơn</button>') + '</div>';
