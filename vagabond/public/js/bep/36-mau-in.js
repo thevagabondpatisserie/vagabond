@@ -114,6 +114,9 @@ function muVe() {
 
   frame('Mẫu in ấn', html);
   muGan();
+  /* Nạp sẵn để bấm In thử là mở cửa sổ in ngay trong cú chạm. Chờ mạng xong mới
+     mở thì trình duyệt coi là popup và chặn. Lưu mẫu xoá CFGBH rồi vẽ lại nên nạp lại ở đây. */
+  if (!CFGBH) cfgBanHang().catch(function () { /* bấm In thử sẽ đọc lại và báo */ });
 }
 
 function muChip(ma, ten) {
@@ -291,7 +294,7 @@ function muDonMau() {
 async function muInThu(vai) {
   /* Đọc qua cfgBanHang như màn Tính tiền. Trước v1385 chỗ này gọi một tên không
      có ở máy chủ, nên mở thẳng /mau-in rồi bấm In thử là luôn báo lỗi. */
-  try { await cfgBanHang(); }
+  try { if (!CFGBH) await cfgBanHang(); }
   catch (e) { return baoTin('Chưa đọc được cấu hình bán hàng, thử lại.'); }
   var giuChung = CFGBH.mau_in, giuDiem = CFGBH.mau_in_diem;
   var ma = (typeof posQuay !== 'undefined' && posQuay && posQuay.ma) ? posQuay.ma : '';

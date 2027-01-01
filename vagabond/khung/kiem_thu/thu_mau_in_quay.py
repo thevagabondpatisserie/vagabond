@@ -18,7 +18,6 @@ chieu TUNG O mot.
 """
 
 import io
-import json
 import os
 import re
 import subprocess
@@ -292,33 +291,13 @@ def _():
 		"return imLang ? undefined : toast('Hoá đơn không có món nước nào.');" in src)
 
 
-@ca("in thử: mở thẳng /mau-in, chưa có cấu hình bán hàng, vẫn in được bản đang sửa")
+@ca("in thử: nạp cả app, mở Mẫu in ấn rồi bấm In thử từng loại, ra đúng bản đang sửa")
 def _():
 	# 02/01/2027: nút gọi vagabond.ban_hang.cfg, tên không có ở máy chủ. Vào từ
-	# màn Tính tiền thì CFGBH đã có sẵn nên không ai thấy; mở thẳng là luôn lỗi.
-	goi = _js("08-doanh-so-sales.js").split("var CFGBH = null", 1)[1].split("function nguonBH", 1)[0]
-	in_thu = "async function muInThu(vai) {" + _js("36-mau-in.js").split("async function muInThu(vai) {", 1)[1].split("\n}\n", 1)[0] + "\n}\n"
-	kb = "var CFGBH = null" + goi + in_thu + """
-var muBan = {hoa_don: {co_chu: 13}}, posQuay = {ma: 'DIEMGIA'}, goi = [], tin = [], thay = null;
-function muDonMau() { return {}; }
-function baoTin(s) { tin.push(s); }
-async function posInBill() { await cfgBanHang(); thay = [CFGBH.mau_in, CFGBH.mau_in_diem.DIEMGIA]; }
-async function api(ten) {
-  goi.push(ten);
-  if (ten !== 'vagabond.ban_hang.cau_hinh_ban_hang') throw new Error('khong co ham');
-  return {mau_in: 'chung cu', mau_in_diem: {DIEMGIA: 'diem cu'}};
-}
-muInThu('hoa_don').then(function () {
-  console.log(JSON.stringify({goi: goi, tin: tin, thay: thay, sau: [CFGBH && CFGBH.mau_in, CFGBH && CFGBH.mau_in_diem.DIEMGIA]}));
-});
-"""
-	r = subprocess.run(["node", "-e", kb], capture_output=True, text=True, timeout=30)
-	la("node chạy được", r.returncode, 0)
-	ra = json.loads(r.stdout)
-	la("không báo lỗi", ra["tin"], [])
-	la("hỏi máy chủ đúng một lần", ra["goi"], ["vagabond.ban_hang.cau_hinh_ban_hang"])
-	la("in bằng bản đang sửa", ra["thay"], [{"hoa_don": {"co_chu": 13}}] * 2)
-	la("in xong trả lại mẫu cũ", ra["sau"], ["chung cu", "diem cu"])
+	# màn Tính tiền thì cấu hình đã có sẵn nên không ai thấy; mở thẳng là luôn lỗi.
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gia_lap_trang.js")
+	r = subprocess.run(["node", tep, "--in-thu"], capture_output=True, text=True, timeout=60)
+	la("node %s" % r.stderr[-600:], (r.returncode, "in_thu_1385: đạt" in r.stdout), (0, True))
 
 
 @ca("app: mọi tên api('vagabond...') trong bep/ đều là hàm máy chủ có mở cửa")
