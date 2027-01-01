@@ -542,3 +542,6 @@ from vagabond.khung.kiem_that import thu_mon_thu_1334  # noqa: F401,E402
 
 # v1346 bán thành phẩm cân đủ 3 lần thì thôi in phiếu, thôi đòi giấy.
 from vagabond.khung.kiem_that import thu_can_ba_lan_1343  # noqa: F401,E402
+
+# v1349 app ngưng đúng giờ vào ca thì tính đúng giờ.
+from vagabond.khung.kiem_that import thu_app_ngung_1342  # noqa: F401,E402

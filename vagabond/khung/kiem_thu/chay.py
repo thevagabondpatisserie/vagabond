@@ -1061,6 +1061,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_huy_khong_lap_lai_1331,
 	# v1343 món thử R&D đọc từ giấy bếp: lần thử, phiếu xuất nháp.
 	thu_mon_thu_1334,
+	thu_app_ngung_1342,
 )
 
 

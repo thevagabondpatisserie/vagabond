@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1349
+- App ngưng đúng giờ vào ca
+Mới: App ngưng đúng giờ vào ca thì hệ thống tự tính đúng giờ cho người bấm Vào ca trong 10 phút sau khi app chạy lại, không ai phải sửa giờ. | App ngưng đúng giờ vào ca
+Việc Bếp / Kho: Tới ca mà app báo lỗi, không mở được thì đợi rồi mở lại, bấm Vào ca ngay. Màn báo "App ngưng ... không bị trễ" là giờ đã tính đúng. | App ngưng đúng giờ vào ca
+
 ## v1348
 - Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
 - Đối soát chi phí quảng cáo Meta và bút toán tháng

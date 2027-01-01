@@ -779,6 +779,22 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
 - Quên bấm thì không chọn lại giờ được. Ca thiếu giờ đến hoặc giờ về không có công, thẻ dưới nút báo ca đó.
 
+## App ngưng đúng giờ vào ca
+Từ khoá: app ngưng, app lỗi, 502, không mở được app, không chấm công được, trễ vì app lỗi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Vào ca]] |
+
+**Các bước**
+1. Tới ca mà app báo lỗi, không mở được: đợi một chút rồi mở lại.
+2. App chạy lại thì bấm [[Vào ca]] ngay, trong 10 phút. Hệ thống tự tính đúng giờ vào ca, màn báo "App ngưng 04:58 tới 05:04 nên giờ vào tính 05:00, không bị trễ."
+
+**Lưu ý**
+- Chỉ áp cho ca có trong lịch và bắt đầu đúng lúc app ngưng. Bấm trễ hơn 10 phút thì tính theo giờ bấm.
+- Máy chủ tự ghi lúc ngưng và lúc chạy lại. Lúc app cập nhật bản mới cũng được tính.
+- Không ai phải sửa giờ. Người phụ trách xem lại ở Bảng chấm công, Chi tiết ca, dòng Hệ thống tự ghi.
+
 ## Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
 Từ khoá: làm thêm, ở lại trễ, ra ca rồi vào lại, vào lại, nghỉ giữa ca, ăn trưa, bấm nhầm, về sớm, quên ra ca, quên vào ca, mất công
 
