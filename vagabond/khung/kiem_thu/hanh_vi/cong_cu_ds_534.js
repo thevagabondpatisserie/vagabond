@@ -220,7 +220,7 @@ async function moCongNo(canh) {
 }
 
 (async function () {
-  await ca('v1375 Công nợ: bấm Theo công ty thì gom theo mã số thuế, mở ra thấy người đặt, số hoá đơn điện tử, phiếu đang giữ', async function () {
+  await ca('v1377 Công nợ: bấm Theo công ty thì gom theo mã số thuế, mở ra thấy người đặt, số hoá đơn điện tử, phiếu đang giữ', async function () {
     var app = await moCongNo();
     bang('mặc định theo người đặt, không gửi xem', app.mc.cuoi('vagabond.cong_no.ds_khach_no').a, { tim: '' });
     await app.bam(app.mot('[data-cnxemtheo="cong_ty"]'));
@@ -235,7 +235,7 @@ async function moCongNo(canh) {
     await app.bam(app.mot('[data-cnctmo=""]'));
     dung('mở Khách lẻ, mã sai dạng báo rõ', /sai dạng/.test(app.mot('[data-cncthd="HDB-5"]').textContent));
   });
-  await ca('v1375 Công nợ theo công ty: lọc ngày, tìm, Excel gửi cùng một bộ lọc; quay lại Theo người đặt thì sạch', async function () {
+  await ca('v1377 Công nợ theo công ty: lọc ngày, tìm, Excel gửi cùng một bộ lọc; quay lại Theo người đặt thì sạch', async function () {
     var app = await moCongNo();
     await app.bam(app.mot('[data-cnxemtheo="cong_ty"]'));
     await app.bam(chip(app, 'ky|tuy_chon'));

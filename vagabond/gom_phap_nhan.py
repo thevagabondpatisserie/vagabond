@@ -110,7 +110,7 @@ def ds_email_thu(cac_khach, email_cua):
 	return ra
 
 
-# ---- v1375: công nợ phải thu theo mã số thuế cho kế toán (anh Việt chọn 01/01/2027)
+# ---- v1377: công nợ phải thu theo mã số thuế cho kế toán (anh Việt chọn 01/01/2027)
 
 KHACH_LE = "Khách lẻ"
 

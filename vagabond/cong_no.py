@@ -358,7 +358,7 @@ def ds_khach_no(tim="", xem="", ky="", tu="", den=""):
 	phép tính ở `bang_khach_no` (v630: trang Bánh sỉ gọi phép tính đó cho
 	MỘT khách trong phiên Guest, bài học Codex #517 vòng 8).
 
-	xem="cong_ty" (v1375, anh Việt chọn 01/01/2027): thêm khoá `cong_ty`, cùng
+	xem="cong_ty" (v1377, anh Việt chọn 01/01/2027): thêm khoá `cong_ty`, cùng
 	những hoá đơn đó gom theo mã số thuế cho kế toán, khách lẻ một dòng. Ngày lọc
 	theo ngày hoá đơn. Chỉ ĐỌC: không đổi khách trên hoá đơn, không đổi sổ 131."""
 	from vagabond.quyen_vao import kiem_doc_o
@@ -444,7 +444,7 @@ def bang_khach_no(tim="", khach=None, cong_ty=None, het_hd=None):
 	`khach` (v630): chỉ đọc hoá đơn mà chủ nợ là khách này (customer, hoặc
 	vgb_khach_no khi kế toán gán lại), cùng một phép tính với màn Công nợ.
 
-	`het_hd` (v1375): danh sách rỗng nơi gọi đưa vào để nhận MỌI tờ còn phải đòi,
+	`het_hd` (v1377): danh sách rỗng nơi gọi đưa vào để nhận MỌI tờ còn phải đòi,
 	kể cả tờ đã nằm trong phiếu chờ thu (cộng lại đúng bằng `tong_ca_phieu`).
 
 	Chi tinh hoa don DA GHI SO - hoa don con o ban nhap thi chua phai no.
@@ -658,7 +658,7 @@ COT_NO = [
 	{"k": "nguon", "nhan": "Nguồn", "kieu": "chu"},
 ]
 
-# v1375: bản theo công ty cho kế toán. Trang đầu một dòng một mã số thuế, trang sau từng hoá đơn.
+# v1377: bản theo công ty cho kế toán. Trang đầu một dòng một mã số thuế, trang sau từng hoá đơn.
 COT_CONG_TY = [
 	{"k": "mst", "nhan": "Mã số thuế", "kieu": "chu"},
 	{"k": "ten", "nhan": "Công ty", "kieu": "chu"},

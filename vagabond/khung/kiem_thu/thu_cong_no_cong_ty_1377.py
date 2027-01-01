@@ -1,4 +1,4 @@
-"""v1375: công nợ phải thu xem theo công ty (mã số thuế) cho kế toán, khách lẻ một dòng.
+"""v1377: công nợ phải thu xem theo công ty (mã số thuế) cho kế toán, khách lẻ một dòng.
 
 Kế toán xin 01/01/2027, anh Việt chọn "Thêm bản xem theo công ty": cùng những hoá đơn
 với bản theo người đặt, cùng số còn phải đòi, chỉ gom khác. Không đổi sổ 131.
@@ -32,7 +32,7 @@ HD = [
 ]
 
 
-@ca("v1375 gom theo mã số thuế: hai người đặt cùng công ty một dòng, mọi tờ không mã một dòng Khách lẻ đứng cuối")
+@ca("v1377 gom theo mã số thuế: hai người đặt cùng công ty một dòng, mọi tờ không mã một dòng Khách lẻ đứng cuối")
 def _gom():
 	ds, tong, loc = gpn.gom_theo_mst(HD)
 	la("các dòng", [(v["mst"], v["ten"], v["so_hd"], v["tien"]) for v in ds], [
@@ -44,7 +44,7 @@ def _gom():
 	dung("không sửa dữ liệu đưa vào", HD[1]["mst"] == "010 000 0001")
 
 
-@ca("v1375 tên công ty: có loại hình pháp lý thắng tên người dù tên người nhiều hơn; không có thì tên gặp nhiều nhất")
+@ca("v1377 tên công ty: có loại hình pháp lý thắng tên người dù tên người nhiều hơn; không có thì tên gặp nhiều nhất")
 def _ten():
 	la("tên pháp nhân", gpn.ten_phap_nhan(["Người A", "HỘ KINH DOANH MẪU", "Người A"]), "HỘ KINH DOANH MẪU")
 	la("chỉ có loại hình thì không tính là tên", gpn.ten_phap_nhan(["Công ty TNHH", "Mẫu Cà Phê"]), "Mẫu Cà Phê")
@@ -53,7 +53,7 @@ def _ten():
 	la("mã có mà không tên: lấy người đặt", gpn.gom_theo_mst([_hd("X", 1, A)])[0][0]["ten"], "Người Một")
 
 
-@ca("v1375 tìm và lọc ngày: theo ngày hoá đơn, hai đầu tính; tổng thật không teo theo bộ lọc")
+@ca("v1377 tìm và lọc ngày: theo ngày hoá đơn, hai đầu tính; tổng thật không teo theo bộ lọc")
 def _loc():
 	ds, tong, loc = gpn.gom_theo_mst(HD, "", None, "2026-12-31")
 	la("tới 31/12 bỏ tờ 02/01", (sorted(d["name"] for v in ds for d in v["hd"]), tong, loc), (["H1", "H2", "H4", "H5", "H6"], 6257.0, 5357.0))
@@ -95,7 +95,7 @@ def _chay(f):
 		return f(), goi, tt
 
 
-@ca("v1375 cửa màn Công nợ: hai cách xem cùng một tổng, tờ đã gom vẫn nằm trong bản theo công ty và ghi mã phiếu")
+@ca("v1377 cửa màn Công nợ: hai cách xem cùng một tổng, tờ đã gom vẫn nằm trong bản theo công ty và ghi mã phiếu")
 def _cua():
 	cu, goi, _t = _chay(lambda: cn.ds_khach_no())
 	dung("cách xem cũ không có khoá mới, không đọc thêm bảng nào", "cong_ty" not in cu and goi == ["quyen"])
@@ -110,7 +110,7 @@ def _cua():
 	la("đang tìm: thẻ trên đầu giữ tổng thật", (kq["tong"], kq["cong_ty"]["tong_loc"], kq["cong_ty"]["dang_loc"]), (cu["tong"], 300.0, 1))
 
 
-@ca("v1375 Excel theo công ty: trang một theo mã số thuế, trang hai từng hoá đơn, hai trang cùng tổng; bản cũ giữ nguyên một trang")
+@ca("v1377 Excel theo công ty: trang một theo mã số thuế, trang hai từng hoá đơn, hai trang cùng tổng; bản cũ giữ nguyên một trang")
 def _excel():
 	ra, _g, _t = _chay(lambda: cn.xuat_no(xem="cong_ty"))
 	ten, cot, bang, them = ra

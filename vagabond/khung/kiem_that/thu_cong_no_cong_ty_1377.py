@@ -1,4 +1,4 @@
-"""v1375 chạy thật: công nợ phải thu theo công ty khớp chứng từ nguồn.
+"""v1377 chạy thật: công nợ phải thu theo công ty khớp chứng từ nguồn.
 
 Ba hoá đơn công nợ ghi sổ thật (hai người đặt cùng một mã số thuế, một tờ khách lẻ), một tờ đã
 nằm trong phiếu đề nghị thanh toán. Đối chiếu màn, hai trang Excel, dư nợ hoá đơn và Nợ 131 của
@@ -20,7 +20,7 @@ from vagabond.khung.kiem_that.thu_khop_tay_577 import _goi_bang, _ke_toan
 from vagabond.khung.kiem_that.thu_khop_tay_gop_571 import _sales
 
 
-@ca("v1375 công nợ theo công ty: hai người đặt một mã số thuế ra một dòng, đúng dư nợ và Nợ 131, Excel hai trang mở được")
+@ca("v1377 công nợ theo công ty: hai người đặt một mã số thuế ra một dòng, đúng dư nợ và Nợ 131, Excel hai trang mở được")
 def _theo_cong_ty():
 	ct, _vat, mau, _tk, mon = _dung()
 	_moc()
@@ -29,7 +29,7 @@ def _theo_cong_ty():
 	to = []
 	for kh, tien, lui, ma, ten in ((k1, 1000000, 40, mst, "Công ty TNHH " + dau), (k2, 300000, 5, mst, dau), (k1, 70000, 2, "", "Bán cho người tiêu dùng")):
 		hd = _hd(ct, mau, "Công nợ", [(mon, tien)], khach=kh, ngay=add_days(today(), -lui))
-		frappe.db.set_value("Sales Invoice", hd.name, dict(vgb_xhd_mst=ma, vgb_xhd_ten=ten, custom_hddt_so="KT1375" if kh == k2 else ""), update_modified=False)
+		frappe.db.set_value("Sales Invoice", hd.name, dict(vgb_xhd_mst=ma, vgb_xhd_ten=ten, custom_hddt_so="KT1377" if kh == k2 else ""), update_modified=False)
 		to.append(hd)
 	p = _goi_bang(_sales(), lambda: cn.tao_phieu(k2, json.dumps([to[1].name])))
 	nen._DA_TAO.append(("Vagabond Cong No", p["name"]))
@@ -43,7 +43,7 @@ def _theo_cong_ty():
 	hd = {d["name"]: d for d in c["ds"][0]["hd"]}
 	for h, kh, s in zip(to[:2], (k1, k2), so):
 		la("số đòi bằng dư nợ hoá đơn và Nợ 131 của đúng khách", (hd[h.name]["tien"], s[(h.debit_to, kh)]), (flt(h.outstanding_amount), flt(h.outstanding_amount)))
-	la("tờ đã gom ghi mã phiếu, có số hoá đơn điện tử", (hd[to[1].name]["phieu"], hd[to[1].name]["hddt_so"], hd[to[0].name]["phieu"]), (p["ma_phieu"], "KT1375", ""))
+	la("tờ đã gom ghi mã phiếu, có số hoá đơn điện tử", (hd[to[1].name]["phieu"], hd[to[1].name]["hddt_so"], hd[to[0].name]["phieu"]), (p["ma_phieu"], "KT1377", ""))
 	la("tổng hai cách xem bằng nhau", round(c["tong"], 2), round(kq["tong_ca_phieu"], 2))
 	le = _goi_bang(kt, lambda: cn.ds_khach_no(tim=to[2].name, xem="cong_ty"))["cong_ty"]["ds"]
 	la("tờ không mã số thuế vào Khách lẻ", [(v["mst"], v["ten"], v["tien"]) for v in le], [("", "Khách lẻ", 70000.0)])

@@ -36,7 +36,7 @@ function cnDangTick() {
    Việt chốt 28/09/2026: có tệp đó mới ghi sổ). Chỉ phiếu đã khớp giao dịch
    ngân hàng thật mới vào tab này; phiếu chưa khớp vẫn tính là nợ. */
 var cnNguon = 'cong_no', cnKy = '', cnTu = '', cnDen = '', cnTimNo = '', cnTimVe = '';
-/* v1375 (kế toán xin, anh Việt chọn 01/01/2027): cách xem thứ hai của tab Đang
+/* v1377 (kế toán xin, anh Việt chọn 01/01/2027): cách xem thứ hai của tab Đang
    nợ. 'nguoi' là theo người đặt cho Sales gom phiếu; 'cong_ty' là theo mã số
    thuế trên hoá đơn cho kế toán, khách lẻ một dòng. Chỉ xem, không đổi sổ. */
 var cnXem = 'nguoi', cnCtyMo = null, cnCtKy = '', cnCtTu = '', cnCtDen = '';
@@ -77,7 +77,7 @@ async function scrCongNo() {
   var o3 = function (nhan, tien, mau, phu, vien) {
     return '<div style="flex:1;min-width:0' + (vien ? ';border-left:1px solid #eef0f4;padding-left:10px' : '') + '">' +
       '<div style="font-size:11.5px;color:#98a2b3;line-height:1.3;min-height:2.6em">' + nhan + '</div>' +
-      /* v1375: số trăm triệu ở máy 390 px từng đè sang cột bên. */
+      /* v1377: số trăm triệu ở máy 390 px từng đè sang cột bên. */
       '<div style="font-size:clamp(13px,3.5vw,17px);letter-spacing:-.02em;font-weight:800;color:' + mau + ';white-space:nowrap">' + money(tien || 0) + ' đ</div>' +
       '<div style="font-size:12px;color:#98a2b3">' + phu + '</div></div>';
   };
@@ -343,7 +343,7 @@ async function cnGomChung() {
   } catch (er) { busy(false); toast((er && er.message) || 'Không tạo được phiếu', 5000); }
 }
 
-/* v1375: danh sách theo mã số thuế. Kế toán xem cả tờ đã nằm trong phiếu đề
+/* v1377: danh sách theo mã số thuế. Kế toán xem cả tờ đã nằm trong phiếu đề
    nghị thanh toán, vì khách vẫn đang nợ; tờ nào đã gom thì ghi mã phiếu. */
 function cnCongTyDs(ct) {
   var ds = ct.ds || [];

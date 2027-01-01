@@ -28,7 +28,7 @@ tham số khác nhau, có hàm còn ép trần 500 dòng. Mỗi màn khai MỘT 
 `xuat_*(**loc)` trong chính mô đun của nó. Adapter tự kiểm quyền bằng đúng
 cổng quyền của màn, tự chọn những khoá lọc nó hiểu, bỏ qua khoá lạ, và lấy
 ĐỦ dòng. Trả về (tên tệp, cột, dòng), thêm phần tử thứ tư khi tệp có nhiều
-trang: [(tên trang, cột, dòng), ...] (v1375, công nợ theo công ty).
+trang: [(tên trang, cột, dòng), ...] (v1377, công nợ theo công ty).
 """
 
 import re
