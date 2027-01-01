@@ -85,7 +85,8 @@ def doc_hoa_don(tu, den):
 				ignore_permissions=True):
 			goc[g.name] = g
 	mon = {}
-	ten = [h.name for h in hd] + goc_ma
+	# Đơn gốc và tờ trả cùng kỳ thì mã gốc có ở cả hai danh sách: bỏ trùng, không thì hai lô đọc cộng dòng hàng hai lần.
+	ten = list(dict.fromkeys([h.name for h in hd] + goc_ma))
 	for i in range(0, len(ten), 500):
 		for x in frappe.get_all("Sales Invoice Item", filters={"parent": ["in", ten[i:i + 500]], "parenttype": "Sales Invoice"},
 				fields=["parent", "item_code", "item_group", "amount"], limit_page_length=0, ignore_permissions=True):

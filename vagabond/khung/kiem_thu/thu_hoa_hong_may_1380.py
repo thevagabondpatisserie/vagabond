@@ -5,6 +5,7 @@ Các con số mong đợi lấy từ ví dụ trong docs/de-xuat-chinh-sach-hoa-
 """
 import datetime
 
+from vagabond.khung.kiem_thu import nen
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import hoa_hong_may as m
 from vagabond import kpi, phi_giao
@@ -374,3 +375,25 @@ def _duong_cu():
 	for ky, co in (("2026-12", True), ("2027-01", False)):
 		x = P(bo="sales", ky=ky, cac_dong=[P(k="dt", dat=500 * TR, muc_tieu=350 * TR, trong_so=100, nguon="may")])
 		la("bậc thang kỳ " + ky, kpi.tinh_lai(x, kpi.gop_cau_hinh(None)).hoa_hong > 0, co)
+
+
+@ca("v1384 kỳ có hơn 500 hoá đơn, đơn gốc và tờ trả nằm hai lô đọc khác nhau: dòng hàng của đơn gốc chỉ cộng một lần")
+def _doc_qua_mot_lo():
+	from unittest.mock import patch
+
+	from vagabond import hoa_hong_lap as lap
+
+	def to(ten, **o):
+		return nen.Doi({**dict.fromkeys(lap.O_HD), "name": ten, "posting_date": "2027-01-10", "custom_nguon": m.NGUON_DAT, "discount_amount": 0, **o})
+	hd = [to("HD%03d" % i) for i in range(500)] + [to("TRA", is_return=1, return_against="HD000", posting_date="2027-01-20")]
+	dong = {h.name: nen.Doi(parent=h.name, item_code="B", item_group=m.NHOM_BO, amount=-40 if h.is_return else 100) for h in hd}
+
+	def lay(dt, filters=None, **_k):
+		if dt == "Sales Invoice Item":
+			return [dong[x] for x in dict.fromkeys(filters["parent"][1])]
+		if dt == "Sales Invoice":
+			return [h for h in hd if "name" not in filters or h.name in filters["name"][1]]
+		return []
+	with patch.object(lap.frappe, "get_all", lay, create=True), patch.object(lap, "_co", lambda dt, o: list(o)):
+		ra, _kr = lap.doc_hoa_don("2027-01-01", "2027-01-31")
+	la("500 đơn 100, trả 40", (len(ra), ra[0]["bo"], sum(x["bo"] for x in ra)), (501, 100, 500 * 100 - 40))
