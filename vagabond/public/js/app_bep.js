@@ -34938,7 +34938,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1360';
+var APPVER = '1361';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -38422,8 +38422,8 @@ async function kmSheetCombo(ma) {
       '<div style="background:#f0fdfa;border:1.5px solid #7fe5f6;border-radius:9px;padding:11px 13px;margin-bottom:12px;font-size:12px;color:#0b7c93;line-height:1.6">' +
       'Khi tính tiền, cashier bấm combo thì máy <b>rã ra thành từng món thành phần</b> rồi đặt một dòng giảm giá bên dưới. Bill in từng món thật, kèm mã và tên combo.</div>' +
       kmO('TÊN COMBO', 'cbTen', s.ten, 'Ví dụ: Combo sáng cà phê + bánh mì') +
-      '<button class="btn out" id="cbMaHang" style="width:100%;margin:8px 0">Mã hàng combo: ' + h(s.ma_hang || 'Chọn mã KMCB') + '</button>' +
-      (s.bat && !s.ma_hang ? '<div role="status" style="font-size:13px;color:#92400e;background:#fffbeb;padding:10px;border-radius:8px">Combo đang bật nhưng chưa gắn mã hàng KMCB. Chọn mã hàng để thu ngân tìm hoặc quét mã combo tại quầy.</div>' : '');
+      '<button class="btn out" id="cbMaHang" style="width:100%;margin:8px 0">Mã hàng combo: ' + h(s.ma_hang || (s.cap_ma ? 'cấp mã mới khi lưu' : 'Chọn mã KMCB')) + '</button>' +
+      (s.bat && !s.ma_hang && !s.cap_ma ? '<div role="status" style="font-size:13px;color:#92400e;background:#fffbeb;padding:10px;border-radius:8px">Combo đang bật nhưng chưa gắn mã hàng KMCB. Chọn mã hàng để thu ngân tìm hoặc quét mã combo tại quầy.</div>' : '');
 
     /* ----- Mon co san: luon vao bill ----- */
     var monBB = [];
@@ -38531,9 +38531,9 @@ async function kmSheetCombo(ma) {
       thu();
       try {
         var maHang = await getList('Item', {filters: {name: ['like', 'KMCB%'], disabled: 0}, fields: ['name', 'item_name'], limit_page_length: 0});
-        sheet('Mã hàng combo', [{value: '', label: 'Không nối mã hàng'}].concat(maHang.map(function (x) {
+        sheet('Mã hàng combo', [{value: '', label: 'Không nối mã hàng'}].concat((s.nhom || []).length ? [] : [{value: 'CAP_MOI', label: 'Cấp mã mới khi lưu', phu: 'Để bán trên web, trang quét QR và quét mã ở quầy'}]).concat(maHang.map(function (x) {
           return {value: x.name, label: x.name + ' - ' + x.item_name};
-        })), s.ma_hang || '', function (v) { s.ma_hang = v; ve(); }, true);
+        })), s.ma_hang || '', function (it) { s.cap_ma = it.value === 'CAP_MOI' ? 1 : 0; s.ma_hang = s.cap_ma ? '' : it.value; ve(); }, true);
       } catch (e) { toast(e.message || 'Chưa tải được mã hàng combo.'); }
     };
   }
@@ -121367,8 +121367,10 @@ function dxmNutNho(attr, chu) {
   return '<button class="btn gh" ' + attr + ' style="width:auto;margin:0;min-height:44px;padding:0 14px;font-size:14px">' + chu + '</button>';
 }
 function dxmHtmlTen() {
-  var k = DXM.goiY || {}, f = DXM.f, ra = '';
-  if (k.size_ten) ra += '<div style="' + DXM_CHU + ';color:#92400e;margin:7px 0 5px">Tên chỉ ghi tên món, còn size chọn ở mục Size và giá.</div>' +
+  var k = DXM.goiY || {}, f = DXM.f, ra = '', st = k.theo_set;
+  if (st) ra += '<div role="alert" style="' + DXM_CHU + ';color:#991b1b;background:#fef2f2;border:1.5px solid #fecaca;border-radius:10px;padding:10px 12px;margin:8px 0 6px">' + h(st.cau) + '</div>' +
+    (st.o_ten && String(st.ten_le || '').length >= 3 && !(st.le || []).length ? dxmNutNho('data-dxmle="1"', 'Đổi tên thành một cái') : '');
+  else if (k.size_ten) ra += '<div style="' + DXM_CHU + ';color:#92400e;margin:7px 0 5px">Tên chỉ ghi tên món, còn size chọn ở mục Size và giá.</div>' +
     dxmNutNho('data-dxmtach="1"', 'Chuyển ' + h(k.size_ten.ngan) + ' xuống mục Size');
   else if (k.dau_ten && String(f.ten_mon || '').trim().length >= 3 && vgbChuan(f.ten_mon).indexOf(vgbChuan(k.dau_ten)) !== 0)
     ra += '<div style="' + DXM_CHU + ';color:#4b5563;margin:7px 0 5px">Món nhóm này thường bắt đầu bằng "' + h(k.dau_ten) + '".</div>' +
@@ -121545,7 +121547,8 @@ async function dxmBatSize(k) {
 }
 function dxmSizeKhac() {
   var kh = (DXM.cai && DXM.cai.size) || {}, f = DXM.f;
-  var ds = (kh.loai || []).map(function (l) { return { value: l.k, label: l.ten, phu: 'Đo bằng ' + l.dv + ', từ ' + money(l.tu) + ' đến ' + money(l.den) }; })
+  /* Hộp nhiều cái chỉ là mã riêng ở nhóm Hộp bánh theo mùa; nhóm khác bán theo hộp thì khai combo. */
+  var ds = (kh.loai || []).filter(function (l) { return l.k !== 'cai' || f.nhom === DXM.cai.nhom_hop; }).map(function (l) { return { value: l.k, label: l.ten, phu: 'Đo bằng ' + l.dv + ', từ ' + money(l.tu) + ' đến ' + money(l.den) }; })
     .concat((kh.chu || []).map(function (c) { return { value: c.k, label: c.ngan, phu: 'Không ghi số đo' }; }));
   sheet('Size khác', ds, '', async function (it) {
     var l = (kh.loai || []).filter(function (x) { return x.k === it.value; })[0];
@@ -121622,6 +121625,7 @@ function dxmBamKhoi(e) {
     k.size_ten = null;
     return dxmDongSize(s) ? dxmDoiXong() : dxmBatSize(s);
   }
+  if (co('le')) { f.ten_mon = ten.value = k.theo_set.ten_le; k.theo_set = null; return dxmDoiXong(); }
   if (co('dau')) { f.ten_mon = ten.value = k.dau_ten + ' ' + String(f.ten_mon).trim(); return dxmDoiXong(); }
   if (co('dung') || co('het')) {
     (f.cac_size || []).forEach(function (d) {
@@ -121885,6 +121889,7 @@ async function dxmGui() {
   try { ky = await api('vagabond.de_xuat_mon.goi_y', dxmGuiGoiY()); } catch (e) { ky = null; }
   busy(false);
   if (DXM.f !== f) return;
+  if (ky && ky.theo_set) { DXM.goiY = ky; dxmVeGoiY(); return baoTin(ky.theo_set.cau); }
   if (ky && (ky.nhac || []).length && !(await confirmSheet('Soát lại giá trước khi gửi', ky.nhac.join('\n'), 'Giá đúng, gửi Kế toán'))) return;
   if (DXM.f !== f) return;
   busy(true);

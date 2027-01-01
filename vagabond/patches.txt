@@ -1134,3 +1134,4 @@ vagabond.patches.v1358_zalo_gd_doc_lai
 vagabond.patches.dong_bo_cau_truc #v1358
 vagabond.patches.dong_bo_cau_truc #v1359
 vagabond.patches.dong_bo_cau_truc #v1360
+vagabond.patches.dong_bo_cau_truc #v1361

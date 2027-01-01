@@ -3350,7 +3350,7 @@ Bánh sỉ dùng chung mã với bánh lẻ. Giá riêng của quán là giá h�
 
 **Lưu ý**
 - Giá quán trả gần nhất cho mã sỉ cũ đã chuyển thành giá hợp đồng đã duyệt trên mã lẻ.
-- Ba mã sỉ khác quy cách vẫn giữ riêng: Biscotti túi lớn, bánh mì chuột set 10 cái, Micro croissant.
+- Hai mã sỉ khác quy cách vẫn giữ riêng: Biscotti túi lớn, Micro croissant. Bánh mì chuột bán sỉ thì chọn Bánh mì Chuột, số lượng 10.
 - Hoá đơn, đơn đã lập trước giữ nguyên mã sỉ cũ. Mã sỉ còn đơn chưa giao xong thì tắt sau.
 - Đơn khách tự đặt trên web luôn giá niêm yết; quán sỉ tự đặt ở trang Bánh sỉ.
 
@@ -3972,9 +3972,31 @@ Thay nhóm Zalo "Tạo code món mới". Phần của Kế toán ở mục Kế 
 8. Bấm [[Gửi Kế toán tạo mã]]. Hệ thống nhắc nếu có giá lệch nhiều.
 
 **Lưu ý**
+- Bán theo set, theo hộp nhiều cái: chỉ đề xuất mã một cái, xem mục Bán theo set.
 - Bánh bốn size vẫn là một đề xuất, không lập bốn phiếu.
 - Thêm size mới cho món đang bán: đề xuất đúng tên món đó, chỉ chọn size chưa có. Size đã có mã thì hệ thống báo mã.
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
+
+## Bán theo set: mở mã một cái rồi khai combo
+Từ khoá: set, hộp 6 cái, set 10 cái, combo, mã combo, KMCB, tạo mã set, cấp mã combo, bán nhiều cái rẻ hơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý bán hàng | Khuyến mãi - combo | [[Lưu combo]] |
+
+Mã hàng chỉ mở cho một cái. Tên ghi "set 10 cái", "hộp 6", "combo 4 bánh" thì hệ thống không mở mã và báo mã một cái đang có.
+
+1. Chưa có mã một cái thì đề xuất mã đó trước, có giá bán một cái.
+2. Mở Khuyến mãi - combo, bấm Combo mới, đặt tên.
+3. Thêm món có sẵn: chọn mã một cái, ghi số lượng. Nhiều vị thì thêm từng vị.
+4. Ghi Giá trọn gói, chọn ngày và quầy.
+5. Muốn bán cả trên web, trang quét QR: bấm Mã hàng combo, chọn [[Cấp mã mới khi lưu]].
+6. Bấm [[Lưu combo]]. Ở Tính tiền, combo nằm trong Thêm món, nhóm Combo.
+
+**Lưu ý**
+- Combo cho khách chọn vị chỉ bán ở quầy nên không cấp mã hàng.
+- Hộp bánh theo mùa, set trà, dịch vụ, khoá học vẫn mở mã như cũ.
+- Mã theo set đã có từ trước vẫn dùng, sửa được.
 
 ## Món mới tự lên web đúng ngày mở bán
 Từ khoá: tự lên web, tự bật bánh, dị ứng món mới, hạn dùng, bảo quản, vị bánh, phần khách đọc, xác nhận dị ứng
