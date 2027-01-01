@@ -1,7 +1,12 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## vNNN` liệt kê tên các mục sổ
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1319
+- Hướng dẫn máy có hình từng bước
+Mới: Cân, tủ đông, tủ mát, lò, máy trộn bột, máy cán bột có bài hướng dẫn từng bước kèm hình. Người nhận xem ngay lúc Nhận tài sản. | Hướng dẫn máy có hình từng bước
+Việc Bếp / Kho: Mở máy, xem khung Hướng dẫn máy. Chỗ khó lau thì chụp ảnh thật thay hình vẽ; máy nào chưa có bài cách dùng thì bấm Sửa hướng dẫn, Thêm bài mới. | Hướng dẫn máy có hình từng bước
+
+## vNNN` liệt kê tên các mục sổ
 tay đã thêm hoặc sửa cho bản đó, đúng từng chữ như dòng `## ` trong chương.
 
 Anh Việt chốt 08/11/2026: mỗi lần deploy gì cũng phải kèm hướng dẫn trong sổ tay.

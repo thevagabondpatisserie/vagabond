@@ -7,6 +7,7 @@ tài sản đang giữ, Việc cần làm có dòng Nhận tài sản. Người 
 thứ lùi về điểm lưu (nen.py). Không gửi email (cờ vagabond_kiem_that).
 """
 
+import json
 import uuid
 from unittest.mock import patch
 
@@ -204,3 +205,90 @@ def _khong_user_id():
 	dung("phiếu thưởng nhắc người lập có tên trong danh sách", "Người lập phiếu có tên trong danh sách thưởng" in ttnb_thuong.nhac(phieu))
 	phieu.nguoi_tao = goc
 	dung("người khác lập thì không nhắc", "Người lập phiếu có tên trong danh sách thưởng" not in ttnb_thuong.nhac(phieu))
+
+
+def _cau(fn, loai=frappe.ValidationError):
+	try:
+		fn()
+	except loai as e:
+		return str(e) or "chặn"
+	return ""
+
+
+@ca("v1319 thật: Kho sửa bài thì máy cùng model, bước vệ sinh và màn nhận cùng đổi; mở bản cũ không ghi đè; tài khoản web đọc được trước và sau khi nhận, không sửa được")
+def _huong_dan():
+	from vagabond import bao_tri as bt, ho_so_nhan_su as hs_m, tai_san_ban_giao as ts
+	from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi as _ho_so
+	from vagabond.khung.kiem_that.thu_quyen_bep_lam_764 import _nguoi as _tk
+
+	goc = frappe.session.user
+	hs, nv, _bp, _ho = _ho_so("HD" + uuid.uuid4().hex[:5], 1)
+	u = _tk("hd-1318", [])
+	frappe.db.set_value(hs_m.DT, hs[0], "nguoi_dung", u)
+	frappe.db.set_value("User", u, "user_type", "Website User")
+	anh, bp = "/files/kiem1318-hd.jpg", bo_phan_ca()
+	model = "ALC-" + uuid.uuid4().hex[:6]
+	khai = {"ten_may": "Cân kiểm 1318", "hang": "Vibra", "model": model, "loai": "Cân điện tử", "diem": "KIEM838", "bo_phan_dung": bp["quay"]}
+	doc_ = lambda m: json.loads(json.dumps(m["huong_dan"]))  # noqa: E731
+	try:
+		with patch.object(bt, "_diem", return_value=DIEM), patch.object(bt, "_kiem_anh_co", return_value=None):
+			m = bt.luu_may(du_lieu=khai)
+			hai = bt.luu_may(du_lieu=dict(khai, ten_may="Cân kiểm 1318 hai"))
+			khac = bt.luu_may(du_lieu=dict(khai, ten_may="Cân kiểm 1318 khác", model=model + "K"))
+			la("bài soạn sẵn", [x["k"] for x in m["huong_dan"]], ["dem", "dau_ca", "ve_sinh"])
+			bai = doc_(m)
+			bai[2]["buoc"] = [{"ten": "Lau khô", "anh": anh, "anh_ban": anh, "dau": [{"x": 40, "y": 60, "chu": "Góc này"}]}]
+			d = bt.luu_huong_dan(name=m["name"], du_lieu=frappe.as_json(bai), ban=m["huong_dan_ban"])
+			la("sửa xong", (d["huong_dan"][2]["buoc"][0]["anh_ban"], d["buoc"], d["huong_dan"][:2]), (anh, ["Lau khô."], m["huong_dan"][:2]))
+			la("máy cùng model dùng chung, model khác thì không", (bt.chi_tiet(hai["name"])["buoc"], bt.chi_tiet(khac["name"])["buoc"]), (["Lau khô."], khac["buoc"]))
+			loi = _cau(lambda: bt.luu_huong_dan(name=hai["name"], du_lieu=frappe.as_json(bai), ban=hai["huong_dan_ban"]))
+			dung("người mở bản cũ không ghi đè: " + loi, "Có người vừa sửa" in loi)
+			dai = doc_(d)
+			dai[0]["ten"] = "a" * 61
+			loi = _cau(lambda: bt.luu_huong_dan(name=m["name"], du_lieu=frappe.as_json(dai), ban=d["huong_dan_ban"]))
+			dung("dài quá thì báo, không cắt: " + loi, "dài quá 60 chữ" in loi)
+			bt.luu_may(du_lieu=dict(khai, ten_may="Cân kiểm 1318 b"), name=m["name"])
+			la("sửa máy không mất hướng dẫn", bt.chi_tiet(m["name"])["buoc"], ["Lau khô."])
+			ts.ban_giao(may=m["name"], du_lieu=frappe.as_json({"nhan_vien": nv[0], "mon_kem": "", "anh_giao_1": anh, "tu": ""}))
+			frappe.set_user(u)
+			la("người nhận đọc được", ts.cua_toi()["cho_nhan"][0]["huong_dan"], d["huong_dan"])
+			dung("người nhận không sửa được", _cau(lambda: bt.luu_huong_dan(name=m["name"], du_lieu="[]", ban=d["huong_dan_ban"]), frappe.PermissionError))
+			ts.nhan(ma=ts.cua_toi()["cho_nhan"][0]["ma"], dong_y=1)
+			la("nhận rồi vẫn đọc lại được", ts.cua_toi()["dang_giu"][0]["huong_dan"], d["huong_dan"])
+			frappe.set_user(goc)
+			hai2 = bt.chi_tiet(hai["name"])
+			bai = doc_(hai2)
+			bai[2]["buoc"][0]["ten"] = "Lau ẩm"
+			bt.luu_huong_dan(name=hai["name"], du_lieu=frappe.as_json(bai), ban=hai2["huong_dan_ban"])
+			la("sửa từ máy kia thì bản mới nhất thắng", bt.chi_tiet(m["name"])["buoc"], ["Lau ẩm."])
+			bt.luu_huong_dan(name=m["name"], du_lieu="[]", ban=bt.chi_tiet(m["name"])["huong_dan_ban"])
+			la("bỏ hết bài", bt.chi_tiet(hai["name"])["huong_dan"], [])
+			# QA PR 1380: đổi loại không kéo theo bài cũ; đổi model rồi lưu bài mới không làm mất bài của model cũ.
+			doi = lambda m, **k: bt.luu_may(du_lieu=dict(khai, **k), name=m["name"])  # noqa: E731
+			for co_model in ("", model + "T"):
+				tu = bt.luu_may(du_lieu=dict(khai, hang="HÃNG GIẢ", ten_may="Tủ kiểm 1318", loai="Tủ mát", model=co_model))
+				bai = doc_(tu)
+				bai[0]["buoc"][0]["anh"] = anh
+				luu = bt.luu_huong_dan(name=tu["name"], du_lieu=frappe.as_json(bai), ban=tu["huong_dan_ban"])
+				dong = doi(tu, hang="HÃNG GIẢ", ten_may="Tủ kiểm 1318", loai="Tủ đông", model=co_model)
+				chu = json.dumps(dong["huong_dan"], ensure_ascii=False)
+				la("tủ đông hiện đúng độ lạnh", ("-18 độ" in chu, "2 tới 4 độ" in chu), (True, False))
+				loi = _cau(lambda: bt.luu_huong_dan(name=tu["name"], du_lieu=frappe.as_json(bai), ban=luu["huong_dan_ban"]))
+				dung("nháp bài tủ mát không lưu vào tủ đông: " + loi, "Có người vừa sửa" in loi)
+			a, b = (bt.luu_may(du_lieu=dict(khai, ten_may="Cân " + c, model=model + "X")) for c in "ab")
+			bai = doc_(a)
+			bai[0]["ten"] = "Bài của X"
+			bt.luu_huong_dan(name=a["name"], du_lieu=frappe.as_json(bai), ban=a["huong_dan_ban"])
+			y = doi(a, ten_may="Cân a", model=model + "Y")
+			bai[0]["ten"] = "Bài của Y"
+			bt.luu_huong_dan(name=a["name"], du_lieu=frappe.as_json(bai), ban=y["huong_dan_ban"])
+			la("hai model hai bản", [bt.chi_tiet(m["name"])["huong_dan"][0]["ten"] for m in (a, b)], ["Bài của Y", "Bài của X"])
+			# Codex PR 1380: đang sửa bài soạn sẵn của V thì máy đổi sang Z, hai model cùng bài sẵn: không ghi nhầm sang Z.
+			c = bt.luu_may(du_lieu=dict(khai, ten_may="Cân c", model=model + "V"))
+			z = doi(c, ten_may="Cân c", model=model + "Z")
+			la("hai model cùng bài soạn sẵn", z["huong_dan"], c["huong_dan"])
+			loi = _cau(lambda: bt.luu_huong_dan(name=c["name"], du_lieu=frappe.as_json(bai), ban=c["huong_dan_ban"]))
+			dung("nháp của model cũ không lưu vào model mới: " + loi, "Có người vừa sửa" in loi)
+			dung("không ghi tay trên Desk", "chỉ sửa trên app" in _cau(lambda: frappe.get_last_doc(bt.DT_HD).save(ignore_permissions=True)))
+	finally:
+		frappe.set_user(goc)
