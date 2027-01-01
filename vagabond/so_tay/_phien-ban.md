@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1373
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Việc cần làm của giám đốc chỉ còn phiếu chờ giám đốc bấm. Duyệt xong phiếu chuyển sang Việc cần làm của Kế toán. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Trên điện thoại, hàng chip lọc không còn nút mũi tên che chip. Vuốt ngang để xem chip phía sau. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
 ## v1368
 - Đếm bánh mùa cuối ngày
 Sửa: Sales lưu số đếm bánh mùa là vào số ngay, kể cả khi lệch. Bỏ nút Nhận số đếm này, không ai phải duyệt. | Đếm bánh mùa cuối ngày

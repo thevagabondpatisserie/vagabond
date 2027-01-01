@@ -2545,6 +2545,8 @@ input:is([data-otim],[type=search],[placeholder*="Tìm"],[placeholder*="tìm"],[
 .lcg-m{flex:none;transition:transform .15s}
 .lcg-cap{flex:0 0 auto;display:inline-flex;align-items:stretch}
 #vgb .lcg-cap .posc.lcg-n,.sh .lcg-cap .posc.lcg-n,html.ui-b .lcg-cap .posc.lcg-n{border-top-right-radius:0!important;border-bottom-right-radius:0!important;border-right:0!important;padding-right:8px!important}
+/* v1373: điện thoại hẹp thì chip đang lọc bỏ mũi xổ, nhường chỗ cho dấu X cạnh nó hiện đủ. */
+@media(max-width:430px){.lcg-cap .lcg-m{display:none}#vgb .posc.lcg-x,.posc.lcg-x{padding:0 9px!important;gap:3px}}
 .lcg-dx{flex:none;width:44px;min-height:44px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #0d9488;border-left:1px solid rgba(255,255,255,.55);border-radius:0 999px 999px 0;background:#0d9488;color:#fff;cursor:pointer}
 html.ui-b .lcg-dx{background:var(--ui-ink,#0d9488);border-color:var(--ui-ink,#0d9488);border-left-color:rgba(255,255,255,.35)}
 #vgb .posc.lcg-l,html.ui-b .posc.lcg-l{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:220px;padding:0 12px!important;border:1.5px dashed #98a2b3;border-radius:999px;background:#fff;color:#0b2a33;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap!important}
@@ -34992,7 +34994,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1368';
+var APPVER = '1373';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -86123,9 +86125,10 @@ function hngdNen(cau) {
 function hngdChoAnh(c) {
   if (c.loi) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#b42318">Chưa đọc được Việc cần làm. Kéo xuống để tải lại, hoặc mở màn Việc cần làm.</div>';
   var ds = c.ds || [], hien = c.hien || 5;
-  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. */
-  var khac = c.khac ? '<button type="button" data-hngdgo="VCL" style="display:block;width:100%;min-height:44px;padding:4px;border:0;background:none;text-align:left;font:inherit;font-size:13px;line-height:1.4;color:#475467;cursor:pointer">' +
-    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm ›') + '</button>' : '';
+  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. v1373: dòng chữ thường, không bấm được:
+     Việc cần làm của giám đốc không còn các phiếu này, bấm vào sẽ ra màn không có gì. */
+  var khac = c.khac ? '<div data-hngdkhac style="padding:10px 4px;font-size:13px;line-height:1.4;color:#475467">' +
+    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm.') + '</div>' : '';
   if (!ds.length) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#067647;font-weight:700">Không có việc nào đang chờ anh quyết.</div>' + khac;
   var dong = function (x, i) {
     var phu = [x.kieu === 'ra' || x.muc ? '' : x.nhom, x.ngay && !x.muc ? dmy(x.ngay) : '', x.tien ? money(x.tien) + '\u00a0đ' : ''].filter(Boolean).join(' · ');
@@ -121192,7 +121195,7 @@ async function qhLichSu() {
      2. lăn chuột dọc trên hàng thì hàng lướt ngang (chỉ khi hàng còn lướt được về phía đó,
         hết hàng thì trang cuộn như thường);
      3. kéo chuột trên hàng cũng lướt; lần nhả chuột sau khi kéo không tính là bấm chip.
-   Hàng không tràn thì không có mũi tên. Điện thoại vẫn vuốt như cũ.
+   Hàng không tràn thì không có mũi tên. Điện thoại, iPad vuốt bằng ngón tay, không có mũi tên (v1373).
    Kiểm: vagabond/khung/kiem_thu/thu_cuon_ngang_727.py (phép thuần) và
    cong_cu/ui_b/kich_ban_727_cuon_ngang.cjs (Chromium có CSS). */
 
@@ -121224,6 +121227,12 @@ var CN_CSS = '.cn-mui{position:sticky;z-index:3;flex:0 0 auto;align-self:center;
   '.cn-mui:focus-visible{outline:3px solid #52d8f0;outline-offset:1px}' +
   '.cn-trai{left:0;order:-1;margin-right:-6px}.cn-phai{right:0;order:9999;margin-left:auto}' +
   '.cn-co-trai>.cn-trai,.cn-co-phai>.cn-phai{display:inline-flex}' +
+  /* v1373: máy cảm ứng vuốt được sẵn, nút tròn 44 điểm chỉ che mất chip ở mép (ảnh anh Việt 01/01/2027). Bỏ nút, mép còn
+     chip khuất thì mờ dần. */
+  '@media (hover:none) and (pointer:coarse){#vgb .cuon-ngang>.cn-mui,.cuon-ngang>.cn-mui{display:none!important}' +
+  '.cuon-ngang.cn-co-phai{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}' +
+  '.cuon-ngang.cn-co-trai{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px);mask-image:linear-gradient(90deg,transparent,#000 22px)}' +
+  '.cuon-ngang.cn-co-trai.cn-co-phai{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}}' +
   '.cuon-ngang.cn-dang-keo{cursor:grabbing;user-select:none}.cuon-ngang.cn-dang-keo *{cursor:grabbing}';
 
 /* Mép dính của position:sticky tính từ mép trong lớp đệm của hàng, nên hàng có padding thì

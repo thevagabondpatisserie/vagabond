@@ -2,7 +2,7 @@
  * chuột không vuốt được nên chip phía sau bị che. Phần 95-cuon-ngang.js gắn nút ‹ ›, lăn chuột
  * và kéo chuột cho mọi hàng .cuon-ngang đang tràn.
  *
- * Chạy ĐÚNG app_bep.js với máy chủ giả, dùng lại 13 vận đơn bịa của kịch bản 724.
+ * Chạy ĐÚNG app_bep.js với máy chủ giả.
  * Đo trên hàng chip đầu đang tràn:
  *   - có nút › hiện, nút ‹ ẩn, nút cao rộng từ 44 điểm, nằm trong khung hàng;
  *   - bấm › thì hàng lướt sang phải và hiện ‹; bấm ‹ lướt về;
@@ -14,9 +14,19 @@
  *     --khung 390x844,1440x900 --ra /tmp/anh727
  */
 'use strict';
-var goc = require('./kich_ban_724_van_don_chip.cjs')[0];
-module.exports = [{ ten: 'cuon-ngang-727', cho: goc.cho, du_lieu: goc.du_lieu,
-  mo: async function (t) { await goc.mo(t); await t.waitForTimeout(400); },
+/* v1373: màn Vận đơn đã gom vào Đơn hàng, chip đã gọn lại, nên không còn hàng thật nào chắc chắn tràn ở mọi khổ.
+   Kịch bản chèn một hàng chip mẫu (đúng lớp của app) vào màn Việc cần làm rồi đo bằng mã thật của 95-cuon-ngang.js. */
+module.exports = [{ ten: 'cuon-ngang-727', cho: '.gwrap', du_lieu: require('./kich_ban_1373_viec_giam_doc.cjs')[0].du_lieu,
+  mo: async function (t) {
+    await t.goto(new URL(t.url()).origin + '/viec-can-lam'); await t.waitForSelector('[data-v]', { timeout: 15000 }); await t.waitForTimeout(500);
+    await t.evaluate(function () {
+      var r = document.createElement('div'), s = ''; r.className = 'cuon-ngang'; r.style.cssText = 'display:flex;gap:8px;overflow-x:auto';
+      for (var i = 1; i <= 24; i++) s += '<button type="button" class="chip" aria-pressed="' + (i === 1) + '" style="flex:0 0 auto;min-height:44px">Chip mẫu số ' + i + '</button>';
+      r.innerHTML = s; var d = document.querySelector('[data-v]'); d.parentNode.insertBefore(r, d);
+      r.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; r.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+    });
+    await t.waitForTimeout(700);
+  },
   kiem: async function (t) {
     var loi = [];
     var tim = await t.evaluate(function () {
@@ -26,8 +36,7 @@ module.exports = [{ ten: 'cuon-ngang-727', cho: goc.cho, du_lieu: goc.du_lieu,
       tran.forEach(function (r, i) { r.setAttribute('data-thu727', 'tran' + i); });
       return { tran: tran.length, khongCoNut: khong.filter(function (r) { return r.querySelector('[data-cnmui]'); }).length };
     });
-    /* Màn rộng đủ chỗ cho mọi chip thì không có gì để lướt: chỉ cần không có nút thừa. */
-    if (!tim.tran) return loi;
+    if (!tim.tran) return loi.concat('hàng mẫu không tràn, không đo được gì');
     if (tim.khongCoNut) loi.push(tim.khongCoNut + ' hàng không tràn mà vẫn có nút mũi tên');
     var sel = '[data-thu727="tran0"]';
     async function doc() {
@@ -43,6 +52,11 @@ module.exports = [{ ten: 'cuon-ngang-727', cho: goc.cho, du_lieu: goc.du_lieu,
       }, sel);
     }
     var a = await doc();
+    /* v1373: máy cảm ứng vuốt được sẵn, nút tròn che chip nên không hiện. */
+    if (await t.evaluate(function () { return matchMedia('(hover:none) and (pointer:coarse)').matches; })) {
+      if ((a.phai && a.phai.hien) || (a.trai && a.trai.hien)) loi.push('máy cảm ứng vẫn hiện nút mũi tên');
+      return loi;
+    }
     if (!a.phai || !a.phai.hien) loi.push('hàng tràn mà không hiện nút ›');
     else {
       if (a.phai.w < 44 || a.phai.h < 44) loi.push('nút › nhỏ hơn 44 điểm: ' + Math.round(a.phai.w) + 'x' + Math.round(a.phai.h));

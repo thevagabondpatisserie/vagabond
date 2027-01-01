@@ -66,6 +66,15 @@ def _nguoi_theo_vai(vai):
 	return sorted(loc)
 
 
+def bo_giam_doc(nguoi):
+	"""Việc của kế toán, thu mua thì không giao đích danh cho giám đốc, dù giám đốc cũng mang vai đó (anh Việt 01/01/2027).
+	Không còn ai khác giữ vai thì vẫn giao cho giám đốc, để phiếu không mất người nhận."""
+	from vagabond.viec_can_lam import VAI_GIAM_DOC_SIET
+
+	gd = set(_nguoi_theo_vai(VAI_GIAM_DOC_SIET))
+	return [u for u in nguoi or [] if u not in gd] or list(nguoi or [])
+
+
 def _dang_giao(doctype, name):
 	"""Ai đang được giao phiếu này và việc còn mở. Trả về tập email."""
 	return {

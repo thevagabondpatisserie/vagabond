@@ -1096,6 +1096,12 @@
 - Việc chi tiền và việc ghi sổ không gắn nhãn "trễ hẹn", không đếm "đã quá hạn" ở Duyệt phiếu chi. Anh Việt 01/01/2027: "nhiều khi trễ hẹn mà không có đủ tiền hoặc là cần ưu tiên tiền cho chuyện khác thì tùy vào kế toán sắp xếp thôi chứ". Hạn trả vẫn xem được ở Hồ sơ thanh toán. Nhãn này còn cho việc có ngày hẹn thật: hàng về, chuyển kho, quà tặng.
 - Ca chốt `thu_viec_ke_toan_1348` (khung và bench).
 
+## Duyệt xong thì phiếu rời màn người duyệt (anh Việt 01/01/2027, v1373)
+- Anh Việt: "Mấy phiếu này là anh đã duyệt hết rồi mà sao nó vẫn nằm ở trong cái màn việc cần làm của anh nhỉ?". Việc cần làm của giám đốc chỉ giữ việc tới lượt giám đốc bấm, kể cả khi giám đốc mang thêm vai kế toán.
+- Nguồn việc có bước chờ bên khác phải ghi ô `ben_cho`. Một nguồn lọc: `viec_can_lam.tach_cho_giam_doc`, cùng luật với khối Anh cần quyết.
+- Việc của kế toán không giao đích danh cho giám đốc (`giao_viec.bo_giam_doc`), trừ khi không còn ai khác giữ vai.
+- Ca chốt `thu_viec_da_duyet_1373` (khung và bench).
+
 ## Bảng chọn món ở quầy (anh Việt 01/01/2027, v1366)
 - Bánh mã sỉ (BAWS, nhóm Bánh Wholesale) không hiện ở quầy. Ẩn bằng bộ lọc, không tắt mã: kế toán vẫn cần mã để xuất hoá đơn cho khách sỉ.
 - Món ít bán tại quầy (chưa có giá, vé lớp học, phụ thu, chọn màu bánh, bánh trung thu ngoài mùa) không bày sẵn nhưng gõ tên vẫn ra, không chặn thu ngân. Một nguồn `posMonAn`, `posDonMon` (09-tinh-tien-quay.js).

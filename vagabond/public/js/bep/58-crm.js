@@ -1722,9 +1722,10 @@ function hngdNen(cau) {
 function hngdChoAnh(c) {
   if (c.loi) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#b42318">Chưa đọc được Việc cần làm. Kéo xuống để tải lại, hoặc mở màn Việc cần làm.</div>';
   var ds = c.ds || [], hien = c.hien || 5;
-  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. */
-  var khac = c.khac ? '<button type="button" data-hngdgo="VCL" style="display:block;width:100%;min-height:44px;padding:4px;border:0;background:none;text-align:left;font:inherit;font-size:13px;line-height:1.4;color:#475467;cursor:pointer">' +
-    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm ›') + '</button>' : '';
+  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. v1373: dòng chữ thường, không bấm được:
+     Việc cần làm của giám đốc không còn các phiếu này, bấm vào sẽ ra màn không có gì. */
+  var khac = c.khac ? '<div data-hngdkhac style="padding:10px 4px;font-size:13px;line-height:1.4;color:#475467">' +
+    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm.') + '</div>' : '';
   if (!ds.length) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#067647;font-weight:700">Không có việc nào đang chờ anh quyết.</div>' + khac;
   var dong = function (x, i) {
     var phu = [x.kieu === 'ra' || x.muc ? '' : x.nhom, x.ngay && !x.muc ? dmy(x.ngay) : '', x.tien ? money(x.tien) + '\u00a0đ' : ''].filter(Boolean).join(' · ');
