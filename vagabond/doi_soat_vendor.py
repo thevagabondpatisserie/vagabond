@@ -1330,17 +1330,46 @@ def _tien_ve(nguon):
 		bo_chon = "Giao dịch %s kế toán đã chọn không còn dùng được (đã gắn cho nguồn khác hoặc bị huỷ); máy đối chiếu lại. " % (
 			chon.get("gd") or "")
 		_ghi_them(nguon.name, tien_ve_chon=None)
+	ngay_ve = str(nguon.ngay_tien_ve or "")
 	tt, ds, ghi = khop.khop_ngan_hang(nguon.mau, can_ve, x["tu"], x["den"], x["gd"], x["da_dung"],
-		ly_do_tay=x["ly_do_tay"], **x["luat"])
+		ly_do_tay=x["ly_do_tay"], ngay_ve=ngay_ve, **x["luat"])
+	if nguon.mau == "grabfood" and tt in khop.CHO_TIEN_VE and not x["ly_do_tay"]:
+		gt = _voucher_lam_lai(nguon, can_ve, x, ngay_ve)
+		if gt:
+			tt, ds, ghi = gt
 	ghi = bo_chon + ghi
-	# Codex #450: chỉ khi khớp đúng một giao dịch mới ghi vào giao_dich_ngan_hang
+	# Codex #450: chỉ khi khớp chắc mới ghi vào giao_dich_ngan_hang (Shinhan một đợt có
+	# thể nhiều khoản, mỗi máy thẻ một khoản, mỗi tên một dòng)
 	# (trường này là danh sách giao dịch đã dùng cho mọi nguồn khác). Gợi ý của
 	# "Lệch tiền về" nằm trong ghi chú.
 	nguon.db_set({"trang_thai_tien": tt, "giao_dich_ngan_hang": "\n".join(ds) if tt == khop.GIU_GIAO_DICH else ""})
 	# v641: số của lần lệch (tin Zalo "Lệch tiền về" cần hai con số thật).
-	gan = next((g for g in x["gd"] if ds and g["name"] == ds[0]), None) if tt == "Lệch tiền về" else None
-	_ghi_them(nguon.name, tien_ve=ghi, lech_tien=dict(gd=gan["name"], nhan=gan["tien"], bao=int(round(nguon.thuc_nhan)))
-		if gan else None)
+	gan = [g for g in x["gd"] if g["name"] in ds] if tt == "Lệch tiền về" else []
+	_ghi_them(nguon.name, tien_ve=ghi, lech_tien=dict(gd=", ".join(g["name"] for g in gan), nhan=sum(g["tien"] for g in gan),
+		bao=int(round(nguon.thuc_nhan))) if gan else None)
+
+
+def _voucher_lam_lai(nguon, can_ve, x, ngay_ve):
+	"""v1375: tiền GrabFood thiếu đúng bằng lượt voucher Dine-Out bị làm lại
+	(khop.giai_thich_voucher). Đủ dấu thì nguồn tính là đã thấy tiền, lượt bỏ đi ghi
+	"Không áp dụng" kèm lý do, không bắt ai tìm bill cho nó. Chỉ đổi trạng thái đối
+	soát, không tạo chứng từ. Trả (trạng thái, [giao dịch], ghi chú) hoặc None."""
+	dung, khong, _m = khop._ung_vien_tien_ve(nguon.mau, x["tu"], x["den"], x["gd"], x["da_dung"], **x["luat"])
+	dong = [dict(name=r.name, ma=r.ma_don, gio=r.gio, nhan=int(round(r.thuc_nhan or 0)), bill=r.sales_invoice,
+		trong=r.trang_thai_khop in ("Không thấy chứng từ", "Không áp dụng"))
+		for r in frappe.get_all(DT_DONG, filters={"nguon": nguon.name, "loai": "ban", "ma_don": ["like", "GD-%"]},
+			fields=["name", "ma_don", "gio", "thuc_nhan", "sales_invoice", "trang_thai_khop"], limit_page_length=0)]
+	kq = khop.giai_thich_voucher(can_ve, dung + khong, dong, ngay_ve)
+	if not kq:
+		return None
+	g, bo = kq
+	for d in bo:
+		frappe.db.set_value(DT_DONG, d["name"], {"trang_thai_khop": "Không áp dụng", "ghi_chu_khop":
+			"Lượt voucher bị làm lại: lượt sau đã có bill, Grab ghi lượt này trong báo cáo nhưng không chuyển tiền."},
+			update_modified=False)
+	_dem_noi(nguon)
+	return khop.GIU_GIAO_DICH, [g["name"]], "Ngân hàng nhận %s, ít hơn báo cáo %s: đúng bằng %s lượt voucher Dine-Out (%s) bị làm lại, Grab không trả tiền lượt đó." % (
+		khop._vn(g["tien"]), khop._vn(can_ve - g["tien"]), len(bo), ", ".join(str(d["gio"])[:5] for d in bo))
 
 
 def _vao_tien_ve(nguon):
@@ -1369,8 +1398,17 @@ def _vao_tien_ve(nguon):
 	bi_thay = bool(frappe.db.count(DT_DONG, {"nguon_cu": nguon.name, "thay_bang": ["is", "set"]}))
 	return dict(tu=str(tu), den=str(den), gd=gd, da_dung=da_dung,
 		ly_do_tay=khop.ly_do_khong_tu_nhan(nguon.mau, co_tien_mat, bi_thay),
-		luat=dict(ky=(str(nguon.tu_ngay or ""), str(nguon.den_ngay or "")) if getattr(nguon, "tu_ngay", None) and nguon.den_ngay else None,
+		luat=dict(ky=_ky_tien_ve(nguon),
 			ma_chuyen=_ma_chuyen(nguon), tai_khoan=getattr(nguon, "tai_khoan", "") or ""))
+
+
+def _ky_tien_ve(nguon):
+	"""(từ, đến) để so với ngày ghi trong nội dung chuyển khoản. Shinhan ghi ngày TRẢ
+	TIỀN nên lấy ngày tiền về của báo cáo (v1375); đối tác khác ghi ngày của kỳ bán."""
+	if khop.nhom_tien_ve(nguon.mau or "") == "shinhan":
+		n = str(nguon.ngay_tien_ve or "")
+		return (n, n) if n else None
+	return (str(nguon.tu_ngay or ""), str(nguon.den_ngay or "")) if getattr(nguon, "tu_ngay", None) and nguon.den_ngay else None
 
 
 def _chon_tien_ve(nguon):
@@ -1473,9 +1511,13 @@ def _chan_ke_toan():
 
 def _ma_chuyen(nguon):
 	"""Mã đợt trả OnePay (PVS...) đọc từ tab Summary của thông báo tạm ứng, lưu
-	trong du_lieu.them.ma_chuyen lúc nhận tệp. Rỗng khi không có."""
+	trong du_lieu.them.ma_chuyen lúc nhận tệp. Shinhan (v1375): các máy thẻ (MID) có
+	trong báo cáo, cách nhau dấu phẩy. Rỗng khi không có."""
 	try:
-		return str(((json.loads(getattr(nguon, "du_lieu", None) or "{}") or {}).get("them") or {}).get("ma_chuyen") or "")
+		them = (json.loads(getattr(nguon, "du_lieu", None) or "{}") or {}).get("them") or {}
+		if khop.nhom_tien_ve(nguon.mau or "") == "shinhan":
+			return ",".join(str(m) for m in them.get("mid") or [])
+		return str(them.get("ma_chuyen") or "")
 	except (ValueError, TypeError, AttributeError):
 		return ""
 
@@ -1747,7 +1789,7 @@ def _doc_ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None,
 		loc.update(loc_trang_thai(trang_thai))
 	trang = int(trang or 0)
 	truong_tat_ca = ["name", "nhom", "vendor", "trang_thai", "trang_thai_tien", "so_chua_noi", "thuc_nhan",
-		"kenh_nhan", "duong_vao", "so_da_noi", "kiem_so_du", "phi_vuot", "xac_nhan_luc"]
+		"kenh_nhan", "duong_vao", "so_da_noi", "kiem_so_du", "phi_vuot", "xac_nhan_luc", "xac_nhan_boi"]
 	if not nhieu:
 		loc.update(dst.loc_duong(duong))
 	if buoc or nhieu:
@@ -1759,7 +1801,7 @@ def _doc_ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None,
 	hang = frappe.get_all(DT_NGUON, filters=loc, or_filters=or_loc, fields=["name", "nhom", "vendor", "ten_mau",
 		"tu_ngay", "den_ngay", "ngay_tien_ve", "trang_thai", "trang_thai_tien", "thuc_nhan", "so_dong", "so_moi",
 		"so_trung", "so_loi", "so_da_noi", "so_chua_noi", "kenh_nhan", "ten_tep", "creation", "duong_vao", "kiem_so_du",
-		"phi_vuot", "xac_nhan_luc"],
+		"phi_vuot", "xac_nhan_luc", "xac_nhan_boi"],
 		# v584: Frappe v16 chỉ nhận tên trường trong order_by của get_all, không
 		# nhận hàm (coalesce làm màn Đối soát lỗi 417 trên site thật). Nguồn
 		# chưa đọc ra kỳ (den_ngay trống) xếp cuối; chip Cần xử lý vẫn lọc ra.
@@ -2208,11 +2250,69 @@ def quet_email(so_ngay=3):
 def quet_moi_gio():
 	frappe.set_user("Administrator")
 	quet_email(2)
+	try:
+		may_doc_lai()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "Đối soát: máy đọc lại tệp")
 	do_lai_tien_ve()
 	try:
 		doi_chieu_lai_dong()
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "Đối soát: đối chiếu lại dòng chưa nối")
+	try:
+		from vagabond import doi_soat_thu
+
+		doi_soat_thu.may_xac_nhan()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "Đối soát: máy xác nhận nguồn đủ năm bước")
+
+
+# v1375 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"): bộ đọc tệp sửa xong thì
+# trước đây phải có người bấm Đọc lại từng nguồn, nên 55 báo cáo nằm lỗi từ tháng 10
+# dù mẫu đọc đã sửa từ tháng 11. Nay mỗi giờ máy tự đọc lại, mới nhất trước; mỗi nguồn
+# một lần cho mỗi phiên bản bộ đọc (ô phien_ban), nên không lặp mãi.
+TOI_DA_DOC_LAI = 15
+
+
+def may_doc_lai(toi_da=None, chi=None):
+	"""Đọc lại tệp ĐÃ LƯU của nguồn Lỗi tệp, Cần xử lý được đọc bằng bộ đọc cũ. Nội dung
+	tệp không đổi nên đường vào, kết luận duyệt giữ nguyên. chi: danh sách nguồn (ca bench)."""
+	loc = {"trang_thai": ["in", list(khop.CAN_DOC_LAI)], "phien_ban": ["!=", mau_bc.PHIEN_BAN],
+		"duong_vao": ["!=", "Từ chối"], "tep": ["is", "set"]}
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or [""]]
+	so, tot = 0, 0
+	for n in frappe.get_all(DT_NGUON, filters=loc, fields=["name", "company", "kenh_nhan", "trang_thai", "tep", "ten_tep",
+			"duong_vao", "sha256", "thu"], order_by="den_ngay desc, name desc", limit_page_length=toi_da or TOI_DA_DOC_LAI):
+		so += 1
+		try:
+			_doc_lai_tep_luu(n)
+			tot += frappe.db.get_value(DT_NGUON, n.name, "trang_thai") == "Đã nhận"
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(frappe.get_traceback(), "Đối soát: máy đọc lại tệp %s" % n.name)
+		# Đọc được hay không thì bộ đọc này cũng đã thử: lượt sau nhường nguồn khác.
+		frappe.db.set_value(DT_NGUON, n.name, "phien_ban", mau_bc.PHIEN_BAN, update_modified=False)
+		frappe.db.commit()
+	return dict(so=so, tot=tot)
+
+
+def _doc_lai_tep_luu(n):
+	"""Đọc lại đúng tệp đã lưu của nguồn n vào chính nguồn đó (cùng mã băm)."""
+	f = frappe.get_all("File", filters={"file_url": n.tep}, pluck="name", order_by="creation asc", limit_page_length=1)
+	if not f:
+		frappe.throw("Không còn tệp đã lưu của nguồn này. Tải lại tệp gốc bằng nút Tải file.")
+	doc = frappe.get_doc("File", f[0])
+	noi = doc.get_content()
+	noi = noi if isinstance(noi, bytes) else noi.encode("utf-8")
+	ten = n.ten_tep or doc.file_name
+	if n.get("sha256") and n.sha256 not in [t["sha256"] for t, _kq, _xt in _doc_va_xem(ten, noi, n.company)]:
+		# Tệp nén có tên khác tên tệp con: đọc theo tên tệp đã lưu.
+		ten = doc.file_name
+		if n.sha256 not in [t["sha256"] for t, _kq, _xt in _doc_va_xem(ten, noi, n.company)]:
+			frappe.throw("Tệp đã lưu không còn đúng tệp đã nhận. Tải lại tệp gốc bằng nút Tải file.")
+	them = dict(thu=n.get("thu"), duong_vao=n.duong_vao) if n.kenh_nhan == "Hộp thư đối soát" else None
+	return _nhan_byte(ten, noi, n.kenh_nhan, file_url=n.tep, cong_ty=n.company, **({"them": them} if them else {}))
 
 
 # v655 (13/11/2026): dòng bán chưa nối được lúc đọc báo cáo (OnePay khách trả
@@ -2328,8 +2428,10 @@ def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 
 # v647 (10/11/2026): tiền về sau lúc đọc báo cáo (ShopeeFood về trưa hôm sau) thì
 # nguồn kẹt "Chưa thấy tiền về" vì _tien_ve chỉ chạy lúc đọc hay khi bấm đối
-# chiếu lại. Lượt mỗi giờ dò lại các nguồn còn chờ tiền trong 14 ngày gần đây.
-NGAY_DO_LAI = 14
+# chiếu lại. Lượt mỗi giờ dò lại các nguồn còn chờ tiền.
+# v1375: 120 ngày, để tiền đã về từ lâu mà máy chưa biết cách khớp (Shinhan trả hai
+# khoản) tự khớp được; nguồn khớp rồi thì ra khỏi hàng nên lượt sau nhẹ lại.
+NGAY_DO_LAI = 120
 TOI_DA_DO_LAI = 300
 
 
@@ -2337,9 +2439,7 @@ def do_lai_tien_ve(hom_nay=None):
 	"""Chạy lại _tien_ve cho nguồn Tiền bán còn chờ tiền về. Giữ nguyên mọi luật
 	của _tien_ve (giao dịch đã dùng, chỉ giữ khi khớp đúng một, lý do kế toán
 	phải tự chọn). Đổi sang "Đã thấy tiền về" thì chỉ đổi trạng thái, không gửi
-	tin; chỉ lệch thật mới qua tin "Lệch tiền về" một lần (doi_soat_thu)."""
-	from vagabond import doi_soat_thu
-
+	tin; lệch thật thì vào tin gom 08:30 (doi_soat_thu.nhac_sang)."""
 	hom = hom_nay or frappe.utils.nowdate()
 	ds = frappe.get_all(DT_NGUON, filters={"nhom": "Tiền bán", "trang_thai": "Đã nhận",
 		"trang_thai_tien": ["in", list(khop.CHO_TIEN_VE)], "den_ngay": [">=", frappe.utils.add_days(hom, -NGAY_DO_LAI)]},
@@ -2360,7 +2460,6 @@ def do_lai_tien_ve(hom_nay=None):
 				moi = frappe.db.get_value(DT_NGUON, r.name, "trang_thai_tien")
 			if moi != cu:
 				doi += 1
-				doi_soat_thu.bao_lech_tien(r.name, cu)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "Đối soát: dò lại tiền về %s" % r.name)
 	return dict(so_nguon=len(ds), doi=doi)
@@ -2474,20 +2573,14 @@ def doc_lai_tep(name=None):
 	của nguồn vào chính nguồn đó (cùng mã băm). Kết luận duyệt và lý do tải tay
 	giữ nguyên (giu_khi_doc_lai): nội dung không đổi nên không phải duyệt lại."""
 	_chan(True)
-	n = frappe.db.get_value(DT_NGUON, name, ["name", "company", "kenh_nhan", "trang_thai", "tep", "ten_tep", "duong_vao"],
+	n = frappe.db.get_value(DT_NGUON, name, ["name", "company", "kenh_nhan", "trang_thai", "tep", "ten_tep", "duong_vao", "sha256"],
 		as_dict=True) if name else None
 	if not n:
 		frappe.throw("Không thấy nguồn này. Tải lại màn hình.")
 	_chan_cong_ty(n.company)
 	if not doc_lai_tep_duoc(n):
 		frappe.throw("Nguồn này không cần đọc lại (đã đọc được, đã bị từ chối hoặc không còn tệp lưu).")
-	f = frappe.get_all("File", filters={"file_url": n.tep}, pluck="name", order_by="creation asc", limit_page_length=1)
-	if not f:
-		frappe.throw("Không còn tệp đã lưu của nguồn này. Tải lại tệp gốc bằng nút Tải file.")
-	doc = frappe.get_doc("File", f[0])
-	noi = doc.get_content()
-	ket = _nhan_byte(n.ten_tep or doc.file_name, noi if isinstance(noi, bytes) else noi.encode("utf-8"), n.kenh_nhan,
-		file_url=n.tep, cong_ty=n.company)
+	ket = _doc_lai_tep_luu(n)
 	return dict(ket=ket, trang_thai=frappe.db.get_value(DT_NGUON, n.name, "trang_thai"),
 		vendor=frappe.db.get_value(DT_NGUON, n.name, "vendor"))
 

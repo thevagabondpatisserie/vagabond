@@ -12,10 +12,11 @@ Luồng một thư:
   15 phút qua IMAP (chỉ đọc, không đánh dấu, không xoá) -> lưu nguyên bản .eml chỉ
   đọc -> kiểm chữ ký số DKIM (doi_soat_dkim) -> đối tác đúng tên miền và chữ ký
   hợp lệ thì đọc tệp đính kèm qua ĐÚNG MỘT lối doi_soat_vendor._nhan_byte như tải
-  tay -> khớp tiền, nối chứng từ -> kế toán xác nhận.
+  tay -> khớp tiền, nối chứng từ -> xác nhận.
 
 Sáu bước trên app (buoc_nguon) chính là sáu bước của luồng: 1 Nhận thư, 2 Xác
-thực, 3 Đọc tệp, 4 Khớp tiền, 5 Nối chứng từ, 6 Kế toán xác nhận.
+thực, 3 Đọc tệp, 4 Khớp tiền, 5 Nối chứng từ, 6 Xác nhận (v1375: đủ năm bước
+thì máy tự xác nhận, kế toán chỉ xem nguồn còn kẹt).
 
 Đường vào của một nguồn (trường duong_vao):
   Từ thư     thư có chữ ký số đúng tên miền đối tác;
@@ -97,7 +98,9 @@ LICH_MAC_DINH = (
 	("Be for Business", "Hằng tháng", 0, 5, 0),
 )
 
-TEN_BUOC = ("Nhận thư", "Xác thực", "Đọc tệp", "Khớp tiền", "Nối chứng từ", "Kế toán xác nhận")
+TEN_BUOC = ("Nhận thư", "Xác thực", "Đọc tệp", "Khớp tiền", "Nối chứng từ", "Xác nhận")
+# v1375: nguồn đủ năm bước thì máy tự xác nhận, ghi tên người dùng này.
+MAY = "Administrator"
 DUONG = (
 	("thu", "Từ thư ✓"), ("cho_duyet", "Chờ duyệt"), ("da_duyet", "Tải tay đã duyệt"),
 	("tu_choi", "Bị từ chối"), ("cu", "Trước khi có thư"),
@@ -484,9 +487,9 @@ def buoc_nguon(n):
 	truoc = all(c == "x" for c in tt)
 	if n.get("xac_nhan_luc"):
 		tt.append("x" if truoc else "d")
-		nhan.append(("Kế toán đã xác nhận" if truoc else "Đã xác nhận nhưng số đổi sau đó, cần xác nhận lại"))
+		nhan.append((("Máy đã xác nhận, đủ năm bước" if n.get("xac_nhan_boi") == MAY else "Kế toán đã xác nhận") if truoc else "Đã xác nhận nhưng số đổi sau đó, cần xác nhận lại"))
 	elif truoc:
-		tt.append("v"), nhan.append("Chờ kế toán xác nhận")
+		tt.append("v"), nhan.append("Đủ năm bước, máy tự xác nhận trong một giờ")
 	else:
 		tt.append("n"), nhan.append("Mở khi năm bước trước xanh")
 	# Bước đang kẹt: bỏ qua bước 2 xám của nguồn cũ để nguồn cũ vẫn lọc được
@@ -522,7 +525,68 @@ def _d(x):
 	return date.fromisoformat(s) if len(s) == 10 else None
 
 
-def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat):
+def nghi(d, le=None):
+	"""THUẦN (v1375). Ngày ngân hàng và đối tác không làm việc: thứ Bảy, Chủ nhật, ngày lễ."""
+	d = _d(d)
+	return d.weekday() >= 5 or bool(le and le(d))
+
+
+def so_ngay_lam_viec(tu, den, le=None):
+	"""THUẦN (v1375). Số ngày làm việc SAU ngày tu, tới hết ngày den."""
+	tu, den = _d(tu), _d(den)
+	return sum(1 for i in range(1, (den - tu).days + 1) if not nghi(tu + timedelta(days=i), le))
+
+
+# v1375 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"). Đo trên site từ 24/11 tới
+# 31/12/2026: GrabFood, ShopeeFood không thiếu ngày nào, thư về muộn nhất 2 ngày; hai lần
+# nhắc 12:30 và 18:30 trong ngày toàn báo thư chưa tới giờ gửi hay ngày ngân hàng nghỉ.
+TRE_THU = 3      # thư của ngày bán d: nhắc khi đã qua 3 ngày làm việc
+TRE_TIEN = 2     # tiền, hay báo cáo của khoản tiền đã về: quá 2 ngày làm việc
+NGAY_XET_THU = 14
+
+
+def thu_qua_han(lich, hom_nay, nguon, ngay_bat, le=None, tien_mo=()):
+	"""THUẦN (v1375). Thư đối soát cần NGƯỜI tìm, mỗi thư một dict(khoa, vendor, tai_khoan, viec).
+
+	Đối tác gửi mọi ngày (GrabFood, ShopeeFood): ngày bán nào qua TRE_THU ngày làm việc
+	mà chưa có báo cáo. Đối tác chỉ gửi ngày làm việc (OnePay, Shinhan POS) thì ngày không
+	có giao dịch sẽ không có thư, nên căn cứ vào TIỀN: tien_mo là [{vendor, ngay, tien}]
+	khoản đã về ngân hàng mà chưa báo cáo nào nhận. Đối tác gửi hằng tháng: như thu_thieu.
+	Tệp tải tay đang chờ giám đốc duyệt có việc riêng của giám đốc, không nhắc ở đây."""
+	hom, bat = _d(hom_nay), _d(ngay_bat)
+	if not bat:
+		return []
+	ra = []
+	for l in lich or []:
+		v = l.get("vendor") or ""
+		if l.get("tan_suat") == "Hằng tháng":
+			ra.extend(dict(khoa="thu|" + x["khoa"], vendor=v, tai_khoan="", viec="chưa có báo cáo %s" % _dm(x["ngay"]))
+				for x in thu_thieu([l], hom, 24, nguon, bat) if not x.get("cho_duyet"))
+			continue
+		if l.get("tan_suat") != "Hằng ngày":
+			continue
+		if l.get("ngay_lam_viec"):
+			gom = {}
+			for x in tien_mo:
+				if x["vendor"] == v and so_ngay_lam_viec(x["ngay"], hom, le) >= TRE_TIEN:
+					gom[x["ngay"]] = gom.get(x["ngay"], 0) + int(x["tien"])
+			ra.extend(dict(khoa="thu|%s|%s" % (d, v), vendor=v, tai_khoan="", viec="tiền về ngày %s (%s) mà chưa có báo cáo" % (_dm(d), _tien(gom[d])))
+				for d in sorted(gom))
+			continue
+		cua = [x for x in nguon if x.get("vendor") == v]
+		gan = hom - timedelta(days=NGAY_XET_THU)
+		for tk in sorted({x.get("tai_khoan") or "" for x in cua if (_d(x.get("den_ngay")) or date.min) >= gan}) or [""]:
+			for i in range(NGAY_XET_THU, 0, -1):
+				d = hom - timedelta(days=i)
+				if d < bat or so_ngay_lam_viec(d, hom, le) < TRE_THU:
+					continue
+				if not any((not tk or (x.get("tai_khoan") or "") == tk) and _phu_ngay(x, d) and (da_co_tep(x) or cho_duyet_tay(x)) for x in cua):
+					ra.append(dict(khoa="thu|%s|%s|%s" % (d, v, tk), vendor=v, tai_khoan=tk,
+						viec="chưa có báo cáo ngày %s" % _dm(d.isoformat())))
+	return ra
+
+
+def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat, le=None):
 	"""THUẦN. Thư dự kiến đã quá hạn mà chưa về qua hộp thư.
 
 	lich: [{vendor, tan_suat, han_gio, han_ngay, ngay_lam_viec}]
@@ -551,7 +615,7 @@ def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat):
 			han = int(l.get("han_gio") or 12)
 			if gio < han:
 				continue
-			if l.get("ngay_lam_viec") and hom_nay.weekday() >= 5:
+			if l.get("ngay_lam_viec") and nghi(hom_nay, le):
 				continue
 			d = hom_nay - timedelta(days=1)
 			if d < ngay_bat:
@@ -672,20 +736,14 @@ def tin_gia_danh(nguon, nguoi_gui, luc, ly_do):
 		"Có thể là thư giả. Đừng mở tệp đính kèm, đừng làm theo nội dung thư."])
 
 
-def tin_thieu_thu(ds, lan):
-	"""THUẦN. Tin 2: thư dự kiến chưa về. lan 1 lúc 12:30, lan 2 lúc 18:30."""
-	dong = ["%s%s, %s%s" % (x["vendor"], (" (tài khoản %s)" % x["tai_khoan"]) if x.get("tai_khoan") else "",
-		("ngày " + _dm(x["ngay"])) if len(x["ngay"]) > 7 else _dm(x["ngay"]),
-		": đã tải tay, chờ Giám đốc duyệt" if x.get("cho_duyet") else "") for x in ds[:8]]
-	if len(ds) > 8:
-		dong.append("và %s thư nữa" % (len(ds) - 8))
-	dong.append("Thư về muộn thì máy tự nhận. Quá 18:30 vẫn chưa về: hỏi đối tác hoặc tải tay (chờ Giám đốc duyệt)."
-		if lan == 1 else "Vẫn chưa về sau 18:30: hỏi đối tác, hoặc tải tay tệp gốc (chờ Giám đốc duyệt).")
-	thieu = sum(1 for x in ds if not x.get("cho_duyet"))
-	if not thieu:
-		return ("%s tệp đối soát tải tay chờ Giám đốc duyệt" % len(ds), dong[:-1] + [
-			"Kế toán đã tải tay đủ; Giám đốc mở Đối soát nhà cung cấp, thẻ Chờ duyệt để duyệt."])
-	return ("Còn %s thư đối soát chưa về" % thieu, dong)
+def _gon_dong(dong, ten):
+	return dong[:8] + (["và %s %s nữa" % (len(dong) - 8, ten)] if len(dong) > 8 else [])
+
+
+def tin_thieu_thu(ds):
+	"""THUẦN. Tin 2 (v1375): thư đã quá hạn thật, mỗi thư chỉ nhắc một lần."""
+	return ("%s báo cáo đối tác quá hạn chưa về" % len(ds), _gon_dong(["%s: %s" % (x["vendor"], x["viec"]) for x in ds], "báo cáo") + [
+		"Tìm thư của đối tác trong hộp thư của tiệm rồi chuyển tiếp tới %s. Không có thì hỏi đối tác, hoặc tải tay tệp gốc." % HOP])
 
 
 def tin_hop_thu_loi(tu_luc, ly_do):
@@ -725,13 +783,15 @@ def tin_tep_loi(vendor, ky, ly_do):
 		"Dòng đọc được đã nhận. Mở nguồn xem chữ gốc của dòng lỗi rồi sửa mẫu đọc; sửa xong bấm Đọc lại."])
 
 
-def tin_lech_tien(vendor, ky, bao, nhan):
-	"""THUẦN. Tin 5: lệch tiền về."""
-	lech = int(nhan) - int(bao)
-	return ("Lệch tiền về: %s, %s" % (vendor, ky), [
-		"%s báo chuyển: %s" % (vendor, _tien(bao)),
-		"Ngân hàng nhận thật (SePay): %s" % _tien(nhan),
-		("Thiếu: %s" % _tien(-lech)) if lech < 0 else ("Dư: %s" % _tien(lech))])
+def tin_lech_tien(ds):
+	"""THUẦN. Tin 5 (v1375): các đợt lệch tiền mà máy đã tìm không ra lý do.
+	ds: [{vendor, ky, bao, nhan}]."""
+	def mot(x):
+		lech = int(x["nhan"]) - int(x["bao"])
+		return "%s, %s: báo %s, về %s, %s %s" % (x["vendor"], x["ky"], _tien(x["bao"]), _tien(x["nhan"]),
+			"thiếu" if lech < 0 else "dư", _tien(abs(lech)))
+	return ("Lệch tiền về: %s đợt cần hỏi đối tác" % len(ds), _gon_dong([mot(x) for x in ds], "đợt") + [
+		"Máy đã trừ đơn tiền mặt và voucher làm lại mà vẫn lệch. Mở nguồn xem chi tiết rồi hỏi đối tác phần chênh."])
 
 
 def tin_chua_thay_tien(ds):
@@ -1375,7 +1435,8 @@ def sau_khi_ghi(name, moi=True):
 
 
 def sau_doi_chieu(name, tien_cu):
-	"""Gọi từ doi_soat_vendor._doi_chieu. Ghi phí vượt biểu, số dư thẻ, báo lệch tiền."""
+	"""Gọi từ doi_soat_vendor._doi_chieu. Ghi phí vượt biểu, số dư thẻ. v1375: lệch tiền
+	không báo ngay nữa (tiền, bill, voucher còn có thể khớp ở lượt sau), để tin 08:30."""
 	frappe = _frappe()
 	try:
 		n = frappe.db.get_value(DT_NGUON, name, ["name", "vendor", "mau", "nhom", "tu_ngay", "den_ngay", "thuc_nhan",
@@ -1402,39 +1463,8 @@ def sau_doi_chieu(name, tien_cu):
 					ma_tin="kt_ds_phi_cao")
 		if cap:
 			frappe.db.set_value(DT_NGUON, name, cap, update_modified=False)
-		_bao_lech(n, d, tien_cu, ch)
 	except Exception:
 		frappe.log_error(title="Đối soát hộp thư: sau đối chiếu %s" % name)
-
-
-def khoa_lech(name):
-	"""THUẦN. v647: một nguồn chỉ một tin "Lệch tiền về" (khoá theo nguồn, không
-	theo số giao dịch gần nhất), lượt dò lại mỗi giờ không gửi lặp."""
-	return "ds_lech:%s" % name
-
-
-def _bao_lech(n, d, tien_cu, ch):
-	if n.trang_thai_tien == "Lệch tiền về" and tien_cu != "Lệch tiền về":
-		l = d.get("lech_tien") or {}
-		if l and abs(int(l.get("nhan") or 0) - int(l.get("bao") or 0)) >= ch["nguong_lech"]:
-			from vagabond import kenh_zalo
-
-			t, dd = tin_lech_tien(_vendor_kem_diem(n.vendor, n.get("tai_khoan")), ky_hien(n), l.get("bao"), l.get("nhan"))
-			kenh_zalo.bao_hoac_ghi_loi("canh_bao", "cong_no", t, dd, link=_link(),
-				khoa=khoa_lech(n.name), ma_tin="kt_ds_lech_tien")
-
-
-def bao_lech_tien(name, tien_cu):
-	"""Gọi từ doi_soat_vendor.do_lai_tien_ve: chỉ báo lệch tiền thật (không ghi
-	phí, không đổi số dư thẻ như sau_doi_chieu)."""
-	frappe = _frappe()
-	try:
-		n = frappe.db.get_value(DT_NGUON, name, ["name", "vendor", "mau", "nhom", "tu_ngay", "den_ngay", "thuc_nhan",
-			"trang_thai_tien", "du_lieu", "company", "tai_khoan"], as_dict=True)
-		if n:
-			_bao_lech(n, json.loads(n.du_lieu or "{}"), tien_cu, cau_hinh())
-	except Exception:
-		frappe.log_error(title="Đối soát hộp thư: báo lệch tiền %s" % name)
 
 
 def _phi_vuot_thang(n, them):
@@ -1502,7 +1532,7 @@ def kiem_xac_nhan(name):
 	frappe.db.set_value(DT_NGUON, name, {"xac_nhan_luc": None, "xac_nhan_boi": None, "xac_nhan_dau": ""}, update_modified=False)
 	try:
 		frappe.get_doc(dict(doctype="Comment", comment_type="Info", reference_doctype=DT_NGUON, reference_name=name,
-			content="Xác nhận của %s lúc %s hết hiệu lực vì kết quả đối chiếu đã đổi. Kế toán xác nhận lại." % (
+			content="Xác nhận của %s lúc %s hết hiệu lực vì kết quả đối chiếu đã đổi. Đủ năm bước lại thì máy xác nhận lại." % (
 				x.xac_nhan_boi or "", str(x.xac_nhan_luc)[:16]))).insert(ignore_permissions=True)
 	except Exception:
 		frappe.log_error(title="Đối soát: chưa ghi được nhận xét gỡ xác nhận %s" % name)
@@ -1600,14 +1630,49 @@ def xac_nhan(name):
 	with dsv.khoa_doi_chieu():
 		# Codex #544 vòng 3: đọc các bước TRONG khoá, để giám đốc vừa từ chối
 		# hay lượt đọc hộp thư vừa ghi lại thì không xác nhận trên số cũ.
-		r = frappe.db.get_value(DT_NGUON, name, ["kenh_nhan", "duong_vao", "trang_thai", "nhom", "trang_thai_tien",
-			"so_chua_noi", "so_da_noi", "kiem_so_du", "phi_vuot", "xac_nhan_luc"], as_dict=True)
-		b = buoc_nguon(r)
-		if not b["xac_nhan_duoc"]:
-			frappe.throw("Chưa xác nhận được: %s." % b["ghi"])
-		frappe.db.set_value(DT_NGUON, name, {"xac_nhan_boi": frappe.session.user, "xac_nhan_luc": frappe.utils.now_datetime(),
-			"xac_nhan_dau": _dau_hien(name)}, update_modified=False)
+		vi = _ghi_xac_nhan(name, frappe.session.user)
+		if vi:
+			frappe.throw("Chưa xác nhận được: %s." % vi)
 	return dict(ok=1)
+
+
+TRUONG_BUOC = ("kenh_nhan", "duong_vao", "trang_thai", "nhom", "trang_thai_tien", "so_chua_noi", "so_da_noi",
+	"kiem_so_du", "phi_vuot", "xac_nhan_luc", "xac_nhan_boi")
+
+
+def _ghi_xac_nhan(name, boi):
+	"""Một chỗ ghi xác nhận cho kế toán bấm và máy tự làm. Gọi TRONG khoá đối chiếu.
+	Trả "" khi đã ghi, lý do khi chưa đủ bước."""
+	frappe = _frappe()
+	b = buoc_nguon(frappe.db.get_value(DT_NGUON, name, list(TRUONG_BUOC), as_dict=True) or {})
+	if not b["xac_nhan_duoc"]:
+		return b["ghi"]
+	frappe.db.set_value(DT_NGUON, name, {"xac_nhan_boi": boi, "xac_nhan_luc": frappe.utils.now_datetime(),
+		"xac_nhan_dau": _dau_hien(name)}, update_modified=False)
+	return ""
+
+
+TOI_DA_MAY_XAC_NHAN = 200
+
+
+def may_xac_nhan(chi=None):
+	"""v1375 (anh Việt 01/01/2027): nguồn đủ năm bước xanh (đúng thư, đọc đủ, tiền khớp, đủ
+	chứng từ) thì máy tự xác nhận, kế toán khỏi bấm từng nguồn. Xác nhận chỉ là dấu đã đối
+	soát xong, không ghi sổ, không tạo chứng từ. Kết quả đổi thì kiem_xac_nhan gỡ như cũ.
+	chi: danh sách nguồn (ca bench)."""
+	frappe = _frappe()
+	from vagabond import doi_soat_vendor as dsv
+
+	loc = {"trang_thai": "Đã nhận", "xac_nhan_luc": ["is", "not set"], "so_chua_noi": 0}
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or [""]]
+	ds = [r.name for r in frappe.get_all(DT_NGUON, filters=loc, fields=["name"] + list(TRUONG_BUOC),
+		order_by="den_ngay asc, name asc", limit_page_length=0) if buoc_nguon(r)["xac_nhan_duoc"]][:TOI_DA_MAY_XAC_NHAN]
+	so = 0
+	for ten in ds:
+		with dsv.khoa_doi_chieu():
+			so += not _ghi_xac_nhan(ten, MAY)
+	return so
 
 
 def viec_duyet():
@@ -1674,7 +1739,15 @@ def _thieu_hien(cong_ty=None):
 	if not ch["bat"]:
 		return []
 	bay = frappe.utils.now_datetime()
-	return thu_thieu(ch["lich"], bay.date(), bay.hour, _nguon_gan_day(cong_ty=cong_ty), trang_thai().get("ngay_bat"))
+	return thu_thieu(ch["lich"], bay.date(), bay.hour, _nguon_gan_day(cong_ty=cong_ty), trang_thai().get("ngay_bat"), la_le())
+
+
+def la_le():
+	"""Hàm "ngày này có phải ngày lễ không", cùng lịch lễ của Chấm công (tang_ca, Cài đặt)."""
+	from vagabond import cham_cong, tang_ca
+
+	cd = cham_cong._cd()
+	return lambda d: tang_ca.la_le(d, cd.get("ngay_le"), cd.get("bo_le"))
 
 
 def ds_thu(loai="chan", cong_ty=None):
@@ -1770,47 +1843,136 @@ def can_cu(n):
 # ------------------------------------------------------------ lịch nhắc
 
 def con_thieu_thu(nguon=None):
-	"""DIEU_KIEN "ds_thieu_thu": tin thiếu thư còn đúng lúc gửi không. Tin bị
-	giữ qua giờ im mà lúc gửi mọi thư đã về thì bỏ. (Ô nguồn của sổ tin chỉ 140
-	ký tự nên không mang danh sách khoá; xét lại toàn bộ thư chưa về.)"""
-	return bool(_thieu_hien())
+	"""DIEU_KIEN "ds_thieu_thu": lúc gửi còn thư nào quá hạn không (tin chờ giờ gom 09:00
+	mà thư đã về đủ thì bỏ)."""
+	return bool(_thu_qua_han())
 
 
-def nhac_thieu_thu():
-	"""12:30 và 18:30 mỗi ngày (v651: lùi từ 17:00, Grab NVHTN gửi lúc 17:00)."""
+# Mẫu nội dung tiền về (doi_soat_khop.MAU_TIEN_VE) của đối tác chỉ gửi báo cáo ngày làm việc.
+MAU_TIEN = {"OnePay": "onepay", "Shinhan POS": "shinhan", "Payoo": "payoo"}
+
+
+def _tien_mo(hom, vendor):
+	"""Khoản đối tác đã trả mà chưa nguồn đối soát nào giữ, 30 ngày gần đây (chỉ đọc)."""
 	frappe = _frappe()
+	from vagabond import doi_soat_khop as khop
+
+	mau = {v: khop.MAU_TIEN_VE[MAU_TIEN[v]] for v in vendor if v in MAU_TIEN}
+	if not mau:
+		return []
+	giu, tu = set(), frappe.utils.add_days(hom, -30)
+	for r in frappe.get_all(DT_NGUON, filters={"giao_dich_ngan_hang": ["is", "set"], "den_ngay": [">=", frappe.utils.add_days(hom, -90)]},
+			pluck="giao_dich_ngan_hang", limit_page_length=0):
+		giu.update(x for x in (r or "").split("\n") if x)
+	# Nguồn đang lệch hay chờ chọn đã có báo cáo: khoản của ngày đó không phải thiếu thư.
+	co = {(x.vendor, str(x.ngay_tien_ve)) for x in frappe.get_all(DT_NGUON, filters={"vendor": ["in", list(mau)],
+		"ngay_tien_ve": [">=", tu], "duong_vao": ["!=", DV_TU_CHOI]}, fields=["vendor", "ngay_tien_ve"], limit_page_length=0)}
+	ra = []
+	for g in frappe.get_all("Bank Transaction", filters={"docstatus": 1, "deposit": [">", 0], "date": ["between", [tu, hom]]},
+			fields=["name", "date", "deposit", "description"], limit_page_length=0):
+		for v, m in mau.items():
+			if g.name not in giu and (v, str(g.date)) not in co and re.search(m, (g.description or "").lower()):
+				ra.append(dict(vendor=v, ngay=str(g.date), tien=int(round(g.deposit or 0))))
+	return ra
+
+
+def _thu_qua_han():
+	frappe = _frappe()
+	ch = cau_hinh()
+	if not ch["bat"]:
+		return []
+	hom = frappe.utils.nowdate()
+	ngay_lv = [l["vendor"] for l in ch["lich"] if l.get("ngay_lam_viec") and l.get("tan_suat") == "Hằng ngày"]
+	ds = thu_qua_han(ch["lich"], hom, _nguon_gan_day(), trang_thai().get("ngay_bat"), la_le(), _tien_mo(hom, ngay_lv))
+	for x in ds:
+		x["vendor"] = _vendor_kem_diem(x["vendor"], x["tai_khoan"])
+	return ds
+
+
+KHOA_DA_NHAC = "vgb_ds_da_nhac"
+
+
+def loc_chua_nhac(ds, da):
+	"""THUẦN (v1375). Việc chưa từng nhắc, theo khoá: mỗi việc lên Zalo đúng một lần,
+	sau đó nằm ở màn Đối soát nhà cung cấp và Việc cần làm."""
+	return [x for x in ds if x["khoa"] not in da]
+
+
+def _nhac(ten, doc, gui):
+	"""Một mục của tin sáng: đọc, bỏ việc đã nhắc, gửi, nhớ. Lỗi mục này không chặn mục kia."""
+	frappe = _frappe()
+	from vagabond import ghi_moc
+
 	try:
-		ds = _thieu_hien()
+		try:
+			da = json.loads(frappe.db.get_default(KHOA_DA_NHAC) or "{}")
+		except ValueError:
+			da = {}
+		da = da if isinstance(da, dict) else {}
+		hom = frappe.utils.nowdate()
+		ds = loc_chua_nhac(doc(), da)
 		if not ds:
 			return
-		bay = frappe.utils.now_datetime()
-		lan = 1 if bay.hour < 15 else 2
-		from vagabond import kenh_zalo
-
-		t, d = tin_thieu_thu(ds, lan)
-		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_thieu:%s:%s" % (bay.date(), lan),
-			kiem="ds_thieu_thu", nguon=str(bay.date()), ma_tin="kt_ds_thieu_thu")
+		gui(ds)
+		bo = str(frappe.utils.add_days(hom, -120))
+		da = {k: v for k, v in da.items() if str(v) >= bo}
+		da.update({x["khoa"]: str(hom) for x in ds})
+		ghi_moc.ghi(KHOA_DA_NHAC, json.dumps(da, sort_keys=True, ensure_ascii=False), ghi_moc.MAC_DINH)
 	except Exception:
-		frappe.log_error(title="Đối soát hộp thư: nhắc thư chưa về")
+		frappe.log_error(title="Đối soát hộp thư: %s" % ten)
+
+
+def _tien_chua_ve(hom, le):
+	"""Đợt đối tác báo đã chuyển mà quá TRE_TIEN ngày làm việc ngân hàng chưa thấy."""
+	frappe = _frappe()
+	ra = []
+	for x in frappe.get_all(DT_NGUON, filters={"trang_thai_tien": "Chưa thấy tiền về", "duong_vao": ["!=", DV_TU_CHOI],
+			"den_ngay": [">=", frappe.utils.add_days(hom, -45)]}, fields=["name", "vendor", "tai_khoan", "tu_ngay", "den_ngay",
+			"ngay_tien_ve", "thuc_nhan"], order_by="den_ngay asc, name asc", limit_page_length=0):
+		if so_ngay_lam_viec(x.ngay_tien_ve or frappe.utils.add_days(x.den_ngay, 1), hom, le) >= TRE_TIEN:
+			ra.append(dict(khoa="tien|" + x.name, vendor=_vendor_kem_diem(x.vendor, x.tai_khoan), ky=ky_hien(x), tien=float(x.thuc_nhan or 0)))
+	return ra
+
+
+def _tien_lech(hom):
+	"""Đợt lệch tiền từ ngưỡng trong Cài đặt mà máy không tự giải thích được."""
+	frappe = _frappe()
+	nguong, ra = cau_hinh()["nguong_lech"], []
+	for x in frappe.get_all(DT_NGUON, filters={"trang_thai_tien": "Lệch tiền về", "duong_vao": ["!=", DV_TU_CHOI],
+			"den_ngay": [">=", frappe.utils.add_days(hom, -45)]}, fields=["name", "vendor", "tai_khoan", "tu_ngay", "den_ngay", "du_lieu"],
+			order_by="den_ngay asc, name asc", limit_page_length=0):
+		l = json.loads(x.du_lieu or "{}").get("lech_tien") or {}
+		if l and abs(int(l.get("nhan") or 0) - int(l.get("bao") or 0)) >= nguong:
+			ra.append(dict(khoa="lech|" + x.name, vendor=_vendor_kem_diem(x.vendor, x.tai_khoan), ky=ky_hien(x), bao=l["bao"], nhan=l["nhan"]))
+	return ra
 
 
 def nhac_sang():
-	"""08:30 mỗi sáng: tiền chưa về quá hạn, giao dịch đối tác chưa có đơn."""
+	"""08:30 mỗi sáng, gom vào một tin 09:00 của Kế toán (tin_gop). v1375: chỉ việc máy
+	không tự xử được và đã quá hạn thật, mỗi việc nhắc một lần; thay hai lượt nhắc thư
+	12:30, 18:30 và tin lệch tiền gửi ngay."""
 	frappe = _frappe()
 	from vagabond import kenh_zalo
 
 	hom = frappe.utils.nowdate()
-	try:
-		ds = [dict(vendor=x.vendor, ky=ky_hien(x), tien=float(x.thuc_nhan or 0)) for x in frappe.get_all(DT_NGUON,
-			filters={"trang_thai_tien": "Chưa thấy tiền về", "ngay_tien_ve": ["<", hom], "duong_vao": ["!=", DV_TU_CHOI],
-				"den_ngay": [">=", frappe.utils.add_days(hom, -45)]},
-			fields=["vendor", "tu_ngay", "den_ngay", "thuc_nhan"], order_by="den_ngay asc", limit_page_length=50)]
-		if ds:
-			t, d = tin_chua_thay_tien(ds)
-			kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_chua_tien:%s" % hom,
-				ma_tin="kt_ds_chua_thay_tien")
-	except Exception:
-		frappe.log_error(title="Đối soát hộp thư: nhắc tiền chưa về")
+
+	def gui_thu(ds):
+		t, d = tin_thieu_thu(ds)
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_thieu:%s" % hom,
+			kiem="ds_thieu_thu", nguon=str(hom), ma_tin="kt_ds_thieu_thu")
+
+	def gui_lech(ds):
+		t, d = tin_lech_tien(ds)
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_lech:%s" % hom, ma_tin="kt_ds_lech_tien")
+
+	def gui_tien(ds):
+		t, d = tin_chua_thay_tien(ds)
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_chua_tien:%s" % hom,
+			ma_tin="kt_ds_chua_thay_tien")
+
+	_nhac("nhắc thư chưa về", _thu_qua_han, gui_thu)
+	_nhac("nhắc lệch tiền", lambda: _tien_lech(hom), gui_lech)
+	_nhac("nhắc tiền chưa về", lambda: _tien_chua_ve(hom, la_le()), gui_tien)
 	try:
 		hqua = frappe.utils.add_days(hom, -1)
 		ds = [dict(vendor=x.vendor, ngay=str(x.ngay), gio=str(x.gio or ""), tien=float(x.tien_hang or 0))

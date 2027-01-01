@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1375
+- Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+- Đối chiếu tiền về của đối tác giao đồ ăn
+Mới: Báo cáo Shinhan POS, GrabFood tự khớp với tiền ngân hàng, kể cả Shinhan trả hai khoản và GrabFood thiếu tiền vì voucher làm lại. Đủ bước thì hệ thống tự xác nhận. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Mới: Tệp đối soát còn lỗi được tự đọc lại mỗi khi cách đọc được sửa, không cần bấm Đọc lại tệp từng nguồn. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Sửa: Bỏ tin thư đối soát chưa về lúc 12:30 và 18:30, bỏ tin lệch tiền gửi ngay. Việc thật sự quá hạn nằm trong tin buổi sáng của Kế toán, mỗi việc nhắc một lần. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Việc Kế toán / Thu mua: Mở Đối soát nhà cung cấp, chỉ xem các nguồn còn Lệch tiền về hoặc Cần xử lý. Nguồn đủ bước không cần bấm xác nhận nữa. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+
 ## v1360
 - Ghi cuốc xe đặt trên app của hãng
 - Gọi xe GreenSM hoặc Ahamove cho vận đơn

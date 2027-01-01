@@ -476,11 +476,12 @@ def _():
 
 @ca("Codex #450: nhiều giao dịch cùng số tiền thì không tự chọn; chỉ khớp đúng một mới giữ giao dịch")
 def _():
-	gd = [_gd("BT-1", 900000, "Shinhan POS"), _gd("BT-2", 900000, "Khach chuyen khoan"), _gd("BT-3", 455000, "x")]
-	tt, ds, ghi = K.khop_ngan_hang("shinhan_ngay", 900000, "2026-07-17", "2026-07-24", gd)
-	la("Shinhan hai giao dịch cùng tiền: cần chọn, không gắn", (tt, ds), ("Cần chọn tiền về", []))
+	# v1375: Shinhan nay cộng theo ngày trả nên ca này chuyển sang GrabFood.
+	gd = [_gd("BT-1", 900000, "Grab TT 1"), _gd("BT-2", 900000, "Grab TT 2"), _gd("BT-3", 455000, "x")]
+	tt, ds, ghi = K.khop_ngan_hang("grabfood", 900000, "2026-07-17", "2026-07-24", gd)
+	la("hai giao dịch cùng tiền: cần chọn, không gắn", (tt, ds), ("Cần chọn tiền về", []))
 	dung("ghi chú nêu đủ các giao dịch ứng viên", "BT-1" in ghi and "BT-2" in ghi)
-	la("một giao dịch đã dùng thì còn đúng một: khớp", K.khop_ngan_hang("shinhan_ngay", 900000, "2026-07-17",
+	la("một giao dịch đã dùng thì còn đúng một: khớp", K.khop_ngan_hang("grabfood", 900000, "2026-07-17",
 		"2026-07-24", gd, {"BT-1"})[:2], ("Đã thấy tiền về", ["BT-2"]))
 	la("trạng thái chờ gồm cả Cần chọn", "Cần chọn tiền về" in K.CHO_TIEN_VE, True)
 
@@ -515,7 +516,7 @@ def _tien_ve_that(tra_ve, gd_bank, mau="shinhan_ngay", trang_thai="Đã nhận",
 
 @ca("Codex #450: _tien_ve chỉ ghi giao dịch đã dùng khi khớp đúng một; trùng tiền hay lệch tiền không giữ giao dịch")
 def _():
-	trung = _tien_ve_that(None, [("BT-1", 900000, "a"), ("BT-2", 900000, "b")])
+	trung = _tien_ve_that(None, [("BT-1", 900000, "Grab TT 1"), ("BT-2", 900000, "Grab TT 2")], mau="grabfood")
 	la("trùng tiền: cần chọn, không giữ giao dịch", (trung["trang_thai_tien"], trung["giao_dich_ngan_hang"]), ("Cần chọn tiền về", ""))
 	mot = _tien_ve_that(None, [("BT-1", 900000, "Grab TT 1182 Tran Cao Van"), ("BT-2", 100, "b")], mau="grabfood")
 	la("đúng một (nguồn có nội dung CK): giữ giao dịch", (mot["trang_thai_tien"], mot["giao_dich_ngan_hang"]), ("Đã thấy tiền về", "BT-1"))
@@ -944,18 +945,21 @@ def _():
 	la("không ghi gì", ghi, {})
 
 
-@ca("Codex #450: không tự nhận tiền về khi nguồn chưa đủ dòng, nguồn không có nội dung CK, hay Grab có đơn tiền mặt")
+@ca("Codex #450, v1375: không tự nhận tiền về khi nguồn chưa đủ dòng hay nội dung CK không phải của đối tác; Grab có đơn tiền mặt thì nhận khi đúng số")
 def _():
-	la("lý do: Shinhan", bool(K.ly_do_khong_tu_nhan("shinhan_ngay")), True)
-	la("lý do: Grab có đơn tiền mặt", bool(K.ly_do_khong_tu_nhan("grabfood", True)), True)
-	la("Grab không có tiền mặt, Payoo: được tự nhận", (K.ly_do_khong_tu_nhan("grabfood"), K.ly_do_khong_tu_nhan("payoo_the")), ("", ""))
-	tt, ds, ghi = K.khop_ngan_hang("shinhan_ngay", 900000, "2026-07-17", "2026-07-24", [_gd("BT-1", 900000, "x")],
-		ly_do_tay=K.ly_do_khong_tu_nhan("shinhan_ngay"))
+	la("v1375 Shinhan, Grab có đơn tiền mặt, Payoo: được tự nhận", [K.ly_do_khong_tu_nhan("shinhan_ngay"),
+		K.ly_do_khong_tu_nhan("grabfood", True), K.ly_do_khong_tu_nhan("grabfood"), K.ly_do_khong_tu_nhan("payoo_the")], [""] * 4)
+	la("nguồn không có mẫu nội dung: vẫn phải xem tay", bool(K.ly_do_khong_tu_nhan("mau_la")), True)
+	la("có dòng bản sửa của vendor: vẫn phải xem tay", bool(K.ly_do_khong_tu_nhan("grabfood", False, True)), True)
+	tt, ds, ghi = K.khop_ngan_hang("grabfood", 900000, "2026-07-17", "2026-07-24", [_gd("BT-1", 900000, "Grab TT 1")],
+		ly_do_tay=K.ly_do_khong_tu_nhan("grabfood", False, True))
 	la("một giao dịch cùng tiền nhưng phải xem tay", (tt, ds, "BT-1" in ghi), ("Cần chọn tiền về", [], True))
-	sh = _tien_ve_that(None, [("BT-1", 900000, "a")])
-	la("_tien_ve thật: Shinhan một giao dịch không tự giữ", (sh["trang_thai_tien"], sh["giao_dich_ngan_hang"]), ("Cần chọn tiền về", ""))
+	sh = _tien_ve_that(None, [("BT-1", 900000, "Khach chuyen khoan")])
+	la("_tien_ve thật: khoản cùng số không phải Shinhan trả thì không nhận", (sh["trang_thai_tien"], sh["giao_dich_ngan_hang"]),
+		("Chưa thấy tiền về", ""))
 	gr = _tien_ve_that(None, [("BT-1", 900000, "Grab TT 1182")], mau="grabfood", tien_mat=1)
-	la("_tien_ve thật: Grab có đơn tiền mặt không tự giữ", (gr["trang_thai_tien"], gr["giao_dich_ngan_hang"]), ("Cần chọn tiền về", ""))
+	# tien_mat=1 còn làm phép đếm "dòng đã thay bằng bản sửa" khác 0, nên vẫn chờ người xem.
+	la("_tien_ve thật: có dòng bản sửa thì không tự giữ", (gr["trang_thai_tien"], gr["giao_dich_ngan_hang"]), ("Cần chọn tiền về", ""))
 	thieu = _tien_ve_that(None, [("BT-1", 900000, "Grab TT 1182")], mau="grabfood", trang_thai="Cần xử lý")
 	la("_tien_ve thật: nguồn còn dòng lỗi thì chưa dò tiền về", (thieu["trang_thai_tien"], thieu["giao_dich_ngan_hang"]), ("Chưa đối chiếu", ""))
 

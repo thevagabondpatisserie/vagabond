@@ -85,7 +85,7 @@ def _():
 	nem("số lẻ đồng không đoán", lambda: M.tien_dong_shopee("165,00"), M.LoiDong)
 
 
-@ca("v765 beFood: đơn không thành công thu nhập 0 bỏ qua có cảnh báo; có thu nhập là lỗi dòng; phép trừ phí sai là lỗi dòng")
+@ca("v765 beFood: đơn không thành công thu nhập 0 bỏ qua có cảnh báo; v1375 có in thu nhập cũng bỏ qua, cảnh báo nói số tiền; phép trừ phí sai là lỗi dòng")
 def _():
 	that_bai = _don("20:00:00", "10000004", "90000", "90000", "90000", "0", "0", tt="Thất bại")
 	kq = M.doc(_tep(DON + [that_bai]))
@@ -93,7 +93,8 @@ def _():
 	dung("cảnh báo bỏ qua", any("Bỏ qua 1 đơn" in c for c in kq["canh_bao"]))
 	co_tien = _don("20:00:00", "10000004", "90000", "90000", "90000", "0", "76500", tt="Thất bại")
 	kq = M.doc(_tep(DON + [co_tien]))
-	la("đơn thất bại có tiền giữ thành dòng lỗi", len(kq["dong_loi"]), 1)
+	la("đơn thất bại có in tiền: bỏ qua, tổng vẫn đúng", (len(kq["dong"]), kq["dong_loi"], kq["loi"]), (3, [], []))
+	dung("cảnh báo nói số tiền beFood không trả", any("76.500" in c for c in kq["canh_bao"]))
 	sai = [DON[0][:16] + ["114000"]] + DON[1:]
 	kq = M.doc(_tep(sai))
 	la("một dòng lỗi", len(kq["dong_loi"]), 1)

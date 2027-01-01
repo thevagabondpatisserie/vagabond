@@ -557,3 +557,6 @@ from vagabond.khung.kiem_that import thu_can_ba_lan_1343  # noqa: F401,E402
 
 # v1349 app ngưng đúng giờ vào ca thì tính đúng giờ.
 from vagabond.khung.kiem_that import thu_app_ngung_1342  # noqa: F401,E402
+
+# v1375 đối soát đối tác: máy tự khớp tiền, tự đọc lại tệp, tự xác nhận; không ghi sổ.
+from vagabond.khung.kiem_that import thu_doi_soat_may_tu_lo_1375  # noqa: F401,E402
