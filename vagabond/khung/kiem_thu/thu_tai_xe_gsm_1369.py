@@ -129,3 +129,41 @@ def _():
 	la("chưa hỏi lần nào, đang chạy, đã xong", [g.den_luot(x, sau(1)) for x in ({"kenh": "BE", "tracking_url": "B1"}, dang, xong)], [True, True, False])
 	la("lượt trước hỏng", [g.den_luot(dict(dang, tai_xe_luc=sau(3)), sau(p)) for p in (4, 14)], [False, True])
 	la("chưa đọc được lần nào", [g.den_luot(dict(vd, tai_xe=g.o_hong(vd)), sau(p)) for p in (1, 10)], [False, True])
+
+
+def _diem(dia_chi, tt="", ten="", sdt="", ghi_chu="", luc=None):
+	return {"dia_chi": dia_chi, "tt": tt, "ten": ten, "sdt": sdt, "ghi_chu": ghi_chu, "luc": luc}
+
+
+DON = {"ma_don": "VGB-GIA-001", "khach": "Khách Giả", "nguoi_nhan": "Người Nhận Giả", "sdt": "0900000009", "sdt_nhan": "", "dia_chi": "9 Đường Giả, Phường Thử"}
+
+
+@ca("v1421 THUẦN: link dán đổi đơn theo ĐÚNG điểm giao của đơn đó; điểm khác xong, điểm khác hỏng, không ra đơn nào thì không tự đổi")
+def _():
+	k0 = g.doc_chuyen(_v("IN PROCESS"))
+	viec = lambda diem, viec="", don=DON: (lambda r: (r[0]["viec"], bool(r[1])))(g.theo_don(dict(k0, diem=diem, viec=viec), don))  # noqa: E731
+	cua, khac = "9 Đường Giả", "8 Đường Khác"
+	la("một điểm", [viec([_diem(cua, x)], y) for x, y in (("", ""), ("xong", "xong"), ("hong", "hong"), ("", "huy"))], [("", True), ("xong", True), ("hong", True), ("huy", True)])
+	la("link của khách khác: giữ việc để nhắc, không tự đổi", [viec([_diem(khac, x)], x) for x in ("xong", "hong")] + [viec([_diem(khac)], "huy"), viec([], "xong")], [("xong", False), ("hong", False), ("huy", False), ("xong", False)])
+	la("nhiều điểm: điểm của đơn xong là xong, chưa xong thì chờ", [viec([_diem(cua, a), _diem(khac, b)]) for a, b in (("xong", ""), ("", "xong"))], [("xong", True), ("", True)])
+	la("nhiều điểm, có điểm hỏng", [viec([_diem(cua, a), _diem(khac, b)], "hong") for a, b in (("xong", "hong"), ("hong", "xong"), ("", "hong"))], [("xong", True), ("hong", True), ("hong", False)])
+	la("mang bánh về mà không rõ điểm nào: không phải đã giao", [viec([_diem(cua, "xong")], "hong"), viec([_diem(cua, "xong"), _diem(khac, "xong")], "hong")], [("hong", True), ("hong", False)])
+	la("huỷ sau khi điểm của đơn đã xong", viec([_diem(cua, "xong"), _diem(khac)], "huy"), ("xong", True))
+	la("hai điểm cùng nơi phải cùng xong", viec([_diem(cua, "xong"), _diem(cua)]), ("", True))
+	la("số khách hơn địa chỉ", viec([_diem(khac, "xong", sdt="+84900000009"), _diem(cua)]), ("xong", True))
+	gan = "9 Giả Lớn, Thử"
+	la("tên đường ghi khác: đúng cả tên khách mới nhận", [viec([_diem(gan, "xong", ten=t)], "xong") for t in ("Người nhận giả", "Ai Đó", "")], [("xong", True), ("xong", False), ("xong", False)])
+	la("giờ giao là giờ của điểm đó", g.theo_don(dict(k0, diem=[_diem(cua, "xong", luc=dt.datetime(2027, 1, 1, 9)), _diem(khac, "xong", luc=dt.datetime(2027, 1, 1, 10))], viec="xong", xong_luc=1), DON)[0]["xong_luc"], dt.datetime(2027, 1, 1, 9))
+
+
+@ca("v1421 THUẦN: đọc đúng từng điểm giao của GreenSM, Be; dán link lúc xe đã giao thì không có dấu đã thấy xe chạy")
+def _():
+	v = _v("IN PROCESS", giao=("COMPLETED", "FAILED", "ARRIVED"))
+	v["path"][1].update(name="A", address="9 Đường Giả", address_note="VGB-GIA-001")
+	d = g.doc_chuyen(v)["diem"]
+	la("GreenSM", ([x["tt"] for x in d], d[0]["ten"], d[0]["dia_chi"], d[0]["ghi_chu"], d[0]["luc"]), (["xong", "hong", ""], "A", "9 Đường Giả", "VGB-GIA-001", dt.datetime(2027, 1, 1, 15, 0)))
+	la("Be", [[(x["tt"], x["sdt"], x["dia_chi"]) for x in g.doc_chuyen_be(_be(u))["diem"]] for u in (None, 1798790400)], [[(t, "+84900000009", "9 Đường Giả, Phường Thử")] for t in ("", "xong")])
+	vd, luc = {"kenh": "BE", "cuoc_ngoai": "CX", "tracking_url": "B1"}, dt.datetime(2027, 1, 1, 9, 5)
+	co = lambda k, **o: g.da_thay_chay(dict(vd, tai_xe=g.o_luu(k, vd, luc), **o))  # noqa: E731
+	la("đã thấy chạy", [co(g.doc_chuyen_be(_be())), co(g.doc_chuyen_be(_be(1798790400))), g.da_thay_chay(vd), g.da_thay_chay(dict(vd, tai_xe=g.o_hong(vd))), co(g.doc_chuyen(_v("COMPLETED")))], [True, False, False, False, False])
+	la("đổi link thì dấu cũ không còn", g.da_thay_chay(dict(vd, tracking_url="B2", tai_xe=g.o_luu(g.doc_chuyen_be(_be()), vd, luc))), False)
