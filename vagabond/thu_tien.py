@@ -212,6 +212,8 @@ def khoa_chong_trung(si_name, nguon):
 # Phiếu nhập tay, phiếu lỗi, phiếu treo lâu mà chưa có tiền về thì vẫn là nợ.
 
 O_GHI_SO = "vgb_thu_luc_ghi_so"
+O_TRA_NO = "vgb_thu_cong_no"
+CO_MAY_GHI_PHAN = "vgb_may_ghi_phan"
 
 TRUONG_MOI = {
 	"Payment Entry": [
@@ -268,6 +270,18 @@ TRUONG_MOI = {
 			"no_copy": 1,
 			"insert_after": "vgb_nhom_gd",
 			"description": "Phần khách trả ngay trên hoá đơn, không phải trả công nợ. Máy ghi, không sửa tay.",
+		},
+		# v1390: phiếu thu máy lập theo giao dịch ngân hàng cho phần CÔNG NỢ. Thiếu dấu này thì tờ trả hỗn hợp
+		# mà phiếu thu phần trả ngay chưa lập được vẫn bị đòi lại khoản nợ khách vừa trả.
+		{
+			"fieldname": O_TRA_NO,
+			"label": "Thu khoản công nợ",
+			"fieldtype": "Check",
+			"read_only": 1,
+			"hidden": 1,
+			"no_copy": 1,
+			"insert_after": O_GHI_SO,
+			"description": "Khách trả phần công nợ trên hoá đơn. Máy ghi, không sửa tay.",
 		},
 	],
 }
@@ -912,16 +926,17 @@ def la_phieu_ghi_so(pe, si_name):
 
 
 def giu_dau_ghi_so(doc, method=None):
-	"""Hook validate của Payment Entry: máy giữ dấu O_GHI_SO.
+	"""Hook validate của Payment Entry: máy giữ dấu O_GHI_SO, O_TRA_NO.
 
 	Kế toán đổi số tham chiếu sang số giao dịch ngân hàng thì khoá mất, dấu còn.
 	Đọc cả số tham chiếu ĐANG LƯU, nên phiếu nháp cũ cũng được đánh dấu ở lần sửa
 	đầu tiên, không cần bản vá dữ liệu."""
 	if doc.doctype != PE:
 		return
-	cu = {} if doc.is_new() else (frappe.db.get_value(PE, doc.name, ["reference_no", O_GHI_SO], as_dict=True) or {})
+	cu = {} if doc.is_new() else (frappe.db.get_value(PE, doc.name, ["reference_no", O_GHI_SO, O_TRA_NO], as_dict=True) or {})
+	doc.set(O_TRA_NO, 1 if int(cu.get(O_TRA_NO) or 0) or doc.flags.get(CO_MAY_GHI_PHAN) == "no" else 0)
 	moi = {"reference_no": doc.get("reference_no")}
-	doc.set(O_GHI_SO, 1 if any(la_phieu_ghi_so(p, r.get("reference_name")) for p in (cu, moi)
+	doc.set(O_GHI_SO, 1 if doc.flags.get(CO_MAY_GHI_PHAN) == "ngay" or any(la_phieu_ghi_so(p, r.get("reference_name")) for p in (cu, moi)
 		for r in (doc.get("references") or []) if r.get("reference_doctype") == SI) else 0)
 
 
@@ -929,7 +944,7 @@ def tach_phieu_thu(cac_si, khoa=False):
 	"""{hoá đơn: {"nhap_tra_ngay": {phiếu thu NHÁP của phần trả ngay: tiền}, "tra_no": tiền ĐÃ GHI SỔ
 	của phiếu đòi nợ}}. Phiếu đã huỷ không tính.
 
-	`tra_no` chỉ gồm phiếu thu chắc chắn trả khoản nợ (thuộc một phiếu đòi nợ).
+	`tra_no` chỉ gồm phiếu thu chắc chắn trả khoản nợ (thuộc một phiếu đòi nợ, hay máy đánh dấu O_TRA_NO).
 	Phiếu không rõ nguồn thì theo dư nợ sổ cái như trước.
 	khoa: đọc bằng khoá (như phan_bo_nhap_theo_hd) khi nơi gọi đã khoá hoá đơn."""
 	from vagabond.bo_sao_ke_thu import O_CHU
@@ -946,9 +961,9 @@ def tach_phieu_thu(cac_si, khoa=False):
 			continue
 		phieu = {p.name: p for p in frappe.get_all(PE, filters={
 			"name": ["in", sorted({d.parent for d in dong})], "docstatus": ["<", 2], "vgb_huy": 0},
-			fields=["name", "docstatus", "reference_no", O_GHI_SO, O_CHU], limit_page_length=0)} if not khoa else {
-			p.name: p for p in frappe.db.sql("""select name, docstatus, reference_no, `%s`, `%s` from `tabPayment Entry`
-			where name in %%(ten)s and docstatus<2 and ifnull(vgb_huy,0)=0 for update""" % (O_GHI_SO, O_CHU),
+			fields=["name", "docstatus", "reference_no", O_GHI_SO, O_TRA_NO, O_CHU], limit_page_length=0)} if not khoa else {
+			p.name: p for p in frappe.db.sql("""select name, docstatus, reference_no, `%s`, `%s`, `%s` from `tabPayment Entry`
+			where name in %%(ten)s and docstatus<2 and ifnull(vgb_huy,0)=0 for update""" % (O_GHI_SO, O_TRA_NO, O_CHU),
 			{"ten": tuple(sorted({d.parent for d in dong}))}, as_dict=True)}
 		for d in dong:
 			p, si = phieu.get(d.parent), d.reference_name
@@ -958,7 +973,7 @@ def tach_phieu_thu(cac_si, khoa=False):
 			if la_phieu_ghi_so(p, si):
 				if not int(p.docstatus or 0):
 					o["nhap_tra_ngay"][p.name] = o["nhap_tra_ngay"].get(p.name, 0.0) + flt(d.allocated_amount)
-			elif int(p.docstatus or 0) == 1 and (p.get(O_CHU)
+			elif int(p.docstatus or 0) == 1 and (p.get(O_CHU) or int(p.get(O_TRA_NO) or 0)
 					or str(p.reference_no or "").startswith(khoa_chong_trung(si, "phieu:"))):
 				o["tra_no"] += flt(d.allocated_amount)
 	return ra
@@ -2137,15 +2152,16 @@ def ham_dinh_unc(tep):
 	return dinh
 
 
-def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_bo=None, ca_to=False):
+def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_bo=None, phan="no"):
 	"""Lập MỘT phiếu thu nháp cho nhiều hoá đơn theo một giao dịch ngân hàng.
 
 	Ném lỗi kèm lý do bằng lời khi không lập được, TRƯỚC khi đổi bất cứ thứ
 	gì, để người gọi không đánh dấu "đã thu" khi chưa có chứng từ.
 	Trả dict {pe, tien, hd: [(hoá đơn, phân bổ)]}. `so_tien` chỉ còn để
 	tương thích lời gọi: số tiền lấy từ giao dịch đã khoá (Codex #437 vòng 5).
-	Mặc định là thu cho phiếu đòi nợ: mỗi tờ chỉ nhận phần công nợ. `ca_to`: khớp sao kê theo số hoá đơn,
-	không qua phiếu đòi nợ, nhận cả phần trả ngay chưa có phiếu thu (Codex #1343).
+	Mặc định là thu cho phiếu đòi nợ: mỗi tờ chỉ nhận phần công nợ (phan "no").
+	Khớp sao kê thẳng vào hoá đơn (khop_cong_no.phan_thu): "ngay" là phần khách trả ngay chưa có phiếu thu,
+	"ca_to" là cả tờ (Codex #1343, #1482).
 
 	ĐIỀU KIỆN CỦA ERPNEXT MÀ HÀM NÀY DỰA VÀO (Codex #437 vòng 7, AGENTS.md
 	mục 5). Đối chiếu ERPNext de591661b9ba0bd3f62ac25b99b5c85c723515f6 (bản
@@ -2211,11 +2227,11 @@ def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_
 	# Phần đã có phiếu thu NHÁP phủ thì không chia vào lần nữa, nhưng phần
 	# còn lại của cùng hoá đơn thì vẫn chia (Codex #437 vòng 3: trả góp).
 	nhap = phan_bo_nhap_theo_hd([h.name for h in hd], khoa=True)
-	if ca_to:
-		con_hd = {h.name: con_chua_phu(h.outstanding_amount, nhap.get(h.name)) for h in hd}
-	else:
+	con_hd = {h.name: con_chua_phu(h.outstanding_amount, nhap.get(h.name)) for h in hd}
+	if phan != "ca_to":
 		from vagabond import cong_no
-		con_hd = cong_no.con_lap_phieu(hd, nhap, khoa=True)
+		cn = cong_no.con_lap_phieu(hd, nhap, khoa=True)
+		con_hd = cn if phan == "no" else {k: max(0.0, v - flt(cn.get(k))) for k, v in con_hd.items()}
 	for h in hd:
 		h.con_phu = con_hd[h.name]
 	hd = [h for h in hd if h.con_phu > LECH]
@@ -2269,17 +2285,18 @@ def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_
 			pe.reference_date = g.date
 			pe.paid_to = b["account"]
 			pe.bank_account = g.bank_account
+			pe.flags[CO_MAY_GHI_PHAN] = phan
 			if nhom:
 				pe.vgb_nhom_gd = nhom
 				pe.flags[CO_MAY_GHI_NHOM] = True
 			if frappe.db.exists("Mode of Payment", "Chuyển khoản"):
 				pe.mode_of_payment = "Chuyển khoản"
-			for ten, phan in phan_khach:
+			for ten, tien_hd in phan_khach:
 				h = theo_ten[ten]
 				pe.append("references", {
 					"reference_doctype": SI, "reference_name": ten,
 					"total_amount": flt(h.grand_total), "outstanding_amount": flt(h.outstanding_amount),
-					"allocated_amount": phan, "due_date": h.due_date,
+					"allocated_amount": tien_hd, "due_date": h.due_date,
 				})
 			pe.remarks = ("Khách chuyển khoản gộp %d hoá đơn, giao dịch %s%s. %s" % (
 				len(chia), ref, (" (chia %d pháp nhân, nhóm %s)" % (len(cum), nhom)) if nhom else "",

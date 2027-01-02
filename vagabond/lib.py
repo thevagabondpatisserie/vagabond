@@ -82,6 +82,20 @@ def cfg_o(ten):
 			return ""
 
 
+def kho_mac_dinh_chung(cong_ty):
+	"""Kho mặc định chung khi món chưa khai kho riêng.
+
+	ERPNext từ 16.51 dời ô này từ Stock Settings sang Công ty và xoá ô cũ; hỏi ô đã xoá là Frappe báo lỗi,
+	phiếu không lập được. Hỏi chỗ nào còn ô thì đọc chỗ đó, chạy được trên cả hai bản nền.
+	"""
+	o = "default_warehouse"
+	if cong_ty and frappe.get_meta("Company").has_field(o):
+		return frappe.get_cached_value("Company", cong_ty, o)
+	if frappe.get_meta("Stock Settings").has_field(o):
+		return frappe.db.get_single_value("Stock Settings", o)
+	return None
+
+
 def key(doc, field):
 	"""Doc truong Password ra dang chu."""
 	val = (doc.get_password(field, raise_exception=False) or "").strip()

@@ -266,6 +266,7 @@ def hien(ma, o, tao_vn, sua_vn):
 			con_thu=_tron(gia_pancake.con_phai_thu(o)), **hai_ma)
 	o = dict(o, tien_diem=_tron(o.get("giam_diem")), total_discount=_tron(so(o.get("total_discount")) + so(o.get("giam_diem"))))
 	o.pop("giam_diem", None)
+	o.pop("diem_cho_lai", None)
 	if o.pop("cu_pancake", None):
 		o["pancake_chot"] = {"ck": so(cu.get("ck_chot")), "moc": str(cu.get("moc") or ""), "mo": cu.get("mo") or {}, "chua_ro": int(cu.get("chua_ro") or 0)}  # ghi_ngan_hang, soat_moi đọc
 	return dict(o, id=ma, **hai_ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),

@@ -32,10 +32,18 @@ def _muc_luc():
 	dung("có từ khoá", "S1 | Đổi ca | đổi ca, xin nghỉ" in chu)
 	dung("có địa chỉ màn", "M1 | Lịch làm việc | /lich-lam-viec" in chu)
 	dung("không có mã nguồn", "ma nguon" not in chu)
-	nhieu = [{"loai": "so_tay", "ten": "Mục %d" % i, "mo_ta": "x" * 160, "chi_tiet": ""} for i in range(1200)]
+	# Số mục tính theo trần để chắc chắn vượt trần dù DAI_TU_KHOA hay TRAN_MUC_LUC đổi.
+	n = A.TRAN_MUC_LUC // (A.DAI_TU_KHOA + 10) + 200
+	nhieu = [{"loai": "so_tay", "ten": "Mục %d" % i, "mo_ta": "x" * A.DAI_TU_KHOA, "chi_tiet": ""} for i in range(n)]
+	du = "\n".join("S%d | Mục %d | %s" % (i + 1, i, "x" * A.DAI_TU_KHOA) for i in range(n))
+	dung("dữ liệu thật sự vượt trần", len(du) > A.TRAN_MUC_LUC)
 	chu, bang = A.muc_luc(nhieu)
 	dung("dưới trần", len(chu) <= A.TRAN_MUC_LUC)
-	la("đủ mọi mục", (chu.count("\n") + 1, "S1200 | Mục 1199" in chu), (1200, True))
+	dung("quá trần thì bỏ từ khoá", "xxxx" not in chu)
+	la("đủ mọi mục, còn mã cuối", (chu.count("\n") + 1, ("S%d | Mục %d" % (n, n - 1)) in chu, len(bang)), (n, True, n))
+	it = nhieu[:50] + [{"loai": "man", "ten": "Màn %d" % i, "duong": "/m%d" % i, "mo_ta": "y" * A.DAI_TU_KHOA, "chi_tiet": ""} for i in range(5)]
+	chu, _b = A.muc_luc(it)
+	dung("dưới trần giữ từ khoá cả mục sổ tay lẫn màn", "xxxx" in chu and "M5 | Màn 4 | /m4 | yyyy" in chu)
 
 
 @ca("v951 trợ lý: mục lục sổ tay thật nằm dưới trần, còn đủ từ khoá")

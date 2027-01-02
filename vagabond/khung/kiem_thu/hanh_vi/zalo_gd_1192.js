@@ -65,5 +65,18 @@ function bam(m, c) { var el = q(m, c)[0]; if (!el) throw new Error('khong co nut
     bang('gọi', m.goi.slice(1), [['luu', { trang: 'pzl_800000000000000009', ma: 'gia', bat: 1 }], ['thu', {}]]);
     m.g.hzlCai(); bam(m, '[data-hzlluu="0"]'); await cho(); bang('tắt', m.goi[3], ['luu', { bat: 0 }]);
   });
+  await ca('v1406 Gọi Claude: ô mã che chữ, không hiện mã cũ; chỉ gửi khi có sửa; lỗi hiện rõ; Ngừng gọi gửi đúng một lệnh; chưa nối Zalo thì chưa có phần này', async function () {
+    var DC = 'https://api.anthropic.com/v1/claude_code/routines/trig_gia123/fire', m = dungMoi({ cho_man: { khai: 1 } });
+    await m.g.hzlTai(); m.g.hzlCai(); dung('chưa nối', !m.tai.getElementById('hzlGoiMa'));
+    m = dungMoi({ cho_man: man([], { goi: { co: 0, dia_chi: '', luc: '', loi: '' } }), luu: man([], { goi: { co: 1, dia_chi: DC, luc: '', loi: '' } }), thu: { so: 1, du: 0 } });
+    await m.g.hzlTai(); m.g.hzlCai();
+    bang('che chữ', m.tai.getElementById('hzlGoiMa').getAttribute('type'), 'password'); bang('chưa khai thì không có nút ngừng', q(m, '[data-hzlgoibo]').length, 0);
+    m.tai.getElementById('hzlGoiDc').value = DC; m.tai.getElementById('hzlGoiMa').value = 'ma-gia'; bam(m, '[data-hzlluu="1"]'); await cho(); await cho();
+    bang('gửi', m.goi[1], ['luu', { trang: 'pzl_800000000000000009', ma: '', bat: 1, goi_dia_chi: DC, goi_ma: 'ma-gia' }]);
+    m.g.hzlCai(); dung('đang bật', chu(m.tai.body).indexOf('Đang bật, chưa có tin nào phải gọi') >= 0); bang('mã cũ không hiện', m.tai.getElementById('hzlGoiMa').value || '', '');
+    bam(m, '[data-hzlluu="1"]'); await cho(); await cho(); bang('không sửa thì không gửi', m.goi[3][1], { trang: 'pzl_800000000000000009', ma: '', bat: 1 });
+    m.g.hzlCai(); bam(m, '[data-hzlgoibo]'); await cho(); bang('ngừng', m.goi[5], ['luu', { goi_bo: 1 }]);
+    m = dungMoi({ cho_man: man([], { goi: { co: 1, dia_chi: DC, luc: '2026-12-29 15:02', loi: 'Mã hỏng giả' } }) }); await m.g.hzlTai(); m.g.hzlCai(); dung('lỗi', chu(m.tai.body).indexOf('Mã hỏng giả') >= 0);
+  });
   console.log(dat + ' dat, ' + hong + ' hong'); process.exit(hong ? 1 : 0);
 })();

@@ -54,6 +54,7 @@ TEN_VIEC = {
 	"ho_so_ung_vien": "Đọc hồ sơ ứng viên",
 	"tro_ly_huong_dan": "Trợ lý hướng dẫn",
 	"bo_de": "Bộ đề thử trợ lý",
+	"rut_cach_noi": "Rút cách nói với khách từ tài liệu",
 	"doc_so_cong_thuc": "Đọc sổ công thức",
 	"doc_bao_gia_mua": "Đọc báo giá nhà cung cấp",
 	"doc_tem_may": "Đọc tem máy",

@@ -43,25 +43,25 @@ def luu():
             la('không ghi dở',vet,[])
 
 
-@ca('#296 quầy lưu và ghi sổ cùng chặn SePay thiếu tiền hoặc giao dịch có chủ')
+@ca('#296 quầy lưu đơn chặn SePay thiếu tiền hoặc giao dịch có chủ; kế toán ghi sổ thì v1401 không chặn (thu_xuat_khong_chan_1391)')
 def sepay():
-    for ten in ('pos_luu_don','pos_ghi_so'):
+    for ten in ('pos_luu_don',):
         for loi in ('thiếu tiền','có chủ','đủ'):
             d=don();d.vgb_pt_thanh_toan='Chuyển khoản';vet=[];g=nen(d,vet)
-            g['_kiem_quyen_ghi_so']=lambda:None
             g['_sepay_cho_bill']=lambda s:dict(nhan=0 if loi=='thiếu tiền' else 100000,gd=['GD296'])
             def chiem(s, gd):
                 la('đúng giao dịch',gd,['GD296'])
                 if loi=='có chủ':nem('Giao dịch đã có chủ')
                 vet.append('chiem')
             g['_chiem_gd_bill']=chiem
-            nap('ban_hang.py','_chuan_bi_ghi_so',g)
+            g['_bo_khoan_gan_noi_khac']=lambda s,x:(x,'');g['_kiem_tk_ck']=lambda *a:None
+            nap('ban_hang.py','_soat_ck_quay',g);nap('ban_hang.py','_chuan_bi_ghi_so',g)
             fn=nap('ban_hang.py',ten,g)
             try:fn(d.name)
             except ValueError:dung('chỉ nhánh không đủ bị chặn',loi!='đủ')
             else:dung('phải chặn tiền thiếu/trùng',loi=='đủ')
             la('không lưu hoặc submit khi bị chặn',vet,
-                ['chiem','save' if ten=='pos_luu_don' else 'submit','commit'] if loi=='đủ' else [])
+                ['chiem','save','commit'] if loi=='đủ' else [])
 
 
 @ca('#296 quyền ghi sổ tay kiểm trước khi đọc chứng từ')

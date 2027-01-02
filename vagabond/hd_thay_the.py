@@ -192,10 +192,10 @@ def _bao_ke_toan(p, trang_thai, to_moi):
 	from vagabond import kenh_zalo, tin_kho
 
 	da_ghi = int(p.get("docstatus") or 0) == 1
-	return kenh_zalo.bao_hoac_ghi_loi("viec", "hoa_don", "Hoá đơn mua hết hiệu lực, cần Kế toán xem", [
-		"%s, hoá đơn %s: %s" % (p.get("supplier_name") or "", p.get("bill_no") or p["name"], tin_kho.tien(p.get("grand_total"))),
+	return kenh_zalo.bao_hoac_ghi_loi("viec", "hoa_don", "Hoá đơn mua hết hiệu lực: %s" % (p.get("supplier_name") or p["name"]), [
+		"Hoá đơn %s: %s" % (p.get("bill_no") or p["name"], tin_kho.tien(p.get("grand_total"))),
 		("Tờ thay: hoá đơn %s" % to_moi) if to_moi else "Hoá đơn điện tử: %s" % trang_thai.lower(),
-		"Tờ cũ đã ghi sổ: xem lại để không ghi chi phí và công nợ hai lần." if da_ghi
+		"Tờ cũ đã ghi sổ: xem lại để không ghi hai lần." if da_ghi
 		else "Tờ cũ đang là chứng từ của một hồ sơ chi: đổi sang tờ mới."],
 		link=tin_kho._app("/doi-chieu-mua?mo=%s" % p["name"]), khoa="hd-thay-the:%s:%s" % (p["name"], "so" if da_ghi else "nhap"),
 		ma_tin="kt_hd_mua_thay_the", nguon=PI)

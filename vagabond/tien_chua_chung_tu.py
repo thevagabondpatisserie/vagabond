@@ -16,7 +16,6 @@ Mọi hàm ở đây THUẦN (không chạm Frappe) để kiểm thử không c�
 import re
 
 MOC_NHAC = "2026-11-01"
-TOI_DA_KHOAN_LE = 5
 
 # (khoá, tên nhóm, việc cần làm, mẫu nhận diện trên nội dung sao kê). Thứ tự là
 # thứ tự xét: mẫu đứng trước thắng.
@@ -184,30 +183,51 @@ def nhom_cua(mo_ta, bang):
 	return "khac"
 
 
-def gom(ds, bang, khac, toi_da_le=TOI_DA_KHOAN_LE):
-	"""Gom các khoản theo nhóm. ds: [{"tien","ngay","mo_ta"}].
+# Chữ của TIN (anh Việt 02/01/2027: tin "rối như canh hẹ"): mỗi nhóm một dòng "mấy khoản gì, bao nhiêu tiền: bấm gì".
+# Câu việc đầy đủ trên màn vẫn ở NHOM_VAO, NHOM_RA. Nhóm thiếu chữ ngắn thì ca kiểm báo đỏ.
+CHU_TIN = {
+	"noi_bo": ("chuyển giữa tài khoản công ty", "lập bút toán chuyển tiền rồi Gắn sao kê"),
+	"doi_tac": ("đối tác trả tiền (Grab, thẻ, OnePay...)", "kiểm rồi bấm Duyệt"),
+	"pancake": ("khách trả cho đơn chưa có hoá đơn", "xem đơn đã giao chưa"),
+	"lo_chi": ("lô chi MB đã trừ tiền", "bấm Duyệt"),
+	"meta_the": ("quảng cáo Meta trừ thẻ", "mở Đối soát chi phí Meta, bấm Ghi sổ bút toán"),
+	"the": ("trừ thẻ Visa", "lập bút toán rồi Gắn sao kê"),
+	"thue": ("nộp thuế, phí nhà nước", "lập phiếu chi nộp thuế"),
+	"ncc": ("trả nhà cung cấp", "mở phiếu chi, chọn đúng dòng sao kê"),
+}
+TOI_DA_KHOAN_LE = 3
+_MA_DAI = re.compile(r"\S*\d{7,}\S*")
+_TU_MAY = re.compile(r"\b(?:MBVCB|MBCT|BankAPINotify|CT\s+tu|Trace|Ma\s+giao\s+dich)\b[\s./\-:]*", re.I)
 
-	Trả (dòng tổng, các dòng nhóm). Nhóm xếp theo tiền giảm dần; nhóm "khác"
-	luôn đứng cuối và liệt kê từng khoản (lớn trước, tối đa toi_da_le)."""
+
+def gon_noi_dung(mo_ta, n=40):
+	"""THUẦN. Nội dung sao kê cho người đọc: bỏ mã giao dịch, số tài khoản; còn người chuyển thì lấy đúng tên.
+	Ngân hàng không ghi gì ngoài mã thì nói thẳng như vậy."""
+	s = re.sub(r"\s+", " ", str(mo_ta or "")).strip()
+	ten = re.search(r"CT\s+tu\s+\d+\s+(.+?)\s+toi\b", s, re.I)
+	if ten:
+		return rut(ten.group(1), n)
+	s = _TU_MAY.sub(" ", re.sub(r"MBVCB[.\d]*", " ", s, flags=re.I))
+	s = re.sub(r"\s+", " ", _MA_DAI.sub(" ", s)).strip(" .,-/:+")
+	return rut(s, n) if re.search(r"[^\W\d_]{2}", s) else "ngân hàng không ghi nội dung"
+
+
+def gom(ds, bang, khac, toi_da_le=TOI_DA_KHOAN_LE):
+	"""Các dòng nhóm của tin, mỗi nhóm một dòng. ds: [{"tien","ngay","mo_ta"}]. THUẦN.
+
+	Nhóm xếp theo tiền giảm dần; nhóm chưa rõ luôn đứng cuối, kèm vài khoản lớn nhất."""
 	nhom = {}
 	for g in ds or []:
 		nhom.setdefault(nhom_cua(g.get("mo_ta"), bang), []).append(g)
-	ten = {k: (t, v) for k, t, v, _m in bang}
-	ten[khac[0]] = (khac[1], khac[2])
 	ra = []
-	thu_tu = sorted([k for k in nhom if k != khac[0]], key=lambda k: -sum(_f(g.get("tien")) for g in nhom[k]))
-	for k in thu_tu:
-		gs = nhom[k]
-		t, viec = ten[k]
-		ra.append("%s: %d khoản, %s. %s" % (t, len(gs), tien(sum(_f(g.get("tien")) for g in gs)), viec))
+	for k in sorted([k for k in nhom if k != khac[0]], key=lambda k: -sum(_f(g.get("tien")) for g in nhom[k])):
+		ra.append("%d khoản %s, %s: %s" % (len(nhom[k]), CHU_TIN[k][0], tien(sum(_f(g.get("tien")) for g in nhom[k])), CHU_TIN[k][1]))
 	if khac[0] in nhom:
 		gs = sorted(nhom[khac[0]], key=lambda g: (-_f(g.get("tien")), str(g.get("ngay"))))
-		t, viec = ten[khac[0]]
-		ra.append("%s: %d khoản, %s. %s" % (t, len(gs), tien(sum(_f(g.get("tien")) for g in gs)), viec))
-		for g in gs[:toi_da_le]:
-			ra.append("  %s: %s, %s" % (ngay_dm(g.get("ngay")), tien(g.get("tien")), rut(g.get("mo_ta"))))
+		ra.append("%d khoản %s, %s: xem từng khoản là tiền gì" % (len(gs), khac[1][0].lower() + khac[1][1:], tien(sum(_f(g.get("tien")) for g in gs))))
+		ra += ["   %s: %s, %s" % (ngay_dm(g.get("ngay")), tien(g.get("tien")), gon_noi_dung(g.get("mo_ta"))) for g in gs[:toi_da_le]]
 		if len(gs) > toi_da_le:
-			ra.append("  +%d khoản khác" % (len(gs) - toi_da_le))
+			ra.append("   và %d khoản nữa" % (len(gs) - toi_da_le))
 	return ra
 
 
@@ -232,47 +252,31 @@ def chua_toi_luc(nhom, ngay, hom_nay):
 	return False
 
 
-def tach_toi_luc(ds, bang, hom_nay):
-	"""(khoản phải làm, câu về khoản chưa tới lúc hay ""). THUẦN."""
-	lam, cho = [], {}
-	for g in ds or []:
-		k = nhom_cua(g.get("mo_ta"), bang)
-		if chua_toi_luc(k, g.get("ngay"), hom_nay):
-			cho.setdefault(k, []).append(g)
-		else:
-			lam.append(g)
-	ten = {k: t for k, t, _v, _m in bang}
-	return lam, ("Chưa tới lúc, hôm nay không cần làm: " + "; ".join("%s %d khoản, %s" % (ten[k], len(gs),
-		tien(sum(_f(g.get("tien")) for g in gs))) for k, gs in cho.items()) + ".") if cho else ""
+def can_lam(ds, bang, hom_nay=""):
+	"""Các khoản hôm nay làm được: bỏ khoản không tiền và khoản chưa tới lúc. THUẦN."""
+	return [g for g in ds or [] if _f(g.get("tien")) > 0 and not chua_toi_luc(nhom_cua(g.get("mo_ta"), bang), g.get("ngay"), hom_nay)]
 
 
-def soan_vao(ds, gio=24, moc=MOC_NHAC, hom_nay=""):
-	"""(tiêu đề, các dòng) tin tiền vào chưa gắn chứng từ; rỗng thì None."""
-	ds = [g for g in ds or [] if _f(g.get("tien")) > 0]
-	ds, cho = tach_toi_luc(ds, NHOM_VAO, hom_nay)
+def _tieu(chu, ds, moi):
+	return "%s: %d khoản, %s%s" % (chu, len(ds), tien(sum(_f(g.get("tien")) for g in ds)),
+		(" (%d khoản mới)" % moi) if moi and moi < len(ds) else "")
+
+
+def soan_vao(ds, hom_nay="", moi=0):
+	"""(tiêu đề, các dòng) tin tiền vào chưa có chứng từ; rỗng thì None. THUẦN. moi: số khoản chưa từng nhắc."""
+	ds = can_lam(ds, NHOM_VAO, hom_nay)
+	return (_tieu("Tiền vào chưa có chứng từ", ds, moi), gom(ds, NHOM_VAO, KHAC_VAO)) if ds else None
+
+
+def soan_ra(ds, hom_nay="", moi=0):
+	"""(tiêu đề, các dòng) tin tiền ra chưa có chứng từ; rỗng thì None. THUẦN."""
+	ds = can_lam(ds, NHOM_RA, hom_nay)
 	if not ds:
 		return None
-	dong = ["%d khoản, tổng %s, vào tài khoản chính từ %s, quá %d giờ chưa gắn chứng từ" % (
-		len(ds), tien(sum(_f(g.get("tien")) for g in ds)), ngay_dm(moc) + "/" + moc[:4], gio)]
-	dong += gom(ds, NHOM_VAO, KHAC_VAO) + ([cho] if cho else [])
-	return "Tiền vào tài khoản công ty chưa gắn chứng từ", dong
-
-
-def soan_ra(ds, gio=24, moc=MOC_NHAC, hom_nay=""):
-	"""(tiêu đề, các dòng) tin tiền ra chưa có chứng từ; rỗng thì None."""
-	ds = [g for g in ds or [] if _f(g.get("tien")) > 0]
-	ds, cho = tach_toi_luc(ds, NHOM_RA, hom_nay)
-	if not ds:
-		return None
-	dong = ["%d khoản, tổng %s, ra khỏi tài khoản công ty từ %s, quá %d giờ chưa có chứng từ" % (
-		len(ds), tien(sum(_f(g.get("tien")) for g in ds)), ngay_dm(moc) + "/" + moc[:4], gio)]
 	# Khoản máy đã soạn thì chỉ còn một lần bấm: gom một dòng, không liệt kê lại từng nhóm.
 	san = [g for g in ds if g.get("may_soan")]
-	if san:
-		dong.append("Máy đã soạn sẵn %d khoản, %s. Kế toán mở Sao kê chưa có chứng từ, bấm Duyệt %d khoản máy soạn sẵn." % (
-			len(san), tien(sum(_f(g.get("tien")) for g in san)), len(san)))
-	dong += gom([g for g in ds if not g.get("may_soan")], NHOM_RA, KHAC_RA) + ([cho] if cho else [])
-	return "Tiền ra khỏi tài khoản công ty chưa có chứng từ", dong
+	dong = ["%d khoản máy đã soạn sẵn, %s: bấm Duyệt một lần" % (len(san), tien(sum(_f(g.get("tien")) for g in san)))] if san else []
+	return _tieu("Tiền ra chưa có chứng từ", ds, moi), dong + gom([g for g in ds if not g.get("may_soan")], NHOM_RA, KHAC_RA)
 
 
 # ------------------------------------------------------------ màn "Sao kê chưa có chứng từ" (v718)

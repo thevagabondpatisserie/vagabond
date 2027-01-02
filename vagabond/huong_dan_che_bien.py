@@ -414,6 +414,11 @@ def _them_an_toan(d):
 	d["dm"] = at.danh_muc()
 	try:
 		d["an_toan"] = at.doc_mon(d.get("ma_mon"))
+		if d["an_toan"]["tt"].get("chuan"):
+			from vagabond import chuan_bao_quan
+
+			m = frappe.db.get_value("Item", d.get("ma_mon"), ["item_name", "item_group"], as_dict=True) or frappe._dict()
+			d["an_toan"]["nhom_chuan"] = (chuan_bao_quan.de_xuat(m.item_name, m.item_group) or {}).get("ten") or ""
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "huong_dan_che_bien: doc an toan")
 		d["an_toan"] = None
@@ -475,7 +480,7 @@ def luu(du_lieu=None):
 	if "an_toan" in du_lieu and du_lieu.get("an_toan") is not None:
 		if doc.get(O_GIAY) and not du_lieu.get("da_soat_giay"):
 			frappe.throw("Hạn dùng, bảo quản của món này nhập từ tờ giấy, chưa ai soát. Tải lại màn, đối chiếu với tờ rồi lưu.")
-		at.ghi_mon(ma_mon, du_lieu.get("an_toan"))
+		at.ghi_mon(ma_mon, du_lieu.get("an_toan"), nguoi=1)
 		doc.set(O_GIAY, None)
 
 	# Chuyen sang "Dang dung" thi moi soi du thieu. Con nhap do dang thi
