@@ -298,7 +298,7 @@ def _dem_kho_xuat(cac_ma, nguon, xin, lui=None):
 	return dem, khop
 
 
-def _lap(kho, den, mon, ghi_chu, lui):
+def _lap(kho, den, mon, ghi_chu, lui, them=None):
 	"""Ghi sổ một phiếu chuyển của máy, vào giờ `lui` nếu có."""
 	from vagabond import kho_san_xuat as ksx
 	from vagabond import xuat_kho
@@ -308,7 +308,7 @@ def _lap(kho, den, mon, ghi_chu, lui):
 	try:
 		return xuat_kho.lap_phieu_chuyen(kho, den, [{"ma": m, "sl": s} for m, s in sorted(mon.items())], ghi_chu,
 			_dong_yeu_cau(mon, kho, den), cong_ty=frappe.db.get_value("Warehouse", kho, "company"),
-			them=dict({O_MAY: 1}, **(dict(lui, set_posting_time=1) if lui else {})))
+			them=dict({O_MAY: 1}, **(them or {}), **(dict(lui, set_posting_time=1) if lui else {})))
 	finally:
 		frappe.flags[ksx.CO_LUI] = cu
 
@@ -412,7 +412,7 @@ def chuyen_ve_quay(doc_hd, ghi_chu="", commit=True):
 	return kq
 
 
-def _lap_tung_phan(kho, den, mon, ghi_chu, lui):
+def _lap_tung_phan(kho, den, mon, ghi_chu, lui, duoi="Chuyển nguyên liệu quầy đã dùng theo số bán.", them=None):
 	"""Một phiếu cho cả nhóm; ERPNext từ chối thì thử từng món. Trả ([tên phiếu], {mã hỏng: lý do})."""
 	from vagabond.lo_hang import lui_diem_luu
 	from vagabond.loi_csdl import chet_giao_dich
@@ -422,7 +422,7 @@ def _lap_tung_phan(kho, den, mon, ghi_chu, lui):
 		diem = "vgb_quay_" + frappe.generate_hash(length=10)
 		frappe.db.savepoint(diem)
 		try:
-			return _lap(kho, den, phan, "%s Chuyển nguyên liệu quầy đã dùng theo số bán." % ghi_chu, lui), ""
+			return _lap(kho, den, phan, "%s %s" % (ghi_chu, duoi), lui, them), ""
 		except Exception as e:
 			if chet_giao_dich(e):
 				raise

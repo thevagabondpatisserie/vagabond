@@ -28,7 +28,7 @@ HOI = """Danh sách bánh, mỗi dòng: số thứ tự | mã | tên và cỡ.
 Có %d ảnh, đánh số từ 1 theo thứ tự gửi. Một tờ giấy có thể nằm trên hai ảnh liền nhau (nửa trên và nửa dưới, hoặc hai mặt): gộp thành một tờ. Cùng một tờ chụp hai lần thì chỉ chép một lần.
 
 Có ba loại tờ:
-- "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0.
+- "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0. Tờ có các ô Giao D1, Giao Sales, Giao NVHTN: chép số VIẾT TAY ở từng ô vào giao, ô không viết gì thì bỏ khoá đó, viết mà không đọc rõ thì null; không lấy số in sẵn nhỏ cạnh ô. Tờ không có các ô này thì bỏ khoá giao.
 - "can_me": Phiếu cân mẻ của một bán thành phẩm. Tờ in theo bộ bánh có nhiều bán thành phẩm (mục A, B, C...) thì mỗi mục là một phiếu riêng, kể cả mục gạch chéo hay để trống: dong để trống. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
   Trang sổ tay hay giấy trắng viết tay ghi số cân nguyên liệu của một món cũng là "can_me": mỗi món một phiếu, ten chép đúng tên món như viết trên giấy, dong để trống.
   Phiếu cân mẻ có dải đen chữ THÀNH PHẨM ở đầu tờ và ô "Làm bao nhiêu" chỉ ghi nguyên liệu lấy ra: vẫn là "can_me", thanh_pham là true, dong để trống, ten và ma_btp là tên và mã bánh in ở đầu tờ. Tờ của BÁN thành phẩm (đầu tờ in CÂN MẺ, có ô Ra được) thì thanh_pham là false.
@@ -36,7 +36,7 @@ Có ba loại tờ:
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:
-{"to": [{"loai": "<so_lenh, can_me, thu_mon hoặc khac>", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng; riêng thu_mon là danh sách mọi ảnh của tờ>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã nhìn thấy trên giấy, giấy không có mã thì để rỗng, KHÔNG tự điền mã từ danh sách bánh>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
+{"to": [{"loai": "<so_lenh, can_me, thu_mon hoặc khac>", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng; riêng thu_mon là danh sách mọi ảnh của tờ>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã nhìn thấy trên giấy, giấy không có mã thì để rỗng, KHÔNG tự điền mã từ danh sách bánh>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>, "giao": {"D1": <số>, "SALES": <số>, "NVHTN": <số>}}]}]}
 Số bị gạch và viết lại thì lấy số viết lại. Không đọc rõ thì để null."""
 
 
@@ -214,6 +214,7 @@ def ghep(v, banh, khoa, ngay, nay):
 					nhac.append("Giấy ghi ngày %s, bảng đang mở ngày %s" % (luc.strftime("%d/%m"), ngay.strftime("%d/%m")))
 				o = sx.setdefault(ma, {"o": "sx", "ma": ma, "khoa": "", "so": 0, "hong": 0, "viet": [], "nhac": [], "ngay": luc})
 				o["hong"] += hong
+				cong_giao(o, d.get("giao"))
 			o["so"] += so or 0
 			o["mo"] = 1 if so is None else o.get("mo", 0)
 			o["viet"].append(viet)
@@ -223,6 +224,27 @@ def ghep(v, banh, khoa, ngay, nay):
 		b = theo_ma[x["ma"].upper()]
 		dong.append(dict(x, ten=b["ten"], viet="; ".join(dict.fromkeys(y for y in x["viet"] if y))[:160]))
 	return {"dong": dong, "la": la[:20], "khac": khac}
+
+
+NOI_GIAO = ("D1", "SALES", "NVHTN")
+
+
+def cong_giao(o, v):
+	"""Cộng các ô Giao của một dòng Sổ lệnh vào `o`. Ô trống thì máy đọc bỏ khoá; có chữ mà không đọc rõ thì giao_mo = 1.
+
+	Tờ cũ không có ô Giao thì o["giao"] rỗng: không biết giao đi đâu, khác với ghi rõ số 0."""
+	giao = o.setdefault("giao", {})
+	if v is None:
+		v = {}
+	if not isinstance(v, dict):
+		o["giao_mo"] = 1
+		return
+	for k, so in v.items():
+		n = doc_so(so)
+		if k not in NOI_GIAO or n is None:
+			o["giao_mo"] = 1
+		else:
+			giao[k] = giao.get(k, 0) + n
 
 
 def soat_sx(x, dang, huy=0):

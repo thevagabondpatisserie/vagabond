@@ -398,7 +398,7 @@ def may_ghi_gon(may):
 		k = nhan_dvt(x.get("dvt"))
 		theo[k] = theo.get(k, 0.0) + _f(x["sl"])
 	chua = sorted([x for x in may.get("chua") or [] if _f(x.get("sl")) > LECH], key=lambda x: (-_f(x["sl"]), x.get("ten") or ""))
-	return {"mon": len({x.get("ma") for x in da}), "theo_dvt": theo, "chua": chua, "chuyen": may.get("chuyen") or []}
+	return {"mon": len({x.get("ma") for x in da}), "theo_dvt": theo, "chua": chua, "chuyen": may.get("chuyen") or [], "giay": may.get("giay") or []}
 
 
 def duong_bc18(tu, den):
@@ -430,6 +430,9 @@ def soan(tu, den, ban, khong_can, chua_dem, lech_gia, btp_khong_ct, so_ct, so_ct
 		dong.append("[%s] Máy chưa ghi đủ sản xuất đêm gần nhất: %d món. Nhiều nhất: %s." % (NGUOI_GIA_THANH, len(may["chua"]),
 			"; ".join("%s %s %s (%s)" % (x.get("ten") or x["ma"], so(_f(x["sl"])), nhan_dvt(x.get("dvt")), x.get("ly_do") or "chưa rõ lý do")
 				for x in may["chua"][:3])))
+	if may and may["giay"]:
+		dong.append("[%s] Sổ lệnh bếp Pastry có %d dòng lệch cần xem: %s." % (NGUOI_GIA_THANH, len(may["giay"]),
+			"; ".join("%s (%s)" % (x.get("ten") or "Cả tờ", x.get("ly_do") or "") for x in may["giay"][:3])))
 	if chua_xm and chua_xm.get("mon"):
 		dong.append("[Kế toán giá thành] Món không giữ tồn bán theo công thức, chưa xác minh tiêu hao nguyên liệu: "
 			"%d món, %s trên %s hoá đơn. Nhiều nhất: %s." % (chua_xm["mon"], so_theo_dvt(chua_xm["theo_dvt"]), so(chua_xm["hd"]),
@@ -459,9 +462,10 @@ def soan(tu, den, ban, khong_can, chua_dem, lech_gia, btp_khong_ct, so_ct, so_ct
 	if may and may["mon"]:
 		ra.append("Máy đã tự ghi sản xuất theo số bán và Kiểm bánh: %d món, %s. Ghi theo công thức nên hao hụt vẫn chỉ thấy khi kiểm kê."
 			% (may["mon"], so_theo_dvt(may["theo_dvt"])))
-	if may and may["chuyen"]:
+	nvl = [x for x in may["chuyen"] if not x.get("banh")] if may else []
+	if nvl:
 		# Tên nguyên liệu có dấu phẩy nên tách món bằng chấm phẩy.
-		cac = ["%s %s %s" % (x.get("ten") or x["ma"], so(_f(x["sl"])), nhan_dvt(x.get("dvt"))) for x in may["chuyen"]]
+		cac = ["%s %s %s" % (x.get("ten") or x["ma"], so(_f(x["sl"])), nhan_dvt(x.get("dvt"))) for x in nvl]
 		ra.append("Máy đã tự chuyển nguyên liệu về kho còn thiếu, hàng Kho tổng đi nguyên chai, nguyên bao: %s%s." % (
 			"; ".join(cac[:3]), " và %d dòng khác" % (len(cac) - 3) if len(cac) > 3 else ""))
 	if not dong:
@@ -532,6 +536,8 @@ def _dong(muc, chi_tiet, so_, dv, noi, ghi_chu=""):
 MUC_GIU_TON = "Bánh giữ tồn: không thấy phiếu hoàn tất lệnh trong %d ngày" % NGAY_SX_XET
 MUC_MAY = "Máy chưa ghi đủ sản xuất đêm gần nhất"
 MUC_MAY_DA = "Máy đã tự ghi sản xuất"
+MUC_GIAY = "Sổ lệnh bếp Pastry lệch, cần xem"
+MUC_GIAY_CHUYEN = "Máy đã tự chuyển bánh theo Sổ lệnh"
 MUC_MAY_CHUYEN = "Máy đã tự chuyển nguyên liệu"
 MUC_CHUA_XM = "Món không giữ tồn: chưa xác minh tiêu hao"
 MUC_CAN = "Dấu hiệu cần kiểm số cân (đơn vị cân đong)"
@@ -559,13 +565,15 @@ def dong_bao_cao(d, den):
 				("Có nhập khác trong %d ngày: %s" % (NGAY_SX_XET, ", ".join(nk[m]))) if nk.get(m) else ""))
 	may = may_ghi_gon(d.get("may"))
 	if may:
+		for x in may["giay"]:
+			ra.append(_dong(MUC_GIAY, x.get("ten") or x.get("ma") or "Cả tờ", _f(x.get("sl")) if x.get("ma") else None, nhan_dvt(x.get("dvt")) if x.get("ma") else "", NGUOI_GIA_THANH, x.get("ly_do") or ""))
 		for x in may["chua"]:
 			ra.append(_dong(MUC_MAY, x.get("ten") or x["ma"], _f(x["sl"]), nhan_dvt(x.get("dvt")), NGUOI_GIA_THANH, x.get("ly_do") or ""))
 		for x in sorted([x for x in d["may"].get("da") or [] if _f(x.get("sl")) > LECH], key=lambda x: (-_f(x["sl"]), x.get("ten") or "")):
 			ra.append(_dong(MUC_MAY_DA, x.get("ten") or x["ma"], _f(x["sl"]), nhan_dvt(x.get("dvt")), "Đã xong",
-				"Theo số bán và Kiểm bánh, trừ nguyên liệu theo công thức"))
+				"Theo Sổ lệnh bếp hoặc số bán, trừ nguyên liệu theo công thức"))
 		for x in may["chuyen"]:
-			ra.append(_dong(MUC_MAY_CHUYEN, x.get("ten") or x["ma"], _f(x["sl"]), nhan_dvt(x.get("dvt")), "Đã xong",
+			ra.append(_dong(MUC_GIAY_CHUYEN if x.get("banh") else MUC_MAY_CHUYEN, x.get("ten") or x["ma"], _f(x["sl"]), nhan_dvt(x.get("dvt")), "Đã xong",
 				"%s sang %s, %d phiếu" % (x.get("tu"), x.get("den"), int(_f(x.get("phieu"))))))
 	for ten, sl, hd, bo, dv in ban_chua_xac_minh(d.get("ban"))["ds"]:
 		ra.append(_dong(MUC_CHUA_XM, ten, sl, dv, NGUOI_GIA_THANH,

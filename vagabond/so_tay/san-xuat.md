@@ -467,6 +467,36 @@ Từ khoá: máy tự ghi, tự hoàn tất lệnh, ghi sản xuất theo số b
 - Hoá đơn trước ngày bật và bánh huỷ không được ghi.
 - Đếm kho bếp trước hoặc sau khi làm bánh đều được, số đếm giữ nguyên.
 
+## Máy ghi kho bánh Pastry theo Sổ lệnh bếp
+Từ khoá: Sổ lệnh sản xuất, số làm xong, giao D1, giao Sales, giao NVHTN, kho thành phẩm, phiếu chuyển bánh, bánh dư, dòng lệch, Pastry
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp Pastry | Nhóm Zalo bếp, gửi ảnh Sổ lệnh sản xuất | Không có |
+| Kế toán giá thành | Dữ liệu hao hụt (/du-lieu-hao-hut) | [[Xuất Excel cho kế toán]] |
+
+Chạy từ ngày ở ô "Bếp Pastry ghi kho theo Sổ lệnh từ ngày" (Vagabond Settings, phần Kế toán). Ô trống là tắt. Ngày chưa tới thì máy chỉ tính thử và nêu số sẽ ghi, không ghi sổ.
+
+**Các bước**
+1. Bếp ghi trên Sổ lệnh sản xuất: ngày làm, số làm xong, số giao từng nơi. Chụp cả tờ gửi nhóm Zalo bếp trước 23 giờ.
+2. 23:35 máy nhập số làm xong vào kho Pastry - Thành phẩm, rồi lập phiếu chuyển theo số giao. Bánh dư nằm lại kho bếp.
+3. Nơi nhận đếm và bấm xác nhận ở màn Hàng chuyển về kho tôi.
+4. Sáng hôm sau kế toán giá thành mở Dữ liệu hao hụt, chỉ xem mục "Sổ lệnh bếp Pastry lệch, cần xem".
+
+**Hay gặp**
+| Việc | Máy làm gì |
+|---|---|
+| Quên gửi tờ | Ghi theo số bán như trước, bán hàng và hoá đơn không kẹt. Hôm sau gửi bù thì máy ghi phần còn thiếu |
+| Món không có trên tờ, chưa ghi giao đi đâu, chữ không rõ | Bánh đó ghi theo số bán, có dòng lệch để xem |
+| Ghi thêm rồi chụp lại | Lấy tờ gửi sau. Số nhỏ hơn lần trước thì máy không tự chọn, để người xem |
+| Đã bấm lệnh hoặc lập phiếu chuyển tay trong ngày | Máy chỉ ghi phần còn thiếu so với tờ |
+| Kho bếp hoặc nơi nhận vừa kiểm kê bánh đó | Máy không ghi thêm theo tờ, kế toán xem lại |
+
+**Lưu ý**
+- Tờ gửi muộn quá một ngày thì máy không tự ghi.
+- Kế toán huỷ phiếu máy đã ghi thì máy không ghi lại.
+- Bếp Baker không đổi: vẫn bấm lệnh và lập phiếu chuyển hằng ngày.
+
 ## Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
 Từ khoá: máy tự chuyển, nguyên liệu quầy, món nước, District 1, D1, chưa trừ kho, phiếu điều chuyển, túi sốt Lab
 

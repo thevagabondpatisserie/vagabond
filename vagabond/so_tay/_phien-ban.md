@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1412
+- Máy ghi kho bánh Pastry theo Sổ lệnh bếp
+Mới: Bếp Pastry ghi số làm xong và số giao từng nơi trên Sổ lệnh sản xuất, đêm đó máy tự nhập kho bếp và lập phiếu chuyển. Chỉ chạy khi đã khai ngày bắt đầu. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
+Việc Kế toán / Thu mua: Mỗi sáng mở Dữ liệu hao hụt, chỉ xem các dòng Sổ lệnh bếp Pastry lệch, cần xem. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
+
 ## v1395
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

@@ -690,6 +690,8 @@ def soan_chua_nhan(kho, ds, link):
 
 
 F_CHUA_NHAN = ["name", "from_warehouse", "to_warehouse", MOC_GHI_SO]
+# v1412: phiếu máy lập lúc 23:35 thì 2 giờ sau là nửa đêm, để tới giờ này mới nhắc.
+GIO_NHAC_PHIEU_MAY = 8
 
 
 def _chat_nhan():
@@ -773,6 +775,8 @@ def nhac_chuyen_chua_nhan(chi_ma=None, bay_gio=None):
 			MOC_GHI_SO: ["between", (tu, den)], "vgb_nhan_tt": ["is", "not set"]}
 		if chi_ma is not None:
 			loc["name"] = ["in", list(chi_ma) or [""]]
+		if (bay_gio or now_datetime()).hour < GIO_NHAC_PHIEU_MAY:
+			loc["vgb_may_ghi_sx"] = 0
 		ds = frappe.get_all("Stock Entry", filters=loc, fields=F_CHUA_NHAN, order_by=MOC_GHI_SO + " asc", limit_page_length=0)
 		_kho_dong(ds)
 		# v1102: chỉ D1 và NVHTN phải bấm Đã nhận, kho khác không nhắc.
