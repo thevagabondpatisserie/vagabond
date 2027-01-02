@@ -143,15 +143,6 @@ CAU_CHUA_SO = DAU_CHUA_SO + " nên số đếm này là số bắt đầu"
 LECH_IT_NHAT = 10
 
 
-def nhac_hop_khong(n, dem, la_hop, dang_ban):
-	"""Câu nhắc thêm khi đếm một loại hộp bánh ra 0: vỏ hộp chưa xếp bánh cũng là hàng. Chỉ nhắc, người đếm vẫn lưu được.
-
-	dem: gồm cả số ở quầy, còn hàng ở quầy thì web chưa ngưng. dang_ban: hàm, chỉ hỏi khi cần."""
-	if n or not la_hop:
-		return ""
-	return "Đếm cả hộp chưa xếp bánh, kể cả hộp để trong kho." + (" Lưu 0 là web ngưng bán hộp này." if not dem and dang_ban() else "")
-
-
 def lech_han(dem, may):
 	"""Số đếm lệch hẳn số hệ thống: đáng hỏi lại người đếm một câu. Lệch từ 10 cái, và gấp 10 lần hay dưới một phần mười
 	(đếm 0 mà hệ thống còn 400, gõ dư một số 0). Cùng mốc 10 lần với phiếu kiểm kê. Chỉ hỏi, không chặn."""

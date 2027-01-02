@@ -117,8 +117,10 @@ def _dem():
 		kq = gui(0)
 		la("đếm 0 mà máy còn 100: hỏi lại, chưa ghi, không lộ số máy", (kq["hoi"], kq["vua"], D.phieu(ngay)[ma]["ket"], cint(_dong(doc).con_thuc_te)), ([{"ma": ma, "ten": "Bánh mùa thử", "dem": 0}], [], None, 70))
 		with patch.object(D, "_khai", lambda d: ([{"ma_hop": ma, "ma_banh": "KT1229-RUOT", "so_luong": 1}], [])):
-			nhac = gui(0)["hoi"][0].get("nhac") or ""
-		la("v1379 món là hộp đang bán: nhắc đếm hộp chưa xếp bánh và web sẽ ngưng, vẫn chưa ghi", ("chưa xếp bánh" in nhac, "web ngưng bán" in nhac, cint(_dong(doc).con_thuc_te)), (True, True, 70))
+			th = {x["ma"]: x for x in D.tinh_hinh()}[ma]
+			la("v1418 hộp quà: không phải đếm, lưu 0 không đổi số, Phòng Sales và Marketing vẫn thấy hộp còn bán, không đòi đếm lại",
+				(D.con_phai_dem(ngay), ma in D.phieu(ngay), D.luu(ngay, {ma: 0}, (ma,)), cint(_dong(doc).con_thuc_te), th["con"], th["dem_cu"], th["lech_han"]),
+				(([], []), False, (set(), []), 70, 70, "", 0))
 		kq = gui(0, chac=1)
 		la("người đếm xác nhận thì vào luôn, quản lý được nhắc", (kq["hoi"], kq["vua"], cint(_dong(doc).con_thuc_te), {x["ma"]: x for x in D.tinh_hinh()}[ma]["lech_han"]), ([], [ma], -30, 1))
 		la("Sales đếm lại 90: không hỏi, vào ngay", (gui(90)["hoi"], cint(_dong(doc).con_thuc_te)), ([], 60))

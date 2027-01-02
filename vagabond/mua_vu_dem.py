@@ -184,12 +184,20 @@ def mua_nay(ngay):
 	return [frappe.get_doc(M.DT, m) for m in M.mua_dang_chay(ngay)]
 
 
+def cac_hop(doc):
+	"""Hộp quà của mùa. v1418: KHÔNG đếm trong tủ mỗi tối. Hộp còn ở nhà in hay trong kho nên tủ luôn thiếu; tối 02/01/2027 Sales ghi 0
+	là web đóng hộp Tết dù còn gần 400. Số còn bán = số nhà in giao trừ số khách đặt; hỏng, mất thì quản lý Sales sửa ô Tồn đầu."""
+	from vagabond import mua_vu as M
+
+	return M.ma_la_hop(_khai(doc)[0])
+
+
 def ma_dem(doc):
 	"""Món nào của mùa phải đếm: món đã có hàng vào, và món chưa ai ghi số làm mà vẫn có người mua (v1270: Panettone, khúc cây
 	làm cho Noel còn bán sang mùa Tết). Món chỉ có trong danh mục, chưa làm, chưa bán thì không bắt đếm.
 	Đã đếm lần nào trong mùa thì giữ lại, kể cả khi đơn cuối cùng bị huỷ: bánh vẫn nằm trong tủ (Codex #1318)."""
 	da = {x.ma_hang for x in doc.get("chot_ton") or [] if cint(x.get("ap_mua"))}
-	return {d.ma_hang for d in doc.dong if d.ma_hang in da or T.phai_dem(d)}
+	return {d.ma_hang for d in doc.dong if d.ma_hang in da or T.phai_dem(d)} - cac_hop(doc)
 
 
 def _da_co_so(doc, ma):
@@ -339,8 +347,7 @@ def luu(ngay, cac_dong, chac=()):
 				# Đếm lại trong ngày: số máy lúc này đã theo lần đếm trước. Trả về số máy gốc, không thì lần hai tự so với lần một.
 				may += cint(truoc.dem_may) - cint(truoc.dem_tu) - cint(truoc.dem_quay)
 			if T.lech_han(dem, may) and ma not in chac:
-				nhac = T.nhac_hop_khong(cint(n), dem, any(m.get("ma_hop") == ma for m in dm_doi[0]), lambda: ma in _dang_mo_ban(doc))
-				hoi.append(dict({"ma": ma, "ten": d.ten_banh or ma, "dem": cint(n)}, **({"nhac": nhac} if nhac else {})))
+				hoi.append({"ma": ma, "ten": d.ten_banh or ma, "dem": cint(n)})
 				continue
 			xong.add(ma)
 			for x in o:
@@ -485,12 +492,12 @@ def ten_nguoi(u):
 def tinh_hinh(doc=None):
 	"""Một bản số cho Việc hôm nay, Kế hoạch marketing, xin sản xuất, báo cáo tối:
 	[{mua, ma, ten, hinh, con, da_ban, da_giao_tinh, dem_luc, dem_boi, dem_cu, thua, nhip, ngay_con, tren_web}]. Chỉ đọc."""
-	from vagabond import mua_vu as M, mua_vu_web, tat_ban_web
+	from vagabond import mua_vu_web, tat_ban_web
 
 	ra, hom_nay = [], getdate()
 	for doc in [doc] if doc is not None else mua_nay(hom_nay):
 		cat, moi, sx = _doc_cat(doc), dem_moi_nhat(doc), sx_toi(doc, str(hom_nay))
-		la_hop = M.ma_la_hop(_khai(doc)[0])
+		la_hop, dem = cac_hop(doc), ma_dem(doc)
 		tat, loai = tat_ban_web.bang([d.ma_hang for d in doc.dong]), mua_vu_web.loai_cua_mua(doc)
 		mo = {}
 		for n, ds in (cat.get("mo") or {}).items():
@@ -498,9 +505,10 @@ def tinh_hinh(doc=None):
 				if n < str(hom_nay):
 					mo.setdefault(ma, []).append(n)
 		for d in doc.dong:
-			if d.ma_hang not in ma_dem(doc) or cint(d.khong_tran):
+			hop = d.ma_hang in la_hop
+			if not (T.phai_dem(d) if hop else d.ma_hang in dem) or cint(d.khong_tran):
 				continue
-			x, dat = moi.get(d.ma_hang), (cat.get("dat") or {}).get(d.ma_hang) or {}
+			x, dat = None if hop else moi.get(d.ma_hang), (cat.get("dat") or {}).get(d.ma_hang) or {}
 			k = _ket(x)
 			nhip, con_ngay = T.nhip_ban(dat, mo.get(d.ma_hang) or []), max(0, (getdate(doc.den_ngay) - hom_nay).days + 1)
 			so_ngay = (hom_nay - getdate(x.dem_ngay)).days if x else 0
@@ -511,7 +519,7 @@ def tinh_hinh(doc=None):
 			ra.append({"mua": doc.name, "ten_mua": doc.ten_mua, "ma": d.ma_hang, "ten": d.ten_banh or d.ma_hang, "hinh": d.hinh or "", "la_hop": 1 if d.ma_hang in la_hop else 0,
 				"con": con, "chua_so": chua_so, "da_ban": cint(d.da_dat) + cint(d.cho_chot) + cint(d.don_khac), "den_ngay": str(doc.den_ngay),
 				"dem_ngay": str(x.dem_ngay) if x else "", "dem_luc": str(x.luc_chot or "")[:16] if x else "", "dem_boi": ten_nguoi(x.nguoi_chot) if x else "", "lech_han": int(bool(k and not k["cho"] and not k["dau"] and T.lech_han(k["dem"], k["may"]))),
-				"dem_cu": "lần đếm %s chưa được tính" % getdate(x.dem_ngay).strftime("%d/%m") if k and k["cho"] else "" if _ban_het(doc, d) else T.dem_cu(x and x.dem_ngay, x and x.dem_sx, sx_dem, hom_nay, so_ngay),
+				"dem_cu": "lần đếm %s chưa được tính" % getdate(x.dem_ngay).strftime("%d/%m") if k and k["cho"] else "" if hop or _ban_het(doc, d) else T.dem_cu(x and x.dem_ngay, x and x.dem_sx, sx_dem, hom_nay, so_ngay),
 				"nhip": round(nhip, 1) if nhip is not None else None, "ngay_con": con_ngay, "thua": T.du_kien_thua(con, nhip, con_ngay),
 				"tren_web": 1 if not cint((tat.get(d.ma_hang) or {}).get("tat")) and mua_vu_web.co_ban_tren_web(d.as_dict(), d.ma_hang in la_hop, loai.get(d.ma_hang)) else 0})
 	return ra

@@ -207,28 +207,23 @@ def _():
 	_dem_gia(chay)
 
 
-@ca("v1379 hộp bánh đếm ra 0: nhắc đếm cả hộp chưa xếp bánh, web đang bán thì báo sẽ ngưng; chỉ nhắc, đáp đúng vẫn lưu")
+@ca("v1418 hộp quà không nằm trong tấm đếm: ghi 0 hàng loạt cũng KHÔNG đóng web, không giữ Ra ca; bánh lẻ giữ luật cũ")
 def _():
 	import unittest.mock as um
 
 	from vagabond import mua_vu_dem as MD
 
-	hoi_web = []
-	cau = lambda n, dem, hop, ban: (lambda c: (bool(c), "web ngưng bán" in c))(T.nhac_hop_khong(n, dem, hop, lambda: hoi_web.append(1) or ban))
-	la("hộp đếm 0, web đang bán", cau(0, 0, True, True), (True, True))
-	la("web không bán, hay quầy còn hộp: không doạ web ngưng", (cau(0, 0, True, False), cau(0, 3, True, True)), ((True, False), (True, False)))
-	la("bánh lẻ, hay đếm ra số khác 0: không nhắc", (cau(0, 0, False, True), cau(5, 5, True, True)), ((False, False), (False, False)))
-	la("chỉ hỏi trạng thái web khi cần", len(hoi_web), 2)
-
 	def chay(doc, luu, vai, dang):
-		mo = [{"B"}]
-		with um.patch.object(MD, "_dang_mo_ban", lambda d: mo[0]):
-			la("bánh lẻ giữ nguyên khuôn cũ", MD.luu(D, {"B": 0})[1], [{"ma": "B", "ten": "Bánh B", "dem": 0}])
-			doc["dinh_muc"] = [_Dong(ma_hop="B", ma_banh="RUOT", so_luong=9)]
-			doc["dinh_muc"][0].as_dict = lambda: {"ma_hop": "B", "ma_banh": "RUOT", "so_luong": 9}
-			h = MD.luu(D, {"B": 0})[1][0]
-			la("hộp: có câu nhắc, không lộ số máy", ("chưa xếp bánh" in h["nhac"], "web ngưng bán" in h["nhac"], any(c in h["nhac"] for c in ("100", "70"))), (True, True, False))
-			la("đáp đúng vẫn vào số ngay", (luu(0, ("B",)), dang().dem_tu, dang().cho_chot), ([], 0, 0))
+		la("bánh lẻ đếm 0 vẫn bị hỏi", MD.luu(D, {"B": 0})[1], [{"ma": "B", "ten": "Bánh B", "dem": 0}])
+		la("bánh lẻ phải đếm", MD.ma_dem(doc), {"B"})
+		doc["dinh_muc"] = [_Dong(ma_hop="B", ma_banh="RUOT", so_luong=9)]
+		doc["dinh_muc"][0].as_dict = lambda: {"ma_hop": "B", "ma_banh": "RUOT", "so_luong": 9}
+		la("hộp không phải đếm", MD.ma_dem(doc), set())
+		with um.patch.object(MD, "mua_nay", lambda n: [doc]):
+			la("không giữ Ra ca vì hộp, tấm đếm không có hộp", (MD.con_phai_dem(D), MD.phieu(D)), (([], []), {}))
+		la("màn cũ gửi lên số 0: không ghi, web giữ nguyên", (MD.luu(D, {"B": 0}, ("B",)), doc.web, doc.chot_ton), ((set(), []), 70, []))
+		doc.append("chot_ton", {"ma_hang": "B", "ngay": D, "dem_ngay": "2026-12-19", "so_luong": 0, "ap_mua": 1, "cho_chot": 1})
+		la("lần đếm cũ của hộp cũng không kéo hộp vào lại", MD.ma_dem(doc), set())
 	_dem_gia(chay)
 
 
