@@ -18,8 +18,8 @@ function layHam(src, ten) {
 }
 function layBien(src, ten) { return new RegExp('var ' + ten + ' = [\\s\\S]*?;\\n').exec(src)[0]; }
 var MA = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
-  layBien(BILL, 'POS_NHOM_NUOC') + layBien(BILL, 'IN_MAU_MD') + layBien(BILL, 'POS_PM_KHOA') +
-  ['posPmDaIn', 'posCanInKemPhieuMon', 'posTenKmIn', 'posLaKmGrab', 'inSoMm', 'posInBill', 'inKho', 'inMau', 'posLaNuoc', 'posMonNuoc',
+  layBien(BILL, 'POS_NHOM_NUOC') + layBien(BILL, 'IN_MAU_MD') + layBien(BILL, 'POS_PM_KHOA') + layBien(BILL, 'IN_CHU_KY') +
+  ['posPmDaIn', 'posCanInKemPhieuMon', 'posTenKmIn', 'posLaKmGrab', 'inSoMm', 'inKhungBill', 'inDongCham', 'posInBill', 'inKho', 'inMau', 'posLaNuoc', 'posMonNuoc',
     'posInPhieuMon', 'posGhiChuGoiThem', 'pbChipPhieuHtml', 'pbOChipPhieu', 'pbMonCoNhom', 'pbChipPhieu', 'posPhieuMonMoi'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
   layHam(GMB, 'gmbCoNuoc') + '\n' + layHam(GMB, 'gmbNhan');
 /* Tầng in THẬT của 27, chỉ giả QZ và trình duyệt. */
@@ -46,6 +46,7 @@ function app(o) {
     GMB_DS: o.don || [], GMB_LUC: 0, gmbVeDai: function () {}, gmbHoi: async function () {}, gmbMoDs: function () {},
     busy: function () {}, toast: function (s) { m.tin.push(s); },
     confirmSheet: async function (t, c, n) { m.hoi.push([t, c, n]); return !!o.dongY; },
+    inPhong: async function () { return '@font-face{}'; },
     inQrAnh: async function () { return ''; }, posNoiDungCk: function () { return ''; }, posQrAnhIn: async function () { return ''; }, posQrLoi: function () { return ''; }, posTaiKhoan: function () { return {}; },
     inMoCuaSoNeuCan: function (v) { if (o.chan === v) return 'chan'; var w = { vai: v, dong: 0, close: function () { w.dong++; } }; m.cuaSo.push(w); return w; },
     inTo: async function (v, t, html) { if (o.hongIn === v) throw new Error('máy in lỗi'); m.giay.push([v, html]); },

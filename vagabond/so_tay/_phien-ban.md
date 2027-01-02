@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1394
+- Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Sửa: Hoá đơn, phiếu tạm tính và phiếu làm món in theo mẫu mới, số bàn và số tiền in to, giấy không dài hơn mẫu cũ. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Việc Sales / Quầy: Tải lại app ở máy quầy, vào Cài đặt, Mẫu in ấn, bấm In thử hoá đơn cho khách và In thử phiếu làm món để xem lề trước khi bán; nhập Tên wifi cho khách và Mật khẩu wifi của điểm bán. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+
 ## v1393
 - Phòng Sales trên Hôm nay của giám đốc
 Sửa: Trưởng phòng Sales ảo có tên Éclair Tôm Tươi. Khối Phòng Sales, người giao việc và thông báo giao việc, nhắc việc, báo cáo 21 giờ hiện tên này. | Phòng Sales trên Hôm nay của giám đốc

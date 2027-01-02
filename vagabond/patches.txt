@@ -1171,3 +1171,4 @@ vagabond.patches.dong_bo_cau_truc #v1390
 vagabond.patches.dong_bo_cau_truc #v1391
 vagabond.patches.dong_bo_cau_truc #v1392
 vagabond.patches.dong_bo_cau_truc #v1393
+vagabond.patches.dong_bo_cau_truc #v1394
