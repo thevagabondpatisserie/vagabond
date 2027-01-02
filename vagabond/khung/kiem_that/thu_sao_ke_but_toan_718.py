@@ -47,6 +47,7 @@ class _DongBo(object):
 
 	def __init__(self, dong_bo, cua_ca):
 		self.ba, self.cua_ca, self.chu, self.ngoai = list(dong_bo), list(cua_ca), {}, []
+		self.hoa_don = ()  # v1396: hoá đơn bán của ca; câu đọc thật vẫn chạy, chỉ trong các tên này
 
 	def _bank_account(self):
 		return frappe.get_all("Bank Account", filters={"name": ["in", [b.name for b in self.cua_ca]]},
@@ -68,11 +69,12 @@ class _DongBo(object):
 		return self._get_all_that(doctype, *a, **k)
 
 	def __enter__(self):
-		from vagabond import ban_hang, doi_soat_ck, may_soan_sao_ke
+		from vagabond import ban_hang, doi_soat_ck, khop_cong_no, may_soan_sao_ke
 
 		nhan = {b.name: "KT · %s" % str(b.bank_account_no)[-4:] for b in self.ba}
 		chip = [{"ma": b.name, "nhan": nhan[b.name], "ten_day_du": "Ngân hàng kiểm thử"} for b in self.ba]
 		self._get_all_that = frappe.get_all
+		no_that, so_that = khop_cong_no.dang_no, khop_cong_no.theo_so
 		self.v = [um.patch.object(dss, "nhan_tai_khoan", lambda: (dict(nhan), list(chip), [])),
 			um.patch.object(sao_ke_cho, "tk_cong_ty", lambda: {b.name for b in self.ba}),
 			um.patch.object(sao_ke_cho, "bank_account_cong_ty", self._bank_account),
@@ -81,6 +83,8 @@ class _DongBo(object):
 			um.patch.object(doi_soat_ck, "bang_dau_he", lambda: doi_soat_ck.bang_dau({}, {})),
 			# v1348: hoá đơn mua còn nợ đọc toàn hệ; ca nào cần thì tự thay bằng hoá đơn của ca.
 			um.patch.object(may_soan_sao_ke, "_hoa_don_mua", lambda *a, **k: []),
+			um.patch.object(khop_cong_no, "dang_no", lambda cty: no_that(cty, trong=self.hoa_don)),
+			um.patch.object(khop_cong_no, "theo_so", lambda cty, so: so_that(cty, so, trong=self.hoa_don)),
 			um.patch.object(frappe, "get_all", self._get_all)]
 		for v in self.v:
 			v.start()

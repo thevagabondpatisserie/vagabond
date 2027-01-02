@@ -1163,3 +1163,11 @@
 - Mức và luật lấy từ `docs/de-xuat-chinh-sach-hoa-hong-11-2026.md` (3.0 tới 3.3, 3.7, 3.8, 7.1). Một nguồn tính: `hoa_hong_may.py`.
 - Cách hiểu của người làm, sửa được: món bán kèm là mọi món trong đơn có bánh ổ trừ bánh ổ, bánh theo mùa, phí giao, hàng sỉ, tiệc; đơn nhận ở quầy nào cũng tính cho quầy; hàng của đơn bán trước 2027 trả lại sau không trừ theo luật mới.
 - Hàng trả (F2): kỳ chưa chốt thì tính lại phiếu; kỳ đã trả thì thu hoa hồng đã trả của đơn x tiền hoàn / tiền đơn, mỗi tờ trả một lần, không tính lại cả kỳ. Phần hoa hồng của từng đơn chia theo tiền trong tổng doanh thu của khoản đó. Số trên phiếu đứng yên từ lúc kế toán nhận, hàng trả sau lúc đó thu ở phiếu sau.
+
+## Tiền khách chuyển khoản khớp vào hoá đơn còn nợ (kế toán trưởng 02/01/2027, v1396)
+- Nguyên văn: "Nếu sao kê có tên hay nội dung có tên thì mình gắn với công nợ và hóa đơn để clear công nợ cho hết k?"
+- Làm trên màn Sao kê chưa có chứng từ đang có. Máy khớp theo số hoá đơn, tên, mã số thuế và số tiền; kế toán bấm xác nhận. Chỉ lập phiếu thu nháp trỏ đúng hoá đơn, ghi sổ vẫn cần ảnh chuyển khoản khách gửi.
+- Chỉ có số hoá đơn mà không đúng số tiền thì phải có thêm tên hay mã số thuế người mua mới tự nhận. Hai người mua cùng khớp thì không đoán. Tên phải đúng trọn: "Nguyễn Văn Anh" không phải Nguyễn Văn An; gần giống chỉ bày ra cho kế toán xem (`khop_cong_no.muc_ten`).
+- Hoá đơn vừa có công nợ vừa có phần khách trả ngay chưa có phiếu thu: tiền đúng bằng đúng một phần thì máy nhận phần đó, không thì kế toán chọn. Phiếu thu mang dấu đúng phần để màn Công nợ trừ đúng một lần (`khop_cong_no.phan_thu`).
+- Khách trả dư: máy không lập, kế toán quyết phần dư. Bút toán đã ghi sổ không sửa, chỉ liệt kê.
+- Một nguồn: `khop_cong_no.de_xuat`; số còn nợ lấy ở `cong_no.tinh_con_doi` và `thu_tien.con_chua_phu`.

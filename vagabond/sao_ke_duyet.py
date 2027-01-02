@@ -355,6 +355,76 @@ def duyet_loat(ds):
 		"loi_nhan": "Đã ghi sổ %d khoản%s." % (so_ok, (", %d khoản chưa ghi" % (len(rows) - so_ok)) if len(rows) > so_ok else "")}
 
 
+# ------------------------------------------------------------ khách trả hoá đơn còn nợ, kế toán tự chọn tờ
+
+
+def _dong_khach_tra(giao_dich, khoa=False):
+	"""(dòng sao kê, dòng của màn, công ty) của một khoản tiền vào chưa rõ nguồn, còn lập phiếu thu được."""
+	from vagabond import may_soan_sao_ke as S
+
+	g = _khoa_dong(giao_dich) if khoa else frappe.get_doc(BT, giao_dich)
+	_kiem_dong_vao(g)
+	r = _dong_man(g)
+	if r["nhom"] != "khac":
+		frappe.throw("Khoản này thuộc nhóm %s, không phải khách trả hoá đơn. %s" % (r["ten_nhom"], r["viec"]))
+	if not (g.reference_number or "").strip():
+		frappe.throw("Dòng sao kê này không có số tham chiếu ngân hàng nên chưa lập được phiếu thu.")
+	cu = S.phieu_thu_cua(g.reference_number.strip())
+	if cu:
+		frappe.throw("Khoản này đã có phiếu thu %s. Mở Công nợ phải thu, thẻ Tiền đã về để ghi sổ." % cu)
+	if r.get("tk") and not r.get("may_soan"):
+		S._nghi_trung(r, {})
+	if r.get("nghi_trung"):
+		frappe.throw(r["viec"])
+	return g, r, frappe.db.get_value("Bank Account", g.bank_account, "company")
+
+
+@frappe.whitelist()
+def hoa_don_cho(giao_dich, tim=""):
+	"""Hoá đơn còn nợ để kế toán chọn cho một khoản tiền vào. Không gõ tìm thì trả các tờ có dấu hiệu, máy tick
+	sẵn khi chỉ có một cách cộng ra đúng số tiền."""
+	from vagabond import khop_cong_no as K
+
+	_kiem_ghi()
+	g, r, cty = _dong_khach_tra(giao_dich)
+	ds = K.ung_vien(cty, g.description or "")
+	dx = K.de_xuat(ds, g.description or "", r["tien"], r["ngay"])
+	dau = {h["name"]: h for h in dx["goi_y"]}
+	rows = [dau.get(h["name"]) or dict(h, dau=[], dung_tien=0, chon=0) for h in K.loc_tim(ds, tim)] if str(tim or "").strip() else dx["goi_y"]
+	return {"rows": rows[:K.TOI_DA_GOI_Y], "con_nua": max(0, len(rows) - K.TOI_DA_GOI_Y), "tien": r["tien"], "tong_no": len(ds)}
+
+
+@frappe.whitelist(methods=["POST"])
+def lap_thu_hoa_don(giao_dich, ds, phan=""):
+	"""Lập phiếu thu NHÁP trỏ đúng các hoá đơn kế toán đã chọn. Không ghi sổ. phan: kế toán nói khách trả phần
+	công nợ ("no") hay phần trả ngay ("ngay"), để trống thì máy tự nhận (khop_cong_no.phan_thu)."""
+	_kiem_ghi()
+	ds = doc_ds(ds)
+	if not ds:
+		frappe.throw("Chưa chọn hoá đơn nào.")
+	return _mot_luot(lambda: _lap_thu(giao_dich, ds, phan))
+
+
+def _lap_thu(giao_dich, ds, phan):
+	from vagabond import khop_cong_no as K
+
+	g, r, cty = _dong_khach_tra(giao_dich, khoa=True)
+	co = {h["name"]: h for h in K.ung_vien(cty, g.description or "")}
+	la_ = [x for x in ds if x not in co]
+	if la_:
+		frappe.throw("Hoá đơn %s không còn nợ. Tải lại danh sách rồi chọn lại." % ", ".join(la_))
+	to = [co[x] for x in ds]
+	con = sum(flt(h["con"]) for h in to)
+	if flt(r["tien"]) > con + K.LECH:
+		frappe.throw(K.cau_du(r["tien"], con))
+	phan = K.phan_thu(to, r["tien"], phan)
+	if not phan:
+		frappe.throw(K.cau_hoi_phan(to, r["tien"]))
+	kq = K.lap_phieu(g, ds, "Kế toán chọn hoá đơn trên màn Sao kê chưa có chứng từ.", phan)
+	cau = "Đã lập phiếu thu nháp %s, chờ ảnh chuyển khoản khách gửi" % kq["pe"]
+	return {"ok": 1, "ma": kq["pe"], "nhan": cau, "loi_nhan": cau + "."}
+
+
 # ------------------------------------------------------------ tiền khách trả trước
 
 
