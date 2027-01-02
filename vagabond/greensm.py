@@ -356,9 +356,12 @@ def phi_cho_web(c, diem_lay, diem_khach, moc):
 	Đang chạy thử thì KHÔNG báo số: giá sandbox là giá giả."""
 	if dang_thu(c):
 		return None, "greensm_dang_chay_thu"
-	lay = diem("PICK UP", diem_lay["lat"], diem_lay["lng"], diem_lay.get("ten"), c.get("ahamove_mobile"),
+	from vagabond.giao_hang import so_lien_he
+
+	sdt = so_lien_he(c)
+	lay = diem("PICK UP", diem_lay["lat"], diem_lay["lng"], diem_lay.get("ten"), sdt,
 		diem_lay.get("dia_chi"), hang=True)
-	khach = diem("DROP OFF", diem_khach["lat"], diem_khach["lng"], "Khách", c.get("ahamove_mobile"),
+	khach = diem("DROP OFF", diem_khach["lat"], diem_khach["lng"], "Khách", sdt,
 		diem_khach.get("dia_chi"))
 	try:
 		bg, _than = bao_gia(c, lay, khach, moc)
@@ -390,10 +393,12 @@ def thu_ket_noi():
 
 	Dùng cho bước nghiệm thu tích hợp của GreenSM. Chỉ chạy khi đang bật môi
 	trường thử, để không bao giờ gọi một chiếc xe thật từ nút thử."""
+	from vagabond.giao_hang import so_lien_he
 	from vagabond.lib import cfg
 
 	frappe.only_for("System Manager")
 	c = cfg()
+	sdt = so_lien_he(c)
 	if not co_khoa(c):
 		frappe.throw("Chưa khai đủ Client ID, Client Secret và địa chỉ lấy token GreenSM.")
 	if not dang_thu(c):
@@ -404,11 +409,11 @@ def thu_ket_noi():
 	try:
 		ds = dich_vu(c, c.kitchen_lat, c.kitchen_lng)
 		buoc.append("Danh sách loại xe: %s" % ", ".join("%s (%s)" % (d["ten"], d["id"]) for d in ds))
-		lay = diem("PICK UP", c.kitchen_lat, c.kitchen_lng, "The Vagabond", c.get("ahamove_mobile"),
+		lay = diem("PICK UP", c.kitchen_lat, c.kitchen_lng, "The Vagabond", sdt,
 			c.get("kitchen_address"), ghi_chu="Đơn thử kết nối, không giao", hang=True)
 		lat2 = float(c.store_lat or c.kitchen_lat) + (0 if c.store_lat else 0.01)
 		lng2 = float(c.store_lng or c.kitchen_lng)
-		giao = diem("DROP OFF", lat2, lng2, "Khách thử", c.get("ahamove_mobile"),
+		giao = diem("DROP OFF", lat2, lng2, "Khách thử", sdt,
 			c.get("store_address") or c.get("kitchen_address"))
 		bg, than = bao_gia(c, lay, giao, 0)
 		buoc.append("Báo giá: %s đ, %s km, mã giá %s" % ("{:,}".format(bg["tong"]).replace(",", "."), bg["km"], bg["fee_id"]))

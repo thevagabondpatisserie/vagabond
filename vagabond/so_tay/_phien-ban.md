@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1402
+- Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Sửa: Xe gọi từ đơn thì tài xế gọi The Vagabond vào đúng số hotline của Sales. Trước đây app tài xế hiện số đăng nhập Ahamove, không phải hotline. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
 - Đối chiếu tiền về của đối tác giao đồ ăn
