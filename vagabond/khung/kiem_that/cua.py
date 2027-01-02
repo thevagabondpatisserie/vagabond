@@ -582,3 +582,6 @@ from vagabond.khung.kiem_that import thu_doi_soat_may_tu_lo_1378  # noqa: F401,E
 from vagabond.khung.kiem_that import thu_hoa_hong_may_1380  # noqa: F401,E402
 
 from vagabond.khung.kiem_that import thu_nguyen_lieu_mon_1384  # noqa: F401,E402
+
+# v1411 xuất huỷ bán thành phẩm không tồn, giấy báo huỷ từ nhóm Zalo, chi phí huỷ.
+from vagabond.khung.kiem_that import thu_huy_btp_1411  # noqa: F401,E402

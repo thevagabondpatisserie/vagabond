@@ -667,7 +667,7 @@ sdKhai('phieu_kho', 'scrStep1', {
   luu: [function (m, a) { return sdChen('Material Request')(m, a) && (!S.draft || a.doc.material_request_type === S.draft.type); }]
 });
 sdKhai('xuat_huy', 'scrXkHuyNew', {
-  ten: 'Phiếu xuất huỷ', lay: function () { return sdChon(XK, ['gio', 'kho', 'lyDo', 'ghiChu', 'anh']); },
+  ten: 'Phiếu xuất huỷ', lay: function () { return sdChon(XK, ['gio', 'kho', 'lyDo', 'ghiChu', 'anh', 'giay']); },
   dat: function (v) { sdGan(XK, v); }, tieuDe: function (v) { return v ? (v.gio || []).length + ' món' : ''; },
   luu: ['vagabond.xuat_kho.luu_xuat_huy']
 });

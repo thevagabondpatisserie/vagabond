@@ -273,7 +273,7 @@ def soan_tuan(tu, den, dt, dt_truoc, phan):
 		if db.get("chua_chot"):
 			s += "; còn %d nguồn chưa chốt số dư đầu" % int(_f(db.get("chua_chot")))
 		ra.append(s)
-	return "Tiền tuần %s - %s" % (ngay_dm(tu), ngay_dm(den)), ra + soan_huy(phan.get("huy"), phan.get("huy_truoc"), tu)
+	return "Tiền tuần %s - %s" % (ngay_dm(tu), ngay_dm(den)), ra + soan_huy(phan.get("huy"), phan.get("huy_truoc"), tu, phan.get("huy_chua"))
 
 
 def _gop_tien(ds, khoa):
@@ -290,10 +290,12 @@ def _neu_top(nhom, chu, loai, n=5):
 		["và %d %s khác %s" % (len(con), loai, tien(sum(t for _k, t in con)))] if con else []))
 
 
-def soan_huy(ds, truoc, tu):
+def soan_huy(ds, truoc, tu, chua=None):
 	"""THUẦN: bảng hàng huỷ của tuần (anh Việt chọn 29/12/2026, phiếu huỷ ghi sổ ngay không qua duyệt).
 
-	ds, truoc: các dòng của tai_chinh.dong_huy tuần này và tuần trước; None là đọc hỏng."""
+	ds, truoc: các dòng của tai_chinh.dong_huy tuần này và tuần trước; None là đọc hỏng.
+	chua: huy_btp.chua_tru, phần mẻ huỷ không trừ kho (đã nằm trong kiểm kê hoặc kho không đủ)."""
+	from vagabond.huy_btp import theo_mon
 	from vagabond.tin_hao_hut import ten_kho_ngan
 	from vagabond.tin_kho import so
 
@@ -313,12 +315,12 @@ def soan_huy(ds, truoc, tu):
 		lambda k, t: "%s %s" % (rut(ten_kho_ngan(k), 30), tien(t)), "kho"))
 	ra.append("Huỷ theo lý do: %s" % _neu_top(_gop_tien(ds, lambda x: x.get("ly_do")),
 		lambda k, t: "%s %s" % (rut(k, 40), tien(t)), "lý do"))
-	sl = {}
-	for x in ds:
-		sl[x["ma"]] = sl.get(x["ma"], 0.0) + _f(x.get("sl"))
-	ten = {x["ma"]: x for x in ds}
-	ra.append("Huỷ nhiều tiền nhất: %s" % _neu_top(_gop_tien(ds, lambda x: x["ma"]), lambda m, t: "%s %s %s, %s" % (
-		rut(ten[m].get("ten") or m, 40), so(sl[m]), ten[m].get("dvt") or "", tien(t)), "món"))
+	mon = {o["ma"]: o for o in theo_mon(ds)}
+	ra.append("Huỷ nhiều tiền nhất: %s" % _neu_top([(m, o["tien"]) for m, o in mon.items()], lambda m, t: "%s %s %s, %s" % (
+		rut(mon[m]["ten"], 40), so(mon[m]["sl"]), mon[m]["dvt"], tien(t)), "món"))
+	if chua:
+		ra.append("Chưa tính ở trên, tạm tính: %s nguyên liệu huỷ đã nằm trong kiểm kê hoặc kho không đủ để trừ" % tien(
+			sum(_f(x.get("tien")) for x in chua)))
 	return ra
 
 
@@ -502,7 +504,7 @@ def tin_tuan(hom_nay=None):
 	"""(tiêu đề, dòng) của tuần thứ Hai tới Chủ nhật ngay trước hom_nay. Không gửi."""
 	from frappe.utils import add_days, getdate, nowdate
 
-	from vagabond import tai_chinh as tc
+	from vagabond import huy_btp, tai_chinh as tc
 
 	hn = getdate(hom_nay or nowdate())
 	tu, den = add_days(hn, -7), add_days(hn, -1)
@@ -518,7 +520,8 @@ def tin_tuan(hom_nay=None):
 
 	phan = {"phai_thu": _phan(tc._phai_thu), "ncc": _phan(ncc), "cho_chi": _phan(tc._cho_chi),
 		"tra_truoc": _phan(tra_truoc), "du_bao": _phan(tc.du_bao_30_tinh),
-		"huy": _phan(lambda: tc.dong_huy(tu, den)), "huy_truoc": _phan(lambda: tc.dong_huy(add_days(tu, -7), add_days(tu, -1)))}
+		"huy": _phan(lambda: tc.dong_huy(tu, den)), "huy_chua": _phan(lambda: huy_btp.chua_tru(tu, den)),
+		"huy_truoc": _phan(lambda: tc.dong_huy(add_days(tu, -7), add_days(tu, -1)))}
 	return soan_tuan(tu, den, dt, dt_truoc, phan)
 
 

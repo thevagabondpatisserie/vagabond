@@ -95,6 +95,9 @@ def dung():
 	from vagabond import chon_phieu_nhap, lech_phieu_giao, nhan_du, phieu_xin
 	_dung_nhom(nhan_du.TRUONG_MOI, "nhan_du")
 	_dung_nhom(phieu_xin.TRUONG_MOI, "phieu_xin")
+	# 02/01/2027: bán thành phẩm gốc trên dòng xuất huỷ, phần huỷ chưa trừ kho.
+	from vagabond import huy_btp
+	_dung_nhom(huy_btp.TRUONG_MOI, "huy_btp")
 	_dung_nhom(chon_phieu_nhap.TRUONG_MOI, "chon_phieu_nhap")
 	_dung_nhom(lech_phieu_giao.TRUONG_MOI, "lech_phieu_giao")
 	# v1182: dấu hoá đơn mua đã bị thay thế. SAU lech_phieu_giao (chèn sau ô của nó).

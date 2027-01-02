@@ -1626,6 +1626,8 @@ after_migrate.append("vagabond.in_tang.sau_cap_nhat")
 # v1009 (anh Việt 24/12/2026): thêm lựa chọn "Quầy D1" vào ô Bếp phụ trách của Món, Nhóm hàng
 # (Custom Field tạo trên Desk). Chỉ chèn lựa chọn thiếu, không đổi giá trị nào.
 after_migrate.append("vagabond.bep_phu_trach.dung")
+# 02/01/2027: lý do huỷ "Nhiễm tạp chất, lỗi máy" vào ô Lý do huỷ tạo trên Desk, chỉ chèn lựa chọn thiếu.
+after_migrate.append("vagabond.huy_btp.them_ly_do")
 del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá

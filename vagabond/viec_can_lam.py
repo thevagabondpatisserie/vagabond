@@ -79,6 +79,8 @@ LOAI_PHIEU = (
 	("san_xuat", "Yêu cầu sản xuất", "🎂"),
 	("nhap_kho", "Nhập kho", "📥"),
 	("xuat_kho", "Xuất kho", "📤"),
+	# 02/01/2027: giấy báo huỷ bếp gửi nhóm Zalo, máy soạn sẵn phiếu, chờ người bấm ghi (giay_huy.viec).
+	("giay_huy", "Giấy báo huỷ", "🗑"),
 	("kiem_ke", "Kiểm kê", "🧮"),
 	("sai_kho", "Hàng nằm sai kho", "⚠️"),
 	("tang_qua", "Tặng quà khách VIP", "🎁"),
@@ -186,7 +188,7 @@ VIEC_THEO_NGUOI = ("chu_ky", "lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("chu_ky", "lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "xe_giao", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google", "kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_soat_tien", "kt_but_toan")
+VIEC_KHONG_CAN_BAN_HANG = ("chu_ky", "lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "giay_huy", "tai_san", "xe_giao", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google", "kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_soat_tien", "kt_but_toan")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -211,6 +213,7 @@ MA_TRAN = {
 	# Kiểm kê chờ CHỐT SỔ là bước giá trị, nên kế toán có phần ở đây. Đây là
 	# ngoại lệ DUY NHẤT cho phép kế toán thấy phiếu kho, đúng như anh Việt
 	# dặn: "trừ khi có bước chờ Kế toán duyệt giá trị".
+	"giay_huy": VAI_KHO | {"Manufacturing Manager", "Manufacturing User", "Bếp phó"} | VAI_GIAM_DOC,
 	"kiem_ke": VAI_KHO | VAI_KE_TOAN | VAI_GIAM_DOC,
 	# v512: hàng nằm sai kho theo chặng (Khải 18/09/2026). Việc của bếp và
 	# quản lý sản xuất, mỗi mã một dòng, mở ra màn Tồn kho theo chặng.
@@ -457,6 +460,16 @@ def _viec_xuat_kho(vai, kho, nguoi):
 			"ngay": str(x.get("posting_date") or ""), "tt": "ban_nhap",
 		})
 	return ra
+
+
+def _co_giay_huy(vai):
+	"""Bếp, kho không mang vai bán hàng: có giấy báo huỷ đang chờ thì mở được Việc cần làm."""
+	return thay_duoc("giay_huy", vai) and bool(frappe.db.get_value("Vagabond Giay Huy", {"trang_thai": "Chờ ghi"}, "name"))
+
+
+def _viec_giay_huy():
+	from vagabond import giay_huy
+	return giay_huy.viec()
 
 
 def _viec_kiem_ke(vai):
@@ -1106,7 +1119,7 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or _co_viec_xe(nguoi) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai) or _viec_chu_ky(nguoi)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_giay_huy(vai) or _co_viec_tai_san(nguoi, vai) or _co_viec_xe(nguoi) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai) or _viec_chu_ky(nguoi)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -1119,6 +1132,7 @@ def danh_sach(loai="", trang_thai=""):
 		("san_xuat", lambda: _viec_san_xuat(vai, bp)),
 		("nhap_kho", lambda: _viec_nhap_kho(vai, kho)),
 		("xuat_kho", lambda: _viec_xuat_kho(vai, kho, nguoi)),
+		("giay_huy", lambda: _viec_giay_huy()),
 		("kiem_ke", lambda: _viec_kiem_ke(vai)),
 		("sai_kho", lambda: _viec_sai_kho(vai, bp, kho)),
 		("de_nghi_chi", lambda: _viec_de_nghi_chi(vai)),

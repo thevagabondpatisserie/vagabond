@@ -347,6 +347,31 @@ async function scrTcLaiLo() {
 }
 
 /* ================= Tỉ lệ giá vốn và hao hụt */
+/* THUẦN: khối Chi phí huỷ trong tháng (anh Việt 02/01/2027), theo nơi, món, lý do. Số đầy đủ cộng từ phiếu xuất huỷ đã ghi sổ. */
+function tcKhoiHuy(b) {
+  if (!b) return '';
+  var ngoai = (b.da_dem || 0) + (b.kho_thieu || 0);
+  if (!b.so_phieu && !ngoai) return '<div class="card" data-tchuy="1" style="padding:12px 13px"><b>Chi phí huỷ</b><div style="font-size:13px;color:#667085;margin-top:4px">Tháng này chưa có phiếu xuất huỷ nào.</div></div>';
+  var nhom = function (ten, ds, tong) {
+    if (!(ds || []).length) return '';
+    var dau = ds.slice(0, 8), con = ds.slice(8).reduce(function (t, x) { return t + x.tien; }, 0);
+    return '<div style="font-size:13px;font-weight:700;color:#475467;margin:14px 0 4px">' + ten + '</div>' + dau.map(function (x) {
+      var pt = tong > 0 ? Math.max(1, Math.round(x.tien * 100 / tong)) : 0;
+      return '<div style="display:flex;gap:10px;align-items:center;padding:6px 0">' + (x.anh !== undefined ? anhMon(x.anh) : '') + '<div style="flex:1;min-width:0">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>' + h(x.ten) + (x.sl ? ' <span style="color:#667085">' + num(x.sl) + ' ' + h(x.dvt || '') + '</span>' : '') +
+        '</span><b style="white-space:nowrap">' + money(x.tien) + '</b></div>' +
+        '<div style="height:6px;border-radius:3px;background:#f2f4f7;margin-top:5px"><div style="height:6px;border-radius:3px;background:#b45309;width:' + Math.min(pt, 100) + '%"></div></div></div></div>';
+    }).join('') + (con > 0 ? '<div style="font-size:13px;color:#667085;padding-top:4px">và ' + (ds.length - 8) + ' dòng khác ' + money(con) + '</div>' : '');
+  };
+  return '<div class="card" data-tchuy="1" style="padding:12px 13px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b>Chi phí huỷ</b>' +
+    '<b style="font-size:20px">' + money(b.tong) + '</b></div><div style="font-size:13px;color:#667085">' + b.so_phieu + ' phiếu đã ghi sổ, giá vốn nguyên liệu</div>' +
+    nhom('Theo nơi huỷ', b.theo_bep, b.tong) + nhom('Theo món', b.theo_mon, b.tong) + nhom('Theo lý do', b.theo_ly_do, b.tong) +
+    (ngoai ? '<div style="border-top:1px solid #eaecf0;margin-top:12px;padding-top:10px;font-size:13px;color:#667085;line-height:1.6"><b style="color:#475467">Chưa nằm trong số trên: ' + money(ngoai) + ', tạm tính</b><br>' +
+      (b.da_dem ? 'Nguyên liệu mẻ huỷ đã nằm trong kiểm kê ' + money(b.da_dem) + ', tiền đã ở phần thiếu khi kiểm kê. ' : '') +
+      (b.kho_thieu ? 'Kho không đủ để trừ ' + money(b.kho_thieu) + '. ' : '') +
+      (b.chua_mon || []).slice(0, 5).map(function (x) { return h(x.ten) + ' ' + money(x.tien); }).join(', ') + '</div>' : '') + '</div>';
+}
+
 async function scrTcTiLe() {
   var td = 'Tỉ lệ giá vốn và hao hụt';
   if (!coQuyenTaiChinh()) return tcKhoa(td);
@@ -377,6 +402,7 @@ async function scrTcTiLe() {
     }).join('') : '<div style="padding:12px 13px;color:#667085">Tháng này chưa có phiếu kiểm kê, xuất dùng hay xuất huỷ nào.</div>') + '</div>';
   html += '<div style="font-size:12.5px;color:#667085;margin:4px 4px 10px;line-height:1.6">Tạm tính. Hao hụt chỉ đúng khi bếp ghi đủ lệnh sản xuất, cân thật và kiểm kê đều. ' +
     'Xem màn Dữ liệu hao hụt để biết còn thiếu gì.</div>';
+  html += tcKhoiHuy(kq.chi_phi_huy);
   html += '<button class="btn gh" data-tcgo="BCHH" style="width:100%;min-height:46px">Mở Dữ liệu hao hụt</button>';
   var than = frame(td, html);
   tcNoiThang(than, scrTcTiLe);

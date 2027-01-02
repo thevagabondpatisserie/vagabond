@@ -1163,3 +1163,10 @@
 - Mức và luật lấy từ `docs/de-xuat-chinh-sach-hoa-hong-11-2026.md` (3.0 tới 3.3, 3.7, 3.8, 7.1). Một nguồn tính: `hoa_hong_may.py`.
 - Cách hiểu của người làm, sửa được: món bán kèm là mọi món trong đơn có bánh ổ trừ bánh ổ, bánh theo mùa, phí giao, hàng sỉ, tiệc; đơn nhận ở quầy nào cũng tính cho quầy; hàng của đơn bán trước 2027 trả lại sau không trừ theo luật mới.
 - Hàng trả (F2): kỳ chưa chốt thì tính lại phiếu; kỳ đã trả thì thu hoa hồng đã trả của đơn x tiền hoàn / tiền đơn, mỗi tờ trả một lần, không tính lại cả kỳ. Phần hoa hồng của từng đơn chia theo tiền trong tổng doanh thu của khoản đó. Số trên phiếu đứng yên từ lúc kế toán nhận, hàng trả sau lúc đó thu ở phiếu sau.
+
+## Ghi nhận mọi hàng huỷ, hàng lỗi (anh Việt 02/01/2027, v1411)
+- Nguyên văn: "những cái báo thành phẩm công thức mà bị hủy thì có tổng hợp được luôn để xem cuối tháng là chi phí hủy là bao nhiêu"; "ghi nhận hết mấy cái hàng hủy, hàng lỗi này". Áp cho mọi kho, gồm các bếp, Lab, Kho D1.
+- Anh CHỌN "Bếp chụp giấy, máy soạn phiếu": máy chỉ soạn sẵn, bếp trưởng xem rồi bấm ghi. Máy không tự ghi sổ phiếu huỷ.
+- Bán thành phẩm không có tồn thì tách ra nguyên liệu theo công thức mặc định; còn tồn thì trừ tồn trước. Nợ 6328, Có kho, không sang 811 (chính sách 29/12/2026).
+- Không trừ hai lần: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ, chỉ ghi lại tiền tạm tính và hiện riêng, không cộng vào chi phí huỷ.
+- Một nguồn: `huy_btp.tinh` (trừ gì), `tai_chinh.dong_huy` và `huy_btp.bang_huy` (tiền huỷ). Ca chốt `thu_huy_btp_1411` (khung và bench).

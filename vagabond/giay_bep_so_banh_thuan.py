@@ -27,16 +27,17 @@ HOI = """Danh sách bánh, mỗi dòng: số thứ tự | mã | tên và cỡ.
 
 Có %d ảnh, đánh số từ 1 theo thứ tự gửi. Một tờ giấy có thể nằm trên hai ảnh liền nhau (nửa trên và nửa dưới, hoặc hai mặt): gộp thành một tờ. Cùng một tờ chụp hai lần thì chỉ chép một lần.
 
-Có ba loại tờ:
+Có các loại tờ:
 - "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0.
 - "can_me": Phiếu cân mẻ của một bán thành phẩm. Tờ in theo bộ bánh có nhiều bán thành phẩm (mục A, B, C...) thì mỗi mục là một phiếu riêng, kể cả mục gạch chéo hay để trống: dong để trống. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
   Trang sổ tay hay giấy trắng viết tay ghi số cân nguyên liệu của một món cũng là "can_me": mỗi món một phiếu, ten chép đúng tên món như viết trên giấy, dong để trống.
   Phiếu cân mẻ có dải đen chữ THÀNH PHẨM ở đầu tờ và ô "Làm bao nhiêu" chỉ ghi nguyên liệu lấy ra: vẫn là "can_me", thanh_pham là true, dong để trống, ten và ma_btp là tên và mã bánh in ở đầu tờ. Tờ của BÁN thành phẩm (đầu tờ in CÂN MẺ, có ô Ra được) thì thanh_pham là false.
 - "thu_mon": giấy ghi một lần THỬ món mới: tờ in có chữ TỜ THỬ MÓN, hoặc giấy viết tay có ghi chữ "thử", "test" hay "lần thử". Chỉ ghi ten, anh, dong để trống; phần này đọc sau. Riêng loại này anh là DANH SÁCH mọi ảnh có tờ đó, ví dụ [1, 2] khi nửa trên ở ảnh 1 và nửa dưới ở ảnh 2. Giấy này không phải "can_me".
+- "huy": giấy báo hàng HUỶ: tờ in SỔ KHO BẾP TRONG NGÀY có chữ viết tay ở bảng "1. Hàng huỷ", hoặc giấy viết tay ghi món phải huỷ, bỏ, hỏng, lỗi kèm số lượng. Chỉ ghi bep, anh, dong để trống; phần này đọc sau. anh là DANH SÁCH mọi ảnh của tờ như "thu_mon". Sổ lệnh sản xuất có cột Hỏng vẫn là "so_lenh". Tờ Sổ kho bếp mà bảng Hàng huỷ để trống là "khac".
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:
-{"to": [{"loai": "<so_lenh, can_me, thu_mon hoặc khac>", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng; riêng thu_mon là danh sách mọi ảnh của tờ>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã nhìn thấy trên giấy, giấy không có mã thì để rỗng, KHÔNG tự điền mã từ danh sách bánh>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
+{"to": [{"loai": "<so_lenh, can_me, thu_mon, huy hoặc khac>", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng; riêng thu_mon, huy là danh sách mọi ảnh của tờ>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã nhìn thấy trên giấy, giấy không có mã thì để rỗng, KHÔNG tự điền mã từ danh sách bánh>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
 Số bị gạch và viết lại thì lấy số viết lại. Không đọc rõ thì để null."""
 
 
@@ -388,6 +389,16 @@ def anh_thu_mon(v, so_anh, dang_thu=()):
 		if (t.get("loai") == "thu_mon" or (t.get("loai") == "can_me" and gon(_chu(t.get("ten"))) in dang and not ma_that(t.get("ma_btp")))):
 			ra |= so or set(range(1, so_anh + 1))
 	return sorted(ra | (set(range(1, so_anh + 1)) - da_xep)) if ra else []
+
+
+def anh_huy(v, so_anh):
+	"""Số thứ tự các ảnh có giấy báo huỷ, để giay_huy đọc kỹ ở bước sau. Máy không nói ảnh nào thì lấy cả lô."""
+	ds, ra = v.get("to") if isinstance(v, dict) else None, set()
+	for t in (ds if isinstance(ds, list) else [])[:TO_TOI_DA]:
+		if isinstance(t, dict) and t.get("loai") == "huy":
+			n = t.get("anh")
+			ra |= {x for x in map(_nguyen, n if isinstance(n, list) else [n]) if x is not None and 1 <= x <= so_anh} or set(range(1, so_anh + 1))
+	return sorted(ra)
 
 
 def khoa_dong(x):
