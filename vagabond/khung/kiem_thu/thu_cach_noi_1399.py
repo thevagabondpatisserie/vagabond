@@ -158,12 +158,20 @@ def _suc_khoe():
 		return _chay({"tra_loi": tra, "chu_de": chu_de, "can_nguoi": False}, khach, **k)
 	for che_do in ("Tự động", "Duyệt tin quan trọng"):
 		for tra, khach, cd in (("Dạ bé dùng bánh này an toàn ạ.", ["Bé nhà mình dị ứng hạt ăn được không"], "hoi_vi"), ("Dạ bánh ít ngọt ạ.", ["Con mình di ung trung", "Bánh ngọt không"], "hoi_vi"),
-				("Dạ bánh này không có rượu ạ.", ["Bánh vị gì"], "hoi_vi"), ("Dạ bà bầu dùng được ạ.", ["Ăn được không"], "hoi_vi"), ("Dạ bên em giao đúng 9 giờ ạ.", ["Giao lúc nào"], "gio_giao")):
+				("Dạ bánh này không có rượu ạ.", ["Bánh vị gì"], "hoi_vi"), ("Dạ bà bầu dùng được ạ.", ["Ăn được không"], "hoi_vi"), ("Dạ dùng bánh này được ạ.", ["Mình đang bầu, ăn bánh này được không?"], "hoi_vi"), ("Dạ bên em giao đúng 9 giờ ạ.", ["Giao lúc nào"], "gio_giao"),
+				("Dạ 9 giờ sáng mai bên em giao bánh tới ạ.", ["Giao lúc nào em"], "gio_giao")):
 			goi, nk, cho, _ = thu(tra, khach, cd, che_do=che_do)
 			la("%s: %s" % (che_do, tra), (goi, len(cho), nk["buoc"]), ([], 1, "cho_duyet"))
 			dung("nói vì sao", "Sales xem rồi gửi" in cho[0]["ly_do_cho"])
 		for tra, khach, cd in (("Dạ bánh ít ngọt ạ.", ["Bánh ngọt không"], "hoi_vi"), ("Dạ tiệm giao từ 8 giờ đến 21 giờ mỗi ngày ạ.", ["Giao giờ nào"], "gio_giao")):
 			la("%s tự gửi: %s" % (che_do, tra), thu(tra, khach, cd, che_do=che_do)[0], [tra])
+	for c in ("mẹ bầu dùng được ko", "em dang bau 5 thang", "vợ mình mới sinh, đang cho con bú", "bé ko ăn được trứng", "mình tiểu đường", "ăn chay được không", "is it safe? I am pregnant", "có ruou ko"):
+		dung("sức khoẻ: " + c, SK.phai_sales_xem("Dạ bánh ít ngọt ạ.", [{"chieu": "Vào", "noi_dung": c}]))
+	for c in ("bánh cho bầu không khí ấm cúng", "Mình mua tặng mẹ", "bánh vị gì ngon"):
+		la("không phải sức khoẻ: " + c, SK.phai_sales_xem("Dạ bánh ít ngọt ạ.", [{"chieu": "Vào", "noi_dung": c}]), "")
+	for c in ("Dạ tầm 9 rưỡi bánh sẽ tới ạ", "Dạ chín giờ em ship ạ", "Dạ 2 tiếng nữa em giao tới ạ", "Dạ giao 8:00 - 21:00, đơn này 9h có mặt ạ", "Dạ tiệm giao từ 8 giờ đến 21 giờ, bánh của mình 15 giờ giao ạ"):
+		dung("hẹn giờ: " + c, SK.phai_sales_xem(c, []))
+	la("khung giờ giao chung", [SK.phai_sales_xem(c, []) for c in ("Dạ tiệm giao 8:00 - 21:00 ạ", "Dạ bên em giao từ 8h tới 21h ạ", "We deliver from 8am to 9pm")], ["", "", ""])
 	for c in ("Dạ bánh giao tới lúc 15:30 ạ", "Dạ em ship trong 2 tiếng ạ", "Dạ bên em giao 9h sáng mai ạ", "We can deliver by 5pm", "Dạ bánh giao trước 10h30 ạ"):
 		dung("hẹn giờ: " + c, SK.phai_sales_xem(c, []))
 	for c in ("Dạ tiệm mở cửa lúc 8 giờ ạ", "Dạ Quý khách muốn giao lúc mấy giờ ạ?", "Dạ phí giao 30.000đ ạ", "Dạ bánh để ngoài được 2 tiếng ạ"):

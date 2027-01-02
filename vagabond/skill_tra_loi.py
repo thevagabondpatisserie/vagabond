@@ -125,13 +125,19 @@ def thuc_ep(chu):
 # ---------------------------------------------------------------- chuyện sức khoẻ, hứa giờ giao: luôn chờ Sales
 # Codex #1488: lời khoá trong skill chỉ là lời dặn mô hình. Ý sửa trên app viết sai mà mô hình làm theo thì câu trấn an
 # dị ứng, câu hứa giờ giao tới khách rồi, quay lại bản cũ không lấy về được. Nên có cửa chặn bằng mã, không tuỳ mô hình.
-RE_SUC_KHOE = re.compile(r"dị ứng|di ung|allerg|không dung nạp|gluten|lactose|celiac|tiểu đường|tieu duong|ăn kiêng|diabet|"
-	r"rượu|\bruou\b|\bcồn\b|alcohol|\brum\b|\bliqueur\b|mang thai|mang bầu|bà bầu|\bba bau\b|có bầu|pregnan|cho con bú", re.I)
-# Hứa một giờ cụ thể ("giao đúng 9 giờ", "giao trong 2 tiếng"). Khung giờ tiệm giao ("giao từ 8 giờ đến 21 giờ") không tính.
-_MOC = r"\d{1,2}([:.]\d{2})?\s*(h\b|h\d{2}|giờ|g\b|phút|tiếng|:\d{2}|am\b|pm\b)"
-RE_HUA_GIO = re.compile(r"\b(giao|ship|gửi tới|có mặt)\b(?:(?!\btừ\b)[^.!?\n]){0,40}?\b(đúng|lúc|trước|trong|khoảng|sau|vào|kịp|tầm|cỡ|giao|ship) (vòng |lúc |đúng |khoảng )?" + _MOC
-	+ r"|\b(giao|ship) (hàng |bánh )?" + _MOC
-	+ r"|\b(deliver\w*|arrive\w*)\b[^.!?\n]{0,40}?\b(at|by|before|within|in) \d{1,2}", re.I)
+# Bắt rộng có chủ ý: nhận thừa chỉ tốn Sales một lần bấm, nhận thiếu là câu sai tới khách.
+RE_SUC_KHOE = re.compile(r"dị ứng|\bdi ung\b|allerg|không dung nạp|gluten|lactose|celiac|tiểu đường|\btieu duong\b|đường huyết|diabet|"
+	r"\bkiêng\b|\bkieng\b|ăn chay|thuần chay|\bvegan\b|rượu|\bruou\b|\bcồn\b|alcohol|\brum\b|\bliqueur\b|"
+	r"\b(bầu|bau)\b(?! (không khí|khong khi|trời|troi|chọn|chon|cử|cu)\b)|\bthai\b|pregnan|cho con bú|\bcho con bu\b|sữa mẹ|breast ?feed|sau sinh|"
+	r"\bbệnh\b|\bbenh\b|ngộ độc|\bngo doc\b|ngứa|mẩn|(không|ko|k|hông) ăn được (sữa|trứng|hạt|đậu|bơ|bột)|"
+	r"(ăn|dùng) [^.!?\n]{0,20}an toàn|an toàn (cho|với)", re.I)
+# Hẹn một giờ cụ thể: câu có chuyện giao hàng VÀ một mốc giờ, mốc đứng trước hay sau đều tính. Khung giờ giao chung
+# ("từ 8 giờ đến 21 giờ", "8:00 - 21:00") bỏ ra trước nên vẫn tự gửi.
+_SO_GIO = r"(\d{1,2}|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười( một| hai)?)"
+_MOC = _SO_GIO + r"\s*([:.]\d{2}\b|h\b|h\d{2}\b|giờ\b|gio\b|g\b|phút\b|tiếng\b|rưỡi\b|hours?\b|minutes?\b|[ap]\.?m\b|o'clock)( ?(rưỡi|\d{2}\b))?"
+RE_KHUNG_GIO = re.compile(r"(từ |from )?" + _MOC + r"( sáng| tối| trưa| chiều)? ?(đến|tới|-|to|until) ?" + _MOC, re.I)
+RE_MOC_GIO = re.compile(r"(?<![\d.,])" + _MOC + r"|\b(at|by|before|within) \d{1,2}\b", re.I)
+RE_GIAO = re.compile(r"\bgiao\b|\bship\b|gửi tới|có mặt|bánh [^.!?\n]{0,15}\b(tới|đến)\b|nhận được bánh|deliver|arrive", re.I)
 
 
 def _gon(chu):
@@ -143,7 +149,7 @@ def phai_sales_xem(chu, tin):
 	nói dị ứng ở tin trước thì câu tư vấn sau vẫn phải có người xem."""
 	if any(RE_SUC_KHOE.search(_gon(x)) for x in [chu] + [x.get("noi_dung") for x in tin or [] if x.get("chieu") == "Vào"]):
 		return "Có chuyện dị ứng, rượu hay sức khoẻ, Sales xem rồi gửi"
-	if RE_HUA_GIO.search(_gon(chu)):
+	if any(RE_GIAO.search(c) and RE_MOC_GIO.search(RE_KHUNG_GIO.sub(" ", c)) for c in re.split(r"[!?]+|\.(?!\d)", _gon(chu))):
 		return "Câu có hẹn giờ giao, Sales xem rồi gửi"
 	return ""
 
