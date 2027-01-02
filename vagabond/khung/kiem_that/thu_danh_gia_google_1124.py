@@ -195,6 +195,21 @@ def _():
 		la("trả lời xong, khách gỡ", (D.viec(chi), D.loi_khen(chi=chi)), ([], None))
 
 
+@ca("v1396 Việc cần làm ghi ai mở màn: mỗi người mỗi ngày một dòng, đếm số ở trang chủ thì không ghi")
+def _():
+	from vagabond import viec_can_lam as V
+
+	man = "kt-man-" + frappe.generate_hash(length=10)
+	dem = lambda: frappe.get_all("View Log", filters={"reference_name": man}, fields=["viewed_by", "reference_doctype"])
+	with patch.object(V, "MAN_VCL", man):
+		V.dem()
+		V.danh_sach()
+		la("đếm số, màn khác đọc danh sách", dem(), [])
+		V.danh_sach(mo=1)
+		V.danh_sach(loai="kiem_ke", mo="1")
+		la("một dòng, đúng người, giữ tên màn", [(x.viewed_by, x.reference_doctype) for x in dem()], [(frappe.session.user, "Vagabond Settings")])
+
+
 @ca("1124 đánh giá Google: đếm theo chip khớp danh sách, tìm có dấu phần trăm, sửa tay trên Desk bị chặn, vai lạ không xem được")
 def _():
 	hs = _hs()

@@ -255,7 +255,7 @@ Từ khoá: đánh giá Google, review Google, khách chấm sao, trả lời re
 | Sales, Marketing, quản lý | Đánh giá Google (/danh-gia-google) | [[Gửi lên Google]], [[Soạn lại]], [[Đọc lại từ Google]] |
 | Quản trị hệ thống | Đánh giá Google | [[Kết nối Google]] |
 
-Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 phút một lần và soạn sẵn câu trả lời.
+Hệ thống đọc đánh giá về app 15 phút một lần và soạn sẵn câu trả lời.
 
 **Các bước**
 1. Phân hệ Khách hàng, bấm [[Đánh giá Google]]. Đang ở Madeleine thì bấm nút ngôi sao trên đầu màn.
@@ -271,11 +271,12 @@ Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 ph
 | Google từ chối | Sửa câu, bỏ số điện thoại, đường link rồi gửi lại |
 
 **Lưu ý**
-- Đánh giá 1 tới 3 sao báo chuông cho Marketing, quản lý, giám đốc và nằm ở Việc cần làm của Marketing tới khi trả lời.
-- Chỉ đánh giá viết sau khi nối Google được soạn sẵn; đánh giá cũ thì bấm [[AI soạn]].
+- Đánh giá 1 tới 3 sao báo chuông cho Marketing, quản lý, giám đốc.
+- Đánh giá cần người trả lời nằm ở Việc cần làm của Marketing tới khi trả lời.
+- Đánh giá chưa trả lời từ cuối tháng 9/2026 đều được soạn sẵn; cũ hơn thì bấm [[AI soạn]].
 - Khách gỡ đánh giá thì app xoá lời khách theo quy định của Google.
 - Ảnh khách chụp hiện trên từng dòng, bấm vào để phóng to.
-- Bản 1217.
+- Bản 1396.
 
 ## Khách chê trên Google: mời nhắn Zalo rồi xử lý
 Từ khoá: khách chê Google, khiếu nại Google, voucher cho đánh giá xấu, nhắn riêng khách Google, một sao

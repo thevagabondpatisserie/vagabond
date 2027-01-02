@@ -7517,7 +7517,7 @@ async function scrVclList() {
   vgbCss();
   frame('Việc cần làm', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang gom việc của bạn...</div></div>');
   var kq;
-  try { kq = await api('vagabond.viec_can_lam.danh_sach', vclLoc); }
+  try { kq = await api('vagabond.viec_can_lam.danh_sach', { loai: vclLoc.loai, trang_thai: vclLoc.trang_thai, mo: 1 }); }
   catch (e) {
     frame('Việc cần làm', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' +
       h((e && e.message) || 'Không gom được việc') + '</div></div>');
@@ -35219,7 +35219,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1383';
+var APPVER = '1396';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

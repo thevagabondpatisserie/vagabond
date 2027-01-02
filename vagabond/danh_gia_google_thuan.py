@@ -168,7 +168,7 @@ def can_bao(d, moc):
 
 
 def can_soan(d, moc):
-	"""Máy có tự soạn sẵn không: đánh giá mới từ lúc nối, chưa trả lời, chưa có câu nào đang soạn."""
+	"""Máy có tự soạn sẵn không: đánh giá từ mốc này, chưa trả lời, chưa có câu nào đang soạn."""
 	return bool(moc and d.get("trang_thai") == CHUA and not str(d.get("nhap") or "").strip()
 		and str(d.get("tao_luc") or "") >= str(moc))
 
@@ -218,14 +218,20 @@ def can_nguoi(d, moc, cd):
 	if int(d.get("sao") or 0) <= SAO_THAP:
 		return not can_tu_gui(d, cd)
 	tu = (cd or {}).get("tu_khen") if (cd or {}).get("muc") in (KHEN, MOI) else ""
+	if not tu:
+		return False
+	# Khách khen trước lúc bật thì máy không bao giờ tự gửi: còn sót là việc của người (anh Việt 02/01/2027).
+	if str(d.get("tao_luc") or "") < str(tu):
+		return True
 	# Câu còn trống người soạn là máy chưa tới lượt soạn, chưa phải việc của ai.
-	return bool(tu and str(d.get("tao_luc") or "") >= str(tu) and d.get("nhap_boi") and not can_tu_gui(d, cd))
+	return bool(d.get("nhap_boi") and not can_tu_gui(d, cd))
 
 
 def moc_viec(moc):
-	"""Việc cần làm nhận đánh giá từ 30 ngày trước lúc nối Google, kẻo đánh giá mấy năm trước đổ ra hàng loạt."""
+	"""Việc cần làm nhận đánh giá từ 90 ngày trước lúc nối Google, bằng khoảng màn Đánh giá Google đang đếm, kẻo đánh giá
+	mấy năm trước đổ ra hàng loạt. Bản đầu lùi 30 ngày nên sót đánh giá cũ màn vẫn đếm (anh Việt 02/01/2027)."""
 	try:
-		return str(datetime.datetime.strptime(str(moc)[:19], "%Y-%m-%d %H:%M:%S") - datetime.timedelta(days=30))
+		return str(datetime.datetime.strptime(str(moc)[:19], "%Y-%m-%d %H:%M:%S") - datetime.timedelta(days=90))
 	except ValueError:
 		return ""
 

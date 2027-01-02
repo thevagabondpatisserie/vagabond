@@ -1944,7 +1944,7 @@ async function scrVclList() {
   vgbCss();
   frame('Việc cần làm', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang gom việc của bạn...</div></div>');
   var kq;
-  try { kq = await api('vagabond.viec_can_lam.danh_sach', vclLoc); }
+  try { kq = await api('vagabond.viec_can_lam.danh_sach', { loai: vclLoc.loai, trang_thai: vclLoc.trang_thai, mo: 1 }); }
   catch (e) {
     frame('Việc cần làm', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' +
       h((e && e.message) || 'Không gom được việc') + '</div></div>');

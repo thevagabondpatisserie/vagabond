@@ -258,7 +258,7 @@ def _quet(chi_nhanh=0):
 	kq = {"ho_so": len(ds), "loi": loi, "day_du": int(day_du)}
 	if not chi_nhanh:
 		kq["bao"] = _bao(tt.get("moc"))
-		kq["soan"] = _soan_san(tt.get("moc"))
+		kq["soan"] = _soan_san(T.moc_viec(tt.get("moc")))  # soạn cho mọi đánh giá đang là việc của Marketing
 		kq["tu_gui"] = _tu_gui()
 	return kq
 
@@ -286,7 +286,7 @@ def _bao(moc, chi=None):
 
 
 def _soan_san(moc, chi=None):
-	"""AI soạn sẵn cho đánh giá mới. Soạn hỏng thì ghi lại để không gọi lại mỗi 15 phút; nhân viên bấm Soạn lại."""
+	"""AI soạn sẵn cho đánh giá từ mốc này. Soạn hỏng thì ghi lại để không gọi lại mỗi 15 phút; nhân viên bấm Soạn lại."""
 	if not moc:
 		return 0
 	from vagabond.hop_thu_tro_ly import AiTamDung

@@ -432,14 +432,16 @@ def _doi_muc():
 @ca("v1171 Việc cần làm của Marketing: 1 tới 3 sao chưa trả lời, câu bị từ chối, câu khen máy phải để lại; trả lời xong thì hết, đánh giá cũ không đổ ra")
 def _viec_mkt():
 	moc = T.moc_viec("2026-12-28 23:00:00")
-	la("lùi 30 ngày; chưa nối thì trống", (moc, T.moc_viec(None), T.moc_viec("")), ("2026-11-28 23:00:00", "", ""))
+	la("v1396 lùi 90 ngày; chưa nối thì trống", (moc, T.moc_viec(None), T.moc_viec("")), ("2026-09-29 23:00:00", "", ""))
 	d = lambda **k: Doi(dict({"name": "DGG-1", "ten_dia_diem": "9 Phố Mẫu", "noi_dung": "Bánh khô", "trang_thai": T.CHUA, "sao": 2, "nhap": "Trân trọng cảm ơn.", "nhap_boi": "AI",
 		"tao_luc": "2026-12-28 09:00:00", "sua_luc": "2026-12-28 09:00:00"}, **k))
 	la("số sao khi chưa bật tự trả lời", [T.can_nguoi(d(sao=s), moc, {}) for s in (1, 2, 3, 4, 5)], [True, True, True, False, False])
 	la("đã trả lời, chờ Google, đã gỡ, bị từ chối", [T.can_nguoi(d(trang_thai=t), moc, {}) for t in (T.XONG, T.CHO, T.GO, T.TU_CHOI)], [False, False, False, True])
-	la("cũ, chưa nối", [T.can_nguoi(d(sua_luc="2026-11-28 22:59:59"), moc, {}), T.can_nguoi(d(), "", {})], [False, False])
+	la("cũ, chưa nối", [T.can_nguoi(d(sua_luc="2026-09-29 22:59:59"), moc, {}), T.can_nguoi(d(), "", {})], [False, False])
 	la("đang tự trả lời 4, 5 sao: máy gửi được, câu có hứa hẹn, Google chê, chưa soạn, viết trước lúc bật", [T.can_nguoi(d(sao=5, **k), moc, KHEN) for k in (
-		{}, {"nhap": "Xin tặng Quý khách một phần bánh."}, {"nhap_boi": "Google không nhận câu máy soạn"}, {"nhap": "", "nhap_boi": ""}, {"tao_luc": "2026-12-28 07:00:00", "nhap_boi": "A"})], [False, True, True, False, False])
+		{}, {"nhap": "Xin tặng Quý khách một phần bánh."}, {"nhap_boi": "Google không nhận câu máy soạn"}, {"nhap": "", "nhap_boi": ""}, {"tao_luc": "2026-12-28 07:00:00", "nhap": "", "nhap_boi": ""})], [False, True, True, False, True])
+	la("v1396 một, hai, ba sao viết sáu tuần trước khi nối vẫn là việc", [T.can_nguoi(d(sao=s, tao_luc="2026-11-08 15:00:00", sua_luc="2026-11-08 15:00:00", nhap="", nhap_boi=""), moc, KHEN) for s in (1, 2, 3)], [True] * 3)
+	dung("v1396 đánh giá là việc thì máy soạn sẵn câu, nhưng câu khen cũ máy không tự gửi", T.can_soan(d(sao=5, tao_luc="2026-11-22 16:00:00", nhap=""), moc) and not T.can_tu_gui(d(sao=5, tao_luc="2026-11-22 16:00:00"), KHEN))
 	la("bật mọi số sao thì máy lo cả 1 sao", T.can_nguoi(d(), moc, MOI_SAO), False)
 	ds = [d(), d(name="DGG-2", trang_thai=T.TU_CHOI, noi_dung=""), d(name="DGG-3", sao=5)]
 	with um.patch.object(D, "_doc_tt", lambda: {"moc": "2026-12-28 23:00:00"}), um.patch.object(D, "_doc_tu_gui", lambda: {}), um.patch.object(frappe, "get_all", lambda *a, **k: ds, create=True):
@@ -453,6 +455,26 @@ def _viec_mkt():
 	la("ai thấy", [V.thay_duoc("danh_gia_google", {r}) for r in ("Marketing", "Sales User", "Kho", "Giám đốc")], [True, False, False, False])
 	dung("nhãn và màu trạng thái", all(t in V.NHAN_TT and t in V.MAU_TT for t in ("cho_tra_loi", "gg_tu_choi")))
 	dung("Marketing mở được màn", "Marketing" in D.VAI and "Marketing" in D.VAI_BAO)
+
+
+@ca("v1396 ghi lượt mở màn Việc cần làm: mỗi người một dòng một ngày; ghi hỏng thì màn vẫn mở")
+def _ghi_mo():
+	from vagabond import viec_can_lam as V
+	so, loi = [], []
+
+	class Dong(dict):
+		flags = type("Co", (), {"ignore_links": False})()
+
+		def insert(self, **k):
+			so.append((self["viewed_by"], self["reference_name"], self.flags.ignore_links))
+	co = lambda dt, loc: any(x[0] == loc["viewed_by"] for x in so)
+	with um.patch.object(frappe.db, "exists", co, create=True), um.patch.object(frappe, "get_doc", lambda d: Dong(d), create=True), um.patch.object(V, "nowdate", lambda: "2027-01-02"), \
+			um.patch.object(frappe, "log_error", lambda *a, **k: loi.append(1), create=True):
+		for ng in ("a@mau.vn", "a@mau.vn", "b@mau.vn"):
+			V._ghi_mo(ng)
+		la("hai người, hai dòng", so, [("a@mau.vn", V.MAN_VCL, True), ("b@mau.vn", V.MAN_VCL, True)])
+		with um.patch.object(frappe.db, "exists", lambda *a: 1 / 0, create=True):
+			la("hỏng thì nuốt lỗi, ghi lại", (V._ghi_mo("c@mau.vn"), len(loi)), (None, 1))
 
 
 @ca("v1171 Khách gửi lời khen: chỉ câu khen tiếng Việt, không ý chê, không số điện thoại; một ngày một câu cho cả tiệm, hôm sau đổi")

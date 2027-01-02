@@ -1085,9 +1085,25 @@ MAU_TT = {
 }
 
 
+MAN_VCL = "man:viec-can-lam"
+
+
+def _ghi_mo(nguoi):
+	"""Ghi người này hôm nay có mở màn Việc cần làm (anh Việt 02/01/2027: "chả ai check cái ô đấy cả"). Mỗi người mỗi ngày
+	một dòng View Log, như Đơn hàng Madeleine ghi ai đã mở đơn. Ghi hỏng thì màn vẫn mở."""
+	try:
+		loc = {"reference_doctype": "Vagabond Settings", "reference_name": MAN_VCL, "viewed_by": nguoi}
+		if not frappe.db.exists("View Log", dict(loc, creation=[">=", nowdate()])):
+			d = frappe.get_doc(dict(loc, doctype="View Log"))
+			d.flags.ignore_links = True  # tên màn không phải một chứng từ: để Frappe kiểm liên kết thì nó đổi thành tên Cài đặt
+			d.insert(ignore_permissions=True)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "viec_can_lam: ghi luot mo loi")
+
+
 @frappe.whitelist()
-def danh_sach(loai="", trang_thai=""):
-	"""Việc đang chờ NGƯỜI ĐANG ĐĂNG NHẬP, đã lọc theo ma trận phân luồng."""
+def danh_sach(loai="", trang_thai="", mo=0):
+	"""Việc đang chờ NGƯỜI ĐANG ĐĂNG NHẬP, đã lọc theo ma trận phân luồng. mo=1: chính màn Việc cần làm vừa được mở."""
 	from vagabond.ban_hang import QUYEN_BAN_HANG, _kiem_quyen
 
 	nguoi = frappe.session.user
@@ -1102,6 +1118,8 @@ def danh_sach(loai="", trang_thai=""):
 		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or _co_viec_xe(nguoi) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai) or _viec_chu_ky(nguoi)):
 			_kiem_quyen()
 		chi_viec_giao = True
+	if str(mo) == "1":
+		_ghi_mo(nguoi)
 	kho = _kho_cua(nguoi)
 	bp = _bo_phan(nguoi)
 
