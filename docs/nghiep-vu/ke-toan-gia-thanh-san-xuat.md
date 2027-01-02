@@ -38,7 +38,7 @@ Lưu ý khi đọc màn Giá vốn tạm tính (`vagabond/gia_von_tam.py`):
 Làm đủ từng dòng. Dòng nào không làm được thì ghi rõ trong câu trả lời.
 
 1. **Đúng mã, đúng cỡ, đúng bản.** Mã đang bán, size, công thức mặc định, ngày hiệu lực. Mọi dòng con trỏ đúng bản hiện hành.
-2. **Đủ dòng.** Có thân bánh, kem, trang trí, bao bì theo đúng loại bánh. Dòng nào không có số lượng?
+2. **Đủ dòng.** Có thân bánh, kem, trang trí, bao bì theo đúng loại bánh. Bánh ổ bán mang đi mà công thức chưa có hộp và đế thì con số đó chưa phải giá vốn bánh: báo riêng "ruột bánh" và "ruột bánh cộng hộp, đế". Dòng nào không có số lượng?
 3. **Khối lượng khớp.** Cộng gram các phần trong một bánh rồi so với khối lượng bánh. Một mẻ ra không được nhiều hơn tổng nguyên liệu cho vào (trừ món ngậm nước khi nấu, phải có giải thích).
 4. **Sản lượng mẻ.** "Một mẻ ra được" là phần dùng được sau hao, do cân thật hay do cộng lại? Ô cân thật bỏ trống nghĩa là số tính, không phải bằng chứng.
 5. **Hao chỉ tính một lần.** Hao nằm ở định lượng bánh cha, hay ở sản lượng mẻ, hay ở phần trăm hao. Đã có ở một chỗ thì không thêm ở chỗ khác.
@@ -83,6 +83,7 @@ Trợ lý AI được đọc, tính, đối chiếu, soạn sẵn. Ghi lên hệ
 ### Được ghi gì
 - Chỉ nguyên liệu và bán thành phẩm. Bao bì chỉ ở công thức bánh thành phẩm. Ngoại lệ: hộp bánh theo mùa ghi được đúng các bánh con đã khai ở định mức hộp. Không ghi dụng cụ, tài sản, dịch vụ, văn phòng phẩm.
 - Bao bì trừ ở kho bếp nếu còn tồn, không thì trừ ở kho nhận bánh.
+- Mỗi cái hộp chỉ đi một đường. Hộp, đế luôn theo bánh thì nằm trong công thức. Túi, hộp giao thêm lúc bán thì khai ở Xuất kho phục vụ bán hàng. Xem "Hộp bánh đi đường nào" ở mục 11.
 
 ### Cách ghi số
 - Gram hoặc cái, không ghi ML. Chất lỏng cũng cân gram.
@@ -105,6 +106,8 @@ Trợ lý AI được đọc, tính, đối chiếu, soạn sẵn. Ghi lên hệ
 3. Đọc lại sau khi ghi: bản mới là mặc định; từng dòng, sản lượng, đơn vị đúng; dấu không bung còn nguyên; không công thức cha đang bật nào còn trỏ bản cũ.
 4. Chờ máy tính lại công thức cha vài phút rồi mới đọc giá.
 5. Lệnh sản xuất đang mở vẫn theo bản cũ: liệt kê và hỏi có lập lại không.
+6. Ghi nhật ký sửa công thức: ngày, mã, bản cũ sang bản mới, dòng nào đổi từ bao nhiêu thành bao nhiêu, căn cứ (phiếu cân, người xác nhận), ai cho ghi. Nhật ký có định lượng thật nên giữ ở skill nội bộ, không chép vào repo công khai.
+7. Nhắn Zalo các bên liên quan: bếp đang làm món đó (món nào, đổi gì, từ mẻ nào; không nêu giá vốn), kế toán kho và giá thành (kèm mã bản công thức). Đổi dòng hộp, đế thì báo thêm người lập phiếu Xuất kho phục vụ bán hàng. Chưa ghi nhật ký và chưa nhắn thì chưa xong việc (giám đốc chốt 01/01/2027).
 
 ### Soát phiếu bếp
 Hỏi gọn một lần, theo từng món: mã nào; cân trước hay sau nướng; thịt quả hay cả trái; một mẻ ra bao nhiêu; dùng cho bánh nào, mỗi bánh bao nhiêu gram; đây là công thức dùng luôn hay tạm tới khi hết nguyên liệu cũ. Đủ số mới xin ghi, gom một lần.
@@ -132,6 +135,7 @@ Hỏi gọn một lần, theo từng món: mã nào; cân trước hay sau nư�
 - Máy tự ghi phần còn thiếu lúc 23:35, chỉ khi ô "Máy tự ghi sản xuất từ ngày" trong Cài đặt đã có ngày và ngày đó đã tới; ô trống là tắt. Kế hoạch bật là 01/01/2027: đọc ô này và nhật ký đêm trước rồi mới tin là máy đã ghi. Sáng sau đọc bảng lý do chưa ghi: chưa đủ nguyên liệu, bánh nằm kho khác, còn lệnh mở, chưa rõ trước hay sau khi đếm, chưa có công thức. Không chạy bù cho ngày trước 01/01/2027: đây là luật giám đốc chốt, tách khỏi ngày bật máy.
 - Phiếu máy ghi là theo công thức, không phải số cân. Với phiếu bếp hoàn tất, hai ô kế hoạch và thực tế bằng nhau chưa chứng minh bếp không cân: so số nhập kho với số trên lệnh. Không dùng nó để kết luận bếp làm đúng định lượng. Chỉ kiểm kê mới đo được hao.
 - Hoá đơn thiếu hàng vẫn ghi doanh thu, đánh dấu chưa trừ kho, máy trừ bù khi có hàng. Không chặn bán, ghi sổ hay xuất hoá đơn.
+- Hoá đơn sỉ trừ kho theo kho của từng dòng. Một dòng thiếu hàng ở kho nào thì phần trừ bù cũng phải ở đúng kho đó: soát kho từng dòng, không chỉ kho chung của hoá đơn.
 - Trước khi lập lệnh bù: xem đã đếm kho chưa. Đếm xong rồi mới bù cho lúc trước khi đếm là trừ hai lần.
 - Phiếu ghi lùi ngày: tồn và lô xét theo ngày ghi sổ, không theo hôm nay.
 - Bếp xin từ kho tổng theo nguyên chai, nguyên bao; kho giao bao nhiêu ghi bấy nhiêu, không ghi phần lẻ công thức cần.
@@ -175,6 +179,18 @@ Khi thấy thiếu lớn, tìm theo thứ tự: đơn vị hoặc quy đổi; đ
 
 Bảng này là luật. App đi đúng bảng hay không còn tuỳ ngày bật hạch toán kho trong Cài đặt và loại phiếu, nên chốt tháng đọc bút toán thật, không suy từ bảng. Xuất huỷ không chuyển sang 811 (kế toán trưởng chốt 29/12/2026).
 
+### Hộp bánh đi đường nào
+| Trường hợp | Đường trừ kho | Tài khoản |
+|---|---|---|
+| Hộp, đế là một phần của bánh nhập kho | Dòng trong công thức | 621, qua 154, 1551, bán thì vào 632 |
+| Túi, hộp, ruy băng đưa thêm lúc bán | Xuất kho phục vụ bán hàng | 6412 |
+
+- Căn cứ: 621 là vật liệu dùng trực tiếp làm ra sản phẩm; 6412 là vật liệu đóng gói khi giữ gìn, tiêu thụ. Ranh giới là bánh nhập kho đã gồm hộp hay chưa. Hộp nằm trong công thức là luật QT-41. Hộp thật ra mới đóng lúc giao thì cách ghi này cần kế toán trưởng xác nhận (mục 16).
+- Màn Xuất kho phục vụ bán hàng lấy tồn sổ trừ số đếm còn lại. Hộp vừa có trong công thức vừa đưa thêm lúc bán thì số chênh là phần đưa thêm, chỉ khi mọi mẻ đã ghi sổ trước lúc đếm. Mẻ chưa ghi mà đã khai ở màn này thì lúc ghi mẻ hộp bị trừ lần hai.
+- Hộp trừ lúc ghi mẻ nhưng bánh chưa đóng hộp thì đếm hộp sẽ thừa so với sổ, gần bằng số bánh còn tồn. Giải thích phần này trước, chưa ghi thừa kiểm kê.
+- Huỷ bánh mà hộp còn dùng được: giá vốn bánh huỷ đang gồm cả hộp. Ghi rõ số hộp thu lại để kế toán xử, không lặng lẽ cất hộp lên kệ.
+- Ngày đổi từ 6412 sang công thức: giá vốn tăng, chi phí bán hàng giảm. So lãi gộp với tháng trước phải nói rõ phần do đổi cách ghi. Không ghi lại kỳ cũ.
+
 ### Công thức tính
 - Giá thành sản xuất trong kỳ = dở dang đầu kỳ + chi phí phát sinh trong kỳ - dở dang cuối kỳ - phế liệu thu hồi - phần vượt mức bình thường.
 - Giá thành đơn vị = giá thành của mã / số lượng đạt nhập kho.
@@ -187,7 +203,38 @@ Bảng này là luật. App đi đúng bảng hay không còn tuỳ ngày bật 
 - Chi phí chung cố định phân bổ theo công suất bình thường; tháng làm ít thì phần không phân bổ ghi vào chi phí trong kỳ, không dồn vào giá bánh. Chi phí chung biến đổi phân bổ hết theo thực tế.
 - Nguyên liệu, công, hao vượt mức bình thường không vào giá gốc.
 - Chi phí bán hàng, quản lý không vào giá thành.
-- Các điểm này lấy từ nguồn thứ cấp. Mở văn bản gốc trước khi dùng cho báo cáo tài chính hay tờ khai thuế.
+- Nhiều sản phẩm ra từ một lượt mà không tách được chi phí thì phân bổ theo một tiêu thức dùng đều các kỳ. Phụ phẩm bán hay dùng lại được thì tính theo giá trị thuần và trừ khỏi giá thành món chính.
+- Thông tư 99/2025: nguyên liệu, công vượt mức bình thường và chi phí chung cố định không phân bổ ghi thẳng Nợ 632 trong kỳ, không qua 154. Hao hụt, mất mát đã có quyết định xử lý cũng vào 632, sau khi trừ phần bắt bồi thường.
+
+### Thuế và hồ sơ
+Đọc ngày 01/01/2027. Đây là chỗ cơ quan thuế hỏi: thiếu giấy thì chi phí bị loại dù bút toán đúng. Kế toán giá thành gom hồ sơ, kế toán trưởng quyết cách kê khai.
+
+| Việc | Thuế thu nhập doanh nghiệp | Thuế GTGT và hoá đơn | Hồ sơ phải có |
+|---|---|---|---|
+| Huỷ bánh, nguyên liệu hỏng, hết hạn | Được trừ theo giá vốn, trừ phần đã lập dự phòng [1] | Đầu vào được khấu trừ khi tổn thất không được bồi thường và có hồ sơ [3]. Quy định không gọi tên hàng hết hạn: xem mục 16. Huỷ bỏ thì không phải bán hàng; bán phế liệu thì lập hoá đơn | Quyết định huỷ; biên bản kiểm kê ghi nguyên nhân, chủng loại, số lượng, giá trị, cách xử lý, có người đại diện pháp luật xác nhận; quyết định lập hội đồng; quyết định xử lý của hội đồng [2] |
+| Huỷ phế liệu, phế phẩm phát sinh trong sản xuất | Được trừ [1] | Như trên | Biên bản xác định việc huỷ, có người đại diện pháp luật xác nhận [2] |
+| Tổn thất do thiên tai, dịch bệnh, bất khả kháng | Phần không được bồi thường được trừ | Như trên | Biên bản kiểm kê ghi giá trị, nguyên nhân, trách nhiệm; bảng nhập xuất tồn; hồ sơ bảo hiểm, bồi thường nếu có [2] |
+| Hao trong mức bình thường | Nằm trong giá thành | Hao hụt tự nhiên được khấu trừ. Pháp luật có định mức cho mặt hàng đó thì phần vượt không được khấu trừ [3] | Công thức đã duyệt, phiếu cân mẻ, bảng so thực dùng với định mức |
+| Hao vượt mức, kiểm kê thiếu chưa rõ nguyên nhân | Chưa coi là được trừ cho tới khi đủ biên bản, nguyên nhân, trách nhiệm. Gắn cờ loại trừ | Chưa chốt, xem mục 16 | Biên bản xử lý kiểm kê đủ chữ ký |
+| Hàng tặng, hàng mẫu, khuyến mại; tiêu dùng nội bộ không phục vụ sản xuất, kinh doanh | Theo đúng mục đích và chứng từ | Phải lập hoá đơn [4]. Tặng, tiêu dùng nội bộ tính thuế theo giá hàng cùng loại; khuyến mại đúng luật thương mại thì giá tính thuế bằng 0. Đầu vào của hàng tặng, khuyến mại được khấu trừ [3] | Phiếu xuất có mã lý do, người duyệt; chương trình khuyến mại |
+| Hàng của tiệm xuất dùng phục vụ sản xuất, kinh doanh (ví dụ thử công thức) | Theo đúng mục đích và chứng từ | Được loại khỏi tiêu dùng nội bộ: không tính thuế đầu ra, không phải lập hoá đơn [3] [4] | Phiếu xuất ghi rõ mục đích, món, người dùng, người duyệt |
+| Chuyển kho, xuất nguyên liệu, bán thành phẩm để làm tiếp | Chưa phát sinh chi phí được trừ riêng | Không tính thuế, không lập hoá đơn khi trong cùng cơ sở kinh doanh [3] [4] | Phiếu chuyển kho, phiếu sản xuất |
+
+- Xếp mục đích trước, rồi mới quyết hoá đơn: phục vụ sản xuất, kinh doanh; cho khách; hay cho cá nhân dùng. Phiếu không ghi mục đích thì hỏi người lập, không tự lập hoá đơn cũng không tự bỏ qua.
+- Ảnh và phiếu xuất huỷ trên app là chứng cứ kèm theo, chưa thay được bộ hồ sơ ở dòng đầu.
+- Giá nhập kho là giá trước thuế khi thuế đầu vào được khấu trừ. Khoản không được khấu trừ thì hỏi kế toán trưởng đưa vào giá gốc hay chi phí, không tự cộng.
+- Trả không dùng tiền mặt, ngưỡng 5 triệu đồng: xét từng lần mua, và cộng các lần mua cùng một người bán trong cùng một ngày. Tổng ngày từ 5 triệu mà trả tiền mặt thì hai điều kiện xét riêng đều hỏng: chi phí không được trừ (thuế thu nhập) [1] và thuế đầu vào không được khấu trừ (GTGT, Điều 26 khoản 3) [3]. Vì vậy soát tổng mua theo nhà cung cấp, theo ngày, không chỉ nhìn từng hoá đơn.
+- Định mức trong công thức là căn cứ giải trình với cơ quan thuế. Vì vậy mỗi lần đổi phải còn bản cũ, ngày, căn cứ và người duyệt; không sửa lùi định mức cho khớp số đã dùng.
+- Chi phí bị loại khi tính thuế vẫn ghi sổ đúng bản chất. Không đổi tài khoản để được trừ.
+
+Nguồn và mức đã đọc:
+- Chuẩn mực số 02: [bản chép toàn văn Quyết định 149/2001/QĐ-BTC](https://luatminhkhue.vn/van-ban/quyet-dinh-so-149-2001-qd-btc.aspx), đoạn 05 tới 12 và 24.
+- Thông tư 99/2025/TT-BTC: mới đọc bài chép lại về [621](https://amis.misa.vn/257663/tai-khoan-621-theo-thong-tu-99/), [627](https://ketoanleanh.edu.vn/kinh-nghiem-ke-toan/tai-khoan-627-chi-phi-san-xuat-chung-theo-thong-tu-99-2025-tt-btc.html), [632](https://ketoanleanh.edu.vn/kinh-nghiem-ke-toan/tai-khoan-632-gia-von-hang-ban-theo-thong-tu-99-2025-tt-btc.html), [641](https://esaudit.com.vn/tai-khoan-641.html); chưa đọc phụ lục gốc.
+- [1] Nghị định 320/2025/NĐ-CP, Điều 9 khoản 1 điểm c (trả không dùng tiền mặt) và điểm i (huỷ hàng, phế phẩm): đọc qua [bản hợp nhất 74/2026](https://echat.vn/vi/van-ban/law/74-2026-vbhn-nd-btc) do trang ngoài nhận dạng chữ, số điểm có thể lệch; chưa đối chiếu bản gốc.
+- [2] [Thông tư 20/2026/TT-BTC](https://luatvietnam.vn/thue/thong-tu-20-2026-tt-btc-quy-dinh-chi-tiet-luat-thue-thu-nhap-doanh-nghiep-428454-d1.html), Điều 3 khoản 7 và khoản 9 điểm g, i; áp dụng từ kỳ tính thuế 2025.
+- [3] [Nghị định 181/2025/NĐ-CP](https://thuvienphapluat.vn/van-ban/Thue-Phi-Le-Phi/Nghi-dinh-181-2025-ND-CP-huong-dan-Luat-Thue-gia-tri-gia-tang-646124.aspx), Điều 6, Điều 23 khoản 1, khoản 7 và Điều 26 khoản 3. Nghị định 144/2026/NĐ-CP sửa từ 20/06/2026; các bản tóm tắt đã đọc không thấy sửa những điểm này.
+- [4] Nghị định 254/2026/NĐ-CP (Công báo số 402 ngày 16/07/2026), Điều 4 khoản 1 và Điều 7 khoản 8; hiệu lực 01/07/2026, thay Nghị định 123/2020 và 70/2025.
+- Trước khi dùng cho tờ khai hay báo cáo tài chính: mở văn bản gốc, kiểm còn hiệu lực và có văn bản sửa đổi không.
 
 ### Chốt tháng, theo thứ tự
 1. Món có bán mà chưa có công thức: về 0 hoặc có danh sách.
@@ -197,7 +244,7 @@ Bảng này là luật. App đi đúng bảng hay không còn tuỳ ngày bật 
 5. Giá: phiếu nhập giá 0, hoá đơn chưa về, giá lệch lớn, việc tính lại giá còn chờ hoặc lỗi.
 6. Tồn âm; tồn có lượng không có tiền; tồn có tiền không có lượng.
 7. So thực dùng với định mức, giải thích các dòng lớn nhất.
-8. Tập hợp 621, 622, 627 theo bếp; xác định dở dang và phần vượt mức.
+8. Tập hợp 621, 622, 627 theo bếp; xác định dở dang và phần vượt mức. Soát đủ hồ sơ huỷ, biên bản kiểm kê theo phần Thuế và hồ sơ; khoản thiếu giấy thì gắn cờ.
 9. Lập đề nghị kết chuyển, kèm bảng tính. Kế toán trưởng duyệt và ghi.
 10. Đối chiếu bốn cặp: sổ kho với sổ cái 152, 1551; 621 với phiếu sản xuất; dư 154 với dở dang cuối kỳ; 632 với hoá đơn đã trừ kho.
 11. So giá thành từng mã với tháng trước và giá công thức; giải thích chênh lớn. Khoá kỳ ngày 10 tới 15 tháng sau.
@@ -252,6 +299,10 @@ Báo giám đốc gọn: việc đã xử, số tiền ảnh hưởng, việc c�
 | Phiếu bếp ghi mẻ ra chưa bằng nửa lượng cho vào | Hỏi lại cân; có thể ghi nhầm số của một phần. Chưa ghi công thức |
 | Giá nguyên liệu bằng 0 | Báo thiếu giá, tìm hoá đơn; không tính món đó rẻ |
 | Kiểm kê thừa số tiền rất lớn | Kiểm quy đổi và đơn vị gõ; chưa ghi sổ |
+| Bánh ổ bán mang đi, công thức không có dòng hộp | Báo "ruột bánh", nói rõ chưa gồm hộp, đế; đề nghị thêm dòng. Chưa gọi là giá vốn bánh |
+| Vừa thêm hộp vào công thức, cửa hàng vẫn khai hộp đó ở Xuất kho phục vụ bán hàng | Soát mẻ đã ghi trước lúc đếm chưa; phần của bánh không khai lại, chỉ khai phần đưa thêm |
+| Mua một nhà cung cấp hai lần trong ngày, mỗi lần 3 triệu, trả tiền mặt | Cộng lại là 6 triệu: gắn cờ cả chi phí lẫn thuế đầu vào, báo kế toán trưởng |
+| Cuối tháng có nhiều phiếu huỷ bánh, chỉ có ảnh | Bút toán vẫn 6328; liệt kê giấy còn thiếu, gắn cờ thuế, đưa kế toán trưởng. Không nói "đã được trừ thuế" |
 
 ## 16. Chưa chốt, không tự áp
 
@@ -259,5 +310,10 @@ Báo giám đốc gọn: việc đã xử, số tiền ảnh hưởng, việc c�
 2. Cách tính dở dang cuối kỳ và mức hao bình thường theo từng nhóm bánh.
 3. Bút toán 622, 627 theo Thông tư 99 và hồ sơ đi kèm.
 4. Chặn bán món mới chưa có công thức: mới thống nhất hướng, chưa làm.
+5. Hộp trong công thức nhưng mới đóng lúc giao: giữ 621 hay ghi 6412; cách xử số hộp thu lại khi huỷ bánh.
+6. Huỷ bánh hằng ngày: gom một bộ hồ sơ theo tháng hay mỗi lần một bộ; phiếu của app cần thêm giấy nào.
+7. Thuế GTGT đầu vào của hàng hết hạn phải huỷ, hao vượt định mức nội bộ, kiểm kê thiếu không rõ nguyên nhân: Nghị định 181 không gọi tên từng trường hợp. Hỏi kế toán trưởng, cần thì hỏi cơ quan thuế bằng văn bản.
+8. Chụp ảnh, mời đối tác nếm, ăn ca: xếp vào phục vụ sản xuất, kinh doanh (không lập hoá đơn), hàng mẫu, hay tiêu dùng nội bộ (lập hoá đơn). Quy định chia theo mục đích nhưng không gọi tên ba việc này.
+9. Mức hao được trừ khi tính thuế thu nhập: chưa tìm thấy mức do nhà nước ấn định cho bánh. Các bài viết nói khác nhau về định mức doanh nghiệp tự ban hành, nên chưa áp.
 
 Chỗ tài liệu đang lệch: sổ tay kho còn ghi hao hụt ngoài định mức chuyển sang 811, trong khi luật mới là giữ 6328; sổ tay Giá vốn tạm tính ghi "chưa gồm bao bì" trong khi máy cộng cả dòng bao bì có trong công thức.
