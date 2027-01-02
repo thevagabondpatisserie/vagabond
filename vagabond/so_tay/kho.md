@@ -446,7 +446,7 @@ Phiếu điều chuyển ghi sổ là hàng đã vào kho bạn trong sổ. Ch�
 - Mỗi món một dòng, gồm cả phần kho giao dư số xin.
 - Khai thiếu: máy lập phiếu trả về kho giao. Khai thừa: thủ kho đối chiếu.
 - Đã xác nhận thì không xác nhận đè. Khai sai thì báo thủ kho.
-- Phiếu về Kho D1, Kho NVHTN ghi sổ quá 2 giờ chưa xác nhận: app báo người giữ kho đó, gộp theo kho, mỗi phiếu một lần, từ 7 giờ tới 21 giờ. Nhóm Zalo không nhận tin này.
+- Phiếu về Kho D1, Kho NVHTN ghi sổ quá 2 giờ chưa xác nhận: app báo riêng người giữ kho, mỗi phiếu một lần, từ 7 giờ tới 21 giờ.
 - Khai thiếu thì phần thiếu tự quay lại chờ giao trên phiếu xin, không phải xin lại.
 - Quá 48 giờ không ai báo thiếu thì máy tự đóng. Đếm thấy lệch vẫn bấm [[Khai số đếm lệch]].
 

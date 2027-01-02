@@ -807,7 +807,7 @@ Tên đúng như trong hộp Chọn tin nhận.
 | 23:55 | Đã ghi sổ mà chưa xuất hoá đơn điện tử | Kế toán |
 | 02:00 | Đơn có hoá đơn trùng (doanh thu tính đôi) | Kế toán |
 | Mỗi 15 phút | Đặt bàn còn 3 giờ mà chưa xác nhận | Bán hàng, cửa hàng |
-| Mỗi giờ, 7 giờ tới 21 giờ | Hàng chuyển tới quá 2 giờ chưa xác nhận (tin gộp) | Người giữ kho, chỉ trong app |
+| Mỗi giờ | Hàng chuyển tới quá 2 giờ chưa xác nhận | Chỉ trong app |
 | Mỗi giờ | Hồ sơ quá 24 giờ chưa ai gọi | Nhân sự |
 | Mỗi giờ | Hồ sơ quá 3 ngày chưa ai gọi | Ban giám đốc |
 
