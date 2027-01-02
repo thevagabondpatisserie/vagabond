@@ -544,16 +544,26 @@ var SD_GUI = {
   'vagabond.tra_ncc.luu': 'phieu', 'vagabond.nhan_hang.tao_phieu': 'don', 'vagabond.tiec.xuat_nvl': 'hop_dong'
 };
 var SD_GUI_NHO = {};
+/* Cửa có bước xem trước theo tồn kho: giữ cả nội dung lần gửi chưa rõ kết quả, để bấm lại gửi đúng y nội dung đó. */
+var SD_GUI_GIU = { 'vagabond.xuat_kho.luu_xuat_huy': 1 };
+function sdKhoaGui(m, a) { return 'vgbMaGui:' + sdNguoi() + ':' + m + ':' + (SD_GUI[m] && a ? a[SD_GUI[m]] || '' : ''); }
+function sdDocGui(k) {
+  var ls = sdKho(), r = SD_GUI_NHO[k];
+  if (!r && ls) { try { r = JSON.parse(ls.getItem(k) || 'null'); } catch (e) { r = null; } }
+  return r && r.luc > Date.now() - 864e5 ? r : null;
+}
+/* Nội dung lần gửi trước chưa biết máy chủ đã ghi chưa; null khi không có. */
+function sdGuiDo(m, a) { var r = sdDocGui(sdKhoaGui(m, a)); return (r && r.nd) || null; }
 function sdMaGui(m, a) {
   if (!Object.prototype.hasOwnProperty.call(SD_GUI, m)) return null;
-  var k = 'vgbMaGui:' + sdNguoi() + ':' + m + ':' + (SD_GUI[m] && a ? a[SD_GUI[m]] || '' : ''), ls = sdKho(), r = SD_GUI_NHO[k];
-  if (!r && ls) { try { r = JSON.parse(ls.getItem(k) || 'null'); } catch (e) { r = null; } }
-  if (!r || !(r.luc > Date.now() - 864e5)) {
+  var k = sdKhoaGui(m, a), ls = sdKho(), r = sdDocGui(k);
+  if (!r) {
     var b = '';
     try { var u = new Uint8Array(12); crypto.getRandomValues(u); for (var i = 0; i < 12; i++) b += (u[i] + 256).toString(16).slice(1); }
     catch (e2) { b = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
     r = { ma: 'g' + Date.now().toString(36) + '-' + b, luc: Date.now() };
   }
+  if (SD_GUI_GIU[m]) { r.nd = {}; sdGan(r.nd, a); }
   SD_GUI_NHO[k] = r;
   try { if (ls) ls.setItem(k, JSON.stringify(r)); } catch (e3) { }
   return { k: k, ma: r.ma };

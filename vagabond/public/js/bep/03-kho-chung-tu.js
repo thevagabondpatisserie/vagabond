@@ -570,11 +570,18 @@ async function scrXkHuyNew() {
     if (XK.giay) gui.giay = XK.giay.ten;
     var ds = XK.gio.slice(0, 8).map(function (d) { return '- ' + (d.ten || d.ma) + ': ' + vxSo(d.sl) + ' ' + (d.dvt || ''); });
     if (XK.gio.length > 8) ds.push('- và ' + (XK.gio.length - 8) + ' món khác');
-    var soMon = XK.gio.length;
+    var soMon = XK.gio.length, CUA = 'vagabond.xuat_kho.luu_xuat_huy', dang = sdGuiDo(CUA, gui);
     this.disabled = true;
     try {
-      var hoi = { kho: gui.kho, dong: gui.dong };
-      var xem = (await api('vagabond.xuat_kho.xem_xuat_huy', hoi)) || {};
+      /* Lần bấm trước rớt mạng, chưa biết đã ghi chưa: gửi lại đúng nội dung đã đồng ý, kể cả lúc làm mẻ. Xem trước lại
+         theo tồn kho mới thì ra câu hỏi khác, thành một phiếu khác cho cùng một mẻ. */
+      if (dang && xkCungPhieu(dang, gui)) return xkXongHuy(await api(CUA, dang));
+      var hoi = { kho: gui.kho, dong: gui.dong }, xem;
+      try { xem = (await api('vagabond.xuat_kho.xem_xuat_huy', hoi)) || {}; }
+      catch (e) {
+        if (dang && e && e.status >= 400 && e.status < 500) e.message = 'Lần bấm trước rớt mạng, có thể đã ghi xong. Xem danh sách Xuất huỷ trước khi lập lại. ' + (e.message || '');
+        throw e;
+      }
       if ((xem.lan_dem || []).length) {
         var luc = await hoiChon('Mẻ bỏ đi làm lúc nào?', 'Kho vừa kiểm kê. Mẻ làm trước lần đếm thì số đếm đã thiếu sẵn nguyên liệu đó, trừ nữa là trừ hai lần.',
           xem.lan_dem.map(function (x) { return { k: x.luc, nhan: x.nhan }; }), null, true);
@@ -588,20 +595,27 @@ async function scrXkHuyNew() {
         this.disabled = false;
         return;
       }
-      var r = await api('vagabond.xuat_kho.luu_xuat_huy', gui);
-      XK.tabH = XK.giay ? 'giay' : 'xong';
-      XK.gio = []; XK.anh = ''; XK.ghiChu = ''; XK.giay = null;
-      if (!r.name) {
-        toast('Đã ghi nhận tiền huỷ tạm tính, tồn kho giữ nguyên.', 4000);
-        return go(scrXkHuyList, true);
-      }
-      toast('Đã ghi sổ ' + r.name + ', tồn kho đã trừ.');
-      go(function () { return scrXkView(r.name); }, true);
+      xkXongHuy(await api(CUA, gui));
     } catch (e) {
       this.disabled = false;
       toast(e.message || 'Không lưu được phiếu.');
     }
   };
+}
+
+/* Hai lần bấm có cùng một phiếu không: so mọi ô trừ lúc làm mẻ, vì ô đó do máy hỏi. THUẦN. */
+function xkCungPhieu(a, b) {
+  return ['kho', 'ly_do', 'ghi_chu', 'anh', 'dong', 'giay'].every(function (k) { return (a[k] || '') === (b[k] || ''); });
+}
+function xkXongHuy(r) {
+  XK.tabH = XK.giay ? 'giay' : 'xong';
+  XK.gio = []; XK.anh = ''; XK.ghiChu = ''; XK.giay = null;
+  if (!r.name) {
+    toast('Đã ghi nhận tiền huỷ tạm tính, tồn kho giữ nguyên.', 4000);
+    return go(scrXkHuyList, true);
+  }
+  toast('Đã ghi sổ ' + r.name + ', tồn kho đã trừ.');
+  go(function () { return scrXkView(r.name); }, true);
 }
 
 /* ----- Xuat dieu chuyen noi bo ----- */

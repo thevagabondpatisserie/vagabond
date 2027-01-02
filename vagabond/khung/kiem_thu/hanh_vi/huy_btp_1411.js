@@ -62,6 +62,28 @@ const cuoi = a => a.chay('window.__b[window.__b.length-1]');
   la('gửi mốc đã chọn', s.cua('xuat_kho.luu_xuat_huy').map(x => x.luc_lam), ['L1']);
   la('hỏi ghi nhận', [a.chay('window.__h[0][0]'), /đã nằm trong lần kiểm kê: Bột giả 5 Gram/.test(a.chay('window.__h[0][1]')), /tồn kho giữ nguyên/.test(cuoi(a)), s.cua('xuat_kho.chi_tiet').length], ['Ghi nhận huỷ, kho không trừ nữa?', true, true, 0]);
 
+  /* 5b. Rớt mạng sau khi máy chủ đã ghi, kho lại có thêm hàng: bấm lại gửi đúng nội dung cũ kể cả mốc đã chọn, cùng mã, không hỏi lại. */
+  let lan = 0;
+  const loi = st => Object.assign(new Error(st ? 'Số lượng xuất vượt quá tồn kho' : 'Mạng rớt'), st ? { status: st } : {});
+  s = may({ 'xuat_kho.xem_xuat_huy': () => lan ? { tach: [], chua: [], lan_dem: [], so_dong: 1 } : Object.assign({}, XEM, { lan_dem: [{ luc: 'L1', nhan: 'sau' }] }),
+    'xuat_kho.luu_xuat_huy': () => lan++ ? { ok: 1, name: '', da_co: 1 } : Promise.reject(loi(0)) });
+  a = appMoi(s); a.chay(BAY + 'hoiChon=function(){return Promise.resolve("L1");};');
+  const dien = sl => a.chay('XK.kho=' + JSON.stringify(K) + ';XK.lyDo="Khác";XK.ghiChu="";XK.anh="/files/gia.jpg";XK.giay=null;XK.gio=[{ma:"BTP-1",ten:"Cốt giả",dvt:"Gram",ct:1,sl:' + sl + '}];scrXkHuyNew()');
+  dien(5); await cho(); o(); await a.bam('#vxLuu'); await cho();
+  const truoc = s.cua('xuat_kho.xem_xuat_huy').length;
+  await a.bam('#vxLuu'); await cho();
+  const gs = s.cua('xuat_kho.luu_xuat_huy');
+  la('bấm lại gửi y nguyên', [gs.length, gs[1].luc_lam, JSON.stringify(gs[0]) === JSON.stringify(gs[1]), !!gs[0].ma_gui], [2, 'L1', true, true]);
+  la('không xem trước, không hỏi lại', [s.cua('xuat_kho.xem_xuat_huy').length - truoc, a.chay('window.__h.length'), /Đã ghi nhận/.test(cuoi(a))], [0, 1, true]);
+  dien(5); await cho(); o(); await a.bam('#vxLuu'); await cho();
+  la('xong rồi thì lần sau là phiếu mới', [s.cua('xuat_kho.xem_xuat_huy').length > truoc, s.cua('xuat_kho.luu_xuat_huy')[2].ma_gui !== gs[0].ma_gui], [true, true]);
+  /* 5c. Rớt mạng rồi đổi số: vẫn xem trước, tồn không còn đủ thì nhắc lần trước có thể đã ghi. */
+  let hai = 0;
+  s = may({ 'xuat_kho.xem_xuat_huy': () => hai ? Promise.reject(loi(417)) : XEM, 'xuat_kho.luu_xuat_huy': () => { hai++; return Promise.reject(loi(0)); } });
+  a = appMoi(s); a.chay(BAY); dien(5); await cho(); o(); await a.bam('#vxLuu'); await cho();
+  a.chay('XK.gio[0].sl=6'); await a.bam('#vxLuu'); await cho();
+  la('nhắc lần trước', [s.cua('xuat_kho.luu_xuat_huy').length, /có thể đã ghi xong/.test(cuoi(a))], [1, true]);
+
   /* 6. Điều chuyển dùng chung màn chọn hàng: không được thấy bán thành phẩm không tồn. */
   a.chay('scrXkChonHang(' + JSON.stringify(K) + ', null)'); await cho();
   la('điều chuyển không hỏi BTP', s.cua('xuat_kho.tim_hang').pop().btp, 0);

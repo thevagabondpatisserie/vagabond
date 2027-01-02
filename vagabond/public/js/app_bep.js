@@ -9724,11 +9724,18 @@ async function scrXkHuyNew() {
     if (XK.giay) gui.giay = XK.giay.ten;
     var ds = XK.gio.slice(0, 8).map(function (d) { return '- ' + (d.ten || d.ma) + ': ' + vxSo(d.sl) + ' ' + (d.dvt || ''); });
     if (XK.gio.length > 8) ds.push('- và ' + (XK.gio.length - 8) + ' món khác');
-    var soMon = XK.gio.length;
+    var soMon = XK.gio.length, CUA = 'vagabond.xuat_kho.luu_xuat_huy', dang = sdGuiDo(CUA, gui);
     this.disabled = true;
     try {
-      var hoi = { kho: gui.kho, dong: gui.dong };
-      var xem = (await api('vagabond.xuat_kho.xem_xuat_huy', hoi)) || {};
+      /* Lần bấm trước rớt mạng, chưa biết đã ghi chưa: gửi lại đúng nội dung đã đồng ý, kể cả lúc làm mẻ. Xem trước lại
+         theo tồn kho mới thì ra câu hỏi khác, thành một phiếu khác cho cùng một mẻ. */
+      if (dang && xkCungPhieu(dang, gui)) return xkXongHuy(await api(CUA, dang));
+      var hoi = { kho: gui.kho, dong: gui.dong }, xem;
+      try { xem = (await api('vagabond.xuat_kho.xem_xuat_huy', hoi)) || {}; }
+      catch (e) {
+        if (dang && e && e.status >= 400 && e.status < 500) e.message = 'Lần bấm trước rớt mạng, có thể đã ghi xong. Xem danh sách Xuất huỷ trước khi lập lại. ' + (e.message || '');
+        throw e;
+      }
       if ((xem.lan_dem || []).length) {
         var luc = await hoiChon('Mẻ bỏ đi làm lúc nào?', 'Kho vừa kiểm kê. Mẻ làm trước lần đếm thì số đếm đã thiếu sẵn nguyên liệu đó, trừ nữa là trừ hai lần.',
           xem.lan_dem.map(function (x) { return { k: x.luc, nhan: x.nhan }; }), null, true);
@@ -9742,20 +9749,27 @@ async function scrXkHuyNew() {
         this.disabled = false;
         return;
       }
-      var r = await api('vagabond.xuat_kho.luu_xuat_huy', gui);
-      XK.tabH = XK.giay ? 'giay' : 'xong';
-      XK.gio = []; XK.anh = ''; XK.ghiChu = ''; XK.giay = null;
-      if (!r.name) {
-        toast('Đã ghi nhận tiền huỷ tạm tính, tồn kho giữ nguyên.', 4000);
-        return go(scrXkHuyList, true);
-      }
-      toast('Đã ghi sổ ' + r.name + ', tồn kho đã trừ.');
-      go(function () { return scrXkView(r.name); }, true);
+      xkXongHuy(await api(CUA, gui));
     } catch (e) {
       this.disabled = false;
       toast(e.message || 'Không lưu được phiếu.');
     }
   };
+}
+
+/* Hai lần bấm có cùng một phiếu không: so mọi ô trừ lúc làm mẻ, vì ô đó do máy hỏi. THUẦN. */
+function xkCungPhieu(a, b) {
+  return ['kho', 'ly_do', 'ghi_chu', 'anh', 'dong', 'giay'].every(function (k) { return (a[k] || '') === (b[k] || ''); });
+}
+function xkXongHuy(r) {
+  XK.tabH = XK.giay ? 'giay' : 'xong';
+  XK.gio = []; XK.anh = ''; XK.ghiChu = ''; XK.giay = null;
+  if (!r.name) {
+    toast('Đã ghi nhận tiền huỷ tạm tính, tồn kho giữ nguyên.', 4000);
+    return go(scrXkHuyList, true);
+  }
+  toast('Đã ghi sổ ' + r.name + ', tồn kho đã trừ.');
+  go(function () { return scrXkView(r.name); }, true);
 }
 
 /* ----- Xuat dieu chuyen noi bo ----- */
@@ -78522,16 +78536,26 @@ var SD_GUI = {
   'vagabond.tra_ncc.luu': 'phieu', 'vagabond.nhan_hang.tao_phieu': 'don', 'vagabond.tiec.xuat_nvl': 'hop_dong'
 };
 var SD_GUI_NHO = {};
+/* Cửa có bước xem trước theo tồn kho: giữ cả nội dung lần gửi chưa rõ kết quả, để bấm lại gửi đúng y nội dung đó. */
+var SD_GUI_GIU = { 'vagabond.xuat_kho.luu_xuat_huy': 1 };
+function sdKhoaGui(m, a) { return 'vgbMaGui:' + sdNguoi() + ':' + m + ':' + (SD_GUI[m] && a ? a[SD_GUI[m]] || '' : ''); }
+function sdDocGui(k) {
+  var ls = sdKho(), r = SD_GUI_NHO[k];
+  if (!r && ls) { try { r = JSON.parse(ls.getItem(k) || 'null'); } catch (e) { r = null; } }
+  return r && r.luc > Date.now() - 864e5 ? r : null;
+}
+/* Nội dung lần gửi trước chưa biết máy chủ đã ghi chưa; null khi không có. */
+function sdGuiDo(m, a) { var r = sdDocGui(sdKhoaGui(m, a)); return (r && r.nd) || null; }
 function sdMaGui(m, a) {
   if (!Object.prototype.hasOwnProperty.call(SD_GUI, m)) return null;
-  var k = 'vgbMaGui:' + sdNguoi() + ':' + m + ':' + (SD_GUI[m] && a ? a[SD_GUI[m]] || '' : ''), ls = sdKho(), r = SD_GUI_NHO[k];
-  if (!r && ls) { try { r = JSON.parse(ls.getItem(k) || 'null'); } catch (e) { r = null; } }
-  if (!r || !(r.luc > Date.now() - 864e5)) {
+  var k = sdKhoaGui(m, a), ls = sdKho(), r = sdDocGui(k);
+  if (!r) {
     var b = '';
     try { var u = new Uint8Array(12); crypto.getRandomValues(u); for (var i = 0; i < 12; i++) b += (u[i] + 256).toString(16).slice(1); }
     catch (e2) { b = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
     r = { ma: 'g' + Date.now().toString(36) + '-' + b, luc: Date.now() };
   }
+  if (SD_GUI_GIU[m]) { r.nd = {}; sdGan(r.nd, a); }
   SD_GUI_NHO[k] = r;
   try { if (ls) ls.setItem(k, JSON.stringify(r)); } catch (e3) { }
   return { k: k, ma: r.ma };

@@ -253,6 +253,8 @@ def dung():
 	])
 	# v1186: lý do xuất huỷ, ô Data khai tay trên Desk của site; thiếu thì bảng hàng huỷ và tỉ lệ huỷ nổ Unknown column.
 	_truong("Stock Entry", [{"fieldname": "vgb_ly_do_huy", "fieldtype": "Data", "label": "Lý do huỷ", "insert_after": "remarks"}])
+	# v1411: ảnh chứng minh của phiếu xuất, ô khai tay trên Desk của site; phiếu ghi từ giấy báo huỷ chép ảnh giấy vào ô này.
+	_truong("Stock Entry", [{"fieldname": "vgb_anh_xuat", "fieldtype": "Small Text", "label": "Ảnh chứng minh", "insert_after": "vgb_ly_do_huy"}])
 	# #476: phần huỷ mềm PE đã có trên site (bản schema đọc-only), nhưng
 	# bench tích hợp chạy trước staging nên phải có cùng các ô này từ đầu.
 	# Dùng nguồn schema chung, không sửa bộ lọc nghiệp vụ để che thiếu cột.

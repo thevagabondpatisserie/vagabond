@@ -45,6 +45,13 @@ def _bom(ct, mon, dong):
 	b.submit()
 
 
+def _kho_moi(ct, ten):
+	"""Kho mới trong cùng một ca: ERPNext nhớ bảng kho và tài khoản cho cả lượt chạy, phải bỏ bảng cũ."""
+	k = _kho(ct, ten)
+	frappe.flags.pop("warehouse_account_map", None)
+	return k
+
+
 class _Canh:
 	"""Cốt: 100 g gồm 60 g bột, 40 g kem. Kem giữ tồn riêng (không bung): 100 g gồm 50 g sữa, 50 g bơ. Mọi nguyên liệu giá 5.000 một gram giả."""
 
@@ -52,7 +59,7 @@ class _Canh:
 		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
 		frappe.clear_document_cache("Stock Settings")
 		self.ct = cong_ty()
-		self.kho = _kho(self.ct, "HUY")
+		self.kho = _kho_moi(self.ct, "HUY")
 		self.tk = _tk(self.ct, "6328", "Hao hụt hàng tồn kho", "Expense")
 		self.bot, self.sua, self.bo = (_mon("KT1411-", NHOM_NL_CONG_THUC[0]) for _ in range(3))
 		self.kem, self.cot = _mon("BTPK", NHOM_BTP[0]), _mon("BTPC", NHOM_BTP[0])
@@ -174,7 +181,7 @@ def _kiem_ke_trung_gian():
 			la("đếm thiếu 400: chỉ trừ bột" if hut else "đếm dư: tách đủ, không lấy 50 g đếm được", o.ton()[:4], (9400.0, 10000.0, 10000.0, 0.0) if hut else (9400.0, 9800.0, 9800.0, 50.0))
 			la("ghi lại phần đã đếm", [(x["ma"], x["sl"], x["ly_do"]) for x in H.chua_tru(nowdate(), nowdate(), [p])], [(o.kem, 400.0, H.DEM)] if hut else [])
 	with _canh() as o:
-		kho2 = _kho(o.ct, "HUY2")
+		kho2 = _kho_moi(o.ct, "HUY2")
 		_nhap(o.ct, o.bot, kho2, 1000)
 		luc = now_datetime()
 		_phieu_kk(o.ct, kho2, [{"item_code": o.bot, "qty": 900, "valuation_rate": 5000}], ngay=luc.date(), gio=str(luc.time()))
