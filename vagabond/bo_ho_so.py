@@ -119,6 +119,8 @@ def mb(byte):
 
 import frappe  # noqa: E402
 
+from vagabond import luong_kin  # noqa: E402
+
 
 def duoc_xem():
 	return bool(QUYEN & set(frappe.get_roles()))
@@ -154,6 +156,9 @@ def danh_sach(tu, den):
 			if not frappe.db.exists("DocType", dt):
 				continue
 			ds, dt_o = _doc_loai(dt, o_ngay, tu, den)
+			if dt == luong_kin.DT:
+				an = set(luong_kin.ma_an())
+				ds = [r for r in ds if r.ma not in an]
 			nhap = "Nháp" if frappe.get_meta(dt).is_submittable else ""
 			for r in ds:
 				k = ten_ho_so.loai_giay(dt, r.attached_to_field, r.file_name or r.file_url, r.get(ten_ho_so.O_LOAI) or "")
