@@ -39,13 +39,15 @@ Phạm vi: bảng "Chỉ định quyền" khi tạo mã cho người dùng hệ 
 
 ## Gán tài sản, làm TRƯỚC khi tạo mã
 
-Quyền trong mã chỉ có tác dụng trên tài sản đã gán cho người dùng hệ thống. Đang thiếu:
-- danh mục sản phẩm 24 món: chưa gán;
-- bộ dữ liệu sự kiện đang dùng cho web: chưa gán;
-- Trang Sonneto: mới có Nội dung, Tin nhắn; thiếu Hoạt động trong cộng đồng, Thông tin chi tiết;
-- Instagram Sonneto: chưa gán quyền nào;
-- Instagram Vagabond: đã có Nội dung, Tin nhắn, Thông tin chi tiết; xem có mục cộng đồng để gán thêm không.
-- Quyền đọc khách điền form: xem mục "Quyền truy cập dữ liệu khách hàng tiềm năng" của Trang chạy form. Đã tuỳ chỉnh thì phải thêm người dùng hệ thống vào danh sách; còn để mặc định thì quyền Khách hàng tiềm năng và Quảng cáo trên Trang là đủ.
+Quyền trong mã chỉ có tác dụng trên tài sản đã gán cho người dùng hệ thống. Anh Việt chọn "Gán đủ cho cả hai tiệm" ngày 02/01/2027, đã gán:
+- danh mục sản phẩm 24 món: quyền đầy đủ, vì quyền cơ bản không thêm, sửa được món;
+- Pixel web đang dùng: quyền xem;
+- Instagram Vagabond: thêm Hoạt động trong cộng đồng (bình luận);
+- Trang Sonneto: thêm Hoạt động trong cộng đồng, Thông tin chi tiết. Phải mở ở doanh nghiệp Sonneto, mục Đối tác, trước khi gán được.
+
+Chưa gán: Instagram Sonneto, Meta đòi đăng nhập Instagram.
+
+Quyền đọc khách điền form (mục "Quyền truy cập dữ liệu khách hàng tiềm năng") của các Trang Vagabond đang để mặc định, không phải thêm gì. Ai tuỳ chỉnh mục này về sau thì phải thêm người dùng hệ thống vào danh sách.
 
 ## Kiểm sau khi dán mã mới
 
