@@ -1151,6 +1151,7 @@
 - Mã số thuế lấy từ người mua trên chính hoá đơn (`vgb_xhd_mst`), không lấy từ hồ sơ khách. Mã sai dạng thì tính vào khách lẻ và báo rõ trên tờ đó.
 - Số còn nợ chỉ có một phép `cong_no.tinh_con_doi`; tổng theo công ty phải bằng `tong_ca_phieu`. Tờ đã nằm trong phiếu đề nghị thanh toán vẫn có mặt.
 - Một nguồn gom `gom_phap_nhan.gom_theo_mst`; ca chốt `thu_cong_no_cong_ty_1377` (khung và bench).
+- Anh Việt chọn 02/01/2027 (v1395): tiền khách đã trả mà sổ chưa trừ vào hoá đơn nào thì HIỆN trên dòng công ty và trong Excel, không tự trừ vào số nợ, không ghi sổ. Nối theo mã số thuế của khách đứng tên khoản tiền.
 
 ## Thưởng và hoa hồng trả cùng lương (anh Việt 01/01/2027, v1378)
 - Nguyên văn: "Không phải là làm phiếu chi thưởng nhé em", "toàn bộ tiền lương thưởng là đều phải qua Adecco hết, thì sẽ cộng vào bảng lương ở bên đó rồi bên đó chi". Thay điều cũ ngày 01/09/2026 (hoa hồng chuyển khoản tách khỏi lương).

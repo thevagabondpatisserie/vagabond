@@ -168,3 +168,25 @@ def gom_theo_mst(hd, tim="", tu=None, den=None):
 			"tien_gom": sum(float(d.get("tien") or 0) for d in ds if d.get("phieu")), "hd": ds})
 	ra.sort(key=lambda v: (not v["mst"], -v["tien"], v["ten"]))
 	return ra, tong, tong_loc
+
+
+def gan_chua_tru(ds, khoan):
+	"""Gắn tiền khách đã trả mà sổ chưa trừ vào hoá đơn nào lên đúng dòng công ty. THUẦN.
+
+	v1395, anh Việt chọn 02/01/2027: tiền gắn sao kê đứng mã công ty, hoá đơn đứng mã
+	người đặt, nên khách trả rồi mà hoá đơn vẫn treo. Chỉ HIỆN cạnh số nợ, không trừ vào
+	số nợ: khoản này có thể là tiền cọc hay tiền của đơn khác, kế toán mới biết.
+
+	`khoan`: [{mst, ma, loai, ngay, tien}]. Khoản không có mã số thuế đúng dạng thì bỏ,
+	dòng Khách lẻ không gắn. Khoản mới nhất đứng trước. Trả tổng tiền của các công ty đang hiện."""
+	from vagabond.hoa_don_vat import doc_mst
+
+	theo = {}
+	for k in sorted(khoan or [], key=lambda x: (str(x.get("ngay") or ""), str(x.get("ma") or "")), reverse=True):
+		mst = doc_mst(k.get("mst"))[0]
+		if mst:
+			theo.setdefault(mst, []).append({"ma": k.get("ma"), "loai": k.get("loai"), "ngay": str(k.get("ngay") or ""), "tien": float(k.get("tien") or 0)})
+	for v in ds:
+		v["khoan_chua_tru"] = theo.get(v["mst"], []) if v["mst"] else []
+		v["chua_tru"] = sum(k["tien"] for k in v["khoan_chua_tru"])
+	return sum(v["chua_tru"] for v in ds)

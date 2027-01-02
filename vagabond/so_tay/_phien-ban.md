@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1395
+- Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Việc Kế toán / Thu mua: Mở Công nợ phải thu, bấm Theo công ty. Dòng nào ghi Đã trả, chưa trừ vào hoá đơn thì đối chiếu trước khi đòi. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+
 ## v1394
 - Mẫu bill mới: tên Vagabond xếp bằng ký tự
 Sửa: Hoá đơn, phiếu tạm tính và phiếu làm món in theo mẫu mới, số bàn và số tiền in to, giấy không dài hơn mẫu cũ. | Mẫu bill mới: tên Vagabond xếp bằng ký tự

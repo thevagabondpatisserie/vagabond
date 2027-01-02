@@ -74,9 +74,9 @@ function mayChu(canh) {
             { name: 'HDB-9', ten_khach: 'Người Hai', tien: 300000, tong_don: 300000, da_thu: 0, da_ve: 0, ngay: '2026-09-26', hddt_so: '', phieu: 'DNTT-1' }];
           return { khach: [], tong: 1000000, so_khach_tat_ca: 1, cho_ghi_so: { so_hd: 0, tien: 0, so_khach: 0 },
             cong_ty: a.tim === 'zzz' ? { ds: [], tong: 950000, tong_loc: 0, so_hd: 0, tien_gom: 0, dang_loc: 1 } : { ds: [
-              { mst: '0100000001', ten: 'Công ty TNHH Mẫu A', so_hd: 2, tien: 900000, tien_gom: 300000, nguoi: ['Người <b>Một</b>', 'Người Hai'], hd: toCt },
+              { mst: '0100000001', ten: 'Công ty TNHH Mẫu A', so_hd: 2, tien: 900000, tien_gom: 300000, nguoi: ['Người <b>Một</b>', 'Người Hai'], hd: toCt, chua_tru: 700000, khoan_chua_tru: [{ ma: 'PKT-9', ngay: '2026-12-24', tien: 700000 }] },
               { mst: '', ten: 'Khách lẻ', so_hd: 1, tien: 50000, tien_gom: 0, nguoi: ['Người Ba'], hd: [{ name: 'HDB-5', ten_khach: 'Người Ba', tien: 50000, ngay: '2026-09-27', mst_sai: 1 }] }],
-              tong: 950000, tong_loc: 950000, so_hd: 3, tien_gom: 300000, dang_loc: 0 } };
+              tong: 950000, tong_loc: 950000, so_hd: 3, tien_gom: 300000, chua_tru: 700000, dang_loc: 0 } };
         }
         if (a.tim) {
           return { khach: [{ khach: 'KL1', ten: 'Công ty A', so_hd: 1, tien: 1000000, so_ngay: 3, hd: [{ name: 'HDB-1', tien: 1000000, ngay: '2026-09-25' }] }],
@@ -230,6 +230,14 @@ async function moCongNo(canh) {
     await app.bam(app.mot('[data-cnctmo="0100000001"]'));
     var chu = app.tim('[data-cncthd]').map(function (x) { return x.textContent; }).join(' ');
     bang('hai tờ', app.tim('[data-cncthd]').length, 2);
+    dung('v1395 tiền đã trả chưa trừ: hiện ở đầu, trên dòng, kèm chứng từ khi mở', /700000 đ khách đã trả mà chưa trừ/.test(app.mot('[data-cnctct]').textContent) &&
+      /Đã trả 700000 đ, chưa trừ vào hoá đơn/.test(app.mot('[data-cnctmo="0100000001"]').textContent) && /24\/12\/2026 · PKT-9/.test(app.mot('[data-cnctkhoan]').textContent));
+    dung('một khoản thì không có phần gấp', !app.tim('[data-cnctthem]').length);
+    var nhieu = []; for (var i = 1; i <= 60; i++) nhieu.push({ ma: 'PKT-N' + i, ngay: '2026-12-01', tien: 1 });
+    var gap = app.g.cnChuaTru({ chua_tru: 60, khoan_chua_tru: nhieu }), ngoai = gap.replace(/<details[\s\S]*<\/details>/, '');
+    bang('60 khoản: ngoài phần gấp chỉ ba khoản, trong phần gấp đủ 57', [(ngoai.match(/PKT-N/g) || []).length, (gap.match(/PKT-N/g) || []).length], [3, 60]);
+    dung('ghi rõ tổng số khoản và còn bao nhiêu', /60 khoản chưa trừ/.test(ngoai) && /Xem 57 khoản nữa/.test(gap));
+    dung('dòng không có thì không hiện', !/chưa trừ/.test(app.mot('[data-cnctmo=""]').textContent));
     dung('đủ thông tin: ' + chu, /Hoá đơn điện tử số 777/.test(chu) && /Chưa có số hoá đơn điện tử/.test(chu) && /Trong phiếu DNTT-1/.test(chu) && /đã thu 400000/.test(chu));
     bang('không có chỗ tick gom phiếu ở bản kế toán', app.tim('[data-cnhd]').length + app.tim('[data-cngom]').length, 0);
     await app.bam(app.mot('[data-cnctmo=""]'));

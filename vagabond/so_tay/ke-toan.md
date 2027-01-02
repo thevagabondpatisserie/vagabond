@@ -593,7 +593,8 @@ Từ khoá: công nợ theo công ty, pháp nhân, mã số thuế, MST, khách 
 2. Mỗi mã số thuế là một dòng. Mọi hoá đơn không có mã số thuế nằm chung dòng Khách lẻ ở cuối.
 3. Bấm một dòng để xem từng hoá đơn: người đặt, ngày, số hoá đơn điện tử, còn nợ bao nhiêu.
 4. Cần lọc theo ngày hoá đơn thì bấm [[Mọi ngày]], chọn [[Tuỳ chọn]]. Chỉ điền ô đến ngày là lấy mọi hoá đơn tới ngày đó.
-5. Bấm [[Xuất Excel]]: trang đầu theo công ty, trang sau từng hoá đơn.
+5. Dòng nào ghi "Đã trả ..., chưa trừ vào hoá đơn" thì bấm xem chứng từ, đối chiếu rồi mới đòi.
+6. Bấm [[Xuất Excel]]: trang đầu theo công ty, trang sau từng hoá đơn. Có tiền chưa trừ thì thêm trang chứng từ.
 
 **Lưu ý**
 - Số còn nợ là số tại lúc xem. Cần bảng ngày 31/12 thì xuất vào cuối ngày 31/12: hoá đơn thu tiền sau đó sẽ không còn trong bảng.
@@ -601,6 +602,7 @@ Từ khoá: công nợ theo công ty, pháp nhân, mã số thuế, MST, khách 
 - Tiền đã về mà phiếu thu chưa ghi sổ thì không tính là còn phải đòi, xem ở thẻ [[Tiền đã về]].
 - Cách xem này không đổi sổ cái. Dư 131 trên sổ tính cả các khoản chờ ghi sổ nên có thể khác tổng ở đây.
 - Sales dùng [[Theo người đặt]] để gom phiếu như cũ.
+- Tiền đã trả, chưa trừ: số nợ CHƯA bớt khoản này vì có thể là tiền cọc. Chỉ hiện ở công ty còn hoá đơn nợ, không theo ngày lọc.
 
 ## Khách đã chuyển tiền nhưng hoá đơn vẫn còn nợ
 Từ khoá: khách đã chuyển tiền, tiền đã về, chưa trừ nợ, phiếu thu nháp, UNC khách gửi, ghi sổ phiếu thu, khớp giao dịch, chuyển khoản không ghi mã
