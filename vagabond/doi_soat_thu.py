@@ -1156,6 +1156,25 @@ def _uid_moi(m, ch, cuoi):
 	return sorted(ra)
 
 
+LAY_CA_THU = "(BODY.PEEK[])"
+LAY_FROM = "(BODY.PEEK[HEADER.FIELDS (FROM)])"
+
+
+def _phan_fetch(kq, du):
+	"""THUẦN. Phần nội dung trong trả lời FETCH; không có thì báo lỗi, không bỏ qua
+	im lặng (trước đây thư không lấy được nội dung bị vượt qua)."""
+	b = next((x[1] for x in (du or []) if isinstance(x, tuple) and len(x) > 1), None)
+	if not b:
+		raise RuntimeError("Máy chủ thư không trả nội dung thư (%s)." % kq)
+	return b
+
+
+def la_thu_doi_tac(dau_thu, nguoi_gui):
+	"""THUẦN. Tiêu đề From (bytes) có đúng một địa chỉ thuộc tên miền đối tác không.
+	Câu tìm FROM của IMAP khớp cả tên hiển thị nên phải xem địa chỉ thật."""
+	return bool(dong_cua(doc_thu(dau_thu)["mien"], nguoi_gui))
+
+
 def _chon_thu_muc(m, thu_muc):
 	kq, du = m.select('"%s"' % thu_muc.replace('"', ""), readonly=True)
 	if kq != "OK":
@@ -1226,13 +1245,25 @@ def doc_hop_thu(ch=None):
 				uids = _uid_moi(m, ch, cuoi)
 				for uid in uids[:TOI_DA_MOI_LUOT]:
 					# Lỗi kết nối khi lấy thư đi ra nhánh lỗi cả lượt (không vượt mốc).
-					kq, du = m.uid("fetch", str(uid), "(BODY.PEEK[])")
-					tho = next((x[1] for x in (du or []) if isinstance(x, tuple) and len(x) > 1), None)
+					# Gmail gốc: xem người gửi TRƯỚC; không phải đối tác thì không tải thân,
+					# không cất gì. Hỏng ở bước này thì tho còn None, sổ lỗi không có nội dung thư.
+					tho = None
+					kq, du = m.uid("fetch", str(uid), LAY_FROM if ch.get("gmail") else LAY_CA_THU)
+					lay, loi_tu = True, None
+					if ch.get("gmail"):
+						try:
+							lay = la_thu_doi_tac(_phan_fetch(kq, du), ch["nguoi_gui"])
+						except Exception as e:
+							loi_tu = e
+						if lay and not loi_tu:
+							# Ngoài try xử lý từng thư: mất mạng lúc tải thân cũng không vượt mốc (Codex #1485).
+							kq, du = m.uid("fetch", str(uid), LAY_CA_THU)
 					try:
-						if not tho:
-							# Trước đây thư không lấy được nội dung bị vượt qua im lặng.
-							raise RuntimeError("Máy chủ thư không trả nội dung thư (%s)." % kq)
-						_xu_ly(tho, uid, ch)
+						if loi_tu:
+							raise loi_tu
+						if lay:
+							tho = _phan_fetch(kq, du)
+							_xu_ly(tho, uid, ch)
 						frappe.db.commit()
 					except Exception as e:
 						frappe.db.rollback()

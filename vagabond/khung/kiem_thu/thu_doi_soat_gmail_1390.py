@@ -5,6 +5,7 @@ Shinhan gửi báo cáo vào Gmail, bản chuyển tiếp sang doisoat@ có ngà
 Các ca chạy THẬT doc_tat_ca, doc_hop_thu, _xu_ly; chỉ thay IMAP và CSDL. Địa chỉ giả.
 """
 import datetime
+import imaplib
 import json
 from types import SimpleNamespace as NS
 from unittest.mock import patch
@@ -44,8 +45,9 @@ def _():
 
 class _Hop:
 	"""Hộp IMAP giả. thu: {tên miền hoặc None: [uid]}."""
-	def __init__(self, thu, hong=None):
-		self.thu, self.hong, self.lenh = thu, hong, []
+	def __init__(self, thu, hong=None, tu=None):
+		self.thu, self.hong, self.lenh, self.tu, self.lay = thu, hong, [], tu or {}, []
+		self.dut = None
 
 	def list(self):
 		return "OK", [b'(\\All) "/" "[Gmail]/All Mail"']
@@ -57,13 +59,19 @@ class _Hop:
 			if self.hong and m == self.hong:
 				return "NO", [b"loi"]
 			return "OK", [b" ".join(str(u).encode() for u in self.thu.get(m, []))]
+		self.lay.append((int(a[0]), a[1]))
+		if self.dut == a[1]:
+			raise imaplib.IMAP4.abort("socket error: EOF")
+		if a[1] == T.LAY_FROM:
+			tu = self.tu.get(int(a[0]), b"From: bao cao <bc@grab.com>\r\n\r\n")
+			return ("OK", [(b"x", tu)]) if tu else ("NO", [None])
 		return "OK", [(b"x", b"thu-%s" % a[0].encode())]
 
 	def logout(self):
 		pass
 
 
-def _chay(gmail, chinh=None, luu=None, loi_chinh=False):
+def _chay(gmail, chinh=None, luu=None, loi_chinh=False, ghi_loi=None):
 	"""doc_tat_ca thật một lượt. Trả (kết quả, [(hộp, uid)], {khoá: trạng thái}, thư mục đã mở)."""
 	luu = {} if luu is None else luu
 	doc, mo, nhan = [], [], []
@@ -79,6 +87,7 @@ def _chay(gmail, chinh=None, luu=None, loi_chinh=False):
 	with patch.object(T, "_frappe", lambda: fr), patch.object(T, "_ket_noi", ket_noi), \
 			patch.object(T, "_chon_thu_muc", lambda m, tm: mo.append(tm) or 77), \
 			patch.object(T, "_xu_ly", lambda tho, uid, ch: doc.append(("gmail" if ch.get("gmail") else "chinh", uid))), \
+			patch.object(T, "_ghi_thu_loi", lambda tho, uid, ch, ly, dns=False: ghi_loi.append((uid, tho))), \
 			patch.object(ghi_moc, "ghi", lambda k, v: luu.__setitem__(k, v)), \
 			patch.object(kenh_zalo, "bao_hoac_ghi_loi", lambda *a, **k: nhan.append((a[2], k["khoa"]))), \
 			patch.object(T, "_link", lambda *a: ""), \
@@ -168,3 +177,46 @@ def _():
 	n, ghi = _chay_grab([("BT-G", "2026-12-31", 790000, "Grab TT 1"), ("BT-H", "2026-12-31", 800000, "Grab TT 1")], LAM_LAI, **chon)
 	la("không lấy giao dịch khác thay lựa chọn của kế toán", (n["trang_thai_tien"], n["giao_dich_ngan_hang"], ghi),
 		("Lệch tiền về", "BT-G", {}))
+
+
+@ca("v1423 Gmail: xem người gửi trước; tên hiển thị giả tên miền hay không có địa chỉ thì không tải thân thư, không cất gì")
+def _():
+	h = _Hop({"grab.com": [3, 4, 5, 6]}, tu={3: b"From: grab.com <la@lua.example>\r\n\r\n", 4: b"\r\n",
+		5: b"From: a@grab.com, b@lua.example\r\n\r\n"})
+	chinh, loi = _Hop({None: [5]}), []
+	_kq, doc, tt, _m, _n = _chay(h, chinh, ghi_loi=loi)
+	la("lệnh lấy thư", h.lay, [(3, T.LAY_FROM), (4, T.LAY_FROM), (5, T.LAY_FROM), (6, T.LAY_FROM), (6, T.LAY_CA_THU)])
+	la("chỉ xử lý thư đối tác, mốc đi tiếp", (doc, tt[T.KHOA_GMAIL]["uid"], loi), ([("chinh", 5), ("gmail", 6)], 6, []))
+	la("không đánh dấu đã đọc", ["PEEK" in x for _u, x in h.lay], [True] * 5)
+	la("doisoat@ vẫn lấy cả thư một lần", chinh.lay, [(5, T.LAY_CA_THU)])
+
+
+@ca("v1423 Gmail: máy chủ không trả người gửi, hay đọc người gửi bị lỗi, thì thử lại rồi ghi sổ lỗi KHÔNG kèm nội dung thư")
+def _():
+	def hong(*a):
+		raise ValueError("dia chi hong")
+	for ten, tu, va in (("không trả", {3: b""}, T.la_thu_doi_tac), ("đọc lỗi", {}, hong)):
+		luu, loi = {}, []
+		h = _Hop({"grab.com": [3]}, tu=tu)
+		with patch.object(T, "la_thu_doi_tac", va):
+			for lan in range(T.SO_THU_LAI):
+				la(ten + ": chưa vượt mốc trước lần cuối", loi, [])
+				tt = _chay(h, luu=luu, ghi_loi=loi)[2]
+		la(ten + ": không tải thân", {x for _u, x in h.lay}, {T.LAY_FROM})
+		la(ten + ": sổ lỗi chỉ có dòng thay thế", (len(loi), loi[0][0], loi[0][1].startswith(b"X-Vagabond:")), (1, 3, True))
+		la(ten + ": mốc đi tiếp", tt[T.KHOA_GMAIL]["uid"], 3)
+
+
+@ca("v1423 Gmail: mất kết nối lúc lấy người gửi hay lúc tải thân thì giữ nguyên mốc dù bao nhiêu lượt; có mạng lại thì nhận đủ")
+def _():
+	for dut in (T.LAY_FROM, T.LAY_CA_THU):
+		luu, loi = {}, []
+		h = _Hop({"grab.com": [3]})
+		h.dut = dut
+		for _i in range(T.SO_THU_LAI + 2):
+			kq, doc, tt, _m, _n = _chay(h, luu=luu, ghi_loi=loi)
+			la(dut + ": mốc đứng yên, không ghi sổ lỗi thay thế", (tt[T.KHOA_GMAIL].get("uid"), loi), (0, []))
+			dung(dut + ": báo lỗi cả lượt", "Gmail của tiệm" in kq.get("loi", ""))
+		h.dut = None
+		kq, doc, tt, _m, _n = _chay(h, luu=luu, ghi_loi=loi)
+		la(dut + ": có mạng lại thì nhận", (("gmail", 3) in doc, tt[T.KHOA_GMAIL]["uid"], loi), (True, 3, []))

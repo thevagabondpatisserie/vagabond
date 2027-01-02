@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1423
+
+- Không đổi thao tác: máy chỉ tải thư có địa chỉ người gửi thuộc đối tác ở Người gửi tin cậy.
+  Thư người ngoài đặt tên giống đối tác thì không tải, không lưu.
+
 ## v1418
 - Phiếu thưởng: lập từ màn Biến động nhân sự
 - Thưởng nhân viên cộng vào kỳ lương
