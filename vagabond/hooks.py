@@ -1326,6 +1326,8 @@ for _dt_tk, _sk_tk, _ham_tk in (
 	("Material Request", "after_insert", "vagabond.tin_kho.khi_co_yeu_cau_mua"),
 	("Material Request", "on_submit", "vagabond.tin_kho.khi_co_yeu_cau_mua"),
 	("Purchase Order", "on_submit", "vagabond.tin_kho.khi_ghi_so_don_mua"),
+	# v1420: Thu mua xác nhận đơn phần giao dư ở nút nào thì máy cũng nhập kho phần dư.
+	("Purchase Order", "on_submit", "vagabond.nhan_du.khi_xac_nhan_don"),
 	("Purchase Receipt", "after_insert", "vagabond.tin_kho.khi_lap_phieu_nhap"),
 	("Purchase Receipt", "on_submit", "vagabond.tin_kho.khi_ghi_so_phieu_nhap"),
 	# v1294: hàng về thì tự có dòng thiết bị; chỉ xếp việc nền, không chặn nhận hàng.
@@ -1380,6 +1382,10 @@ for _dt_tn, _sk_tn, _ham_tn in (
 	doc_events[_dt_tn][_sk_tn] = ([_cu_tn] if isinstance(_cu_tn, str) else list(_cu_tn)) + [_ham_tn]
 del _dt_tn, _sk_tn, _ham_tn, _cu_tn
 scheduler_events.setdefault("hourly", []).append("vagabond.tin_kho.nhac_chuyen_chua_nhan")
+# v1420 (anh Việt chọn 02/01/2027 "Máy lo giấy tờ, Kho đếm một lần"): hàng có dấu hiệu đã về thì báo người giữ kho trong
+# app; phiếu chuyển quá 48 giờ không ai báo thiếu thì máy đóng việc.
+scheduler_events.setdefault("cron", {}).setdefault("10 7-20 * * *", []).append("vagabond.hang_ve.bao_can_dem")
+scheduler_events.setdefault("hourly", []).append("vagabond.nhan_dieu_chuyen.tu_dong")
 
 # v611 (anh Việt 25/10/2026): tắt thư nội bộ, thay bằng tin Zalo cho yêu cầu sản
 # xuất, yêu cầu điều chuyển; thêm nhắc đặt bàn, tiền chưa gắn, điều chuyển treo.

@@ -345,6 +345,10 @@ def _nguon():
 	pn.update(dict(company=cty, supplier=ncc, posting_date=nay))
 	pn.append("items", {"item_code": mon, "qty": 10, "rate": 1000, "warehouse": nguon, "purchase_order": po.name, "purchase_order_item": po.items[0].name})
 	_luu(pn)
+	la("v1420 phiếu lập sẵn, hàng chưa về: chưa phải việc của Kho", (doc("dem_nhap"), treo("dem_nhap", pn.name)), ([], []))
+	from vagabond.khung.kiem_that.thu_nhan_du_1053 import _hd
+
+	_hd(ncc, [(mon, 10, 1000)], nay)
 	la("phiếu nhập nháp: đúng kho", (doc("dem_nhap"), doc("dem_nhap", kho=den), treo("dem_nhap", pn.name)), ([pn.name], [], [pn.name]))
 	# v1210: không vào được màn nhận hàng thì không giao việc; hàng chưa về thì hôm nay thôi nhắc, mai hỏi lại.
 	with patch.object(frappe, "get_roles", lambda *a: ["Employee", "Bộ phận đặt hàng"]):

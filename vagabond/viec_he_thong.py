@@ -318,21 +318,14 @@ def _dem_nhap(b, tu):
 			and (pr.docstatus = 0 or (pr.docstatus = 1 and pr.posting_date = %(nay)s))
 			and i.warehouse in %(kho)s order by pr.name""",
 		{"tu": tu, "nay": b.nay, "kho": tuple(b.kho)}, as_dict=True)
-	from vagabond.nhan_du import phieu_het_don
+	# v1420: chỉ phiếu có dấu hiệu hàng đã về mới là việc của Kho (hang_ve.py); đã bấm Hàng chưa về hôm nay thì thôi.
+	from vagabond import hang_ve
 
-	het = phieu_het_don([d.name for d in ds if not d.docstatus])
-	het |= _chua_ve([d.name for d in ds if not d.docstatus], b.nay)
-	ds = [d for d in ds if d.name not in het]
+	dem = hang_ve.can_dem([d.name for d in ds if not d.docstatus])
+	ds = [d for d in ds if d.docstatus or d.name in dem]
 	con = [d.name for d in ds if not d.docstatus]
 	return {"con": con, "xong": [d.name for d in ds if d.docstatus], "mo": _mo("nhap_kho", [_dong_mo("Phiếu nhập", d, d.posting_date, d.supplier_name)
 		for d in ds if not d.docstatus])} if ds else None
-
-
-def _chua_ve(cac_ma, ngay):
-	"""Các phiếu nhập được bấm Hàng chưa về từ ngày này. Sang hôm sau hỏi lại."""
-	if not cac_ma or not frappe.db.has_column("Purchase Receipt", O_CHUA_VE):
-		return set()
-	return set(frappe.get_all("Purchase Receipt", filters={"name": ["in", list(cac_ma)], O_CHUA_VE: [">=", ngay]}, pluck="name", limit_page_length=0))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -663,7 +656,10 @@ def con_treo(ma, cac_ma):
 	if ma == "chot_ket":
 		return ds(ca_quay.CA, trang_thai=ca_quay.TT_DANG_MO)
 	if ma == "nhan_hang":
-		return ds("Stock Entry", docstatus=1, vgb_huy=["!=", 1], vgb_nhan_tt=["is", "not set"])
+		# v1420: máy tự đóng sau 48 giờ không phải là người đã nhận, nên không thành Xong muộn.
+		from vagabond.nhan_dieu_chuyen import TU_DONG
+
+		return ds("Stock Entry", docstatus=1, vgb_huy=["!=", 1], vgb_nhan_tt=TU_DONG) + ds("Stock Entry", docstatus=1, vgb_huy=["!=", 1], vgb_nhan_tt=["is", "not set"])
 	if ma == "giao_hang":
 		return ds("Van Don", trang_thai="Đang giao")
 	if ma == "dem_banh":
@@ -673,11 +669,9 @@ def con_treo(ma, cac_ma):
 	if ma in MA_SALES:  # việc trong ngày, không có đường làm bù sau Ra ca
 		return list(cac_ma)
 	if ma == "dem_nhap":
-		from vagabond.nhan_du import phieu_het_don
+		from vagabond import hang_ve
 
-		con = ds("Purchase Receipt", docstatus=0, **({"vgb_huy": ["!=", 1]} if frappe.db.has_column("Purchase Receipt", "vgb_huy") else {}))
-		het = phieu_het_don(con) | _chua_ve(con, frappe.utils.nowdate())
-		return [x for x in con if x not in het]
+		return sorted(hang_ve.can_dem(cac_ma))
 	if ma == "soan_hang":
 		from vagabond import phieu_xin
 		return sorted(phieu_xin.soan_duoc(phieu_xin.dong_con(phieu=cac_ma)))

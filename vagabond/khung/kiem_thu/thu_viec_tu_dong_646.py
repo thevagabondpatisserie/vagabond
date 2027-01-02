@@ -152,7 +152,7 @@ def _chay_nhip(cfg, bay, bo_nho, **va):
 			um.patch.object(vtd, "_gieo_bang", lambda: 0), \
 			um.patch.object(vtd.frappe, "cache", lambda: bo_nho), \
 			um.patch.object(vtd.frappe, "set_user", lambda *a: None, create=True), \
-			um.patch.object(kz, "bao_hoac_ghi_loi", lambda *a, **k: tin.append(k.get("ma_tin"))):
+			um.patch.object(kz, "bao_hoac_ghi_loi", lambda *a, **k: tin.append(k.get("ma_tin") + (" trong app" if k.get("chi_app") else ""))):
 		with um.patch.multiple(vtd, **vao) if vao else um.MagicMock():
 			vtd.chay()
 	return tin
@@ -187,7 +187,7 @@ def _kiem_ke_qua_han():
 			um.patch.object(vtd, "get_datetime", lambda v: v):
 		tin = _chay_nhip(cfg, bay, bo)
 		la("00078 nhắn Kho; 00072 nhắn cả Ban giám đốc và Kho; 00080 chưa tới hạn", sorted(tin),
-			sorted(["kho_kiem_ke_qua_han", "bgd_kiem_ke_qua_han", "kho_kiem_ke_qua_han"]))
+			sorted(["kho_kiem_ke_qua_han trong app", "bgd_kiem_ke_qua_han", "kho_kiem_ke_qua_han trong app"]))
 		la("lượt sau không nhắn lại", _chay_nhip(cfg, bay + dt.timedelta(minutes=15), bo), [])
 
 

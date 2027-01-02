@@ -1011,6 +1011,7 @@ CUA_NGO = {
 	"cuoc_ngoai.py": ["mo", "doc_link", "doc", "luu"],
 	"nhan_hang.py": [
 		"phieu_cho_nhan",
+		"phieu_nhap_nhap",
 		"chi_tiet", "danh_sach", "dong_con_lai", "go_anh_nhan",
 		"mo_lai", "tao_phieu", "ghi_phieu_nhap",
 		# v838: nhận một chuyến nhiều phiếu nháp, xác nhận một lần.

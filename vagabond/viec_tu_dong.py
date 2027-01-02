@@ -770,7 +770,7 @@ def lam_duyet_kiem_ke(c, bay):
 					["%s, %s, kiểm ngày %s." % (p.name, ten_kho, getdate(p.ngay_kiem).strftime("%d/%m")),
 						"Quản lý kho mở Kiểm kê, xem dòng lệch rồi bấm Ghi sổ."],
 					link=_url("/app/phieu-kiem-ke/%s" % p.name), khoa=khoa, nguon=p.name,
-					ma_tin="kho_kiem_ke_qua_han")
+					ma_tin="kho_kiem_ke_qua_han", chi_app=1)
 				_da_bao(khoa)
 
 

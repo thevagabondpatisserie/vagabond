@@ -316,9 +316,10 @@ def nhac_don_mua_tre_hen():
 			% d.tre_ngay if d.can_chon else (", kho đang nhận, phiếu nhập chưa ghi sổ" if d.get("dang_nhan") else ""))
 			for d in ds]
 		dong = kenh_zalo.cat_dong(dong, 8, "đơn")
+		# v1420 (anh Việt chọn 02/01/2027): việc của Thu mua, báo trên app, không vào nhóm Zalo.
 		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "%d đơn mua trễ hẹn chưa về đủ" % len(ds), dong,
-			link=_url("/app/purchase-order?status=To%20Receive%20and%20Bill"), khoa="dmh-tre:%s" % hom_nay,
-			ma_tin="tm_don_mua_tre_hen", nguon="Purchase Order")
+			link=_app("/don-mua-hang"), khoa="dmh-tre:%s" % hom_nay,
+			ma_tin="tm_don_mua_tre_hen", nguon="Purchase Order", chi_app=1)
 	except Exception:
 		_ghi_loi("đơn mua trễ hẹn")
 
@@ -378,16 +379,40 @@ def khi_lap_phieu_nhap(doc, method=None):
 		# Codex #495 vòng 4: phiếu trả hàng nhà cung cấp (is_return) là hàng ĐI, không báo nhập.
 		if cint(doc.get("docstatus")) != 0 or getattr(doc.flags, "vgb_nhap_ngay", False) or cint(doc.get("is_return")):
 			return
+		# v1420: Thu mua lập sẵn phiếu lúc đặt thì hàng chưa về, chưa có gì để đếm. Có dấu hiệu hàng về máy mới báo (hang_ve.bao_can_dem).
+		from vagabond import hang_ve
+
+		if not hang_ve.la_co_dau_hieu(doc):
+			return
 		dong = ["Phiếu %s, nhà cung cấp %s, kho %s" % (doc.name, doc.get("supplier_name") or doc.get("supplier") or "",
 			ten_kho(doc.get("set_warehouse")))]
 		dong += dong_hang(hang_tu_items(doc.get("items")))
+		# v1420: cũng là tin cần đếm nên đi như bao_can_dem: riêng người giữ kho, chỉ trong app. Có ảnh thì chung khoá với tin
+		# của lịch, không báo lần hai cho cùng tấm ảnh.
+		nguoi = hang_ve._nguoi_dem(doc.name)
 		kenh_zalo.bao("viec", "kho", "Phiếu nhập chờ kho đếm và ghi sổ", dong,
-			link=_url("/app/purchase-receipt/%s" % doc.name), khoa="pnk-cho:%s" % doc.name, ma_tin="kho_nhap_cho_kiem",
-			kiem="pnk_cho_dem", nguon=doc.name)
+			link=_app("/nhap-kho?mo=%s" % doc.name), khoa=("pnk-dem:%s:anh" if hang_ve.co_anh(doc) else "pnk-cho:%s") % doc.name,
+			ma_tin="kho_nhap_cho_kiem", kiem="pnk_cho_dem", nguon=doc.name, chi_app=1, nguoi_giu=[nguoi] if nguoi else None)
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise
 		_ghi_loi("phiếu nhập chờ kiểm")
+
+
+def bao_can_dem(ten, v, nguoi):
+	"""v1420: hàng của phiếu nháp đã về (v: hang_ve.xep). Riêng người giữ kho, chỉ trong app, không Zalo."""
+	try:
+		p = frappe.db.get_value("Purchase Receipt", ten, ["supplier", "supplier_name"], as_dict=True) or {}
+		hang = dong_hang(hang_tu_items(frappe.get_all("Purchase Receipt Item", filters={"parent": ten}, fields=["item_code", "item_name", "qty", "uom", "stock_uom"],
+			order_by="idx", limit_page_length=0)))
+		ncc = p.get("supplier_name") or p.get("supplier") or ""
+		return kenh_zalo.bao("viec", "kho", "Đếm hàng: %s" % ncc, ["Phiếu %s. %s." % (ten, v["vi"])] + hang, link=_app("/nhap-kho?mo=%s" % ten),
+			khoa="pnk-dem:%s:%s" % (ten, "anh" if "ảnh" in v["vi"] else v["hd"]), ma_tin="kho_nhap_cho_kiem", kiem="pnk_cho_dem", nguon=ten, chi_app=1,
+			nguoi_giu=[list(nguoi)] if nguoi else None, day=("Đếm hàng: %s" % ncc, "%s. %s" % (v["vi"], ", ".join(hang[:3]))))
+	except Exception as e:
+		if kenh_zalo.chet_giao_dich(e):
+			raise
+		_ghi_loi("hàng về cần đếm")
 
 
 def con_cho_dem(nguon):
@@ -692,51 +717,24 @@ def soan_chua_nhan(kho, ds, link):
 F_CHUA_NHAN = ["name", "from_warehouse", "to_warehouse", MOC_GHI_SO]
 
 
-def _chat_nhan():
-	"""Mã chat các nhóm đang nhận tin kho_chuyen_chua_nhan (kênh tắt hay đọc cài đặt hỏng: rỗng)."""
-	try:
-		if not kenh_zalo._bat():
-			return []
-		ra = [str(n.get("chat_id") or "").strip() for n in kenh_zalo.chon_nhom(kenh_zalo._cac_nhom(), "viec", "kho", "kho_chuyen_chua_nhan")]
-	except Exception:
-		return []
-	return sorted({c for c in ra if c})
-
-
-def _da_nhac_chua_nhan(ten_ds, chat):
-	"""Phiếu đã có tin nhắc TỚI NHÓM chat (Codex #755: mỗi nhóm nhận xét riêng, dòng của nhóm A ghi được
-	mà nhóm B lỗi thì lượt sau vẫn gửi bù cho B): tin mới (ô nguon) và tin kiểu cũ trước v802 (khoá
-	chua-nhan:<phiếu>). Truy vấn lọc ngay theo nhóm và theo đúng các phiếu đang xét (ca bench chỉ đọc
-	dòng tin của chính ca)."""
+def _da_nhac_chua_nhan(ten_ds):
+	"""Phiếu đã có tin nhắc (ô nguon), kể cả tin vào nhóm Zalo trước v1420. Truy vấn lọc theo đúng các phiếu
+	đang xét (ca bench chỉ đọc dòng tin của chính ca)."""
 	from vagabond import nhac_viec
 
 	ten_ds = [t for t in (ten_ds or []) if t]
-	if not ten_ds or not chat:
-		return set()
 	moc = add_to_date(now_datetime(), hours=-(GIO_CHUA_NHAN_DEN + 24))
 	da = set()
 	for i in range(0, len(ten_ds), 50):
 		phan = ten_ds[i:i + 50]
-		nguon = frappe.get_all("Vagabond Tin Kenh", filters={"ma_tin": "kho_chuyen_chua_nhan", "chat_id": chat,
-			"creation": [">", moc]}, or_filters=[["nguon", "like", "%%%s%%" % t] for t in phan], pluck="nguon", limit_page_length=0)
+		nguon = frappe.get_all("Vagabond Tin Kenh", filters={"ma_tin": "kho_chuyen_chua_nhan", "creation": [">", moc]},
+			or_filters=[["nguon", "like", "%%%s%%" % t] for t in phan], pluck="nguon", limit_page_length=0)
 		da |= nhac_viec.da_nhac(nguon) & set(phan)
-	cu = {kenh_zalo.khoa_tin("chua-nhan:%s" % t, chat): t for t in ten_ds}
-	for r in frappe.get_all("Vagabond Tin Kenh", filters={"name": ["in", list(cu)]}, pluck="name", limit_page_length=0):
-		da.add(cu[r])
 	return da
 
 
-def _bao_thieu_nhom_mot_lan():
-	"""Thiếu nhóm nhận: Error Log một lần mỗi ngày (nhịp chạy mỗi giờ, phiếu vẫn còn trên app)."""
-	try:
-		k = "vgb_chua_nhan_thieu_nhom:%s" % nowdate()
-		if frappe.cache().get_value(k):
-			return
-		frappe.cache().set_value(k, 1, expires_in_sec=26 * 3600)
-		t, loi = kenh_zalo.chu_chua_nhom("viec", "kho", "Stock Entry", "kho_chuyen_chua_nhan")
-		frappe.log_error(title=t, message=loi)
-	except Exception:
-		pass
+# Tin giờ rung điện thoại người giữ kho ngay, không gom tới 10:00, 16:00 như ở nhóm Zalo nữa, nên chừa giờ nghỉ.
+GIO_BAO_CHUYEN = (7, 21)
 
 
 def nhac_chuyen_chua_nhan(chi_ma=None, bay_gio=None):
@@ -756,17 +754,23 @@ def nhac_chuyen_chua_nhan(chi_ma=None, bay_gio=None):
 
 	v802 (anh Việt 13/12/2026): một tin Việc cần làm cho mỗi kho nhận (tối đa 8 phiếu một tin),
 	link mở đúng tập phiếu trên màn Việc được nhắc. Mỗi phiếu nhắc MỘT lần: phiếu đã nằm trong một
-	tin nhắc (ô nguon, hay khoá kiểu cũ trước v802) thì không vào tin mới, kể cả khi lúc ghi sổ đổi.
+	tin nhắc (ô nguon) thì không vào tin mới, kể cả khi lúc ghi sổ đổi.
 	Hai lượt chạy chồng: khoá get_lock, đọc tin đã nhắc SAU khoá, commit trước khi nhả.
+
+	v1420 (anh Việt 02/01/2027 chê tin này ở nhóm Đặt hàng & Nhận hàng): chỉ báo trong app, riêng người giữ
+	kho nhận, từ 7 giờ tới trước 21 giờ. Phiếu lập đêm thì sáng mới báo, cửa sổ 48 giờ nên không sót.
 	chi_ma: ca bench truyền đúng các phiếu của ca."""
-	from vagabond import nhac_viec
+	from vagabond import giao_viec, nhac_viec
 	from vagabond.nhan_dieu_chuyen import phai_bam_nhan
 
+	bay_gio = bay_gio or now_datetime()
+	if not GIO_BAO_CHUYEN[0] <= bay_gio.hour < GIO_BAO_CHUYEN[1]:
+		return {"tin": 0}
 	k = "vgb_nhac_dc_chua_nhan"
 	if not frappe.db.sql("select get_lock(%s, 30)", (k,))[0][0]:
 		return
 	try:
-		tu, den = cua_so_chua_nhan(bay_gio or now_datetime())
+		tu, den = cua_so_chua_nhan(bay_gio)
 		loc = {"docstatus": 1, "purpose": "Material Transfer", "vgb_huy": ["!=", 1],
 			# Codex #495 vòng 6: ô chưa từng ghi là NULL; ["in", ("", None)] ra SQL IN ('', NULL)
 			# không khớp NULL (bẫy đã ghi ở ban_hang.py). "is not set" dịch ra ifnull(ô, '') = ''.
@@ -777,21 +781,17 @@ def nhac_chuyen_chua_nhan(chi_ma=None, bay_gio=None):
 		_kho_dong(ds)
 		# v1102: chỉ D1 và NVHTN phải bấm Đã nhận, kho khác không nhắc.
 		ds = [d for d in ds if phai_bam_nhan(kho_nhan_cua(d))]
-		chat_ds = _chat_nhan()
-		if not chat_ds:
-			if ds:
-				_bao_thieu_nhom_mot_lan()
-			return {"tin": 0}
 		n = 0
-		# Codex #755: mỗi nhóm nhận một lượt riêng (đã nhắc tính theo nhóm), tin chỉ ghi cho nhóm đó.
-		for chat in chat_ds:
-			for kho, lo in nhom_chua_nhan(ds, _da_nhac_chua_nhan([d.name for d in ds], chat)):
-				ma = [d.name for d in lo]
-				link = nhac_viec.link("dc", ma)
-				if kenh_zalo.bao("viec", "kho", "Hàng chuyển tới chưa được xác nhận nhận", [], link=link,
-						khoa=nhac_viec.khoa("dc", "xac_nhan", ma), ma_tin="kho_chuyen_chua_nhan", kiem="dc_chua_nhan",
-						nguon=nhac_viec.ghep_nguon(ma), noi_dung=soan_chua_nhan(kho, lo, link), chi_chat=chat):
-					n += 1
+		for kho, lo in nhom_chua_nhan(ds, _da_nhac_chua_nhan([d.name for d in ds])):
+			ma = [d.name for d in lo]
+			link = nhac_viec.link("dc", ma)
+			vet = {}
+			kenh_zalo.bao("viec", "kho", "Hàng chuyển tới chưa được xác nhận nhận", [], link=link,
+				khoa=nhac_viec.khoa("dc", "xac_nhan", ma), ma_tin="kho_chuyen_chua_nhan", kiem="dc_chua_nhan",
+				nguon=nhac_viec.ghep_nguon(ma), noi_dung=soan_chua_nhan(kho, lo, link), chi_app=1,
+				nguoi_giu=giao_viec._nguoi_giu_kho(kho) or None, vet=vet,
+				day=("Đếm hàng chuyển tới", "%s: %d phiếu chưa bấm Đã nhận" % (ten_kho(kho), len(ma))))
+			n += 1 if vet.get("chuong") else 0
 		frappe.db.commit()
 		return {"tin": n}
 	except Exception:
@@ -845,7 +845,7 @@ def soan_lai_chua_nhan(nguon):
 
 def trang_thai_nhan(d):
 	"""THUẦN: (khoá, chữ, màu) của một phiếu điều chuyển trên màn Việc được nhắc."""
-	from vagabond.nhan_dieu_chuyen import DU, THIEU
+	from vagabond.nhan_dieu_chuyen import DU, THIEU, TU_DONG
 
 	if cint(d.get("docstatus")) == 2 or cint(d.get("vgb_huy")):
 		return "huy", "Đã huỷ", "x"
@@ -854,6 +854,8 @@ def trang_thai_nhan(d):
 		return "xong", "Đã nhận đủ", "g"
 	if tt == THIEU:
 		return "thieu", "Nhận thiếu", "r"
+	if tt == TU_DONG:
+		return "xong", "Máy tự đóng", "x"
 	if tt:
 		return "xong", tt[:16], "g"
 	return "cho", "Chờ xác nhận", "y"
@@ -906,7 +908,9 @@ def khi_ghi_so_giao_si(doc, method=None):
 
 
 def khi_doi_phieu_kiem_ke(doc, method=None):
-	"""Hook Phieu Kiem Ke on_update: sang Chờ duyệt thì nhắc người duyệt, một lần mỗi phiếu."""
+	"""Hook Phieu Kiem Ke on_update: sang Chờ duyệt thì nhắc người duyệt, một lần mỗi phiếu.
+
+	v1420 (anh Việt 02/01/2027): chỉ ở app, không vào nhóm Zalo. Phiếu cũng nằm ở Việc cần làm của người ghi sổ."""
 	try:
 		if (doc.get("trang_thai") or "") != "Chờ duyệt":
 			return
@@ -919,7 +923,8 @@ def khi_doi_phieu_kiem_ke(doc, method=None):
 			ngay_vn(doc.get("ngay_kiem")), len(ds))]
 		dong += dong_hang(ds)
 		kenh_zalo.bao("viec", "kho", "Phiếu kiểm kê chờ duyệt", dong,
-			link=_url("/app/phieu-kiem-ke/%s" % doc.name), khoa="kk-cho-duyet:%s" % doc.name, ma_tin="kho_kiem_ke_cho_duyet")
+			link=_url("/app/phieu-kiem-ke/%s" % doc.name), khoa="kk-cho-duyet:%s" % doc.name, ma_tin="kho_kiem_ke_cho_duyet",
+			chi_app=1)
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise
@@ -931,7 +936,8 @@ def bao_dem_chua_vao_so(doc, ly_do):
 	try:
 		dong = ["Phiếu %s, kho %s, kiểm ngày %s" % (doc.name, ten_kho(doc.get("kho")), ngay_vn(doc.get("ngay_kiem"))), ly_do]
 		kenh_zalo.bao("viec", "kho", "Phiếu Đếm hôm nay chưa vào sổ được", dong,
-			link=_url("/app/phieu-kiem-ke/%s" % doc.name), khoa="kk-chua-vao:%s" % doc.name, ma_tin="kho_kiem_ke_cho_duyet")
+			link=_url("/app/phieu-kiem-ke/%s" % doc.name), khoa="kk-chua-vao:%s" % doc.name, ma_tin="kho_kiem_ke_cho_duyet",
+			chi_app=1)
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise

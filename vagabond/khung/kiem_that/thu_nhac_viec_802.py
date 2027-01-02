@@ -57,9 +57,13 @@ def _bao_so(loai, chu_de, tieu_de, dong=None, **kw):
 	"""Thay kenh_zalo.bao trong ca: ghi dòng sổ thật qua _ghi_hop_thu (khoá chống trùng thật của doctype),
 	KHÔNG xếp hàng đợi gửi."""
 	tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or [])}
-	for k in ("link", "khoa", "nguoi", "han", "kiem", "nguon", "ma_tin", "noi_dung", "anh", "dau", "chi_chat"):
+	for k in ("link", "khoa", "nguoi", "han", "kiem", "nguon", "ma_tin", "noi_dung", "anh", "dau", "chi_chat", "chi_app"):
 		tin[k] = kw.get(k)
 	ten = kenh_zalo._ghi_hop_thu(tin)
+	if tin.get("co_chuong"):
+		nen._DA_TAO.append((DT_TIN, kenh_zalo.khoa_tin(kw.get("khoa"), "app")))
+		if kw.get("vet") is not None:
+			kw["vet"]["chuong"] = 1
 	for t in ten:
 		nen._DA_TAO.append((DT_TIN, t))
 	return ten
@@ -74,6 +78,12 @@ def _kenh(st, chat):
 def _dong_tin(chat):
 	return frappe.get_all(DT_TIN, filters={"chat_id": chat}, fields=["name", "kiem", "nguon", "noi_dung", "ma_tin", "trang_thai"],
 		order_by="creation asc", limit_page_length=0)
+
+
+def _dong_phieu(phieu):
+	"""v1420: dòng sổ tin nhắc nhận hàng của đúng phiếu trong ca (tin chỉ trong app nên không có mã chat)."""
+	return frappe.get_all(DT_TIN, filters={"ma_tin": "kho_chuyen_chua_nhan", "nguon": phieu},
+		fields=["name", "kiem", "nguon", "noi_dung", "ma_tin", "trang_thai", "chat_id"], order_by="creation asc", limit_page_length=0)
 
 
 def _ho(hs):
@@ -184,22 +194,24 @@ def _chuyen_kho():
 	kho = {"ds": [kho_nhan]}
 	with ExitStack() as st:
 		_kenh(st, chat)
+		st.enter_context(patch.object(tin_kho, "GIO_BAO_CHUYEN", (0, 24)))
 		st.enter_context(patch.object(xuat_kho, "_kho_phu_trach", lambda *x, **k: list(kho["ds"])))
 		r0 = tin_kho.nhac_chuyen_chua_nhan(chi_ma=[goc.name], bay_gio=bg) or {}
-		la("v1102: kho không phải bấm Đã nhận thì không nhắc", (r0.get("tin"), len(_dong_tin(chat))), (0, 0))
+		la("v1102: kho không phải bấm Đã nhận thì không nhắc", (r0.get("tin"), len(_dong_phieu(goc.name))), (0, 0))
 		st.enter_context(patch.object(nhan_dieu_chuyen, "KHO_PHAI_NHAN", (tin_kho.ten_kho(kho_nhan),)))
 		r1 = tin_kho.nhac_chuyen_chua_nhan(chi_ma=[goc.name], bay_gio=bg) or {}
 		la("lần đầu: một tin cho kho nhận", r1.get("tin"), 1)
-		d = _dong_tin(chat)
+		d = _dong_phieu(goc.name)
 		la("một dòng tin trên sổ thật", len(d), 1)
 		if not d:
 			return
 		t = d[0]
+		la("v1420: nhóm Zalo đang tích tin này vẫn không nhận, tin chỉ trong app", (len(_dong_tin(chat)), t.trang_thai, t.chat_id or ""), (0, "Trong app", ""))
 		la("tin mang mã kiểm lại và đúng phiếu", (t.kiem, t.ma_tin, nhac_viec.tach_nguon(t.nguon)), ("dc_chua_nhan", "kho_chuyen_chua_nhan", [goc.name]))
 		dung("tin mở đầu VIỆC CẦN LÀM, có link tập: %s" % t.noi_dung[:80],
 			t.noi_dung.startswith("VIỆC CẦN LÀM |") and "/viec-duoc-nhac?loai=dc" in t.noi_dung)
 		r2 = tin_kho.nhac_chuyen_chua_nhan(chi_ma=[goc.name], bay_gio=bg + datetime.timedelta(hours=1)) or {}
-		la("chạy lại một giờ sau: không thêm tin", (r2.get("tin"), len(_dong_tin(chat))), (0, 1))
+		la("chạy lại một giờ sau: không thêm tin", (r2.get("tin"), len(_dong_phieu(goc.name))), (0, 1))
 
 		kq = nhac_viec.tap("dc", goc.name)
 		la("kho nhận thấy phiếu, mở đúng bước Xác nhận", (len(kq["dong"]), kq["an"], [x["mo"] for x in kq["dong"]], [x["k"] for x in kq["dong"]]),

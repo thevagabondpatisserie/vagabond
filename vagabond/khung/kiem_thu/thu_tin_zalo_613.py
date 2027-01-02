@@ -122,7 +122,8 @@ def _noi_phat_khong_tien():
 		tk.khi_ghi_so_don_mua(po)
 		# v930: tin trễ hẹn tự xét lại hẹn hiệu lực (don_mua_cho.la_qua_hen), nên đơn giả phải hẹn
 		# TRƯỚC ngày giả của bộ kiểm (15/08/2026) như một đơn trễ thật.
-		with um.patch.object(tk.frappe, "get_all", lambda dt, **k: [D(name="PO-9", supplier_name="NCC", schedule_date="2026-08-10",
+		from vagabond import hang_ve
+		with um.patch.object(hang_ve, "da_toi_kho", lambda: set()), um.patch.object(tk.frappe, "get_all", lambda dt, **k: [D(name="PO-9", supplier_name="NCC", schedule_date="2026-08-10",
 				posting_date="2026-10-20", per_received=50, grand_total=7000000)], create=True):
 			tk.nhac_don_mua_tre_hen()
 	la("hai tin thu mua", [g.ma_tin for g in goi], ["tm_don_mua_moi", "tm_don_mua_tre_hen"])

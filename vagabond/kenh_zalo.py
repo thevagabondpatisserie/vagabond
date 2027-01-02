@@ -357,7 +357,7 @@ TIN = {
 	"tm_don_mua_moi": ("Thu mua", "Đơn mua hàng vừa đặt",
 		"Đơn mua vừa ghi sổ: nhà cung cấp, ngày hẹn về, tên hàng, tổng tiền.", "thong_bao", "kho"),
 	"tm_don_mua_tre_hen": ("Thu mua", "Đơn mua trễ hẹn chưa về đủ (08:00)",
-		"08:00 mỗi sáng, đơn mua đã qua ngày hẹn mà hàng chưa về đủ.", "viec", "kho"),
+		"08:00 mỗi sáng, chỉ báo trên app: đơn mua đã qua ngày hẹn mà hàng chưa về đủ.", "viec", "kho"),
 	"tm_gia_in": ("Thu mua", "Báo giá in chờ duyệt",
 		"Có báo giá của nhà in cho bao bì, ấn phẩm: gửi riêng Thu mua để duyệt giá.", "viec", "cong_no"),
 	"tm_gom_mua": ("Thu mua", "Yêu cầu mua chờ gom thành đơn mua",
@@ -388,7 +388,7 @@ TIN = {
 	"tm_lech_phieu_giao": ("Thu mua", "Hoá đơn mua lệch hàng đã nhận (08:50)",
 		"08:50 mỗi sáng, chỉ món lệch: phiếu giao, kho nhận, hoá đơn. Mỗi hoá đơn báo một lần.", "viec", "kho"),
 	"kho_nhap_cho_kiem": ("Kho", "Phiếu nhập chờ kho đếm và ghi sổ",
-		"Phiếu nhập còn nháp chờ kho đếm hàng rồi ghi sổ, gom một tin lúc 10:00 và 16:00.", "viec", "kho"),
+		"Hàng của phiếu nhập đã về, chờ kho đếm rồi ghi sổ. Có hoá đơn thì báo riêng người giữ kho trên app.", "viec", "kho"),
 	"kho_da_nhap": ("Kho", "Đã nhập hàng vào kho",
 		"Phiếu nhập vừa ghi sổ: tên hàng, số lượng, lệch so với đơn mua, hạn lô.", "thong_bao", "kho"),
 	"kho_da_chuyen": ("Kho", "Đã chuyển hàng giữa kho",
@@ -397,7 +397,7 @@ TIN = {
 		"Kho nhận vừa xác nhận số thực nhận; nhận thiếu thì báo kèm dòng lệch.", "thong_bao", "kho"),
 	# v802: gộp một tin mỗi kho nhận (tối đa 8 phiếu), mỗi phiếu nhắc một lần, link mở đúng tập phiếu.
 	"kho_chuyen_chua_nhan": ("Kho", "Hàng chuyển tới quá 2 giờ chưa xác nhận",
-		"Phiếu ghi sổ quá 2 giờ kho nhận chưa xác nhận, gom một tin lúc 10:00 và 16:00, mỗi phiếu nhắc một lần.", "viec", "kho"),
+		"Quá 2 giờ kho nhận chưa xác nhận: báo người giữ kho, chỉ trong app, mỗi phiếu một lần.", "viec", "kho"),
 	"kho_ycdc_moi": ("Kho", "Yêu cầu điều chuyển mới",
 		"Bộ phận vừa gửi yêu cầu chuyển hàng giữa kho: kho đi, kho đến, tên hàng, ngày cần.", "viec", "kho"),
 	"kho_ycdc_treo": ("Kho", "Yêu cầu điều chuyển treo quá 2 ngày (08:00)",
@@ -415,11 +415,11 @@ TIN = {
 	"kho_giao_si": ("Kho", "Đã xuất giao khách sỉ",
 		"Phiếu giao hàng sỉ vừa ghi sổ: khách, kho, tên hàng, số lượng.", "thong_bao", "kho"),
 	"kho_kiem_ke_cho_duyet": ("Kho", "Phiếu kiểm kê chờ duyệt",
-		"Phiếu kiểm kê vừa chuyển sang Chờ duyệt, kèm các dòng lệch.", "viec", "kho"),
+		"Phiếu kiểm kê vừa chuyển sang Chờ duyệt, kèm các dòng lệch, chỉ trong app.", "viec", "kho"),
 	"kho_kiem_ke_da_ghi_so": ("Kho", "Kiểm kê đã ghi sổ",
 		"Phiếu kiểm kê đã ghi sổ điều chỉnh tồn, kèm các dòng lệch.", "thong_bao", "kho"),
 	"kho_kiem_ke_qua_han": ("Kho", "Phiếu kiểm kê chờ duyệt quá hạn",
-		"Phiếu kiểm kê Chờ duyệt quá 24 giờ (sửa được), nhắc quản lý kho ghi sổ.", "viec", "kho"),
+		"Phiếu kiểm kê Chờ duyệt quá 24 giờ (sửa được), nhắc ghi sổ, chỉ trong app.", "viec", "kho"),
 	"kho_chuyen_nvl_may_soan": ("Kho", "Phiếu chuyển nguyên liệu máy soạn cho kế hoạch",
 		"00:15 (sửa được): máy gửi phiếu chuyển nguyên liệu từ Kho tổng 307 sang kho bếp.", "viec", "kho"),
 	"kho_chuyen_nvl_chua_soan": ("Kho", "Phiếu chuyển nguyên liệu quá giờ chưa soạn",
@@ -1764,10 +1764,6 @@ def _ghi_hop_thu(tin):
 		nhan, chuong, bac = ng.chon(nhan, [n for n in tat_ca if n.get("rieng") and not tin.get("chi_app")], tin["bac"], tin.get("ma_tin"), GOP)
 		if tin.get("chi_giu") and bac is None and chuong:
 			nhan = []
-		if chuong and not tin.get("khong_chuong"):
-			lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
-			them = {"day": tin["day"]} if tin.get("day") else {}
-			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh, **them))
 	if not tin.get("vao_nhom", 1):
 		nhan = [n for n in nhan if n.get("rieng")]
 	if tin.get("chi_app"):
@@ -1784,10 +1780,19 @@ def _ghi_hop_thu(tin):
 			trong_app = True
 	if chuong or trong_app:
 		tin["co_chuong"] = 1
+	rung = list(chuong) if chi else []
 	for u in chuong if not chi and not tin.get("khong_chuong") else []:
 		# v1183: thông báo điện thoại tắt là mất, nên người giữ chưa nối Zalo luôn có dòng chuông của riêng họ.
 		# Cùng chữ với dòng của bộ phận thì chuong.gop_tin gộp làm một.
-		_them_dong(tin, noi_dung, {"ten_nhom": tin_gop.CHUONG_RIENG, "nguoi_giu": u}, khoa_tin(khoa, "app:" + u), TRONG_APP)
+		# v1420 (Codex #1475): chỉ rung điện thoại khi dòng chuông là dòng MỚI. Nhịp nền gọi lại cùng khoá thì dòng đã có, không rung nữa.
+		if _them_dong(tin, noi_dung, {"ten_nhom": tin_gop.CHUONG_RIENG, "nguoi_giu": u}, khoa_tin(khoa, "app:" + u), TRONG_APP):
+			rung.append(u)
+	if rung and not tin.get("khong_chuong"):
+		from vagabond import nguoi_giu as ng
+
+		lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
+		them = {"day": tin["day"]} if tin.get("day") else {}
+		frappe.db.after_commit.add(lambda: ng.bao_chuong(rung, td, lk, kh, **them))
 	if trong_app:
 		# v1071: tin đã rút khỏi nhóm vẫn hiện ở chuông. Dòng này không gửi đi đâu nên không
 		# nằm trong kết quả trả về (nơi gọi dùng kết quả để biết có ai nhận Zalo không).

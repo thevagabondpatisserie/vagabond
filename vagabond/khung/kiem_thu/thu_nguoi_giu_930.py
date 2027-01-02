@@ -238,6 +238,20 @@ def _ghi():
 		for fn in sau:
 			fn()
 	la("chuông sau commit cho người chưa nối, đường đã đổi sang app", goi, [(["chua-noi@vi-du.vn"], "https://app.vi-du.vn/ho-so-thanh-toan?mo=APP-1")])
+
+	# v1420 (Codex #1475): nhịp nền gọi lại cùng khoá mỗi giờ, dòng chuông đã có thì điện thoại không rung lần hai.
+	class _Trung(_Doc):
+		def insert(self, **k):
+			raise f.DuplicateEntryError("trùng khoá")
+	sau.clear()
+	with patch.object(kz, "_cac_nhom", lambda: []), patch.object(f, "get_doc", lambda d: _Trung(d), create=True), \
+			patch.object(f, "DuplicateEntryError", type("Dup", (Exception,), {}), create=True), \
+			patch.object(f, "generate_hash", lambda length=8: "h" * length, create=True), \
+			patch.object(db, "savepoint", lambda sp: None, create=True), patch.object(db, "rollback", lambda **k: None, create=True), \
+			patch.object(db, "after_commit", type("AC", (), {"add": staticmethod(lambda fn: sau.append(fn))})(), create=True), \
+			patch("vagabond.lien_ket_app.doi_mot_link", lambda x: x), patch("vagabond.lien_ket_app.doi_tin", lambda x: x):
+		kz._ghi_hop_thu(dict(tin, chi_app=1))
+	la("gọi lại cùng khoá: không rung", len(sau), 0)
 	GHI.clear()
 	with patch.object(kz, "_cac_nhom", lambda: [dict(NHOM_KT), dict(KT1), dict(KT2)]), \
 			patch.object(f, "get_doc", lambda d: _Doc(d), create=True), \

@@ -1234,3 +1234,13 @@
 - Cùng luật: phiếu hoa hồng, hoa hồng giới thiệu, tệp tính lương. Chính người nhận vẫn xem phiếu của mình. Quản lý trực tiếp vẫn chấm điểm KPI nhưng không thấy tiền.
 - Phiếu chi có khoản lương, thưởng do nhân viên lập: chỉ người lập, kế toán trưởng, giám đốc thấy. Bước Mua hàng duyệt chuyển cho giám đốc, không dừng luồng chi. Tin nhắn không mang nội dung hay số tiền.
 - Hàm nào đọc phiếu chi, phiếu KPI cũng phải lọc qua `luong_kin.py`, nguồn duy nhất. Ca chốt `thu_luong_kin_1418` (khung quét mọi hàm đọc, bench thử từng vai).
+
+## Máy lo giấy tờ nhập kho, Kho đếm một lần (anh Việt chọn trên thẻ 02/01/2027, v1420)
+- Nguyên văn câu hỏi: "thế phải làm sao để máy thay?". Chọn "Máy lo giấy tờ, Kho đếm một lần", KHÔNG chọn máy tự nhập kho khi giấy tờ khớp.
+- Phiếu nhập nháp Thu mua lập sẵn là hàng chưa về, không tính là việc của Kho và không che đơn trễ hẹn. Chỉ tính khi có hoá đơn đúng món, ảnh phiếu giao, hoặc phiếu lập lúc hàng tới. Một nguồn `hang_ve.phan_loai`, mọi màn và tin hỏi hàm này.
+- Số trên hoá đơn chỉ điền sẵn. Người đếm luôn là người bấm ghi sổ. Hàng cân không điền.
+- Thu mua xác nhận đơn phần giao dư ở nút nào cũng là duyệt, máy nhập kho luôn, đúng một lần (`nhan_du.khi_xac_nhan_don`).
+- Phiếu chuyển về kho phải bấm Đã nhận, quá 48 giờ không ai báo thiếu thì máy đóng việc (`nhan_dieu_chuyen.tu_dong`). Không ghi số thực nhận, không đụng sổ kho, khai lệch sau đó vẫn được.
+- Tin cần đếm và đơn mua trễ hẹn chỉ ở app, không vào nhóm Zalo.
+- 02/01/2027 22:54, anh Việt xem tin nhắc đếm phiếu chuyển và phiếu kiểm kê chờ duyệt ở nhóm Đặt hàng: "Các thông báo này hình như là sai hết đúng không em?". Hai loại tin này chỉ ở app: phiếu chuyển báo người giữ kho nhận (7 giờ tới 21 giờ), kiểm kê báo ở chuông và Việc cần làm. Phiếu kiểm kê lập tay vẫn chờ duyệt như cũ tới khi anh chọn khác.
+- Ca chốt `thu_may_lo_nhap_kho_1385` (khung và bench).
