@@ -1893,19 +1893,25 @@ function hslDau(d) {
 function hslTenGon(t) { t = String(t || '').split(',')[0].trim().replace(/^Bánh\s+/, ''); return t.charAt(0).toUpperCase() + t.slice(1); }
 function hslMon(x, lop) {
   return '<div class="mb ' + lop + '" ' + hslNut('/kiem-banh-theo-mua') + ' aria-label="' + h(x.ten + ', đã bán ' + x.ban + ', còn ' + (x.chua_so ? 'chưa rõ' : x.con) + ', ' + x.chip) + '"><div class="anh">' + anhMon(x.hinh) +
-    (x.bac < 3 ? '<span class="nhac" style="background:' + (x.mau === 'r' ? HSL_DO : HSL_CHU) + '">' + h(x.chip) + '</span>' : '') + '</div>' +
+    (x.bac < 4 ? '<span class="nhac" style="background:' + (x.mau === 'r' ? HSL_DO : HSL_CHU) + '">' + h(x.chip) + '</span>' : '') + '</div>' +
     '<div class="vach"><i style="width:' + x.p_ban + '%;background:#fab626"></i><i style="width:' + x.p_con + '%;background:' + (x.ngo ? '#cfc4b8' : '#42d0ec') + '"></i><i style="width:' + x.p_thua + '%;background:#d9480f"></i></div>' +
     '<div class="tm">' + h(hslTenGon(x.ten)) + '</div><div class="sl">' + (x.con < 0 ? '<b>Hết</b>, bán ' : '<b>' + h(x.chua_so ? '?' : money(x.con)) + '</b> còn, bán ') + h(money(x.ban)) + '</div></div>';
 }
 function hslThanh(ds) {
   if (!ds.length) return '';
   var con = ds.filter(function (x) { return x.bac !== 5; }), het = ds.filter(function (x) { return x.bac === 5; }), chung = ds.every(function (x) { return x.ngay_con === ds[0].ngay_con; });
-  // Món còn nhiều nhất là ảnh lớn, để hàng ba ô lúc nào cũng kín.
+  // Món nào cũng có mặt nhưng mùa nhiều món thì phần sau gấp lại, không đẩy bảng việc xuống xa.
+  return hslMuc('Bánh mùa', chung ? 'Còn ' + ds[0].ngay_con + ' ngày bán' : '') + hslLuoi(con.slice(0, HSL_ANH)) + hslThem(con.length - HSL_ANH, hslLuoi(con.slice(HSL_ANH))) +
+    (het.length ? '<div class="hetb">Đã hết' + (het.length > HSL_HET ? ' ' + het.length + ' món' : '') + ': ' + hslTenDs(het.slice(0, HSL_HET)) + '</div>' + hslThem(het.length - HSL_HET, '<div class="hetb" style="margin-top:0">' + hslTenDs(het.slice(HSL_HET)) + '</div>') : '');
+}
+var HSL_ANH = 9, HSL_HET = 4;
+function hslTenDs(ds) { return h(ds.map(function (x) { return hslTenGon(x.ten); }).join(', ')); }
+function hslThem(n, than) { return n > 0 ? '<details><summary>' + h('Xem ' + n + ' món còn lại') + '</summary>' + than + '</details>' : ''; }
+/* Món còn nhiều nhất là ảnh lớn, để hàng ba ô lúc nào cũng kín. */
+function hslLuoi(con) {
   var le = con.length % 3, to = le ? con.reduce(function (a, b) { return b.con > a.con ? b : a; }) : null;
   if (to) con = [to].concat(con.filter(function (x) { return x !== to; }));
-  return hslMuc('Bánh mùa', chung ? 'Còn ' + ds[0].ngay_con + ' ngày bán' : '') +
-    '<div class="khay" style="--cot:' + Math.max(4, Math.min(6, con.length)) + '">' + con.map(function (x) { return hslMon(x, x !== to ? '' : le === 2 ? 'to' : 'dai'); }).join('') + '</div>' +
-    (het.length ? '<div class="hetb">Đã hết: ' + h(het.map(function (x) { return hslTenGon(x.ten); }).join(', ')) + '</div>' : '');
+  return '<div class="khay" style="--cot:' + Math.max(4, Math.min(6, con.length)) + '">' + con.map(function (x) { return hslMon(x, x !== to ? '' : le === 2 ? 'to' : 'dai'); }).join('') + '</div>';
 }
 function hslThe(x) {
   return '<div class="the" ' + (x.ma ? 'role="button" tabindex="0" data-phim="1" data-hslviec="' + h(x.ma) + '"' : hslNut('/viec-hom-nay')) + '><b>' + h(x.tieu_de) + '</b><span>' + h((x.nguoi || 'Chưa có người nhận') + '. ' + x.phu) + '</span></div>';

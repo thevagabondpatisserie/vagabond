@@ -7,6 +7,7 @@ quét lại mỗi nửa giờ mà không nhớ đã giao thì một người nh�
 import datetime
 import json
 import os
+import re
 import subprocess
 import types
 import unittest.mock as um
@@ -165,7 +166,7 @@ def _ten():
 		la("thông báo giao việc, may=%d" % may, gui, [dau])
 
 
-@ca("v1400 Éclair báo một việc gấp nhất: đỏ trước vàng, số chưa đọc được không thành việc gấp, số nào cũng còn mặt; món hết gom một dòng, hàng ảnh luôn kín")
+@ca("v1401 Éclair báo một việc gấp nhất: đỏ trước vàng, số chưa đọc được không thành việc gấp, số nào cũng còn mặt; món hết gom một dòng, hàng ảnh luôn kín")
 def _viec_gap():
 	o = T.o_so({"mua": [_mon("A", 9)], "don": {"tong": 20, "gan": 12, "tra": 0}, "khach": 43})
 	goi = lambda o, thanh=(), che=T.GIAO: _ve({"che_do": che, "o": o, "quyet": [], "chon": [], "thanh": list(thanh), "cot": T.cot_viec([], [])})
@@ -182,6 +183,21 @@ def _viec_gap():
 		s = goi(o, T.thanh_banh([_mon("Bánh Mon%d, hộp 9" % i, 5 + i, da_ban=5) for i in range(n)] + [_mon("Bánh Xong", 0, da_ban=4, tren_web=0)]))
 		la("%d món: ô ảnh, ô lớn" % n, (s.count('class="anh"'), s.count("mb dai") + s.count('mb to"')), (n, 1 if lop else 0))
 		dung("%d món: ô lớn là món còn nhiều nhất, tên gọn, món hết gom dòng" % n, (not lop or 'class="%s"' % lop in s) and ">Mon%d</div>" % (n - 1) in s and "Đã hết: Xong" in s)
+
+
+@ca("v1401 Codex #1492: món còn bánh mà web tắt vẫn thấy nhãn; mùa 60 món thì ảnh và dòng đã hết đều gấp phần sau, không mất món nào")
+def _nhieu_mon():
+	goi = lambda mua: _ve({"che_do": T.GIAO, "o": [], "quyet": [], "chon": [], "thanh": T.thanh_banh(mua), "cot": T.cot_viec([], [])})
+	nhan = lambda s: re.findall(r'class="nhac"[^>]*>([^<]*)<', s)
+	la("web tắt có nhãn, món ổn không nhãn", nhan(goi([_mon("Tat", 30, da_ban=4, tren_web=0), _mon("On", 30, da_ban=4)])), ["Web đang tắt"])
+	ngoai = lambda s: re.sub(r"<details.*?</details>", "", s, flags=re.S)
+	for so in (4, 5, 60):
+		s = goi([_mon("Het%02d" % i, 0, da_ban=4) for i in range(so)])
+		la("%d món hết: số tên nằm ngoài, tổng số tên" % so, (len(re.findall(r"Het\d\d", ngoai(s))), len(re.findall(r"Het\d\d", s))), (4, so))
+		dung("%d món hết: nói đúng số" % so, ("Đã hết %d món" % so in s and "Xem %d món còn lại" % (so - 4) in s) if so > 4 else "món còn lại" not in s)
+	for so in (9, 10, 60):
+		s = goi([_mon("Con%02d" % i, 5 + i, da_ban=4) for i in range(so)])
+		la("%d món còn: số ảnh nằm ngoài, tổng số ảnh" % so, (ngoai(s).count('class="anh"'), s.count('class="anh"')), (9, so))
 
 
 def _ve(d, them=""):
