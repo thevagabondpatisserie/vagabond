@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1389
+- Việc của Kế toán hiện trong Việc cần làm
+Sửa: Đơn cũ thời Pancake có sao kê không ghi giờ thì máy tự nhận ra khoản cọc, không báo "Đơn cần soát tiền" từng đơn nữa. | Việc của Kế toán hiện trong Việc cần làm
+Mới: Đơn còn nợ mà máy không phân biệt được khách trả thêm hay tiền cọc thì gom một dòng Đơn cần soát tiền cho Kế toán. | Việc của Kế toán hiện trong Việc cần làm
+
 ## v1388
 - Bán thành phẩm chỉ cân 3 lần
 Sửa: Hệ thống đọc phiếu cân chính xác hơn: ảnh giấy giữ nét, lấy đúng số mẻ bếp ghi, nhận cả số gram có ghi kèm số mâm, không còn nhầm ngày. | Bán thành phẩm chỉ cân 3 lần

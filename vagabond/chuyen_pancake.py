@@ -276,10 +276,7 @@ def doi_dang(ma, o):
 
 
 def _doi(ma, o, gd, luc):
-	ra = T.chuan(o, gd, _gio_vn(luc) or now_datetime())
-	if ra[T.KHOA].get("chua_ro"):
-		cua_don.bao_soat_tien(ma)
-	return ra
+	return T.chuan(o, gd, _gio_vn(luc) or now_datetime())
 
 
 # ---------------------------------------------------------------- ảnh

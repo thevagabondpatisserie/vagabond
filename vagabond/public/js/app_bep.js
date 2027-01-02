@@ -7652,7 +7652,7 @@ function vclIcon(l) {
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
     ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', don_event: '🎉', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', giam_gia_app: '🏷️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
     chu_ky: '✍️', lich_tuan: '📅', bao_tri: '🧊', tai_san: '📷', xe_giao: '🛵', meta_tru_the: '🧾', danh_gia_google: '⭐',
-    kt_sao_ke: '🏧', kt_hoa_don: '🔗', kt_don_treo: '⏳', kt_but_toan: '📒'
+    kt_sao_ke: '🏧', kt_hoa_don: '🔗', kt_don_treo: '⏳', kt_soat_tien: '💰', kt_but_toan: '📒'
   }[l] || '';
 }
 
@@ -7751,6 +7751,8 @@ function vclMo(x) {
   if (l === 'kt_sao_ke') return go(function () { skcLoc.chieu = x.chieu || ''; skcLoc.nhom = x.nhom_sk || ''; skcLoc.so_ngay = 0; skcLoc.tim = ''; return scrSaoKeCho(); });
   if (l === 'kt_hoa_don') return go(function () { dcmNhom = x.nhom_hd || ''; dcmNgay = 60; dcmTim = ''; return scrDoiChieuMua(); });
   if (l === 'kt_don_treo') return go(function () { dtNgay = 14; dtHomNay = 0; dtLoc = 'san_sang'; return scrDonTreo(); });
+  /* v1389: mở thẳng đơn cần soát tiền, tìm ở mọi ngày. */
+  if (l === 'kt_soat_tien') return go(function () { SDD_MO = { ma: x.don, ngay: '' }; return scrSoDonDatTruoc(); });
   if (l === 'kt_but_toan' && x.mo === 'meta') return go(function () { return scrDsMetaThang(x.ky); });
   if (l === 'kt_but_toan') return go(async function () {
     CP2.tt = x.mo === 'khai_242' ? 'Chờ khai số tháng' : ''; CP2.nguon = ''; CP2.khoang = ''; CP2.tim = '';
@@ -35258,7 +35260,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1388';
+var APPVER = '1389';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -92959,7 +92961,7 @@ function ddeVe(d) {
       (don.tra_lai.hoa_don && !don.tra_lai.co_phieu ? '<button type="button" class="btn" id="ddeDu" style="margin:10px 0 0;width:100%;min-height:48px">Chuyển lại tiền dư</button>' : '') + '</div>' : '') +
     /* Đã ghi đủ vẫn mở lại được: ghi nhầm mà không sửa được thì nhân viên giao hàng không thu phần còn thiếu. */
     /* v1162: đơn đang giao khoá sửa nhưng vẫn gửi mã QR, ghi đã trả được (anh Việt 28/12/2026). */
-    (khoa ? (d.ghi && don.khoa_tra === '' && tra ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (con ? nut('ddeQr', 'Mã QR, link') : '') + nut('ddeTra', 'Ghi đã trả', con ? '' : ';grid-column:1/-1') + '</div>' : '') : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (don.tt === 0 ? nut('ddeChot', 'Khách đã chốt đơn', ';grid-column:1/-1') : '') +
+    (khoa ? ((d.ghi || don.duoc_soat) && don.khoa_tra === '' && tra ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (con && d.ghi ? nut('ddeQr', 'Mã QR, link') : '') + nut('ddeTra', 'Ghi đã trả', con && d.ghi ? '' : ';grid-column:1/-1') + '</div>' : '') : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (don.tt === 0 ? nut('ddeChot', 'Khách đã chốt đơn', ';grid-column:1/-1') : '') +
       (con ? nut('ddeQr', 'Mã QR, link') : '') + (tra ? nut('ddeTra', 'Ghi đã trả', con ? '' : ';grid-column:1/-1') : '') +
       nut('ddeHuy', 'Huỷ đơn', ';color:#b42318;grid-column:1/-1') + '</div>') + vdLanGan(don.lan_gan) +
     '<div style="height:12px"></div><div style="position:sticky;bottom:-18px;background:#f8fafc;padding:10px 0;display:flex;flex-direction:row;gap:10px;border-top:1px solid #eaecf0">' +
@@ -93122,14 +93124,14 @@ async function hdyBam(e) {
   if (r.hoan) return dhMo(r.ma, n.o.xong || function () { });
 }
 function ddeGhiTra() {
-  var don = dde.don, cach = 'tien_mat';
+  var don = dde.don, cach = don.cho_soat ? 'chuyen_khoan' : 'tien_mat', chi = dde.ghi ? don.tra : don.tra.filter(function (x) { return x.k === 'chuyen_khoan'; });
   function so(k) { return Number((don.tra.filter(function (x) { return x.k === k; })[0] || {}).so) || 0; }
   /* Hết số còn thu thì mở ra để sửa số đã ghi: vào thẳng cách đang có tiền. */
   if (!(don.tien.con > 0)) don.tra.some(function (x) { if (so(x.k)) cach = x.k; return so(x.k); });
   function ve() {
     var nh = cach === 'chuyen_khoan' ? Number(don.tu_ngan_hang) || 0 : 0;
-    return sddHangChip(don.tra.map(function (x) { return sddChipChon('data-ddecach', x.k, h(x.ten), x.k === cach); }).join('')) + ddeOSo('so', 'Tổng khách đã trả bằng cách này', so(cach) || don.tien.con) +
-      (nh ? '<div style="font-size:13px;color:#93370d;margin-top:6px">Sao kê đã báo về ' + money(nh) + ' đ, đã tính trong số trên. Chỉ ghi thêm khi khách chuyển mà không ghi mã đơn.</div>' : '') +
+    return sddHangChip(chi.map(function (x) { return sddChipChon('data-ddecach', x.k, h(x.ten), x.k === cach); }).join('')) + ddeOSo('so', 'Tổng khách đã trả bằng cách này', so(cach) || don.tien.con) +
+      (nh ? '<div style="font-size:13px;color:#93370d;margin-top:6px">Sao kê đã báo về ' + money(nh) + ' đ, đã tính trong số trên. ' + (don.cho_soat ? 'Khách trả thêm ngoài tiền cọc thì nhập tổng cả hai khoản. Vẫn là tiền cọc thì giữ nguyên số rồi bấm Ghi đã trả.' : 'Chỉ ghi thêm khi khách chuyển mà không ghi mã đơn.') + '</div>' : '') +
       (so(cach) ? '<div style="font-size:13px;color:#475467;margin-top:6px">Đang ghi ' + money(so(cach)) + ' đ. Số mới thay số cũ.</div>' : '');
   }
   var ov = sddSheet('<div style="font-size:17px;font-weight:800">Ghi khách đã trả</div><div style="font-size:14px;color:#475467;margin:6px 0 10px;line-height:1.5">Còn thu ' + money(don.tien.con) + ' đ. Khách chuyển khoản đúng nội dung có mã đơn thì hệ thống tự ghi, không cần ghi ở đây.</div><div id="ddeTraO">' + ve() +

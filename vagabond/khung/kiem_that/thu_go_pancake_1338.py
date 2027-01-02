@@ -25,7 +25,7 @@ from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _sao_ke as _sao_ke_747
-from vagabond.khung.kiem_that.thu_so_don_erp_965 import NGAY, _cam_mang, _tai_khoan_cong_ty_moi, _tk_ngan_hang
+from vagabond.khung.kiem_that.thu_so_don_erp_965 import NGAY, _cam_mang, _tai_khoan_cong_ty_moi, _tk_ngan_hang, nem
 
 A, B, M, N, X = "913380001", "913380002", "913380003", "913380004", "913380005"
 
@@ -213,7 +213,37 @@ def _thieu_gio():
 		for _ in range(2):
 			khong_nem("quét", lambda: C.quet_tien([A]))
 			la("giữ nguyên số đã trả", (C.doc(A)["prepaid"], C.doc(A)["con_thu"]), (100000, 230000))
-		la("báo soát một lần", [x for x in chuong if "soát tiền" in x], ["Đơn %s cần soát tiền" % A])
+		la("máy tự coi là khoản cọc: không rung máy ai, không thành việc", ([x for x in chuong if "soát tiền" in x], C.don_cho_soat([A])), ([], []))
+
+
+@ca("v1389 dòng sao kê thiếu giờ nhiều hơn khoản cọc mà đơn còn nợ: không báo từng đơn, hiện một dòng cho Kế toán, ghi lại tổng đã trả thì hết")
+def _thieu_gio_mo_ho():
+	from vagabond import don_erp, viec_ke_toan
+
+	mon, ba = _mon(None), _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
+	with _canh({A: _don(A, mon), B: _don(B, mon)}) as (_tt, chuong), patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		khong_nem("một lượt", P.mot_luot)
+		g = _sao_ke(ba, 150000, "CK S1338O%sT1" % A, gio=False)
+		frappe.db.set_value("Bank Transaction", g.name, "date", str(C.doc(A)["pancake_chot"]["moc"])[:10], update_modified=False)
+		frappe.db.set_value(C.DT, A, "giao_luc", frappe.utils.now_datetime(), update_modified=False)
+		khong_nem("quét", lambda: C.quet_tien([A, B]))
+		la("không cộng hai lần", (C.doc(A)["prepaid"], C.doc(A)["con_thu"]), (150000, 180000))
+		cho = C.don_cho_soat([A, B])
+		la("chỉ đơn mơ hồ", [r.name for r in cho], [A])
+		la("một dòng, mở đúng đơn", [(d["so"], d["tien"], d["don"]) for d in viec_ke_toan.gom_soat_tien(cho)], [(1, 180000, A)])
+		la("không rung máy", [x for x in chuong if "soát tiền" in x], [])
+		vai = lambda *v: patch.object(frappe, "get_roles", lambda *a, **k: list(v))  # noqa: E731
+		with vai("Accounts User"):
+			nem("kế toán xem, không ghi sổ: không ghi được", lambda: don_erp.ghi_da_tra(A, "chuyen_khoan", 250000), frappe.PermissionError)
+		with vai("Accounts User", don_erp.VAI_SOAT):
+			nem("đơn không có dấu thì không", lambda: don_erp.ghi_da_tra(B, "chuyen_khoan", 200000), frappe.PermissionError)
+			nem("cách trả khác thì không", lambda: don_erp.ghi_da_tra(A, "tien_mat", 50000), frappe.PermissionError)
+			la("nút hiện đúng đơn", [(x["cho_soat"], x["duoc_soat"]) for x in (don_erp._xem(A), don_erp._xem(B))], [(1, 1), (0, 0)])
+			khong_nem("ghi lại tổng", lambda: don_erp.ghi_da_tra(A, "chuyen_khoan", 250000))
+			nem("xong rồi thì hết quyền", lambda: don_erp.ghi_da_tra(A, "chuyen_khoan", 300000), frappe.PermissionError)
+		la("đã cộng khoản khách trả thêm, hết việc", (C.doc(A)["con_thu"], C.don_cho_soat([A, B])), (80000, []))
+		khong_nem("quét lại", lambda: C.quet_tien([A, B]))
+		la("quét lại giữ nguyên", (C.doc(A)["con_thu"], C.don_cho_soat([A, B])), (80000, []))
 
 
 @ca("v1350 bấm Đã giao trễ hơn ngày giao: lập đúng một hoá đơn nháp mang ngày giao, không ghi sổ; đơn đã có tờ, tờ đã huỷ, đơn số cũ trước 2027 thì thôi")

@@ -1121,6 +1121,13 @@
 - Việc chi tiền và việc ghi sổ không gắn nhãn "trễ hẹn", không đếm "đã quá hạn" ở Duyệt phiếu chi. Anh Việt 01/01/2027: "nhiều khi trễ hẹn mà không có đủ tiền hoặc là cần ưu tiên tiền cho chuyện khác thì tùy vào kế toán sắp xếp thôi chứ". Hạn trả vẫn xem được ở Hồ sơ thanh toán. Nhãn này còn cho việc có ngày hẹn thật: hàng về, chuyển kho, quà tặng.
 - Ca chốt `thu_viec_ke_toan_1348` (khung và bench).
 
+## Tiền về không rõ giờ của đơn cũ: máy tự kết luận, không báo từng đơn (anh Việt 01/01/2027, v1389)
+- Anh Việt (loạt chuông "Đơn ... cần soát tiền" lúc 23:00): "Cái mớ này là sao? Máy lo được không em". Máy tự quyết được thì không báo ai; phần thật sự cần người thì gom một dòng ở Việc cần làm của Kế toán, không rung máy, không tới giám đốc.
+- Một nguồn `so_don_erp_thuan.phai_hoi`: đơn hết nợ, Pancake chưa ghi khoản nào, hay tiền về nằm gọn trong số Pancake đã ghi thì máy tự kết luận. Chỉ hỏi khi đơn còn nợ mà tiền về nhiều hơn số đã ghi, hoặc đúng bằng số còn thiếu. Lúc chờ vẫn coi là khoản cũ, không cộng hai lần.
+- Kế toán ghi sổ được bấm Ghi đã trả phần chuyển khoản của đúng đơn đang có dấu này, không được sửa gì khác trên đơn.
+- Lượt chép hay quét hàng loạt không được bắn chuông theo từng bản ghi.
+- Ca chốt `thu_go_pancake_1338`, `thu_viec_ke_toan_1348` (khung và bench).
+
 ## Duyệt xong thì phiếu rời màn người duyệt (anh Việt 01/01/2027, v1374)
 - Anh Việt: "Mấy phiếu này là anh đã duyệt hết rồi mà sao nó vẫn nằm ở trong cái màn việc cần làm của anh nhỉ?". Việc cần làm của giám đốc chỉ giữ việc tới lượt giám đốc bấm, kể cả khi giám đốc mang thêm vai kế toán.
 - Nguồn việc có bước chờ bên khác phải ghi ô `ben_cho`. Một nguồn lọc: `viec_can_lam.tach_cho_giam_doc`, cùng luật với khối Anh cần quyết.

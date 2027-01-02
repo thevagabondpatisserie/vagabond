@@ -7,6 +7,7 @@ Ca chốt:
   - chép lại không đè đơn ERP đã sửa; đơn mã số chỉ là đơn ERP khi CÓ trong sổ.
 Dữ liệu giả. Ghi vào cơ sở dữ liệu thật ở kiem_that/thu_go_pancake_1338."""
 
+import itertools
 import ast
 import datetime
 import json
@@ -20,6 +21,7 @@ gia_lap()
 
 from vagabond import chuyen_pancake_thuan as T  # noqa: E402
 from vagabond import gia_pancake  # noqa: E402
+from vagabond import don_erp_thuan as E
 from vagabond import so_don_erp_thuan as S  # noqa: E402
 
 GOC = Path(__file__).resolve().parents[2]
@@ -203,10 +205,62 @@ def _tra_them():
 	la("sao kê trước mốc là tiền Pancake đã tính", chay(100000, san=[dict(moi, tien=100000, gio=TRUOC)]), (100000, 450000))
 	dong = lambda **k: [dict({"name": "G1", "tien": 100000, "luc": SAU}, **k)]  # noqa: E731
 	don = S.hien("900001", T.chuan(T.gon(_don(transfer_money=100000)), [], MOC), luc, luc)
-	la("chỉ báo người soát khi thiếu giờ", [S.can_soat(don, dong(**k)) for k in ({"ngay": MOC[:10]}, {"ngay": SAU[:10]}, {"gio": TRUOC}, {})], [True, False, False, True])
-	dung("lúc chép, thiếu giờ mà số không khớp thì đánh dấu", T.chuan(T.gon(_don(transfer_money=100000)), dong(tien=70000, ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
-	dung("số tiền tình cờ bằng đúng cọc cũng vẫn đánh dấu", T.chuan(T.gon(_don(transfer_money=100000)), dong(ngay=MOC[:10]), MOC)[T.KHOA].get("chua_ro"))
-	dung("đủ giờ thì không", not T.chuan(T.gon(_don(transfer_money=100000)), dong(gio=TRUOC), MOC)[T.KHOA].get("chua_ro"))
+	# v1389: thiếu giờ chưa đủ để nhờ người; cọc 100.000, đơn 550.000.
+	hoi = lambda o, gd: bool((S.soat_moi(o, gd) or {}).get("chua_ro"))  # noqa: E731
+	o_mo = {"ngay": MOC[:10]}
+	for ten, tien, k, mong in (("đúng bằng khoản cọc", 100000, o_mo, False), ("nhỏ hơn khoản cọc", 70000, o_mo, False), ("không có cả ngày, đúng khoản cọc", 100000, {}, False),
+			("nhiều hơn khoản cọc mà đơn vẫn còn nợ", 150000, o_mo, True), ("nhiều hơn nhưng ngày sau mốc là tiền mới", 150000, {"ngay": SAU[:10]}, False),
+			("nhiều hơn nhưng có giờ", 150000, {"gio": TRUOC}, False), ("đủ cả đơn", 550000, o_mo, False)):
+		la("dòng về sau, " + ten, hoi(don, dong(tien=tien, **k)), mong)
+		la("lúc chép, " + ten, bool(T.chuan(T.gon(_don(transfer_money=100000)), dong(tien=tien, **k), MOC)[T.KHOA].get("chua_ro")), mong)
+	nua = S.hien("900001", T.chuan(T.gon(_don(transfer_money=275000)), [], MOC), luc, luc)
+	la("cọc một nửa, tiền về đúng nửa còn thiếu: phải hỏi", (hoi(nua, dong(tien=275000, **o_mo)),
+		T.chuan(T.gon(_don(transfer_money=275000)), dong(tien=275000, **o_mo), MOC)[T.KHOA].get("chua_ro")), (True, 1))
+	la("hai dòng nửa và nửa: đã đủ tiền, thôi", T.chuan(T.gon(_don(transfer_money=275000)), dong(tien=275000, **o_mo) + [dict(dong(tien=275000, **o_mo)[0], name="G2")], MOC)[T.KHOA].get("chua_ro"), None)
+	# Codex #1467: về từng lượt phải ra cùng kết luận với về một lượt, và với lúc chép đã có sẵn.
+	def tung_luot(coc, *dot, **sua):
+		"""Như cua_don: ghi từng lượt, sổ theo dõi nằm trong đơn. Trả (còn thu, dấu) sau mỗi lượt."""
+		o, gd, ra = T.chuan(T.gon(_don(transfer_money=coc)), [], MOC), [], []
+		for i, x in enumerate(dot):
+			if x == "xac_nhan":
+				than = {"transfer_money": sua["tay"]}
+				moi = E.da_soat(than)
+			else:
+				gd += [dict(dong(tien=v, **k)[0], name="D%d_%d" % (i, j)) for j, (v, k) in enumerate(x)]
+				h = S.hien("900001", o, luc, luc)
+				than, moi = S.ghi_ngan_hang(h, gd), S.soat_moi(h, gd)
+			o = S.ap_than(o, than, {}, {})
+			o[T.KHOA].update(moi)
+			ra.append((o["con_thu"], o[T.KHOA]["chua_ro"]))
+		return ra
+	mot = (100000, o_mo)
+	la("hai dòng về hai lượt", tung_luot(350000, [mot], [mot]), [(200000, 0), (200000, 1)])
+	la("hai dòng về một lượt", tung_luot(350000, [mot, mot]), [(200000, 1)])
+	la("hai dòng có sẵn lúc chép", T.chuan(T.gon(_don(transfer_money=350000)), [dict(dong(**o_mo)[0], name=n, tien=100000) for n in "AB"], MOC)[T.KHOA].get("chua_ro"), 1)
+	la("dòng thứ hai có giờ trước mốc: phần cọc còn lại ít hơn dòng thiếu giờ", tung_luot(350000, [(300000, {"gio": TRUOC})], [mot]), [(200000, 0), (150000, 1)])
+	la("cọc về trễ và dòng thiếu giờ trong cùng một lượt", tung_luot(350000, [(300000, {"gio": TRUOC}), mot]), [(150000, 1)])
+	la("ba lượt mới đủ số còn thiếu", tung_luot(350000, [(60000, o_mo)], [(60000, o_mo)], [(80000, o_mo)]), [(200000, 0), (200000, 0), (200000, 1)])
+	la("đã xác nhận nhiều hơn số Pancake ghi: dòng về sau nằm trong số đó thì thôi", tung_luot(100000, [(150000, o_mo)], "xac_nhan", [(200000, o_mo)], tay=250000), [(400000, 1), (150000, 0), (150000, 0)])
+	la("đã xác nhận, dòng về sau đúng bằng số còn thiếu: lại phải hỏi", tung_luot(100000, [(150000, o_mo)], "xac_nhan", [(150000, o_mo)], tay=250000)[-1], (150000, 1))
+	# Mọi thứ tự, mọi cách chia lượt của cùng các dòng tiền phải ra cùng số còn thu và cùng dấu.
+	cot = {"gio": TRUOC}, o_mo, {"gio": SAU}
+	for coc, bo in ((350000, ((100000, 1), (300000, 0))), (350000, ((100000, 1), (100000, 1), (300000, 0))), (275000, ((275000, 1), (100000, 2))),
+			(350000, ((100000, 1), (100000, 2))), (100000, ((150000, 1), (50000, 2), (100000, 0))), (200000, ((60000, 1), (80000, 1), (90000, 2)))):
+		ra = set()
+		for tt in set(itertools.permutations([(v, i) for v, i in bo])):
+			dong_tt = [(v, cot[i]) for v, i in tt]
+			for cat in range(len(tt)):
+				ra.add(tung_luot(coc, *[x for x in (dong_tt[:cat], dong_tt[cat:]) if x])[-1])
+			ra.add(tung_luot(coc, *[[x] for x in dong_tt])[-1])
+		la("không theo thứ tự, cọc %s, %s" % (coc, bo), len(ra), 1)
+	la("dòng thiếu giờ về trước, cọc có giờ về sau", tung_luot(350000, [mot], [(300000, {"gio": TRUOC})]), [(200000, 0), (150000, 1)])
+	la("cọc một nửa, dòng bằng nửa còn lại, rồi khách trả thêm: trả nốt rồi thì không trả nữa, dòng kia là cọc", tung_luot(275000, [(275000, o_mo)], [(100000, {"gio": SAU})]), [(275000, 1), (175000, 0)])
+	la("đã có dấu thì tiền mới về không làm mất dấu", tung_luot(100000, [(150000, o_mo)], [(50000, {"gio": SAU})]), [(400000, 1), (350000, 1)])
+	la("đã xác nhận rồi thì dòng cũ thôi tính, dòng mới nằm trong số vừa ghi", tung_luot(100000, [(150000, o_mo)], "xac_nhan", [(100000, o_mo)], tay=100000), [(400000, 1), (300000, 0), (300000, 0)])
+	la("hai dòng nhỏ gộp lại đúng số còn thiếu", S.phai_hoi([100000, 175000], 275000, 275000), True)
+	la("Pancake chưa ghi khoản nào: dòng đã tính đủ, không hỏi", T.chuan(T.gon(_don(transfer_money=0)), dong(tien=150000, **o_mo), MOC)[T.KHOA].get("chua_ro"), None)
+	la("đơn đã trả đủ từ Pancake, sao kê thiếu giờ đúng số đó: không hỏi", T.chuan(T.gon(_don(transfer_money=550000)), dong(tien=550000, **o_mo), MOC)[T.KHOA].get("chua_ro"), None)
+	la("quẹt thẻ một phần, chuyển khoản một phần, đủ tiền: không hỏi", T.chuan(T.gon(_don(transfer_money=200000, charged_by_card=350000)), dong(tien=200000, **o_mo), MOC)[T.KHOA].get("chua_ro"), None)
 	vgb = {"transfer_money": 100000, "con_thu": 230000, "bank_payments": {}}
 	la("đơn VGB", S.ghi_ngan_hang(S.hien("VGB2701E0001", vgb, luc, luc), [{"name": "G1", "tien": 230000}])["transfer_money"], 0)
 
