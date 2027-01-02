@@ -822,9 +822,15 @@
 - Tin 08:00 không bắt làm khoản chưa tới lúc: Meta trong tháng, đơn đặt trước trong 14 ngày.
 
 ## Tiền ra chưa có chứng từ: máy nhận hết phần nhận được (anh Việt 01/01/2027, v1348)
-- Nguyên văn: "rà kỹ xem có tự làm được hay không vậy. Xử lý hết đi". Máy soạn, kế toán bấm Duyệt mới ghi sổ. Việc cho máy tự ghi sổ hằng ngày anh chưa quyết.
+- Nguyên văn: "rà kỹ xem có tự làm được hay không vậy. Xử lý hết đi". Máy soạn, kế toán bấm Duyệt mới ghi sổ. Việc cho máy tự ghi sổ hằng ngày: anh quyết 02/01/2027, xem mục "Máy tự ghi sổ mỗi sáng khoản giám đốc đã duyệt chi".
 - Phí ngân hàng và phí thẻ Visa MB ghi Nợ 331 chính ngân hàng, vì ngân hàng xuất hoá đơn riêng và hoá đơn đó đã vào 6427. Thay phần phí của cách ghi 19/11/2026 (Nợ 6427), cách cũ tính chi phí hai lần. Một nguồn `may_soan_sao_ke.ncc_phi`.
 - Bút toán Meta của tháng đã hết do lịch 07:20 soạn NHÁP. Kế toán đã sửa hay đã bỏ nháp thì máy để yên.
+
+## Máy tự ghi sổ mỗi sáng khoản giám đốc đã duyệt chi (anh Việt chọn 02/01/2027, v1398)
+- Thẻ hỏi "Cho Financier Kiểm Kế tự ghi sổ hằng ngày khoản nào?", anh chọn "Chỉ khoản anh đã duyệt chi". Đây là chính sách tự động đã duyệt cho đường ghi sổ này (cổng kế toán H10.5).
+- Gồm hồ sơ thanh toán, phiếu trả trước nhà cung cấp, và phần của từng hồ sơ trên dòng MB trừ gộp cả lô chi. Thay luật 10/12/2026 "dòng gộp cả lô kế toán bấm" cho lượt buổi sáng; lúc giám đốc duyệt vẫn không tự ghi dòng gộp.
+- Phí ngân hàng, thẻ Visa, hoá đơn mua, tiền khách trả: Kế toán vẫn bấm Duyệt. Thêm loại khác phải hỏi anh.
+- Không có bút toán mới: đi đúng thân hai nút kế toán đang bấm. Chặt hơn người: phải có chữ ký giám đốc trên chính hồ sơ, tiền ra từ 01/01/2027, hồ sơ chưa từng bị huỷ bút toán, tài khoản chi đúng như khai. Một nguồn `may_ghi_khoan_duyet.py`, lịch 07:50.
 
 ## Vận hành là chức danh, không phải bộ phận (anh Việt 30/12/2026, v1231)
 - *"cái bộ phận Vận hành thực ra không có nhé nó là chức danh"*. Người quản lý cửa hàng thuộc bộ phận Quản lý cửa hàng; người đứng quầy vẫn thuộc bộ phận mình đứng ca.

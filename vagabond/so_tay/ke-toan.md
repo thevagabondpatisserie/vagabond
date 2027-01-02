@@ -265,7 +265,7 @@ Từ khoá: phiếu trả trước, tự ghi sổ, máy ghi sổ, thư báo nhà
 |---|---|
 | Chưa đính uỷ nhiệm chi. ... | Kế toán đính uỷ nhiệm chi, máy tự thử lại |
 | Chưa thấy dòng sao kê mang mã phiếu. ... | Chờ sao kê về, bấm [[Xác nhận đã chuyển tiền]] |
-| Tiền đi bằng dòng gộp cả lô | Kế toán bấm [[Ghi nhận các dòng đã khớp]] ở lô chi |
+| Tiền đi bằng dòng gộp cả lô | Sáng hôm sau máy tự ghi nhận; cần ngay thì kế toán bấm [[Ghi nhận các dòng đã khớp]] ở lô chi |
 | Tài khoản duyệt không có quyền kế toán ... | Kế toán bấm [[Xác nhận đã chuyển tiền]] |
 
 **Hạch toán**
@@ -872,7 +872,7 @@ Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt
 | Máy báo | Cách gỡ |
 |---|---|
 | Chưa đính uỷ nhiệm chi. ... | Kế toán đính uỷ nhiệm chi, hệ thống tự thử lại |
-| Chưa thấy dòng sao kê mang mã hồ sơ. ... | Chờ sao kê về, hoặc bấm [[Đối chiếu tay]] |
+| Chưa thấy dòng sao kê mang mã hồ sơ. ... | Chờ sao kê về, sáng hôm sau máy tự thử lại |
 | Dòng sao kê khớp theo mẫu nhà cung cấp, ... | Tiền điện, nước: kế toán bấm tay |
 | Khoản chi tách nhiều dòng sao kê. ... | Kế toán kiểm rồi bấm tay |
 | Dòng sao kê ... khác số phải chuyển ... | Kế toán kiểm lại số đã chuyển |
@@ -881,7 +881,36 @@ Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt
 
 **Lưu ý**
 - Bút toán giống hệt khi kế toán bấm tay.
-- Chỉ thử lúc giám đốc duyệt và lúc đính uỷ nhiệm chi. Sao kê về sau thì kế toán bấm tay.
+- Máy thử lúc duyệt, lúc đính uỷ nhiệm chi, và 07:50 mỗi sáng.
+
+## Mỗi sáng máy tự ghi sổ khoản giám đốc đã duyệt chi
+Từ khoá: máy tự ghi sổ, Financier Kiểm Kế, kế toán AI, 07:50, sao kê về trễ, hồ sơ đã duyệt, lô chi, trả trước
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán kiểm lại | Hồ sơ thanh toán, Lô chi MB | Không phải bấm gì |
+
+07:50 mỗi ngày Financier Kiểm Kế xem các khoản giám đốc đã duyệt. Sao kê đã về, đúng mã, đúng số tiền và có uỷ nhiệm chi thì máy ghi sổ, rồi gửi thư báo nhà cung cấp như khi kế toán bấm.
+
+**Máy ghi**
+- Hồ sơ thanh toán và phiếu trả trước giám đốc đã duyệt.
+- Dòng của lô chi mà MB trừ gộp một lần, từng hồ sơ đúng phần của nó.
+
+**Máy để Kế toán**
+| Khoản | Cách làm |
+|---|---|
+| Duyệt chi trước, chỉ qua kế toán | Kế toán bấm [[Ghi nhận đã thanh toán]] |
+| Tiền ra trước 01/01/2027 | Kế toán bấm như cũ |
+| Hồ sơ từng bị huỷ bút toán | Kế toán kiểm rồi bấm |
+| Tiền đi từ tài khoản khác tài khoản khai | Mở lô, bấm [[Ghi nhận các dòng đã khớp]] và đồng ý đổi |
+| Phiếu hoàn tiền khách | Kế toán bấm ở lô như cũ |
+| Lệch tiền, thiếu uỷ nhiệm chi, tiền chia nhiều dòng | Xem bảng ở mục trên |
+
+Đầu màn Việc cần làm của kế toán có hình Financier Kiểm Kế: danh sách bên dưới là phần cần người xem.
+
+**Kiểm lại máy đã ghi gì:** mở hồ sơ, dòng thời gian có chữ "Financier Kiểm Kế" hoặc "Máy ghi sổ". Máy thử mà chưa ghi được thì lý do cũng nằm ở đó.
+
+**Ghi nhầm:** huỷ phiếu chi như cũ. Máy không tự ghi lại hồ sơ đã bị huỷ bút toán.
 
 ## Duyệt phiếu chi qua ba cấp
 Từ khoá: duyệt phiếu chi, phiếu chi, phiếu chi 3 cấp, ba cấp, payment entry, xác nhận hợp lệ, duyệt chi, xác nhận đã chuyển tiền, trả lại, AP Officer, FIN, UNC, workflow
