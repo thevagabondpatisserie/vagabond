@@ -122,6 +122,12 @@ def _mot_nguon():
 	la("đã rõ thì không hỏi", tl.cach_goi("chị", "Thu Giả"), 'gọi khách là "chị".')
 	la("tên khách tự đặt: bỏ tên tạm, tên quá dài, dấu câu và xuống dòng", [tl.ten_de_hoi(x) for x in ("Khách Facebook", "a" * 41, 'Thu"\nGiả.', None)], ["", "", "Thu Giả", ""])
 	dung("không có tên thì câu hỏi vẫn trọn", "anh hay chị ạ?" in tl.cach_goi("anh/chị"))
+	from vagabond import tin_tu_dong_thuan as TT
+
+	la("nhắc người nhận, gọi người trực chat thì không phải tự xưng; tự xưng vẫn nhận; Sales chọn thì theo Sales",
+		[TT.xung_ho(c, "", [x]) for c, x in (("", "Bánh tặng chị gái giá bao nhiêu?"), ("", "tặng cho anh ạ"), ("", "anh trai em thích vị gì"), ("", "Chị ơi còn bánh không"),
+			("", "Cho chị hỏi giá"), ("", "chị tặng chị gái"), ("", "anh đặt bánh mừng chị nhà"), ("chị", "Bánh tặng anh trai"))],
+		["anh/chị"] * 4 + ["chị", "chị", "anh", "chị"])
 	from vagabond import skill_tra_loi as SK
 
 	mau = [x for x in SK.skill().split("\n") if x.startswith('- "')]
