@@ -98,11 +98,12 @@ def chay_an_toan(ngay, commit=True, ca=None):
 
 
 def chay(ngay, commit=True, ca=None):
-	"""Ghi phần sổ còn thiếu so với Sổ lệnh. Trả {"lam": {mã: số}, "phieu": [phiếu chuyển], "lech": {(mã, nơi): (số, câu)}, "ro": {mã}}.
+	"""Ghi phần sổ còn thiếu so với Sổ lệnh. Trả {"lam": {mã: số}, "phieu": [phiếu chuyển], "lech": {(mã, nơi): (số, câu)},
+	"ro": {mã: {ngày làm: số đã nhập kho cho ngày đó}}} của các dòng đã ghi theo tờ, để phần Kiểm bánh ngày đó không ghi lại.
 
 	ca: dữ liệu của ca kiểm {"cac", "kho_bep", "noi", "tu", "bep_cua"}; None là đọc thật. Chưa tới ngày bắt đầu thì chỉ tính thử."""
 	ca = ca or {}
-	kq = {"lam": {}, "phieu": [], "lech": {}, "ro": set()}
+	kq = {"lam": {}, "phieu": [], "lech": {}, "ro": {}}
 	tu = ca.get("tu") or moc()
 	if not tu:
 		return kq
@@ -138,7 +139,8 @@ def _mot_ngay(kq, d, ngay, to, kho_bep, noi, commit, thu):
 		for so, cau in T.lech_giay(x, da_lam.get(ma, 0), da_giao):
 			_them(kq, ma, "", so, cau)
 		lam, can = T.con_lam(x["so"], da_lam.get(ma, 0)), {k: T.con_lam(x["giao"].get(k) or 0, da_giao.get(k)) for k in T.NOI}
-		kq["ro"].add(ma)
+		if not thu:
+			kq["ro"].setdefault(ma, {})[str(d)] = da_lam.get(ma, 0)
 		if not lam and not any(can.values()):
 			continue
 		la = [k for k in T.NOI if can[k] and k not in noi]
@@ -148,7 +150,7 @@ def _mot_ngay(kq, d, ngay, to, kho_bep, noi, commit, thu):
 		dinh = [kho for kho in [kho_bep, *(noi[k] for k in T.NOI if can[k] and k in noi)] if dem.get((ma, kho))]
 		if dinh:
 			_them(kq, ma, "", x["so"], T.LD_DEM % T._vn(d))
-			kq["ro"].discard(ma)
+			kq["ro"].get(ma, {}).pop(str(d), None)
 			continue
 		if thu:
 			_them(kq, ma, "", x["so"], "chạy thử: sẽ nhập %s%s" % (T._g(lam), "".join(", chuyển %s %s" % (T.TEN_NOI[k], T._g(v)) for k, v in can.items() if v)))
@@ -162,6 +164,7 @@ def _mot_ngay(kq, d, ngay, to, kho_bep, noi, commit, thu):
 				frappe.flags[M.CO_GIAY] = None
 			if dat:
 				kq["lam"][ma] = kq["lam"].get(ma, 0) + dat
+				kq["ro"][ma][str(d)] += dat
 			if lam - dat > T.LI:
 				_them(kq, ma, "", lam - dat, "chưa nhập đủ theo tờ: %s" % (ly_do or "chưa rõ lý do"))
 		di, thieu = T.chia_giao({k: v for k, v in x["giao"].items() if k in noi}, da_giao, _ton(ma, kho_bep))
@@ -185,7 +188,7 @@ def _mot_ngay(kq, d, ngay, to, kho_bep, noi, commit, thu):
 def them_lech_ban(kq, da):
 	"""Bánh đã ghi theo tờ mà đêm đó vẫn phải ghi thêm theo số bán: bán nhiều hơn số bếp ghi, người xem lại."""
 	for (ma, _kho), so in (da or {}).items():
-		if ma in (kq or {}).get("ro", ()):
+		if ((kq or {}).get("ro") or {}).get(ma):
 			_them(kq, ma, "", so, "bán nhiều hơn số bếp ghi, máy nhập thêm %s theo số bán" % T._g(so))
 
 

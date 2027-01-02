@@ -81,7 +81,7 @@ def _khong_ghi():
 	w = _tiem()
 	hd = _ban(w, 1)
 	r = G.chay(today(), False, _giay(w, 3, {"SALES": 2}, tu=add_days(today(), 2)))
-	la("trước ngày bắt đầu: chỉ tính thử", (r["lam"], r["phieu"], len(_phieu_may(w.tp))), ({}, [], 0))
+	la("trước ngày bắt đầu: chỉ tính thử", (r["lam"], r["phieu"], r["ro"], len(_phieu_may(w.tp))), ({}, [], {}, 0))
 	dung("nói số sẽ ghi: %r" % r["lech"], "chạy thử: sẽ nhập 3, chuyển Sales 2" in r["lech"][(w.tp, "")][1])
 	kq = M.chay(chi_hd=[hd.name], dem={}, commit=False, giay=_giay(w, 3, {}))
 	la("chưa ghi giao: theo số bán", (kq["giay"]["lam"], kq["da"], kq["hd"]), ({}, {(w.tp, w.kho_tp): 1.0}, 1))
@@ -97,7 +97,7 @@ def _khong_ghi():
 	kk.insert(ignore_permissions=True)
 	kk.submit()
 	r = G.chay(today(), False, _giay(w, 9, {"SALES": 5}))
-	la("đã kiểm kê bánh: không ghi", (r["lam"], r["phieu"], r["ro"]), ({}, [], set()))
+	la("đã kiểm kê bánh: không ghi", (r["lam"], r["phieu"], r["ro"]), ({}, [], {w.tp: {}}))
 	dung("nêu lý do", "đã kiểm kê bánh này" in r["lech"][(w.tp, "")][1])
 
 

@@ -110,6 +110,18 @@ def tinh_can_lam(thieu, ton, kho_diem, dem=None, da_vao=None, kho_dem=None):
 	return lam, cho
 
 
+def thay_theo_to(dem, theo_ngay, to, tu):
+	"""THUẦN: số Kiểm bánh cộng dồn, ngày nào đã ghi theo Sổ lệnh thì lấy số đã nhập kho của ngày đó thay vào.
+
+	Kiểm bánh gồm cả bánh hỏng nên hay lớn hơn tờ. Ngày không có tờ thì giữ nguyên. tu: ngày đầu của khoảng cộng dồn."""
+	ra = dict(dem or {})
+	for ma, cac in (to or {}).items():
+		for ngay, so in cac.items():
+			if ngay >= tu:
+				ra[ma] = ra.get(ma, 0) + _so(so) - _so((theo_ngay.get(ma) or {}).get(ngay))
+	return ra
+
+
 def chia_ngay(so, theo_luc, mac_dinh):
 	"""THUẦN: số phải làm thuộc hoá đơn nào, ngày Kiểm bánh nào. Trả [(khoá, số)] cũ trước.
 
@@ -439,8 +451,8 @@ def ke_hoach(tu, chi_hd=None, dem=None, theo_giay=None):
 	"phan": {(mã, kho): [((thời điểm bán, hoá đơn), số)]} của phần phải làm; "cho_hd": cùng dạng, mọi phần
 	hoá đơn đang chờ; "ton": bánh có sẵn ở điểm bán}.
 
-	dem: ca kiểm truyền số Kiểm bánh của ca; None là đọc phiếu thật. theo_giay: {mã} vừa ghi theo Sổ lệnh bếp,
-	số làm ra lấy ở tờ nên không lấy thêm phần dư của Kiểm bánh (số đó gồm cả bánh hỏng)."""
+	dem: ca kiểm truyền số Kiểm bánh của ca; None là đọc phiếu thật. theo_giay: {mã: {ngày: số đã nhập}} ghi
+	theo Sổ lệnh bếp, thay số Kiểm bánh của đúng ngày đó (thay_theo_to)."""
 	from frappe.utils import add_days
 	from vagabond import tru_kho_bu as tb
 	hd = _hoa_don(tu, chi_hd)
@@ -460,7 +472,10 @@ def ke_hoach(tu, chi_hd=None, dem=None, theo_giay=None):
 	that = dem is None and chi_hd is None
 	if dem is None:
 		dem = _dem_kiem_banh(tu_dem, den) if chi_hd is None else {}
-	dem = {m: v for m, v in dem.items() if v > 0 and m not in (theo_giay or ())}
+	if theo_giay:
+		theo = _dem_theo_ngay(set(theo_giay), tu_dem, den) if that else {m: {str(den): v} for m, v in dem.items()}
+		dem = thay_theo_to(dem, theo, theo_giay, str(tu_dem))
+	dem = {m: v for m, v in dem.items() if v > 0}
 	banh = _la_banh({m for m, _ in thieu} | set(dem))
 	thieu = {k: v for k, v in thieu.items() if k[0] in banh}
 	dem = {m: v for m, v in dem.items() if m in banh}

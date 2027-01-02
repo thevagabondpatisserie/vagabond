@@ -9,6 +9,7 @@ frappe = gia_lap()
 if not hasattr(frappe.utils, "get_url"):
 	frappe.utils.get_url = lambda *a, **k: "https://vagabond.test" + (a[0] if a else "")
 
+from vagabond import may_ghi_sx as M  # noqa: E402
 from vagabond import sx_theo_giay_thuan as T  # noqa: E402
 from vagabond import tin_hao_hut as th  # noqa: E402
 
@@ -96,6 +97,30 @@ def _lech():
 	la("giao 9 làm 7", [s for s, _ in T.lech_giay({"so": 7, "giao": {"D1": 9}}, 0, {})], [2])
 	la("sổ 10 tờ 7", [s for s, _ in T.lech_giay(x, 10, {})], [3])
 	la("D1 sổ 6 tờ 5", T.lech_giay(x, 7, {"D1": 6}), [(1, "D1 đã nhận 6 trên sổ, tờ ghi giao 5")])
+
+
+@ca("v1412 Kiểm bánh chỉ bị thay đúng ngày có tờ: hôm qua có tờ đã nhập 7, hôm nay thiếu tờ mà Kiểm bánh ghi 9 thì vẫn còn 9")
+def _kiem_banh_theo_ngay():
+	theo = {"B": {"2027-01-04": 8, "2027-01-05": 9}}
+	# Hôm qua Kiểm bánh ghi 8 vì gồm 1 bánh hỏng, tờ ghi 7 và sổ đã nhập 7.
+	dem = M.thay_theo_to({"B": 17}, theo, {"B": {"2027-01-04": 7}}, "2027-01-04")
+	la("còn đúng hôm nay", M.tinh_can_lam({}, {}, {"S"}, dem, {"B": 7}, "S")[0], {("B", "S"): 9})
+	la("cả hai ngày có tờ", M.tinh_can_lam({}, {}, {"S"}, M.thay_theo_to({"B": 17}, theo, {"B": {"2027-01-04": 7, "2027-01-05": 9}}, "2027-01-04"), {"B": 16}, "S")[0], {})
+	la("không có tờ: giữ nguyên", M.thay_theo_to({"B": 17}, theo, {}, "2027-01-04"), {"B": 17})
+	la("tờ trước khoảng đọc Kiểm bánh: không đụng", M.thay_theo_to({"B": 9}, theo, {"B": {"2027-01-03": 5}}, "2027-01-04"), {"B": 9})
+
+
+@ca("v1412 chạy thử trước ngày bắt đầu: nêu số sẽ ghi, không báo món nào là đã ghi theo tờ nên Kiểm bánh, số bán giữ nguyên")
+def _chay_thu():
+	from types import SimpleNamespace as NS
+	from unittest.mock import patch
+	from vagabond import moc_dem, sx_theo_giay as G
+	with patch.object(G.frappe, "db", NS(exists=lambda *a, **k: 1)), patch.object(G, "_da_ghi", lambda *a: ({}, {})), \
+			patch.object(moc_dem, "cac_lan_dem", lambda *a: {}), patch.object(G, "getdate", lambda x: x if isinstance(x, date) else date.fromisoformat(str(x)[:10])), \
+			patch.object(G.M, "_luc", lambda n, g: datetime(n.year, n.month, n.day)):
+		r = G.chay("2027-01-05", False, {"cac": [_luot([_to([_dong(7, {"D1": 5})])])], "kho_bep": "K", "noi": {"D1": "K1"}, "tu": "2027-01-07", "bep_cua": lambda m: "pastry"})
+	la("không ghi, không nhận là đã ghi", (r["lam"], r["phieu"], r["ro"]), ({}, [], {}))
+	la("nêu số", r["lech"][("BATH00001", "")][1], "chạy thử: sẽ nhập 7, chuyển D1 5")
 
 
 @ca("v1412 BC18 và bản tin nêu dòng lệch của Sổ lệnh, bánh chuyển theo tờ không bị gọi là nguyên liệu")
