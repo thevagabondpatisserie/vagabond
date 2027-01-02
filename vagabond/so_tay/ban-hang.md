@@ -184,10 +184,10 @@ Từ khoá: màn hình phụ, màn hình khách, CFD, khách không thấy bill,
 |---|---|---|
 | Thu ngân các điểm bán | Bán tại quầy (/ban-tai-quay), khối Màn hình khách | [[Mở]] |
 
-Đang tính tiền: bill một bên, hộp bánh mùa, món mới, ưu đãi chạy một bên. Chọn Chuyển khoản thì có thêm mã QR. Quầy trống khách: quảng cáo chạy cả màn.
+Đang tính tiền: bill một bên, quảng cáo một bên. Quầy trống khách: quảng cáo chạy cả màn.
 
 **Các bước**
-1. Lần đầu: bấm phím Windows và P, chọn Extend. Mở Bán tại quầy, bấm [[Mở]] ở khối Màn hình khách, rồi chạm vào màn phụ một lần để phóng to.
+1. Lần đầu: bấm phím Windows và P, chọn Extend. Mở Bán tại quầy, bấm [[Mở]] ở khối Màn hình khách. Bấm tiếp một lần trên màn Tính tiền là màn phụ tự phủ kín.
 2. Khách gọi tại quầy: thêm món như thường lệ, màn khách tự hiện bill. Chọn Chuyển khoản thì hiện mã QR.
 3. Khách ăn tại bàn ra quầy trả tiền: mở hoá đơn của bàn đó. Màn khách tự hiện bill, chọn Chuyển khoản thì hiện mã QR.
 4. Tiền về thì cả hai màn báo đã nhận. Bấm [[✅ Chốt hoá đơn - khách đã trả]] như thường lệ.
@@ -196,12 +196,13 @@ Từ khoá: màn hình phụ, màn hình khách, CFD, khách không thấy bill,
 | Máy báo | Cách gỡ |
 |---|---|
 | Máy chỉ thấy MỘT màn hình | Bấm phím Windows và P, chọn Extend, rồi bấm [[Mở]] lại |
+| Đang bật, chưa phủ kín | Đưa chuột sang màn khách bấm một lần |
 | Chưa mở màn hình khách. | Bấm [[Mở]]. Những hôm sau, cú chạm đầu tiên trên màn Tính tiền tự mở lại |
 
 **Lưu ý**
 - Màn khách không hiện tên, số điện thoại, hạng thẻ hay số dư điểm của khách.
 - Mở xem hoá đơn đã thu xong thì màn khách không đổi.
-- Hình quảng cáo hệ thống tự lấy. Marketing muốn thêm hình riêng: xem mục "Đặt hình quảng cáo trên màn hình quầy" (chương Marketing).
+- Quảng cáo tự chạy bánh mùa, ưu đãi và món quầy đang có theo Kiểm bánh. Món hết thì tự gỡ sau khoảng năm phút. Marketing muốn thêm hình riêng: xem mục "Đặt hình quảng cáo trên màn hình quầy" (chương Marketing).
 
 ## Điểm bán tự nhận theo tài khoản và bảng giá riêng từng điểm
 Từ khoá: chọn nhầm điểm bán, chọn quầy, điểm bán của tôi, nhân viên đứng điểm, giá NVH, giá riêng, bảng giá theo điểm bán, giá Nhà Văn Hóa

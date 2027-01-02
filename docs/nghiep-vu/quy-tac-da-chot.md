@@ -1163,3 +1163,7 @@
 - Mức và luật lấy từ `docs/de-xuat-chinh-sach-hoa-hong-11-2026.md` (3.0 tới 3.3, 3.7, 3.8, 7.1). Một nguồn tính: `hoa_hong_may.py`.
 - Cách hiểu của người làm, sửa được: món bán kèm là mọi món trong đơn có bánh ổ trừ bánh ổ, bánh theo mùa, phí giao, hàng sỉ, tiệc; đơn nhận ở quầy nào cũng tính cho quầy; hàng của đơn bán trước 2027 trả lại sau không trừ theo luật mới.
 - Hàng trả (F2): kỳ chưa chốt thì tính lại phiếu; kỳ đã trả thì thu hoa hồng đã trả của đơn x tiền hoàn / tiền đơn, mỗi tờ trả một lần, không tính lại cả kỳ. Phần hoa hồng của từng đơn chia theo tiền trong tổng doanh thu của khoản đó. Số trên phiếu đứng yên từ lúc kế toán nhận, hàng trả sau lúc đó thu ở phiếu sau.
+
+## Quảng cáo trên màn hình khách ở quầy (anh Việt 02/01/2027, v1407)
+- Nguyên văn: "phải quảng cáo những món gì đang bán chứ, đang có tồn chẳng hạn". Món lên màn khách phải là món chính quầy đó đang có: bánh còn hàng theo Kiểm bánh, đồ uống đang bật trên menu. Một nguồn: `kiem_kho.con_tren_quay_web`, cùng danh sách tab Tại quầy trên web. Không lấy thẳng từ danh mục món.
+- Bánh mùa nhận đặt trước và hình Marketing tự đặt ở thẻ Banner vẫn chạy.
