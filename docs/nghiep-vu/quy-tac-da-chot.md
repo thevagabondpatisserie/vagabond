@@ -564,6 +564,7 @@
 - Đánh giá của khách trên Google về app và trả lời tại app. Chỗ chính là ô riêng Đánh giá Google trong phân hệ Khách hàng; bên Chat chỉ có nút mở sang.
 - Hệ thống soạn sẵn, người bấm gửi từng câu, app ghi tên người gửi. Từ v1171 có công tắc tự trả lời, giám đốc bật là lời đồng ý Google đòi; anh Việt chọn 28/12/2026: 4, 5 sao tự gửi, 1 tới 3 sao người gửi.
 - Khách chấm 1 tới 3 sao: câu trả lời mời khách nhắn Zalo của tiệm (anh Việt chọn trên thẻ 29/12/2026, v1217), không hứa quà trong câu công khai, không tặng quà để đổi lấy sửa hay gỡ đánh giá. Khách nhắn tới mới xử lý và cấp mã đền bù.
+- 02/01/2027 anh Việt: đánh giá Google cũ chưa trả lời cũng phải nằm trong Việc cần làm của Marketing (lùi 90 ngày trước lúc nối, gồm cả lời khen hệ thống không tự gửi). Mọi người phải xem Việc cần làm mỗi ngày; hệ thống ghi ai mở màn (View Log, `man:viec-can-lam`).
 - Đánh giá đã trả lời thẳng trên Google thì app không đè khi người bấm chưa xem câu đó. Ca chốt `thu_danh_gia_google_1124` (khung và bench).
 
 ## Đơn Sales hôm trước đã đủ điều kiện thì máy tự ghi sổ (anh Việt chọn "Máy tự làm" 28/12/2026 08:11, v1132)

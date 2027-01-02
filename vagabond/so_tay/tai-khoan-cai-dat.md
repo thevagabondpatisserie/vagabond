@@ -505,6 +505,7 @@ Gom mọi phiếu đang chờ đúng bạn xử lý theo vai của bạn. Số t
 **Lưu ý**
 - Dòng có nhãn GIAO BẠN là việc giao đích danh cho bạn, còn lại là việc chung của bộ phận.
 - Giám đốc chỉ thấy việc hệ trọng (duyệt hồ sơ thanh toán, nộp quỹ tiền mặt, hàng tặng...), không thấy phiếu kho thường ngày.
+- Mở màn này mỗi ngày. Hệ thống ghi lại ngày nào ai đã mở, mỗi người một dòng một ngày.
 - Không thấy phiếu mình nghĩ phải có: có thể phiếu đang ở bước của người khác.
 - Việc máy soạn sẵn (Chốt kế hoạch sản xuất, Ghi nhận sản lượng, Bánh thiếu ngày mai) hiện theo giờ trong Cài đặt tự động hoá. Bấm dòng là mở thẳng màn làm việc.
 

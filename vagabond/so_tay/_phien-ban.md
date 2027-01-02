@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1422
+- Xem và trả lời đánh giá Google
+- Xem việc cần làm
+Sửa: Đánh giá Google cũ chưa trả lời, kể cả lời khen, nằm trong Việc cần làm của Marketing, có câu soạn sẵn. | Xem và trả lời đánh giá Google
+Mới: Hệ thống ghi lại mỗi ngày ai đã mở Việc cần làm. | Xem việc cần làm
+Việc Marketing: Mở Việc cần làm, bấm từng dòng Đánh giá Google cần trả lời, đọc câu soạn sẵn rồi bấm Gửi lên Google. | Xem và trả lời đánh giá Google
+
 ## v1418
 - Phiếu thưởng: lập từ màn Biến động nhân sự
 - Thưởng nhân viên cộng vào kỳ lương
