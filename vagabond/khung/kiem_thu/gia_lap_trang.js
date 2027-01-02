@@ -42,6 +42,12 @@ if (process.argv[2] === '--don-vi-mua') {
   return;
 }
 
+if (process.argv[2] === '--in-thu') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/in_thu_1385.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
 if (process.argv[2] === '--man-khach') {
   process.argv.splice(2, 1);
   require('./hanh_vi/man_khach_1367.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });

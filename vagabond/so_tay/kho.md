@@ -791,6 +791,24 @@ Tài khoản đối ứng do kế toán chọn. Máy gợi ý theo lần trướ
 - Ghi sổ xong không sửa bằng app được. Sai thì báo kế toán trưởng.
 - Lý do lệch: thiếu hàng chọn lý do bên thiếu, thừa chọn bên thừa.
 
+## Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+Từ khoá: không ghi sổ được kiểm kê, âm kho khi kiểm kê, bán xuất sau lúc đếm nhiều hơn số đếm, ghi sổ các món còn lại, giờ chốt đếm, cuối ngày kiểm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Quản lý kho | Kiểm kê (/kiem-ke) | [[Ghi sổ các món còn lại]] |
+
+**Số đếm vào sổ lúc nào**
+- Chốt phiếu trong đúng ngày kiểm: theo giờ chốt.
+- Chốt phiếu sau ngày kiểm: theo tồn cuối ngày kiểm (23:59).
+- Giờ bấm ghi sổ không ảnh hưởng. Hàng nhập, xuất sau mốc đó giữ nguyên.
+
+**Máy báo món bán, xuất sau lúc đếm nhiều hơn số đếm**
+1. Bấm [[Xem món thiếu và cách xử lý]] để đọc danh sách món. Thường là hàng về sau lúc đếm mà chưa có phiếu nhập hoặc phiếu chuyển.
+2. Lập đủ phiếu, đúng ngày giờ hàng về, rồi ghi sổ lại.
+3. Đếm sai thì mở lại phiếu và sửa số đếm.
+4. Chưa lập kịp phiếu thì bấm [[Ghi sổ các món còn lại]]. Món thiếu phiếu giữ tồn máy, chờ lần đếm sau. Số đã đếm nằm ở ghi chú của dòng.
+
 ## Vì sao bị chặn "Đang có phiếu kiểm kê mở trên những mặt hàng này"
 Từ khoá: phiếu kiểm kê đang mở, khoá kiểm kê, không ghi sổ được vì đang kiểm, bị khoá mã hàng, đang đếm kho, freeze
 
@@ -799,6 +817,8 @@ Từ khoá: phiếu kiểm kê đang mở, khoá kiểm kê, không ghi sổ đ�
 | Mọi bộ phận | Kiểm kê (/kiem-ke) | [[Ghi sổ vào phần mềm]] |
 
 Phiếu kiểm kê ở trạng thái Đang kiểm, Chờ duyệt hoặc Đã chốt sẽ khoá các mã trong phiếu ở đúng kho đó. Nhập, xuất, điều chuyển chạm mã đó bị chặn, câu báo kèm tên món và kho.
+
+Phiếu đã chốt (Chờ duyệt, Đã chốt) chỉ chặn chứng từ từ giờ chốt trở về trước. Hàng nhập, chuyển về sau giờ chốt vẫn lập phiếu bình thường. Chốt phiếu sau ngày kiểm thì giờ chốt tính là cuối ngày kiểm.
 
 **Các bước gỡ**
 1. Mở Kiểm kê, tìm phiếu của kho đó đang kiểm dở hoặc đã chốt.

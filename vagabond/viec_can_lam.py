@@ -142,6 +142,7 @@ LOAI_PHIEU = (
 	("kt_sao_ke", "Sao kê chưa có chứng từ", "🏧"),
 	("kt_hoa_don", "Hoá đơn mua chờ ghi sổ", "🔗"),
 	("kt_don_treo", "Đơn bán chờ ghi sổ", "⏳"),
+	("kt_soat_tien", "Đơn cần soát tiền", "💰"),
 	("kt_but_toan", "Bút toán tháng", "📒"),
 )
 
@@ -185,7 +186,7 @@ VIEC_THEO_NGUOI = ("chu_ky", "lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("chu_ky", "lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "xe_giao", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google", "kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_but_toan")
+VIEC_KHONG_CAN_BAN_HANG = ("chu_ky", "lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "xe_giao", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google", "kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_soat_tien", "kt_but_toan")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -272,6 +273,7 @@ MA_TRAN = {
 	"kt_sao_ke": {"AP Kiểm soát (FIN)"},
 	"kt_hoa_don": {"AP Kiểm soát (FIN)"},
 	"kt_don_treo": {"AP Kiểm soát (FIN)"},
+	"kt_soat_tien": {"AP Kiểm soát (FIN)"},
 	"kt_but_toan": {"AP Kiểm soát (FIN)"},
 }
 
@@ -1048,6 +1050,11 @@ def _viec_kt_don_treo():
 	return _viec_ke_toan("kt_don_treo")
 
 
+def _viec_kt_soat_tien():
+	"""v1389: đơn thời Pancake còn nợ, tiền về không rõ là cọc cũ hay khách trả thêm."""
+	return _viec_ke_toan("kt_soat_tien")
+
+
 def _viec_kt_but_toan():
 	"""v1361: khoản 242 chờ khai, bút toán 242 và Meta chờ ghi sổ."""
 	return _viec_ke_toan("kt_but_toan")
@@ -1150,6 +1157,7 @@ def danh_sach(loai="", trang_thai=""):
 		("kt_sao_ke", lambda: _viec_kt_sao_ke()),
 		("kt_hoa_don", lambda: _viec_kt_hoa_don()),
 		("kt_don_treo", lambda: _viec_kt_don_treo()),
+		("kt_soat_tien", lambda: _viec_kt_soat_tien()),
 		("kt_but_toan", lambda: _viec_kt_but_toan()),
 	]
 
