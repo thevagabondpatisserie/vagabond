@@ -839,17 +839,18 @@ Từ khoá: thưởng, thưởng sự kiện, tiền thưởng, bonus, thưởng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Giám đốc, Kế toán, Mua hàng | Đề nghị chi, loại Thưởng nhân viên | [[Duyệt, cộng vào lương]], [[Gửi giám đốc duyệt]] |
+| Giám đốc, Kế toán trưởng | Nhân sự, Biến động nhân sự (/bien-dong-nhan-su) | [[Duyệt, cộng vào lương]], [[Gửi giám đốc duyệt]] |
 
 **Các bước**
-1. Mở Đề nghị chi, chọn loại Thưởng nhân viên.
+1. Mở Biến động nhân sự, bấm [[+ Đề xuất mới]], chọn một người, chọn Phiếu thưởng.
 2. Ghi thưởng cho việc gì, chọn ngày sự kiện.
 3. Bấm [[Chọn người được thưởng]]. Máy tích sẵn người có chấm công ngày đó, bỏ tích người không nhận.
 4. Điền số tiền từng người, hoặc bấm [[Cùng một số tiền cho mọi người]].
 5. Giám đốc bấm [[Duyệt, cộng vào lương]] là xong. Người khác bấm [[Gửi giám đốc duyệt]], giám đốc duyệt một lần.
 
 **Lưu ý**
-- Một phiếu cho cả nhóm. Không cần ảnh, không qua Mua hàng, không chuyển khoản riêng.
+- Chỉ kế toán trưởng và giám đốc thấy phiếu. Phiếu không hiện ở Thanh toán nội bộ.
+- Một phiếu cho cả nhóm. Không cần ảnh, không chuyển khoản riêng.
 - Tiền vào tháng lương của ngày sự kiện. Tháng đó đã khoá kỳ công thì sang tháng kế, phiếu ghi rõ kỳ lương.
 - Phòng Nhân sự nhận số thưởng ở cột Tiền thưởng và trang Thuong của tệp tính lương.
 - Sai thì giám đốc bấm [[Huỷ phiếu (giám đốc)]] rồi lập lại. Kỳ lương đã chốt thì Kế toán mở lại kỳ công, khoá lại để gửi bản thay thế.
@@ -2874,7 +2875,7 @@ Từ khoá: hoa hồng tự tính, máy tính hoa hồng, commission, mức hoa 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán | KPI (/kpi) | [[Bỏ khoản app, app không đạt điều kiện]] |
+| Kế toán trưởng | KPI (/kpi) | [[Bỏ khoản app, app không đạt điều kiện]] |
 | Giám đốc | Bảng chỉ tiêu và bậc hoa hồng | [[Lưu mức và người giữ vị trí]] |
 
 Áp từ kỳ 01/2027. Hệ thống đọc hoá đơn đã ghi sổ và chi phí quảng cáo.
