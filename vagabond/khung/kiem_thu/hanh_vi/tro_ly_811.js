@@ -130,9 +130,20 @@ function cd() {
   goiApi = [];
   el.querySelector('[data-cmrut]').onclick(); await nhanh();
   kq.cm_rut = goi('vagabond.tro_ly_hoc.rut_cau_mau').length === 1;
+  /* v1422: Thêm câu mẫu. */
+  traVe['vagabond.tro_ly_hoc.them_cau_mau'] = { them: 2, da_co: 0, duyet: 1 };
+  el.querySelector('[data-cmthem]').onclick();
+  var st = sheetMo(), nl = st.querySelector('[data-cmtl]');
+  goiApi = []; await nl.onclick.call(nl); await nhanh();
+  kq.cm_them_rong = !goi('vagabond.tro_ly_hoc.them_cau_mau').length;
+  st.querySelector('[data-cmt]').value = 'Dạ câu một ạ\nDạ câu hai [ngày] ạ'; st.querySelector('[data-cmk]').value = 'khách hỏi';
+  await nl.onclick.call(nl); await nhanh();
+  var tm = goi('vagabond.tro_ly_hoc.them_cau_mau')[0], sau = goi('vagabond.tro_ly_hoc.ds_cau_mau')[0];
+  kq.cm_them = !!tm && tm[1].chu === 'Dạ câu một ạ\nDạ câu hai [ngày] ạ' && tm[1].khi_nao === 'khách hỏi' && !!sau && sau[1].trang_thai === 'Đã duyệt';
   var d2 = JSON.parse(JSON.stringify(d)); d2.duoc_duyet = 0; var bc2 = JSON.parse(JSON.stringify(bc)); bc2.duoc_duyet = 0;
   el = moi(); ctx.htkVeCm(el, d2, bc2, function () { return true; });
   kq.cm_chi_xem = !el.querySelector('[data-cmd]') && !el.querySelector('[data-cmrut]') && el.querySelector('[data-mocd]').hasAttribute('disabled');
+  ctx.HTK_CM.tt = 'Chờ duyệt';
   var d3 = JSON.parse(JSON.stringify(d)); d3.ds = [];
   el = moi(); ctx.htkVeCm(el, d3, null, function () { return true; });
   kq.cm_rong_co_cau = el.innerHTML.indexOf('Không có câu mẫu chờ duyệt') >= 0;

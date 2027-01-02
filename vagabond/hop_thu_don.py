@@ -967,7 +967,7 @@ def dien_tu_chat(ht=None):
 		frappe.throw("Trợ lý chưa có khoá API nên chưa điền được. Báo quản trị hệ thống khai khoá ở Cài đặt, mục Trợ lý.")
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
 		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["chieu", "noi_dung", "luc", "ma_tin"],
-		order_by="luc desc", limit_page_length=SO_TIN_DIEN)
+		or_filters=FQ.LOC_KHONG_PHIEU, order_by="luc desc", limit_page_length=SO_TIN_DIEN)
 	tin = [x for x in FQ.bo_phieu(reversed(tin)) if str(x.noi_dung or "").strip()]
 	if not tin:
 		frappe.throw("Hội thoại chưa có tin nhắn để trợ lý đọc. Điền tay các ô.")

@@ -292,12 +292,20 @@ class Kho:
 		return Ban(self, Doi(self.bang[a][ten]), co=True)
 
 	def get_all(self, dtp, filters=None, fields=None, order_by=None, limit_page_length=None, pluck=None, **k):
-		ds = [Doi(r) for r in self.tim(dtp, filters)]
+		ds = loc_hoac([Doi(r) for r in self.tim(dtp, filters)], k.get("or_filters"))
 		if order_by and order_by.startswith("luc desc"):
 			ds.sort(key=lambda r: r.get("luc") or dt.datetime.min, reverse=True)
 		if pluck:
 			return [r.get(pluck) for r in ds]
 		return ds[:limit_page_length] if limit_page_length else ds
+
+
+def loc_hoac(ds, hoac):
+	"""or_filters giả cho hai phép app đang dùng: ô trống, không bắt đầu bằng."""
+	def dat(r, o, phep, v):
+		x = r.get(o)
+		return not x if (phep, v) == ("is", "not set") else bool(x) and not str(x).startswith(v.rstrip("%")) if phep == "not like" else 1 / 0
+	return [r for r in ds if any(dat(r, *d) for d in hoac)] if hoac else ds
 
 
 class Ban(Doi):
@@ -546,10 +554,10 @@ def _khach_nhan_trong_luc_gui():
 	# chỉ mốc khách nhắn cuối đổi mới cho biết khách đã nhắn thêm.
 	som = BAY_GIO - dt.timedelta(seconds=2)
 	la("tin khách mốc sớm hơn lúc gửi vẫn giữ chờ", t.cap_sau_gui(BAY_GIO - dt.timedelta(hours=1), {"khach_nhan_cuoi": som,
-		"tin_cuoi_luc": som, "giai_doan": "Tư vấn", "sales": "a"}, "Dạ", BAY_GIO, "b"), {})
+		"tin_cuoi_luc": som, "giai_doan": "Tư vấn", "sales": "a"}, "Dạ", BAY_GIO, "b"), {"may_dap": 0})
 	la("không có tin khách mới: xoá chờ như cũ", t.cap_sau_gui(BAY_GIO, {"khach_nhan_cuoi": BAY_GIO, "tin_cuoi_luc": BAY_GIO,
 		"giai_doan": "Tư vấn", "sales": "a"}, "Dạ", BAY_GIO, "b"), {"tin_cuoi": "Bạn: Dạ", "tin_cuoi_luc": BAY_GIO,
-		"tin_cuoi_chieu": "Ra", "cho_tra_loi": 0, "so_chua_doc": 0})
+		"tin_cuoi_chieu": "Ra", "cho_tra_loi": 0, "so_chua_doc": 0, "may_dap": 0})
 
 
 @ca("v729 Codex #671: mất phản hồi sau khi gửi (hết giờ chờ) thì dòng Chưa rõ, GIỮ khoá: bấm lại cùng câu không gửi lần hai; tin vọng cùng câu chuyển thành Đã gửi")

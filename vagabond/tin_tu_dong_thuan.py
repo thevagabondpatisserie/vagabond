@@ -290,6 +290,10 @@ def xung_theo_ten(ten):
 	return "chị" if "thị" in dem else "anh" if "văn" in dem else ""
 
 
+# Khách nhắc người khác hay gọi người trực chat thì không phải tự xưng: "tặng chị gái", "anh trai em", "chị ơi". "Cho chị hỏi" vẫn là tự xưng.
+_KHONG_TU_XUNG = re.compile(r" (?:anh[ ]chị|chị[ ]anh|(?:tặng|biếu|mừng) (?:cho )?(?:anh|chị)|(?:anh|chị) (?:gái|trai|ruột|họ|rể|dâu|xã|hai|mình|tôi|em|nhà|ơi|sếp))(?= )")
+
+
 def xung_ho(chon, gioi_tinh, tin_khach, gioi_tinh_kenh="", tin_sales=None, ten=""):
 	"""Gọi khách là "anh", "chị" hay "anh/chị". THUẦN.
 
@@ -310,7 +314,7 @@ def xung_ho(chon, gioi_tinh, tin_khach, gioi_tinh_kenh="", tin_sales=None, ten="
 	co_anh = co_chi = False
 	for x in tin_khach or []:
 		# Chỉ nhận chữ có dấu: "chi" không dấu có thể là "chỉ", "chi tiết".
-		s = " %s " % re.sub(r"[^\w]+", " ", str(x or "").lower())
+		s = _KHONG_TU_XUNG.sub(" ", " %s " % re.sub(r"[^\w]+", " ", str(x or "").lower()))
 		if " chị " in s:
 			co_chi = True
 		if " anh " in s:

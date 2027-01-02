@@ -4605,6 +4605,22 @@ Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ
 - Gộp nhầm: chọn kênh cần tách ở Trả lời qua, mở thẻ Thông tin, bấm Đổi hoặc bỏ nối, chọn [[Bỏ nối hồ sơ]]. Tin của hai bên không mất.
 - Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
 
+## Madeleine: biết khách nào mới chỉ có máy trả lời
+Từ khoá: máy đã trả lời, trợ lý tự trả lời, chip tím, tưởng đã đọc, sót khách, Madeleine trả lời, chat tư vấn khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach) | [[Máy đã trả lời]] |
+
+**Các bước**
+1. Ngoài danh sách, khách có nhãn tím [[Máy đã trả lời]] là trợ lý vừa tự trả lời, chưa nhân viên nào xem. Dòng xem trước ghi "Madeleine: ..." thay cho "Bạn: ...".
+2. Bấm chip trạng thái, chọn [[Máy đã trả lời]] để xem hết các khách này.
+3. Mở khách ra đọc là nhãn mất. Cần trả lời thêm thì nhắn như thường.
+
+**Lưu ý**
+- Trong khung chat, câu máy tự gửi có dòng tím "Trợ lý soạn và tự gửi". Câu Sales bấm Gửi từ gợi ý thì tính là Sales trả lời.
+- Khách nhắn tiếp thì về [[Chưa trả lời]] như mọi khách.
+
 ## Madeleine: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
 Từ khoá: đọc rồi vẫn ở chưa trả lời, đánh dấu chưa đọc, chưa đọc như Pancake, đã đọc chưa trả lời, danh sách chưa trả lời dài, sót khách, chat tư vấn khách
 
@@ -5118,7 +5134,7 @@ Từ khoá: gợi ý trả lời, cần tra, câu AI, AI gợi ý, trợ lý kh�
 1. Dưới tin cuối có dòng "Trợ lý: ...": đang soạn, đã tự gửi (trễ bao lâu), chờ duyệt vì sao, hay chưa soạn được thì Sales trả lời tay.
 2. Khung "Gợi ý trả lời" là câu soạn sẵn. Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]]. Có dòng "Cần tra: ..." thì xem điều đó trước khi gửi.
 3. Câu có dòng "Gửi kèm thẻ món" thì [[Gửi]] gửi cả thẻ có ảnh, giá. Thẻ lỗi thì bấm [[Gửi món]] gửi lại.
-4. Máy không hỏi khách là anh hay chị: gọi theo hồ sơ, cách Sales đang gọi, cách khách tự xưng; chưa rõ thì "Quý khách".
+4. Máy xưng hô theo hồ sơ, cách Sales đang gọi, cách khách tự xưng. Chưa rõ thì câu soạn hỏi khách, không gọi "Quý khách".
 5. Khách chỉ nói muốn đặt, chưa nói món, ngày, số lượng: ở Duyệt tin quan trọng trợ lý tự hỏi và gửi link đặt trước. Đã nói món, ngày hay chốt thì chờ duyệt.
 6. Gợi ý cho Sales: khách vừa nhắn thì ghi "Trợ lý đang đọc tin mới", không hiện tóm tắt cũ; quá 3 phút thì ghi lý do.
 
@@ -5174,22 +5190,22 @@ Từ khoá: cách nói với khách, dạy trợ lý, sửa câu trợ lý, tả
 - PDF chụp ảnh, quét giấy thì chép chữ vào Word rồi tải.
 
 ## Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
-Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề tự gửi, Sales gửi nguyên văn, nên mở
+Từ khoá: thêm câu mẫu, duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề tự gửi, Sales gửi nguyên văn, nên mở
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý Sales, giám đốc | Cài đặt trợ lý, nút Câu mẫu trợ lý | [[Duyệt]] |
+| Quản lý Sales, giám đốc | Cài đặt trợ lý, nút Câu mẫu trợ lý | [[Thêm câu mẫu]], [[Duyệt]] |
 
 **Các bước**
 1. Cài đặt trợ lý, bấm [[Câu mẫu trợ lý]].
-2. Chọn chip Chờ duyệt, chủ đề, khoảng ngày; gõ ô tìm. Mỗi câu bấm [[Duyệt]], [[Sửa]] hoặc [[Bỏ]]. Một người duyệt là đủ.
-3. Lần đầu bấm [[Rút câu mẫu từ hội thoại cũ]]: máy lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (cả khách hỏi rồi im, khiếu nại).
-4. Bảng trên cùng: 14 ngày Sales gửi nguyên văn, sửa, bỏ câu trợ lý theo chủ đề. Chủ đề có nhãn Nên mở thì bật công tắc để trợ lý tự gửi ở Duyệt tin quan trọng.
-
-5. Sales chèn câu từ bong bóng Gợi ý cho Sales, sửa rồi gửi: mỗi đêm máy đưa câu đã sửa vào chip Chờ duyệt (nguồn Sales sửa).
+2. Bấm [[Thêm câu mẫu]], dán mỗi dòng một câu. Chỗ đổi theo khách ghi trong ngoặc vuông: [tên], [ngày], [giá]. Quản lý Sales, giám đốc lưu là trợ lý dùng ngay; Sales gửi thì chờ duyệt. 42 câu giám đốc duyệt đã có sẵn ở chip Đã duyệt.
+3. Chọn chip Chờ duyệt, chủ đề, khoảng ngày; gõ ô tìm. Mỗi câu bấm [[Duyệt]], [[Sửa]] hoặc [[Bỏ]]. Một người duyệt là đủ.
+4. Lần đầu bấm [[Rút câu mẫu từ hội thoại cũ]]: máy lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (cả khách hỏi rồi im, khiếu nại).
+5. Bảng dưới danh sách: 14 ngày Sales gửi nguyên văn, sửa, bỏ câu trợ lý theo chủ đề. Chủ đề có nhãn Nên mở thì bật công tắc để trợ lý tự gửi ở Duyệt tin quan trọng.
+6. Sales chèn câu từ bong bóng Gợi ý cho Sales, sửa rồi gửi: mỗi đêm máy đưa câu đã sửa vào chip Chờ duyệt (nguồn Sales sửa).
 
 **Lưu ý**
-- Chỉ câu đã duyệt mới vào tư liệu trợ lý.
+- Chỉ câu đã duyệt mới vào tư liệu trợ lý. Câu còn ngoặc vuông chưa điền thì luôn chờ Sales, không tự gửi.
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
 
 ## Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember

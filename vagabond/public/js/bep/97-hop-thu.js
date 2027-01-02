@@ -218,6 +218,7 @@ function htkCss() {
     '.hk-bg{font-size:13px;color:var(--ui-text-3,#8a90a0);margin:0 4px 12px}',
     '.hk-bb[data-tinra]{box-sizing:border-box;min-height:44px}',
     '.hk-bg.p{text-align:right}',
+    '.hk-may{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ui-midnight,#3b3b9a);vertical-align:bottom}',
     '.hk-bg .hk-xem{font-weight:600;color:var(--ui-text-2,#4b5563)}',
     '.hk-goi{border:1.5px solid var(--ui-midnight,#3b3b9a);border-radius:22px;background:#F4F4FC;padding:12px 14px 14px;margin:8px 0 12px}',
     '.hk-goi .h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ui-midnight,#3b3b9a);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}',
@@ -760,17 +761,18 @@ function htkNhanPhu(r) {
   if (loai && r.loai_mau === 'do') return loai;
   if (r.tt === 'hua_nhan_lai' && r.hen_luc) return htkTt('vi', 'Nhắc ' + htkGio(r.hen_luc), 'clock');
   if (+r.cho_nhac) return htkTt('ai', 'Nên nhắn lại', 'sparkles');
+  if (+r.may_dap && r.tt !== 'may_tra_loi') return htkTt('ai', 'Máy đã trả lời', 'sparkles');
   if (+r.co_du_thao) return htkTt('ai', 'Trợ lý đã soạn', 'sparkles');
   if (loai) return loai;
   return r.giai_doan && r.giai_doan !== 'Mới hỏi' && r.tt !== 'cho_thanh_toan' && !htkLaSo(r.kenh) ? htkTt('vi', r.giai_doan) : '';
 }
 function htkDong(r, chon) {
-  var chip = [htkTt(r.tt_mau, r.tt_chu)].concat(+r.la_nhom ? [htkTt('xm', 'Nhóm chat')] : []).concat(r.kenh === 'zalo_rieng' ? [htkTt('vi', 'Chỉ bạn thấy', 'lock')] : []).concat(r.kenh === 'form_qc' ? [htkTt('vi', 'Form quảng cáo')] : []), phu = htkNhanPhu(r), soMoi = +r.so_chua_doc || 0;
+  var chip = [htkTt(r.tt_mau, r.tt_chu, r.tt === 'may_tra_loi' ? 'sparkles' : '')].concat(+r.la_nhom ? [htkTt('xm', 'Nhóm chat')] : []).concat(r.kenh === 'zalo_rieng' ? [htkTt('vi', 'Chỉ bạn thấy', 'lock')] : []).concat(r.kenh === 'form_qc' ? [htkTt('vi', 'Form quảng cáo')] : []), phu = htkNhanPhu(r), soMoi = +r.so_chua_doc || 0;
   if (phu) chip.push(phu);
   /* v1060: khách nhắn nhiều kênh là một dòng; các kênh khác hiện bằng biểu tượng. */
   if ((r.kenh_khac || []).length) chip.push('<span class="hk-kk" title="Khách còn nhắn qua ' + h(r.kenh_khac.map(function (k) { return HTK_TEN_KENH[k] || k; }).join(', ')) + '">' + r.kenh_khac.map(function (k) { return htkLogo(k, 16); }).join('') + '</span>');
-  /* v1025: máy chủ đã ghi sẵn "Bạn: " ở dòng xem trước tin Ra (xem_truoc), đừng thêm lần hai. */
-  var truoc = r.tin_cuoi_chieu === 'Ra' && (r.tin_cuoi || '').indexOf('Bạn: ') !== 0 ? 'Bạn: ' : '';
+  /* v1025: máy chủ đã ghi sẵn "Bạn: ", "Madeleine: " hay "Tự động: " ở dòng xem trước tin Ra (xem_truoc), đừng thêm lần hai. */
+  var truoc = r.tin_cuoi_chieu === 'Ra' && !/^(Bạn|Madeleine|Tự động): /.test(r.tin_cuoi || '') ? 'Bạn: ' : '';
   var hieu = htkHieu(r.kenh);
   return '<div class="hk-d ' + hieu.ma + (chon ? ' chon' : '') + '" data-ht="' + h(r.name) + '" role="button" tabindex="0" data-phim="1"><span class="hk-xh"><span>' + hieu.ten + '</span></span>' + htkAv(r) +
     '<div class="hk-t"><div class="n"><span>' + h(r.ten_hien || 'Khách') + '</span>' +
@@ -1162,17 +1164,17 @@ function htkVeDaiTin(el, ht, o) {
     var bam = ra && x.kenh !== 'zalo_rieng' && !htkLaSo(x.kenh) && t.trang_thai === 'Đã gửi' && (t.loai || 'Chữ') === 'Chữ' && t.noi_dung;
     if (!ra && t.nguoi_gui) html += '<div class="hk-ngn">' + h(t.nguoi_gui) + '</div>';
     html += '<div class="hk-bb ' + (ra ? 't' : 'k') + (loi ? ' loi' : '') + '" data-tin="' + h(t.name) + '"' + (bam ? ' data-tinra="' + h(t.name) + '" role="button" tabindex="0" data-phim="1" title="Lưu làm câu mẫu, đánh giá"' : '') + '>' + htkTrich(t.trich, x.ten_hien) + nd + '</div>';
-    var phu = htkGio(t.luc);
+    var phu = htkGio(t.luc), may = ra && t.nguon === 'Trợ lý' && !t.ten_nguoi;
     if (ra) {
       var ai = t.nguon === 'Trợ lý' ? (t.ten_nguoi ? t.ten_nguoi + ', dùng gợi ý' : 'Trợ lý soạn và tự gửi') :
         t.nguon === 'Trang hoặc Pancake' ? 'Gửi từ Pancake hoặc Trang' : t.nguon === 'Hệ thống' ? (t.nguoi_gui || 'Hệ thống gửi') : (t.ten_nguoi || 'Sales');
-      phu = ai + ' · ' + phu;
+      phu = (may ? '' : ai) + ' · ' + phu;
       if (t.danh_gia) phu += ' · ' + htkChuDanhGia(t.danh_gia);
       if (t.trang_thai === 'Đang gửi') phu += ' · đang gửi';
       if (t.trang_thai === 'Lỗi') phu += ' · Chưa gửi được: ' + (t.loi || 'kênh từ chối');
       else if (t.trang_thai === 'Chưa rõ') phu += ' · Chưa biết khách đã nhận chưa: xem trên Messenger, Zalo hoặc Pancake trước khi gửi lại';
     }
-    html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + htkKenhTin(m, t) + h(phu) + daXem(t) + '</div>';
+    html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + htkKenhTin(m, t) + (may ? '<b class="hk-may">' + htkIc('sparkles', 14) + 'Trợ lý soạn và tự gửi</b>' : '') + h(phu) + daXem(t) + '</div>';
   });
   html += nhom.map(function (y) { return htkChoHtml(y, htkTinCua(m.tin, y)); }).join('');
   /* v810 (#774): một dòng nói lượt trợ lý gần nhất làm gì và vì sao (chờ duyệt, trễ, lỗi, chưa soạn). */
@@ -1489,22 +1491,26 @@ function htkVeCm(el, d, bc, conNay) {
   { ten: 'Khoảng ngày', ngay: 1, html: '<div class="chips">' + [[7, '7 ngày'], [30, '30 ngày'], [0, 'Mọi lúc']].map(function (x) {
     return '<button class="chip' + (+L.so_ngay === x[0] ? ' on' : '') + '" data-cmng="' + x[0] + '">' + x[1] + '</button>';
   }).join('') + '</div>' }]) + '</div>';
-  html += '<div class="hk-o" style="margin:0 0 10px"><input data-cmtim placeholder="Tìm trong câu mẫu" aria-label="Tìm trong câu mẫu" value="' + h(L.tim) + '"></div>';
+  html += '<button class="hk-nb c" data-cmthem style="width:100%;margin:0 0 10px">' + htkIc('plus', 16) + 'Thêm câu mẫu</button>';
+  html += '<div class="hk-o" style="margin:0 0 10px;padding:0"><input data-cmtim placeholder="Tìm trong câu mẫu" aria-label="Tìm trong câu mẫu" value="' + h(L.tim) + '"></div>';
   html += '<div class="card" style="padding:0 16px">' + (d.ds.length ? d.ds.map(function (x, i) {
     var mau = (HTK_CM_TT.filter(function (y) { return y[0] === x.trang_thai; })[0] || ['', 'xm'])[1];
     return '<div class="hk-cm" data-cm="' + i + '"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + htkTt(mau, x.trang_thai) + htkTt('vi', x.ten_chu_de) +
       '<span class="hk-nh" style="padding:0">' + h(x.nguon || '') + '</span></div>' +
-      (x.cau_khach ? '<div class="k">Khách: ' + h(x.cau_khach) + '</div>' : '') +
+      (x.cau_khach ? '<div class="k">Khách: ' + h(x.cau_khach) + '</div>' : '') + (x.khi_nao ? '<div class="k">Dùng khi: ' + h(x.khi_nao) + '</div>' : '') +
       '<div class="c">' + h(x.cau) + '</div>' +
       (d.duoc_duyet ? '<div class="nu">' + (x.trang_thai !== 'Đã duyệt' ? '<button class="hk-nb c" data-cmd="Đã duyệt" style="flex:none">Duyệt</button>' : '') +
         '<button class="hk-nb" data-cms>Sửa</button>' + (x.trang_thai !== 'Bỏ' ? '<button class="hk-nb d" data-cmd="Bỏ">Bỏ</button>' : '') + '</div>' : '') + '</div>';
-  }).join('') : '<div class="hk-tb" style="padding:14px 0">Không có câu mẫu ' + h(locChu(L.tt, function (k) { return k.toLowerCase(); })) + ' trong khoảng này. Sales bấm vào tin đã gửi, chọn Lưu làm câu mẫu; hoặc bấm Rút câu mẫu từ hội thoại cũ bên dưới.</div>') + '</div>';
+  }).join('') : '<div class="hk-tb" style="padding:14px 0">Không có câu mẫu ' + h(locChu(L.tt, function (k) { return k.toLowerCase(); })) + ' trong khoảng này. Bấm Thêm câu mẫu ở trên; Sales bấm vào tin đã gửi, chọn Lưu làm câu mẫu; hoặc bấm Rút câu mẫu từ hội thoại cũ bên dưới.</div>') + '</div>';
   if (!d.duoc_duyet) html += '<div class="hk-nh">Bạn đang xem. Quản lý Sales hoặc Giám đốc duyệt câu mẫu.</div>';
   html += htkBaoCaoHtml(bc);
   if (d.duoc_duyet) html += '<div class="card" style="padding:12px 16px"><div class="hk-nh" style="padding:0 0 8px">Máy đọc các hội thoại cũ trên hệ thống, lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (hỏi giá, chốt đơn, khiếu nại, hỏi rồi im...), che số điện thoại và email. Câu rút về ở mục Chờ duyệt.</div>' +
     '<button class="hk-nb" data-cmrut>' + htkIc('inbox', 16) + 'Rút câu mẫu từ hội thoại cũ</button></div>';
   vgbVeGiuO(el, html);
   function lai() { htkNapCm(el, conNay); }
+  el.querySelector('[data-cmthem]').onclick = function () {
+    htkThemCm(d.duoc_duyet, function () { L.tt = d.duoc_duyet ? 'Đã duyệt' : 'Chờ duyệt'; L.chu_de = ''; L.tim = ''; lai(); });
+  };
   var mbc = el.querySelector('[data-cmbc]');
   if (mbc) mbc.onclick = function () { HTK_CM.mo_bc = HTK_CM.mo_bc ? 0 : 1; htkVeCm(el, d, bc, conNay); };
   el.querySelectorAll('[data-cmtt]').forEach(function (b) { b.onclick = function () { L.tt = b.dataset.cmtt; L.chu_de = ''; lai(); }; });
@@ -1539,10 +1545,31 @@ function htkVeCm(el, d, bc, conNay) {
   };
 }
 
+/* Màn con của scrCauMauTroLy: thêm câu mẫu, mỗi dòng một câu (anh Việt 02/01/2027 "Sau này chỉ việc thêm vào thôi"). */
+function htkThemCm(duyet, xong) {
+  var s = htkSheet('Thêm câu mẫu', '<div style="padding:12px 14px 16px">' +
+    '<div class="hk-o" style="padding:0"><label>Mỗi dòng một câu, dán nhiều câu một lúc được. Chỗ thay đổi theo khách thì ghi trong ngoặc vuông, như [tên], [ngày], [giá], trợ lý tự điền.</label>' +
+    '<textarea rows="7" data-cmt placeholder="Dạ tiệc khoảng mấy người ạ?&#10;Dạ [số người] người thì ổ [size] là vừa ạ."></textarea></div>' +
+    '<div class="hk-o" style="padding:0;margin-top:12px"><label>Dùng khi nào (không bắt buộc)</label><input data-cmk maxlength="120" placeholder="Ví dụ: khách chê giá"></div>' +
+    '<div class="hk-nh" style="padding:8px 0 0">' + (duyet ? 'Trợ lý dùng từ tin khách kế tiếp.' : 'Quản lý Sales hoặc Giám đốc duyệt rồi trợ lý mới dùng.') + '</div>' +
+    '<button class="hk-nb c" data-cmtl style="width:100%;margin-top:12px">' + (duyet ? 'Lưu, dùng ngay' : 'Gửi chờ duyệt') + '</button></div>');
+  s.box.querySelector('[data-cmtl]').onclick = async function () {
+    var b = this, o = s.box.querySelector('[data-cmt]');
+    if (!o.value.trim()) { toast('Chưa có câu nào. Mỗi dòng ghi một câu.'); o.focus(); return; }
+    b.disabled = true;
+    try {
+      var r = await api('vagabond.tro_ly_hoc.them_cau_mau', { chu: o.value, khi_nao: s.box.querySelector('[data-cmk]').value });
+      s.dong();
+      toast(!r.them ? 'Các câu này đã có sẵn.' : 'Đã thêm ' + r.them + ' câu' + (r.da_co ? ', ' + r.da_co + ' câu đã có sẵn' : '') + (r.duyet ? '. Trợ lý dùng từ tin khách kế tiếp.' : ', chờ duyệt.'), 5000);
+      xong();
+    } catch (e) { b.disabled = false; toast(htkLoi(e), 7000); }
+  };
+}
+
 function htkSuaCm(x, xong) {
   var s = htkSheet('Sửa câu mẫu', '<div style="padding:12px 14px 16px">' +
-    (x.cau_khach ? '<div class="hk-nh" style="padding:0 0 8px">Khách: ' + h(x.cau_khach) + '</div>' : '') +
-    '<div class="hk-o"><label>Câu mẫu (20 tới 500 ký tự). Gọi khách là anh/chị, không ghi số tài khoản.</label><textarea rows="6" data-cmc>' + h(x.cau) + '</textarea></div>' +
+    (x.cau_khach ? '<div class="hk-nh" style="padding:0 0 8px">Khách: ' + h(x.cau_khach) + '</div>' : '') + (x.khi_nao ? '<div class="hk-nh" style="padding:0 0 8px">Dùng khi: ' + h(x.khi_nao) + '</div>' : '') +
+    '<div class="hk-o"><label>Câu mẫu, tối đa 500 ký tự. Không ghi số tài khoản.</label><textarea rows="6" data-cmc>' + h(x.cau) + '</textarea></div>' +
     '<button class="hk-nb c" data-cmluu style="width:100%;margin-top:10px">Lưu và duyệt</button></div>');
   s.box.querySelector('[data-cmluu]').onclick = async function () {
     var b = this; b.disabled = true;

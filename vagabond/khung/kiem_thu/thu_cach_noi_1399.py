@@ -235,3 +235,8 @@ def _thu_lai():
 	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
 	la("node chạy được", (r.returncode, r.stderr.decode()[:300]), (0, ""))
 	la("lỗi, thử lại, được", json.loads(r.stdout.decode() or "{}"), {"loi": True, "goi": 2, "ra": True, "con_cho": False})
+
+
+@ca("v1422 ý rút từ tài liệu gọi khách là anh hoặc chị, không dạy trợ lý gọi Quý khách (anh Việt 02/01/2027)")
+def _rut_xung():
+	la("câu mẫu", ('gọi "anh" hoặc "chị"' in C.LUAT_RUT_CACH_NOI, 'xưng em, gọi "Quý khách"' in C.LUAT_RUT_CACH_NOI), (True, False))
