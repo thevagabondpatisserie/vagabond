@@ -1833,3 +1833,8 @@ scheduler_events.setdefault("cron", {}).setdefault("50 7 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.khach_bo_quen.quet")
 # v1411 (anh Việt 02/01/2027): khách điền form quảng cáo mà không nhắn tin thì vào thẳng Chưa trả lời của Madeleine.
 scheduler_events.setdefault("cron", {}).setdefault("3-58/5 * * * *", []).append("vagabond.form_quang_cao.quet")
+
+# v1425: lịch sử sửa bỏ cặp dòng chụp lặp ngay lúc ghi; 03:50 Chủ nhật gọn tệp bảng giữ nhiều chỗ trống (don_dep_db.py).
+_cu_ver = doc_events.setdefault("Version", {}).get("before_insert", [])
+doc_events["Version"]["before_insert"] = ([_cu_ver] if isinstance(_cu_ver, str) else list(_cu_ver)) + ["vagabond.don_dep_db.gon_khi_ghi"]
+scheduler_events.setdefault("cron", {}).setdefault("50 3 * * 0", []).append("vagabond.don_dep_db.thu_cho_trong")

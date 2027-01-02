@@ -29,6 +29,7 @@ def _dung_db(db):
 
 CU = "2026-07-01 10:00:00"     # 45 ngày trước ngày cố định 15/08
 MOI = "2026-08-10 10:00:00"    # 5 ngày trước
+NAY = "2026-08-15 09:00:00"
 MAY = "Administrator"
 NGUOI = "thu.ngan@example.com"
 
@@ -51,9 +52,9 @@ def _dl(them=None, bot_dong=False):
 # (đổi "and" thành "or", bỏ một điều kiện) thì ném lỗi chứ không tự lọc hộ.
 # Đột biến "xoá ngắn không lọc loại" từng lọt vì bản giả lập cũ tự lọc theo
 # tham số, bỏ qua chính câu lệnh. Bench chạy lại ba câu này trên MariaDB thật.
-CAU_CHON = ("select name, data, creation from `tabVersion` where ref_doctype = %s and owner in %s and creation < %s"
+CAU_CHON = ("select name, data, creation from `tabVersion` where ref_doctype = %s and creation < %s"
 	" and length(data) > %s and (creation > %s or (creation = %s and name > %s)) order by creation, name limit %s")
-CAU_SUA = "update `tabVersion` set data = %s where name = %s and ref_doctype = %s and owner in %s"
+CAU_SUA = "update `tabVersion` set data = %s where name = %s and ref_doctype = %s"
 CAU_XOA = "delete from `tabVersion` where ref_doctype = %s and creation < %s limit %s"
 
 
@@ -75,11 +76,11 @@ class DbVersion:
 				and c not in (CAU_CHON, CAU_SUA, CAU_XOA)):
 			raise AssertionError("câu lệnh lạ trên bảng lịch sử: " + c)
 		if c == CAU_CHON:
-			dt, chu, moc, nguong, tao, tao2, ten, gioi = tham
+			dt, moc, nguong, tao, tao2, ten, gioi = tham
 			dung("con trỏ dùng cùng một giờ tạo cho hai vế", tao == tao2)
 			kq = [Doi(name=r["name"], data=r["data"], creation=r["creation"])
 				for r in sorted(self.dong.values(), key=lambda r: (str(r["creation"]), r["name"]))
-				if r["ref_doctype"] == dt and r["owner"] in chu and str(r["creation"]) < str(moc)
+				if r["ref_doctype"] == dt and str(r["creation"]) < str(moc)
 				and len(r["data"].encode("utf-8")) > nguong
 				and (str(r["creation"]) > str(tao) or (str(r["creation"]) == str(tao) and r["name"] > ten))]
 			return kq[:gioi]
@@ -87,9 +88,9 @@ class DbVersion:
 			self._dem_update += 1
 			if self.hong_update_thu and self._dem_update == self.hong_update_thu:
 				raise RuntimeError("Lock wait timeout")
-			data, ten, dt, chu = tham
+			data, ten, dt = tham
 			r = self.dong.get(ten)
-			if r and r["ref_doctype"] == dt and r["owner"] in chu:
+			if r and r["ref_doctype"] == dt:
 				r["data"] = data
 			return []
 		if c == CAU_XOA:
@@ -148,27 +149,31 @@ def _gon_thuan():
 		la("dữ liệu lạ %r" % (xau,), dd.gon_du_lieu(xau), (None, 0))
 
 
-@ca("v619 gọn lịch sử máy ghi: chỉ lịch sử của máy, quá 30 ngày, đúng hoá đơn bán")
+@ca("v1403 gọn lịch sử chụp lặp: cả lần lưu của máy lẫn của người, đúng loại đang gọn, chừa lần lưu hôm nay")
 def _gon_dung_pham_vi():
 	ngan = json.dumps({"changed": [["status", "Draft", "Paid"]], "added": [["items", {"a": 1}]], "removed": []})
 	db = DbVersion([
 		_v("a-may-cu"),
 		_v("b-nguoi-cu", owner=NGUOI),
-		_v("c-may-moi", creation=MOI),
+		_v("c-may-moi", creation=NAY),
 		_v("d-hd-mua", dt="Purchase Invoice"),
 		_v("e-ngan", data=ngan),
 		_v("f-da-gon", data=dd.gon_du_lieu(_dl(), "2026-08-01")[0] + " " * 5000),
 	])
 	truoc = json.loads(json.dumps(db.dong))
 	with _dung_db(db):
-		kq = dd.gon_lich_su_may("Sales Invoice")
-	la("gọn đúng một lịch sử", kq["so_dong"], 1)
+		kq = dd.gon_lich_su_lap("Sales Invoice")
+	la("gọn lần lưu của máy và của người", kq["so_dong"], 2)
 	dung("có báo số byte bớt", kq["byte"] > 0)
 	la("không mất dòng nào", sorted(db.dong), sorted(truoc))
-	for ten in ("b-nguoi-cu", "c-may-moi", "d-hd-mua", "e-ngan", "f-da-gon"):
+	for ten in ("c-may-moi", "d-hd-mua", "e-ngan", "f-da-gon"):
 		la("để nguyên " + ten, db.dong[ten]["data"], truoc[ten]["data"])
 	d = json.loads(db.dong["a-may-cu"]["data"])
 	la("lịch sử máy cũ: bỏ ảnh chụp", (d["added"], d["removed"]), ([], []))
+	n = json.loads(db.dong["b-nguoi-cu"]["data"])
+	la("lần lưu của người: giữ trường đổi và dòng con đổi", (n["changed"], n["row_changed"]),
+		(json.loads(truoc["b-nguoi-cu"]["data"])["changed"], json.loads(truoc["b-nguoi-cu"]["data"])["row_changed"]))
+	la("lần lưu của người: giữ người lưu, giờ lưu", (db.dong["b-nguoi-cu"]["owner"], db.dong["b-nguoi-cu"]["creation"]), (NGUOI, CU))
 	la("lịch sử máy cũ: giữ trường đổi", d["changed"], json.loads(truoc["a-may-cu"]["data"])["changed"])
 	dung("không có câu xoá nào", not [c for c in db.lenh if c.lower().startswith("delete")])
 
@@ -177,19 +182,19 @@ def _gon_dung_pham_vi():
 def _gon_theo_lo():
 	db = DbVersion([_v("v%05d" % i) for i in range(1200)])
 	with _dung_db(db):
-		kq = dd.gon_lich_su_may("Sales Invoice", lo=500)
+		kq = dd.gon_lich_su_lap("Sales Invoice", lo=500)
 	la("gọn đủ 1200", kq["so_dong"], 1200)
 	chon = [c for c in db.lenh if c.lower().startswith("select name, data")]
 	la("ba lô có dòng và một lần đọc rỗng", len(chon), 4)
 	la("commit sau mỗi lô", db.lenh.count("commit"), 3)
 	db2 = DbVersion([_v("v%05d" % i) for i in range(1200)])
 	with _dung_db(db2):
-		kq2 = dd.gon_lich_su_may("Sales Invoice", lo=500, tran=700)
+		kq2 = dd.gon_lich_su_lap("Sales Invoice", lo=500, tran=700)
 	la("không vượt trần", kq2["so_dong"], 700)
 	la("còn lại để đêm sau", sum(1 for r in db2.dong.values() if dd.DAU_GON not in r["data"]), 500)
 	db3 = DbVersion([_v("v%05d" % i, data=_dl(bot_dong=True) + " " * 5000) for i in range(30)])
 	with _dung_db(db3):
-		kq3 = dd.gon_lich_su_may("Sales Invoice", lo=10)
+		kq3 = dd.gon_lich_su_lap("Sales Invoice", lo=10)
 	la("dòng dài mà không có gì để gọn không làm vòng lặp kẹt", kq3["so_dong"], 0)
 	la("đọc qua mỗi dòng một lần", len([c for c in db3.lenh if c.lower().startswith("select name, data")]), 4)
 
@@ -199,7 +204,7 @@ def _gon_loi():
 	db = DbVersion([_v("v%03d" % i) for i in range(8)])
 	db.hong_update_thu = 6
 	with _dung_db(db):
-		nem("lỗi được ném ra", lambda: dd.gon_lich_su_may("Sales Invoice", lo=4), RuntimeError)
+		nem("lỗi được ném ra", lambda: dd.gon_lich_su_lap("Sales Invoice", lo=4), RuntimeError)
 	la("lô đầu đã commit vẫn gọn", sum(1 for r in db.dong.values() if dd.DAU_GON in r["data"]), 4)
 	dung("đã rollback lô hỏng", "rollback" in db.lenh)
 	la("lô hỏng còn nguyên", [dd.DAU_GON in db.dong["v%03d" % i]["data"] for i in range(4, 8)], [False] * 4)
@@ -207,9 +212,7 @@ def _gon_loi():
 
 @ca("v619 lịch sử màn web và mùa vụ giữ 30 ngày, lịch sử chứng từ không bao giờ bị xoá")
 def _version_ngan():
-	la("mốc", dd.VERSION_NGAN, {"Web Page": 30, "Vagabond Mua Vu": 30, "Vagabond Noi Dung Web": 30})
-	la("chỉ gọn hoá đơn bán", dd.GON_MAY_GHI, {"Sales Invoice": 30})
-	la("chỉ lịch sử của máy", dd.NGUOI_MAY, ("Administrator",))
+	la("mốc", dd.VERSION_NGAN, {"Web Page": 30, "Vagabond Mua Vu": 30, "Vagabond Noi Dung Web": 7})
 	db = DbVersion([
 		_v("w-cu", dt="Web Page"), _v("w-moi", dt="Web Page", creation=MOI),
 		_v("si-cu", dt="Sales Invoice"), _v("mv-cu", dt="Vagabond Mua Vu", owner=NGUOI),
@@ -231,7 +234,7 @@ def _nhip_dem():
 	db = DbVersion(ds)
 	with _dung_db(db), patch.object(dd, "NGUONG_GON_BYTE", 1000):
 		ket = dd.don_dep_hang_ngay()
-	la("gọn đủ", ket["Gọn lịch sử máy ghi Sales Invoice"], 1500)
+	la("gọn đủ", ket["Gọn lịch sử chụp lặp Sales Invoice"], 1500)
 	la("xoá trang web", ket["Lịch sử Web Page"], 3)
 	for dt in dd.BANG_DON:
 		dung("vẫn chạy bảng cũ " + dt, dt in ket)
@@ -247,7 +250,7 @@ def _nhip_dem():
 	db2.sql = hong
 	with _dung_db(db2), patch.object(dd.frappe, "log_error") as log:
 		ket2 = dd.don_dep_hang_ngay()
-	la("việc hỏng báo chưa biết", ket2["Gọn lịch sử máy ghi Sales Invoice"], None)
+	la("việc hỏng báo chưa biết", ket2["Gọn lịch sử chụp lặp Sales Invoice"], None)
 	la("việc khác vẫn xong", ket2["Lịch sử Web Page"], 3)
 	dung("có ghi lỗi", log.call_count >= 1)
 	dung("bớt ít thì không gọn tệp", not any(c.lower().startswith("optimize") for c in db2.lenh))
@@ -297,9 +300,9 @@ def _con_tro():
 	lon = [["remarks", "a" * 3000, "b" * 3000]]
 	db = DbVersion([_v("v%d" % i, creation="2026-07-0%d 10:00:00" % (i + 1), data=_dl({"changed": lon})) for i in range(3)])
 	with _dung_db(db):
-		la("đêm một gọn 2", dd.gon_lich_su_may("Sales Invoice", tran=2)["so_dong"], 2)
-		la("đêm hai gọn nốt 1", dd.gon_lich_su_may("Sales Invoice", tran=2)["so_dong"], 1)
-		la("đêm ba không còn gì", dd.gon_lich_su_may("Sales Invoice", tran=2)["so_dong"], 0)
+		la("đêm một gọn 2", dd.gon_lich_su_lap("Sales Invoice", tran=2)["so_dong"], 2)
+		la("đêm hai gọn nốt 1", dd.gon_lich_su_lap("Sales Invoice", tran=2)["so_dong"], 1)
+		la("đêm ba không còn gì", dd.gon_lich_su_lap("Sales Invoice", tran=2)["so_dong"], 0)
 	la("con trỏ dừng ở dòng cuối", db.chung[dd.CON_TRO % "Sales Invoice"], "2026-07-03 10:00:00|v2")
 	chon = [c for c in db.lenh if c.lower().startswith("select name, data")]
 	la("đêm ba chỉ một lần đọc rỗng", len(chon), 4)
@@ -307,10 +310,10 @@ def _con_tro():
 	db2 = DbVersion([_v("v%d" % i, creation="2026-07-0%d 10:00:00" % (i + 1)) for i in range(4)])
 	db2.hong_update_thu = 3
 	with _dung_db(db2):
-		nem("lỗi lô hai", lambda: dd.gon_lich_su_may("Sales Invoice", lo=2), RuntimeError)
+		nem("lỗi lô hai", lambda: dd.gon_lich_su_lap("Sales Invoice", lo=2), RuntimeError)
 		la("con trỏ ở cuối lô một", db2.chung[dd.CON_TRO % "Sales Invoice"], "2026-07-02 10:00:00|v1")
 		db2.hong_update_thu = None
-		la("đêm sau gọn đúng lô hai", dd.gon_lich_su_may("Sales Invoice", lo=2)["so_dong"], 2)
+		la("đêm sau gọn đúng lô hai", dd.gon_lich_su_lap("Sales Invoice", lo=2)["so_dong"], 2)
 	la("đủ bốn dòng đã gọn", sum(1 for r in db2.dong.values() if dd.DAU_GON in r["data"]), 4)
 	for xau in (None, "", "khong co vach", 12):
 		la("con trỏ hỏng %r thì đọc từ đầu" % (xau,), dd._doc_con_tro(xau), dd.CON_TRO_DAU)

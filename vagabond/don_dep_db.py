@@ -116,28 +116,34 @@ KHONG_DUOC_DON = {
 VERSION_NGAN = {
 	"Web Page": 30,
 	"Vagabond Mua Vu": 30,
-	"Vagabond Noi Dung Web": 30,
+	# 02/01/2027: mỗi lần lưu chụp cả trang cũ lẫn mới, khoảng 1,2 MB một lần.
+	"Vagabond Noi Dung Web": 7,
 }
 
-# GỌN LỊCH SỬ DO MÁY GHI TRÊN CHỨNG TỪ (anh Việt chọn 28/10/2026).
+# GỌN LỊCH SỬ SỬA CHỤP LẶP (anh Việt chọn 28/10/2026, mở rộng theo đề xuất 02/01/2027).
 #
-# Lịch sử sửa hoá đơn bán chiếm hơn 1 GB dữ liệu thô, 97% do máy ghi: nhịp
-# đồng bộ Pancake 30 phút một lần dựng lại bảng món của hoá đơn nháp, và
-# ERPNext tự dựng lại bảng thuế theo dòng mỗi lần lưu. Mỗi lần như vậy lịch sử
-# chụp lại TOÀN BỘ dòng cũ (removed) và dòng mới (added), dù nội dung y hệt.
+# Mỗi lần lưu, bảng con dựng lại (bảng món, bảng thuế theo dòng) bị chụp TOÀN BỘ
+# dòng cũ (removed) và dòng mới (added) dù nội dung y hệt. Chỉ bỏ từng CẶP dòng
+# thêm/bớt có nội dung y hệt, và ghi lại số cặp đã bỏ. Dòng đổi thật (thay món,
+# đổi số lượng, đổi tiền thuế) giữ nguyên; ai đổi, lúc nào, trường nào đổi
+# (changed, row_changed) giữ nguyên. Không xoá dòng lịch sử nào.
 #
-# Quá số ngày dưới đây, lịch sử do máy ghi chỉ bỏ từng CẶP dòng thêm/bớt có
-# nội dung y hệt (dòng dựng lại), và ghi lại số cặp đã bỏ. Dòng đổi thật (thay
-# món, đổi số lượng, đổi tiền thuế) giữ nguyên trong added/removed; ai đổi, lúc
-# nào, trường nào đổi (changed, row_changed) giữ nguyên. Lịch sử do NGƯỜI sửa
-# không đụng tới. Không xoá dòng lịch sử nào, nên chứng từ vẫn nằm trong
-# KHONG_DUOC_DON. Từ v619 nhịp đồng bộ giữ tên dòng món cũ nên dòng món dựng
-# lại không còn sinh cặp mới; bảng thuế theo dòng do ERPNext tự dựng thì vẫn.
-GON_MAY_GHI = {
-	"Sales Invoice": 30,
-}
-# Tài khoản mà các nhịp tự động chạy dưới tên. Người thật có email riêng.
-NGUOI_MAY = ("Administrator",)
+# Bản 28/10/2026 chỉ gọn lịch sử do máy ghi trên hoá đơn bán, sau 30 ngày. Đo
+# 02/01/2027 thì cặp y hệt nằm cả trong lần lưu của người (người bấm Lưu một lần
+# là ERPNext dựng lại bảng thuế), và ở nhiều loại chứng từ khác. Nên:
+#  - lần ghi MỚI của các loại dưới đây được gọn ngay lúc ghi (gon_khi_ghi);
+#  - lần ghi CŨ được nhịp đêm gọn dần một lượt, con trỏ riêng cho từng loại.
+LOAI_GON = (
+	"Sales Invoice",
+	"Purchase Invoice",
+	"Purchase Order",
+	"Sales Order",
+	"BOM",
+	"Workflow",
+	"Van Don",
+)
+# Nhịp đêm chỉ đọc lịch sử đã qua chừng này ngày, để không đụng lần lưu đang dở.
+NGAY_GON_CU = 1
 # Chỉ hai khoá này được bỏ. Đây là hàng rào chạy thật trong gon_du_lieu.
 KHOA_BO = ("added", "removed")
 # Dấu ghi vào dữ liệu đã gọn, để lần sau không chọn lại.
@@ -147,7 +153,8 @@ NGUONG_BYTE = 4000
 LO_GON = 500
 TRAN_GON = 30000
 # Con trỏ gọn lưu giữa các đêm (bảng giá trị chung của Frappe), mỗi chứng từ một khoá.
-CON_TRO = "vgb_gon_lich_su_may_%s"
+# Đổi khoá so với v619: con trỏ cũ đã đi qua các lần lưu của người mà không đọc.
+CON_TRO = "vgb_gon_lich_su_lap_%s"
 CON_TRO_DAU = ("2000-01-01 00:00:00", "")
 
 
@@ -163,28 +170,53 @@ def _doc_con_tro(gt):
 NGUONG_GON_BYTE = 20 * 1024 * 1024
 
 
+# THƯ ĐÃ GỬI CÓ TỆP KÈM. Hàng đợi thư giữ nguyên cả tệp trong cơ sở dữ liệu tới
+# khi Frappe xoá thư sau 30 ngày. Tệp gốc vẫn nằm ở hồ sơ trên ổ đĩa.
+NGAY_GIU_TEP_THU = 7
+NGUONG_THU = 100000
+TRAN_THU = 300
+CON_TRO_THU = "vgb_bo_tep_thu_da_gui"
+RUOT_THAY = "Da bo ruot tep cho nhe he thong. Tep goc nam trong ho so."
+
+# GỌN TỆP HẰNG TUẦN. InnoDB giữ lại chỗ trống và trang đầy một nửa sau nhiều lần
+# thêm, sửa; 02/01/2027 chỗ trống là 460 MB chỉ 12 ngày sau lần gọn tay 21/12.
+TRONG_TOI_THIEU = 4 * 1024 * 1024
+BANG_TOI_DA = 60 * 1024 * 1024
+GIAY_TOI_DA = 240
+# __global_search có chỉ mục FULLTEXT, dựng lại lâu.
+KHONG_GON_TEP = ("__global_search",)
+
+
 # Trường máy tự sinh lại mỗi lần lưu, không phải nội dung dòng. Hai dòng chỉ
-# khác nhau ở những trường này là cùng một dòng được dựng lại.
+# khác nhau ở những trường này là cùng một dòng được dựng lại. idx KHÔNG nằm ở
+# đây: đổi thứ tự nguyên liệu công thức là đổi thật (Codex 5121033056).
 TRUONG_MAY_SINH = frozenset((
-	"name", "idx", "creation", "modified", "modified_by", "owner",
+	"name", "creation", "modified", "modified_by", "owner",
 	"parent", "parenttype", "parentfield", "docstatus", "doctype",
 	"__islocal", "__unsaved",
 ))
-CHO_TEN_DONG = "<dòng>"
 
 
-def _noi_dung_dong(bang, dong, ten_dong):
+def _noi_dung_dong(bang, dong, cung_phia, dang_do=()):
 	"""Khoá so sánh nội dung một dòng con, bỏ trường máy tự sinh.
 
-	Giá trị nào là tên của một dòng con trong cùng lịch sử (ví dụ dòng thuế trỏ
-	tới dòng món) thì thay bằng một chỗ chung, vì dòng dựng lại mang tên mới.
+	Giá trị nào là tên của một dòng con cùng phía (ví dụ dòng thuế trỏ tới dòng
+	món) thì thay bằng chính NỘI DUNG và thứ tự của dòng đích, vì dòng dựng lại
+	mang tên mới. Không thay bằng một chữ chung: thuế của món A chuyển sang món B
+	là đổi thật (Codex 5121033060). Trỏ vòng thì giữ nguyên tên, tức không ghép.
 	"""
 	import json
 
 	if not isinstance(dong, dict):
 		return json.dumps([bang, dong], sort_keys=True, default=str)
-	nd = {k: (CHO_TEN_DONG if isinstance(v, str) and v in ten_dong else v)
-		for k, v in dong.items() if k not in TRUONG_MAY_SINH}
+	do = dang_do + (dong.get("name"),)
+
+	def gia_tri(v):
+		if isinstance(v, str) and v in cung_phia and v not in do:
+			return {"dòng": _noi_dung_dong(cung_phia[v][0], cung_phia[v][1], cung_phia, do)}
+		return v
+
+	nd = {k: gia_tri(v) for k, v in dong.items() if k not in TRUONG_MAY_SINH}
 	return json.dumps([bang, nd], sort_keys=True, ensure_ascii=False, default=str)
 
 
@@ -214,24 +246,27 @@ def gon_du_lieu(data, ngay=None):
 	them, bot_ra = d.get("added"), d.get("removed")
 	if not (isinstance(them, list) and them and isinstance(bot_ra, list) and bot_ra):
 		return None, 0
-	ten_dong = set()
-	for x in them + bot_ra:
-		if isinstance(x, list) and len(x) == 2 and isinstance(x[1], dict) and isinstance(x[1].get("name"), str):
-			ten_dong.add(x[1]["name"])
 
-	def khoa(x):
-		if isinstance(x, list) and len(x) == 2:
-			return _noi_dung_dong(x[0], x[1], ten_dong)
-		return None
+	def la_dong(x):
+		return isinstance(x, list) and len(x) == 2
+
+	def theo_ten(ds):
+		return {x[1]["name"]: x for x in ds
+			if la_dong(x) and isinstance(x[1], dict) and isinstance(x[1].get("name"), str)}
+
+	ten_bot, ten_them = theo_ten(bot_ra), theo_ten(them)
+
+	def khoa(x, cung_phia):
+		return _noi_dung_dong(x[0], x[1], cung_phia) if la_dong(x) else None
 
 	cho = {}
 	for i, x in enumerate(bot_ra):
-		k = khoa(x)
+		k = khoa(x, ten_bot)
 		if k is not None:
 			cho.setdefault(k, []).append(i)
 	bo_bot, bo_them = set(), set()
 	for i, x in enumerate(them):
-		k = khoa(x)
+		k = khoa(x, ten_them)
 		if k is not None and cho.get(k):
 			bo_bot.add(cho[k].pop(0))
 			bo_them.add(i)
@@ -248,6 +283,47 @@ def gon_du_lieu(data, ngay=None):
 	return chuoi, bot
 
 
+def bo_tep_trong_thu(thu):
+	"""Bỏ ruột tệp đính kèm khỏi một bức thư, giữ nguyên mọi thứ còn lại.
+
+	Giữ người gửi, người nhận, tiêu đề, mã thư, nội dung và TÊN từng tệp (màn
+	hồ sơ thanh toán đọc tên tệp làm bằng chứng đã gửi). Trả về (thư mới, số tệp
+	đã bỏ), hoặc (None, 0) khi không có gì để bỏ.
+	"""
+	from email import message_from_string
+
+	if not thu or not isinstance(thu, str):
+		return None, 0
+	m = message_from_string(thu)
+	so = 0
+	for p in m.walk():
+		if p.is_multipart() or not p.get_filename() or p.get_content_disposition() != "attachment":
+			continue
+		if len(p.get_payload() or "") <= len(RUOT_THAY):
+			continue
+		if "Content-Transfer-Encoding" in p:
+			p.replace_header("Content-Transfer-Encoding", "7bit")
+		p.set_payload(RUOT_THAY)
+		so += 1
+	if not so:
+		return None, 0
+	try:
+		return m.as_string(), so
+	except (UnicodeError, LookupError):
+		# Thư mã lạ không dựng lại được thì giữ nguyên bản gốc.
+		return None, 0
+
+
+def bang_can_thu(ds):
+	"""Chọn bảng đáng gọn tệp: trống nhiều, không quá lớn. ds = [(tên, byte dùng, byte trống)].
+
+	Bảng trống nhiều nhất làm trước, để hết giờ thì phần đáng nhất đã xong.
+	"""
+	chon = [(ten, trong) for ten, dung, trong in ds
+		if ten not in KHONG_GON_TEP and int(trong or 0) >= TRONG_TOI_THIEU and int(dung or 0) <= BANG_TOI_DA]
+	return [ten for ten, _ in sorted(chon, key=lambda x: (-int(x[1]), x[0]))]
+
+
 def kiem_an_toan(bang=None):
 	"""Chặn cứng: không doctype nghiệp vụ nào được lọt vào diện dọn.
 
@@ -259,7 +335,7 @@ def kiem_an_toan(bang=None):
 	if pham:
 		raise ValueError("doctype nghiep vu khong duoc don: " + ", ".join(pham))
 	# Lịch sử của chứng từ không bao giờ bị XOÁ theo mốc ngắn; chứng từ chỉ
-	# được gọn lịch sử máy ghi qua GON_MAY_GHI.
+	# được gọn phần chụp lặp qua LOAI_GON.
 	pham = sorted(set(VERSION_NGAN) & KHONG_DUOC_DON)
 	if pham:
 		raise ValueError("lich su chung tu khong duoc xoa: " + ", ".join(pham))
@@ -401,17 +477,35 @@ def don_version_ngan(dt, so_ngay=None, lo=None, tran=None):
 	return da_xoa
 
 
-def gon_lich_su_may(dt, so_ngay=None, lo=None, tran=None):
-	"""Gọn lịch sử do máy ghi của MỘT loại chứng từ. Không xoá dòng nào.
+def gon_khi_ghi(doc, method=None):
+	"""Hook before_insert của Version: bỏ cặp dòng chụp lặp ngay lúc ghi.
+
+	Lỗi ở đây không được làm hỏng việc lưu chứng từ của người dùng, nên bọc
+	lại và để nguyên dữ liệu gốc; nhịp đêm sẽ đọc lại dòng đó.
+	"""
+	if doc.get("ref_doctype") not in LOAI_GON:
+		return
+	try:
+		from frappe.utils import nowdate
+
+		moi, _bot = gon_du_lieu(doc.get("data"), nowdate())
+		if moi is not None:
+			doc.data = moi
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "don_dep_db: gon khi ghi")
+
+
+def gon_lich_su_lap(dt, so_ngay=None, lo=None, tran=None):
+	"""Gọn lịch sử chụp lặp đã có của MỘT loại chứng từ. Không xoá dòng nào.
 
 	Trả về {"so_dong": số lịch sử đã gọn, "byte": số byte bớt được}.
 	"""
 	from frappe.utils import nowdate
 
 	kiem_an_toan()
-	if dt not in GON_MAY_GHI:
-		raise ValueError("doctype chua khai trong GON_MAY_GHI: %r" % (dt,))
-	moc = _moc(GON_MAY_GHI[dt] if so_ngay is None else so_ngay)
+	if dt not in LOAI_GON:
+		raise ValueError("doctype chua khai trong LOAI_GON: %r" % (dt,))
+	moc = _moc(NGAY_GON_CU if so_ngay is None else so_ngay)
 	lo = int(lo or LO_GON)
 	tran = int(tran or TRAN_GON)
 	hom_nay = nowdate()
@@ -425,10 +519,10 @@ def gon_lich_su_may(dt, so_ngay=None, lo=None, tran=None):
 	da_doc = 0
 	while da_doc < tran:
 		ds = frappe.db.sql(
-			"select name, data, creation from `tabVersion` where ref_doctype = %s and owner in %s"
+			"select name, data, creation from `tabVersion` where ref_doctype = %s"
 			" and creation < %s and length(data) > %s and (creation > %s or (creation = %s and name > %s))"
 			" order by creation, name limit %s",
-			(dt, tuple(NGUOI_MAY), moc, NGUONG_BYTE, tao, tao, ten, min(lo, tran - da_doc)),
+			(dt, moc, NGUONG_BYTE, tao, tao, ten, min(lo, tran - da_doc)),
 			as_dict=True,
 		)
 		if not ds:
@@ -439,8 +533,8 @@ def gon_lich_su_may(dt, so_ngay=None, lo=None, tran=None):
 				if moi is None:
 					continue
 				frappe.db.sql(
-					"update `tabVersion` set data = %s where name = %s and ref_doctype = %s and owner in %s",
-					(moi, r.name, dt, tuple(NGUOI_MAY)),
+					"update `tabVersion` set data = %s where name = %s and ref_doctype = %s",
+					(moi, r.name, dt),
 				)
 				so_dong += 1
 				byte += bot
@@ -452,6 +546,62 @@ def gon_lich_su_may(dt, so_ngay=None, lo=None, tran=None):
 			raise
 		da_doc += len(ds)
 	return {"so_dong": so_dong, "byte": byte}
+
+
+def bo_tep_thu_da_gui(so_ngay=None, tran=None):
+	"""Bỏ ruột tệp kèm của thư ĐÃ GỬI quá hạn. Trả về số thư đã gọn.
+
+	Chỉ thư trạng thái Sent: thư còn chờ hay lỗi phải giữ tệp để gửi lại được.
+	"""
+	moc = _moc(NGAY_GIU_TEP_THU if so_ngay is None else so_ngay)
+	# Con trỏ như phần lịch sử: thư không có gì để bỏ chỉ được xét một lần, không
+	# chiếm trần của các đêm sau (Codex 5121033064).
+	tao, ten_cuoi = _doc_con_tro(frappe.db.get_global(CON_TRO_THU))
+	ds = frappe.db.sql(
+		"select name, creation from `tabEmail Queue` where status = 'Sent' and creation < %s and length(message) > %s"
+		" and (creation > %s or (creation = %s and name > %s)) order by creation, name limit %s",
+		(moc, NGUONG_THU, tao, tao, ten_cuoi, int(tran or TRAN_THU)),
+	)
+	so = 0
+	for ten, luc in ds:
+		thu = frappe.db.sql("select message from `tabEmail Queue` where name = %s and status = 'Sent'", (ten,))
+		moi, bo = bo_tep_trong_thu(thu[0][0] if thu else None)
+		try:
+			if bo:
+				frappe.db.sql("update `tabEmail Queue` set message = %s where name = %s and status = 'Sent'", (moi, ten))
+			ghi_moc.ghi(CON_TRO_THU, "%s|%s" % (luc, ten))
+			frappe.db.commit()
+		except Exception:
+			frappe.db.rollback()
+			raise
+		so += 1 if bo else 0
+	return so
+
+
+def thu_cho_trong():
+	"""Nhịp 03:50 sáng Chủ nhật: gọn tệp các bảng đang giữ nhiều chỗ trống.
+
+	KHÔNG whitelist. Không đổi dữ liệu. Chờ khoá tối đa 5 giây mỗi bảng, để bảng
+	đang có người dùng thì bỏ qua chứ không xếp hàng chặn người đó.
+	"""
+	import time
+
+	ds = bang_can_thu(frappe.db.sql(
+		"select table_name, data_length + index_length, data_free from information_schema.tables"
+		" where table_schema = database() and table_type = 'BASE TABLE'"))
+	cu = frappe.db.sql("select @@session.lock_wait_timeout")[0][0]
+	het = time.monotonic() + GIAY_TOI_DA
+	xong = []
+	frappe.db.sql("set session lock_wait_timeout = 5")
+	try:
+		for ten in ds:
+			if time.monotonic() >= het:
+				break
+			if gon_tep(ten):
+				xong.append(ten)
+	finally:
+		frappe.db.sql("set session lock_wait_timeout = %s", (int(cu),))
+	return xong
 
 
 def don_dep_hang_ngay():
@@ -477,15 +627,20 @@ def don_dep_hang_ngay():
 		except Exception:
 			ket[khoa] = None
 			frappe.log_error(frappe.get_traceback(), "don_dep_db: lich su %s" % dt)
-	for dt in GON_MAY_GHI:
-		khoa = "Gọn lịch sử máy ghi %s" % dt
+	for dt in LOAI_GON:
+		khoa = "Gọn lịch sử chụp lặp %s" % dt
 		try:
-			r = gon_lich_su_may(dt)
+			r = gon_lich_su_lap(dt)
 			ket[khoa] = r["so_dong"]
 			byte += r["byte"]
 		except Exception:
 			ket[khoa] = None
 			frappe.log_error(frappe.get_traceback(), "don_dep_db: gon %s" % dt)
+	try:
+		ket["Bỏ tệp kèm trong thư đã gửi"] = bo_tep_thu_da_gui()
+	except Exception:
+		ket["Bỏ tệp kèm trong thư đã gửi"] = None
+		frappe.log_error(frappe.get_traceback(), "don_dep_db: thu da gui")
 	# Xoá và gọn chỉ trả chỗ trống lại cho chính tệp bảng; phải dựng lại
 	# bảng thì con số trên Frappe Cloud mới tụt.
 	if can_gon(xoa_ngan) or byte >= NGUONG_GON_BYTE:

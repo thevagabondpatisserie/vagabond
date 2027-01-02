@@ -11,6 +11,9 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1425
+- Không đổi thao tác: máy bỏ phần lịch sử chụp lặp và tệp kèm trong thư đã gửi, để dữ liệu bớt phình và đỡ phải nâng gói. Lịch sử ai sửa gì, lúc nào vẫn xem như cũ.
+
 ## v1418
 - Phiếu thưởng: lập từ màn Biến động nhân sự
 - Thưởng nhân viên cộng vào kỳ lương
