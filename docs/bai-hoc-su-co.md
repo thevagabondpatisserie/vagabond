@@ -3415,7 +3415,7 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 - Lưu xong một bước giữa chừng rồi mới biết không nối được thì phải lùi về điểm lưu, không chỉ `return`. Lưu nháp có thể kéo giá về hoá đơn gốc, nên so khớp lại sau mỗi lần lưu.
 - Ca bench cần bản ghi kiểu cũ (ánh xạ đuôi `-001`) thì đặt bằng `db.set_value`: `insert()` chạy phép chuẩn hoá nên ca xanh hay đỏ đều không nói lên điều định kiểm.
 
-## 02/01/2027 (v1383, v1390): đối soát đối tác, máy tự lo
+## 02/01/2027 (v1383, v1408): đối soát đối tác, máy tự lo
 
 - Chuyển tiếp thư là một mắt xích hỏng im lặng: Gmail nhận đủ báo cáo Shinhan, doisoat@ thiếu 10 ngày trong tháng 12 mà không ai biết. Nguồn gốc đọc được thì đọc thẳng nguồn gốc; bản chuyển tiếp chỉ là đường phụ. Phòng: đối chiếu số thư ở hộp gốc với số thư đã vào sổ.
 - Lựa chọn tay của người không được tắt phần máy tự giải thích. Kế toán chọn đúng giao dịch GrabFood nhưng nguồn kẹt Lệch vì nhánh chọn tay thoát sớm trước bước xét voucher.

@@ -172,6 +172,10 @@ def dung_hai_phan(c, h, tin, xung, loai=None, bay_gio=None):
 	dm = _an_toan("danh mục trang đặt bánh", _danh_muc_web, {})
 	ds = _an_toan("hồ sơ món", lambda: ho_so_mon(dm), [])
 	mon = T.chon_mon([x.noi_dung or "" for x in vao], ds)
+	from vagabond import nguyen_lieu_mon
+
+	nl = _an_toan("nguyên liệu thật của bánh", lambda: nguyen_lieu_mon.cho_mon([m.get("ma") for m in mon]), {})
+	mon = [dict(m, nguyen_lieu=nl.get(m.get("ma")) or "") for m in mon]
 	phan = ["Hôm nay: %s." % bay_gio.strftime("%d/%m/%Y %H:%M"),
 		"MÓN (mã | tên | giá | nhóm | mô tả):\n" + (T.dong_mon(mon) or "(chưa có)")]
 	k = _an_toan("khách đã biết", lambda: khoi_khach(h, xung), "")

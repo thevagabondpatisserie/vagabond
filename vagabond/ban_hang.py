@@ -594,7 +594,7 @@ def _quay():
 		ra.append({
 			"ma": d["quay"],
 			"ten": d["ten"],
-			"phu": d["phu"] or d["dia_chi"],
+			"phu": d["phu"] or d["dia_chi"], "dia_chi": d["dia_chi"],
 			"anh": d["anh"] or ("/assets/vagabond/images/quay-%s.jpg" % d["ma"].lower()),
 			"tai_cho": d["tai_cho"],
 			"mang_ve": d["mang_ve"],
@@ -1059,7 +1059,7 @@ def cau_hinh_ban_hang():
 			"ma": d["ma"],
 			"ten": d["ten"],
 			"ten_ngan": d["ten_ngan"],
-			"phu": d["phu"] or d["dia_chi"],
+			"phu": d["phu"] or d["dia_chi"], "dia_chi": d["dia_chi"],
 			"co_quay": d["co_quay"],
 			"anh": _anh_quay_da_luu(d["ma"]) or d["anh"] or "",
 			# Ba truong nay truoc day chi co trong danh sach "quay". Man tinh

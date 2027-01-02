@@ -89,7 +89,7 @@ def luat(c, kenh, goi):
 	for cu, moi in LUAT_SKILL_DOI:
 		co = co.replace(cu, moi)
 	return co.replace(_CHU_DE_V810, _CHU_DE_V811).replace("\nTrả về đúng MỘT khối JSON",
-		LUAT_THEM + "\n" + SK.skill() + "\n\nTrả về đúng MỘT khối JSON")
+		LUAT_THEM + "\n" + SK.skill(bo_d=bool(c.get("bo_muc_d"))) + "\n\nTrả về đúng MỘT khối JSON")
 
 
 def _mon_tro_ly():
@@ -266,8 +266,8 @@ def soan(ht, ep=0):
 	tra_loi = kq["tra_loi"]
 	if TL.bat(c):
 		tra_loi, da_bo = SK.bo_cau_hen(tra_loi, kq["chu_de"])
-		if da_bo or kq["can_tra"]:
-			# Câu vừa bị cắt, hay AI tự nói còn điều phải tra: không bao giờ tự gửi.
+		if da_bo or kq["can_tra"] or SK.thuc_ep(tra_loi):
+			# Câu vừa bị cắt, AI tự nói còn điều phải tra, hay câu giục khách (v1385): không bao giờ tự gửi.
 			kq["can_nguoi"] = 1
 		if not tra_loi:
 			hop_thu_goi_y.ghi_loai_tu_chu_de(ht, kq["chu_de"], vao[-1].luc)

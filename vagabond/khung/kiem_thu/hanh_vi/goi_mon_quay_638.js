@@ -41,7 +41,7 @@ function layBien(src, ten) {
 var MA = ['h', 'money', 'today', 'anhMon'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
   layHam(POS, 'posChipNut') + '\n' + layHam(SALES, 'nguonBH') + '\n' + layHam(SALES, 'ptCuaSan') + '\n' + layHam(SALES, 'ptTheoNguon') + '\n' +
   layBien(BILL, 'POS_NHOM_NUOC') + layBien(BILL, 'IN_MAU_MD') +
-  ['posLaNuoc', 'posMonNuoc', 'inKho', 'inMau', 'posInPhieuMon'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
+  ['posLaNuoc', 'posMonNuoc', 'inKho', 'inMau', 'inKhungBill', 'posInPhieuMon'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
   layHam(IN, 'inThemLenhIn') + '\n' + GMB + '\n' + doc('77-chuong-mau.js');
 
 var ket = { dat: 0, hong: 0 };
@@ -83,6 +83,7 @@ function moApp(o) {
     busy: function () {}, toast: function (s) { tin.push(String(s)); },
     inSanSang: function () { return false; }, inNgamDo: function () {}, IN_QZ: { do_roi: 1 },
     inMoCuaSoNeuCan: function (vai) { var w = { vai: vai, dong: 0, close: function () { w.dong = 1; } }; cuaSo.push(w); return o.chanPopup ? 'chan' : w; },
+    inPhong: function () { return Promise.resolve('@font-face{}'); },
     inTo: function (vai, tieuDe, html, rong, cham, w) { giay.push({ vai: vai, tieuDe: tieuDe, html: html, w: w }); return Promise.resolve('trinh-duyet'); },
     scrPosBill: function (ten) { di.push('bill:' + ten); },
     scrDonGiaoQuay: function (d) { di.push('dongiao:' + d); },

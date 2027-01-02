@@ -37,7 +37,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-PHIEN_BAN = "v1383"
+PHIEN_BAN = "v1408"
 
 
 class LoiDong(ValueError):
@@ -138,13 +138,14 @@ def tien_en(v, ten="Số tiền", cho_rong=False):
 	return _dong_nguyen(so, ten)
 
 
-def tien_payoo(v, ten="Số tiền", cho_rong=False):
-	"""Payoo: CSV gốc "1900000.000" hoặc bản Google Sheets "1.900.000.000".
+def tien_payoo(v, ten="Số tiền", cho_rong=False, o_so_dong=False):
+	"""Payoo: CSV gốc "1900000.000" (bản 2026 "1900000.0000") hoặc bản Google Sheets "1.900.000.000".
 
 	Bản Sheets là do máy Google đọc dấu chấm thập phân thành dấu nghìn, nên
 	số hiện ra gấp 1.000 lần và luôn tận cùng ".000". Chỉ nhận đúng hai hình
 	dạng đó; ô số (Excel) thì không biết đã qua Sheets hay chưa nên báo lỗi
-	thay vì đoán.
+	thay vì đoán, trừ khi cả tệp đã chứng minh là đồng nguyên (o_so_dong, xem
+	_o_so_la_dong).
 	"""
 	s = chu(v).replace(" ", "")
 	if s in ("", "-"):
@@ -154,8 +155,10 @@ def tien_payoo(v, ten="Số tiền", cho_rong=False):
 	if s in ("0", "0.000", "0.0"):
 		return 0
 	if not isinstance(v, str):
+		if o_so_dong and _so(v) is not None:
+			return _dong_nguyen(_so(v), ten)
 		raise LoiDong("%s là ô số Excel; tải tệp CSV gốc Payoo gửi qua email." % ten)
-	if re.fullmatch(r"-?\d+\.\d{1,3}", s) or re.fullmatch(r"-?\d+", s):
+	if re.fullmatch(r"-?\d+\.\d{1,4}", s) or re.fullmatch(r"-?\d+", s):
 		return _dong_nguyen(Decimal(s), ten)
 	if re.fullmatch(r"-?\d{1,3}(?:\.\d{3}){2,}", s) and s.endswith(".000"):
 		return _dong_nguyen(Decimal(s.replace(".", "")) / 1000, ten)
@@ -433,6 +436,40 @@ def nhan_payoo(tep):
 	return None
 
 
+def _bo_nhay(v):
+	"""v1408: tệp Payoo đặt dấu nháy đơn trước ngày giờ và mã để Excel giữ dạng
+	chữ ('17/07/2026 14:08:12). Dấu đó không thuộc dữ liệu."""
+	return chu(v)[1:].strip() if isinstance(v, str) and chu(v).startswith("'") else v
+
+
+def _o_so_la_dong(hang_ds, cot):
+	"""THUẦN. Ô số Excel có chắc là đồng nguyên không. Bản qua Google Sheets gấp
+	1.000 lần nên MỌI số đều chia hết cho 1.000; chỉ cần một số không chia hết
+	(phí 5.445) là cả tệp chưa qua Sheets. Không có số nào như vậy thì không đoán."""
+	for hang in hang_ds:
+		for k in ("gop", "phi", "phi_gop", "nhan"):
+			v = o_tai(hang, cot.get(k))
+			if isinstance(v, (int, float)) and not isinstance(v, bool) and _so(v) % 1000 != 0:
+				return True
+	return False
+
+
+def _phi_ky_payoo(hang, cot, c_ghi_chu, tk_tong, tien):
+	"""THUẦN. Dòng Payoo cấn trừ phí (loại tác nghiệp 0, không có tiền giao dịch,
+	tiền trả âm, ghi chú nói là phí) thành dòng phí kỳ; không đúng hình dạng đó thì None."""
+	ghi_chu = chu(o_tai(hang, c_ghi_chu))
+	if chu(o_tai(hang, cot["loai"])) not in ("", "0") or "phi" not in chuan(ghi_chu).split():
+		return None
+	gop, phi, phi_gop, nhan = [tien(hang, k, True) for k in ("gop", "phi", "phi_gop", "nhan")]
+	if gop or phi or phi_gop or nhan >= 0:
+		return None
+	ng, gio = ngay_gio(_bo_nhay(o_tai(hang, cot["ngay"])), "Ngày giao dịch")
+	tra = ngay(_bo_nhay(o_tai(hang, cot["ngay_tt"])), "Ngày Payoo thanh toán")
+	return dong_moi(ma_su_kien="phi:%s:%s:%s:%s" % (tk_tong, tra, -nhan, chuan(ghi_chu)[:60]), merchant=tk_tong,
+		ngay=ng, gio=gio, ngay_tien_ve=tra, loai="phi_ky", ma_can_cu=ghi_chu[:140], phi=-nhan, thuc_nhan=nhan,
+		mo_ta=("Payoo: " + ghi_chu)[:140])
+
+
 def doc_payoo(tep, mau):
 	the = mau == "payoo_the"
 	can = _PAYOO_THE if the else _PAYOO_QR
@@ -444,6 +481,13 @@ def doc_payoo(tep, mau):
 		kq["tu_ngay"] = _iso(m.group(3), m.group(2), m.group(1), "Kỳ")
 		kq["den_ngay"] = _iso(m.group(6), m.group(5), m.group(4), "Kỳ")
 	tk = set()
+	c_ghi_chu = next((c for c, v in enumerate(o[r0]) if chuan(v) == "ghi chu"), None)
+	la_dong = _o_so_la_dong(o[r0 + 1:], cot)
+	ten_tien = dict(gop="Số tiền giao dịch", phi="Phí", phi_gop="Phí trả góp", nhan="Tiền Payoo thanh toán")
+
+	def tien(hang, k, cho_rong=False):
+		return tien_payoo(o_tai(hang, cot.get(k)), ten_tien[k], cho_rong=cho_rong, o_so_dong=la_dong)
+
 	for r in range(r0 + 1, len(o)):
 		hang = o[r]
 		if dong_trong(hang):
@@ -452,29 +496,32 @@ def doc_payoo(tep, mau):
 		if all(chu(v) in ("", str(i + 1)) for i, v in enumerate(hang)) and chu(hang[0]) == "1":
 			continue
 		try:
+			tk_tong = chu(o_tai(hang, cot["tk_tong"]))
+			phi_ky = _phi_ky_payoo(hang, cot, c_ghi_chu, tk_tong, tien)
+			if phi_ky:
+				tk.add(tk_tong)
+				kq["dong"].append(phi_ky)
+				continue
 			loai_tn = chuan(o_tai(hang, cot["loai"]))
 			if loai_tn != "thanh toan":
 				raise LoiDong("Loại tác nghiệp '%s' chưa có mẫu; giữ để kế toán xem, không tự đoán dấu." % chu(o_tai(hang, cot["loai"])))
-			tk_tong = chu(o_tai(hang, cot["tk_tong"]))
 			tk_gd = chu(o_tai(hang, cot["tk_gd"]))
 			tk.add(tk_tong)
-			ng, gio = ngay_gio(o_tai(hang, cot["ngay"]), "Ngày giao dịch")
-			gop = tien_payoo(o_tai(hang, cot["gop"]), "Số tiền giao dịch")
-			phi = tien_payoo(o_tai(hang, cot["phi"]), "Phí")
-			phi_gop = tien_payoo(o_tai(hang, cot.get("phi_gop")), "Phí trả góp", cho_rong=True) if the else 0
-			nhan = tien_payoo(o_tai(hang, cot["nhan"]), "Tiền Payoo thanh toán")
+			ng, gio = ngay_gio(_bo_nhay(o_tai(hang, cot["ngay"])), "Ngày giao dịch")
+			gop, phi, nhan = [tien(hang, k) for k in ("gop", "phi", "nhan")]
+			phi_gop = tien(hang, "phi_gop", True) if the else 0
 			if gop - phi - phi_gop != nhan:
 				raise LoiDong("Tiền giao dịch trừ phí khác tiền Payoo thanh toán; kiểm dòng gốc.")
 			thiet_bi = chu(o_tai(hang, cot["thiet_bi"]))
 			if the:
-				rrn = chu(o_tai(hang, cot["rrn"]))
+				rrn = chu(_bo_nhay(o_tai(hang, cot["rrn"])))
 				if not rrn:
 					raise LoiDong("Thiếu Số tham chiếu; không có căn cước giao dịch.")
 				ma = "the:%s:%s:%s:%s" % (tk_gd, thiet_bi, rrn, ng)
 				tham_chieu = rrn
-				ma_don = chu(o_tai(hang, cot["chuan_chi"]))
+				ma_don = chu(_bo_nhay(o_tai(hang, cot["chuan_chi"])))
 			else:
-				ma_qr = chu(o_tai(hang, cot["ma_qr"]))
+				ma_qr = chu(_bo_nhay(o_tai(hang, cot["ma_qr"])))
 				if not ma_qr:
 					raise LoiDong("Thiếu Mã GD QR; không có căn cước giao dịch.")
 				ma = "qr:%s" % ma_qr
@@ -482,7 +529,7 @@ def doc_payoo(tep, mau):
 				ma_don = ma_qr
 			kq["dong"].append(dong_moi(
 				ma_su_kien=ma, merchant=tk_gd, diem_ban=PAYOO_DIEM.get(tk_gd, ""), ngay=ng, gio=gio,
-				ngay_tien_ve=ngay(o_tai(hang, cot["ngay_tt"]), "Ngày Payoo thanh toán"),
+				ngay_tien_ve=ngay(_bo_nhay(o_tai(hang, cot["ngay_tt"])), "Ngày Payoo thanh toán"),
 				loai="ban", ma_don=ma_don, ma_tham_chieu=tham_chieu,
 				tien_hang=gop, phi=phi + phi_gop, thuc_nhan=nhan,
 				mo_ta=("Payoo %s" % chu(o_tai(hang, cot.get("loai_the"))).lower()) if the else "Payoo QR"))

@@ -48,7 +48,7 @@ nhập" chứng minh thư do một tài khoản ĐÃ ĐĂNG NHẬP trên máy đ
 minh là chính account@. Muốn chắc tuyệt đối thì bật DKIM cho tên miền của tiệm
 trên Mắt Bão và để máy chỉ nhận thư account@ có chữ ký.
 
-## Đọc thẳng Gmail của tiệm (v1390, anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc")
+## Đọc thẳng Gmail của tiệm (v1408, anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc")
 
 - Shinhan gửi báo cáo vào Gmail của tiệm; chuyển tiếp sang doisoat@ có ngày bị từ chối.
 - Sau mỗi lượt đọc doisoat@, máy đọc thư mục Tất cả thư của Gmail (cờ `\\All`), 45 ngày gần nhất,

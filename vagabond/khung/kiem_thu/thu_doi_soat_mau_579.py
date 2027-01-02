@@ -61,6 +61,86 @@ def _():
 	dung("loại lạ không đoán dấu", any("chưa có mẫu" in d["ly_do"] for d in kq["dong_loi"]))
 
 
+# v1408: tám tệp Payoo 2026 trên app không đọc được dòng nào. Dữ liệu dưới là GIẢ cùng dạng.
+PAYOO_2026 = [PAYOO_THE.split("\n")[0].split(","), [str(i) for i in range(1, 26)]] + [
+	["VAGABOND_TONG", "VAGABOND_TONG", "VAGABOND_9TCV", "'17/07/2026 14:08:12", "Thẻ quốc tế", "Phát hành trong nước",
+		"NHGIA", "", "", "'0012345678%s" % i, "'01234%s" % i, gop, phi, "0", nhan, "'17/07/2026", "'20/07/2026", "P6A91696",
+		"", "Thanh toán", "Debit", "", gop, "0", ""]
+	for i, gop, phi, nhan in ((10, "330000.0000", "5445.0000", "324555.0000"), (11, "45000.0000", "742.0000", "44258.0000"))]
+
+
+def _tab(luoi):
+	return "\r\n".join("\t".join(h) for h in luoi) + "\r\n"
+
+
+def _payoo_xlsx(gop=330000, phi=5445, tien_phi=-300000, loai=0, ghi_chu="Cấn trừ phí tối thiểu 08/2026"):
+	"""Bản Excel Payoo gửi: thêm cột đầu, không có dòng đánh số, tiền là ô số."""
+	dau = ["Mã File Đối Soát"] + PAYOO_2026[0][:22]
+	ban = ["F1"] + PAYOO_2026[2][:22]
+	ban[12:16] = [gop, phi, 0, gop - phi]
+	tru = ["F1", "VAGABOND_TONG", "VAGABOND_TONG", 0, "'07/09/2026 00:00:00", "", None] + [0] * 8 + [
+		tien_phi, "07/09/2026", "15/09/2026", 0, 0, loai, 0, ghi_chu]
+	return _luoi("Payoo-POS-Card_0915.xlsx", ("Sheet1", [dau, tru, ban]))
+
+
+@ca("v1408 Payoo 2026: dấu nháy đầu ngày và mã, bốn số lẻ, UTF-16 TAB")
+def _():
+	t = D.doc_tep(TEN_PAYOO, _tab(PAYOO_2026).encode("utf-16"))[0]
+	kq = M.doc(t)
+	la("hai dòng, không lỗi", (len(kq["dong"]), kq["dong_loi"], kq["loi"]), (2, [], []))
+	d = kq["dong"][0]
+	la("ngày giờ, ngày trả", (d["ngay"], d["gio"], d["ngay_tien_ve"]), ("2026-07-17", "14:08:12", "2026-07-20"))
+	la("mã bỏ nháy, giữ số 0 đầu", (d["ma_tham_chieu"], d["ma_don"]), ("001234567810", "0123410"))
+	la("tiền đúng đồng", [(x["tien_hang"], x["phi"], x["thuc_nhan"]) for x in kq["dong"]], [(330000, 5445, 324555), (45000, 742, 44258)])
+	nem("bốn số lẻ khác 0 vẫn là lỗi", lambda: M.tien_payoo("45000.5000"), M.LoiDong)
+	nem("nháy ở ô tiền không bỏ", lambda: M.tien_payoo("'45000.0000"), M.LoiDong)
+
+
+@ca("v1408 Payoo QR 2026: dấu nháy ở ngày, mã QR giữ nguyên")
+def _():
+	dau = ("Tài Khoản Payoo Tổng/Quản lý,Chi Nhánh/Đơn Vị Nhận Tiền Dịch Vụ,Tài Khoản Payoo Thực Hiện Giao Dịch,Ngày Giao Dịch,"
+		"Chi Tiết H.Thức T.Toán,Mã giao dịch Payoo,Mã GD QR,Số Tiền Giao Dịch,Phí Xử Lý Giao Dịch QR,Số Tiền Payoo Thanh Toán,"
+		"Ngày Payoo Thanh Toán,Mã thiết bị,Mã đơn hàng đối tác,Loại Tác Nghiệp,Ghi Chú,Tổng tiền đơn hàng,Số tiền giảm giá,"
+		"Phí xử lý GD khuyến mãi").split(",")
+	dong = ["VAGABOND_TONG", "VAGABOND_TONG", "VAGABOND_9TCV", "'17/07/2026 14:08:12", "Ngân hàng", "", "QR1A0001", "200000.0000",
+		"1600.0000", "198400.0000", "'20/07/2026", "P6A91696", "", "Thanh toán", "", "200000.0000", "0.0000", ""]
+	kq = M.doc(D.doc_tep("qr.csv", _tab([dau, [str(i) for i in range(1, 19)], dong]).encode("utf-16"))[0])
+	la("không lỗi", (kq["mau"], kq["dong_loi"]), ("payoo_qr", []))
+	la("dòng", [(d["ma_don"], d["thuc_nhan"], d["ngay_tien_ve"]) for d in kq["dong"]], [("QR1A0001", 198400, "2026-07-20")])
+
+
+@ca("v1408 Payoo Excel: có số lẻ nghìn mới tin ô số là đồng; cấn trừ phí tối thiểu là phí kỳ")
+def _():
+	kq = M.doc(_payoo_xlsx())
+	la("không lỗi", (kq["dong_loi"], kq["loi"]), ([], []))
+	la("loại và tiền", [(d["loai"], d["tien_hang"], d["phi"], d["thuc_nhan"]) for d in kq["dong"]],
+		[("phi_ky", 0, 300000, -300000), ("ban", 330000, 5445, 324555)])
+	la("tổng đúng tiền về", sum(d["thuc_nhan"] for d in kq["dong"]), 24555)
+	la("căn cứ, ngày trả", (kq["dong"][0]["ma_can_cu"], kq["dong"][0]["ngay_tien_ve"]), ("Cấn trừ phí tối thiểu 08/2026", "2026-09-15"))
+	kq = M.doc(_payoo_xlsx(gop=330000000, phi=5445000, tien_phi=-300000000))
+	la("mọi số chia hết cho 1.000: có thể đã qua Sheets, không đoán", (len(kq["dong"]), len(kq["dong_loi"])), (0, 2))
+	for ten, k in (("tiền trả dương", dict(tien_phi=300000)), ("ghi chú không nói phí", dict(ghi_chu="Cấn trừ khác")),
+			("loại tác nghiệp có tên", dict(loai="Hoàn tiền"))):
+		kq = M.doc(_payoo_xlsx(**k))
+		la(ten + ": giữ làm dòng lỗi", (len(kq["dong"]), len(kq["dong_loi"])), (1, 1))
+
+
+@ca("v1408 Payoo: tệp UTF-16 bị lưu nhầm qua cp1250 thì gỡ lại đúng chữ; tệp hỏng thật vẫn báo lỗi")
+def _():
+	goc = _tab(PAYOO_2026).encode("utf-16")
+	# chữ có đủ năm byte cp1250 để trống (81 83 88 90 98)
+	la("gỡ trọn mọi byte", D.go_ma_1250(_nham_1250(goc + "\u8381\u9088\u0198".encode("utf-16-le"))),
+		goc + "\u8381\u9088\u0198".encode("utf-16-le"))
+	kq = M.doc(D.doc_tep(TEN_PAYOO, _nham_1250(goc))[0])
+	la("đọc như tệp gốc", ([d["thuc_nhan"] for d in kq["dong"]], kq["dong_loi"]), ([324555, 44258], []))
+	la("tệp thường giữ nguyên", D.go_ma_1250(goc), goc)
+	nem("gỡ lẻ byte thì báo lỗi", lambda: D.doc_csv(_nham_1250(goc)[:-1]), D.LoiTep)
+
+
+def _nham_1250(b):
+	return "".join(bytes([x]).decode("cp1250", errors="ignore") or chr(x) for x in b).encode("utf-8")
+
+
 # ------------------------------------------------------------ OnePay
 
 def _onepay_qt(them_dong="", tong="720.000"):

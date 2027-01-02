@@ -9,7 +9,7 @@ mục việc cần làm của giám đốc là được để anh duyệt, nhưn
 
 Luồng một thư:
   bộ lọc Roundcube gửi BẢN SAO nguyên vẹn -> hộp doisoat@ -> máy chủ ERP đọc mỗi
-  15 phút qua IMAP (chỉ đọc, không đánh dấu, không xoá; v1390: đọc thẳng thêm Gmail
+  15 phút qua IMAP (chỉ đọc, không đánh dấu, không xoá; v1408: đọc thẳng thêm Gmail
   của tiệm, nơi Shinhan gửi thư gốc) -> lưu nguyên bản .eml chỉ
   đọc -> kiểm chữ ký số DKIM (doi_soat_dkim) -> đối tác đúng tên miền và chữ ký
   hợp lệ thì đọc tệp đính kèm qua ĐÚNG MỘT lối doi_soat_vendor._nhan_byte như tải
@@ -65,7 +65,7 @@ SO_LOI_BAO = 2
 # thư forward tự động"). Gieo vào Cài đặt một lần; anh sửa trên trang Cài đặt.
 NOI_BO_MAC_DINH = ("account@thevagabondpatisserie.com", "thevagabondbakery@gmail.com")
 NGUON_NOI_BO = "Chuyển tiếp nội bộ"
-# v1390 (anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc"): Shinhan gửi thẳng vào
+# v1408 (anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc"): Shinhan gửi thẳng vào
 # Gmail của tiệm, bản chuyển tiếp sang doisoat@ có ngày bị máy chủ từ chối (10 báo
 # cáo tháng 12). Máy đọc thẳng Gmail, chỉ tìm thư từ tên miền đối tác tin cậy.
 GMAIL_MAC_DINH = NOI_BO_MAC_DINH[1]
@@ -1378,7 +1378,7 @@ def _quyet(tho, t, ch):
 
 
 def _da_co_ban_kia(t):
-	"""v1390: cùng một thư vào cả Gmail lẫn doisoat@ thì nhận một lần. Chỉ coi là đã
+	"""v1408: cùng một thư vào cả Gmail lẫn doisoat@ thì nhận một lần. Chỉ coi là đã
 	có khi bản kia ĐÃ được xác thực và xử lý xong: thư giả mạo mượn mã thư không
 	làm mất thư thật."""
 	if not (t.get("message_id") and t.get("gui_luc") and t.get("mien")):
