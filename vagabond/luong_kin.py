@@ -28,8 +28,12 @@ CAU_CHAN = "Thông tin lương, thưởng chỉ mở cho kế toán trưởng v�
 CAU_TIN = "Nội dung và số tiền chỉ xem trên app."
 
 # Phiếu chọn phân loại khác nhưng tên nói rõ là lương, thưởng. Không bắt tên người (Lương), "quà thưởng", "số lượng".
-_RE_TEN = re.compile(r"(?<!\w)(?:(?:tiền|chi phí|trả|ứng|bù)\s+lương(?!\w)|lương\s+(?:nhân|tháng|ca|cho|thưởng)(?!\w)"
+# Chữ hoa hay thường đều là lương khi đứng sau "tiền, chi phí, ứng" hoặc trước "tháng, ca, kỳ..." (Codex PR 1517).
+# Chỉ "trả Lương", "bù Lương" viết hoa mà theo sau là việc khác mới là tên người. Không chắc thì coi là lương.
+_RE_TEN = re.compile(r"(?<!\w)(?:(?:tiền|chi phí|trả|ứng|bù)\s+lương(?!\w)"
+	r"|lương\s+(?:nhân|tháng|ca|kỳ|đợt|tuần|ngày|cơ bản|thử việc|thời vụ|cho|thưởng|t?\d)"
 	r"|(?:tiền\s+thưởng|thưởng\s+(?:nóng\s+)?(?:cho\s+)?(?:nhân|các bạn|tháng|lễ|tết))(?!\w))", re.I)
+_RE_TEN_NGUOI = re.compile(r"(?:(?<=anh )|(?<=chị )|(?<=bạn )|(?<=em )|(?<=cho )|(?<=[Tt]rả )|(?<=[Bb]ù ))Lương(?=\s+(?:tiền|mua|đi|ứng|phí|gửi)(?!\w))")
 
 
 # ------------------------------------------------------------- thuần
@@ -40,14 +44,13 @@ def la_thuong(loai):
 
 
 def ten_la_luong(ten):
-	"""THUẦN: tên khoản chi nói rõ đây là lương, thưởng. Chữ Lương viết hoa giữa câu là tên người."""
-	ten = re.sub(r"(?<=\w )Lương(?!\w)", "", str(ten or ""))
-	return bool(_RE_TEN.search(ten))
+	"""THUẦN: tên khoản chi nói rõ đây là lương, thưởng. Tên người (anh Lương mua đá) thì không."""
+	return bool(_RE_TEN.search(_RE_TEN_NGUOI.sub("", str(ten or ""))))
 
 
-def la_kin(loai, ten, ds_phan_loai):
+def la_kin(loai, ds_ten, ds_phan_loai):
 	"""THUẦN: phiếu này có thông tin lương, thưởng không."""
-	return la_thuong(loai) or ten_la_luong(ten) or any((x or "").strip() in PL_LUONG for x in ds_phan_loai or [])
+	return la_thuong(loai) or any(map(ten_la_luong, ds_ten or [])) or any((x or "").strip() in PL_LUONG for x in ds_phan_loai or [])
 
 
 def duoc_mo(vai, loai, kin, la_cua_minh):
@@ -82,14 +85,18 @@ def chan_neu_khong_xem(vai=None):
 
 
 def phieu_kin():
-	"""Mọi phiếu chi có thông tin lương, thưởng: [{name, loai, nguoi_tao}]. Đọc gộp, không giới hạn số dòng."""
-	ds = frappe.db.sql("""select p.name, p.loai_nghiep_vu as loai, p.nguoi_tao, p.ten_khoan_chi as ten, p.phan_loai,
-			exists(select 1 from `tab%s` k where k.parent=p.name and k.parenttype=%%(dt)s and k.phan_loai in %%(pl)s) as co
-		from `tab%s` p where p.loai_nghiep_vu=%%(nv)s or p.phan_loai in %%(pl)s or p.ten_khoan_chi like '%%%%lương%%%%'
-			or p.ten_khoan_chi like '%%%%thưởng%%%%'
-			or exists(select 1 from `tab%s` k where k.parent=p.name and k.parenttype=%%(dt)s and k.phan_loai in %%(pl)s)"""
-		% (DT_DONG, DT, DT_DONG), {"dt": DT, "pl": PL_LUONG, "nv": NV_THUONG}, as_dict=True)
-	return [r for r in ds if r.co or la_kin(r.loai, r.ten, [r.phan_loai])]
+	"""Mọi phiếu chi có thông tin lương, thưởng: [{name, loai, nguoi_tao}]. Đọc gộp, không giới hạn số dòng.
+	Xét cả từng khoản trong phiếu: khoản thứ hai là lương thì cả phiếu kín."""
+	ts = {"dt": DT, "pl": PL_LUONG, "nv": NV_THUONG}
+	con = {}
+	for k in frappe.db.sql("""select parent, noi_dung, phan_loai from `tab%s` where parenttype=%%(dt)s
+			and (phan_loai in %%(pl)s or noi_dung like '%%%%lương%%%%' or noi_dung like '%%%%thưởng%%%%')""" % DT_DONG, ts, as_dict=True):
+		con.setdefault(k.parent, []).append(k)
+	ds = frappe.db.sql("""select name, loai_nghiep_vu as loai, nguoi_tao, ten_khoan_chi as ten, phan_loai from `tab%s`
+		where loai_nghiep_vu=%%(nv)s or phan_loai in %%(pl)s or ten_khoan_chi like '%%%%lương%%%%' or ten_khoan_chi like '%%%%thưởng%%%%'
+			or name in %%(con)s""" % DT, dict(ts, con=tuple(con) or ("",)), as_dict=True)
+	return [r for r in ds if la_kin(r.loai, [r.ten] + [k.noi_dung for k in con.get(r.name, [])],
+		[r.phan_loai] + [k.phan_loai for k in con.get(r.name, [])])]
 
 
 def ma_an(user=None, man_chi=False, ca_cua_minh=False):
@@ -109,8 +116,9 @@ def bo_kin(loc, **kw):
 
 
 def phieu_la_kin(doc):
-	return la_kin(doc.get("loai_nghiep_vu"), doc.get("ten_khoan_chi"),
-		[doc.get("phan_loai")] + [d.get("phan_loai") for d in doc.get("cac_khoan") or []])
+	khoan = doc.get("cac_khoan") or []
+	return la_kin(doc.get("loai_nghiep_vu"), [doc.get("ten_khoan_chi")] + [d.get("noi_dung") for d in khoan],
+		[doc.get("phan_loai")] + [d.get("phan_loai") for d in khoan])
 
 
 def chan_xem(doc):

@@ -36,13 +36,15 @@ def _nem(cau, loai=Exception):
 def _kin():
 	la("loại", lk.NV_THUONG, dc.NV_THUONG)
 	la("phân loại có thật trong danh mục phiếu chi", [x for x in lk.PL_LUONG if x not in dc.PHAN_LOAI + dc.PL_TAM_UNG], [])
-	dung("thưởng", lk.la_kin(dc.NV_THUONG, "", []))
+	dung("thưởng", lk.la_kin(dc.NV_THUONG, [""], []))
 	for p in lk.PL_LUONG:
-		dung(p, lk.la_kin("Chi phí", "Chi mẫu", ["Vận chuyển", p]))
-	for t in ("Trả lương nhân viên thời vụ", "Lương tháng 12", "Chi phí lương ca đêm", "Thưởng nóng cho các bạn", "Tiền thưởng lễ", "ứng lương"):
-		dung(t, lk.la_kin("Chi phí", t, ["Khác"]))
-	for t in ("Hoàn tiền anh Lương mua đá", "Bù số lượng bột", "Mua quà thưởng khách", "Chất lượng nước", "", None):
-		dung("không kín: %s" % t, not lk.la_kin("Chi phí", t, ["Vận chuyển", None]))
+		dung(p, lk.la_kin("Chi phí", ["Chi mẫu"], ["Vận chuyển", p]))
+	for t in ("Trả lương nhân viên thời vụ", "Lương tháng 12", "Chi phí lương ca đêm", "Thưởng nóng cho các bạn", "Tiền thưởng lễ", "ứng lương",
+		"Trả Lương tháng 12", "Chi phí Lương ca đêm", "Tiền Lương", "Trả Lương", "Bù Lương tháng 12", "TRẢ LƯƠNG NHÂN VIÊN", "Chi Lương kỳ 1", "Lương T12", "Trả Lương cho nhân viên"):
+		dung(t, lk.la_kin("Chi phí", [t], ["Khác"]))
+		dung("khoản thứ hai: " + t, lk.phieu_la_kin({"loai_nghiep_vu": "Chi phí", "ten_khoan_chi": "Mua đá", "cac_khoan": [{"noi_dung": "Mua đá"}, {"noi_dung": t}]}))
+	for t in ("Hoàn tiền anh Lương mua đá", "Bù số lượng bột", "Mua quà thưởng khách", "Chất lượng nước", "Trả Lương tiền xe", "Trả anh Lương", "", None):
+		dung("không kín: %s" % t, not lk.la_kin("Chi phí", [t], ["Vận chuyển", None]))
 
 
 @ca("v1418 ai mở được: thưởng chỉ kế toán trưởng, giám đốc; phiếu chi lương thêm chính người lập; phiếu thường như cũ")

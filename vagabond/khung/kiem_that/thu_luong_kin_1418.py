@@ -31,6 +31,8 @@ XEM = {"kế toán trưởng": ["AP Kiểm soát (FIN)", "Accounts Manager"], "g
 
 
 def _tk(ten, vai):
+	# Vai vào app như tài khoản thật: thiếu vai này thì màn chặn từ cửa, ca không thử được phần khoá lương.
+	vai = vai + ["Bộ phận đặt hàng"]
 	for v in vai:
 		if not frappe.db.exists("Role", v):
 			frappe.get_doc({"doctype": "Role", "role_name": v, "desk_access": 1}).insert(ignore_permissions=True)
@@ -41,9 +43,10 @@ def _tk(ten, vai):
 	return u.name
 
 
-def _chi(ten, phan_loai, buoc, nguoi):
+def _chi(ten, phan_loai, buoc, nguoi, them=None):
 	ma = dc.tao(json.dumps({"loai_nghiep_vu": dc.NV_CHI_PHI, "ngay_can_tt": today(), "hinh_thuc": dc.HT_NHAN_VIEN, "phuong_thuc": "Tiền mặt",
-		"cac_khoan": [{"noi_dung": ten, "so_tien": 320000, "phan_loai": phan_loai, "tep": [_tep(uuid.uuid4().hex)]}]}))["ma"]
+		"cac_khoan": [{"noi_dung": ten, "so_tien": 320000, "phan_loai": phan_loai, "tep": [_tep(uuid.uuid4().hex)]}
+			for ten in [ten] + ([them] if them else [])]}))["ma"]
 	_DA_TAO.append((dc.DT, ma))
 	frappe.db.set_value(dc.DT, ma, {"trang_thai": buoc, "nguoi_tao": nguoi, "owner": nguoi})
 	return ma
@@ -92,7 +95,7 @@ def _phieu_kin():
 		frappe.db.set_value(dc.DT, cho, {"trang_thai": dc.TT_CHO_GIAM_DOC, "nguoi_tao": xem["kế toán trưởng"]})
 		la("vẫn cộng vào lương", sorted((d["phieu"], d["tien"]) for d in tt.cua_thang("2001-03", nv)), [(thuong, 100000), (thuong, 200000)])
 	luong = _chi("Trả công ca giả", "Tiền lương", dc.TT_CHO_DUYET, mua)
-	luong_kt = _chi("Lương tháng giả", "Chi phí quản lý doanh nghiệp", dc.TT_CHO_KE_TOAN, mua)
+	luong_kt = _chi("Mua đá giả", "Chi phí quản lý doanh nghiệp", dc.TT_CHO_KE_TOAN, mua, "Trả Lương tháng giả")
 	thuong_chi = _chi("Mua đá giả", "Chi phí quản lý doanh nghiệp", dc.TT_CHO_KE_TOAN, xem["giám đốc"])
 	try:
 		for k, u in chan.items():
@@ -133,10 +136,10 @@ def _phieu_kin():
 def _kpi():
 	goc = frappe.session.user
 	chan, xem = {k: _tk(k, v) for k, v in CHAN.items()}, {k: _tk(k, v) for k, v in XEM.items()}
-	minh, ql = _tk("chính chủ", ["Sales User"]), chan["quản lý cửa hàng"]
+	minh, cap_duoi, ql = _tk("chính chủ", ["Sales User"]), _tk("cấp dưới", ["Sales User"]), chan["quản lý cửa hàng"]
 	p = _phieu_kpi(minh, 1234000)
-	cham = frappe.get_doc({"doctype": kpi.DT, "ky": "2001-03", "tu_ngay": "2001-03-01", "den_ngay": "2001-03-28", "nguoi": minh,
-		"ten_nguoi": "Kiểm Chính Chủ", "bo": "sales", "hoa_hong": 777000, "hoa_hong_tho": 777000, "he_so": 1, "trang_thai": kpi.TT_QUAN_LY})
+	cham = frappe.get_doc({"doctype": kpi.DT, "ky": "2001-03", "tu_ngay": "2001-03-01", "den_ngay": "2001-03-28", "nguoi": cap_duoi,
+		"ten_nguoi": "Kiểm Cấp Dưới", "bo": "sales", "hoa_hong": 777000, "hoa_hong_tho": 777000, "he_so": 1, "trang_thai": kpi.TT_QUAN_LY})
 	cham.flags.ignore_permissions = cham.flags.vgb_kpi_buoc = True
 	cham.insert(ignore_permissions=True)
 	_DA_TAO.append((cham.doctype, cham.name))
@@ -145,7 +148,7 @@ def _kpi():
 		return bool(_doc(lambda: frappe.get_list(kpi.DT, filters={"name": ma}))) or bool(
 			frappe.has_permission(kpi.DT, "read", doc=frappe.get_doc(kpi.DT, ma)))
 	try:
-		with patch.object(kpi, "_quan_ly_cua", lambda n: ql if n == minh else ""):
+		with patch.object(kpi, "_quan_ly_cua", lambda n: ql if n in (minh, cap_duoi) else ""):
 			for k, u in chan.items():
 				frappe.set_user(u)
 				la("%s không mở phiếu hoa hồng" % k, [_doc(lambda: kpi.chi_tiet(p)), api(p), api(cham.name)], [None, False, False])
