@@ -15,32 +15,26 @@ Bản bị chê: "cà phê, mascarpone / có chút rượu cà phê, từ 560.00
 - Có chút dí dỏm, không lên giọng. Không có giá, không thúc mua.
 - Story không gian thì rất ít chữ: "chào nắng".
 
-## Luật đề xuất
-1. Mỗi story chở đúng một điều đáng biết, có nguồn. Chữ lớn là phần gợi, 3 tới 7 chữ. Chữ nhỏ là phần trả lời, 2 tới 4 dòng, một hoặc hai câu liền mạch.
-2. Không giá, không kê nguyên liệu, không "còn sẵn", "đặt ngay", không hỏi khách. Đường mua để ở sticker liên kết. Tên bánh ghi một dòng nhỏ cuối khung.
-3. Điều được kể phải nhìn thấy được trong tấm ảnh, để người xem tự nối chuyện với bánh.
-4. Không câu cụt, không châm ngôn, không "không phải X mà Y", không tính từ khen bánh.
-5. Viết thường hết. Gọi The Vagabond, không gọi "tiệm".
-6. Một ngày chỉ một phần story kiểu này; còn lại là hậu trường, không gian, tin đặt bánh.
+## Luật (bản sau góp ý của bên rà)
+1. Mỗi story kể một điều cụ thể, có nguồn. Chữ lớn 3 tới 7 chữ để gợi, chữ nhỏ 2 tới 4 dòng trả lời.
+2. Người xem nhận ra điều ấy liên quan tới chi tiết nào trong ảnh hoặc tới tên bánh.
+3. Dữ kiện và liên tưởng để riêng: không dùng liên tưởng để khẳng định nguyên nhân hay hứa vị giác.
+4. Bỏ câu tự khen, câu giục mua, giá, liệt kê nguyên liệu. Đường mua là sticker liên kết, tên bánh một dòng nhỏ cuối khung.
+5. Câu hỏi và câu ngắn vẫn dùng được khi tự nhiên. Chữ viết thường hết (anh Việt chốt 01/01/2027).
 
-## Năm bản thử
-| Ảnh | Chữ lớn | Chữ nhỏ | Dòng cuối |
-|---|---|---|---|
-| Bánh tiramisu nguyên ổ | nâng tôi dậy | tira mi su trong tiếng ý là một lời nhờ như thế. món bánh mang tên ấy có cà phê, nên lời nhờ cũng có lý. | tira-missing-u |
-| Bánh crêpe đang rắc cacao | đủ mỏng để nắng xuyên qua | một lớp crêpe đẹp là lớp đã mỏng hết mức mà vẫn giữ được hình, để hơi ẩm của kem thấm đều từ lớp này sang lớp khác. | mille crepe tiramisu |
-| Cận cánh hoa đỏ trên mặt bánh | hai vạn câu thơ cho một đoá hồng | guillaume de lorris viết dở vào khoảng năm 1230, chừng bốn mươi năm sau jean de meun viết tiếp, và đoá hồng chỉ được hái ở đoạn cuối. | roman de la rose |
-| Lát bánh matcha | hết đắng tới ngọt | chữ cam trong "khổ tận cam lai" nghĩa là ngọt, người xưa viết nó bằng hình cái miệng đang ngậm một vật. trà xanh cũng đi theo thứ tự ấy. | hannari |
-| Bánh hình cây nến đang cháy | thêm một ngọn ở giữa | sinh nhật bá tước zinzendorf ở đức năm 1746, bánh được cắm nến theo số tuổi rồi thêm một ngọn chính giữa. người chép chuyện không nói ngọn ấy dành cho điều gì. | candle |
+## Năm bản sau góp ý
+| Chữ lớn | Chữ nhỏ | Dòng cuối |
+|---|---|---|
+| kéo tôi lên với | tiramisu bắt nguồn từ "tireme su", tiếng địa phương vùng treviso nước ý, nghĩa là kéo tôi lên, tiếp sức cho tôi. | tira-missing-u |
+| đủ mỏng để nắng xuyên qua | lớp crêpe mỏng hết mức mà vẫn giữ được cấu trúc thì mới thấm đượm độ ẩm từ kem và tan đều trong miệng. | mille crepe tiramisu |
+| một đoá hồng, hai người viết | roman de la rose là bài thơ tình hơn hai vạn câu, guillaume de lorris viết dở khoảng năm 1230. chừng bốn mươi năm sau jean de meun viết tiếp, tới đoạn cuối mới hái đoá hồng. | roman de la rose |
+| tươi sáng mà thanh nhã | là nghĩa của "hannari" trong tiếng kyoto, thường để nói về màu sắc. có người cho rằng chữ này sinh ra từ chữ hoa. | hannari |
+| một ngọn nến ngoài số tuổi | tiệc sinh nhật bá tước zinzendorf ở đức năm 1746, bánh cắm mỗi tuổi một ngọn nến, rồi thêm một ngọn ở chính giữa. | candle |
+
+Giữ nguyên ý lớp crêpe vì câu ấy là lời anh Việt, người làm bánh, viết trong story cũ: "độ mỏng tối đa nhưng vẫn giữ được cấu trúc, đủ để những tia nắng xuyên qua, đủ để thấm đượm độ ẩm từ kem và tan đều trong miệng". Bên rà không thấy được đoạn đủ này. Bỏ hẳn bản "hết đắng tới ngọt" vì phần trà nói vượt nguồn.
 
 ## Nguồn
-- Tiramisu: Wikipedia (Tiramisu), Accademia del Tiramisù: "pick me up", tiếng Treviso "tireme su".
-- Roman de la Rose: Johns Hopkins (dlmm.library.jhu.edu): khoảng 1230, chừng bốn mươi năm sau, kết bằng việc hái hoa; Wikipedia: 4.058 và khoảng 17.724 câu.
-- Chữ cam: Thuyết Văn Giải Tự, bộ Cam; dong-chinese.com.
-- Nến 1746: lời Andrew Frey, dẫn ở Wikipedia (Birthday cake) và todayifoundout.com. Cả hai không giải thích ngọn ở giữa.
-- Lớp crêpe: story cũ của anh Việt.
-
-## Cần bên rà góp ý
-1. Câu nào còn nghe như quảng cáo, như châm ngôn, hoặc như máy viết? Xin viết lại ngay câu đó.
-2. Bản nào kể xong mà người xem không nối được với tấm ảnh hay chiếc bánh?
-3. Sự kiện nào nói quá so với nguồn?
-4. Luật nào thừa hoặc thiếu để lần sau viết được mà không cần anh sửa?
+- Tiramisu: [Accademia del Tiramisù](https://www.accademiadeltiramisu.com/en/the-origin-of-tiramisu-fact-and-legend/), [Wikipedia](https://en.wikipedia.org/wiki/Tiramisu).
+- Roman de la Rose: [Johns Hopkins](https://dlmm.library.jhu.edu/en/romandelarose/rose-summary/), [Wikipedia](https://en.wikipedia.org/wiki/Roman_de_la_Rose).
+- Hannari: [Keihan](https://www.keihan.co.jp/navi/kyoto_tsu/tsu201010.html), [San-tatsu](https://san-tatsu.jp/articles/150365/).
+- Nến 1746: [Wikipedia](https://en.wikipedia.org/wiki/Birthday_cake), [Today I Found Out](https://www.todayifoundout.com/index.php/2016/11/why-we-place-candles-on-birthday-cakes/).
