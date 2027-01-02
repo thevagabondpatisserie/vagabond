@@ -45,13 +45,15 @@ Quyền trong mã chỉ có tác dụng trên tài sản đã gán cho người 
 - Trang Sonneto: mới có Nội dung, Tin nhắn; thiếu Hoạt động trong cộng đồng, Thông tin chi tiết;
 - Instagram Sonneto: chưa gán quyền nào;
 - Instagram Vagabond: đã có Nội dung, Tin nhắn, Thông tin chi tiết; xem có mục cộng đồng để gán thêm không.
+- Quyền đọc khách điền form: xem mục "Quyền truy cập dữ liệu khách hàng tiềm năng" của Trang chạy form. Đã tuỳ chỉnh thì phải thêm người dùng hệ thống vào danh sách; còn để mặc định thì quyền Khách hàng tiềm năng và Quảng cáo trên Trang là đủ.
 
 ## Kiểm sau khi dán mã mới
 
-1. Tin Facebook, Instagram vẫn vào Madeleine.
-2. Màn Bình luận hết báo thiếu quyền Facebook; lượt đọc số 05:24 có số Facebook, Instagram.
-3. Bật kênh Form quảng cáo trước 12/01/2027, so tổng số khách với Meta Business Suite.
-4. Mã cũ chỉ thu hồi sau khi ba việc trên đạt.
+1. Gửi đi: từ Madeleine trả lời một cuộc chat thử của tiệm trên từng kênh Facebook, Instagram của Vagabond và Sonneto. Tin vào không chứng minh được mã mới, vì tin vào đi bằng khoá ứng dụng, chỉ tin gửi đi mới dùng mã.
+2. Tin khách mới vẫn vào Madeleine trên các kênh đó.
+3. Màn Bình luận hết báo thiếu quyền Facebook; lượt đọc số 05:24 có số Facebook, Instagram.
+4. Đọc thử form quảng cáo bằng mã mới, không báo thiếu quyền; rồi bật kênh Form quảng cáo trước 12/01/2027 và so tổng số khách với Meta Business Suite.
+5. Mã cũ chỉ thu hồi sau khi bốn việc trên đạt. Tới lúc đó mã cũ vẫn dùng được, dán lại là quay về như trước.
 
 ## Nguồn
 
