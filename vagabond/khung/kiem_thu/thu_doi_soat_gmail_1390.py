@@ -5,6 +5,7 @@ Shinhan gửi báo cáo vào Gmail, bản chuyển tiếp sang doisoat@ có ngà
 Các ca chạy THẬT doc_tat_ca, doc_hop_thu, _xu_ly; chỉ thay IMAP và CSDL. Địa chỉ giả.
 """
 import datetime
+import imaplib
 import json
 from types import SimpleNamespace as NS
 from unittest.mock import patch
@@ -46,6 +47,7 @@ class _Hop:
 	"""Hộp IMAP giả. thu: {tên miền hoặc None: [uid]}."""
 	def __init__(self, thu, hong=None, tu=None):
 		self.thu, self.hong, self.lenh, self.tu, self.lay = thu, hong, [], tu or {}, []
+		self.dut = None
 
 	def list(self):
 		return "OK", [b'(\\All) "/" "[Gmail]/All Mail"']
@@ -58,6 +60,8 @@ class _Hop:
 				return "NO", [b"loi"]
 			return "OK", [b" ".join(str(u).encode() for u in self.thu.get(m, []))]
 		self.lay.append((int(a[0]), a[1]))
+		if self.dut == a[1]:
+			raise imaplib.IMAP4.abort("socket error: EOF")
 		if a[1] == T.LAY_FROM:
 			tu = self.tu.get(int(a[0]), b"From: bao cao <bc@grab.com>\r\n\r\n")
 			return ("OK", [(b"x", tu)]) if tu else ("NO", [None])
@@ -201,3 +205,18 @@ def _():
 		la(ten + ": không tải thân", {x for _u, x in h.lay}, {T.LAY_FROM})
 		la(ten + ": sổ lỗi chỉ có dòng thay thế", (len(loi), loi[0][0], loi[0][1].startswith(b"X-Vagabond:")), (1, 3, True))
 		la(ten + ": mốc đi tiếp", tt[T.KHOA_GMAIL]["uid"], 3)
+
+
+@ca("v1423 Gmail: mất kết nối lúc lấy người gửi hay lúc tải thân thì giữ nguyên mốc dù bao nhiêu lượt; có mạng lại thì nhận đủ")
+def _():
+	for dut in (T.LAY_FROM, T.LAY_CA_THU):
+		luu, loi = {}, []
+		h = _Hop({"grab.com": [3]})
+		h.dut = dut
+		for _i in range(T.SO_THU_LAI + 2):
+			kq, doc, tt, _m, _n = _chay(h, luu=luu, ghi_loi=loi)
+			la(dut + ": mốc đứng yên, không ghi sổ lỗi thay thế", (tt[T.KHOA_GMAIL].get("uid"), loi), (0, []))
+			dung(dut + ": báo lỗi cả lượt", "Gmail của tiệm" in kq.get("loi", ""))
+		h.dut = None
+		kq, doc, tt, _m, _n = _chay(h, luu=luu, ghi_loi=loi)
+		la(dut + ": có mạng lại thì nhận", (("gmail", 3) in doc, tt[T.KHOA_GMAIL]["uid"], loi), (True, 3, []))

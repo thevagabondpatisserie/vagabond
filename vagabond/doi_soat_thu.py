@@ -1249,11 +1249,19 @@ def doc_hop_thu(ch=None):
 					# không cất gì. Hỏng ở bước này thì tho còn None, sổ lỗi không có nội dung thư.
 					tho = None
 					kq, du = m.uid("fetch", str(uid), LAY_FROM if ch.get("gmail") else LAY_CA_THU)
+					lay, loi_tu = True, None
+					if ch.get("gmail"):
+						try:
+							lay = la_thu_doi_tac(_phan_fetch(kq, du), ch["nguoi_gui"])
+						except Exception as e:
+							loi_tu = e
+						if lay and not loi_tu:
+							# Ngoài try xử lý từng thư: mất mạng lúc tải thân cũng không vượt mốc (Codex #1485).
+							kq, du = m.uid("fetch", str(uid), LAY_CA_THU)
 					try:
-						lay = not ch.get("gmail") or la_thu_doi_tac(_phan_fetch(kq, du), ch["nguoi_gui"])
+						if loi_tu:
+							raise loi_tu
 						if lay:
-							if ch.get("gmail"):
-								kq, du = m.uid("fetch", str(uid), LAY_CA_THU)
 							tho = _phan_fetch(kq, du)
 							_xu_ly(tho, uid, ch)
 						frappe.db.commit()
