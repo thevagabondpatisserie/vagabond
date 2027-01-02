@@ -447,3 +447,54 @@ def _xong_roi_van_lam_lai_anh():
 			P.chay()
 			P.chay()
 		la("khoá %r: xếp một lần, ảnh làm lại khi có khoá, xong hẳn" % khoa, (len(xep), len(anh), tt["xong"], tt["ngat"]), (1, 1 if khoa else 0, 1, "2027-01-01 23:04:50"))
+
+
+def _trong_gia(tt, ds, co=()):
+	"""Chạy _trong với Pancake giả. Trả (đơn đem chép, chuông, dòng sổ lỗi)."""
+	from vagabond import chuyen_pancake as P
+
+	chep, chuong, loi = [], [], []
+
+	def keo(*a):
+		if isinstance(ds, Exception):
+			raise ds
+		return ds
+
+	with um.patch.object(P, "now_datetime", lambda: tt["bay_gio"]), um.patch.object(P, "get_datetime", lambda v: v if isinstance(v, datetime.datetime) else datetime.datetime.fromisoformat(str(v))), \
+			um.patch.object(P, "_ghi_tt", lambda **k: tt.update(k) or tt), um.patch.object(P, "_keo", keo), \
+			um.patch.object(P, "_chep", lambda d: chep.extend(d) or [(o, "them") for o in d]), um.patch.object(P, "_bao", lambda o, v: chuong.append(T.ma(o))), \
+			um.patch.object(P.cua_don, "la_ma", lambda m: m in co), um.patch("vagabond.lib.giau_khoa", lambda s: s, create=True), \
+			um.patch.object(P.frappe, "log_error", lambda **k: loi.append(k["title"]), create=True), \
+			um.patch.object(P.frappe, "db", types.SimpleNamespace(commit=lambda: None, rollback=lambda: None)):
+		P._trong(None, "k", dict(tt))
+	return [T.ma(o) for o in chep], chuong, loi
+
+
+@ca("v1424 Pancake tự mở đơn nháp rỗng: không chép, không rung chuông Sales; có món, có tiền hay đơn ERP đang giữ thì vẫn chép")
+def _don_rong():
+	gio = datetime.datetime(2027, 1, 3, 8)
+	tt = {"bay_gio": gio, "ngat": "2027-01-01 23:04:50", "doc_toi": "2027-01-03 07:00:00"}
+	mon = [{"quantity": 1, "variation_info": {"display_id": "BAWC99999"}}]
+	ds = [{"id": 1, "status": 0, "items": []}, {"id": 2, "status": 0}, {"id": 3, "status": 0, "items": mon},
+		{"id": 4, "status": 0, "items": [], "transfer_money": 200000}, {"id": 5, "status": 6, "items": []}]
+	chep, chuong, loi = _trong_gia(tt, ds, co=("5",))
+	la("chép", chep, ["3", "4", "5"])
+	la("chuông không có đơn rỗng", [m for m in chuong if m in ("1", "2")], [])
+	la("mốc đọc đi tiếp, không lỗi", (tt["doc_toi"], loi), ("2027-01-03 08:00:00", []))
+
+
+@ca("v1424 gói Pancake POS đã ngưng: nửa giờ thử một lần, mỗi ngày một dòng sổ lỗi, hết 14 ngày tự thôi; Pancake sống lại thì đọc đủ từ mốc cũ")
+def _goi_da_ngung():
+	gio = datetime.datetime(2027, 1, 3, 8)
+	tt = {"bay_gio": gio, "ngat": "2027-01-01 23:04:50", "doc_toi": "2027-01-03 07:00:00"}
+	dem = 0
+	for i in range(13):  # 5 phút một lượt, một giờ
+		tt["bay_gio"] = gio + datetime.timedelta(minutes=5 * i)
+		dem += len(_trong_gia(tt, ValueError("403"))[2])
+	la("một giờ hỏng: một dòng, mốc đọc đứng yên", (dem, tt["doc_toi"], tt["doc_thu"], tt.get("don_xong")), (1, "2027-01-03 07:00:00", "2027-01-03 09:00:00", None))
+	tt["bay_gio"] = gio + datetime.timedelta(hours=2)
+	la("sống lại", _trong_gia(tt, [{"id": 3, "items": [{"quantity": 1}]}])[0], ["3"])
+	la("mốc", (tt["doc_toi"], tt["doc_thu"]), ("2027-01-03 10:00:00", ""))
+	tt["bay_gio"] = datetime.datetime(2027, 1, 15, 23, 5)
+	_trong_gia(tt, ValueError("403"))
+	la("hết 14 ngày", tt.get("don_xong"), 1)

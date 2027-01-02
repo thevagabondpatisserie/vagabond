@@ -42,6 +42,11 @@ def da_xong(o):
 	return _int(o.get("status")) in TT_XONG
 
 
+def rong(o):
+	"""Đơn nháp chưa có món, chưa có đồng nào."""
+	return not (o.get("items") or []) and gia_pancake.tong_khach_tra(o) < 1 and not any(S.so(o.get(k)) for k in ("prepaid",) + S.O_TIEN)
+
+
 def giu_nguyen(o):
 	"""Đơn không còn việc gì: chỉ để đọc lại. Đơn đã giao mà khách còn nợ thì chưa xong, tiền về vẫn phải ghi."""
 	return da_xong(o) and (_int(o.get("status")) not in (S.TT_DA_NHAN, 16) or gia_pancake.con_phai_thu(o) < 1)
