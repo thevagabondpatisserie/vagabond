@@ -1049,7 +1049,7 @@ def dung_bang_sang():
 	# không để bảng trông lành mà thiếu hẳn một mục (vd không còn lô quá hạn).
 	hong = []
 	try:
-		kb = kiem_banh.bang(str(ngay_mai)) or {}
+		kb = kiem_banh.bang_du(str(ngay_mai)) or {}
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "phan_tich: doc kiem banh")
 		kb = {}

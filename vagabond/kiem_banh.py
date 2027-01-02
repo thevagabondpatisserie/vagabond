@@ -1114,9 +1114,41 @@ def dong_bo_tu_dong():
 		frappe.log_error(title="Vagabond: dong bo kiem banh ngay mai loi", message=frappe.get_traceback())
 
 
+# Bán được cùng các đơn đã trừ vào đó: tồn, Bếp làm, Huỷ do người gõ nên để lại mấy số này là cộng trừ ra số Còn.
+O_AN = {"co_the_ban": None, "da_dat": None, "phat_sinh": None, "don_khac": None, "ten_khach_ps": "", "ten_khach_khac": ""}
+
+
+def gio_an_con(ngay, bay_gio, da_chot=False):
+	"""THUẦN: lúc này bảng Sales có giấu số Còn của món chưa đếm không (anh Việt 02/01/2027: giấu như hai quầy). Chỉ
+	trong tối của đúng ngày đó: tủ Sales chốt rồi hay qua ngày là không đếm được nữa nên giấu chỉ làm mất số."""
+	from vagabond.kiem_kho import GIO_AN_CON
+
+	return not da_chot and str(ngay)[:10] == str(bay_gio)[:10] and bay_gio.hour >= GIO_AN_CON
+
+
+def ma_an_con(ngay, da_chot=False):
+	"""Mã đang giấu số Còn: đúng các món tấm Đếm bánh còn đòi đếm. Hộp quà không đếm ở tủ nên không bao giờ giấu."""
+	if not gio_an_con(ngay, now_datetime(), da_chot):
+		return set()
+	from vagabond import kiem_cuoi_ngay
+
+	return set(kiem_cuoi_ngay.con_phai_dem(kiem_cuoi_ngay.SALES, ngay)[0])
+
+
 @frappe.whitelist()
 def bang(ngay=None):
-	"""Du lieu cho man hinh dien thoai."""
+	"""Bảng cho màn Kiểm bánh. Món đang giấu số Còn thì số đó không rời máy chủ. Mã trong máy chủ cần đủ số gọi bang_du."""
+	ra = bang_du(ngay)
+	an = ma_an_con(ra["ngay"], ra.get("tinh_trang") == "Da chot") if ra["dong"] else set()
+	for d in ra["dong"]:
+		d["an_con"] = int(d["ma_hang"] in an)
+		if d["an_con"]:
+			d.update(O_AN)
+	return ra
+
+
+def bang_du(ngay=None):
+	"""Bảng đủ số, chỉ cho mã trong máy chủ (menu gửi khách, gợi ý mua, phân tích). KHÔNG mở cho màn hình gọi."""
 	ngay = getdate(ngay) if ngay else getdate()
 	ma = "KB-%s" % ngay
 	if not frappe.db.exists("Kiem Banh Ngay", ma):
@@ -1257,7 +1289,7 @@ def luu_o(ngay, ma_hang, truong, gia_tri):
 			finally:
 				frappe.flags.vgb_ton_da_co_nguon = False
 			frappe.db.commit()
-			return {"ok": 1, "co_the_ban": d.co_the_ban, "dem_lai": 1 if da_dem and not d.get("da_dem") else 0}
+			return {"ok": 1, "co_the_ban": None if ma_hang in ma_an_con(doc.ngay) else d.co_the_ban, "dem_lai": 1 if da_dem and not d.get("da_dem") else 0}
 	frappe.throw("Khong thay ma hang %s" % ma_hang)
 
 

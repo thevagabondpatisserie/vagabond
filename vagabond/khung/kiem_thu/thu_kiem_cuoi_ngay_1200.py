@@ -325,6 +325,44 @@ def _an_con():
 		la("ban ngày như cũ", (kiem_kho._ra_dong(r, doc)["co_the_ban"], kiem_kho.ma_an_con("Q", ngay)), (4, set()))
 
 
+@ca("v1422 từ 20:00 món chưa đếm ở bảng Sales: số Còn và các đơn đã trừ không rời máy chủ, mã trong máy chủ vẫn nhận đủ (anh Việt 02/01/2027)")
+def _an_con_sales():
+	from datetime import datetime as D
+	from unittest.mock import patch
+
+	from vagabond import kiem_banh, kiem_cuoi_ngay
+
+	ngay, toi = "2026-12-31", D(2026, 12, 31, 20, 0)
+	an = kiem_banh.gio_an_con
+	la("19:59:59 còn hiện, 20:00 và 23:59 giấu", [an(ngay, x) for x in (D(2026, 12, 31, 19, 59, 59), toi, D(2026, 12, 31, 23, 59))], [False, True, True])
+	la("chốt rồi, qua ngày, ngày mai: không giấu", [an(ngay, toi, True), an(ngay, D(2027, 1, 1, 21, 0)), an("2027-01-01", toi)], [False] * 3)
+
+	def bang_du(n=None):
+		so = {"co_the_ban": 4, "da_dat": 3, "phat_sinh": 2, "don_khac": 1, "ten_khach_ps": "Khách A", "ten_khach_khac": "Khách B", "cho_chot": 1, "sx": 9, "huy": 0}
+		return {"ngay": ngay, "tinh_trang": tt[0], "dong": [dict(so, ma_hang=m) for m in ("BA1", "BA2", "HOP")]}
+
+	tt, luc = ["Dang ban"], [toi]
+	with patch.object(kiem_banh, "bang_du", bang_du), patch.object(kiem_banh, "now_datetime", lambda: luc[0]), \
+			patch.object(kiem_cuoi_ngay, "con_phai_dem", lambda diem, n: (["BA1"], ["BA2"])):
+		r = {d["ma_hang"]: d for d in kiem_banh.bang(ngay)["dong"]}
+		la("món chưa đếm", [r["BA1"][k] for k in ("an_con", "co_the_ban", "da_dat", "phat_sinh", "don_khac", "ten_khach_ps", "ten_khach_khac")], [1, None, None, None, None, "", ""])
+		la("số người gõ và khách chờ vẫn còn", [r["BA1"][k] for k in ("sx", "huy", "cho_chot")], [9, 0, 1])
+		la("món đã đếm, hộp quà không phải đếm: hiện đủ", [(r[m]["an_con"], r[m]["co_the_ban"], r[m]["da_dat"]) for m in ("BA2", "HOP")], [(0, 4, 3)] * 2)
+		la("mã trong máy chủ nhận đủ số", kiem_banh.bang_du(ngay)["dong"][0]["co_the_ban"], 4)
+		tt[0] = "Da chot"
+		la("đã chốt thì hiện", kiem_banh.bang(ngay)["dong"][0]["co_the_ban"], 4)
+		tt[0], luc[0] = "Dang ban", D(2026, 12, 31, 15, 0)
+		la("ban ngày như cũ", kiem_banh.bang(ngay)["dong"][0]["co_the_ban"], 4)
+	goi = subprocess.run(["grep", "-rnE", r"kiem_banh\.bang\(", "vagabond", "--include=*.py", "--exclude-dir=khung"], cwd=GOC, capture_output=True, text=True).stdout
+	la("không mã máy chủ nào đọc bảng đã giấu số", goi, "")
+
+
+@ca("v1422 bấm trên màn Kiểm bánh của Sales: món đang giấu không ra số, không lọt vào Còn bán hay Hết")
+def _an_con_man_sales():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/an_so_con_sales_1422.js"], cwd=GOC, capture_output=True, text=True, timeout=60)
+	la("node: " + (r.stdout + r.stderr)[-1500:], r.returncode, 0)
+
+
 @ca("v1299 bấm trên màn Kiểm bánh của quầy: món đang giấu không có số Còn, phép tính, không lọt vào chip Còn hàng hay Hết")
 def _an_con_man():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/an_so_con_1296.js"], cwd=GOC, capture_output=True, text=True, timeout=60)

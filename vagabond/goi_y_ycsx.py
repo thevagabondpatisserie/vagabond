@@ -170,7 +170,7 @@ def _tu_kiem_banh_ngay(ngay, da_co=None):
 	from vagabond import kiem_banh
 
 	try:
-		bang = kiem_banh.bang(str(ngay))
+		bang = kiem_banh.bang_du(str(ngay))
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "goi_y_ycsx kiem banh ngay")
 		return [], "Không đọc được bảng kiểm bánh theo ngày %s" % ngay

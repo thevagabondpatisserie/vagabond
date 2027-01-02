@@ -1228,3 +1228,9 @@
 - Cách hiểu của người làm, sửa được: chat cũ hết giờ nhắn thì thành dòng gọi điện; khách điền xong nhắn luôn thì không dựng dòng thứ hai; trợ lý không đọc, máy không tự gửi gì cho khách form. Phiếu đã nằm trong chat Facebook, Instagram cũng vậy: Sales thấy, trợ lý chỉ đọc tin khách nhắn.
 - 02/01/2027 14:31, anh Việt hỏi "không được lên nhắn tin hả em, chỉ có gọi điện hả?". Facebook không cho nhắn trước người chỉ điền form, nên thêm nút Nhắn Zalo mở khung chat Zalo theo số khách.
 - Cách hiểu của người làm, sửa được: khách điền form trước, nhắn tin kèm số sau thì phiếu form chuyển sang chat đó. Một số nằm ở hai chat chưa chung hồ sơ thì không tự ghép.
+
+## Ẩn số Còn ở bảng Kiểm bánh của Sales (anh Việt 02/01/2027, v1422)
+- Nguyên văn: "Ẩn đi", trả lời đề nghị ẩn luôn cho Sales. Từ 20:00, món chưa đếm không hiện số Còn; đếm món nào hiện món đó, như hai quầy.
+- Giấu cùng số Còn: Đã đặt, Phát sinh, Kênh khác, vì cộng trừ là ra số Còn. Khách chờ chốt, tồn, Bếp làm, Huỷ vẫn hiện.
+- Cách hiểu của người làm, sửa được: chốt ngày xong hoặc qua ngày thì hiện lại. Menu gửi khách, web, màn bán hàng vẫn đủ số, không chặn bán, không chặn chốt.
+- Một nguồn: `kiem_banh.ma_an_con`, lấy đúng món tấm Đếm bánh còn đòi đếm. Mã trong máy chủ cần số đủ gọi `bang_du`.

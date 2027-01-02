@@ -2139,7 +2139,7 @@ Ghi số xong hệ thống mới báo khớp hay lệch.
 | Ghi nhầm | Gõ số khác. Xoá trắng ô là bỏ lần đếm |
 
 **Lưu ý**
-- Quầy: từ 20:00, đếm món nào mới hiện số Còn của món đó.
+- Ở quầy và Sales: từ 20:00, đếm món nào mới hiện số Còn của món đó.
 - Người về sau cùng đếm hết món mới Ra ca được. Lỡ chốt ngày ở quầy thì bấm [[Mở lại ngày]] rồi đếm.
 - Lệch chỉ để nhắc, không trừ tồn kho.
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.

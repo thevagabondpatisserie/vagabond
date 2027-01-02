@@ -185,7 +185,8 @@ var KB_LOC = (function () {
 	var LOC = { tim: "", nhom: "", tt: "" };
 	var TT_NGAY = [
 		{ k: "con", ten: "Còn bán", loc: function (d) { return d.co_the_ban > 0; } },
-		{ k: "het", ten: "Hết", loc: function (d) { return !d.co_the_ban; } },
+		{ k: "het", ten: "Hết", loc: function (d) { return !d.an_con && !d.co_the_ban; } },
+		{ k: "dem", ten: "Chưa đếm", loc: function (d) { return !!d.an_con; } },
 		{ k: "am", ten: "Nhận lố", loc: function (d) { return d.co_the_ban < 0; } },
 		{ k: "cho", ten: "Khách chờ chốt", loc: function (d) { return d.cho_chot > 0; } },
 		{ k: "huy", ten: "Có huỷ", loc: function (d) { return d.huy > 0; } },
@@ -214,7 +215,7 @@ var KB_LOC = (function () {
 		return o(d, "sx", "Bếp làm " + fmtNgan(NGAY_CHON), d.sx, suaSx(), suaSx() ? "" : "khoa-sx", d.sx_ai ? '<div class="kb-nguon kb-ai">' + chuSach(d.sx_ai) + "</div>" : "");
 	}
 	function dongGon(d) {
-		var mo = MO === d.ma_hang, b = Number(d.co_the_ban) || 0, x = "";
+		var mo = MO === d.ma_hang, b = Number(d.co_the_ban) || 0, x = d.an_con ? '<span class="kb-tt vang">Chưa đếm</span>' : "";
 		if (b < 0) x += '<span class="kb-tt do">Nhận lố ' + (-b) + "</span>";
 		if (d.cho_chot > 0) x += '<span class="kb-tt vang">Khách chờ ' + d.cho_chot + "</span>";
 		if (d.huy > 0) x += '<span class="kb-tt do">Huỷ ' + d.huy + "</span>";
@@ -222,7 +223,7 @@ var KB_LOC = (function () {
 		return '<div class="kb-gon"><button type="button" class="kb-mo" data-mo="' + chuSach(d.ma_hang) + '" aria-expanded="' + mo + '">'
 			+ (d.hinh ? '<img src="' + d.hinh + '" loading="lazy" alt="">' : '<i class="kb-noimg"></i>')
 			+ "<span><strong>" + chuSach(d.ten_banh || d.ma_hang) + "</strong>" + (x ? '<em class="kb-tts">' + x + "</em>" : "") + "</span>"
-			+ (oGon(d) ? "" : '<u class="' + (b > 0 ? "duong" : b < 0 ? "am" : "") + '">' + b + "</u>")
+			+ (oGon(d) ? "" : '<u class="' + (b > 0 ? "duong" : b < 0 ? "am" : "") + '">' + (d.an_con ? "·" : b) + "</u>")
 			+ '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
 			+ (oGon(d) ? (XEM === "sx" ? oSX(d) : BTP[d.ma_hang] ? oBTP(d.ma_hang, "so_btp", "BTP sẵn") : '<div class="kb-o"><b>-</b></div>') : "") + "</div>";
 	}
@@ -359,7 +360,8 @@ var KB_LOC = (function () {
 			NGHI_DEN = 0;
 		}
 		document.getElementById("kb-luc").textContent =
-			m.dong_bo_luc ? "Cập nhật đơn lúc " + m.dong_bo_luc.slice(11, 16) : "Chưa đồng bộ";
+			(m.dong_bo_luc ? "Cập nhật đơn lúc " + m.dong_bo_luc.slice(11, 16) : "Chưa đồng bộ")
+			+ ((m.dong || []).some(function (d) { return d.an_con; }) ? " · Số Còn hiện sau khi đếm từng món" : "");
 		var chot = m.tinh_trang === "Da chot";
 		if (chot) document.getElementById("kb-chot").style.display = "none";
 		var oChot = document.getElementById("kb-dachot");
@@ -601,7 +603,7 @@ var KB_LOC = (function () {
 					+ nutWeb(d) + nutXoa(d) + "</div>"
 					+ chipDong(d) + dongDem(d)
 					+ '<div class="kb-khoi kb-k-quay"><div class="kb-kt">' + (NGAY_CHON === homNay() ? "Hôm nay tại quầy" : "Tại quầy ngày " + fmtNgan(NGAY_CHON)) + "</div>"
-					+ '<div class="kb-ban-hang"><div class="kb-o kb-ban ' + (d.co_the_ban < 0 ? "am" : (d.co_the_ban ? "duong" : "")) + '"><label>BÁN ĐƯỢC</label><b>' + d.co_the_ban + "</b></div>"
+					+ '<div class="kb-ban-hang"><div class="kb-o kb-ban ' + (d.co_the_ban < 0 ? "am" : (d.co_the_ban ? "duong" : "")) + '"><label>BÁN ĐƯỢC</label><b>' + (d.an_con ? "·" : d.co_the_ban) + "</b></div>"
 					+ '<div class="kb-phep">' + phepTinh(d) + "</div></div>"
 					+ '<div class="kb-so kb-l3">'
 					/* v653: dưới ô Bếp làm hiện ai sửa lần gần nhất ("Hân 21:05").
@@ -619,10 +621,10 @@ var KB_LOC = (function () {
 					+ (d.ban_sau_chot ? '<div class="kb-o kb-sau-chot"><label>Bán sau chốt</label><b>' + d.ban_sau_chot + "</b></div>" : "")
 					+ "</div>"
 					+ '<div class="kb-so kb-l4 kb-giu">'
-					+ o(d, "da_dat", "Đã đặt", d.da_dat, false)
-					+ o(d, "phat_sinh", "Phát sinh", d.phat_sinh, false)
+					/* Từ 20:00 món chưa đếm: máy chủ không gửi Bán được và các đơn đã trừ (kiem_banh.ma_an_con). */
+					+ (d.an_con ? "" : o(d, "da_dat", "Đã đặt", d.da_dat, false) + o(d, "phat_sinh", "Phát sinh", d.phat_sinh, false))
 					+ oCho(d.cho_chot)
-					+ oKhac(d.don_khac)
+					+ (d.an_con ? "" : oKhac(d.don_khac))
 					+ "</div>"
 					+ dsKhach(d)
 					+ "</div>"
@@ -810,7 +812,8 @@ var KB_LOC = (function () {
 	   xám tắt web), màu luôn kèm chữ, mỗi chip tối đa khoảng 16 ký tự. */
 	function chipDong(d) {
 		var b = d.co_the_ban, x = "";
-		if (b > 0) x += '<span class="kb-tt xanh">Còn bán ' + b + "</span>";
+		if (d.an_con) x += '<span class="kb-tt vang">Chưa đếm</span>';
+		else if (b > 0) x += '<span class="kb-tt xanh">Còn bán ' + b + "</span>";
 		else if (b < 0) x += '<span class="kb-tt do">Nhận lố ' + (-b) + "</span>";
 		else x += '<span class="kb-tt xam">Hết</span>';
 		if (d.cho_chot > 0) x += '<span class="kb-tt vang">Khách chờ ' + d.cho_chot + "</span>";
@@ -822,6 +825,7 @@ var KB_LOC = (function () {
 	/* v723: phép tính Bán được ghi ngay dưới số. Chỉ ghi số khi cộng trừ đúng bằng số máy chủ
 	   trả (máy chủ còn trừ giữ chỗ, bán sau chốt); lệch thì ghi cách tính bằng chữ, không bịa số. */
 	function phepTinh(d) {
+		if (d.an_con) return "Đếm món này xong thì hiện số Còn.";
 		var n = function (k) { return Number(d[k]) || 0; };
 		var ton = n("ton_d1") + n("ton_d2") + n("ton_cu");
 		var tru = [["Huỷ", n("huy")], ["Đã đặt", n("da_dat")], ["Phát sinh", n("phat_sinh")], ["Chờ chốt", n("cho_chot")],
@@ -1084,7 +1088,7 @@ var KB_LOC = (function () {
 
 	function kbTuVan() {
 		if (!DL || !DL.dong || !DL.dong.length) { bao("Chưa có dữ liệu ngày này", true); return; }
-		var conBan = [], maiGiao = [], het = [];
+		var conBan = [], maiGiao = [], het = [], chuaDem = [];
 		DL.dong.forEach(function (d) {
 			var b = BTP[d.ma_hang] || {};
 			var o = {
@@ -1095,7 +1099,8 @@ var KB_LOC = (function () {
 				mai: Math.max(0, ((b.web || [])[0] || [])[1] || 0),
 				btp: b.con_nhan || 0
 			};
-			if (o.ban > 0) conBan.push(o);
+			if (d.an_con) chuaDem.push(o);
+			else if (o.ban > 0) conBan.push(o);
 			else if (o.mai > 0) maiGiao.push(o);
 			else het.push(o);
 		});
@@ -1133,7 +1138,7 @@ var KB_LOC = (function () {
 				}).join("");
 			}).join("");
 		}
-		sapXep(conBan); sapXep(maiGiao); sapXep(het);
+		sapXep(conBan); sapXep(maiGiao); sapXep(het); sapXep(chuaDem);
 
 		var ov = kbLop("Bánh còn bán ngày " + fmtVN(NGAY_CHON));
 		var than = document.createElement("div");
@@ -1146,6 +1151,8 @@ var KB_LOC = (function () {
 				phu = "Bán được <b>" + o.ban + "</b>"
 					+ (o.cho ? " · " + o.cho + " đang giữ chỗ" : "")
 					+ (o.mai ? ' · mai giao thêm ' + o.mai : "");
+			} else if (kieu === "dem") {
+				phu = "Đếm xong thì hiện số Còn" + (o.cho ? " · " + o.cho + " đang giữ chỗ" : "") + (o.mai ? " · nhận giao mai " + o.mai : "");
 			} else if (kieu === "mai") {
 				phu = "Hôm nay hết · <b>nhận giao mai " + o.mai + "</b>";
 			} else {
@@ -1162,9 +1169,10 @@ var KB_LOC = (function () {
 		}
 		var tong = 0;
 		conBan.forEach(function (o) { tong += o.ban; });
-		than.innerHTML = '<div class="vkb-loi">Còn <b>' + tong + "</b> cái của <b>" + conBan.length + "</b> mã bán được hôm nay. Số này đã trừ đơn đã chốt và đơn đang giữ chỗ.<br>"
+		than.innerHTML = '<div class="vkb-loi">Còn <b>' + tong + "</b> cái của <b>" + conBan.length + "</b> mã bán được hôm nay. Số này đã trừ đơn đã chốt và đơn đang giữ chỗ." + (chuaDem.length ? " Chưa tính <b>" + chuaDem.length + "</b> món chưa đếm tối nay." : "") + "<br>"
 			+ 'Đúng danh sách này đang hiện cho khách ở <a href="https://thevagabondpatisserie.com" target="_blank" rel="noopener">thevagabondpatisserie.com</a>. Bấm "Thêm mã" là bánh lên web ngay.</div>'
 			+ nhomHtml("Còn bán hôm nay", conBan, "ban")
+			+ nhomHtml("Chưa đếm tối nay", chuaDem, "dem")
 			+ nhomHtml("Hôm nay hết, nhận giao ngày mai", maiGiao, "mai")
 			+ nhomHtml("Hết hàng", het, "het");
 	}

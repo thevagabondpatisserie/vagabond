@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1422
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Từ 20:00, món chưa đếm ở bảng Kiểm bánh của Sales không hiện số Còn và số đơn, như hai quầy. Đếm món nào hiện món đó. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Sau 20:00 cần số Còn của món nào thì đếm món đó trước. Menu bánh gửi khách trong Madeleine vẫn đủ món. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
 ## v1419
 - Bảng Kiểm bánh gọn: mỗi bánh một dòng
 - Đếm bánh cuối ngày ở quầy và tủ Sales
