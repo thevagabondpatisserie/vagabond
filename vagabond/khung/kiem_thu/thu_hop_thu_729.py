@@ -292,12 +292,20 @@ class Kho:
 		return Ban(self, Doi(self.bang[a][ten]), co=True)
 
 	def get_all(self, dtp, filters=None, fields=None, order_by=None, limit_page_length=None, pluck=None, **k):
-		ds = [Doi(r) for r in self.tim(dtp, filters)]
+		ds = loc_hoac([Doi(r) for r in self.tim(dtp, filters)], k.get("or_filters"))
 		if order_by and order_by.startswith("luc desc"):
 			ds.sort(key=lambda r: r.get("luc") or dt.datetime.min, reverse=True)
 		if pluck:
 			return [r.get(pluck) for r in ds]
 		return ds[:limit_page_length] if limit_page_length else ds
+
+
+def loc_hoac(ds, hoac):
+	"""or_filters giả cho hai phép app đang dùng: ô trống, không bắt đầu bằng."""
+	def dat(r, o, phep, v):
+		x = r.get(o)
+		return not x if (phep, v) == ("is", "not set") else bool(x) and not str(x).startswith(v.rstrip("%")) if phep == "not like" else 1 / 0
+	return [r for r in ds if any(dat(r, *d) for d in hoac)] if hoac else ds
 
 
 class Ban(Doi):

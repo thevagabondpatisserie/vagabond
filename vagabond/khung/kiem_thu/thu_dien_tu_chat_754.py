@@ -128,6 +128,7 @@ def _chay(tin=None, co_khoa=True, tra=None, loi=None, bo=None, co_ht=True):
 	"""Gọi hop_thu_don.dien_tu_chat với các nguồn giả. Trả (kết quả hoặc câu lỗi, các lần gọi)."""
 	from vagabond import hop_thu_don as hd
 	from vagabond import hop_thu_tro_ly, lib
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import loc_hoac
 
 	ghi = {"goi": [], "log": [], "kiem": 0, "luu": 0}
 	tin = tin if tin is not None else [Doi(chieu="Vào", noi_dung="Cho em 2 bánh M1 giao 24/12 lúc 2 giờ chiều", luc="2026-12-09 10:00:00"),
@@ -145,7 +146,7 @@ def _chay(tin=None, co_khoa=True, tra=None, loi=None, bo=None, co_ht=True):
 	bo = bo or _Bo()
 	va = [um.patch.object(hd.hop_thu, "_kiem", lambda *a, **k: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
 		um.patch.object(frappe.db, "exists", lambda *a, **k: co_ht, create=True),
-		um.patch.object(frappe, "get_all", lambda *a, **k: list(reversed(tin))),
+		um.patch.object(frappe, "get_all", lambda *a, **k: loc_hoac(list(reversed(tin)), k.get("or_filters"))[:k.get("limit_page_length") or None]),
 		um.patch.object(frappe, "throw", _nem), um.patch.object(frappe, "cache", lambda: bo, create=True),
 		um.patch.object(frappe, "log_error", lambda *a, **k: ghi["log"].append(k.get("title") or a), create=True),
 		um.patch.object(frappe, "get_traceback", lambda *a, **k: "tb", create=True),

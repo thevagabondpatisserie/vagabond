@@ -195,7 +195,7 @@ def soan(ht, ep=0):
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
 		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["name", "chieu", "noi_dung", "luc", "ma_tin"],
-		order_by="luc desc", limit_page_length=SO_TIN)
+		or_filters=FQ.LOC_KHONG_PHIEU, order_by="luc desc", limit_page_length=SO_TIN)
 	tin = FQ.bo_phieu(list(reversed(tin)))
 	vao = [x for x in tin if x.chieu == "Vào"]
 	if not vao:

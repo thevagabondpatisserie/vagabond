@@ -114,7 +114,7 @@ def doc_mot(ht):
 		_ghi_loi(ht, "hết lượt đọc tự động trong ngày (để dành cho nút Điền từ chat)")
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"], "trang_thai": ["not in", TT_TIN_BO]},
-		fields=["name", "chieu", "noi_dung", "luc", "ma_tin"], order_by="luc desc, creation desc", limit_page_length=SO_TIN)
+		fields=["name", "chieu", "noi_dung", "luc", "ma_tin"], or_filters=FQ.LOC_KHONG_PHIEU, order_by="luc desc, creation desc", limit_page_length=SO_TIN)
 	tin = [x for x in FQ.bo_phieu(reversed(tin)) if str(x.noi_dung or "").strip()]
 	vao = [x for x in tin if x.chieu == "Vào"]
 	if not vao:
