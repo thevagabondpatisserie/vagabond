@@ -398,6 +398,41 @@ def _no_phantom():
 		"dong": [{"ma": "X", "sl": 1, "phantom": 1, "bom_no": "X"}]}})], [("X", 1.0)])
 
 
+@ca("v1417 thiếu nguyên liệu ngày mai: tính cả hàng thay thế trong kho bếp, gọi tên hiện nay, bỏ nước không quản tồn; thiếu thật vẫn báo")
+def _thieu_hang_thay():
+	from vagabond import kho_san_xuat as ks
+	from vagabond import lo_hang as lh
+	# Hai nguyên liệu WH, WB chung một mã thay T1: 1000 + 500 cần, chỉ 1200 có, phải còn thiếu 300.
+	cay = {"B": {"so_ra": 1, "dong": [
+		{"ma": "WH", "ten": "Kem tươi tên cũ", "dvt": "ML", "sl": 1000}, {"ma": "WB", "ten": "Kem hai", "dvt": "ML", "sl": 500},
+		{"ma": "BO", "ten": "Bơ cũ", "dvt": "Gram", "sl": 100}, {"ma": "NUOC", "ten": "Nước", "dvt": "Gram", "sl": 90}]}}
+	can = [{"ma": "A", "ten": "Bánh A", "sl": 1, "bom": "B"}]
+	thieu, _ = ts.tinh_thieu_nvl(can, cay, {"T1": 1200, "BO": 40, "T2": 20}, {"WH": ["T1"], "WB": ["T1"], "BO": ["T2"]},
+		{"WH": "Kem tươi", "BO": "Bơ lạt"}, {"NUOC"})
+	la("túi thay thế không dùng hai lần", [(x["ten"], x["sl"], x["ghi"]) for x in thieu],
+		[("Kem hai", 300, "cần 500, kho bếp còn 200"), ("Bơ lạt", 40, "cần 100, kho bếp còn 60")])
+
+	def chay(ton):
+		tin = []
+		items = [D(name="A", default_bom="B", item_name="Bánh A", is_stock_item=1), D(name="WH", item_name="Kem tươi", is_stock_item=1),
+			D(name="WB", item_name="Kem hai", is_stock_item=1), D(name="BO", item_name="Bơ lạt", is_stock_item=1),
+			D(name="NUOC", item_name="Nước", is_stock_item=0)]
+		bins = [D(item_code=m, warehouse="K", actual_qty=q) for m, q in ton.items()]
+		with um.patch.object(ts.frappe, "get_all", lambda dt, filters=None, **k: [d for d in {"Item": items, "Bin": bins}[dt]
+				if _khop_loc(d, filters)], create=True), um.patch.object(ts, "_yeu_cau_ngay", lambda *a, **k: {"pastry": {"A": {"ten": "Bánh A", "sl": 1}}}), \
+				um.patch.object(ts, "_cay_bom", lambda b: cay), um.patch.object(ks, "ten_kho_cua", lambda *a: "K"), \
+				um.patch.object(lh, "_cac_ma_thay_the", lambda m: {"WH": ["T1"], "WB": ["T1"], "BO": ["T2"]}.get(m, [])), \
+				um.patch.object(ts, "nowdate", lambda: "2027-01-02"), um.patch.object(ts, "add_days", lambda d, n: "2027-01-03"), \
+				um.patch.object(ts, "_ghi_loi", lambda *a: tin.append(("LOI",) + a)), \
+				um.patch.object(ts.kenh_zalo, "bao_hoac_ghi_loi", lambda *a, **k: tin.append(a[3])):
+			ts.nhac_thieu_nvl_ngay_mai()
+		return tin
+	la("đủ nhờ hàng thay thế thì không gửi tin", chay({"T1": 1500, "T2": 100}), [])
+	tin = chay({"T1": 1500, "T2": 30})
+	la("thiếu thật thì đúng một tin, đúng tên mới", (len(tin), [x for x in tin[0] if "Bơ" in x or "Kem" in x or "Nước" in x]),
+		(1, ["  Bơ lạt: 70 Gram (cần 100, kho bếp còn 30)"]))
+
+
 @ca("v613 Codex #504 P2: yêu cầu theo ngày lọc NGÀY CẦN TRÊN TỪNG DÒNG YCSX, không theo ngày đầu phiếu")
 def _yeu_cau_theo_dong():
 	MR = [D(name="YCSX-1", custom_bep_nhan="Bếp Pastry", status="Pending", docstatus=1, material_request_type="Manufacture"),
