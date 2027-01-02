@@ -607,7 +607,7 @@ Từ khoá: wifi, mật khẩu wifi, mẫu bill mới, mẫu hoá đơn, logo k�
 |---|---|---|
 | Quầy; quản lý cửa hàng | Bán tại quầy; Cài đặt, Mẫu in ấn | [[In]], [[Tạm tính]], [[In phiếu làm món]]; In thử hoá đơn cho khách |
 
-Từ v1390 (giám đốc chốt 31/12/2026).
+Từ v1391 (giám đốc chốt 31/12/2026).
 
 **Từ nay:**
 - Đầu hoá đơn và phiếu tạm tính là tên Vagabond xếp bằng ký tự, thay logo hình.

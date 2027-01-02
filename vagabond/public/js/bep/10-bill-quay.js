@@ -58,7 +58,7 @@ function inSoMm(v, nho, lon, md) {
   return (isFinite(x) && x >= nho && x <= lon) ? x : md;
 }
 
-/* ---------- Khuôn tờ in nhiệt (v1390, anh Việt chốt 31/12/2026) ----------
+/* ---------- Khuôn tờ in nhiệt (v1391, anh Việt chốt 31/12/2026) ----------
    Hoá đơn, phiếu tạm tính và phiếu làm món dùng chung phông, dòng kẻ và cỡ chữ ở đây. */
 var IN_CHU_KY = [
   ' __   __    _______    _______    _______',
@@ -130,13 +130,15 @@ function inKhungBill(phong, rongMm, leTrai, lePhai, ti) {
     if (!phong) return px(18);
     return Math.max(16, Math.floor(Math.min(34 * k, (rong - 8 - 8 * 26 * k * 0.4) / chu.length / 0.4) * 10) / 10) + 'px';
   }
+  /* Đầu tờ chừa dưới 1mm (anh Việt 02/01/2027: hoá đơn thừa phần trắng ở trên). Hàng đầu của tên
+     xếp ký tự là nét gạch sát đáy dòng, nên kéo lên 1,5mm để bỏ khoảng trống phía trên nét. */
   return {
     px: px, soTo: soTo, sao: ke('*'), gach: ke('-'),
     css: '*{margin:0;padding:0;box-sizing:border-box}b{font-weight:' + (phong ? 'inherit' : 'bold') + '}' +
       'body{width:' + rongMm + 'mm;margin:0 auto;background:#fff;color:#000;font-family:VT323,Arial,sans-serif;font-size:' + px(phong ? 16.4 : 12) + ';line-height:' + (phong ? 1.02 : 1.3) +
-      ';padding:2mm ' + lePhai + 'mm 4mm ' + leTrai + 'mm}' +
+      ';padding:.5mm ' + lePhai + 'mm 4mm ' + leTrai + 'mm}' +
       'h1{font-size:' + px(phong ? 40 : 20) + ';font-weight:' + (phong ? 'normal' : 'bold') + ';text-align:center;line-height:1}' +
-      '.art{font-family:VT323;font-size:' + Math.round(art * 100) / 100 + 'px;line-height:.72;white-space:pre;margin:0 ' + (nP - lePhai) + 'mm 0 ' + (nT - leTrai + 0.6) + 'mm}' +
+      '.art{font-family:VT323;font-size:' + Math.round(art * 100) / 100 + 'px;line-height:.72;white-space:pre;margin:-1.5mm ' + (nP - lePhai) + 'mm 0 ' + (nT - leTrai + 0.6) + 'mm}' +
       '.g{overflow:hidden;white-space:nowrap;margin:.3mm 0}' +
       '.f,.d{display:flex;justify-content:space-between;align-items:baseline}.f>:last-child:not(:first-child){text-align:right;margin-left:2mm}' +
       '.ld{flex:1 1 0;min-width:3mm;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}.dp{flex:none}' +
@@ -265,7 +267,7 @@ async function posInBill(d) {
   var P = await inPhong();
   var K = inKhungBill(P, inKho('hoa_don').rong, inSoMm(M.le_trai, 0, 8, 3), inSoMm(M.le_phai, 0, 8, 3), (Number(M.co_chu) || 11.5) / 11.5);
   var qrMm = inSoMm(M.co_qr, 20, 34, 26);
-  /* v1390: điểm bán in địa chỉ thật; bản cấu hình cũ chưa có ô này thì in dòng phụ như trước. */
+  /* v1391: điểm bán in địa chỉ thật; bản cấu hình cũ chưa có ô này thì in dòng phụ như trước. */
   var dcQuay = (posQuay && (posQuay.dia_chi || posQuay.phu)) || '';
   var coBan = String(d.so_ban || '').trim();
   var maDon = [coBan ? d.bill : '', d.name].filter(Boolean).map(h);
@@ -283,7 +285,7 @@ async function posInBill(d) {
     '.qr img{width:' + qrMm + 'mm;height:' + qrMm + 'mm;flex:none}' +
     (d.tam_tinh ? '.qr img{width:' + (qrMm + 4) + 'mm;height:' + (qrMm + 4) + 'mm}' : '') +
     '</style></head><body>' +
-    /* v1390 (anh Việt chốt 31/12/2026): tên Vagabond xếp bằng ký tự thay logo ảnh.
+    /* v1391 (anh Việt chốt 31/12/2026): tên Vagabond xếp bằng ký tự thay logo ảnh.
        Tắt ô logo, hoặc phông không về kịp, thì in thẳng tên bằng chữ. */
     (M.logo && P ? '<pre class="art">' + h(IN_CHU_KY.join('\n')) + '</pre>' : '<h1>THE VAGABOND</h1>') +
     '<div class="f" style="margin-top:1.2mm"><span>P&Acirc;TISSERIE</span>' + (M.dia_chi && dcQuay ? '<span>' + h(dcQuay) + '</span>' : '') + '</div>' +
@@ -2224,7 +2226,7 @@ async function posInPhieuMon(d, wSan, imLang) {
   var M = inMau('phieu_mon');
   var gio = new Date();
   var hs = function (n) { return (n < 10 ? '0' : '') + n; };
-  /* v1390: mỗi yêu cầu pha chế một dòng riêng, đọc từ xa được. */
+  /* v1391: mỗi yêu cầu pha chế một dòng riêng, đọc từ xa được. */
   var rows = nuoc.map(function (m) {
     var tc = !M.hien_tuy_chon ? [] : ((m.tc || []).length ? m.tc : ['100% đường · 100% đá']);
     return '<div class="m"><span class="q">' + money(m.qty) + 'x</span><div class="tm"><div class="t">' + h(m.ten) + '</div>' +

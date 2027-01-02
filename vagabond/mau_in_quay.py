@@ -125,7 +125,7 @@ O = {
 	],
 }
 
-# Câu cảm ơn mặc định trước v1390. Bấm Lưu mẫu in là câu này nằm trong bản đã lưu của điểm bán dù
+# Câu cảm ơn mặc định trước v1391. Bấm Lưu mẫu in là câu này nằm trong bản đã lưu của điểm bán dù
 # không ai gõ, nên đọc bản cũ thì đổi sang câu mới, không bắt từng quầy vào sửa tay.
 CHAN_TRANG_CU = "Cảm ơn quý khách!"
 

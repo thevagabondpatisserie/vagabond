@@ -135,7 +135,7 @@ def _():
 @ca("in hoá đơn v680: thân hoá đơn có lề ngang và QR 26mm theo mặc định")
 def _():
 	to = _in(_bill())
-	dung("lề trái và phải 3mm", "padding:2mm 3mm 4mm 3mm" in to)
+	dung("lề trái và phải 3mm", "padding:.5mm 3mm 4mm 3mm" in to)
 	dung("QR 26mm", ".qr img{width:26mm;height:26mm" in to)
 	dung("không còn QR 34mm", "width:34mm" not in to)
 
@@ -144,12 +144,12 @@ def _():
 def _():
 	cau = {"mau_in_diem": {"TCV": {"hoa_don": {"le_trai": 4.5, "le_phai": 0, "co_qr": 22}}}}
 	to = _in(_bill(), cau)
-	dung("lề trái 4.5 phải 0", "padding:2mm 0mm 4mm 4.5mm" in to)
+	dung("lề trái 4.5 phải 0", "padding:.5mm 0mm 4mm 4.5mm" in to)
 	dung("QR 22mm", ".qr img{width:22mm;height:22mm" in to)
 	# Ngoài khoảng thì về mặc định, không in tờ lỗi.
 	cau = {"mau_in_diem": {"TCV": {"hoa_don": {"le_trai": 50, "co_qr": "to"}}}}
 	to = _in(_bill(), cau)
-	dung("lề 50 về 3", "padding:2mm 3mm 4mm 3mm" in to)
+	dung("lề 50 về 3", "padding:.5mm 3mm 4mm 3mm" in to)
 	dung("QR chữ về 26", ".qr img{width:26mm" in to)
 
 
