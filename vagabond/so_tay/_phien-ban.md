@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1384
+- Xem KPI và hoa hồng của tôi
+- Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
+Mới: Từ kỳ tháng 01/2027, hệ thống tự tính và lập phiếu hoa hồng cho Sales, Marketing, Quản lý cửa hàng vào sáng ngày 1. Không cần tự khai, không cần bảng kê. | Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
+Mới: Mở KPI của tôi là thấy số đang chạy của tháng, từng khoản tính từ đâu. | Xem KPI và hoa hồng của tôi
+Việc Kế toán / Thu mua: Từ ngày 6 mở KPI, soát phiếu máy lập. Phiếu Marketing thì xem tỷ lệ huỷ đơn và điểm đánh giá trên app giao hàng, không đạt thì bấm Bỏ khoản app. | Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
+
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
 - Đối chiếu tiền về của đối tác giao đồ ăn

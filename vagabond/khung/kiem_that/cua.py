@@ -578,3 +578,4 @@ from vagabond.khung.kiem_that import thu_kpi_tu_khai_1379  # noqa: F401,E402
 
 # v1383 đối soát đối tác: máy tự khớp tiền, tự đọc lại tệp, tự xác nhận; không ghi sổ.
 from vagabond.khung.kiem_that import thu_doi_soat_may_tu_lo_1378  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_hoa_hong_may_1380  # noqa: F401,E402
