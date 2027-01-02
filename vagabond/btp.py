@@ -23,7 +23,7 @@ from frappe.utils import add_days, getdate, now_datetime
 
 from vagabond.giu_vo import don_con_giu_vo
 from vagabond.kiem_banh import _co_that, _dang_ma_dung, _tra_anh_ten
-from vagabond.lib import cfg, key
+from vagabond.vai_cua_hang import VAI_QLCH
 
 # CHI BEP duoc sua so BTP (anh Viet chot 01/08: bep nhap thi bep chiu
 # trach nhiem so). Giam doc / System Manager van sua duoc de go roi.
@@ -49,7 +49,7 @@ def _duoc_sua_btp():
 @frappe.whitelist()
 def quyen_btp():
 	"""Man hinh hoi de biet co mo o sua BTP cho nguoi nay khong."""
-	return {"sua": 1 if _duoc_sua_btp() else 0}
+	return {"sua": 1 if _duoc_sua_btp() else 0, "sua_web_xa": 1 if _duoc_sua_web_xa() else 0}
 
 
 def chenh_sx(cu, moi):
@@ -148,6 +148,7 @@ NHAN_LY_DO = {
 	"xoa_ma": "gỡ mã",
 	"sua_bep_lam": "sửa Bếp làm",
 	"desk": "sửa thẳng trên Desk",
+	"giay_bep": "cộng theo phiếu cân mẻ",
 }
 NHAN_O = {"so_btp": "BTP sẵn", "so_decor": "Đủ decor", "decor_da_lam": "Đã trừ theo Bếp làm",
 	"refill_dot": "Đợt refill", "so_refill": "Refill", "refill_tu": "Refill từ ngày", "refill_den": "Refill tới ngày", "ma": "Mã trên bảng",
@@ -264,15 +265,13 @@ def _dong_hoac_them(ma_hang):
 		)
 	ten, anh = "", ""
 	try:
-		c = cfg()
-		ten, anh = _tra_anh_ten(c, key(c, "pancake_api_key"), ma_hang)
+		ten, anh = _tra_anh_ten(ma_hang)
 	except Exception:
-		# Pancake loi hay chua co key thi van cho luu so, ten/hinh do sau.
 		frappe.log_error(frappe.get_traceback(), "BTP: khong tra duoc ten/anh %s" % ma_hang)
 	return _them_dong(ma_hang, ten, anh, kiem_ma=False)
 
 
-def _ghi_o(d, gia_tri, ly_do):
+def _ghi_o(d, gia_tri, ly_do, nguon=None):
 	"""UPDATE đúng một dòng (đã khoá), ghi nhật ký từng ô đổi, đổi mốc bảng."""
 	doi = {k: v for k, v in gia_tri.items() if str(d.get(k) if d.get(k) is not None else "") != str(v if v is not None else "")}
 	if doi:
@@ -281,7 +280,7 @@ def _ghi_o(d, gia_tri, ly_do):
 		for k in sorted(doi):
 			if k == "decor_da_lam":
 				continue
-			ghi_nhat_ky(d.ma_hang, d.ten_banh, k, d.get(k), doi[k], ly_do)
+			ghi_nhat_ky(d.ma_hang, d.ten_banh, k, d.get(k), doi[k], ly_do, nguon=nguon)
 	frappe.db.set_single_value("BTP Banh O", "cap_nhat_luc", now_datetime())
 	return doi
 
@@ -327,6 +326,14 @@ def lich_su_btp(ma_hang, so=10):
 	} for r in rows]}
 
 
+def bu_so_am(dong, pool):
+	"""v1268: bếp làm quá số đã khai thì BTP sẵn lưu số âm; phần âm đó không phải đơn khách. THUẦN.
+	Trả {mã: số còn nhận} tính như BTP sẵn bằng 0: hết đơn thì hiện 0, đơn thật vượt BTP vẫn hiện âm.
+	Chỉ để hiện: cửa web giữ phép cũ, hai cách tính đều không dương nên web vẫn hết như nhau."""
+	am = {d.ma_hang: min(0, int(d.so_btp or 0)) for d in dong or []}
+	return {ma: n - am.get(ma, 0) for ma, n in (pool or {}).items()}
+
+
 @frappe.whitelist()
 def bang_btp():
 	"""Du lieu cho man hinh /btp va nhan BTP tren man kiem banh."""
@@ -355,6 +362,7 @@ def bang_btp():
 	phieu_mai = None if phieu_mai is None else giu_ton_web.tru_giu({m: n for m, (n, _t) in phieu_mai.items()},
 		giu_ton_web.giu_cho_ngay(giu_web, nay + timedelta(days=1), nay))
 	doi = _gan_doi([{"ma_hang": d.ma_hang} for d in doc.dong], getdate())
+	pool = bu_so_am(doc.dong, pool)
 	dong = []
 	for d in doc.dong:
 		con = pool.get(d.ma_hang, 0)
@@ -363,11 +371,11 @@ def bang_btp():
 				"ma_hang": d.ma_hang,
 				"ten_banh": d.ten_banh or "",
 				"hinh": d.hinh or "",
-				# v649: bếp làm nhiều hơn số đếm thì số lưu có thể âm; màn hiện 0,
-				# còn các ô Còn nhận vẫn tính trên số thật để báo thiếu.
+				# v649: bếp làm nhiều hơn số đếm thì số lưu có thể âm; màn hiện 0.
+				# v1268: Còn nhận và Web nhận cũng tính từ 0 (bu_so_am), chỉ âm khi đơn vượt BTP.
 				"so_btp": max(0, d.so_btp or 0),
 				"so_decor": max(0, d.so_decor or 0),
-				"dang_giu": (d.so_btp or 0) - con,
+				"dang_giu": max(0, d.so_btp or 0) - con,
 				"con_nhan": con,
 				# v677: số web nhận từ ngày mai tới ngày thứ ba, [[ngày iso, số, nguồn]];
 				# số None là chưa biết (chưa có phiếu ngày mai, refill chưa đếm được).
@@ -379,7 +387,10 @@ def bang_btp():
 				"doi": doi.get(d.ma_hang) or {},
 			}
 		)
+	from vagabond import dat_xa_web
 	return {"cap_nhat_luc": str(doc.cap_nhat_luc or ""), "dong": dong,
+		# v1096: web nhận xa ngày tới đâu, tối đa mấy bánh mỗi cỡ một ngày, mã nào đang nhận.
+		"web_xa": dat_xa_web.cho_man(doc.dong, nay),
 		"dat_xa": so_rf.get("dat_xa") or {}, "refill_loi": so_rf.get("loi") or "",
 		"lich_refill": sorted((dict(v, ma_hang=m) for m, ds in (so_rf.get("refill") or {}).items() for v in ds), key=lambda x: (x["tu"], x["ma_hang"])),
 		# v660: đợt đã qua ngày nhận đơn, giữ 60 ngày để tra lại số làm, đã nhận, còn.
@@ -453,6 +464,31 @@ def luu_refill(ma_hang, so_refill=None, refill_tu=None, refill_den=None, dot=Non
 	return bang_btp()
 
 
+# v1096: ai được đổi ngày cuối và số bánh web nhận mỗi ngày. Bếp vì phải làm số bánh đó, quản
+# lý bán hàng và cửa hàng vì mở đóng nhận đơn. Nhân viên bán hàng xem được, không sửa.
+VAI_SUA_WEB_XA = BEP_ROLES | {"Sales Manager", VAI_QLCH, "Giám đốc"}
+
+
+def _duoc_sua_web_xa():
+	return frappe.session.user in BEP_EMAILS or bool(VAI_SUA_WEB_XA & set(frappe.get_roles(frappe.session.user)))
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_web_nhan_xa(den=None, tran=None):
+	"""Màn Kiểm bánh: web nhận đặt trước tới ngày nào, mỗi cỡ tối đa mấy bánh một ngày (từ ngày
+	thứ tư). Để trống ngày cuối hay số 0 thì web chỉ nhận trong 3 ngày tới."""
+	from vagabond import dat_xa_web, ton_don_web
+
+	if not _duoc_sua_web_xa():
+		frappe.throw("Phần này do bếp trưởng, bếp phó hoặc quản lý bán hàng, cửa hàng đổi.", frappe.PermissionError)
+	try:
+		dat_xa_web.luu(den, tran, ton_don_web.hom_nay())
+	except dat_xa_web.LoiDatXa as e:
+		frappe.throw(str(e))
+	frappe.db.commit()
+	return bang_btp()
+
+
 @frappe.whitelist()
 def them_ma_btp(ma_hang):
 	if not _duoc_sua_btp():
@@ -466,15 +502,13 @@ def them_ma_btp(ma_hang):
 			"kèm 5 chữ số, ví dụ BAWC00098 - mã %s không thêm được." % ma_hang
 		)
 	if _khoa_dong(ma_hang):
-		frappe.throw("Ma nay da co trong bang")
-	c = cfg()
-	k = key(c, "pancake_api_key")
-	if not _co_that(c, k, ma_hang):
+		frappe.throw("Mã này đã có trong bảng.")
+	if not _co_that(ma_hang):
 		frappe.throw(
-			"Không tìm thấy mã %s ở cả Pancake lẫn danh mục Hàng hoá bên Next. "
-			"Anh chị kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
+			"Không tìm thấy mã %s trong danh mục Hàng hoá. "
+			"Kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
 		)
-	ten, anh = _tra_anh_ten(c, k, ma_hang)
+	ten, anh = _tra_anh_ten(ma_hang)
 	_them_dong(ma_hang, ten, anh, kiem_ma=False)
 	frappe.db.set_single_value("BTP Banh O", "cap_nhat_luc", now_datetime())
 	frappe.db.commit()

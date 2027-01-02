@@ -17,6 +17,8 @@ Mọi tên, mã trong ca là dữ liệu giả.
 
 import re
 import sqlite3
+import sys
+import types
 import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import Doi, ca, gia_lap, la
@@ -56,12 +58,15 @@ def _cau_danh_sach(**k):
 
 	def sql(q, *a, **kw):
 		q = str(q)
-		if "count(*)" in q:
+		if "count(" in q:
 			return [] if "group by" in q else [[0]]
 		cau.append(q)
 		return []
 
-	va = [um.patch.object(frappe.db, "sql", sql, create=True), um.patch.object(hk, "_kiem", lambda *a, **k: None),
+	# khach_hang nạp ban_hang (cần requests, CI không có): thay cả mô đun.
+	gia = types.ModuleType("vagabond.khach_hang")
+	gia.ds_khach_gop, gia.la_khach_gop = lambda: ["Khách lẻ Online"], lambda ma: not ma
+	va = [um.patch.dict(sys.modules, {"vagabond.khach_hang": gia}), um.patch.object(frappe.db, "sql", sql, create=True), um.patch.object(hk, "_kiem", lambda *a, **k: None),
 		um.patch.object(hk, "cd", lambda: Doi()), um.patch.object(hk, "_ten_nguoi", lambda ds: {})]
 	for v in va:
 		v.start()

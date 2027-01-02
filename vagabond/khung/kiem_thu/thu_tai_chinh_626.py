@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc, tinh_o
 # -*- coding: utf-8 -*-
 """v626: phân hệ Tài chính.
 
@@ -290,11 +291,12 @@ def _tong_con_doi():
 	la("cộng mọi tờ, kể cả tờ đã gom", tong_con_doi(rows), 6250000.5)
 	la("rỗng", tong_con_doi(None), 0)
 	with um.patch.dict(sys.modules, {"vagabond.cong_no": type(sys)("vagabond.cong_no")}):
-		sys.modules["vagabond.cong_no"].ds_khach_no = lambda: {"tong": 111973500, "tong_ca_phieu": 176112000}
+		sys.modules["vagabond.cong_no"].bang_khach_no = lambda: {"tong": 111973500, "tong_ca_phieu": 176112000}
+		sys.modules["vagabond.cong_no"]._kiem_quyen_cong_no = lambda: None
 		import vagabond
 		with um.patch.object(vagabond, "cong_no", sys.modules["vagabond.cong_no"], create=True):
 			la("Tài chính đọc tổng kể cả phiếu", tc._phai_thu(), 176112000.0)
-			sys.modules["vagabond.cong_no"].ds_khach_no = lambda: {"tong": 111973500}
+			sys.modules["vagabond.cong_no"].bang_khach_no = lambda: {"tong": 111973500}
 			try:
 				tc._phai_thu()
 				loi = ""
@@ -583,17 +585,13 @@ def _vai_trung():
 
 @ca("v626 trang chủ: mọi ô Tài chính chỉ dựng dưới coQuyenTaiChinh, khoá riêng không mượn CN, SODU")
 def _trang_chu():
-	js = _doc("public", "js", "bep", "02-trang-chu.js")
-	i = js.index("if (coQuyenTaiChinh()) {")
-	j = js.index("}", js.index("'TCCD')", i))
-	khoi = js[i:j]
-	khoa = re.findall(r"card\([^;]*?, (?:0|[a-zA-Z]+), '([A-Z:]+)'\)", khoi)
-	la("đủ mười một ô", sorted(khoa), sorted(["TCTQ", "TCTIEN", "TCDONG", "TCDB", "TCLL", "TCTL", "TCPT", "TCPTR", "TCCHO", "TCTT", "TCCD"]))
-	nhom = re.search(r"k: 'TC', ten: 'Tài chính'[^\n]*\n\s*keys: \[([^\]]*)\]", js)
-	dung("có phân hệ TC", nhom)
-	la("phân hệ chỉ chứa khoá TC", sorted(re.findall(r"'([A-Z]+)'", nhom.group(1))) if nhom else [], sorted(khoa))
+	khoa = next(n for n in bo_cuc() if n['k']=='TC')['keys']
+	la('đủ mười một ô', len(khoa), 11)
+	dung('không mượn CN, SODU', 'CN' not in khoa and 'SODU' not in khoa)
 	for k in khoa:
-		la("khoá %s chỉ dựng một lần trên trang chủ" % k, len(re.findall(r", '%s'\)" % k, js)), 1)
+		dung(k+' Giám đốc có', k in tinh_o(['Giám đốc']))
+		dung(k+' Sales không có', k not in tinh_o(['Sales User']))
+		dung(k+' người được chọn có', k in tinh_o([], {'quyen_nen': {'tai_chinh':True}}))
 
 
 class _CacheGia:

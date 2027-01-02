@@ -87,7 +87,7 @@ export function bienNhan(D, win = window) {
 export const NHIP_HOI = 5000, SO_LAN_HOI = 360;
 const RE_ANH_QR = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/;
 /* v808 Codex #771: Trả tại cửa hàng cũng hỏi lại, để quầy thu xong khách thấy Đã thanh toán. */
-const CON_CHO = ['cho', 'thieu', 'tai_quay'];
+const CON_CHO = ['cho', 'thieu', 'tai_quay', 'cho_xn'];
 
 /* Thành phần trang khách (biên nhận, chính sách). `mt` tiêm môi trường cho bộ
    kiểm node: cửa sổ, mạng, hẹn giờ, chuyển trang, chép chữ. */
@@ -114,7 +114,7 @@ export function taoTrang(D, mt = {}) {
   const dong = (nhan, gia, lop = '') => h('div', {class:lop}, [h('dt', nhan), h('dd', gia || '')]);
 
   /* ---------------- thanh toán (v638) ---------------- */
-  const st = reactive({tt: (bn && bn.tt) || null, dangTra: false, loiThe: '', daChep: false, lan: 0});
+  const st = reactive({tt: (bn && bn.tt) || null, dangTra: false, loiThe: '', daChep: false, lan: 0, cachTra: 'ck'});
   const canHoi = () => !!(token && st.tt && CON_CHO.includes(st.tt.trang_thai) && st.tt.cach !== 'cash');
   async function hoiLai() {
     if (!canHoi()) return;
@@ -127,12 +127,12 @@ export function taoTrang(D, mt = {}) {
     }
     if (canHoi() && st.lan < SO_LAN_HOI) hen(hoiLai, NHIP_HOI);
   }
-  async function traThe() {
+  async function traThe(loai) {
     const th = st.tt && st.tt.the;
     if (!th || st.dangTra) return;
     st.dangTra = true; st.loiThe = '';
     let m = null;
-    try { m = await ghi('vagabond.onepay.tao_gd', {ma: th.ma, k: th.k}); } catch (_) { m = null; }
+    try { m = await ghi('vagabond.onepay.tao_gd', typeof loai === 'string' ? {ma: th.ma, k: th.k, the: loai} : {ma: th.ma, k: th.k}); } catch (_) { m = null; }
     if (m && typeof m.url === 'string' && /^https:\/\//.test(m.url)) { dieuHuong(m.url); return; }
     let cau = '';
     try { cau = JSON.parse(JSON.parse(m._server_messages)[0]).message || ''; } catch (_) {}
@@ -162,6 +162,7 @@ export function taoTrang(D, mt = {}) {
     /* 1 = đang ở Thanh toán (chưa trả, trả thiếu); 2 = đang ở Nhận bánh (đã trả, tiền mặt). */
     const k = st.tt;
     if (!k || !k.trang_thai) return 1;
+    if (k.trang_thai === 'cho_xn') return 0;
     return k.trang_thai === 'da_thu' || k.trang_thai === 'tien_mat' ? 2 : 1;
   }
   function tienTrinh(huy) {
@@ -190,16 +191,27 @@ export function taoTrang(D, mt = {}) {
     if (k.trang_thai === 'tai_quay') return h('section', {class: 'bn6-tt', id: 'bn-tt'}, [
       h('p', {class: 'bn6-nhan'}, chu('bn808_tai_quay', 'TRẢ TẠI CỬA HÀNG')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu),
       h('p', {class: 'bn6-phu'}, chu('bn808_tai_quay_mo', 'Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán.'))]);
+    /* v1146 (anh Việt 28/12): đơn khách lên qua form Sales gửi: Sales xác nhận xong khối này tự thành phần thanh toán. */
+    if (k.trang_thai === 'cho_xn') return h('section', {class: 'bn6-tt', id: 'bn-tt', role: 'status'}, [
+      h('p', {class: 'bn6-nhan'}, chu('bn1145_cho_xn', 'CHỜ XÁC NHẬN ĐƠN')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu),
+      h('p', {class: 'bn6-phu'}, chu('bn1145_cho_xn_mo', 'Quý khách chưa cần thanh toán lúc này. The Vagabond xác nhận đơn xong, phần thanh toán sẽ hiện tại đây.'))]);
     if (k.trang_thai === 'da_thu') return h('section', {class: 'bn6-tt ok', id: 'bn-tt', role: 'status'}, [
       h('p', {class: 'bn6-nhan'}, chu('bn684_da_tt', 'ĐÃ THANH TOÁN')), h('p', {class: 'bn6-so'}, ['✓ ', k.da_thu_chu || k.so_chu]),
       k.cach_thu ? h('p', {class: 'bn6-phu'}, k.cach_thu) : null]);
     const con = [h('p', {class: 'bn6-nhan'}, chu('bn684_cho_tt', 'CÒN CHỜ THANH TOÁN')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu)];
     if (k.trang_thai === 'thieu') con.push(h('p', {class: 'bn6-phu'}, chu('bn684_thieu', 'Đã nhận {da}, còn thiếu {con}').replace('{da}', k.da_thu_chu || '').replace('{con}', k.con_chu || '')));
-    con.push(h('p', {class: 'bn6-cach'}, [logoCach(k.the ? 'the' : 'bank'), h('span', giaTri(bn.thanh_toan))]));
-    if (k.the) {
-      con.push(h('button', {type: 'button', class: 'bn6-nut', id: 'nut-the', disabled: st.dangTra, onClick: traThe},
-        [h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'})]),
-          st.dangTra ? chu('bien_nhan_tt_dang_chuyen', 'Đang chuyển sang OnePay...') : chu('bn684_nut_onepay', 'THANH TOÁN QUA ONEPAY')]));
+    /* v1146: đơn qua form có cả hai cách (máy chủ gửi ck lẫn the): khách chọn tại đây. Đơn web thường chỉ có một cách như lúc đặt. */
+    const haiCach = !!(k.the && k.ck), traBangThe = k.the && (!haiCach || st.cachTra === 'the');
+    if (haiCach) con.push(h('div', {class: 'bn6-hai', role: 'radiogroup', id: 'bn-cach'}, [['ck', chu('bn1145_ck', 'Chuyển khoản')], ['the', chu('bn1145_the', 'Thẻ')]].map(x =>
+      h('button', {type: 'button', role: 'radio', 'data-cach': x[0], 'aria-checked': (st.cachTra === x[0]) ? 'true' : 'false', class: {on: st.cachTra === x[0]}, onClick: () => { st.cachTra = x[0]; }}, x[1]))));
+    else con.push(h('p', {class: 'bn6-cach'}, [logoCach(k.the ? 'the' : 'bank'), h('span', giaTri(bn.thanh_toan))]));
+    if (traBangThe) {
+      /* v1258 (anh Việt 30/12/2026): cổng OnePay chỉ mở đúng loại thẻ. Đơn qua form chưa hỏi loại thẻ nên có hai nút; đơn web đã chọn lúc đặt thì một nút. */
+      (haiCach ? [['nut-the', 'card', chu('bn1258_the_qt', 'THẺ QUỐC TẾ')], ['nut-atm', 'atm', chu('bn1258_the_atm', 'THẺ ATM NỘI ĐỊA')]]
+        : [['nut-the', null, chu('bn684_nut_onepay', 'THANH TOÁN QUA ONEPAY')]]).forEach(x => con.push(
+        h('button', {type: 'button', class: 'bn6-nut', id: x[0], disabled: st.dangTra, onClick: () => traThe(x[1])},
+          [h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'})]),
+            st.dangTra ? chu('bien_nhan_tt_dang_chuyen', 'Đang chuyển sang OnePay...') : x[2]])));
       con.push(h('p', {class: 'bn6-phu'}, chu('bien_nhan_tt_the_mo', 'Quý khách được chuyển sang trang bảo mật của OnePay để nhập thẻ và mã OTP.')));
       if (st.loiThe) con.push(h('p', {class: 'bn6-loi', role: 'status'}, st.loiThe));
     } else if (k.ck) {
@@ -242,6 +254,14 @@ export function taoTrang(D, mt = {}) {
     if (k.phi_sau) con.push(h('p', {class: 'bn6-phu'}, chu('bien_nhan_tt_phi_sau', 'Số này là tiền bánh. Phí giao quý khách trả khi nhận bánh.')));
     return h('section', {class: 'bn6-tt', id: 'bn-tt'}, con);
   }
+  /* v1218 Le Petit Cadeau: đơn đã trả đủ có phần quà chờ người nhận. */
+  function theQua() {
+    const q = st.tt && st.tt.trang_thai === 'da_thu' && st.tt.qua;
+    if (!q || !/^https:\/\//.test(q.link || '')) return null;
+    return h('section', {class: 'bn6-the in-an', id: 'bn-qua'}, [h('span', {class: 'bn6-ten-qua', role: 'img', 'aria-label': 'Le Petit Cadeau'}), h('h2', chu('bn1218_qua', 'QUÀ CỦA QUÝ KHÁCH')),
+      h('p', {class: 'bn6-dong-i'}, q.qua), h('p', {class: 'bn6-phu'}, chu('bn1218_han', 'Nhận quà đến hết ') + q.han),
+      h('a', {class: 'bn6-vien', id: 'nut-qua', href: q.link}, chu('bn1218_nhan', 'Nhận quà'))]);
+  }
   function theNhan() {
     const nb = bn.nhan_banh || {};
     /* Câu cách nhận giữ nhãn Editor (Codex #484): cùng bảng giaTri với trang cũ. */
@@ -265,31 +285,33 @@ export function taoTrang(D, mt = {}) {
     const mau = c.mau ? chu('bn731_mau', 'Màu {mau}').replace('{mau}', c.mau) : '';
     return [mau, co, thiep + (c.thiep && c.loi_thiep ? ': “' + c.loi_thiep + '”' : '')].filter(Boolean).join(' · ');
   }
-  function chuTang(muc) {
-    const s = (muc || []).map(m => (m.ma === 'dia' ? chu('bn684_dia', 'dĩa giấy bã mía') : chu('bn684_nia', 'nĩa gỗ')) + ' x' + m.sl).join(', ');
+  function chuTang(m) {
+    const s = (m.ma === 'dia' ? chu('bn684_dia', 'dĩa giấy bã mía') : chu('bn684_nia', 'nĩa gỗ')) + ' x' + m.sl;
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
   function theDon() {
     const anh = bn.anh || {}, ds = bn.dong;
+    const oAnh = ma => anh[ma] ? h('img', {src: anh[ma], alt: '', width: 52, height: 52, loading: 'lazy'}) : h('i', {class: 'bn6-anh-trong'});
     const dong = Array.isArray(ds) && ds.length ? ds.map((d, i) => {
       if (d.loai === 'banh') {
         const phu = (d.chiec || []).map(chuChiec).join(' / ');
         const du = !!st.xemDu[i];
-        return h('li', {class: 'bn6-mon'}, [anh[d.ma] ? h('img', {src: anh[d.ma], alt: '', width: 52, height: 52, loading: 'lazy'}) : h('i', {class: 'bn6-anh-trong'}),
+        return h('li', {class: 'bn6-mon'}, [oAnh(d.ma),
           h('div', {class: 'bn6-mon-chu'}, [h('b', d.ten + (d.sl > 1 ? ' x' + d.sl : '')),
             phu ? h('small', {class: {du}}, phu) : null,
             phu && phu.length > 48 && !du ? h('button', {type: 'button', class: 'bn6-gach', onClick: () => { st.xemDu = Object.assign({}, st.xemDu, {[i]: true}); }}, chu('bn684_xem_du', 'Xem đủ')) : null]),
           h('span', {class: 'tien'}, d.gia)]);
       }
-      if (d.loai === 'tang') return h('li', {class: 'bn6-mon tang'}, [h('div', {class: 'bn6-mon-chu'}, [h('b', chuTang(d.muc))]), h('span', {class: 'tien'}, chu('bn684_tang_kem', 'tặng kèm'))]);
-      return h('li', {class: 'bn6-mon ' + d.loai}, [h('div', {class: 'bn6-mon-chu'}, [h('b', d.ten + (d.sl > 1 ? ' x' + d.sl : ''))]), h('span', {class: 'tien'}, d.gia)]);
+      /* Dĩa, nĩa tặng kèm: mỗi món một dòng có ảnh, như màn đơn trong app (anh Việt 27/12/2026). */
+      if (d.loai === 'tang') return (d.muc || []).map(m => h('li', {class: 'bn6-mon tang'}, [oAnh(m.ma_mon), h('div', {class: 'bn6-mon-chu'}, [h('b', chuTang(m))]), h('span', {class: 'tien'}, chu('bn684_tang_kem', 'tặng kèm'))]));
+      return h('li', {class: 'bn6-mon ' + d.loai}, [oAnh(d.ma), h('div', {class: 'bn6-mon-chu'}, [h('b', d.ten + (d.sl > 1 ? ' x' + d.sl : ''))]), h('span', {class: 'tien'}, d.gia)]);
     }) : (bn.mon || []).map(m => h('li', {class: 'bn6-mon'}, [h('div', {class: 'bn6-mon-chu'}, [h('b', m.ten + ' x' + m.sl)]), h('span', {class: 'tien'}, m.thanh_tien)]));
     const k = st.tt || {};
     return h('section', {class: 'bn6-the', id: 'bn-don'}, [h('h2', chu('bn684_don_hang', 'ĐƠN HÀNG')), h('ul', {class: 'bn6-ds-mon'}, dong),
       h('dl', {class: 'bn6-tien'}, [
         bn.giam ? dong6(chu('bien_nhan_uu_dai', 'Ưu đãi') + (bn.uu_dai ? ' (' + bn.uu_dai + ')' : ''), bn.giam.replace(/^- /, '− '), 'giam') : null,
         dong6(chu('bien_nhan_06a446f5c', 'Phí giao'), giaTri(bn.phi_giao)),
-        dong6(chu('bien_nhan_9d5a6614c', 'Thanh toán'), giaTri(bn.thanh_toan))]),
+        k.trang_thai === 'cho_xn' || (k.the && k.ck) ? null : dong6(chu('bien_nhan_9d5a6614c', 'Thanh toán'), giaTri(bn.thanh_toan))]),
       h('div', {class: 'bn6-tong'}, [h('span', chu('bn684_tong', 'Tổng cộng')), h('b', giaTri(bn.tong))]),
       k.trang_thai === 'thieu' ? h('dl', {class: 'bn6-tien'}, [dong6(chu('bn684_da_tra', 'Đã trả'), k.da_thu_chu), dong6(chu('bn684_con_thieu', 'Còn thiếu'), k.con_chu, 'thieu')]) : null]);
   }
@@ -315,10 +337,14 @@ export function taoTrang(D, mt = {}) {
           h('button', {type: 'button', class: 'bn6-ma', id: 'bn-ma', onClick: chepMa, 'aria-label': chu('bn684_chep_ma', 'Chép mã đơn') + ' ' + bn.ma},
             st.daChep === 'ma' ? chu('bn684_da_chep_ma', 'Đã chép mã đơn') : bn.ma)]),
         tienTrinh(huy),
-        huy ? null : h('p', {class: 'bn-cau'}, buocMoi() === 2 && st.tt && st.tt.trang_thai === 'da_thu'
+        /* Đơn từ form chờ xác nhận: thẻ bên dưới đã nói đủ, anh Việt bỏ câu này 28/12/2026. */
+        huy || (st.tt && st.tt.trang_thai === 'cho_xn') ? null : h('p', {class: 'bn-cau'}, buocMoi() === 2 && st.tt && st.tt.trang_thai === 'da_thu'
           ? chu('bien_nhan_da_xac_nhan', 'The Vagabond đã nhận thanh toán và xác nhận đơn của quý khách.')
+          : st.tt && st.tt.da_xn && st.tt.trang_thai === 'cho'
+          ? chu('bn1145_da_xn', 'The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.')
           : chu('bien_nhan_' + (bn.dang_xac_nhan ? 'cho' : 'nhan'), bn.dang_xac_nhan ? 'Chúng tôi đã tiếp nhận yêu cầu và đang kiểm tra. Quý khách không cần đặt lại.' : 'The Vagabond đã nhận yêu cầu. Đơn được xác nhận sau khi quý khách thanh toán.')),
         huy ? null : theTraTien(),
+        huy ? null : theQua(),
         theNhan(),
         theDon(),
         ...veBanner(D.banner),

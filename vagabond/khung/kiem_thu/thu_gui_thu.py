@@ -61,6 +61,10 @@ def _():
 	la("thiếu @", es.hop_le("abc"), False)
 	la("miền không có chấm", es.hop_le("a@b"), False)
 	la("tên bọc địa chỉ hỏng", es.hop_le("Tên <s@v>"), False)
+	for x in ("a.b.@c.vn", ".a@c.vn", "a..b@c.vn", "a@-c.vn", "a@c..vn"):
+		la("Frappe từ chối nên phải bỏ trống: " + x, es.hop_le(x), False)
+	for x in ("a.b@c.vn", "a+b_c@d-e.com.vn", "A1@B2.VN"):
+		la("vẫn nhận: " + x, es.hop_le(x), True)
 	la("hai địa chỉ một ô", es.hop_le("a@b.com, c@d.com"), False)
 
 

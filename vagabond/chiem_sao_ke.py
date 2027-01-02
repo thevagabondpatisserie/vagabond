@@ -32,6 +32,8 @@ Ba phép ở dưới bịt cả ba, và kiểm thử được mà không cần s
 
 import re
 
+from vagabond import ma_bill, so_don_erp_thuan
+
 
 def ma_trong_dong(mo_ta, ds_ma_muon, mau):
 	"""Các mã KHÁC NHAU xuất hiện trong một dòng sao kê.
@@ -105,6 +107,17 @@ def gd_dung_hai_lan(dang_giu, da_co_chu):
 	return sorted(ra)
 
 
+def nha_duoc(dang_giu, tien, ma, can):
+	"""Bill đang giữ các dòng `dang_giu` có nhả được dòng `ma` mà vẫn đủ `can` không. THUẦN (v1271).
+
+	Khách sau quét mã QR của bill trước nên một mã nhận hai lần tiền, bill trước giữ cả hai. Thiếu số tiền
+	của bất kỳ dòng nào thì không nhả: không đoán."""
+	con = [x for x in tach_gd("\n".join(str(x or "") for x in (dang_giu or []))) if x != ma]
+	if ma not in (dang_giu or []) or not con or any(x not in (tien or {}) for x in con):
+		return False
+	return float(can or 0) > 0 and sum(float(tien[x] or 0) for x in con) >= float(can) - 1
+
+
 def cong_tien(dong, ds_ma_muon, mau):
 	"""Cộng tiền theo mã, bỏ qua dòng nhập nhằng. Phép THUẦN của cả hai luồng.
 
@@ -131,6 +144,70 @@ def cong_tien(dong, ds_ma_muon, mau):
 		if g.get("ten") and g["ten"] not in o["gd"]:
 			o["gd"].append(g["ten"])
 	return theo_ma, bo_qua
+
+
+def ghi_nhieu_ma(mo_ta):
+	"""Một lần chuyển có ghi hơn một mã khác nhau không: bill với bill, hay bill với đơn đặt trước. THUẦN."""
+	chu = str(mo_ta or "").upper()
+	return len(set(ma_bill.RE_MA.findall(chu)) | set(so_don_erp_thuan.RE_MA.findall(chu)) | so_don_erp_thuan.ma_so_trong(chu)) > 1
+
+
+def danh_dau_nhieu_ma(theo_ma, bo_qua, dong):
+	"""v1197: ghi thêm vào từng mã phần tiền RÕ, tại chỗ. THUẦN.
+
+	cong_tien chỉ nhận ra mã thứ hai khi mã đó cũng đang được hỏi. Hỏi một mã thì dòng
+	"MÃ-A MÃ-B" được cộng trọn cho A. `nhan`, `gd` giữ nguyên cho cửa ghi sổ; chỗ BÁO đã đủ
+	tiền và chỗ tự chốt bill đọc ba khoá này qua `phan_ro`:
+	  ro        tiền của các dòng chỉ ghi một mã
+	  gd_ro     tên các dòng đó
+	  nhieu_ma  1 khi có dòng ghi hơn một mã
+	"""
+	ro = {g.get("ten"): float(g.get("tien") or 0) for g in dong or [] if not ghi_nhieu_ma(g.get("mo_ta"))}
+	for o in theo_ma.values():
+		o["gd_ro"] = [t for t in o["gd"] if t in ro]
+		o["ro"] = sum(ro[t] for t in o["gd_ro"])
+		o["nhieu_ma"] = 1 if len(o["gd_ro"]) < len(o["gd"]) else 0
+	for b in bo_qua or []:
+		for m in b.get("ma") or []:
+			theo_ma.setdefault(m, {"nhan": 0.0, "so_gd": 0, "gd": [], "ro": 0.0, "gd_ro": []})["nhieu_ma"] = 1
+	return theo_ma
+
+
+def tien_theo_tk(ds_gd):
+	"""[(Bank Account, số tiền)] của các giao dịch ngân hàng đã khớp một bill."""
+	import frappe
+
+	ds_gd = tach_gd("\n".join(str(x or "") for x in (ds_gd or [])))
+	if not ds_gd:
+		return []
+	return [(r[0], r[1]) for r in frappe.db.sql(
+		"select bank_account, deposit from `tabBank Transaction` where name in %(ds)s", {"ds": tuple(ds_gd)})]
+
+
+def phan_ro(g):
+	"""(tiền rõ, các dòng rõ, có dòng ghi nhiều mã không). Kết quả từ đường khớp khác không có dấu thì coi là rõ. THUẦN."""
+	g = g or {}
+	if "ro" not in g:
+		return float(g.get("nhan") or 0), list(g.get("gd") or []), 0
+	return float(g["ro"] or 0), list(g.get("gd_ro") or []), int(g.get("nhieu_ma") or 0)
+
+
+def co_dong_chua_ro(dong, ma_tham_chieu):
+	"""Trong các dòng sao kê một bill sẽ nhận có dòng nào chưa rõ của bill nào không. THUẦN.
+
+	dong: [(nội dung, số tham chiếu ngân hàng)]. Dòng ghi hơn một mã là chưa rõ, trừ khi người đã gắn tay đúng số
+	tham chiếu của dòng đó vào bill: gắn tay là đã đối soát (luật 29/12/2026)."""
+	ma = re.sub(r"\s+", "", str(ma_tham_chieu or "")).upper()
+	return any(ghi_nhieu_ma(mo_ta) and not (ma and re.sub(r"\s+", "", str(so or "")).upper() == ma) for mo_ta, so in dong or [])
+
+
+def tien_so_don(theo_don, r, nhieu_ma):
+	"""Tiền dò theo ô số đơn của một bill. Bill quầy mang chính mã bill ở ô đó, nên đường này đọc lại đúng những
+	dòng đường mã bill đã đọc. v1197: khoản tiền ghi hai mã thì bỏ, không để nó báo đủ thay (issue #1202). THUẦN."""
+	don = str(r.get("custom_pancake_display_id") or "").strip()
+	if nhieu_ma and ma_bill.RE_MA.fullmatch(don.upper()):
+		return {}
+	return (theo_don or {}).get(don) or {}
 
 
 # ------------------------------------------------- chon duong khop cho mot bill

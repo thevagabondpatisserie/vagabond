@@ -38,7 +38,16 @@
   "sua_duyet_luc",
   "phan_sua_duyet",
   "goc_truoc_sua",
-  "y_tuong"
+  "y_tuong",
+  "sb4",
+  "mon",
+  "khong_gan_mon",
+  "han_kieu",
+  "han_ngay",
+  "cb4",
+  "nguon_story",
+  "dang_tay",
+  "link_gan"
  ],
  "fields": [
   {
@@ -261,10 +270,71 @@
    "label": "Viết từ ý tưởng",
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "sb4",
+   "fieldtype": "Section Break",
+   "label": "Kho story"
+  },
+  {
+   "fieldname": "mon",
+   "fieldtype": "Table",
+   "label": "Món trong hình",
+   "options": "Vagabond Bai Dang Mon",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khong_gan_mon",
+   "fieldtype": "Check",
+   "label": "Không gắn món",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "han_kieu",
+   "fieldtype": "Select",
+   "label": "Hạn dùng lại",
+   "options": "Chưa kiểm\nDùng tới ngày\nDùng quanh năm",
+   "default": "Chưa kiểm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "han_ngay",
+   "fieldtype": "Date",
+   "label": "Dùng lại tới ngày",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "nguon_story",
+   "fieldtype": "Link",
+   "label": "Dùng lại từ story",
+   "options": "Vagabond Bai Dang",
+   "read_only": 1,
+   "search_index": 1,
+   "description": "Bài gốc đầu tiên của hình này, để đếm số lần đã đăng."
+  },
+  {
+   "fieldname": "dang_tay",
+   "fieldtype": "Check",
+   "label": "Đăng tay để gắn sticker",
+   "default": "0",
+   "read_only": 1,
+   "description": "Tích là hệ thống không tự đăng, tới giờ chỉ nhắn Marketing."
+  },
+  {
+   "fieldname": "link_gan",
+   "fieldtype": "Data",
+   "label": "Link cần gắn",
+   "length": 500,
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-22 18:00:00.000000",
+ "modified": "2026-12-31 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Bai Dang",

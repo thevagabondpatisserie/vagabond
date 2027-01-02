@@ -34,7 +34,7 @@ def _khong_tang():
 	p = {"name": "TQV-GIA-9", "dot": "MONMOI-GIA", "dot_trang_thai": "Dang chay", "khach": "KH-GIA", "tt_tang": "Chua tang"}
 	la("hoá đơn quà tay: phiếu đợt thường hợp lệ", q.loi_phieu(dict(p, dot_dip="Giang sinh"), "KH-GIA"), [])
 	loi = q.loi_phieu(dict(p, dot_dip="Mon moi"), "KH-GIA")
-	la("hoá đơn quà tay: phiếu đợt Món mới bị chặn, chỉ đường lên đơn bán", (len(loi), "Chat tư vấn khách" in (loi or [""])[0]), (1, True))
+	la("hoá đơn quà tay: phiếu đợt Món mới bị chặn, chỉ đường lên đơn bán", (len(loi), "Madeleine" in (loi or [""])[0]), (1, True))
 
 
 @ca("v914: số Zalo chỉ khi là số chính chủ của khách; số trợ lý thì không trả số, không link, có cảnh báo")
@@ -62,7 +62,7 @@ def _cau():
 	c = cau_mon_moi("Cô", "Lan Giả", ["Bánh Giả"])
 	la("câu có chào đúng người, tên món, hỏi giữ bánh", c,
 		"Dạ em chào Cô Lan Giả ạ.\nVagabond vừa ra Bánh Giả, em gửi Cô xem ảnh trước ạ.\n"
-		"Cô thích thì nhắn em giữ bánh, tiệm giao tận nơi cho Cô nhé.")
+		"Cô thích thì nhắn em giữ bánh, The Vagabond giao tận nơi cho Cô nhé.")
 	la("chưa có món vẫn ra câu", "Vagabond vừa ra món mới, em gửi" in cau_mon_moi("", "", []), True)
 
 

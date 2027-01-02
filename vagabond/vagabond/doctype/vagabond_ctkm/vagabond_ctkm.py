@@ -90,6 +90,19 @@ class VagabondCTKM(Document):
 		if self.cach_thuc in ("Tang mon", "Mua X tang Y") and not uu_dai:
 			frappe.throw("Chương trình tặng món thì phải khai món được tặng ở vai trò Ưu đãi.")
 
+		# --- may tu them vao don dat (v1161) ---
+		if cint(self.get("tu_them")):
+			from vagabond import qua_tang_don
+
+			for d in uu_dai:
+				d.kieu_giam = "Tang mien phi"
+			ma = [d.item_code for d in uu_dai]
+			loi = qua_tang_don.loi_khai(self.as_dict(), {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", ma or [""]]},
+				fields=["name", "disabled", "is_sales_item"], limit_page_length=0)})
+			# Tắt chương trình thì luôn tắt được, kể cả khi món tặng đã ngưng dùng.
+			if loi and cint(self.bat):
+				frappe.throw(loi)
+
 		# --- pham vi mon ---
 		if self.pham_vi == "Nhom mon chi dinh" and not (self.nhom_mon or "").strip():
 			frappe.throw("Chọn phạm vi Nhóm món chỉ định thì phải liệt kê nhóm món.")
@@ -122,6 +135,42 @@ class VagabondCTKM(Document):
 				self.vi_so_lan = "Mot lan"
 			if self.vi_dip == "Moi luc" and cint(self.get("vi_han_ngay")) <= 0:
 				self.vi_han_ngay = 30
+
+		# --- qua tren ma QR (v1218) ---
+		from vagabond import qua_qr_thuan
+
+		if not self.get("qr_che_do"):
+			self.qr_che_do = "Tat"
+		if qua_qr_thuan.dang_mo(self):
+			for d in uu_dai:
+				d.kieu_giam = "Tang mien phi"
+			if cint(self.get("qr_quet_ngay")) <= 0:
+				self.qr_quet_ngay = 30
+			if cint(self.get("vi_han_ngay")) <= 0:
+				self.vi_han_ngay = 30
+			loi = qua_qr_thuan.loi_khai(self.as_dict())
+			if loi and cint(self.bat):
+				frappe.throw(loi)
+			# Chỉ tính đơn đặt từ lúc bật: bật hôm nay không phát quà cho đơn cũ.
+			cu = self.get_doc_before_save()
+			if not self.get("qr_tu_luc") or not cu or cu.get("qr_che_do") != self.qr_che_do or not cint(cu.get("bat")):
+				self.qr_tu_luc = frappe.utils.now_datetime()
+
+		# --- ho chieu banh (v1219) ---
+		from vagabond import ho_chieu_thuan
+
+		if not self.get("hc_che_do"):
+			self.hc_che_do = "Tat"
+		if ho_chieu_thuan.dang_mo(self):
+			for d in uu_dai:
+				d.kieu_giam = "Tang mien phi"
+			if cint(self.get("vi_han_ngay")) <= 0:
+				self.vi_han_ngay = 30
+			if not self.get("hc_tu_ngay"):
+				self.hc_tu_ngay = frappe.utils.nowdate()
+			loi = ho_chieu_thuan.loi_khai(self.as_dict())
+			if loi and cint(self.bat):
+				frappe.throw(loi)
 
 		# --- thoi gian ---
 		if self.tu_ngay and self.den_ngay and str(self.den_ngay) < str(self.tu_ngay):

@@ -114,9 +114,11 @@ var ctx = {
   htkGuiMon: function (el, ht, o, mo, tim) { lam.push('gui_mon:' + tim); }, htkChen: function (ta, c) { lam.push('chen:' + c); },
   htkGuiForm: function () { lam.push('gui_form'); }, htkGuiQrNhanh: function () { lam.push('gui_qr'); }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
-vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien'].map(cat).join('\n') +
+require('./loc_gon_that.js')(ctx);
+vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDsLoc', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong', 'htkVePhiSi',
+  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkTenTran', 'htkNhanGoi', 'htkHangGoi', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkComboCung', 'htkComboChu', 'htkComboHtml', 'htkComboTuMay', 'htkQuaTangHtml', 'htkDoiMonQua', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien'].map(cat).join('\n') +
   '\n' + dongVar('HTK_IC_VIEC') + ['htkHangLoai', 'htkNutLoai', 'htkGoiYHtml', 'htkLamViec', 'htkNgayVn', 'htkNgay'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkOTim = htkOTim; this.htkGop3 = htkGop3; this.htkGhepAi = htkGhepAi; this.htkBoSua = htkBoSua; this.htkDoiAi = htkDoiAi; this.htkApDoi = htkApDoi;' +
   'this.htkHangLoai = htkHangLoai; this.htkNutLoai = htkNutLoai; this.htkGoiYHtml = htkGoiYHtml; this.htkLamViec = htkLamViec; this.htkApTuDien = htkApTuDien; this.htkKhoaNhap = htkKhoaNhap;', ctx);

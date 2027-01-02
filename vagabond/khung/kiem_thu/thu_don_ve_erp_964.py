@@ -174,7 +174,7 @@ def _sau_van_don():
 
 	viec = []
 
-	def ruot(ngay, den=None, don=None):
+	def ruot(ngay, den=None, don=None, nha_khoa=None):
 		don.append({"id": "P1"})
 		viec.append("vd")
 		return {"them": 1}

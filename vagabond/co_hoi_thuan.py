@@ -19,6 +19,7 @@ suy lý do từ im lặng (#760 M01).
 import datetime
 import json
 import re
+import unicodedata
 
 QUY_TAC = {
 	"m01_chat": {"ten": "Chat khách chưa chốt", "nguon": "Chat",
@@ -58,6 +59,11 @@ GIAI_DOAN_CHOT = ("Lên đơn", "Thanh toán")
 GIO_IM_MAC_DINH = 4
 TRAN_MAC_DINH = 2  # lần liên hệ tối đa một khách trong 7 ngày, gộp mọi chiến dịch
 CUA_SO_GIO = 72  # chỉ xét sự kiện trong 72 giờ gần nhất: dữ liệu cũ không kích hoạt
+# v1214 (anh Việt 29/12/2026 hỏi "khách chưa chốt thì phải xử lý sao"): màn đếm 160 khách mà phần lớn đã trả tiền
+# hoặc đã quá giờ kênh cho nhắn. Đọc tin TIỆM gửi trong chừng này giờ trước lúc khách im để biết đã trả tiền chưa.
+GIO_DOC_TIN = 72
+# Mã đơn web huỷ bên Pancake (doi_chieu_don_web.LY_DO_HUY): Sales hoặc khách huỷ, không phải hệ thống từ chối.
+MA_NGUOI_HUY = ("pancake_da_huy",)
 GIO_GUI = (8, 21)  # khung giờ được liên hệ, giờ Việt Nam
 
 
@@ -173,7 +179,7 @@ def web_bi_tu_choi(d, moc):
 	if not moc or (d.get("trang_thai") or "") != "Da huy":
 		return False, None
 	ma = (d.get("ly_do") or "").strip()
-	if not ma:
+	if not ma or ma in MA_NGUOI_HUY:
 		return False, None
 	luc = ngay_gio(d.get("modified")) or ngay_gio(d.get("creation"))
 	if not luc or luc < moc:
@@ -264,6 +270,74 @@ def nguon_chat_doi(ch, ht):
 	return ""
 
 
+_SO_TIEN = r"\d[\d.,]*\s*(?:đồng|đ|₫|vnđ|vnd|k)\b"
+# Tin tự động ghi số tiền chen giữa: "đã nhận 780.000 đ thanh toán cho đơn hàng" (tin_tu_dong_thuan, mẫu nhan_tien).
+_DA_NHAN_TIEN = re.compile(r"thanh toán thành công|đã nhận (?:được |đủ )?(?:" + _SO_TIEN + r"|(?:thanh toán|chuyển khoản|tiền)\b)")
+_BAO_HUY = re.compile(r"(?:đơn hàng|đơn)\b[^.!?\n]{0,60} đã được h(?:uỷ|ủy)\b")
+_BAO_LEN_DON = re.compile(r"xin xác nhận đơn hàng")
+_XIN_TIEN = re.compile(r"link (?:để )?thanh toán|thông tin thanh toán|phiếu đặt bánh đã điền|quét mã|mã qr|thanh toán cho đơn hàng|tổng đơn|tổng tiền|số tài khoản")
+_CHUA_CHAC = re.compile(r"(?:chưa|khi|nếu|đang chờ)[^.!?,;\n]{0,20}$")
+
+
+def _bao_da_nhan_tien(chu):
+	"""Câu này báo tiền ĐÃ về, không phải "chưa nhận được", "sau khi thanh toán thành công"."""
+	return any(not _CHUA_CHAC.search(chu[:m.start()]) for m in _DA_NHAN_TIEN.finditer(chu))
+
+
+# Khách hỏi mua tiếp sau khi lần trước đã xong: là lần mua mới, đơn cũ và tiền cũ không còn nói gì về nó.
+_MUA_TIEP = re.compile(
+	r"(?:đặt|mua|lấy|làm) (?:thêm|tiếp|nữa)|thêm (?:\d+|một|hai|cái|bánh|hộp|ổ)\b(?! (?:phút|tiếng|giờ|ngày))"
+	r"|muốn (?:đặt|mua)(?! lại (?:giờ|lịch|địa chỉ))|(?:đặt|mua|lấy) lại(?! (?:giờ|lịch|địa chỉ|tiền|hoá đơn|hóa đơn))"
+	r"|đặt (?:\d+|một|bánh|hộp|ổ)\b|còn bánh|bao nhiêu(?! (?:phút|tiếng|giờ|ngày|hôm|lâu|km|cây|nữa))|giá sao|xin giá")
+# "Hôm qua mình đặt 2 hộp", "đã mua thêm": kể lại lần cũ, không phải lần mới.
+_KE_LAI = re.compile(r"(?:^|\W)(?:đã|vừa|mới|hôm qua|hồi nãy|lúc nãy)[^.!?,;\n]{0,12}$")
+
+
+def _hoi_mua_tiep(chu):
+	"""Khách đang hỏi mua lần mới, không phải hỏi giờ giao ("còn bao nhiêu phút nữa") hay kể lại đơn cũ."""
+	return any(not (m[0][:3] in ("đặt", "mua", "lấy", "làm") and _KE_LAI.search(chu[:m.start()])) for m in _MUA_TIEP.finditer(chu))
+
+
+GIO_GUI_LINK = 2  # link thanh toán gửi trong chừng này giờ sau khi lên đơn là link của chính đơn đó
+
+
+def da_mua_xong(tin, don=()):
+	"""Lần mua gần nhất trong đoạn chat đã xong chưa. THUẦN.
+
+	tin: [{chieu, nguon, noi_dung, trang_thai, luc}] theo thời gian, tới lúc khách im; don: lúc lên của các đơn còn hiệu lực.
+	Đi theo thời gian, sự kiện SAU thắng (Codex #1232: khách mua lần hai trong cùng hội thoại vẫn là cơ hội mới):
+	  - có đơn, hoặc tiệm báo đã nhận tiền: xong;
+	  - tiệm xin tiền sau khi đã nhận tiền, hoặc khách hỏi mua tiếp: lại chưa xong. Link gửi ngay sau khi lên đơn là của đơn đó.
+	  - tiệm báo huỷ đơn mà không còn đơn nào hiệu lực: chưa xong.
+	Bỏ tin trợ lý (không xác nhận được tiền), tin gửi lỗi, và lời khách tự nói đã chuyển: phải có tiệm xác nhận."""
+	viec = [(ngay_gio(l), 0, None) for l in don or () if ngay_gio(l)]
+	cuoi = datetime.datetime.min
+	for t in tin or ():
+		cuoi = ngay_gio(t.get("luc")) or cuoi
+		viec.append((cuoi, 1, t))
+	xong, len_don, co_don = False, None, False
+	for luc, _loai, t in sorted(viec, key=lambda v: v[:2]):
+		if t is None:
+			xong, len_don, co_don = True, luc, True
+			continue
+		chu = unicodedata.normalize("NFC", str(t.get("noi_dung") or "")).lower()
+		if (t.get("chieu") or "") == "Vào":
+			if _hoi_mua_tiep(chu):
+				xong, len_don = False, None
+			continue
+		if (t.get("chieu") or "") != "Ra" or (t.get("nguon") or "") == "Trợ lý" or (t.get("trang_thai") or "") in ("Chờ duyệt", "Lỗi", "Đã bỏ"):
+			continue
+		if _BAO_HUY.search(chu):
+			xong = xong and co_don  # tiền đã nhận là của đơn vừa huỷ; còn đơn khác hiệu lực thì vẫn là đã mua
+		elif _BAO_LEN_DON.search(chu):
+			pass  # tin gửi lại khi sửa đơn: đã có đơn trong `don` nói thay
+		elif _bao_da_nhan_tien(chu):
+			xong, len_don = True, None
+		elif _XIN_TIEN.search(chu) and not (len_don and luc - len_don <= datetime.timedelta(hours=GIO_GUI_LINK)):
+			xong = False
+	return xong
+
+
 # ---------------------------------------------------------------- kiểm trước khi liên hệ
 
 
@@ -328,14 +402,14 @@ def trong_khoang(mo_luc, khoang, bay_gio):
 
 def loc_hom_nay(dong, tt, nguon, khoang, tim, bay_gio):
 	"""Lọc và xếp: Cần xử lý trước, trong đó mức Cao trước, giá trị ước tính lớn trước, mới trước."""
+	from vagabond.bo_loc_thuan import khop_loc
+
 	tu = re.sub(r"\s+", " ", (tim or "").strip().lower())
 	ra = []
 	for r in dong or []:
 		if not trong_khoang(r.get("mo_luc"), khoang, bay_gio):
 			continue
-		if tt and r.get("trang_thai") != tt:
-			continue
-		if nguon and r.get("nguon") != nguon:
+		if not khop_loc(tt, r.get("trang_thai")) or not khop_loc(nguon, r.get("nguon")):
 			continue
 		c = " ".join(str(r.get(k) or "") for k in ("ten_khach", "sdt", "nguon", "ly_do_chu", "hanh_dong", "ket_qua")).lower()
 		if tu and tu not in re.sub(r"\s+", " ", c):

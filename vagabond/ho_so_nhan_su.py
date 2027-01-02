@@ -107,9 +107,10 @@ HAN_BO_SUNG_NGAY = 30
 SAP_HAN_BO_SUNG = 7
 # Tệp nhân viên tự tải sau khi hồ sơ đã duyệt mà nhầm: tự thay trong chừng này giờ, quá thì nhờ Kế toán.
 GIO_TU_THAY = 24
-# Anh Việt 12/12/2026: hồ sơ của giám đốc không bắt buộc bằng THPT và sơ yếu lý lịch. Chỉ hạ
-# Bắt buộc xuống Không bắt buộc; mục đang Ẩn vẫn ẩn; nhân viên khác giữ cài đặt chung.
-MIEN_GIAM_DOC = ("bang_thpt", "syll")
+# Anh Việt 12/12/2026: hồ sơ của giám đốc không bắt buộc bằng THPT và sơ yếu lý lịch. 27/12/2026: tắt luôn việc bắt
+# buộc hồ sơ với giám đốc, tức miễn mọi mục trừ KHOA_BB. Chỉ hạ xuống Không bắt buộc; mục đang Ẩn vẫn ẩn; nhân viên
+# khác giữ cài đặt chung.
+MIEN_GIAM_DOC = tuple(k for k in MUC_THEO_KHOA if k not in KHOA_BB)
 VAI_CHU_GIAM_DOC = {"Giám đốc", "AP Giám đốc"}
 
 
@@ -1152,7 +1153,13 @@ def _thieu_cua(doc):
 
 
 def nhac_cua(doc, cd=None):
-	"""v943: lời nhắc hoàn thiện hồ sơ của một hồ sơ (None khi đủ, hay giấy tờ đã xoá sau nghỉ việc)."""
+	"""v943: lời nhắc hoàn thiện hồ sơ của một hồ sơ (None khi đủ, hay giấy tờ đã xoá sau nghỉ việc). MỘT nguồn
+	cho thẻ ở Chấm công, Việc cần làm và tin quá hạn. v1101: hồ sơ của giám đốc thì không nhắc gì."""
+	return None if _chu_la_giam_doc(doc) else _con_bo_sung(doc, cd)
+
+
+def _con_bo_sung(doc, cd=None):
+	"""Phần còn bổ sung được, kể cả hồ sơ không bị nhắc: giám đốc vẫn tự mở hồ sơ xác nhận đồng ý, tải lại tệp."""
 	if int(doc.get("da_xoa_giay_to") or 0):
 		return None
 	cd = cd or _cd()
@@ -1188,7 +1195,7 @@ def nhac_cham_cong(ma):
 
 
 def _bo_sung(doc):
-	return co_bo_sung(doc.trang_thai, _la_chu(doc), nhac_cua(doc) if doc.trang_thai == DA_DUYET else None)
+	return co_bo_sung(doc.trang_thai, _la_chu(doc), _con_bo_sung(doc) if doc.trang_thai == DA_DUYET else None)
 
 
 def _phan_mo(doc, phan, cd=None):
@@ -1224,7 +1231,7 @@ def _cho_man(doc):
 	muc = muc_cua(doc, cd)
 	phan = tinh_phan(hs, muc)
 	nhac = nhac_cua(doc, cd)
-	bo_sung = co_bo_sung(tt, la_chu, nhac)
+	bo_sung = co_bo_sung(tt, la_chu, _con_bo_sung(doc, cd))
 	tai_lai = _tai_lai(doc, cd)
 	for p in phan:
 		p["sua"] = 1 if la_chu and (phan_sua_duoc(tt, p["k"], tra) or (bo_sung and (p["thieu"] or p["thieu_han"]))) else 0
@@ -1262,6 +1269,7 @@ def _cho_man(doc):
 		"nguoi_duyet_chu": "Phòng Nhân sự" if _co_tk_pns() else "Kế toán hoặc giám đốc",
 		# v889 (anh Việt 17/12/2026): bàn giao tài sản xong thì hồ sơ có tài sản đang giữ, bấm sang máy.
 		"tai_san": _tai_san(doc),
+		"phieu_phat": _phieu_phat(doc),
 		# v917: phần Công việc ở tiệm của hồ sơ mời bằng số (None khi không có).
 		"cong_viec": _cong_viec_cho_man(doc, tt, tra, la_chu, bo_sung),
 		# v944: hồ sơ đã duyệt, chính chủ tự sửa liên hệ và gửi tài khoản nhận lương mới (lich_su_ns).
@@ -1289,6 +1297,18 @@ def _cong_viec_cho_man(doc, tt, tra, la_chu, bo_sung=False):
 		ra["chon"] = {"bo_phan": mnv._ds_bo_phan(), "diem": [{"k": k, "ten": t} for k, t in mnv._diem_co().items()],
 			"loai_nv": list(mnv.LOAI_NV)}
 	return ra
+
+
+def _phieu_phat(doc):
+	"""v1273: phiếu phạt đã duyệt, chỉ chính chủ thấy ở hồ sơ của mình; quản lý xem ở Biến động nhân sự."""
+	if not _la_chu(doc) or not doc.nhan_vien:
+		return []
+	try:
+		from vagabond import phieu_phat_ns
+		return phieu_phat_ns.cua_nguoi(doc.nhan_vien)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "ho_so_nhan_su: phiếu phạt")
+		return []
 
 
 def _tai_san(doc):
@@ -1781,6 +1801,39 @@ def tra_lai(ma=None, phan=None, ly_do=None, ban_luu=None):
 	return _cho_man(doc)
 
 
+def tai_khoan_nv(ds_nv):
+	"""Tài khoản app đang bật của từng nhân viên: {mã nhân viên: tài khoản}. Đọc hồ sơ nhân sự trước (hồ sơ mới
+	nhất thắng), rồi mới tới user_id, vì _tao_nhan_vien cố ý để trống user_id."""
+	ds_nv = [x for x in ds_nv or [] if x] or [""]
+	ra = {e.name: e.user_id for e in frappe.get_all("Employee", filters={"name": ["in", ds_nv], "user_id": ["is", "set"]},
+		fields=["name", "user_id"], limit_page_length=0)}
+	ra.update({h.nhan_vien: h.nguoi_dung for h in frappe.get_all(DT, filters={"nhan_vien": ["in", ds_nv], "nguoi_dung": ["is", "set"]},
+		fields=["nhan_vien", "nguoi_dung"], order_by="creation asc", limit_page_length=0)})
+	bat = set(frappe.get_all("User", filters={"name": ["in", list(ra.values()) or [""]], "enabled": 1}, pluck="name", limit_page_length=0))
+	return {nv: u for nv, u in ra.items() if u in bat}
+
+
+def nv_cua_tk(u):
+	"""Mã nhân viên đang làm đứng tên tài khoản này, hồ sơ mới nhất đứng đầu. Ngược chiều với tai_khoan_nv và luôn
+	khớp với hàm đó: chỉ trả người mà tai_khoan_nv cũng chỉ về đúng tài khoản này."""
+	if not u:
+		return []
+	nv = frappe.get_all(DT, filters={"nguoi_dung": u, "nhan_vien": ["is", "set"]}, pluck="nhan_vien", order_by="creation desc", limit_page_length=0)
+	con = frappe.get_all("Employee", filters={"status": "Active"}, or_filters={"name": ["in", nv or [""]], "user_id": u}, pluck="name", limit_page_length=0)
+	tk = tai_khoan_nv(con)
+	return [x for x in dict.fromkeys(nv + sorted(con)) if tk.get(x) == u]
+
+
+def bo_phan_cua_tk(u):
+	"""Bộ phận của nhân viên đang làm đứng tên tài khoản này, "" nếu không có."""
+	if not u:
+		return ""
+	nv = frappe.get_all(DT, filters={"nguoi_dung": u, "nhan_vien": ["is", "set"]}, pluck="nhan_vien", order_by="creation desc", limit_page_length=0)
+	bp = {e.name: e.department for e in frappe.get_all("Employee", filters={"status": "Active"}, or_filters={"name": ["in", nv or [""]], "user_id": u},
+		fields=["name", "department"], limit_page_length=0)}
+	return next((bp[x] for x in nv + sorted(bp) if bp.get(x)), "")
+
+
 def _tao_nhan_vien(doc):
 	"""Hồ sơ Nhân viên (Employee) của ERPNext, tạo một lần. Chỉ ghi ô Employee bắt buộc
 	và bộ phận, không ghi giấy tờ, số tài khoản. Không gắn user_id: gắn thì ERPNext tự thêm
@@ -1963,7 +2016,10 @@ def _chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban):
 	# v900: gói máy tự xếp cho email sai được gỡ (để bước dưới còn tắt được tài khoản đó), email
 	# đúng được xếp gói theo bộ phận như lúc mời.
 	from vagabond.nguoi_dung import thu_goi_tu_dong
-	for cau in (thu_goi_tu_dong(cu) if cu and cu != nguoi else "", _xep_goi(nguoi, co_ban.get("bo_phan") or doc.bo_phan)):
+	# Ngừng cấp bù (đã từng áp dụng quyền theo bộ phận) chỉ chặn CẤP thêm. Thu ở email sai vẫn
+	# phải làm, không thì tài khoản mời nhầm còn bật và còn quyền (Codex, PR 1125).
+	thu = thu_goi_tu_dong(cu) if cu and cu != nguoi else ""
+	for cau in (thu, _xep_goi(nguoi, co_ban.get("bo_phan") or doc.bo_phan)):
 		if cau:
 			_ghi_nk(doc, "Gói quyền theo bộ phận", cau)
 	# Codex #686: quyền chức vụ quản lý cấp lúc mời đi theo tài khoản đúng.
@@ -2109,13 +2165,14 @@ def viec(nguoi, vai, chi_ma=None):
 		"ung_vien", "onboard", "kham_sk_het_han", "chung_chi", "nguon"]
 	ra, da = [], set()
 
-	def them(r, nhom, phu, tt, mo, ngay=None):
+	def them(r, nhom, phu, tt, mo, ngay=None, ben_cho=""):
 		if (r.name, nhom) in da:
 			return
 		da.add((r.name, nhom))
 		d = vtd.dong_viec("ho_so_nv", r.name, nhom, phu, str(ngay or r.ngay_bat_dau or "")[:10], False)
 		d["tt"] = tt
 		d["mo"] = mo
+		d["ben_cho"] = ben_cho
 		d["ung_vien"] = r.ung_vien
 		d["onboard"] = r.onboard
 		ra.append(d)
@@ -2176,7 +2233,7 @@ def viec(nguoi, vai, chi_ma=None):
 			for ten, hh in giay_sap_het_han(hs, cd["nhac_het_han_ngay"], hn):
 				ai = "" if r.nguoi_dung == nguoi else (r.ho_ten or "") + " · "
 				them(r, "Giấy tờ sắp hết hạn: %s" % ten, "%shết hạn %s" % (ai, _dmy(hh)),
-					"qua_han" if _ngay(hh) < hn else "sap_han", "ho_so", hh)
+					"qua_han" if _ngay(hh) < hn else "sap_han", "ho_so", hh, ben_cho="Kế toán" if ai else "")
 	return ra
 
 

@@ -75,6 +75,9 @@ NGAN_NHAT_MO_TA = 20
 
 # Tài khoản chi phí nhân viên, cộng vào giá vốn thành prime cost.
 TK_NHAN_VIEN = ("622", "6411", "6421")
+# v1046: đơn vị trả lương thuê ngoài. Hoá đơn của họ hạch toán vào dịch vụ mua ngoài (6277, 6417,
+# 6427) nên TK_NHAN_VIEN không thấy, chi phí nhân viên ra 0. Tìm theo tên nhà cung cấp.
+NCC_LUONG = "adecco"
 
 KY_DONG_TIEN = (7, 30)
 
@@ -976,6 +979,39 @@ def _gl_ky(tu, den):
 	return [{"so_hieu": x[0], "loai": x[1], "co_tru_no": flt(x[2])} for x in r]
 
 
+def them_luong_ncc(ky, luong_ncc):
+	"""THUẦN: cộng lương trả qua đơn vị thuê ngoài vào chi phí nhân viên của bảng lãi lỗ.
+
+	Lãi không đổi: khoản này đã nằm trong chi phí. Tháng chưa có đồng lương nào thì prime cost
+	để trống (màn ghi "chưa có"), không lấy food cost làm prime cost."""
+	nv = flt(ky["nhan_vien"]) + flt(luong_ncc)
+	return dict(ky, nhan_vien=round(nv, 2), luong_ncc=round(flt(luong_ncc), 2),
+		prime_cost=ti_le(flt(ky["gia_von"]) + nv, ky["doanh_thu_thuan"]) if nv else None)
+
+
+def _luong_ncc(thang, chi_hd=None):
+	"""Lương của tháng theo hoá đơn đơn vị trả lương (tiền trước thuế). Hoá đơn tháng này thường
+	ghi sổ đầu tháng sau, nên đọc theo kỳ ghi trên hoá đơn. Dòng đã vào TK_NHAN_VIEN thì bỏ, sổ cái
+	đếm rồi. chi_hd: chỉ đọc các hoá đơn này (ca kiểm)."""
+	from vagabond.bon_so_lai_thuan import ky_luong
+	tu, den = khoang_thang(thang)
+	r = frappe.db.sql("""select p.name, p.posting_date, p.remarks, i.description, i.base_net_amount, a.account_number
+		from `tabPurchase Invoice Item` i join `tabPurchase Invoice` p on p.name=i.parent
+		left join `tabAccount` a on a.name=i.expense_account
+		where p.docstatus=1 and p.posting_date between %s and %s and lower(p.supplier_name) like %s""",
+		(str(tu), str(den + timedelta(days=190)), "%" + NCC_LUONG + "%"), as_dict=1)
+	return sum(flt(x.base_net_amount) for x in r
+		if (chi_hd is None or x.name in chi_hd) and not la_tk_nhan_vien(x.account_number)
+		and ky_luong("%s %s" % (x.description or "", x.remarks or ""), x.posting_date) == thang)
+
+
+def ky_lai_lo(thang, hom):
+	"""Bảng lãi lỗ một tháng (tới hom nếu tháng đang chạy), đã cộng lương thuê ngoài. MỘT cửa cho màn
+	Lãi lỗ tháng, Tỉ lệ giá vốn và khối Bốn số lãi. Không kiểm quyền."""
+	tu, den = khoang_thang(thang)
+	return them_luong_ncc(lai_lo(_gl_ky(tu, min(den, hom))), _luong_ncc(thang))
+
+
 @frappe.whitelist()
 def lai_lo_thang(thang=""):
 	"""Màn Lãi lỗ tháng, kèm tháng trước để so."""
@@ -983,10 +1019,20 @@ def lai_lo_thang(thang=""):
 	hom = getdate(nowdate())
 	t = doc_thang(thang, hom)
 	tt = thang_truoc(t)
-	tu, den = khoang_thang(t)
-	tu2, den2 = khoang_thang(tt)
-	return {"thang": t, "thang_truoc": tt, "dang_chay": 1 if den >= hom else 0,
-		"ky": lai_lo(_gl_ky(tu, min(den, hom))), "ky_truoc": lai_lo(_gl_ky(tu2, den2))}
+	return {"thang": t, "thang_truoc": tt, "dang_chay": 1 if khoang_thang(t)[1] >= hom else 0,
+		"ky": ky_lai_lo(t, hom), "ky_truoc": ky_lai_lo(tt, hom)}
+
+
+def dong_huy(tu, den, phieu=None):
+	"""Từng dòng hàng xuất huỷ đã ghi sổ trong kỳ. MỘT nguồn cho tỉ lệ bánh huỷ và bảng hàng huỷ tuần.
+
+	phieu: danh sách phiếu cần đọc; None là mọi phiếu (ca bench truyền phiếu của ca, #592)."""
+	return frappe.db.sql("""select e.name phieu, e.creation lap, e.vgb_ly_do_huy ly_do, d.s_warehouse kho,
+			d.item_code ma, d.item_name ten, d.transfer_qty sl, d.stock_uom dvt, d.basic_amount tien
+		from `tabStock Entry Detail` d join `tabStock Entry` e on e.name=d.parent
+		where e.docstatus=1 and e.posting_date between %s and %s and e.purpose='Material Issue'
+		and coalesce(e.vgb_ly_do_huy,'')!=''""" + (" and e.name in %s" if phieu is not None else ""),
+		(str(tu), str(den)) + ((tuple(phieu) or ("",),) if phieu is not None else ()), as_dict=True)
 
 
 def _hao_hut_so(tu, den):
@@ -999,11 +1045,10 @@ def _hao_hut_so(tu, den):
 		where e.docstatus=1 and e.posting_date between %s and %s and d.s_warehouse is not null and d.s_warehouse!=''
 		and (e.purpose='Manufacture' or (e.purpose='Material Issue' and coalesce(e.vgb_ly_do_huy,'')=''))
 		group by d.s_warehouse""", (str(tu), str(den)))
-	huy = frappe.db.sql("""select d.s_warehouse, sum(d.basic_amount) from `tabStock Entry Detail` d
-		join `tabStock Entry` e on e.name=d.parent
-		where e.docstatus=1 and e.posting_date between %s and %s and e.purpose='Material Issue'
-		and coalesce(e.vgb_ly_do_huy,'')!='' group by d.s_warehouse""", (str(tu), str(den)))
-	return {x[0]: flt(x[1]) for x in kk}, {x[0]: flt(x[1]) for x in dung}, {x[0]: flt(x[1]) for x in huy}
+	huy = {}
+	for x in dong_huy(tu, den):
+		huy[x["kho"]] = huy.get(x["kho"], 0.0) + flt(x["tien"])
+	return {x[0]: flt(x[1]) for x in kk}, {x[0]: flt(x[1]) for x in dung}, huy
 
 
 @frappe.whitelist()
@@ -1014,7 +1059,7 @@ def ti_le_thang(thang=""):
 	t = doc_thang(thang, hom)
 	tu, den = khoang_thang(t)
 	den = min(den, hom)
-	ll = lai_lo(_gl_ky(tu, den))
+	ll = ky_lai_lo(t, hom)
 	kk, dung, huy = _hao_hut_so(tu, den)
 	hh = hao_hut(kk, dung, huy, ll["doanh_thu_thuan"])
 	return {"thang": t, "dang_chay": 1 if khoang_thang(t)[1] >= hom else 0,
@@ -1029,7 +1074,8 @@ def _phai_thu():
 	nên lập phiếu đòi nợ làm khoản nợ biến khỏi Tài chính dù chưa thu đồng nào.
 	"""
 	from vagabond import cong_no
-	kq = cong_no.ds_khach_no() or {}
+	cong_no._kiem_quyen_cong_no()
+	kq = cong_no.bang_khach_no() or {}
 	if "tong_ca_phieu" not in kq:
 		frappe.throw("Màn Công nợ chưa trả tổng nợ kể cả phiếu đòi nợ.")
 	return flt(kq["tong_ca_phieu"])
@@ -1055,7 +1101,8 @@ def _cho_chi():
 
 def _tra_truoc():
 	from vagabond import tra_truoc_khach
-	ds = (tra_truoc_khach.ds() or {}).get("khach") or []
+	tra_truoc_khach._quyen()
+	ds = (tra_truoc_khach._doc_ds() or {}).get("khach") or []
 	return round(sum(flt(x.get("con_chua_can")) for x in ds), 2), len([x for x in ds if flt(x.get("con_chua_can")) > 0])
 
 

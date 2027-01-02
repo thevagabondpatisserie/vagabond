@@ -38,7 +38,7 @@ var MA = [layHam(NEN, 'h'), layHam(NEN, 'money'), bien,
   layHam(GLJS, 'glTien'), layHam(GLJS, 'glNgay'), layHam(GLJS, 'glLyDoHtml'),
   layHam(GLJS, 'glQcDong'), layHam(GLJS, 'glQcBanHtml'), layHam(GLJS, 'glQcFormHtml'), layHam(GLJS, 'glQcHtml')].join('\n');
 var hop = {};
-vm.createContext(hop);
+require('./quyen_vao_gia.cjs')(hop); vm.createContext(hop);
 vm.runInContext(MA, hop);
 
 var ket = { dat: 0, hong: 0 };

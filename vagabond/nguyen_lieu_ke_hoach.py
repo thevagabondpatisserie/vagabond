@@ -15,7 +15,7 @@ xin kho tổng (kho_san_xuat). Món máy không tính được thì để riêng
 """
 
 import frappe
-from frappe.utils import cint, flt, nowdate
+from frappe.utils import cint, flt, getdate, nowdate
 
 SAU_TOI_DA = 10
 TAT, KHONG_BEP, CHUA_CONG_THUC = "đã ngừng dùng", "chưa khai Bếp phụ trách", "bán thành phẩm chưa có công thức"
@@ -92,6 +92,16 @@ def no_cong_thuc(viec, cong_thuc, mac_dinh, bep_cua, ton, tat=()):
 			continue
 		xuong(v["ma"], v.get("bom"), flt(v.get("sl")), bep, (v["ma"],))
 	return ra
+
+
+def bo_banh_con(cong_thuc, goc, banh_con):
+	"""Bánh con trong hộp theo mùa có lệnh sản xuất riêng nên nguyên liệu của nó tính ở lệnh đó.
+	Bỏ dòng bánh con khỏi công thức hộp, không thì xin nguyên liệu hai lần. THUẦN (v1073).
+
+	goc: [(mã món, bom)], banh_con: {mã hộp: {mã bánh con}}."""
+	for ma, bom in goc or []:
+		if banh_con.get(ma) and bom in cong_thuc:
+			cong_thuc[bom]["dong"] = [d for d in cong_thuc[bom]["dong"] if d["ma"] not in banh_con[ma]]
 
 
 def chia_dong(can, mon, kho_cua, bep_co_kho):
@@ -208,6 +218,7 @@ def tinh(doc):
 	doc: Production Plan, lưu rồi hay chưa đều được. Trả (dòng xin, dòng để riêng, tên món)."""
 	from vagabond import ke_hoach_sx as khsx
 	from vagabond import kho_san_xuat as ksx
+	from vagabond.hop_qua import banh_con_theo_hop
 
 	gom = {}
 	for r in doc.get("po_items") or []:
@@ -215,6 +226,7 @@ def tinh(doc):
 		g[0] += flt(r.planned_qty)
 		g[1] += flt(r.get("produced_qty"))
 	cong_thuc, mac_dinh = _bom_dang_dung({b for _m, b in gom})
+	bo_banh_con(cong_thuc, gom, banh_con_theo_hop([m for m, _b in gom]))
 	cac_ma = {m for m, _b in gom} | {d["ma"] for o in cong_thuc.values() for d in o["dong"]}
 	mon, bep_cua = _ho_so(cac_ma)
 	# Đọc tồn mọi mã: bán thành phẩm có thể chỉ được chỉ định công thức, không có công thức mặc định.
@@ -263,9 +275,40 @@ def dong_phieu_cu():
 		frappe.db.savepoint("dong_phieu_nvl")
 		try:
 			d = frappe.get_doc("Material Request", m, for_update=True)
+			# Đọc lại sau khoá: kho có thể vừa giao phiếu này trong lúc máy đang rà danh sách.
+			if d.status != "Pending" or frappe.db.sql("""select 1 from `tabStock Entry Detail` where material_request = %s
+					and docstatus < 2 limit 1 lock in share mode""", (m,)):
+				continue
 			d.flags.ignore_permissions = True
 			d.update_status("Stopped")
 		except Exception:
 			frappe.db.rollback(save_point="dong_phieu_nvl")
 			frappe.log_error(frappe.get_traceback(), "nguyen_lieu_ke_hoach: đóng phiếu cũ %s" % m)
-	return ds
+	return ds + _bo_phan_do(KHO_GOC)
+
+
+def _bo_phan_do(kho):
+	"""Phiếu máy gửi hôm trước Kho mới giao một phần: thôi phần còn lại, vì phiếu hôm nay tính lại từ tồn thật.
+
+	Để nguyên thì số cũ vừa bị trừ khỏi phiếu mới, vừa nằm sẵn trong giỏ của Kho ở màn lập phiếu."""
+	from vagabond import phieu_xin
+
+	# Đi từ phần THẬT SỰ còn chờ, không lọc theo trạng thái rồi cắt số lượng: phiếu đã thôi chờ vẫn giữ trạng
+	# thái giao một phần, tích lại sẽ che mất phiếu cũ hơn (Codex #1189). Pending là việc của dong_phieu_cu.
+	nay = getdate(nowdate())
+	ds = sorted({d["phieu"] for d in phieu_xin.dong_con(kho_xuat=kho) if d["may"] and d["tt"] != "Pending" and getdate(d["lap"]) < nay})
+	ra = []
+	for m in ds:
+		frappe.db.savepoint("bo_phan_do")
+		try:
+			con = phieu_xin.dong_con(phieu=m, khoa=True)
+			# Kho đang soạn nháp theo phiếu này thì để nguyên. Xem sau khoá.
+			if not con or frappe.db.sql("""select 1 from `tabStock Entry Detail` where material_request = %s and docstatus = 0
+					limit 1 lock in share mode""", (m,)):
+				continue
+			phieu_xin._ghi_bo(m, [(d, d["con"]) for d in con], "Máy tính lại cho ngày mới", dong_phieu=False)
+			ra.append(m)
+		except Exception:
+			frappe.db.rollback(save_point="bo_phan_do")
+			frappe.log_error(frappe.get_traceback(), "nguyen_lieu_ke_hoach: thôi phần dở %s" % m)
+	return ra

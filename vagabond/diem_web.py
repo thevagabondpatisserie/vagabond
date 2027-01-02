@@ -442,7 +442,11 @@ def thong_tin(sdt, tien_banh, dung=False):
 		kh = khach_cua_sdt(sdt) if co else None
 		so_du = 0
 		if kh:
-			from vagabond.diem_otp import _so_du
+			from vagabond.diem_otp import _chan_si, _so_du
+
+			if _chan_si(kh["name"]):
+				# Trang khách không hiện khối điểm với trạng thái này (tomDiem trả null).
+				return {"trang_thai": "khach_si", "so_du": 0, "toi_da": 0, "tien_toi_da": 0, "dung": 0, "tien": 0, "khach": ""}
 
 			so_du = _so_du(kh["name"])
 		c = _cd()

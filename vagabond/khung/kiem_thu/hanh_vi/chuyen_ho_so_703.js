@@ -232,8 +232,8 @@ function thuMau() {
       nhan_vien: 'E-' + k, nguon: 'iPOS HRM', chi_nhanh: 'Điểm Mẫu A', chuc_vu: 'Nhân viên', loai_nv: 'Toàn thời gian', anh: '', chua_tk: 0 }, them || {});
   }
   function chipThem(m, k, gt) {
-    var ds = m.khung.querySelectorAll('[data-nvthem]');
-    for (var i = 0; i < ds.length; i++) if (ds[i].getAttribute('data-nvthem') === k && ds[i].getAttribute('data-gt') === gt) return ds[i];
+    var ds = m.khung.querySelectorAll('[data-nvt' + k + ']');
+    for (var i = 0; i < ds.length; i++) if (ds[i].getAttribute('data-nvt' + k) === gt) return ds[i];
     return null;
   }
   await ca('v793 ô Nhân viên: lọc Địa điểm làm việc, Chức danh, Cấp quản lý, Loại nhân viên có đếm; bấm chip lọc đúng người; chip Mọi về tất cả; ảnh đại diện thay chữ cái', async function () {
@@ -347,7 +347,7 @@ function thuMau() {
   await ca('v793 màn Tài khoản: chưa có ảnh hiện chữ cái đầu; đổi ảnh nén rồi gửi đúng hàm kèm mã chống giả mạo; xong thay ảnh ngay; tệp không phải ảnh thì không gửi', async function () {
     var NK = doc('06-nhap-kho-kiem-ke.js');
     var m = dungMoi([]);
-    vm.runInNewContext(['acAnhVe', 'acDatAnh', 'acDoiAnh'].map(function (t) { return layHam(NK, t); }).join('\n'), m.g, { filename: '06-nhap-kho-kiem-ke.js' });
+    vm.runInNewContext(['acAnhVe', 'acDatAnh', 'acGuiTep', 'acDoiAnh'].map(function (t) { return layHam(NK, t); }).join('\n'), m.g, { filename: '06-nhap-kho-kiem-ke.js' });
     m.g.S.me = { full_name: 'Nhân Viên Mẫu' };
     bang('chưa có ảnh: chữ cái đầu của tên', /<div id="acAnh"[^>]*>M<\/div>/.test(m.g.acAnhVe('')), true);
     dung('có ảnh: thẻ img', m.g.acAnhVe('/files/a.jpg').indexOf('<img id="acAnh" src="/files/a.jpg"') === 0);

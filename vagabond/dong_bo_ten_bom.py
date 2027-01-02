@@ -74,6 +74,13 @@ def _ten_danh_muc(cac_ma):
 	return ra
 
 
+def ten_cac_dong(cac_dong):
+	"""{mã: tên} để IN và HIỆN các dòng công thức: tên trong danh mục, danh mục trống thì giữ tên trên dòng. Chỉ đọc."""
+	danh_muc = _ten_danh_muc([d.item_code for d in cac_dong])
+	return {d.item_code: danh_muc.get(d.item_code) if can_doi(d.item_name, danh_muc.get(d.item_code)) else d.item_name
+		for d in cac_dong}
+
+
 def _dong_cua(bang, cac_ma):
 	try:
 		return frappe.get_all(bang, filters={"item_code": ["in", list(cac_ma)]},

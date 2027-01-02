@@ -38,6 +38,8 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from urllib.parse import urlparse
 
+from vagabond.bo_loc_luu import khop_loc
+
 try:  # CI không có requests: nạp mềm, phần thuần vẫn chạy.
 	import requests
 except Exception:  # pragma: no cover
@@ -607,21 +609,21 @@ def dong_bo_tai_khoan(tk, cfg, ma, phien, bay_gio=None):
 
 
 def co_nhom_nhan():
-	"""Có nhóm Zalo nào đang nhận tin Meta lỗi không. Không có thì màn hiện cảnh
+	"""Có ai đang nhận tin Meta lỗi không: nhóm Zalo, hoặc (v1232) người Marketing nhận qua app. Không có thì màn hiện cảnh
 	báo cấu hình, không coi là đã báo."""
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nguoi_giu
 
 	try:
 		if not kenh_zalo._bat():
 			return False
 		loai, chu_de = kenh_zalo.TIN[MA_TIN][3], kenh_zalo.TIN[MA_TIN][4]
-		return bool(kenh_zalo.chon_nhom(kenh_zalo._cac_nhom(), loai, chu_de, MA_TIN))
+		return bool(kenh_zalo.chon_nhom(kenh_zalo._cac_nhom(), loai, chu_de, MA_TIN) or nguoi_giu.nhom_marketing())
 	except Exception:
 		return False
 
 
 def _bao_loi(tk, loi):
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nguoi_giu
 
 	_luu_trang_thai(tk, loi=CAU_LOI.get(loi.loai, ""), loai_loi=loi.loai, luc_loi=str(now_datetime()))
 	if loi.loai in LOI_TU_THU_LAI:
@@ -629,7 +631,8 @@ def _bao_loi(tk, loi):
 	kenh_zalo.bao(
 		"canh_bao", "he_thong", "Đọc chi phí quảng cáo Meta bị dừng",
 		dong=["Tài khoản quảng cáo %s" % tk, CAU_LOI.get(loi.loai, "")],
-		link="/chi-phi-quang-cao-meta", khoa="meta_loi:%s:%s:%s" % (tk, loi.loai, nowdate()), ma_tin="mkt_meta_loi")
+		link="/chi-phi-quang-cao-meta", khoa="meta_loi:%s:%s:%s" % (tk, loi.loai, nowdate()), ma_tin="mkt_meta_loi",
+		nguoi_giu=nguoi_giu.nhom_marketing())
 
 
 def dong_bo_tu_dong():
@@ -682,7 +685,8 @@ def doanh_thu_web_theo_ngay(tu, den):
 @frappe.whitelist()
 def tong_quan(tu=None, den=None, tai_khoan=None, trang_thai=None):
 	"""Màn Chi phí quảng cáo Meta (Marketing): chi theo ngày cạnh doanh thu web."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QCMETA", lambda: _kiem_xem())
 	den = getdate(den or (getdate(nowdate()) - timedelta(days=1)))
 	tu = getdate(tu or (den - timedelta(days=29)))
 	if tu > den:
@@ -708,7 +712,7 @@ def tong_quan(tu=None, den=None, tai_khoan=None, trang_thai=None):
 		trang = trang_thai_ngay(k, da_doc_toi, cfg.get("doc_lai") if cfg.get("doc_lai") is not None else 0, any(v for v in ct.values()))
 		dem[""] += 1
 		dem[trang] = dem.get(trang, 0) + 1
-		if trang_thai and trang != trang_thai:
+		if not khop_loc(trang_thai, trang):
 			continue
 		rows.append({"ngay": k, "chi": ct, "doanh_thu_web": dt_web.get(k, 0), "trang_thai": trang})
 	tong = {}
@@ -731,7 +735,8 @@ def tong_quan(tu=None, den=None, tai_khoan=None, trang_thai=None):
 @frappe.whitelist()
 def chi_tiet_ngay(ngay, tai_khoan=None):
 	"""Các chiến dịch của một ngày."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QCMETA", lambda: _kiem_xem())
 	f = {"ngay": getdate(ngay)}
 	if tai_khoan:
 		f["tai_khoan"] = tai_khoan

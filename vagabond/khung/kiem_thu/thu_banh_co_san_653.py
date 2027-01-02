@@ -3,7 +3,7 @@
 
 Ca chốt:
   - danh sách lấy đúng cột BÁN ĐƯỢC của bảng Kiểm bánh hôm nay, bỏ bánh hết;
-  - số đổi thì gửi, không đổi thì im; hai tin cách nhau ít nhất 15 phút, chỉ
+  - số đổi thì gửi, không đổi thì im; mỗi mốc gửi nhiều nhất một tin, chỉ
     trong giờ mở cửa; thay đổi trong lúc chờ gom vào tin sau;
   - trạng thái quay lại giống một lần trước vẫn gửi (khoá chống trùng có giờ);
   - tin đúng mã tin, đúng chủ đề, có ảnh; vẽ ảnh hỏng thì vẫn gửi chữ;
@@ -25,6 +25,11 @@ from vagabond import tin_banh_co_san as t  # noqa: E402
 D = lambda **k: dict(k)  # noqa: E731
 
 
+# v1071: mốc gửi thật chỉ 09:00 và 15:00 (ca thu_bot_tin_nhom_1071). Các ca dưới chốt việc so dấu và
+# chống gửi lặp, nên dùng mốc dày 15 phút để mỗi lượt đều tới mốc.
+MOC_DAY = tuple("%02d:%02d" % (p // 60, p % 60) for p in range(8 * 60, 21 * 60 + 31, 15))
+
+
 def _dong(*cap):
 	return [D(ma_hang=m, ten_banh=ten, hinh="https://anh/%s.jpg" % m, co_the_ban=so) for m, ten, so in cap]
 
@@ -37,10 +42,10 @@ def _thuan():
 	la("thứ tự không đổi dấu", t.dau_van_tay(list(reversed(ds))), v1)
 	dung("số đổi thì dấu đổi", t.dau_van_tay(t.danh_sach(_dong(("A", "Tira 18", 1), ("C", "Kankin 16", 5)))) != v1)
 	la("trong giờ, lần đầu", t.nen_gui(dt.datetime(2026, 11, 13, 9, 0)), True)
-	la("trước giờ mở cửa", t.nen_gui(dt.datetime(2026, 11, 13, 7, 59)), False)
+	la("trước mốc 09:00", t.nen_gui(dt.datetime(2026, 11, 13, 8, 59)), False)
 	la("sau 21:30", t.nen_gui(dt.datetime(2026, 11, 13, 21, 31)), False)
-	la("mới 10 phút", t.nen_gui(dt.datetime(2026, 11, 13, 9, 10), dt.datetime(2026, 11, 13, 9, 0)), False)
-	la("đủ 15 phút", t.nen_gui(dt.datetime(2026, 11, 13, 9, 15), dt.datetime(2026, 11, 13, 9, 0)), True)
+	la("đã gửi mốc 09:00 thì chờ tới 15:00", t.nen_gui(dt.datetime(2026, 11, 13, 14, 59), dt.datetime(2026, 11, 13, 9, 0)), False)
+	la("tới mốc 15:00", t.nen_gui(dt.datetime(2026, 11, 13, 15, 0), dt.datetime(2026, 11, 13, 9, 0)), True)
 	c = t.chu_tin(ds, 2, "09:15")
 	la("chú thích đủ ý", c[:3], ["Cập nhật 09:15: còn 2 loại, tổng 7 bánh bán được hôm nay.", "Kankin 16: 5", "Tira 18: 2"])
 	dung("báo số loại đã hết", c[-1] == "2 loại trên bảng đã hết.")
@@ -77,7 +82,7 @@ def _chay(bay, dong, bo, tin, anh="https://anh/luoi.png"):
 	def bao(*a, **k):
 		tin.append((a, dict(k, _luc=bay)))
 		return ["ZL-x"]
-	vs = [um.patch.object(fr.db, "exists", lambda *a, **k: True), um.patch.object(fr, "get_all", get_all),
+	vs = [um.patch.object(t, "MOC_GUI", MOC_DAY), um.patch.object(fr.db, "exists", lambda *a, **k: True), um.patch.object(fr, "get_all", get_all),
 		um.patch.object(fr.db, "sql", lambda q, *a, **k: [(1,)] if "lock" in q else []),
 		um.patch.object(fr, "cache", lambda: bo, create=True),
 		um.patch("frappe.utils.now_datetime", lambda: bay), um.patch("frappe.utils.nowdate", lambda: str(bay.date())),
@@ -138,6 +143,35 @@ def _ve():
 	la("rộng 1080, hai hàng ô", (h.size[0], h.size[1] > 2 * anh_bang.O_LUOI), (1080, True))
 	dung("ô có ảnh lấy màu ảnh bánh", h.getpixel((anh_bang.LE + 5, 200)) == (200, 160, 120))
 
+
+
+@ca("v1339 ảnh /files của tiệm đọc thẳng từ đĩa, ảnh nền trong thành nền trắng; thiếu tệp thì ô ghi Chưa có ảnh (bản tin 01/01/2027 mất 11 trong 14 ảnh)")
+def _anh_trong_may():
+	import io
+	import os
+	import tempfile
+
+	from vagabond import anh_nho
+
+	with tempfile.TemporaryDirectory() as goc, um.patch.object(anh_nho.frappe, "get_site_path", lambda *a: os.path.join(goc, *a), create=True):
+		os.makedirs(os.path.join(goc, "public", "files"))
+		for ten in ("banh.jpg", "banh o.png"):
+			open(os.path.join(goc, "public", "files", ten), "wb").close()
+		la("tìm đúng tệp, kể cả tên có dấu cách", [os.path.basename(anh_nho.tep_trong_may(u)) for u in
+			("/files/banh.jpg?v=2", "/files/banh%20o.png", "/files/khong-co.jpg", "https://anh.vi-du.vn/files/banh.jpg", "/private/files/banh.jpg", "")],
+			["banh.jpg", "banh o.png", "", "", "", ""])
+		try:
+			from PIL import Image
+		except ImportError:
+			return
+		Image.new("RGB", (900, 1350), (200, 30, 30)).save(os.path.join(goc, "public", "files", "banh.jpg"))
+		Image.new("RGBA", (500, 500), (0, 0, 0, 0)).save(os.path.join(goc, "public", "files", "banh o.png"))
+		o = [{"ten": "A", "so": 2, "anh": "/files/banh.jpg"}, {"ten": "B", "so": 1, "anh": "/files/banh%20o.png"}, {"ten": "C", "so": 1, "anh": "/files/khong-co.jpg"}]
+		h = Image.open(io.BytesIO(anh_bang.ve_luoi("Bánh", "", o, anh_bang.tai_anh)))
+		khe = (anh_bang.RONG - 2 * anh_bang.LE - 3 * anh_bang.O_LUOI) // 2
+		mau = [h.getpixel((anh_bang.LE + i * (anh_bang.O_LUOI + khe) + 5, 200)) for i in range(3)]
+		dung("ô một là ảnh bánh", mau[0][0] > 180 and mau[0][1] < 60)
+		la("ô hai nền trắng, ô ba là ô xám chưa có ảnh", mau[1:], [(255, 255, 255), anh_bang.MAU_SOC])
 
 
 @ca("v653 bản vá tích tin mới: nhóm nhận đơn web mới thêm Bánh có sẵn, nhóm gom mua thêm Dự chi; nhóm trống không đụng; chạy lại không đổi")

@@ -42,6 +42,9 @@ SO_NGAY_HOI = 3
 # Hẹn lại xa nhất bao nhiêu ngày (NCC hứa giao quá xa thì nên huỷ, đặt nơi khác).
 HEN_LAI_TOI_DA = 60
 O_HEN_LAI = "vgb_hen_lai"
+# v1045: Thu mua đã chọn gì cho phần chưa giao lúc huỷ: số phiếu xin mua lại, hoặc KHONG_MUA_LAI.
+O_MUA_LAI = "vgb_phieu_mua_lai"
+KHONG_MUA_LAI = "Không mua lại"
 # Kho đã nhận hàng mà phiếu nhập còn nháp (chưa ghi sổ) thì không coi là nhà cung cấp chưa
 # giao (anh Việt hỏi 21/12/2026 "tiêu chí nào để không đánh giá nhầm"). Phiếu nháp cũ hơn
 # số ngày này không tính, để phiếu nháp bỏ quên không che đơn ma mãi.
@@ -242,6 +245,9 @@ TRUONG_MOI = {
 		{"fieldname": O_HEN_LAI, "label": "Hẹn giao lại", "fieldtype": "Date", "insert_after": "schedule_date",
 			"allow_on_submit": 1, "read_only": 1, "no_copy": 1,
 			"description": "Thu mua ghi khi nhà cung cấp trễ hẹn mà hứa giao ngày khác (app, màn Đơn mua hàng)."},
+		{"fieldname": O_MUA_LAI, "label": "Mua lại phần chưa giao", "fieldtype": "Data", "insert_after": O_HEN_LAI,
+			"allow_on_submit": 1, "read_only": 1, "no_copy": 1,
+			"description": "Máy ghi khi Thu mua huỷ phần chưa giao: số phiếu xin mua lại, hoặc Không mua lại."},
 	],
 }
 
@@ -251,6 +257,17 @@ def co_o_hen_lai():
 		return bool(frappe.db.has_column("Purchase Order", O_HEN_LAI))
 	except Exception:
 		return False
+
+
+def sql_sl_da_lo():
+	"""SQL: lượng một dòng đơn mua (po, poi) đã lo. Đơn đóng thì chỉ phần đã nhận là hàng có thật; riêng
+	đơn mà Thu mua đã chọn mua lại bằng phiếu mới, hoặc chọn không mua lại, thì tính đủ. Không thì phiếu xin cũ
+	hiện lại ở Gom, thành mua hai lần hoặc trái ý người vừa chọn."""
+	try:
+		co = bool(frappe.db.has_column("Purchase Order", O_MUA_LAI))
+	except Exception:
+		co = False
+	return "if(po.status = 'Closed'%s, poi.received_qty, poi.qty)" % ((" and coalesce(po.%s, '') = ''" % O_MUA_LAI) if co else "")
 
 
 def _loc_pn_song():
@@ -315,6 +332,9 @@ def kiem_dat_trung(cac_ma, bo_qua_don=None):
 def chan_dat_trung(doc, method=None):
 	"""Hook Purchase Order before_submit cho MỌI đường lập đơn: chỉ nhắc (thông báo cam), không chặn.
 	Lỗi đọc dữ liệu cũng không được làm ngã việc ghi sổ đơn mua."""
+	if str(getattr(doc, "vgb_du_tu_phieu", None) or "").strip():
+		# v1053: phần giao dư, hàng đã nằm trong kho, không phải lượt đặt mới.
+		return
 	cac_ma = [r.get("item_code") for r in (doc.get("items") or []) if r.get("item_code")]
 	if not cac_ma:
 		return
@@ -364,17 +384,92 @@ def hen_lai(don, ngay, ly_do=None):
 	return {"ok": 1, "hen_lai": n}
 
 
+def dong_mua_lai(dong, he_so):
+	"""Dòng phiếu yêu cầu mua cho phần nhà cung cấp chưa giao. THUẦN.
+
+	dong: [{ma, qty, nhan, uom, cf, kho, dvt}] của đơn mua; he_so: {(mã, đơn vị): hệ số} trên món.
+	Đơn vị trên đơn mà món không khai đúng hệ số thì quy ra đơn vị kho, lượng thật không đổi."""
+	ra = []
+	for d in dong or []:
+		con = round(_so(d.get("qty")) - _so(d.get("nhan")), 6)
+		if con <= EPS:
+			continue
+		cf = _so(d.get("cf")) or 1.0
+		giu = d.get("uom") == d.get("dvt") or abs(_so((he_so or {}).get((d["ma"], d.get("uom")))) - cf) < 1e-6
+		ra.append({"item_code": d["ma"], "warehouse": d.get("kho"), "stock_uom": d.get("dvt"),
+			"qty": con if giu else round(con * cf, 6), "uom": d.get("uom") if giu else d.get("dvt"),
+			"conversion_factor": cf if giu else 1.0})
+	return ra
+
+
+def _xin_mua_lai(don, ly_do):
+	"""Lập một phiếu yêu cầu mua ĐÃ GỬI cho phần chưa giao của đơn sắp đóng. Trả tên phiếu.
+
+	Phiếu MỚI, không mở lại dòng xin cũ: ERPNext vẫn đếm đơn đã đóng vào số đã đặt của dòng cũ, nên
+	đơn thay thế nối về dòng đó sẽ bị chặn vì vượt số xin. Không ghi sổ kho, không ghi tiền."""
+	from frappe.utils import nowdate
+
+	from vagabond import nhan_hang
+
+	if _co_phieu_nhap_nhap(don):
+		frappe.throw("Kho đang nhận hàng của đơn %s, phiếu nhập chưa ghi sổ. Nhờ Kho ghi sổ phiếu nhập trước, "
+			"rồi hãy huỷ và mua lại phần thiếu." % don)
+	dong = frappe.db.sql("""select poi.item_code as ma, poi.item_name as ten, poi.qty, poi.received_qty as nhan, poi.uom,
+			poi.conversion_factor as cf, poi.warehouse as kho, i.stock_uom as dvt, i.disabled,
+			i.is_purchase_item as cho_mua, mr.bo_phan_yeu_cau as bo_phan, po.company as cong_ty
+		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
+		join `tabItem` i on i.name = poi.item_code
+		left join `tabMaterial Request` mr on mr.name = poi.material_request
+		where poi.parent = %s order by poi.idx""", don, as_dict=True)
+	bp_gop = _bo_phan_xin([don])
+	for d in dong:
+		d.bo_phan = d.bo_phan or (bp_gop.get((don, d.ma)) or [None])[0]
+	thieu = [d for d in dong if _so(d.qty) - _so(d.nhan) > EPS]
+	if not thieu:
+		frappe.throw("Đơn %s đã nhận đủ, không có phần nào để mua lại." % don)
+	ngung = [d.ten or d.ma for d in thieu if d.disabled or not d.cho_mua]
+	if ngung:
+		frappe.throw("Món %s đã ngừng mua nên không đưa vào Gom yêu cầu mua được. Chọn Không mua lại, rồi xin món thay thế."
+			% ", ".join(ngung[:5]))
+	he_so = {(r.parent, r.uom): _so(r.conversion_factor) for r in frappe.get_all("UOM Conversion Detail",
+		filters={"parenttype": "Item", "parent": ["in", sorted({d.ma for d in thieu})]},
+		fields=["parent", "uom", "conversion_factor"], limit_page_length=0)}
+	mr = frappe.new_doc("Material Request")
+	mr.material_request_type = "Purchase"
+	mr.company = thieu[0].cong_ty
+	mr.transaction_date = mr.schedule_date = nowdate()
+	if frappe.get_meta("Material Request").has_field("bo_phan_yeu_cau"):
+		mr.bo_phan_yeu_cau = next((d.bo_phan for d in thieu if d.bo_phan), "Thu mua")
+	for d in dong_mua_lai(thieu, he_so):
+		mr.append("items", dict(d, schedule_date=nowdate()))
+	mr.flags.ignore_permissions = True
+	mr.insert(ignore_permissions=True)
+	mr.submit()
+	nhan_hang._ghi_vet("Material Request", mr.name, "Mua lại phần chưa giao của đơn %s. Lý do huỷ: %s" % (don, ly_do))
+	return mr.name
+
+
 @frappe.whitelist(methods=["POST"])
-def huy_phan_chua_giao(don, ly_do=None):
+def huy_phan_chua_giao(don, ly_do=None, mua_lai=0):
 	"""Nút Huỷ phần chưa giao (màn Đơn mua hàng, Gom mua): đóng phần còn nợ của
 	đơn cũ. Mở cho người làm Thu mua (cùng quyền Gom mua, Hẹn lại ngày giao), không
-	đòi vai kho như màn nhận hàng (Codex #912)."""
+	đòi vai kho như màn nhận hàng (Codex #912).
+
+	mua_lai=1 (v1045): phần chưa giao vào thẳng Gom yêu cầu mua bằng một phiếu xin mới. Mặc định KHÔNG:
+	phần lớn lần bấm là dọn đơn cũ, tự đưa lại hết thì mua trùng thứ bộ phận đã xin lại."""
 	from vagabond import nhan_hang
 	from vagabond.quyen_phan_he import chan_neu_khong_thu_mua
 
 	chan_neu_khong_thu_mua("huỷ phần chưa giao của đơn mua")
-	_khoa_don(don)
-	return nhan_hang.dong_phan_con_lai(don, ly_do)
+	d = _khoa_don(don)
+	phieu = None
+	# Hai người bấm cùng lúc: người sau thấy đơn đã đóng thì không lập phiếu xin thứ hai.
+	if int(_so(mua_lai)) and (ly_do or "").strip() and d["docstatus"] == 1 and d["status"] != "Closed":
+		phieu = _xin_mua_lai(don, ly_do.strip())
+	# Phiếu xin và lệnh đóng đơn chung một giao dịch: đóng hỏng thì phiếu xin cũng không còn.
+	kq = nhan_hang.dong_phan_con_lai(don, ("%s. Đã xin mua lại ở phiếu %s" % (ly_do.strip(), phieu)) if phieu else ly_do,
+		phieu or KHONG_MUA_LAI)
+	return dict(kq, phieu=phieu) if phieu else kq
 
 
 @frappe.whitelist()
@@ -426,7 +521,29 @@ def mon_da_dat(ma_hang):
 	for ma, ds in theo.items():
 		ra[ma] = [{"don": x["don"], "ten_ncc": x["ten_ncc"], "hen": x["hen"], "con_lai": x["con_lai"], "dvt": x["dvt"],
 			"qua_hen": x["qua_hen"], "tre_ngay": x["tre_ngay"], "cau": dong_bao_bep(x)} for x in ds]
-	return {"mon": ra}
+	return {"mon": ra, "cho_mua": dang_cho_mua(ma_hang)}
+
+
+def dang_cho_mua(ma_hang):
+	"""v1148: {món: [phiếu xin đã gửi mà Thu mua chưa mua]}, để người xin sau thấy mà khỏi xin trùng.
+
+	Màn chỉ hiện dòng về đúng kho đang chọn. Phiếu hệ thống tự soạn không tính. Lỗi thì coi như không có,
+	không làm hỏng màn lập phiếu."""
+	if not ma_hang:
+		return {}
+	try:
+		from vagabond.gom_mua import dong_cho_gom
+
+		ra = {}
+		for d in dong_cho_gom(ma_hang):
+			if not int(d.get("may") or 0):
+				ra.setdefault(d["ma"], []).append({"phieu": d["phieu"], "kho": d.get("kho") or "", "bo_phan": d.get("bo_phan") or "",
+					"nguoi": d.get("nguoi") or "", "sl": round(_so(d["xin"]) / (_so(d.get("cf")) or 1), 6), "dvt": d.get("uom") or d.get("dvt") or "",
+					"tao": str(d.get("tao") or "")[:10]})
+		return ra
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "don_mua_cho: phiếu xin đang chờ mua")
+		return {}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -466,6 +583,16 @@ def don_nhan_het(dong):
 		if don:
 			theo[don] = theo.get(don, True) and bool(int(nhan or 0))
 	return {d for d, het in theo.items() if het}
+
+
+def _co_phieu_nhap_nhap(don):
+	"""Đơn có món nào đang nằm trên phiếu nhập kho nháp còn sống không."""
+	from frappe.utils import add_days, nowdate
+
+	return bool(frappe.db.sql("""select 1 from `tabPurchase Receipt Item` pri
+		join `tabPurchase Receipt` pr on pr.name = pri.parent
+		where pr.docstatus = 0""" + _loc_pn_song() + """ and pr.creation >= %(moc)s and pri.purchase_order = %(don)s
+		limit 1""", {"moc": add_days(nowdate(), -NGAY_PHIEU_NHAP_NHAP), "don": don}))
 
 
 def don_dang_nhan(cac_don):
@@ -516,8 +643,13 @@ def _bo_phan_xin(cac_don):
 	"""{(đơn, món): [bộ phận đã xin]} qua dòng phiếu xin nối vào dòng đơn mua."""
 	if not cac_don:
 		return {}
+	from vagabond import gop_dong_mua
+
+	gop = gop_dong_mua.phieu_cua_don(cac_don)
+	cua = dict(frappe.get_all("Material Request", filters={"name": ["in", sorted({p for _d, _m, p in gop})]},
+		fields=["name", "bo_phan_yeu_cau"], as_list=True, limit_page_length=0)) if gop else {}
 	ra = {}
-	for r in frappe.db.sql("""select poi.parent as don, poi.item_code as ma, mr.bo_phan_yeu_cau as bo_phan
+	for r in [{"don": d, "ma": m, "bo_phan": cua.get(p)} for d, m, p in gop] + frappe.db.sql("""select poi.parent as don, poi.item_code as ma, mr.bo_phan_yeu_cau as bo_phan
 		from `tabPurchase Order Item` poi
 		join `tabMaterial Request` mr on mr.name = poi.material_request
 		where poi.parent in %(ds)s and ifnull(poi.material_request, '') != ''""", {"ds": list(cac_don)}, as_dict=True):

@@ -29,6 +29,8 @@ trả về phần trước dấu @ chứ KHÔNG trả về cả địa chỉ th�
 còn đọc được, hiện cả địa chỉ thì tràn ô và bị cắt cụt như ảnh anh Việt gửi.
 """
 
+import time
+
 import frappe
 
 # Tài khoản máy, không phải người. Hiện đúng như vậy để người đọc biết đây
@@ -39,7 +41,27 @@ MAY = {
 }
 
 _NHO_KHOA = "vgb_ten_nguoi"
-_NHO_GIAY = 3600
+# Quá tuổi này thì đọc lại hồ sơ. Không chỗ nào gọi quen() khi đổi họ tên; tới 26/12/2026 tên mới hiện được là
+# nhờ bộ nhớ đệm của cả site bị xoá nhầm 8 lần mỗi giờ (ghi_moc.py), nay không còn.
+_NHO_GIAY = 600
+
+
+def _doc_nho(ma):
+	"""Tên đang nhớ, còn trong hạn; không có thì None. Mục kiểu cũ (chuỗi, không ghi giờ) coi như hết hạn."""
+	try:
+		v = frappe.cache().hget(_NHO_KHOA, ma)
+	except Exception:
+		return None
+	if isinstance(v, (list, tuple)) and len(v) == 2 and 0 <= time.time() - v[1] < _NHO_GIAY:
+		return v[0]
+	return None
+
+
+def _ghi_nho(ma, ten_moi):
+	try:
+		frappe.cache().hset(_NHO_KHOA, ma, [ten_moi, time.time()])
+	except Exception:
+		pass
 
 
 def _tho(ma):
@@ -58,10 +80,7 @@ def ten(ma):
 		return ""
 	if ma in MAY:
 		return MAY[ma]
-	try:
-		nho = frappe.cache().hget(_NHO_KHOA, ma)
-	except Exception:
-		nho = None
+	nho = _doc_nho(ma)
 	if nho:
 		return nho
 	try:
@@ -82,10 +101,7 @@ def ten(ma):
 			nv = None
 		ht = (nv or "").strip()
 	ra = ht or _tho(ma)
-	try:
-		frappe.cache().hset(_NHO_KHOA, ma, ra)
-	except Exception:
-		pass
+	_ghi_nho(ma, ra)
 	return ra
 
 
@@ -104,10 +120,7 @@ def nhieu(ds):
 		if m in MAY:
 			ra[m] = MAY[m]
 			continue
-		try:
-			nho = frappe.cache().hget(_NHO_KHOA, m)
-		except Exception:
-			nho = None
+		nho = _doc_nho(m)
 		if nho:
 			ra[m] = nho
 		else:
@@ -121,10 +134,7 @@ def nhieu(ds):
 			):
 				t = (r.get("full_name") or "").strip() or _tho(r["name"])
 				ra[r["name"]] = t
-				try:
-					frappe.cache().hset(_NHO_KHOA, r["name"], t)
-				except Exception:
-					pass
+				_ghi_nho(r["name"], t)
 		except Exception:
 			pass
 		for m in can:

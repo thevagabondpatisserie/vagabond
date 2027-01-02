@@ -87,6 +87,7 @@ O_BAN_TU = "vgb_ban_tru_kho_tu"
 # v877: món không theo dõi tồn có công thức (món nước pha tại quầy) thì bán ra
 # trừ thẳng nguyên liệu theo công thức (tru_nvl_cong_thuc.py).
 O_CT_TU = "vgb_tru_nvl_ct_tu"
+O_KHO_XUAT = "vgb_kho_xuat"
 
 
 def _ngay(v):
@@ -240,7 +241,9 @@ def du_dieu_kien_ban(hd, moc, la_tang, dong_ds=None):
 		return False
 	if hd.get("is_return") or hd.get("is_debit_note") or hd.get("is_opening") == "Yes":
 		return False
-	if la_tang or hd.get("vgb_tang_kho_moi"):
+	# v1262: KHÔNG xét dấu vgb_tang_kho_moi ở đây. Dấu đó cấp cho mọi hoá đơn khi bật "Hàng tặng xuất kho
+	# thật", xét nó là cả đơn bán thường cũng thôi trừ kho từ ngày bật.
+	if la_tang:
 		return False
 	if co_phieu_giao(dong_ds if dong_ds is not None else hd.get("items")):
 		return False
@@ -262,6 +265,9 @@ TRUONG_MOI = {
 		# v877: nguyên liệu theo công thức CHỐT lúc ghi sổ, để trừ bù về sau không đọc lại công thức đã đổi.
 		dict(fieldname="vgb_nvl_ct", label="Nguyên liệu công thức đã chốt (v877)", fieldtype="Long Text",
 			read_only=1, no_copy=1, hidden=1, insert_after="vgb_ly_do_chua_tru_kho"),
+		dict(fieldname=O_KHO_XUAT, label="Kho xuất của đơn sỉ", fieldtype="Link", options="Warehouse",
+			read_only=1, no_copy=1, search_index=1, ignore_user_permissions=1, insert_after="vgb_nvl_ct",
+			description="Kho người bán chọn lúc giao đơn sỉ. Có thì trừ kho và trừ bù ở kho này, không ở kho điểm bán."),
 	],
 	"Stock Entry Detail": [
 		dict(fieldname=O_MAY_GAN, label="Máy gắn 621/154 (v544)", fieldtype="Check",
@@ -396,9 +402,18 @@ def _sx_gan_moi(doc):
 # ------------------------------------------------------------ bán hàng
 
 def _kho_diem_ban(doc):
+	"""Kho trừ hàng của một hoá đơn: kho người bán chọn (đơn sỉ, v1255), không có thì kho của điểm bán."""
 	from vagabond import diem_ban
+	if doc.get(O_KHO_XUAT):
+		return doc.get(O_KHO_XUAT)
 	d = diem_ban.theo_ma(diem_ban.ma_theo_quay(doc.get("vgb_quay")))
 	return (d or {}).get("kho_tang") or ""
+
+
+def kho_cua_dong(doc, dong, kho):
+	"""Kho trừ của MỘT dòng hàng. Đơn sỉ (hoá đơn có kho riêng): mỗi món ở kho của nó, ghi trên dòng (v1287). Hoá đơn
+	bán lẻ: luôn là `kho` của điểm bán. Hoá đơn sỉ trước v1287 mọi dòng cùng một kho nên đọc ra đúng như cũ."""
+	return (dong.get("warehouse") or kho) if doc.get(O_KHO_XUAT) else kho
 
 
 def _hang_ton(doc):
@@ -418,6 +433,11 @@ def _bo_tru_kho(doc, ly_do):
 def _la_tang(doc):
 	from vagabond.minvoice_an_toan import la_hang_tang
 	return la_hang_tang(doc)
+
+
+def ban_tru_kho_dang_bat(cong_ty, ngay):
+	"""Hoá đơn bán ghi ngày này có tự trừ kho và trừ bù không. Chưa bật thì hoá đơn không trừ kho sẽ mất dấu giá vốn."""
+	return bool(ap_dung(ngay, _moc(O_BAN_TU)) and _ghi_so_lien_tuc(cong_ty))
 
 
 def _ghi_so_lien_tuc(cong_ty):
@@ -479,7 +499,7 @@ def ban_chuan_bi(doc):
 		if doc.get("vgb_tru_kho_ban"):
 			# Đổi ngày, đổi sang trả hàng hay hàng tặng: trả về luồng cũ.
 			doc.vgb_tru_kho_ban = 0
-			if not doc.get("vgb_tang_kho_moi"):
+			if not (_la_tang(doc) and doc.get("vgb_tang_kho_moi")):
 				doc.update_stock = 0
 		return
 	doc.vgb_tru_kho_ban = 1
@@ -496,16 +516,20 @@ def ban_chuan_bi(doc):
 		return
 	try:
 		tk632 = _kiem_cau_hinh(kho, doc.company)
+		for k in sorted({kho_cua_dong(doc, d, kho) for d in hang} - {kho}):
+			_kiem_cau_hinh(k, doc.company)
 	except Exception as loi:
 		frappe.clear_last_message()
 		_bo_tru_kho(doc, "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi)
 		return
 	doc.update_stock = 1
 	for d in hang:
-		if d.warehouse != kho:
+		if d.warehouse != kho_cua_dong(doc, d, kho):
 			d.warehouse = kho
 			d.batch_no = None
 			d.serial_and_batch_bundle = None
+		# v1262: quà 0 đ kèm đơn mua cũng là giá vốn (anh Việt 30/12/2026, theo kế toán trưởng), thay cách ghi
+		# chi phí biếu tặng của v1161. Đơn Hàng tặng không kèm mua đi hang_tang_kho, vẫn 64181.
 		d.expense_account = tk632
 
 
@@ -521,20 +545,47 @@ def ban_truoc_ghi_so(doc, method=None):
 		if not doc.get("vgb_tang_kho_moi"):
 			doc.update_stock = 0
 		return
-	if not cint(doc.update_stock):
-		return
+	if cint(doc.update_stock):
+		xet_ton(doc)
+
+
+def ton_sau_khoa(ma, kho, *luc):
+	"""Khoá Bin rồi trả tồn còn xuất được của (mã, kho): số nhỏ nhất giữa tồn hiện tại, tồn tại `luc` và Bin.
+
+	v1269: lượt phải chờ khoá thì đã có ảnh chụp dữ liệu từ trước đó (REPEATABLE READ), get_stock_balance
+	đọc sổ kho theo ảnh chụp ấy nên vẫn thấy số bánh tờ trước vừa lấy. Chỉ câu đọc có khoá mới thấy số
+	vừa ghi xong, vì vậy phải lấy actual_qty từ chính câu khoá Bin.
+	"""
+	from erpnext.stock.utils import get_stock_balance
+	khoa = frappe.db.sql("select actual_qty from `tabBin` where item_code=%s and warehouse=%s for update", (ma, kho))
+	so = [flt(get_stock_balance(ma, kho))] + [flt(r[0]) for r in khoa or ()]
+	if luc:
+		so.append(flt(get_stock_balance(ma, kho, *luc)))
+	return min(so)
+
+
+def xet_ton(doc):
+	"""Khoá Bin, đếm tồn, chia lô cho tờ đang định trừ kho; chưa đủ thì chuyển sang không trừ kho. Không chặn.
+
+	Dùng chung cho hoá đơn bán (632) và đơn tặng (64181, hang_tang_kho.truoc_ghi_so).
+	"""
 	nhom = nhu_cau_kho(_hang_ton(doc), [p for p in doc.get("packed_items") or []
 		if p.get("item_code") and frappe.get_cached_value("Item", p.item_code, "is_stock_item")])
-	from erpnext.stock.utils import get_stock_balance
+	if doc.get("vgb_ngay_ban") and str(doc.vgb_ngay_ban)[:10] < str(doc.posting_date)[:10]:
+		# v1172: hoá đơn đổi ngày ghi sổ. Món đã kiểm kê từ hôm bán tới nay thì số đếm đã gồm
+		# phần bán này; để đường trừ bù tách từng món (tru_kho_bu.tru_bu), không trừ cả tờ.
+		from vagabond import moc_dem
+		dem = moc_dem.dem_sau(nhom, moc_dem.luc_ban(doc))
+		if dem:
+			_bo_tru_kho(doc, "Đã kiểm kê sau ngày bán: %s." % ", ".join(sorted({m for m, _k in dem})))
+			return
 	ton = {}
 	for (ma, kho) in sorted(nhom):
-		frappe.db.sql("select name from `tabBin` where item_code=%s and warehouse=%s for update", (ma, kho))
 		# v550: lấy nhỏ hơn giữa tồn lúc bán và tồn hiện tại. Hoá đơn ghi sổ
 		# cuối ngày mang giờ bán sớm; hàng tồn lúc đó có thể đã được xuất
 		# (phiếu bù của tờ trước, phiếu điều chuyển đi) nên trừ theo giờ bán
 		# sẽ làm âm kho về sau và lõi chặn. Thiếu thì để trừ bù lo.
-		ton[(ma, kho)] = min(flt(get_stock_balance(ma, kho, doc.posting_date, doc.posting_time)),
-			flt(get_stock_balance(ma, kho))) if kho else 0
+		ton[(ma, kho)] = ton_sau_khoa(ma, kho, doc.posting_date, doc.posting_time) if kho else 0
 	thieu = thieu_hang(nhom, ton)
 	if thieu:
 		_bo_tru_kho(doc, "Thiếu hàng: " + ly_do_thieu(thieu))
@@ -557,8 +608,10 @@ def co_the_lui(doc, loi):
 	"""Được ghi sổ lại một lần không trừ kho sau lỗi của lõi hay không."""
 	if not doc.get("vgb_tru_kho_ban") or not cint(doc.get("update_stock")) or doc.get("vgb_chua_tru_kho"):
 		return False
-	ten = type(loi).__name__
-	if ten in ("QueryDeadlockError", "QueryTimeoutError", "TimestampMismatchError",
-			"PermissionError", "DocstatusTransitionError"):
-		return False
-	return True
+	return not loi_khong_lui(loi)
+
+
+def loi_khong_lui(loi):
+	"""Lỗi khoá, quyền, trạng thái: không phải chuyện thiếu hàng hay lô, ghi sổ lại kiểu khác cũng sai. THUẦN."""
+	return type(loi).__name__ in ("QueryDeadlockError", "QueryTimeoutError", "TimestampMismatchError",
+		"PermissionError", "DocstatusTransitionError")

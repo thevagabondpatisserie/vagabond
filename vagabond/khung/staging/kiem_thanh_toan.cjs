@@ -76,7 +76,7 @@ const {chromium} = require('playwright');
     if (await p.locator('[data-hsv="datra"]').count()) throw new Error('Chi tiết mới vẫn còn nút trả tiền');
     // Bench khoá email; đóng thông báo gửi thư nếu app có hiển thị.
     if (await p.locator('[data-hbok]').isVisible()) await p.locator('[data-hbok]').click();
-    const backList = p.waitForResponse(r => new URL(r.url()).pathname === '/api/method/vagabond.ho_so_tt.danh_sach')
+    const backList = p.waitForResponse(r => new URL(r.url()).pathname === '/api/method/vagabond.ho_so_tt.danh_sach_apptt')
       .then(r => ({r}), e => ({e}));
     await p.locator('#vgbBack').click();
     const backResponse = await backList;

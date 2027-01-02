@@ -619,9 +619,10 @@ def _lien_he_thuan():
 	la("mỗi trạng thái có mẫu gợi ý đúng mã", sorted(td.MAU_THEO_TRANG_THAI), sorted(td.TRANG_THAI))
 	dung("mẫu gợi ý có thật", set(td.MAU_THEO_TRANG_THAI.values()) <= {m[0] for m in td.MAU_TIN})
 	dung("mỗi kết quả gọi có dòng giải thích", all(p for _k, p in td.KET_QUA_GOI))
-	app = td.mau_tin_app()
+	with um.patch("vagabond.thu_khung.hotline", lambda: "0900 000 111"):
+		app = td.mau_tin_app()
 	la("gói gửi app", (len(app["mau_tin"]), [k["k"] for k in app["ket_qua_goi"]], app["hotline"]),
-		(len(td.MAU_TIN), [k for k, _p in td.KET_QUA_GOI], td.HOTLINE))
+		(len(td.MAU_TIN), [k for k, _p in td.KET_QUA_GOI], "0900 000 111"))
 	cu = {"trang_thai": td.MOI, "creation": "2026-08-14 08:00:00"}
 	la("đã có người gọi thì không còn nhắc chưa ai gọi", [td.qua_han_goi(cu, BAY_GIO), td.qua_han_goi(dict(cu, lien_he_luc="2026-08-14 09:00:00"), BAY_GIO)], [True, False])
 	la("ô Chưa gọi không đếm hồ sơ đã gọi", td.tom_tat([cu, dict(cu, lien_he_luc="2026-08-14 09:00:00")], HOM_NAY, BAY_GIO)["moi"], 1)

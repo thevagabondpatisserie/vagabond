@@ -755,9 +755,16 @@ def _doc_khoa(ma):
 
 
 def _luu(doc):
+	from vagabond import nghi_tuan_ns
+	# v1258: chuẩn giờ tháng theo ngày nghỉ ĐÃ DUYỆT; phiếu rời trạng thái đã duyệt thì giá trị đó vẫn áp (rà #1287).
+	cu = frappe.db.get_value(DT, doc.name, ["trang_thai", "ngay_nghi"], as_dict=True)
+	if cu and cu.trang_thai in TT_LAM_MAU_LICH:
+		nghi_tuan_ns.nho_onboard(doc.name, cu.ngay_nghi)
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	doc.flags.vgb_onboard = True
 	doc.save(ignore_permissions=True)
+	if doc.trang_thai in TT_LAM_MAU_LICH:
+		nghi_tuan_ns.nho_onboard(doc.name, doc.ngay_nghi)
 
 
 def _xung_dot(doc, ban_luu):
@@ -1223,6 +1230,7 @@ def viec(vai, chi_ma=None, nguoi=None):
 				phu += " · " + str(r.ly_do_tra_lai)[:100]
 			d = vtd.dong_viec("onboard", r.name, nhom, phu, str(r.modified or "")[:10], False)
 			d["tt"] = ma_tt
+			d["ben_cho"] = "Kế toán" if ma_tt in ("cho_gui", "cho_pns") else ""
 			d["ung_vien"] = r.ung_vien
 			ra.append(d)
 	return ra

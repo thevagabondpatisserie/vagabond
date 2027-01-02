@@ -21,6 +21,7 @@ import re
 import subprocess
 import unittest.mock as um
 
+from vagabond.khung.kiem_thu import loc_gon_ma
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 gia_lap()
@@ -233,7 +234,7 @@ def _cong_nhip_cu():
 	def _dem_sang(bat):
 		nhan = []
 		lich = {"dong": [{"ma_hang": "NVLT00089", "ten": "Bơ lạt", "hang": "A"}], "tong_den_han": 1}
-		with um.patch.object(vtd, "bat", lambda ma: bat), um.patch.object(kk, "kho_bep", lambda: ["Pastry - Nguyên liệu - TV"]), \
+		with um.patch.object(vtd, "bat", lambda ma: bat), um.patch.object(kk, "kho_dem_ngay", lambda: ["Pastry - Nguyên liệu - TV"]), \
 				um.patch.object(kk, "lich_kho", lambda *a, **k: lich), \
 				um.patch.object(ttc, "soan_kiem_ke_sang", lambda *a, **k: ("Kiểm kê sáng", ["Bơ lạt"])), \
 				um.patch.object(kz, "bao_hoac_ghi_loi", lambda *a, **k: nhan.append(k.get("ma_tin"))):
@@ -317,7 +318,7 @@ def _man_app():
 		"var x=%s;var y=%s;"
 		"process.stdout.write(JSON.stringify({sua:c.tdhThe(x,1),xem:c.tdhThe(x,0),luon:c.tdhThe(y,1),"
 		"dem:c.tdhDem([x,y,{bat:0,mau:'r'}]),loc:c.tdhLoc([x,y],'Bếp').map(function(v){return v.ma;})}))") % (
-		json.dumps(_nen_js()), json.dumps(tep),
+		json.dumps(_nen_js() + loc_gon_ma.ma()), json.dumps(tep),
 		json.dumps({"ma": "ghi_nhan_cuoi_ca", "bo_phan": "Bếp", "ten": "Ghi nhận sản lượng cuối ca", "mo": "m", "may": "<b>x</b>",
 			"nguoi": "n", "o": "trong", "gio": "19:00", "gio_sua": 1, "han_kieu": "luc", "han": "22:00", "mo_ta_han": "Quá 22:00",
 			"bat": 1, "man": "MFG", "tinh_hinh": "3 lệnh hôm nay chưa ghi", "mau": "y", "co_san": 0}),
@@ -585,8 +586,9 @@ def _chot_dung():
 	la("phiếu sau nhận phần còn lại 3 kg", r1.sl_duyet, 3)
 	la("số xin của nhân viên giữ nguyên", (r1.qty, r2.qty), (5, 3))
 	dung("có người duyệt", bool(r1.nguoi_duyet_dong) and bool(r2.nguoi_duyet_dong))
-	la("đơn hai dòng, mỗi dòng nối về đúng dòng xin", sorted((x.material_request, x.material_request_item, x.qty) for x in don.items),
-		[("YCMH-1", "r1", 3), ("YCMH-2", "r2", 3)])
+	# v1148: cùng món, cùng kho thì một dòng, phần của từng phiếu nằm ở ô gộp.
+	la("đơn một dòng, giữ phần của đúng từng dòng xin", [(x.qty, sorted(json.loads(x.vgb_gop_phieu))) for x in don.items],
+		[(6, [["r1", "YCMH-1", 3000], ["r2", "YCMH-2", 3000]])])
 	la("giá theo đơn vị mua (0,25 đ/gram x 1000)", don.items[0].rate, 250)
 	la("đơn cho đúng nhà cung cấp", don.supplier, "NCC-A")
 	la("đã xác nhận", (r.get("da_xac_nhan"), don.da_ghi_so), (1, 1))
@@ -854,7 +856,8 @@ def _chay_ds_bill_ck(hd, theo_don=None, diem=""):
 	bh = types.ModuleType("vagabond.ban_hang")
 	bh.RE_MA_BILL = ma_bill.RE_MA
 	bh._sepay_theo_ma_bill = lambda ds: ({"SOLACDEF": {"nhan": 200000}}, [])
-	bh._sepay_theo_tham_chieu = lambda ma: {}
+	bh._sepay_theo_tham_chieu = lambda ma, so_ngay=45: {}
+	bh._so_ngay_do_tien = lambda si, nay: 45
 	bh._sepay_theo_don = lambda shop, ds: {k: v for k, v in (theo_don or {}).items() if k in ds}
 	bh.cfg = lambda: types.SimpleNamespace(pancake_shop_id="S1")
 	# Một nguồn số tiền ngân hàng phải nhận (ban_hang._can_ck); bộ hoá đơn giả không có dòng chia tiền.

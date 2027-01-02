@@ -202,6 +202,22 @@ def _ban_du():
 	la("632 Nợ đúng giá vốn", _so(_gl("Sales Invoice", hd.name), tk632), round(gia, 2))
 
 
+@ca("v1262 bật Hàng tặng xuất kho thật: đơn bán thường vẫn trừ kho, giá vốn vẫn 632")
+def _ban_khi_bat_tang():
+	from vagabond.hang_tang_kho import O_BAT
+	that = nen._dong_that(("Vagabond Settings", "Stock Settings"))
+	with nen.singles_rieng("Vagabond Settings", "Stock Settings"):
+		ct, kho, tk621, tk154, tk632 = _nen()
+		nvl, tp, sx = _san_xuat(ct, kho)
+		frappe.db.set_single_value("Vagabond Settings", O_BAT, 1)
+		hd = _hoa_don(ct, tp, 2)
+		hd.submit()
+		hd.reload()
+		la("đơn bán vẫn trừ kho", (hd.docstatus, hd.update_stock, hd.vgb_tru_kho_ban, hd.vgb_chua_tru_kho), (1, 1, 1, 0))
+		dung("632 có giá vốn", _so(_gl("Sales Invoice", hd.name), tk632) > 0)
+	la("Cài đặt nền giữ nguyên", nen._dong_that(("Vagabond Settings", "Stock Settings")), that)
+
+
 @ca("v542 bán thiếu hàng: vẫn ghi sổ doanh thu, không trừ kho, đánh dấu Chưa trừ kho kèm lý do")
 @_sach
 def _ban_thieu():

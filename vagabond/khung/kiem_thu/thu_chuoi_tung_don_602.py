@@ -15,6 +15,7 @@ không bao giờ được đặt; trên mã mới các đơn khác vẫn đượ
 """
 
 import ast
+import contextlib
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -34,6 +35,7 @@ class D(dict):
 def nap(ten, g):
 	"""Nạp đúng MỘT hàm từ ban_hang.py vào không gian tên giả."""
 	fn = next(n for n in ast.parse(SRC.read_text()).body if isinstance(n, ast.FunctionDef) and n.name == ten)
+	g.setdefault("giu_phien", contextlib.nullcontext)  # v1150: giữ phiên có ca riêng (thu_doi_nguoi_1150)
 	exec(compile(ast.Module(body=[fn], type_ignores=[]), str(SRC), "exec"), g)
 	return g[ten]
 
@@ -76,14 +78,12 @@ def _con_duoc():
 		dung(mo + " thì bỏ", not hddt_bu.con_duoc_ghi_so(D(ok, **sua), "2026-10-17"))
 
 
-@ca("v602 thuần: tin báo động nói số đơn, số tiền, lý do; không còn đơn thì im")
+@ca("v602 thuần: tin báo động nói số đơn, số tiền, nút Chạy ngay; không còn đơn máy kẹt thì im")
 def _bao_dong_thuan():
-	la("không còn đơn", hddt_bu.soan_bao_dong("2026-10-17", "23:20", {}, {}, {}), None)
-	t = hddt_bu.soan_bao_dong("2026-10-17", "23:20", {"san_sang": 62, "chua_ve_tien": 2},
-		{"san_sang": 40059778, "chua_ve_tien": 500000}, {"chua_ve_tien": "Chuyển khoản chưa về tiền"})
-	la("tiêu đề", t[0], "Ngày 17/10/2026 lúc 23:20 còn 64 đơn chưa ghi sổ, 40.559.778 đ")
-	dung("đơn đủ điều kiện nói trước, chỉ nút Chạy ngay", t[1][0].startswith("62 đơn đủ điều kiện") and "Chạy ngay" in t[1][0])
-	dung("lý do cần người xử có câu tiếng Việt", "2 đơn: Chuyển khoản chưa về tiền (500.000 đ)" in t[1])
+	la("không còn đơn", hddt_bu.soan_bao_dong("2026-10-17", "23:20", 0, 0), None)
+	t = hddt_bu.soan_bao_dong("2026-10-17", "23:20", 62, 40059778)
+	la("tiêu đề", t[0], "Máy chưa ghi sổ xong 62 đơn đủ điều kiện ngày 17/10/2026 (lúc 23:20), 40.059.778 đ")
+	dung("chỉ nút Chạy ngay", "Chạy ngay" in t[1][0])
 	dung("chỉ chỗ xem từng đơn", "Đơn còn treo" in t[1][-1])
 
 
@@ -427,7 +427,7 @@ def _vet():
 
 @ca("v602 mã nguồn: không đường ghi sổ tự động nào còn gọi _ghi_so_mot_don trong vòng lặp")
 def _mot_nguon():
-	for ten in ("tu_ghi_so_cuoi_ngay", "xuat_rai_trong_ngay", "keo_va_ghi_so"):
+	for ten in ("tu_ghi_so_cuoi_ngay", "xuat_rai_trong_ngay", "_keo_va_xep"):
 		than = _than(ten)
 		dung(ten + " không tự ghi sổ", "_ghi_so_mot_don(" not in than and ".submit()" not in than)
 		dung(ten + " đi qua _xep_ghi_so", "_xep_ghi_so(" in than)
@@ -491,14 +491,14 @@ def _cho_rai_ky():
 		[("rai", "2026-10-18", ["Q1"], ["S1"])])
 
 
-def _g_sau_rai(bat_ph=True, bat_ky=True, khoa=True, tao=0, trong_ngay=lambda d: True):
+def _g_sau_rai(bat_ph=True, bat_ky=True, khoa=True, tao=0, trong_ngay=lambda d: True, loi=()):
 	su = []
-	f = NS(log_error=lambda *a, **kw: su.append(("log",)), get_traceback=lambda: "")
+	f = NS(log_error=lambda *a, **kw: su.append(("log", a[1])), get_traceback=lambda: "")
 	g = dict(frappe=f, cint=lambda x: int(x or 0), _cong_tac_minvoice=lambda: (bat_ph, bat_ky),
 		_con_trong_ngay=trong_ngay, QUA_NUA_DEM="qua %s",
 		_khoa_hddt=lambda cho=5: su.append(("khoa",)) or ("K" if khoa else None),
 		_mo_khoa_dong_bo=lambda k: su.append(("nha", k)),
-		_goi_server_script=lambda ten, ts: su.append(("ph", ts["phieu"])) or {"tao_ok": tao, "loi": []},
+		_goi_server_script=lambda ten, ts: su.append(("ph", ts["phieu"])) or {"tao_ok": tao, "loi": list(loi)},
 		_ky_theo_lo=lambda ngay, **kw: su.append(("ky", ngay)) or {"loi": []})
 	return nap("phat_hanh_sau_rai", g), su
 
@@ -517,10 +517,13 @@ def _sau_rai():
 	la("không lấy được khoá hoá đơn thì thôi, nhịp sau làm", su, [("khoa",)])
 	fn, su = _g_sau_rai()
 	fn("2026-10-18", [], ["S1"])
-	la("không có phiếu đã ghi sổ: không phát hành, không ký, chỉ ghi dấu", su, [("log",)])
+	la("không có phiếu đã ghi sổ: không phát hành, không ký, chỉ ghi dấu", su, [("log", "Nhật ký: xuất rải 2026-10-18")])
 	fn, su = _g_sau_rai()
 	fn("2026-10-18", ["Q1"], ["S1"])
-	dung("còn nháp thì ghi dấu sau khi ký", su[-1] == ("log",) and ("ky", "2026-10-18") in su)
+	dung("còn nháp thì ghi dấu sau khi ký, là nhật ký không phải lỗi (v1061)", su[-1] == ("log", "Nhật ký: xuất rải 2026-10-18") and ("ky", "2026-10-18") in su)
+	fn, su = _g_sau_rai(loi=["tên người mua quá dài"])
+	fn("2026-10-18", ["Q1"], ["S1"])
+	la("tờ bị từ chối thì là lỗi thật", su[-1], ("log", "Vagabond: phát hành trong ngày 2026-10-18"))
 
 
 @ca("v602 chọn đơn (Codex #488 vòng 3 P2): đơn Sales tạm tính không vào hàng đợi, ở cả bước đọc, bước lọc lý do và lúc kéo")
@@ -536,7 +539,9 @@ def _tam_tinh():
 	la("chỉ xếp đơn không tạm tính", hddt_bu.chon_de_xep(rows, ly), ["S-OK"])
 	goi = []
 	f = NS(db=NS(get_all=lambda dt, filters=None, **kw: goi.append(filters) or []))
-	nap("_con_nhap", dict(frappe=f))("2026-10-17", ["TCV"])
+	g2 = dict(frappe=f)
+	nap("_loc_nhap", g2)
+	nap("_con_nhap", g2)("2026-10-17", ["TCV"])
 	dung("đọc đơn Sales đã bỏ tạm tính", goi[0].get("vgb_tam_tinh") == 0)
 	dung("đọc bill quầy đã bỏ tạm tính", goi[1].get("vgb_tam_tinh") == 0)
 
@@ -607,33 +612,34 @@ def _keo():
 		hddt_cho_xuat=NS(xuat_ngay_cu_truoc=lambda: True),
 		_doi_ngay_ban_nhap=lambda s, ngay, ly_do, cach: da_doi.append((s.name, ngay)),
 		_xep_ghi_so=lambda ds, ngay, cho_xuat=True, nguon="": xep.append((list(ds), ngay, nguon)) or len(ds))
+	g["_keo_va_xep"] = nap("_keo_va_xep", g)
 	# HDB-TT là đơn Sales tạm tính gọi đích danh (Codex #488 vòng 3 P2): không kéo, không xếp.
 	kq = nap("keo_va_ghi_so", g)(ds='["HDB-1","Q-1","HDB-TT"]', chay_thu=0)
 	la("đổi ngày qua cửa chung", da_doi, [("HDB-1", "2026-10-18"), ("Q-1", "2026-10-18")])
 	la("xếp ghi sổ đủ hai", xep, [(["HDB-1", "Q-1"], "2026-10-18", "keo")])
 	la("đếm", (kq["keo"], kq["da_xep"], kq["loi"]), (2, 2, []))
-	dung("không tự ghi sổ trong yêu cầu web", "si.submit()" not in _than("keo_va_ghi_so"))
+	dung("không tự ghi sổ trong yêu cầu web", "si.submit()" not in _than("keo_va_ghi_so") + _than("_keo_va_xep"))
 
 
 # ------------------------------------------------------------- báo động
 
 
-@ca("v602 báo động: còn đơn hôm nay chưa ghi sổ thì báo Zalo chủ đề Hoá đơn, loại Cảnh báo; không còn thì im")
+@ca("v602 báo động: máy kẹt thì báo Zalo chủ đề Hoá đơn; đơn chờ người, đơn ngày khác, không còn đơn thì im (v1183)")
 def _bao_dong():
 	import sys
 	from unittest.mock import patch
 	gui = []
 	kz = NS(bao_hoac_ghi_loi=lambda *a, **kw: gui.append((a, kw)) or ["Z1"])
-	for rows, mong in (([D(name="S1", vgb_quay="", grand_total=100, custom_pancake_display_id="91"),
-			D(name="Q1", vgb_quay="TCV", grand_total=50)], 1), ([], 0)):
+	ket = lambda n, ngay="2026-10-17", ld="san_sang": D(name=n, posting_date=ngay, ly_do=ld, grand_total=100)
+	for rows, mong in (([ket("S1"), ket("Q1"), ket("CU", "2026-10-16"), ket("N", ld="chua_ve_tien")], 1),
+			([ket("N", ld="chua_ve_tien"), ket("T", ld="tang_cho_duyet")], 0), ([ket("CU", "2026-10-16")], 0), ([], 0)):
 		gui.clear()
-		f = NS(set_user=lambda *a: None, db=NS(commit=lambda: None), log_error=lambda *a, **kw: None, get_traceback=lambda: "")
-		g = dict(frappe=f, cfg=lambda: D(tu_ghi_so_bat=1, tu_ghi_so_quay="TCV", pancake_shop_id="S"),
-			cint=lambda x: int(x or 0), flt=float, _khach_le=lambda: "", _con_nhap=lambda ngay, q: rows,
-			_quay_bat_cfg=lambda c: ["TCV"], _sepay_theo_don=lambda *a: {}, _ly_do_treo=lambda r, s: "san_sang",
-			_gan_can_ck=lambda ds: None,  # v659 Codex #567: chuông gắn số phải chuyển khoản một lượt
-			ghi_so_dieu_kien=NS(ly_do=lambda r, **kw: "chua_ve_tien"), hddt_bu=hddt_bu,
-			now_datetime=lambda: datetime(2026, 10, 17, 23, 20), LY_DO_TREO={"chua_ve_tien": "Chưa về tiền"})
+		f = NS(set_user=lambda *a: None, db=NS(commit=lambda: None), log_error=lambda *a, **kw: None, get_traceback=lambda: "",
+			utils=NS(get_url=lambda p: "https://x" + p))
+		doc = []
+		g = dict(frappe=f, cfg=lambda: D(tu_ghi_so_bat=1), cint=lambda x: int(x or 0), flt=float,
+			_quet_don_treo=lambda n, chi=None, ca_hom_nay=0: doc.append((n, ca_hom_nay)) or rows, hddt_bu=hddt_bu,
+			now_datetime=lambda: datetime(2026, 10, 17, 23, 20))
 		with patch.dict(sys.modules, {"vagabond.kenh_zalo": kz}):
 			import vagabond
 			co = hasattr(vagabond, "kenh_zalo")
@@ -646,11 +652,12 @@ def _bao_dong():
 					vagabond.kenh_zalo = cu
 				else:
 					delattr(vagabond, "kenh_zalo")
+		la("đọc cả hôm nay, một nguồn", doc, [(1, 1)])
 		la("%d đơn: số tin" % len(rows), len(gui), mong)
 		if mong:
 			a, kw = gui[0]
 			la("loại, chủ đề", a[:2], ("canh_bao", "hoa_don"))
-			dung("tiêu đề có số đơn", "còn 2 đơn chưa ghi sổ" in a[2])
+			dung("chỉ đếm đơn máy kẹt của đúng ngày", "2 đơn đủ điều kiện" in a[2])
 			la("chống trùng theo ngày giờ", kw["khoa"], "ghi-so-ket:2026-10-17:23:20")
 
 
@@ -710,7 +717,7 @@ def _sau_rai_qua_dem():
 	fn, su = _g_sau_rai(trong_ngay=trong_ngay)
 	fn("2026-10-17", ["Q1", "S1", "S2"], [])
 	la("chỉ phát hành phiếu trước nửa đêm, không ký", [x for x in su if x[0] in ("ph", "ky")], [("ph", "Q1")])
-	dung("ghi dấu lý do dừng", su[-1] == ("log",))
+	la("ghi dấu lý do dừng, là lỗi thật", su[-1], ("log", "Vagabond: phát hành trong ngày 2026-10-17"))
 
 
 def _g_lo(trong):

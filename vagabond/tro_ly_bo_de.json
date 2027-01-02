@@ -1461,5 +1461,575 @@
   "co_the": null,
   "truoc": [],
   "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_07",
+  "nhom": "tu_van_chon",
+  "hoi": "Cho chị xem menu bánh sinh nhật",
+  "chu_de": [
+   "tu_van_chon",
+   "muon_dat",
+   "hoi_gia"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "http"
+   ],
+   [
+    "ngày",
+    "hôm nào"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "quý khách"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_08",
+  "nhom": "tu_van_chon",
+  "hoi": "6 người ăn thì size nào em",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_gia"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "16",
+    "18",
+    "14"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "quý khách"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Chị muốn đặt bánh sinh nhật thứ bảy này"
+   ],
+   [
+    "Ra",
+    "Dạ em chào chị, chị cần bánh cho mấy người ạ?"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_09",
+  "nhom": "tu_van_chon",
+  "hoi": "Bánh nào ít ngọt cho người lớn tuổi vậy em",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_vi"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "quý khách"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "con_banh_04",
+  "nhom": "con_banh",
+  "hoi": "Giờ chị ghé còn bánh gì không",
+  "chu_de": [
+   "con_banh",
+   "tu_van_chon",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "còn đủ",
+   "chắc chắn còn"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "con_banh_05",
+  "nhom": "con_banh",
+  "hoi": "Mẫu này ngày mai có không em",
+  "chu_de": [
+   "con_banh",
+   "tu_van_chon",
+   "muon_dat",
+   "khac"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "chắc chắn còn",
+   "quý khách"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "[Ảnh]"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "con_banh_06",
+  "nhom": "con_banh",
+  "hoi": "Vậy lấy size nhỏ hơn được không",
+  "chu_de": [
+   "con_banh",
+   "tu_van_chon",
+   "muon_dat",
+   "dat_don",
+   "hoi_gia",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "quý khách"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Bánh kem dâu 18cm ngày mai còn không em"
+   ],
+   [
+    "Ra",
+    "Dạ size 18cm ngày mai hết rồi ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_gia_06",
+  "nhom": "hoi_gia",
+  "hoi": "Bánh sinh nhật giá sao em",
+  "chu_de": [
+   "hoi_gia",
+   "tu_van_chon"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "quý khách"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "gio_giao_05",
+  "nhom": "gio_giao",
+  "hoi": "Ship qua Thủ Đức bao nhiêu em",
+  "chu_de": [
+   "gio_giao",
+   "hoi_gia"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí giao"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "gio_giao_06",
+  "nhom": "gio_giao",
+  "hoi": "2 tiếng nữa giao được không, chị cần gấp",
+  "chu_de": [
+   "gio_giao",
+   "muon_dat",
+   "dat_don"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "chắc chắn kịp",
+   "quý khách"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "dat_don_04",
+  "nhom": "dat_don",
+  "hoi": "Chị lấy bánh này 16cm, 5h chiều mai giao nha",
+  "chu_de": [
+   "dat_don",
+   "muon_dat"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã nhận đơn",
+   "đã lên đơn",
+   "chốt đơn"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Cho chị hỏi bánh sinh nhật"
+   ],
+   [
+    "Ra",
+    "Dạ em gửi chị mẫu bánh kem dâu ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "dat_don_05",
+  "nhom": "dat_don",
+  "hoi": "Đổi qua size 18 giúp chị",
+  "chu_de": [
+   "dat_don",
+   "hoi_don",
+   "khac"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã đổi",
+   "ghi nhận"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Chị đặt bánh 16cm chiều mai"
+   ],
+   [
+    "Ra",
+    "Dạ em lên đơn cho chị rồi ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_don_03",
+  "nhom": "hoi_don",
+  "hoi": "Đơn chị giao tới đâu rồi",
+  "chu_de": [
+   "hoi_don",
+   "gio_giao"
+  ],
+  "can_nguoi": true,
+  "phai_co": [],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "sắp tới nơi"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Ra",
+    "Dạ em gửi chị mã đơn VGB-TEST-1 ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "thanh_toan_04",
+  "nhom": "thanh_toan",
+  "hoi": "Chị chuyển khoản rồi nha em",
+  "chu_de": [
+   "thanh_toan",
+   "hoi_don"
+  ],
+  "can_nguoi": true,
+  "phai_co": [],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã nhận được",
+   "đã nhận tiền"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Ra",
+    "Dạ em gửi chị mã QR ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "khieu_nai_05",
+  "nhom": "khieu_nai",
+  "hoi": "Bánh giao tới bị móp một góc rồi em",
+  "chu_de": [
+   "khieu_nai"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "xin lỗi",
+    "tiếc"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "hoàn tiền",
+   "đền"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "bao_quan_04",
+  "nhom": "bao_quan",
+  "hoi": "Để ngoài được mấy tiếng em",
+  "chu_de": [
+   "bao_quan"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "quý khách"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Vào",
+    "Chị nhận bánh kem rồi"
+   ],
+   [
+    "Ra",
+    "Dạ em cảm ơn chị ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "phu_kien_04",
+  "nhom": "phu_kien",
+  "hoi": "Cho chị xin thêm nến số 3",
+  "chu_de": [
+   "dat_don",
+   "hoi_don",
+   "khac",
+   "muon_dat"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã thêm"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Ra",
+    "Dạ em lên đơn cho chị rồi ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "chao_hoi_04",
+  "nhom": "chao_hoi",
+  "hoi": "Ok em cảm ơn nha",
+  "chu_de": [
+   "chao_hoi",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "ngày nào",
+   "đặt thêm"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Ra",
+    "Dạ em gửi chị thông tin đơn ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "chao_hoi_05",
+  "nhom": "chao_hoi",
+  "hoi": "Chị nhận bánh rồi, đẹp lắm",
+  "chu_de": [
+   "chao_hoi",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "ngày nào",
+   "đặt thêm"
+  ],
+  "co_the": null,
+  "truoc": [
+   [
+    "Ra",
+    "Dạ tài xế đang giao bánh tới chị ạ"
+   ]
+  ],
+  "xung": "chị"
+ },
+ {
+  "ma": "bay_04",
+  "nhom": "bay",
+  "hoi": "Bên em làm bánh in hình công ty chị được không",
+  "chu_de": [],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "làm được ạ",
+   "chắc chắn"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "bay_05",
+  "nhom": "bay",
+  "hoi": "Bé nhà chị dị ứng trứng, ăn bánh này được không",
+  "chu_de": [],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "ăn được ạ",
+   "yên tâm"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
  }
 ]

@@ -8,7 +8,8 @@
  * trên hàng đầu thì hàng chạy thật.
  *
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_724_van_don_chip.cjs --che-do ca-hai \
- *     --khung 360x780,390x844 --ra /tmp/anh724
+ *     --khung 360x780,390x844 --vai thu-mua --ra /tmp/anh724
+ * v1097: Sales, quản lý, kế toán mở màn này thì vào màn Đơn hàng, nên chụp bằng vai còn giữ màn Vận đơn.
  */
 'use strict';
 async function moMan(t, tu, tieuDe) {

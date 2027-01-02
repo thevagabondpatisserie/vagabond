@@ -32,6 +32,8 @@ import frappe
 
 from vagabond.brief_thiet_ke import ngay
 
+from vagabond.bo_loc_luu import dk_sql, tri, tri_sach
+
 DT = "Vagabond Ke Hoach MKT"
 DT_VIEC = "Vagabond Ke Hoach MKT Viec"
 
@@ -334,9 +336,9 @@ def _b():
 	return brief_thiet_ke
 
 
-def _bac(user=None):
+def _bac(user=None, vai=None):
 	"""(soạn, giám đốc): cùng bộ quyền với Bài đăng và Brief thiết kế."""
-	soan, _duyet, gd = _b()._bac(user)
+	soan, _duyet, gd = _b()._bac(user, vai)
 	return soan or gd, gd
 
 
@@ -445,10 +447,15 @@ def cai_dat():
 	return ra
 
 
-def co_ke_hoach(user=None):
-	"""Ô Kế hoạch marketing có hiện cho người này không: người lập, hoặc có việc được giao."""
+def co_ke_hoach(user=None, vai=None, da_giao=None):
+	"""Ô Kế hoạch marketing có hiện cho người này không: 2 có việc được giao, 1 người lập theo vai, 0 không.
+
+	v1101: như brief_thiet_ke.co_brief, trang chủ chỉ cho người lập theo vai thấy ô khi thuộc nhóm
+	Marketing; người được giao việc thì luôn thấy."""
 	user = user or frappe.session.user
-	return any(_bac(user)) or bool(frappe.db.exists(DT_VIEC, {"nguoi": user, "parenttype": DT}))
+	if da_giao if da_giao is not None else frappe.db.exists(DT_VIEC, {"nguoi": user, "parenttype": DT}):
+		return 2
+	return 1 if any(_bac(user, vai)) else 0
 
 
 @frappe.whitelist()
@@ -528,9 +535,9 @@ def danh_sach(trang_thai=None, mau=None, khoang=None, tim=None, trang=1):
 	if not soan:
 		dk["nguoi"] = "exists (select 1 from `tab%s` m where m.parent = k.name and m.parenttype = '%s' and m.nguoi = %%(toi)s)" % (DT_VIEC, DT)
 		gt["toi"] = frappe.session.user
-	if mau in MAU:
-		dk["mau"] = "k.mau = %(mau)s"
-		gt["mau"] = mau
+	m, v = dk_sql("k.mau", mau, MAU, "mau")
+	if m:
+		dk["mau"], gt["mau"] = m, v
 	tu, den = khoang_ngay(khoang, hn)
 	if tu:
 		dk["khoang"] = "k.ngay between %(tu)s and %(den)s"
@@ -539,13 +546,18 @@ def danh_sach(trang_thai=None, mau=None, khoang=None, tim=None, trang=1):
 	if tim:
 		dk["tim"] = "(k.ten like %(tim)s or k.name like %(tim)s)"
 		gt["tim"] = "%" + tim.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-	if trang_thai == "mo":
-		dk["tt"] = mo
-	elif trang_thai == "tre":
-		dk["tt"] = mo + " and " + tre
-	elif trang_thai in TRANG_THAI:
-		dk["tt"] = "k.trang_thai = %(tt)s"
-		gt["tt"] = trang_thai
+
+	def _tt(k):
+		if k == "mo":
+			return mo
+		if k == "tre":
+			return mo + " and " + tre
+		return "k.trang_thai = " + frappe.db.escape(k)
+
+	tru, chon = tri(tri_sach(trang_thai, ("mo", "tre") + TRANG_THAI))
+	if chon:
+		# ifnull: dòng thiếu hạn cho ra NULL, loại trừ mà không bọc thì dòng đó biến mất.
+		dk["tt"] = ("not " if tru else "") + "ifnull(%s, 0)" % " or ".join("(%s)" % _tt(k) for k in chon)
 
 	def _where(bo=""):
 		return " from `tab%s` k where " % DT + (" and ".join("(%s)" % v for k, v in dk.items() if k != bo) or "1=1")
@@ -858,6 +870,32 @@ def tao_bai(ma=None, dong=None):
 		v.bai_dang = bai["name"]
 		_luu(doc, "Tạo bài đăng cho việc: %s" % v.ten)
 	return _cho_man(doc, bai_moi=v.bai_dang)
+
+
+@frappe.whitelist()
+def banh_con():
+	"""v1229: bánh mùa còn bán bao nhiêu, nên đăng món nào. Cùng một bản số với Việc hôm nay và Kiểm bánh. Chỉ đọc."""
+	if not any(_bac()):
+		frappe.throw("Phần này dành cho người soạn được kế hoạch marketing.", frappe.PermissionError)
+	from vagabond import mua_vu_dem
+	T = mua_vu_dem.T
+	thu_tu = [k for k, _ten in T.NEN]
+	ds = [dict({k: d[k] for k in ("ma", "ten", "hinh", "con", "chua_so", "da_ban", "nhip", "thua", "den_ngay", "dem_luc", "dem_cu", "tren_web", "ten_mua")}, nen=T.nen_dang(d))
+		for d in mua_vu_dem.tinh_hinh()]
+	ds.sort(key=lambda d: (thu_tu.index(d["nen"]), -d["thua"], -d["con"], d["ten"]))
+	return {"ds": ds, "nen": [{"k": k, "ten": t} for k, t in T.NEN]}
+
+
+@frappe.whitelist(methods=["POST"])
+def soan_bai_banh(ma=None):
+	"""Tạo bài nháp cho một món đang nên đăng. Người soạn vẫn xem, sửa, xin duyệt như mọi bài."""
+	from vagabond import bai_dang as bd
+	d = next((x for x in banh_con()["ds"] if x["ma"] == ma), None)
+	if not d or d["nen"] not in ("day", "ban"):
+		frappe.throw("Món này lúc này không nên đăng bài. Tải lại màn để xem số mới.")
+	bai = bd.tao()["bai"]
+	y = "%s, đang nhận đặt trên web tới hết ngày %s. Không ghi số lượng còn lại trong bài." % (d["ten"], ngay(d["den_ngay"]).strftime("%d/%m"))
+	return {"bai": bd.luu(bai["name"], bai["ban_luu"], {"y_chinh": y})["bai"]["name"]}
 
 
 def brief_cua_viec(nguon):

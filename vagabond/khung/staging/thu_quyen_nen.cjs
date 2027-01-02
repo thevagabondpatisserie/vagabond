@@ -18,11 +18,12 @@ const code = source.slice(source.indexOf('function nenCoQuyen('));
   await ctx.nenDemDanhSach('Item', {q:2}); assert.deepEqual(calls[1], {dt:'Item',args:{q:2}});
   ctx.getList = () => Promise.reject(new Error('network'));
   await assert.rejects(ctx.nenDemDanhSach('Item', {}), /network/);
-  const home = fs.readFileSync(path.join(__dirname, '../../public/js/bep/02-trang-chu.js'), 'utf8');
-  const expression = home.match(/var xemBaoCao = ([\s\S]*?);/)[1];
-  for (const [cap, legacy, expected] of [[true,false,true],[false,true,false],[null,true,true],[null,false,false]]) {
-    const c = {S:{quyenNen:cap === null ? null : {bao_cao:cap}},isSales:()=>legacy,hasRole:()=>false};
-    assert.equal(vm.runInNewContext(expression,c),expected);
+  // v1113: ô Báo cáo tổng hợp do danh_ba_o.tinh_o ở máy chủ quyết. Chạy phép Python thật:
+  // máy chủ nói rõ true/false thì theo đó, vai Sales không lật lại được false.
+  const {tinh} = require('../kiem_thu/hanh_vi/du_lieu_o_1113.cjs');
+  for (const [cap, vai, expected] of [[true,[],true],[false,['Sales User'],false],[null,['Sales User'],true],[null,[],false]]) {
+    const ma = tinh(vai, {quyen_nen: cap === null ? null : {bao_cao: cap}}).ma;
+    assert.equal(ma.includes('BCHUB'), expected, JSON.stringify([cap, vai]));
   }
   console.log('PASS quyen nen: explicit false, legacy fallback, permitted read, error propagation');
 })().catch(e => {console.error(e);process.exitCode=1;});

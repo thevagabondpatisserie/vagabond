@@ -8,6 +8,8 @@ const crypto = require('crypto');
   if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('Chỉ dùng CI riêng.');
   const dich = process.env.VGB_ARTIFACTS;
   const mau = JSON.parse(fs.readFileSync(path.join(dich, 'tai-van-don.json')));
+  // v1097: màn Vận đơn nay là màn của nhân viên giao hàng, đo bằng đúng tài khoản đó.
+  const giao = JSON.parse(fs.readFileSync(path.join(dich, 'vai-fixture.json'))).giao_hang.user;
   const goc = 'http://127.0.0.1:8000';
   const ket = [];
   const ab = process.env.VGB_DOI_CHUNG_VD === '1';
@@ -44,7 +46,7 @@ const crypto = require('crypto');
               await r.abort().catch(() => {});
             }
           });
-          const dn = await c.request.post(goc + '/api/method/login', {form: {usr: 'Administrator', pwd: 'bench-only-admin'}});
+          const dn = await c.request.post(goc + '/api/method/login', {form: {usr: giao, pwd: 'bench-only-roles-257'}});
           if (!dn.ok()) throw new Error('Đăng nhập thất bại');
           p = await c.newPage();
           const loi = [];

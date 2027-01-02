@@ -68,6 +68,74 @@ def tach_dong(s, toi_da=None):
 	return ds[:toi_da] if toi_da else ds
 
 
+def giu_dong(s):
+	"""THUẦN: chữ nhiều dòng giữ chỗ xuống dòng như Marketing gõ; nhiều dòng trống liền nhau còn một.
+	28/12/2026: trước đó các đoạn mô tả bị nối thành một dòng trên trang khách."""
+	return re.sub(r"\n{3,}", "\n\n", "\n".join(" ".join(d.split()) for d in str(s or "").replace("\r", "").split("\n"))).strip()
+
+
+# 28/12/2026 (anh Việt): vị bánh trong hộp hiện bằng thẻ có hình thay danh sách chữ.
+SO_VI_TOI_DA = 12
+TRAN_VI = {"ten": 60, "luong": 80, "mo_ta": 160}
+
+
+def _anh_vi(u):
+	"""Hình thẻ vị chỉ nhận tệp công khai của chính site."""
+	u = anh_cong_khai(u)
+	return u if u.startswith(("/files/", "/assets/vagabond/")) else ""
+
+
+def _gon_vi(s):
+	"""Gộp khoảng trắng nhưng giữ dấu cách dính (U+00A0): chữ có nghĩa không bị cắt đôi khi xuống dòng."""
+	return re.sub(r"[^\S\u00a0]+", " ", str(s or "")).strip()
+
+
+def _gon_o_vi(k, s):
+	"""Một ô chữ của thẻ vị. Ô Vỏ và nhân giữ chỗ xuống dòng (catalogue ghi vỏ một dòng, nhân một dòng); ô khác một dòng."""
+	if k != "mo_ta":
+		return _gon_vi(s)
+	return "\n".join(d for d in (_gon_vi(x) for x in str(s or "").replace("\r", "").split("\n")) if d)
+
+
+def doc_vi(s):
+	"""THUẦN: ô vi_hinh đã lưu thành [{ten, luong, mo_ta, anh}]. Có thẻ thiếu tên hay thiếu hình, hoặc
+	ô hỏng, thì trả rỗng: trang khách giữ danh sách chữ."""
+	try:
+		ds = json.loads(s or "[]") if not isinstance(s, (list, tuple)) else s
+	except (TypeError, ValueError):
+		return []
+	ra = []
+	for x in ds if isinstance(ds, (list, tuple)) else []:
+		x = x if isinstance(x, dict) else {}
+		v = {k: _gon_o_vi(k, x.get(k)) for k in TRAN_VI}
+		v["anh"] = _anh_vi(x.get("anh"))
+		if not v["ten"] or not v["anh"]:
+			return []
+		ra.append(v)
+	return ra[:SO_VI_TOI_DA]
+
+
+def chuan_vi(s):
+	"""THUẦN: kiểm các thẻ vị gửi lên lúc Lưu bánh, ValueError kèm cách sửa."""
+	try:
+		ds = json.loads(s or "[]") if not isinstance(s, (list, tuple)) else s
+	except (TypeError, ValueError):
+		ds = None
+	if not isinstance(ds, (list, tuple)) or not all(isinstance(x, dict) for x in ds):
+		raise ValueError("Thẻ vị bánh không đọc được. Tải lại thẻ Bánh.")
+	if len(ds) > SO_VI_TOI_DA:
+		raise ValueError("Mỗi bánh tối đa %d thẻ vị." % SO_VI_TOI_DA)
+	for i, x in enumerate(ds, 1):
+		if not _gon_vi(x.get("ten")):
+			raise ValueError("Thẻ vị thứ %d chưa có tên. Điền tên hoặc bỏ thẻ đó." % i)
+		if not _anh_vi(x.get("anh")):
+			raise ValueError("Thẻ vị thứ %d chưa có hình. Tải hình hoặc bỏ thẻ đó." % i)
+		for k, tran in TRAN_VI.items():
+			if len(_gon_o_vi(k, x.get(k))) > tran:
+				raise ValueError("Thẻ vị thứ %d: mỗi dòng chữ quá dài, tối đa %d ký tự." % (i, tran))
+	return doc_vi(ds)
+
+
 def doc_anh(s):
 	"""THUẦN: danh sách ảnh lưu trong bản ghi ([{url, bam}]), rỗng khi hỏng."""
 	if isinstance(s, (list, tuple)):
@@ -86,6 +154,8 @@ def doc_anh(s):
 		u = anh_cong_khai(x.get("url"))
 		if u:
 			ra.append({"url": u, "bam": str(x.get("bam") or "")})
+			if x.get(CHO_APP):
+				ra[-1][CHO_APP] = 1
 	return ra
 
 
@@ -248,9 +318,8 @@ def ap_nhom(ds_nhom, so_ghi):
 		if not hien_duoc(bg):
 			continue
 		anhs = [x["url"] for x in doc_anh(bg.get("anh"))][:SO_ANH_TOI_DA]
-		dong = tach_dong(bg.get("mo_ta"))
 		g["anh"], g["anhs"] = anhs[0], anhs
-		g["mo_ta"] = " ".join(dong)
+		g["mo_ta"] = giu_dong(bg.get("mo_ta"))
 		g["tang"] = tach_dong(bg.get("tang"), SO_TANG_TOI_DA)
 		# v675: dị ứng, bảo quản do Marketing điền ở thẻ Bánh; trống thì trang khách ẩn mục.
 		# v928: Bếp đã chọn ở Hướng dẫn chế biến (nguồn chung trên Món, gắn vào
@@ -441,7 +510,11 @@ def dua_len_web(item_code=None):
 	Zalo nhóm Marketing; khách CHƯA thấy. Bánh đã có (size khác của cùng bánh):
 	gắn mã vào đúng thẻ cũ, không tạo thẻ mới."""
 	_quyen_dua()
-	ma = str(item_code or "").strip()
+	return ghi_ma(str(item_code or "").strip())
+
+
+def ghi_ma(ma, nhac=1):
+	"""Gắn một mã vào thẻ bánh, chưa có thẻ thì tạo Chờ ảnh. Người gọi tự kiểm quyền. nhac=0: món mới đã có việc riêng trên thẻ món (mon_moi_web)."""
 	if not ma:
 		frappe.throw("Thiếu mã hàng.")
 	if ma.upper().startswith("BAWS"):
@@ -457,13 +530,15 @@ def dua_len_web(item_code=None):
 		bg.ma_hang = _them_ma(bg.ma_hang, ma)
 		bg.flags.ignore_permissions = True
 		bg.save()
+		gan_anh_mon(bg, chi_trong=True)
 		khach = "khách đang thấy, size mới hiện ngay khi có tồn" if hien_duoc(bg.as_dict()) else "khách chưa thấy, chờ Marketing thêm ảnh và bật"
 		return {"khoa": khoa, "ten": bg.ten, "trang_thai": bg.trang_thai, "moi": 0,
 			"thong_bao": "%s đã có trên web (%s): %s." % (bg.ten, bg.trang_thai, khach)}
 	bg = frappe.get_doc({"doctype": DT, "khoa": khoa, "ten": ten, "trang_thai": CHO_ANH, "ma_hang": ma, "anh": "[]",
 		"dua_boi": frappe.session.user, "dua_luc": frappe.utils.now_datetime()})
 	bg.insert(ignore_permissions=True)
-	_nhac_mot(bg)
+	if nhac:
+		_nhac_mot(bg)
 	return {"khoa": khoa, "ten": ten, "trang_thai": CHO_ANH, "moi": 1,
 		"thong_bao": "Đã tạo thẻ %s trên trình biên tập web và nhắn Marketing thêm ảnh. Khách chưa thấy tới khi Marketing bật Hiện trên web." % ten}
 
@@ -484,11 +559,11 @@ def trang_thai_theo_ma(ds_item):
 
 def _nhac_mot(bg):
 	try:
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nguoi_giu
 
 		kenh_zalo.bao("viec", "don_web", "Bánh mới chờ ảnh trên web: %s" % bg.ten, chu_nhac([bg.ten]),
 			link="/bien-tap-web", khoa="banh_cho_anh:%s" % bg.khoa, ma_tin="mkt_banh_cho_anh",
-			kiem="banh_cho_anh", nguon=bg.name)
+			kiem="banh_cho_anh", nguon=bg.name, nguoi_giu=nguoi_giu.nhom_marketing())
 	except Exception:
 		frappe.log_error(title="Bánh trên web: chưa nhắn được Marketing", message=frappe.get_traceback())
 
@@ -509,12 +584,106 @@ def nhac_cho_anh():
 		limit_page_length=0, ignore_permissions=True)
 	if not ds:
 		return
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nguoi_giu
 
 	kenh_zalo.bao_hoac_ghi_loi("viec", "don_web", "%d bánh chờ ảnh trên web" % len(ds), chu_nhac([x.ten for x in ds]),
 		link="/bien-tap-web", khoa="banh_cho_anh_ngay:%s" % frappe.utils.nowdate(), ma_tin="mkt_banh_cho_anh",
-		kiem="banh_cho_anh")
+		kiem="banh_cho_anh", nguoi_giu=nguoi_giu.nhom_marketing())
 	frappe.db.sql("update `tab%s` set nhac_luc=%%s where trang_thai=%%s" % DT, (frappe.utils.now_datetime(), CHO_ANH))
+
+
+# --------------------------------------------- ảnh món trong app theo web
+
+CO_BU_ANH = "vagabond_banh_web_da_bu_anh_mon"
+# Dấu trên ảnh bìa: ảnh này chưa vào được hồ sơ món, lần Lưu bánh sau thử lại.
+CHO_APP = "cho_app"
+
+
+def ma_can_gan(ds_item, u, chi_trong=False):
+	"""THUẦN: mã món cần nhận ảnh bìa `u`. chi_trong: chỉ món chưa có ảnh nào."""
+	return [x["name"] for x in ds_item if (not x.get("image") if chi_trong else x.get("image") != u)]
+
+
+def _anh_ve_may(u):
+	"""Đường dẫn ảnh nằm trên máy chủ mình. Ảnh ngoài (Pancake) thì tải về, thu nhỏ
+	rồi lưu; tên tệp "web-" để không bị nhận nhầm là bản chép "sp-" (anh_web)."""
+	if u.startswith("/files/"):
+		return u
+	noi_dung = _byte_anh(u)
+	if not noi_dung:
+		raise ValueError("Không tải được ảnh bìa")
+	from frappe.utils.file_manager import save_file
+
+	from vagabond.anh_web import thu_nho_anh
+
+	noi_dung, duoi = thu_nho_anh(noi_dung)
+	if not duoi:
+		raise ValueError("Ảnh bìa không phải PNG, JPG hay WebP")
+	return save_file("web-%s.%s" % (frappe.generate_hash(length=12), duoi), noi_dung, None, None, is_private=0).file_url
+
+
+def gan_anh_mon(bg, chi_trong=False):
+	"""Đưa ảnh bìa của thẻ Bánh vào hồ sơ món (Item.image) của mọi size, để app
+	(phiếu bếp, chọn món, chat, đơn hàng) hiện đúng tấm khách thấy trên web.
+
+	27/12/2026: Hannari sai ảnh trong app dù web đã sửa ba lần, vì web đọc thẻ
+	Bánh còn app đọc hồ sơ món, hai nơi không nối nhau.
+	Trả số món đã gán, hoặc -1 khi lỗi: việc lưu thẻ Bánh không được hỏng theo."""
+	try:
+		anh, ma = doc_anh(bg.get("anh")), tach_dong(bg.get("ma_hang"))
+		if not anh or not ma:
+			return 0
+		ds = frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "image"], limit_page_length=0,
+			ignore_permissions=True)
+		can = ma_can_gan(ds, anh[0]["url"], chi_trong)
+		if not can:
+			return 0
+		u = _anh_ve_may(anh[0]["url"])
+		for m in can:
+			frappe.db.set_value("Item", m, "image", u)
+		return len(can)
+	except Exception:
+		frappe.log_error(title="Bánh trên web: chưa đưa được ảnh bìa vào hồ sơ món", message=frappe.get_traceback())
+		return -1
+
+
+def _bia_vao_app(bg, doi_bia):
+	"""Gọi TRƯỚC khi lưu thẻ. Đổi bìa, hoặc bìa này lần trước chưa vào được app, thì
+	đưa bìa vào hồ sơ món. Còn lỗi thì ghi dấu lên ảnh bìa để lần Lưu bánh sau tự
+	thử lại, người dùng không phải bỏ ảnh (Codex PR 1073: bỏ ảnh làm bánh bị ẩn)."""
+	ds = doc_anh(bg.anh)
+	if not ds or not (doi_bia or ds[0].get(CHO_APP)):
+		return 0
+	app = gan_anh_mon(bg)
+	for x in ds:
+		x.pop(CHO_APP, None)
+	if app == -1:
+		ds[0][CHO_APP] = 1
+	bg.anh = json.dumps(ds, ensure_ascii=False)
+	return app
+
+
+def xep_bu_anh():
+	"""after_migrate: xếp MỘT lần việc bù ảnh cho món đang trống ảnh."""
+	try:
+		if not dang_dung() or frappe.db.get_default(CO_BU_ANH):
+			return
+		frappe.enqueue("vagabond.banh_web.bu_anh_mon", queue="long", timeout=1800, enqueue_after_commit=True,
+			job_id="vgb_bu_anh_mon", deduplicate=True)
+	except Exception:
+		frappe.log_error(title="Bánh trên web: chưa xếp được việc bù ảnh món", message=frappe.get_traceback())
+
+
+def bu_anh_mon(cac_the=None):
+	"""Món chưa có ảnh thì nhận ảnh bìa của thẻ Bánh. KHÔNG đổi món đã có ảnh.
+	Còn thẻ lỗi thì không đặt dấu xong, lần cập nhật site sau tự thử lại."""
+	ten = cac_the if cac_the is not None else frappe.get_all(DT, pluck="name", limit_page_length=0)
+	kq = [gan_anh_mon(frappe.get_doc(DT, t), chi_trong=True) for t in ten]
+	if cac_the is None and -1 not in kq:
+		from vagabond.ghi_moc import MAC_DINH, ghi
+
+		ghi(CO_BU_ANH, "1", MAC_DINH)
+	return sum(x for x in kq if x > 0)
 
 
 # ---------------------------------------------------------- trình biên tập
@@ -529,10 +698,11 @@ def _the(bg, sizes=None):
 	return {"khoa": bg["khoa"], "ten": bg["ten"], "trang_thai": bg["trang_thai"], "anh": doc_anh(bg.get("anh")),
 		"mo_ta": bg.get("mo_ta") or "", "tang": bg.get("tang") or "",
 		"di_ung": bg.get("di_ung") or "", "bao_quan": bg.get("bao_quan") or "", "ma_hang": tach_dong(bg.get("ma_hang")),
-		"kem_theo": doc_kem(bg.get("kem_theo")), "loai": bg.get("loai") or "",
+		"kem_theo": doc_kem(bg.get("kem_theo")), "vi_hinh": doc_vi(bg.get("vi_hinh")), "loai": bg.get("loai") or "",
 		# v708: ba ô SEO của trang riêng /mon của bánh (áp cho size lớn của thẻ).
 		"seo_tieu_de": bg.get("seo_tieu_de") or "", "seo_mo_ta": bg.get("seo_mo_ta") or "", "duong_link": bg.get("duong_link") or "",
-		"sizes": sizes or [], "dua_luc": str(bg.get("dua_luc") or ""), "mua_vu": 1 if bg.get("mua_vu") else 0}
+		"sizes": sizes or [], "dua_luc": str(bg.get("dua_luc") or ""), "mua_vu": 1 if bg.get("mua_vu") else 0,
+		"tu_bat_ngay": str(bg.get("tu_bat_ngay") or "")}
 
 
 def _sizes(ds_ma):
@@ -571,7 +741,7 @@ def ds_bien_tap():
 	_kiem_marketing()
 	if not _bang_co():
 		return {"banh": [], "dem": {}}
-	ds = frappe.get_all(DT, fields=["khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "di_ung", "bao_quan", "kem_theo", "ma_hang", "dua_luc", "mua_vu"] + O_SEO,
+	ds = frappe.get_all(DT, fields=["khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "vi_hinh", "di_ung", "bao_quan", "kem_theo", "ma_hang", "dua_luc", "mua_vu", "tu_bat_ngay"] + O_SEO,
 		limit_page_length=0, ignore_permissions=True)
 	sz = _sizes({m for x in ds for m in tach_dong(x.ma_hang)})
 	if any(x.mua_vu for x in ds):
@@ -614,15 +784,17 @@ def them_anh(khoa=None, url=None):
 		frappe.throw("Mỗi bánh tối đa %d ảnh. Bỏ bớt một ảnh, bấm Lưu bánh rồi tải lại." % SO_ANH_TOI_DA)
 	ds.append({"url": u, "bam": bam})
 	bg.anh = json.dumps(ds, ensure_ascii=False)
+	# Ảnh đầu tiên của bánh là ảnh bìa ngay từ lúc tải lên.
+	app = _bia_vao_app(bg, len(ds) == 1)
 	bg.flags.ignore_permissions = True
 	bg.save()
 	# Codex PR #547: trả đúng ảnh vừa thêm để màn chỉ ghép ảnh đó vào bản đang sửa.
-	return dict(ds_bien_tap(), khoa=khoa, trung="", them=u)
+	return dict(ds_bien_tap(), khoa=khoa, trung="", them=u, anh_app=app)
 
 
 @frappe.whitelist(methods=["POST"])
 def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, bao_quan=None, kem_theo=None,
-		seo_tieu_de=None, seo_mo_ta=None, duong_link=None):
+		seo_tieu_de=None, seo_mo_ta=None, duong_link=None, vi_hinh=None):
 	"""Lưu một bánh: thứ tự ảnh (ảnh đầu là ảnh bìa), mô tả, tầng hương vị,
 	Hiện trên web, đồ kèm theo mỗi bánh. Lưu là khách thấy ngay.
 
@@ -630,6 +802,7 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 	định; danh sách [{ma, size}] (kể cả rỗng: bánh không kèm gì) thì kiểm rồi lưu."""
 	_kiem_marketing()
 	bg = _doc_khoa(khoa)
+	tt_cu = bg.trang_thai
 	if kem_theo is not None:
 		if isinstance(kem_theo, str) and not kem_theo.strip():
 			bg.kem_theo = ""
@@ -638,7 +811,14 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 				bg.kem_theo = json.dumps(chuan_kem(kem_theo, tach_dong(bg.ma_hang)), ensure_ascii=False)
 			except ValueError as e:
 				frappe.throw(str(e))
-	cu = {x["url"]: x for x in doc_anh(bg.anh)}
+	# None là màn cũ không gửi, giữ nguyên; danh sách rỗng là bỏ thẻ, về danh sách chữ.
+	if vi_hinh is not None:
+		try:
+			bg.vi_hinh = json.dumps(chuan_vi(vi_hinh), ensure_ascii=False)
+		except ValueError as e:
+			frappe.throw(str(e))
+	truoc = doc_anh(bg.anh)
+	cu = {x["url"]: x for x in truoc}
 	moi = []
 	for u in doc_anh(json.loads(anh) if isinstance(anh, str) else (anh or [])):
 		# Chỉ nhận ảnh đã nằm trong bộ (thêm qua them_anh, có mã băm); đổi thứ tự hay bỏ bớt.
@@ -674,16 +854,21 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 		except ValueError as e:
 			frappe.throw(str(e))
 	bg.trang_thai = tt if moi else CHO_ANH
+	# Marketing tự bật, hay tự ẩn bánh đang hiện: hệ thống thôi hẹn bật, không bao giờ bật ngược lại ý người.
+	if DANG_HIEN in (bg.trang_thai, tt_cu) and (bg.trang_thai != tt_cu or bg.get("tu_bat_ngay")):
+		bg.tu_bat_ngay, bg.may_thoi_luc = None, frappe.utils.now_datetime()
 	# v693: thẻ nội dung của bánh mùa vụ không chờ ảnh, không quyết việc hiện bánh
 	# (bánh hiện theo Mùa vụ); giữ Đã ẩn để không vào danh sách nhắc Marketing.
 	if frappe.utils.cint(bg.get("mua_vu")):
 		bg.trang_thai = DA_AN
+	# Đổi ảnh bìa thì ảnh món trong app đổi theo. Không đổi bìa thì không đụng hồ sơ món.
+	app = _bia_vao_app(bg, bool(moi) and moi[0]["url"] != (truoc[0]["url"] if truoc else ""))
 	bg.flags.ignore_permissions = True
 	bg.save()
 	# v716: báo Bing (IndexNow) các trang /mon của bánh vừa lưu; hàm tự nuốt lỗi, không làm hỏng việc lưu.
 	from vagabond import indexnow
 	indexnow.bao_doi("banh", khoa)
-	return dict(ds_bien_tap(), khoa=khoa)
+	return dict(ds_bien_tap(), khoa=khoa, anh_app=app)
 
 
 def dem_cho_anh():

@@ -29,7 +29,10 @@ import re
 
 import frappe
 
+from vagabond.bo_loc_luu import khop_loc, qua, tri
+
 DT = "Vagabond Viec Ca"
+MA_HE_THONG = "he_thong"     # v1163: dòng kết quả máy tự ghi (viec_he_thong.py), không ai bấm Đã xong được
 CHUA = "Chưa làm"
 XONG = "Xong"
 XONG_MUON = "Xong muộn"
@@ -47,9 +50,10 @@ DIEM_DUNG_HAN = 10
 DIEM_MUON = 5
 DIEM_KHONG = 0
 
-MAC_DINH = {"chan_ra": 1, "muc_dat": 8, "giu_video_ngay": 30, "bao_khong": 1}
+MAC_DINH = {"chan_dem": 1, "muc_dat": 8, "giu_video_ngay": 30, "bao_khong": 1}
 GIOI_HAN = {"muc_dat": (0, 10), "giu_video_ngay": (1, 365)}
-CONG_TAC = ("chan_ra", "bao_khong")
+CONG_TAC = ("chan_dem", "bao_khong")
+NAC_TAT, NAC_NHAC, NAC_KHOA = 0, 1, 2    # v1351: ba nấc của MỌI việc, việc tự thêm lẫn việc trên hệ thống
 TOI_DA_QUY_TAC = 60
 TOI_DA_VIEC = 30
 TOI_DA_MAU = 30
@@ -78,9 +82,50 @@ def _so(v, mac_dinh, gh):
 	return n if gh[0] <= n <= gh[1] else mac_dinh
 
 
+def bo_cong_tac_chung(tho):
+	"""THUẦN: bỏ công tắc chung "Xong việc mới được Ra ca" (anh Việt 01/01/2027: nút khoá nằm ở từng việc). Khối lưu từ trước mà
+	công tắc chung đang tắt thì việc nào cũng thành Chỉ nhắc, đúng như đang chạy: lên bản mới không tự khoá ai."""
+	tho = dict(tho) if isinstance(tho, dict) else {}
+	cd = tho.get("cai_dat")
+	if not isinstance(cd, dict) or "chan_ra" not in cd:
+		return tho
+	tho["cai_dat"] = {k: v for k, v in cd.items() if k != "chan_ra"}
+	if cd["chan_ra"] is not None and not cd["chan_ra"]:
+		tho["quy_tac"] = [dict(q, chan_ra=0) if isinstance(q, dict) else q for q in tho.get("quy_tac") or []]
+	return tho
+
+
+def che_do(q):
+	"""THUẦN: nấc của một việc tự thêm."""
+	if not q.get("hoat_dong", 1):
+		return NAC_TAT
+	return NAC_KHOA if q.get("chan_ra", 1) else NAC_NHAC
+
+
+def doi_che_do(ds, gui, hom_nay, bay_gio):
+	"""THUẦN: đổi nấc từng việc tự thêm, không kiểm lại phần khác của việc: danh mục đã đổi thì vẫn tắt được. Đang Tắt mà bật
+	thì giao từ lúc này, không tính Quá hạn cho ca đã qua. Trả (lỗi, danh sách)."""
+	if not isinstance(gui, dict):
+		return "Cài đặt việc không đúng.", None
+	la = set(gui) - {q.get("ma") for q in ds}
+	if la:
+		return "Việc này vừa bị xoá. Mở lại màn rồi chọn lại.", None
+	ra = []
+	for q in ds:
+		if q.get("ma") in gui:
+			cd = gui[q["ma"]]
+			if isinstance(cd, bool) or cd not in (NAC_TAT, NAC_NHAC, NAC_KHOA):
+				return "Việc %s không có chế độ này." % q.get("ten"), None
+			if cd and che_do(q) == NAC_TAT:
+				q = dict(q, tu_ngay=hom_nay, tu_luc=bay_gio)
+			q = dict(q, hoat_dong=1 if cd else 0, chan_ra=(1 if cd == NAC_KHOA else 0) if cd else q.get("chan_ra", 1))
+		ra.append(q)
+	return "", ra
+
+
 def lay_cai_dat(tho):
 	"""THUẦN: khối Công việc đã lưu gộp mặc định. Giá trị 0 là 0 (đọc bằng is None)."""
-	tho = tho if isinstance(tho, dict) else {}
+	tho = bo_cong_tac_chung(tho)
 	cd_tho = tho.get("cai_dat") if isinstance(tho.get("cai_dat"), dict) else {}
 	cd = dict(MAC_DINH)
 	for k, gh in GIOI_HAN.items():
@@ -91,7 +136,8 @@ def lay_cai_dat(tho):
 			cd[k] = 1 if cd_tho.get(k) else 0
 	qt = [q for q in (tho.get("quy_tac") or []) if isinstance(q, dict) and q.get("ma")]
 	mau = [m for m in (tho.get("mau") or []) if isinstance(m, dict) and m.get("ma")]
-	return {"cai_dat": cd, "quy_tac": qt, "mau": mau}
+	from vagabond import viec_he_thong
+	return {"cai_dat": cd, "quy_tac": qt, "mau": mau, "he_thong": viec_he_thong.lay(tho.get("he_thong"))}
 
 
 def ma_moi(tien_to, ten, them=""):
@@ -207,7 +253,7 @@ def chuan_quy_tac(q, danh_muc, hom_nay):
 def _moc_ap(g, cu_q, hom_nay, bay_gio):
 	"""THUẦN: mốc bắt đầu áp của một cấu hình. Cấu hình mới hay vừa sửa áp từ lúc lưu (không dựng
 	việc cho ca đã qua rồi tính Quá hạn); cấu hình không đổi giữ mốc cũ. Mốc người gửi lên không tin."""
-	bo = ("tu_ngay", "tu_luc")
+	bo = ("tu_ngay", "tu_luc", "chan_ra")  # đổi khoá sang nhắc không phải giao việc lại
 	if cu_q and {k: v for k, v in cu_q.items() if k not in bo} == {k: v for k, v in g.items() if k not in bo}:
 		return cu_q.get("tu_ngay") or hom_nay, cu_q.get("tu_luc") or ""
 	return hom_nay, bay_gio or (hom_nay + " 00:00:00")
@@ -218,7 +264,7 @@ def kiem_khoi(du, cu, danh_muc, hom_nay, bay_gio=None):
 	bay_gio: "YYYY-MM-DD HH:MM:SS" lúc lưu, làm mốc áp cho cấu hình mới hay vừa sửa."""
 	if not isinstance(du, dict):
 		return "Dữ liệu cài đặt công việc không đúng.", None
-	cu = cu if isinstance(cu, dict) else {}
+	cu = bo_cong_tac_chung(cu)
 	ra = {"cai_dat": dict(cu.get("cai_dat") or {}), "quy_tac": list(cu.get("quy_tac") or []), "mau": list(cu.get("mau") or [])}
 	if isinstance(du.get("cai_dat"), dict):
 		for k, gh in GIOI_HAN.items():
@@ -237,6 +283,15 @@ def kiem_khoi(du, cu, danh_muc, hom_nay, bay_gio=None):
 		for k in CONG_TAC:
 			if k in du["cai_dat"]:
 				ra["cai_dat"][k] = 1 if du["cai_dat"][k] else 0
+	if cu.get("he_thong"):
+		ra["he_thong"] = cu["he_thong"]
+	if cu.get("dieu_hanh_sales"):  # v1229: công tắc của trưởng phòng Sales ảo, đổi ở Hôm nay của giám đốc
+		ra["dieu_hanh_sales"] = cu["dieu_hanh_sales"]
+	if "he_thong" in du:
+		from vagabond import viec_he_thong
+		loi, ra["he_thong"] = viec_he_thong.doi(cu.get("he_thong"), du["he_thong"], bay_gio or hom_nay + " 00:00:00")
+		if loi:
+			return loi, None
 	if "quy_tac" in du:
 		if not isinstance(du["quy_tac"], list) or len(du["quy_tac"]) > TOI_DA_QUY_TAC:
 			return "Tối đa %d cấu hình giao việc." % TOI_DA_QUY_TAC, None
@@ -252,6 +307,10 @@ def kiem_khoi(du, cu, danh_muc, hom_nay, bay_gio=None):
 			g["tu_ngay"], g["tu_luc"] = _moc_ap(g, cu_q, hom_nay, bay_gio)
 			ds.append(g)
 		ra["quy_tac"] = ds
+	if "che_do" in du:
+		loi, ra["quy_tac"] = doi_che_do(ra["quy_tac"], du["che_do"], hom_nay, bay_gio or hom_nay + " 00:00:00")
+		if loi:
+			return loi, None
 	if "mau" in du:
 		if not isinstance(du["mau"], list) or len(du["mau"]) > TOI_DA_MAU:
 			return "Tối đa %d mẫu công việc." % TOI_DA_MAU, None
@@ -471,6 +530,9 @@ def tinh_viec(v, bay_gio):
 				vp, tien = 1, int(v.get("tien_khong") or 0)
 		else:
 			k, chu, mau = "khong", "Không làm được", "r"
+			if v.get("cau_hinh") == MA_HE_THONG:
+				# v1163: việc máy thấy còn dở thì chưa được chấp nhận lý do là chưa xong.
+				diem = DIEM_KHONG
 	elif han and bay_gio and bay_gio > han:
 		k, chu, mau, diem = "qua_han", "Quá hạn", "r", DIEM_KHONG
 		if v.get("phat_khong"):
@@ -500,11 +562,16 @@ def xong_hay_muon(v, bay_gio):
 	return XONG_MUON if v.get("cho_muon") else None
 
 
-def con_chan(viec, cd):
-	"""THUẦN: các việc còn chặn Ra ca (công tắc chung bật, cấu hình bật chặn, chưa đánh dấu)."""
-	if not cd.get("chan_ra"):
-		return []
-	return [v for v in viec if (v.get("trang_thai") or CHUA) == CHUA and v.get("chan_ra")]
+def ma_khoa(quy_tac):
+	"""THUẦN: mã các việc tự thêm đang Khoá Ra ca."""
+	return {q["ma"] for q in quy_tac or [] if che_do(q) == NAC_KHOA}
+
+
+def con_chan(viec, quy_tac):
+	"""THUẦN: các việc còn chặn Ra ca. Đọc nút HIỆN TẠI của việc chứ không đọc ô chan_ra chép lúc giao, nên đổi nút là có tác
+	dụng ngay với việc đã giao."""
+	khoa = ma_khoa(quy_tac)
+	return [v for v in viec if (v.get("trang_thai") or CHUA) == CHUA and v.get("cau_hinh") in khoa]
 
 
 def cau_chan(ds):
@@ -513,6 +580,22 @@ def cau_chan(ds):
 	dau = ", ".join(ten[:3]) + (" và %d việc nữa" % (len(ten) - 3) if len(ten) > 3 else "")
 	return ("Còn %d việc của ca chưa xong: %s. Bấm vào từng việc, chọn Đã xong hoặc Không làm được (ghi lý do) rồi Ra ca."
 		% (len(ds), dau))
+
+
+def cau_chan_dem(d):
+	"""THUẦN: câu báo khi chưa đếm xong phiếu Đếm hôm nay (d: kiem_ke.viec_dem_cua_toi)."""
+	return ("%s chưa đếm xong %d món hôm nay (đã đếm %d). Bấm vào việc này để mở phiếu, nhập đủ số, bấm Chốt phiếu rồi Ra ca."
+		% (d["ten"], d["so_mon"], d["da_dem"]))
+
+
+def dong_dem(d):
+	"""THUẦN: phiếu Đếm hôm nay thành một dòng của thẻ Việc của ca. Không có lối Không làm được:
+	anh Việt 28/12/2026, không đếm thì không Ra ca."""
+	x = bool(d["xong"])
+	return {"ma": "dem:" + d["kho"], "dem": 1, "kho": d["kho"], "ten": "Đếm %d món %s" % (d["so_mon"], d["ten"]), "han": "",
+		"phu": "Đã chốt phiếu" if x else "Đã đếm %d/%d món · một người đếm là cả bộ phận xong" % (d["da_dem"], d["so_mon"]),
+		"bang_chung": "", "tt": XONG if x else CHUA, "k": "xong" if x else "chua", "chu": "Đã đếm" if x else "Chưa xong",
+		"mau": "g" if x else "y", "ai_xong": "", "ly_do": "", "chan_ra": 1, "duoc_xong": 0, "chua_toi": "", "chung": 1}
 
 
 def nguoi_cua_viec(v, dong, chuc_vu_cua, nghi):
@@ -724,16 +807,17 @@ def _cc():
 	return cham_cong
 
 
-def _tho():
-	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='cong_viec'", _cc().DT_CD)
+def _tho(khoa=False):
+	"""khoa: đọc bản mới nhất và giữ dòng, cho nơi ghi mà giao dịch đã đọc cài đặt từ trước."""
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='cong_viec'" + (" for update" if khoa else ""), _cc().DT_CD)
 	try:
 		return json.loads(r[0][0]) if r and r[0][0] else {}
 	except ValueError:
 		return {}
 
 
-def _ban():
-	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='ban_cong_viec'", _cc().DT_CD)
+def _ban(khoa=False):
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='ban_cong_viec'" + (" for update" if khoa else ""), _cc().DT_CD)
 	try:
 		return int(r[0][0]) if r and r[0][0] else 0
 	except (TypeError, ValueError):
@@ -824,18 +908,50 @@ def viec_cua_dong(r, chuc_vu=None):
 	"""Các việc của một dòng lịch (riêng của dòng đó và chung của nhóm)."""
 	if chuc_vu is None:
 		chuc_vu = _chuc_vu_cua({r.get("nhan_vien")}).get(r.get("nhan_vien")) or ""
-	ds = frappe.get_all(DT, filters={"ngay": _ngay(r.get("ngay")), "diem": r.get("diem") or "", "nhom": ["in", nhom_cua_dong(r, chuc_vu)]},
+	ds = frappe.get_all(DT, filters={"ngay": _ngay(r.get("ngay")), "diem": r.get("diem") or "", "nhom": ["in", nhom_cua_dong(r, chuc_vu)],
+		"cau_hinh": ["!=", MA_HE_THONG]},
 		fields=F_VIEC, order_by="han_den asc, name asc", limit_page_length=0)
 	return ds
 
 
-def cho_man_nv(v, bay_gio):
+def cho_man_nv(v, bay_gio, khoa=None):
+	"""v1351: chan_ra theo nút HIỆN TẠI của việc (khoa: mã các việc đang Khoá), không theo lúc giao."""
+	khoa = ma_khoa(cai_dat()["quy_tac"]) if khoa is None else khoa
 	t = tinh_viec(v, bay_gio)
 	return {"ma": v.name, "ten": v.ten_viec, "han": "%s - %s" % (str(v.han_tu or "")[11:16], str(v.han_den or "")[11:16]),
 		"bang_chung": v.bang_chung or "", "tt": v.trang_thai, "k": t["k"], "chu": t["chu"], "mau": t["mau"],
-		"ai_xong": v.ho_ten_xong or "", "ly_do": v.ly_do or "", "chan_ra": int(v.chan_ra or 0),
+		"ai_xong": v.ho_ten_xong or "", "ly_do": v.ly_do or "", "chan_ra": 1 if v.cau_hinh in khoa else 0,
 		"duoc_xong": 1 if (v.trang_thai == CHUA and not chua_toi_gio(v, bay_gio) and xong_hay_muon(v, bay_gio)) else 0,
 		"chua_toi": chua_toi_gio(v, bay_gio) if v.trang_thai == CHUA else "", "chung": 1 if v.cach == "chung" else 0}
+
+
+def _viec_dem(dong, cv):
+	"""Việc Đếm hôm nay của các dòng lịch đang nói tới, kể cả Ca phát sinh (bộ phận Kho chưa có lịch
+	ca). Đọc hỏng thì ghi lỗi và coi như không có: lỗi máy không được giữ người lại."""
+	if not cv["cai_dat"]["chan_dem"]:
+		return None
+	from vagabond.loi_csdl import chet_giao_dich
+	try:
+		from vagabond import kiem_ke
+		return kiem_ke.viec_dem_cua_toi(dong[0].get("bo_phan"), [r.get("ngay") for r in dong])
+	except Exception as e:
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "cong_viec: doc viec dem hom nay")
+		return None
+
+
+def _viec_ht(dong, cv, bay_gio):
+	"""v1163: các dòng việc trên hệ thống. Đọc hỏng thì coi như không có: lỗi máy không được giữ người lại."""
+	from vagabond import viec_he_thong
+	from vagabond.loi_csdl import chet_giao_dich
+	try:
+		return viec_he_thong.cac_dong(dong, cv["he_thong"], bay_gio)
+	except Exception as e:
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "cong_viec: doc viec he thong")
+		return []
 
 
 def cho_cua_toi(hs, ca, bay_gio):
@@ -854,25 +970,46 @@ def cho_cua_toi(hs, ca, bay_gio):
 				da.add(v.name)
 				ds.append(v)
 	ds.sort(key=lambda v: (str(v.han_den or ""), v.name))
-	if not ds:
+	d = _viec_dem(dong, cv)
+	ht = _viec_ht(dong, cv, bay_gio)
+	if not ds and not d and not ht:
 		return None
-	chan = con_chan(ds, cv["cai_dat"])
-	return {"ds": [cho_man_nv(v, bay_gio) for v in ds], "xong": len([v for v in ds if v.trang_thai != CHUA]), "tong": len(ds),
-		"con_chan": len(chan), "cau_chan": cau_chan(chan) if chan else "", "chan_bat": cv["cai_dat"]["chan_ra"]}
+	khoa = ma_khoa(cv["quy_tac"])
+	chan = con_chan(ds, cv["quy_tac"])
+	thieu = 1 if d and not d["xong"] else 0
+	from vagabond import viec_he_thong
+	giu = viec_he_thong.con_khoa(ht)
+	cau = ([cau_chan_dem(d)] if thieu else []) + ([viec_he_thong.cau_khoa(giu)] if giu else []) + ([cau_chan(chan)] if chan else [])
+	return {"ds": ([dong_dem(d)] if d else []) + ht + [cho_man_nv(v, bay_gio, khoa) for v in ds],
+		"xong": len([v for v in ds if v.trang_thai != CHUA]) + (1 if d and d["xong"] else 0) + len([x for x in ht if x["k"] != "chua"]),
+		"tong": len(ds) + (1 if d else 0) + len(ht), "con_chan": len(chan) + thieu + len(giu),
+		"con_ten": ([d["ten"]] if thieu else []) + [x["ten"] for x in giu] + [v.ten_viec for v in chan], "cau_chan": " ".join(cau),
+		"chan_bat": 1 if khoa or thieu or giu else 0}
 
 
 def kiem_ra_ca(dong_ra):
 	"""Gọi trong cham_cong._cham (đang giữ khoá người, lịch đọc SAU khoá) trước khi ghi Ra ca:
 	dựng việc còn thiếu rồi đọc lại, còn việc chặn thì ném lỗi, không ghi Ra ca."""
 	cv = cai_dat()
-	if not cv["cai_dat"]["chan_ra"] or not dong_ra:
+	if not dong_ra:
 		return
-	dam_bao(dong_ra, cv)
-	chan = []
-	for r in dong_ra:
-		chan += con_chan(viec_cua_dong(r), cv["cai_dat"])
-	if chan:
-		frappe.throw(cau_chan(chan))
+	# v1146: phiếu Đếm hôm nay có công tắc riêng.
+	d = _viec_dem(dong_ra, cv)
+	if d and not d["xong"]:
+		frappe.throw(cau_chan_dem(d))
+	# v1163: việc trên hệ thống, mỗi việc một công tắc riêng.
+	from vagabond import viec_he_thong
+	giu, ht = viec_he_thong.ra_ca(dong_ra, cv["he_thong"])
+	if giu:
+		frappe.throw(giu)
+	if ma_khoa(cv["quy_tac"]):
+		dam_bao(dong_ra, cv)
+		chan = []
+		for r in dong_ra:
+			chan += con_chan(viec_cua_dong(r), cv["quy_tac"])
+		if chan:
+			frappe.throw(cau_chan(chan))
+	viec_he_thong.ghi_ket_qua(dong_ra, cv["he_thong"], co=ht)
 
 
 def _hs():
@@ -916,17 +1053,28 @@ def danh_dau(ma=None, viec=None, ly_do=None, anh=None, video=None):
 		frappe.throw("Tài khoản chưa nối với hồ sơ nhân viên. Báo Phòng Nhân sự.")
 	if viec not in ("xong", "khong"):
 		frappe.throw("Chọn Đã xong hoặc Không làm được.")
-	k = _khoa(ma)
+	ht = str(ma or "").startswith("ht:")
+	if ht and viec == "xong":
+		frappe.throw(CAU_MAY_TU_BIET)
+	k = _khoa("%s|%s" % (ma, hs.nhan_vien) if ht else ma)
 	try:
+		if ht:
+			from vagabond import viec_he_thong
+			return viec_he_thong.bao_khong(hs, ma, ly_do)
 		return _danh_dau(hs, ma, viec, ly_do, anh, video)
 	finally:
 		_mo(k)
+
+
+CAU_MAY_TU_BIET = "Việc này máy tự biết xong khi phiếu được xử lý, không bấm Đã xong được. Mở màn làm việc để làm."
 
 
 def _danh_dau(hs, ma, viec, ly_do, anh, video, bay_gio=None):
 	cc = _cc()
 	bg = _luc(bay_gio) or cc._bay_gio()
 	v = frappe._dict(_doc_khoa(ma))
+	if v.cau_hinh == MA_HE_THONG:
+		frappe.throw(CAU_MAY_TU_BIET)
 	if not _dong_cua_toi_cho(v, hs):
 		frappe.throw("Việc này không thuộc ca của bạn.", frappe.PermissionError)
 	if v.trang_thai != CHUA:
@@ -981,10 +1129,12 @@ def _bao_khong(doc):
 	"""Báo nhóm Nhân sự qua Zalo khi có việc Không làm được (công tắc trong Cài đặt)."""
 	try:
 		from vagabond import kenh_zalo
+		from vagabond.bao_cham_cong import chuong_theo_nguoi
 		from frappe.utils import get_url
 		kenh_zalo.bao("viec", "tuyen_dung", "Việc không làm được: %s" % doc.ten_viec,
 			["%s báo lúc %s" % (doc.ho_ten_xong or "", str(doc.luc_xong or "")[11:16]), "Ca: %s, %s" % (doc.ten_ca or "", doc.diem or ""),
-			"Lý do: %s" % (doc.ly_do or "")], link=get_url("/bep/cong-viec"), khoa="viec-khong:" + doc.name, ma_tin="ns_viec_khong")
+			"Lý do: %s" % (doc.ly_do or "")], link=get_url("/bep/cong-viec"), khoa="viec-khong:" + doc.name, ma_tin="ns_viec_khong",
+			chuong_rieng=lambda: chuong_theo_nguoi(_cc()._cd(), [doc], None, lambda rs: {}))
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "cong_viec: bao khong %s" % doc.name)
 
@@ -1175,11 +1325,11 @@ def danh_sach(ngay=None, diem=None, tt=None, chi_lich=None, ngay_chon=None, tim=
 		x["ten_diem"] = ten_diem.get(x["diem"], x["diem"])
 	# Chip điểm theo quyền: xem mọi nơi thì mọi điểm đang hoạt động; không thì điểm mình phụ trách và
 	# điểm có việc trong phạm vi.
-	co_diem = None if (pv and pv[0]) else ({x["diem"] for x in dong} | set((pv or (0, set(), set()))[2]) | ({diem} if diem else set()))
+	co_diem = None if (pv and pv[0]) else ({x["diem"] for x in dong} | set((pv or (0, set(), set()))[2]) | set(tri(diem)[1]))
 	diem_ds = [{"ma": d["ma"], "ten": d["ten"]} for d in cd["diem"] if (d.get("hoat_dong") if co_diem is None else d["ma"] in co_diem)]
-	theo_diem = [x for x in dong if not diem or x["diem"] == diem]
+	theo_diem = [x for x in dong if khop_loc(diem, x["diem"])]
 	dem = {c: len([x for x in theo_diem if thuoc_chip(x["k"], c)]) for c, _t in NHOM_CHIP}
-	loc_tt = [x for x in theo_diem if thuoc_chip(x["k"], tt)]
+	loc_tt = [x for x in theo_diem if qua(tt, lambda c: thuoc_chip(x["k"], c))]
 	if tim:
 		loc_tt = [x for x in loc_tt if khop_tim(x, tim)]
 	if tt == "da_xong":
@@ -1231,6 +1381,9 @@ def chi_tiet(ma=None):
 		"xet_duoc": 1 if ql and v.trang_thai == KHONG and (not cua_minh or cc.la_ke_toan_gd()) else 0,
 		"diem_chon": [{"d": d, "t": tt} for d, tt in DIEM_CHAM], "diem_tu": {"xong": DIEM_DUNG_HAN, "xong_muon": DIEM_MUON}.get(t["k"]),
 		"vi_pham": t["vi_pham"], "tien": t["tien"], "cau_hinh": v.ten_cau_hinh or ""})
+	if v.cau_hinh == MA_HE_THONG and v.trang_thai != XONG:
+		from vagabond import viec_he_thong
+		x["con_sot"] = viec_he_thong.ten_sot(v.ma_viec, viec_he_thong.doc_ma(v.gia_tri))
 	return x
 
 
@@ -1310,7 +1463,7 @@ def lam_diem_thang(thang, bo_phan=None, pv=None, chi_lich=None, bay_gio=None):
 	from vagabond.onboard import _ten_bp
 	nguoi = []
 	for e in nv:
-		if bo_phan and e.department != bo_phan:
+		if not khop_loc(bo_phan, e.department):
 			continue
 		x = tong[e.name]
 		nguoi.append({"nhan_vien": e.name, "ho_ten": e.employee_name, "bo_phan": e.department or "", "ten_bo_phan": _ten_bp(e.department),
@@ -1329,7 +1482,7 @@ def diem_hoan_thanh(thang=None, bo_phan=None, ket_qua=None):
 	# Chip Bộ phận lấy từ mọi người trong phạm vi (trước khi lọc), để chọn một bộ phận rồi vẫn đổi được.
 	ds_bp = sorted({(x["bo_phan"], x["ten_bo_phan"]) for x in kq["nguoi"] if x["bo_phan"]}, key=lambda x: x[1])
 	if bo_phan:
-		kq["nguoi"] = [x for x in kq["nguoi"] if x["bo_phan"] == bo_phan]
+		kq["nguoi"] = [x for x in kq["nguoi"] if khop_loc(bo_phan, x["bo_phan"])]
 	dem = {"": len(kq["nguoi"]), "duoi": len([x for x in kq["nguoi"] if not x["dat"]]), "dat": len([x for x in kq["nguoi"] if x["dat"]])}
 	if ket_qua == "duoi":
 		kq["nguoi"] = [x for x in kq["nguoi"] if not x["dat"]]
@@ -1375,11 +1528,15 @@ def dua_vao_danh_gia(thang=None, bo_phan=None):
 	if not duoi:
 		frappe.throw("Không có ai dưới mức trong tháng này.")
 	from vagabond import kenh_zalo
+	from vagabond.bao_cham_cong import chuong_theo_nguoi
 	from frappe.utils import get_url
+
+	def dong(ds):
+		return ["%s (%s): %s điểm, %d việc, %d lần muộn hoặc không xong" % (x["ho_ten"], x["ten_bo_phan"], x["tb"], x["so"], x["muon_khong"]) for x in ds]
 	khoa = "viec-danh-gia:%s:%s" % (thang, hashlib.sha1(",".join(sorted(x["nhan_vien"] for x in duoi)).encode()).hexdigest()[:12])
 	ten = kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", "Điểm hoàn thành việc dưới mức %s, tháng %s" % (kq["muc_dat"], thang[5:] + "/" + thang[:4]),
-		["%s (%s): %s điểm, %d việc, %d lần muộn hoặc không xong" % (x["ho_ten"], x["ten_bo_phan"], x["tb"], x["so"], x["muon_khong"]) for x in duoi],
-		link=get_url("/bep/diem-viec"), khoa=khoa, ma_tin="ns_viec_danh_gia")
+		dong(duoi), link=get_url("/bep/diem-viec"), khoa=khoa, ma_tin="ns_viec_danh_gia",
+		chuong_rieng=lambda: chuong_theo_nguoi(cc._cd(), duoi, None, lambda rs: {"dong": dong(rs)}))
 	return {"so": len(duoi), "da_gui": 1 if ten else 0}
 
 
@@ -1396,6 +1553,7 @@ def cai_dat_xem():
 	_kiem_sua()
 	cc = _cc()
 	cd = cc._cd()
+	from vagabond import viec_he_thong
 	from vagabond.moi_nhan_vien import CHUC_VU
 	from vagabond.onboard import _ten_bp
 	nv = frappe.get_all("Employee", filters={"status": "Active"}, fields=["name", "employee_name", "department"], order_by="employee_name asc",
@@ -1407,7 +1565,8 @@ def cai_dat_xem():
 				order_by="name asc", limit_page_length=0)],
 			"chuc_vu": [{"ma": k, "ten": t} for k, t in CHUC_VU],
 			"nhan_vien": [{"ma": e.name, "ten": e.employee_name, "phu": _ten_bp(e.department) if e.department else ""} for e in nv]},
-		"doi_tuong": [{"k": k, "t": t} for k, t in DOI_TUONG], "lap": [{"k": k, "t": t} for k, t in LAP], "hom_nay": str(cc._hom_nay())}
+		"doi_tuong": [{"k": k, "t": t} for k, t in DOI_TUONG], "lap": [{"k": k, "t": t} for k, t in LAP], "hom_nay": str(cc._hom_nay()),
+		"viec_ht": viec_he_thong.danh_muc()}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1578,6 +1737,12 @@ def nhac_truoc_han(chi_ma=None, bay_gio=None):
 	if not nhom:
 		return {"nhac": 0}
 	from vagabond import kenh_zalo
+	from vagabond.bao_cham_cong import chuong_theo_nguoi
+	tv = _thanh_vien(ung)[0]
+
+	def soan_rieng(rs):
+		nd, lk = _soan_nhac(rs, bg)
+		return {"noi_dung": nd, "link": lk}
 	n = 0
 	for (diem, ten_ca, han), tat_ca in sorted(nhom.items()):
 		for ds in nhac_viec.chia_lo(sorted(tat_ca, key=lambda x: x.name)):
@@ -1585,7 +1750,8 @@ def nhac_truoc_han(chi_ma=None, bay_gio=None):
 			ma = [v.name for v in ds]
 			ten = kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", "Việc sắp tới hạn %s, %s" % (han[11:16], ten_ca), [],
 				link=link, khoa=nhac_viec.khoa("cv", "truoc_han", ma, han), ma_tin="ns_viec_nhac", kiem="viec_chua_xong",
-				nguon=nhac_viec.ghep_nguon(ma), noi_dung=noi_dung)
+				nguon=nhac_viec.ghep_nguon(ma), noi_dung=noi_dung,
+				chuong_rieng=lambda ds=ds: chuong_theo_nguoi(cc._cd(), ds, soan_rieng, soan_rieng, lambda v: tv.get(v.name) or []))
 			if not ten and kenh_zalo.co_nhom_nhan("viec", "tuyen_dung", "ns_viec_nhac"):
 				for v in ds:
 					frappe.db.sql("update `tab%s` set nhac=0 where name=%%s" % DT, (v.name,))

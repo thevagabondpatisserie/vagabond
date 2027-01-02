@@ -3,9 +3,10 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days, today
 from vagabond import ban_hang, hang_tang
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, la, dung
 from vagabond.khung.kiem_that.thu_hang_tang_227 import _hoa_don, _gl
-from vagabond.khung.kiem_that.thu_hang_tang_kho_243 import _nen, _sle
+from vagabond.khung.kiem_that.thu_hang_tang_kho_243 import _nen, _sle, _so_bu
 
 
 @ca('#296 Lưu đơn qua API chỉ tạo nháp; thiếu phương thức không qua được')
@@ -55,15 +56,26 @@ def duyet_ngay_cu():
     la('chỉ commit quyết định và commit sổ',len(goi_commit),2)
 
 
-@ca('#296 duyệt thiếu kho: giữ Đã duyệt và nháp, trả lỗi, không GL/SLE/phát hành')
+@ca('#296 duyệt thiếu kho (v1262): vẫn ghi sổ và phát hành một lần, hoá đơn chỉ ghi VAT, trừ phần đang có vào 64181, còn lại chờ trừ bù')
 def duyet_thieu_kho():
+    nen._boc_rieng(_duyet_thieu_kho,('Vagabond Settings','Stock Settings','Accounts Settings'))()
+
+
+def _duyet_thieu_kho():
     hd,kho,lo=_nen();hd.items[0].qty=8;hd.save(ignore_permissions=True)
-    with patch.object(ban_hang,'_tu_xuat_hddt',side_effect=AssertionError('Thiếu kho không phát hành')):
+    ma=hd.items[0].item_code;goi=[]
+    def xuat(ten):
+        la('đã ghi sổ trước gửi',frappe.db.get_value('Sales Invoice',ten,'docstatus'),1);goi.append(ten);return True,''
+    with patch.object(ban_hang,'_tu_xuat_hddt',side_effect=xuat):
         ket=hang_tang.duyet(hd.name,'Duyệt fixture thiếu tồn thật')
     hd.reload();la('quyết định còn',hd.vgb_tang_duyet,hang_tang.TT_DUYET)
-    la('nháp',hd.docstatus,0);la('chưa ghi sổ',ket['ghi_so'],0)
-    dung('báo lỗi có nội dung',bool(ket['loi']) and 'Error Log' not in ket['loi'])
-    la('không GL dở',_gl(hd),[]);la('không SLE dở',_sle(hd),[])
+    la('thiếu tồn không chặn',(hd.docstatus,ket['ghi_so'],ket['xuat_hddt'],ket['loi']),(1,1,1,''));la('phát hành một lần',goi,[hd.name])
+    la('chờ trừ bù',(hd.update_stock,hd.vgb_chua_tru_kho,hd.vgb_tang_cho_gia_von,hd.vgb_tru_bu),(0,1,1,'Một phần'))
+    la('hoá đơn không tự xuất',_sle(hd),[])
+    la('hoá đơn chỉ ghi VAT, sổ cân',(round(sum(d.debit for d in _gl(hd)),2),round(sum(d.debit-d.credit for d in _gl(hd)),2)),(round(hd.vgb_tang_tien_thue,2),0))
+    no,lech,giam=_so_bu(hd,'64181')
+    dung('đã trừ phần đang có',giam>0);la('64181 bằng giá trị kho giảm, sổ cân',(no,lech),(giam,0))
+    la('kho hết, không âm',frappe.db.get_value('Bin',{'item_code':ma,'warehouse':kho},'actual_qty'),0)
 
 
 @ca('#296 lỗi sau khi core đã ghi GL/SLE cũng lùi hết và giữ quyết định duyệt')

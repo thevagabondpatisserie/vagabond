@@ -33,6 +33,8 @@ from vagabond.quyen_phan_he import QUYEN_THU_MUA
 
 from frappe.utils import cint, flt, nowdate
 
+from vagabond.bo_loc_luu import qua
+
 # XEM gia mua: Thu mua, ke toan, va THU KHO (thu kho phai doi chieu gia luc
 # nhan hang nen giu Stock Manager). Vai "Bo phan dat hang" go ra 18/08/2026:
 # lap yeu cau mua khong can biet gia, va vai do thi gan nhu ai cung co.
@@ -105,8 +107,10 @@ def _quy_doi(ma_mon, dvt_mua):
 @frappe.whitelist()
 def danh_sach(tu_khoa="", chip=None, nhom=None, gioi_han=300):
 	"""Mat hang mua kem gia mua dang khai."""
-	_kiem(QUYEN_XEM, "xem bảng giá mua")
-	_bao_dam_bang_gia()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('BGIA', lambda: _kiem(QUYEN_XEM, "xem bảng giá mua"))
+	if QUYEN_XEM & set(frappe.get_roles()):
+		_bao_dam_bang_gia()
 	from vagabond import tim_kiem
 
 	loc = {"is_purchase_item": 1, "disabled": 0}
@@ -173,12 +177,7 @@ def danh_sach(tu_khoa="", chip=None, nhom=None, gioi_han=300):
 		rows.append(r)
 
 	tat_ca = len(rows)
-	if chip == "co_gia":
-		rows = [r for r in rows if r["gia_kho"]]
-	elif chip == "chua_gia":
-		rows = [r for r in rows if not r["gia_kho"]]
-	elif chip == "lech_dvt":
-		rows = [r for r in rows if r.get("canh_bao")]
+	rows = [r for r in rows if qua(chip, lambda k: r["gia_kho"] if k == "co_gia" else not r["gia_kho"] if k == "chua_gia" else r.get("canh_bao") if k == "lech_dvt" else True)]
 
 	return {
 		"rows": rows[: cint(gioi_han) or 300],
@@ -255,7 +254,8 @@ def dat_gia(ma_mon, gia, dvt_mua=None, he_so=None):
 @frappe.whitelist()
 def mau_excel():
 	"""Tep mau de Uyen do ca bang gia vao mot lan."""
-	_kiem(QUYEN_XEM, "tải mẫu bảng giá")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('BGIA', lambda: _kiem(QUYEN_XEM, "tải mẫu bảng giá"))
 	from openpyxl import Workbook
 
 	wb = Workbook()

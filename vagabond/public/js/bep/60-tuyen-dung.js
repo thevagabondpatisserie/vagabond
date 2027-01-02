@@ -109,8 +109,8 @@ function tdLocHs(rows, loc, homNay) {
        thì số đó quyết, không ẩn thêm: công làm thử còn nợ của hồ sơ đã loại vẫn
        phải thấy (Codex #518 vòng 4). */
     if (!loc.tt && !loc.the && TD_XONG.indexOf(r.trang_thai) >= 0) return false;
-    if (loc.tt && loc.tt !== TD_TAT_CA && r.trang_thai !== loc.tt) return false;
-    if (loc.vt && r.vi_tri !== loc.vt) return false;
+    if (loc.tt !== TD_TAT_CA && !locKhop(loc.tt, r.trang_thai)) return false;
+    if (!locKhop(loc.vt, r.vi_tri)) return false;
     if (loc.ai65 && tdDiemXep(r) < 65) return false;
     if (loc.qua24 && !+r.qua_han) return false;
     if (loc.nguon && r.nguon !== loc.nguon) return false;
@@ -163,7 +163,10 @@ function tdChipLoc(rows, loc) {
     them.push(chip('data-tdnguon="' + h(n) + '"', h(TD_NGUON_NGAN[n] || n), demNg[n], tdThem.nguon === n, '#4338ca'));
   });
   return '<div class="card" data-tdchiploc="1" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
-    locGon([{ ten: 'Trạng thái', html: kmHangChip(tt.join('')) }, { ten: 'Lọc thêm', nhieu: 1, html: kmHangChip(them.join('')) }]) + '</div>';
+    locGon([{ ten: 'Trạng thái', tap: tdTt === TD_TAT_CA ? '' : tdTt, html: kmHangChip(tt.join('')) }, { ten: 'Lọc thêm', nhieu: 1, html: kmHangChip(them.join('')) }], { bo: 'tdbo', boHien: tdDangLoc() }) + '</div>';
+}
+function tdDangLoc() {
+  return !!(tdTim || tdLoc || tdTt || tdVt || tdThem.ai65 || tdThem.qua24 || tdThem.onb || tdThem.nguon);
 }
 
 function tdTomTatHtml(t) {
@@ -601,8 +604,8 @@ function tdSheetCong(r) {
   var ov = tdMoSheet('<div style="font-size:18px;font-weight:700;margin:4px 0 4px">Công làm thử</div>' +
     '<div style="font-size:13.5px;color:#475467;margin-bottom:10px">' + h(r.ho_ten) + ' · ' + h(r.ten_vi_tri || '') + '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-    '<label style="font-size:13.5px;font-weight:700;color:#344054">Số giờ<input class="nt" id="tdGio" inputmode="decimal" style="height:46px;margin-top:5px" value="' + h(gio) + '"></label>' +
-    '<label style="font-size:13.5px;font-weight:700;color:#344054">Tiền công (đ)<input class="nt" id="tdTien" inputmode="numeric" style="height:46px;margin-top:5px" value="' + h(tien) + '"></label></div>' +
+    '<label style="font-size:13.5px;font-weight:700;color:#344054">Số giờ<input class="nt" id="tdGio" data-oso="1" inputmode="decimal" style="height:46px;margin-top:5px" value="' + h(gio) + '"></label>' +
+    '<label style="font-size:13.5px;font-weight:700;color:#344054">Tiền công (đ)<input class="nt" id="tdTien" data-oso="tien" inputmode="numeric" style="height:46px;margin-top:5px" value="' + h(tien) + '"></label></div>' +
     '<div style="font-size:12.5px;color:#475467;margin-top:8px">Tiền gợi ý lấy từ vị trí. Trả tại quầy hoặc chuyển khoản rồi bấm Đã trả để không sót.</div>' +
     '<button class="btn" data-tdtra="1" style="margin:12px 0 0">Đã trả công</button>' +
     (+r.tien_cong_thu > 0 ? '' : '<button class="btn gh" data-tdghi="1" style="margin-top:9px">Ghi công, trả sau</button>') +
@@ -790,10 +793,10 @@ async function scrTuyenDung() {
     var cc = {
       ma: 'td',
       ho: [
-        { k: 'vt', chon: tdVt, tatCa: 'Mọi vị trí', mau: '#4338ca', dem: Object.assign({ tat_ca: tdLocHs(rows, Object.assign({}, loc, { vt: '' })).length }, demVt),
+        { k: 'vt', nhieu: 1, chon: tdVt, tatCa: 'Mọi vị trí', mau: '#4338ca', dem: Object.assign({ tat_ca: tdLocHs(rows, Object.assign({}, loc, { vt: '' })).length }, demVt),
           ds: vts.map(function (v) { return { k: v.name, ten: v.tieu_de }; }) },
       ],
-      tim: { gt: tdTim, goiY: '🔎 Tìm tên, số điện thoại' },
+      tim: { gt: tdTim, goiY: '🔎 Tìm tên, số điện thoại' }, bo: 'khong',
     };
     html += tdTomTatHtml(kq.tom_tat || {});
     html += tdChipLoc(rows, loc);
@@ -806,11 +809,10 @@ async function scrTuyenDung() {
         '<div style="font-size:12px;color:#667085;margin-top:4px">' + (tdXepAi ? 'Hồ sơ điểm cao lên trước; hồ sơ AI chưa đọc xếp cuối.' : 'Đang xếp hồ sơ mới nộp lên trước.') + '</div></div>';
     }
     if (tdXepAi) ds = ds.slice().sort(function (a, b) { return tdDiemXep(b) - tdDiemXep(a); });
-    var dangLoc = tdTim || tdLoc || tdTt || tdVt || tdThem.ai65 || tdThem.qua24 || tdThem.nguon;
+    var dangLoc = tdDangLoc();
     if (dangLoc) {
       html += '<div data-tdloc="1" style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 14px 6px;' +
-        'padding:8px 10px;border-radius:8px;background:#fffaeb;font-size:13px;color:#101828"><span>Đang lọc: ' + ds.length + ' hồ sơ. Hồ sơ khác đang ẩn.</span>' +
-        '<button type="button" data-tdbo="1" style="margin:0;min-height:36px;width:auto;padding:0 12px;border-radius:999px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-weight:700">✕ Bỏ lọc</button></div>';
+        'padding:8px 10px;border-radius:8px;background:#fffaeb;font-size:13px;color:#101828"><span>Đang lọc: ' + ds.length + ' hồ sơ. Hồ sơ khác đang ẩn.</span></div>';
     }
     if (!ds.length) {
       /* Đang ở Đang xử lý mà hồ sơ cần tìm đã loại hay đã nhận việc: chỉ đường sang Tất cả. */
@@ -1082,7 +1084,7 @@ async function scrTdViTri(name) {
     '<input class="nt" id="tdNoiLam" style="height:46px;margin-top:8px" maxlength="140" value="' + h(s.noi_lam) + '" placeholder="Hoặc gõ nơi làm khác">' +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 5px">Hình thức</div>' + kmHangChip(chipHt) +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-    '<div>' + o('Số người cần', 'tdSoCan', s.so_can, ' inputmode="numeric"') + '</div>' +
+    '<div>' + o('Số người cần', 'tdSoCan', s.so_can, ' data-oso="tien" inputmode="numeric"') + '</div>' +
     '<div>' + o('Hạn nhận hồ sơ', 'tdKetThuc', s.ket_thuc, ' type="date"') + '</div></div>' +
     '<div style="font-size:12.5px;color:#475467;margin-top:4px">Qua hạn web tự ẩn. Để trống là nhận tới khi đủ người.</div></div>' +
     '<div class="card" style="padding:12px 13px"><div style="font-size:15px;font-weight:800">Nội dung trên web</div>' +
@@ -1112,8 +1114,8 @@ async function scrTdViTri(name) {
     '<div class="card" style="padding:12px 13px"><div style="font-size:15px;font-weight:800">Phỏng vấn và làm thử</div>' +
     o('Tiêu chí chấm', 'tdTieuChi', s.tieu_chi, 'nhieu', 'Mỗi dòng một tiêu chí, tối đa 8. Để trống thì dùng: ' + h((tdKq.tieu_chi_mac_dinh || []).join(', ')) + '.') +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-    '<div>' + o('Số giờ làm thử', 'tdGioThu', s.gio_lam_thu, ' inputmode="decimal"') + '</div>' +
-    '<div>' + o('Công làm thử (đ)', 'tdCongThu', s.cong_lam_thu, ' inputmode="numeric" placeholder="Ví dụ 100000"') + '</div></div>' +
+    '<div>' + o('Số giờ làm thử', 'tdGioThu', s.gio_lam_thu, ' data-oso="1" inputmode="decimal"') + '</div>' +
+    '<div>' + o('Công làm thử (đ)', 'tdCongThu', s.cong_lam_thu, ' data-oso="tien" inputmode="numeric" placeholder="Ví dụ 100000"') + '</div></div>' +
     '<div style="font-size:12.5px;color:#475467;margin-top:4px">Buổi làm thử có trả công. Số này gợi ý sẵn khi ghi công cho ứng viên.</div></div>';
   var than = frame(tieuDe, html, { footer: '<button class="btn" id="tdLuuVt" style="margin:0">' + (name ? 'Lưu vị trí' : 'Tạo vị trí') + '</button>' });
   var ban = { tdTen: 'tieu_de', tdNoiLam: 'noi_lam', tdSoCan: 'so_can', tdKetThuc: 'ket_thuc', tdNoiDung: 'noi_dung', tdYeuCau: 'yeu_cau',
@@ -1163,7 +1165,7 @@ async function scrTdThemHs() {
   var tieuDe = 'Thêm hồ sơ';
   if (!tdKq) { try { tdKq = await api('vagabond.tuyen_dung.tong_quan', {}); } catch (e) { frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div></div>'); return; } }
   var vts = tdKq.vi_tri || [];
-  var s = { vi_tri: tdVt || (vts[0] && vts[0].name) || '', ho_ten: '', sdt: '', email: '', khu_vuc: '', ca_ranh: [], kinh_nghiem: '',
+  var s = { vi_tri: (/[!|]/.test(tdVt) ? '' : tdVt) || (vts[0] && vts[0].name) || '', ho_ten: '', sdt: '', email: '', khu_vuc: '', ca_ranh: [], kinh_nghiem: '',
     gioi_thieu: '', lien_ket_cv: '', nguoi_gioi_thieu: '', nguon: 'TopCV', dong_y: 0 };
   if (tdHsKhoiPhuc) s = Object.assign(s, tdHsKhoiPhuc);
   tdHsKhoiPhuc = null;

@@ -16,3 +16,6 @@ class ChiPhiShipper(Document):
 			frappe.throw("Số tiền phải lớn hơn 0.")
 		if self.trang_thai == "Từ chối" and not (self.ghi_chu_duyet or "").strip():
 			frappe.throw("Từ chối thì ghi lý do để shipper biết đường bổ sung.")
+		from vagabond import so_xe
+
+		so_xe.chuan_phieu(self)

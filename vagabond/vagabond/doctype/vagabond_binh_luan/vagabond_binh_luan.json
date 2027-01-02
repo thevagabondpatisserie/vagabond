@@ -1,0 +1,307 @@
+{
+ "actions": [],
+ "autoname": "BL-.######",
+ "creation": "2026-12-30 13:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trang_thai",
+  "kenh",
+  "loai",
+  "ten",
+  "luc",
+  "noi_dung",
+  "link",
+  "sec_bai",
+  "chu_bai",
+  "link_bai",
+  "sec_tl",
+  "tra_loi",
+  "tra_loi_luc",
+  "nhap",
+  "nhap_boi",
+  "giu_vi",
+  "loi",
+  "nguoi_gui",
+  "gui_luc",
+  "sec_ht",
+  "khoa",
+  "ma",
+  "goc",
+  "ma_bai",
+  "ma_tra_loi",
+  "doc_luc",
+  "da_bao"
+ ],
+ "fields": [
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Chưa trả lời\nĐang gửi\nĐã trả lời\nKhông cần trả lời\nĐã gỡ",
+   "default": "Chưa trả lời",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "kenh",
+   "fieldtype": "Select",
+   "label": "Kênh",
+   "read_only": 1,
+   "options": "fb\nig\nth",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại",
+   "read_only": 1,
+   "options": "Hỏi\nChê, khiếu nại\nViệc riêng của khách\nKhen\nKhác",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Khách",
+   "read_only": 1,
+   "in_list_view": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Khách viết lúc",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Long Text",
+   "label": "Khách viết",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "link",
+   "fieldtype": "Small Text",
+   "label": "Link bình luận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_bai",
+   "fieldtype": "Section Break",
+   "label": "Bài đăng"
+  },
+  {
+   "fieldname": "chu_bai",
+   "fieldtype": "Long Text",
+   "label": "Chữ của bài",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "link_bai",
+   "fieldtype": "Small Text",
+   "label": "Link bài",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_tl",
+   "fieldtype": "Section Break",
+   "label": "Trả lời"
+  },
+  {
+   "fieldname": "tra_loi",
+   "fieldtype": "Long Text",
+   "label": "Câu trả lời trên kênh",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "tra_loi_luc",
+   "fieldtype": "Datetime",
+   "label": "Trả lời lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhap",
+   "fieldtype": "Long Text",
+   "label": "Câu đang soạn",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "nhap_boi",
+   "fieldtype": "Data",
+   "label": "Người soạn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "giu_vi",
+   "fieldtype": "Small Text",
+   "label": "Vì sao để người đọc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Lần gửi trước bị lỗi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Người gửi",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Bấm gửi lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_ht",
+   "fieldtype": "Section Break",
+   "label": "Hệ thống ghi",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá bình luận",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "ma",
+   "fieldtype": "Data",
+   "label": "Mã bình luận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "goc",
+   "fieldtype": "Data",
+   "label": "Mã bình luận đầu nhánh",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_bai",
+   "fieldtype": "Data",
+   "label": "Mã bài trên kênh",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ma_tra_loi",
+   "fieldtype": "Data",
+   "label": "Mã câu trả lời",
+   "read_only": 1
+  },
+  {
+   "fieldname": "doc_luc",
+   "fieldtype": "Datetime",
+   "label": "Đọc lại lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_bao",
+   "fieldtype": "Check",
+   "label": "Đã báo",
+   "read_only": 1,
+   "default": "0"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Binh Luan",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "luc",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "in_create": 1,
+ "title_field": "ten",
+ "description": "v1250: bình luận của khách dưới bài đăng Facebook, Instagram, Threads. Hệ thống ghi, mọi người xem và trả lời ở màn Bình luận trong Madeleine."
+}

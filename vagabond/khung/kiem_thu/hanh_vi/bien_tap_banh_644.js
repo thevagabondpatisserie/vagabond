@@ -79,7 +79,11 @@ function appMoi(tuy) {
       var cu = {}; y.anh.forEach(function (t) { cu[t.url] = t; });
       y.anh = a.anh.filter(function (t) { return cu[t.url]; }).map(function (t) { return cu[t.url]; });
       y.mo_ta = a.mo_ta; y.tang = a.tang; y.trang_thai = y.anh.length ? a.trang_thai : CHO;
-      var r3 = goiDs(); r3.khoa = a.khoa; return tra(r3);
+      /* v1092: ảnh món trong app chưa theo thì máy chủ ghi dấu cho_app lên ảnh bìa, lần lưu sau thử lại. */
+      var appLoi = 0;
+      if (tuy.appLoi && y.anh.length) { tuy.appLoi--; y.anh[0].cho_app = 1; appLoi = -1; }
+      else y.anh.forEach(function (t) { delete t.cho_app; });
+      var r3 = goiDs(); r3.khoa = a.khoa; r3.anh_app = appLoi; return tra(r3);
     }
     throw new Error('may chu gia khong biet ' + mo + '.' + ham);
   }
@@ -93,6 +97,7 @@ function appMoi(tuy) {
   var g = { console: console, JSON: JSON, Math: Math, Number: Number, String: String, Object: Object, Array: Array, Promise: Promise, Error: Error,
     RegExp: RegExp, Date: Date, Intl: Intl, Set: Set, parseInt: parseInt, encodeURIComponent: encodeURIComponent, document: docu, fetch: fetchGia,
     FormData: function () { this.tep = []; this.append = function (k, v) { this.tep.push([k, v && v.name]); }; } };
+  if (tuy.dia) { g.URLSearchParams = URLSearchParams; g.location = { search: tuy.dia }; }
   g.window = g;
   vm.createContext(g);
   vm.runInContext(doc('chuyen-muc.js'), g, { filename: 'chuyen-muc.js' });
@@ -120,6 +125,12 @@ function appMoi(tuy) {
 }
 
 (async function () {
+  await ca('v1331 mở từ app bằng ?banh=: vào thẳng thẻ Bánh, đúng bánh; khoá lạ thì về bánh đầu', async function () {
+    for (var x of [['?banh=banh%20moi', 'banh moi'], ['?banh=khong-co', 'very berry']]) {
+      var app = appMoi({ dia: x[0] }); await nghi(); await nghi();
+      bang(x[0], app.tim('.bt-banh-mon').filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }).map(function (b) { return b.dataset.banh; }), [x[1]]);
+    }
+  });
   await ca('The Banh: dem banh cho anh, mo the tai danh sach, Cho anh dung dau, chip loc dem dung', async function () {
     var app = appMoi(); await nghi();
     dung('o the Banh dem 1 banh cho anh', String(app.mot('[data-the="banh"]').textContent).indexOf('Bánh1') === 0);
@@ -298,6 +309,24 @@ function appMoi(tuy) {
     bang('o mo ta la ban vua luu', [app.banh[0].mo_ta, app.oTen('mo_ta_banh').value], ['Bản một.', 'Bản một.']);
     await app.the('tiec');
     bang('xong thi doi the duoc', app.tim('[data-luu-banh]').length, 0);
+  });
+
+  /* Codex PR 1073: câu cũ bảo bỏ ảnh bìa rồi lưu; bánh đang hiện chỉ có một ảnh thì
+     thành Đã ẩn và khách không thấy nữa. Nay làm đúng câu báo là bấm Lưu bánh. */
+  await ca('Codex 1073: app chua doi anh theo thi bam Luu banh la thu lai, banh van hien, mo lai van nhac', async function () {
+    var app = appMoi({ appLoi: 1 });
+    app.banh[2].trang_thai = HIEN;
+    await nghi(); await app.the('banh'); await app.chon('hannari');
+    await app.bam(app.mot('[data-luu-banh]'));
+    var cau = String(app.mot('.bt-canh-banh').textContent);
+    dung('bao chua doi theo, bao bam Luu banh', cau.indexOf('chưa đổi theo') >= 0 && cau.indexOf('Bấm Lưu bánh') >= 0);
+    dung('khong bao bo anh', cau.indexOf('✕') < 0 && cau.indexOf('bỏ ảnh') < 0);
+    await app.chon('very berry');
+    bang('banh khac khong nhac', app.tim('.bt-canh-banh').length, 0);
+    await app.chon('hannari');
+    dung('mo lai van nhac', String(app.mot('.bt-canh-banh').textContent).indexOf('chưa đổi theo') >= 0);
+    await app.bam(app.mot('[data-luu-banh]'));
+    bang('thu lai xong: van hien, du anh, het nhac', [app.cuoi('luu').a.trang_thai, app.banh[2].trang_thai, app.anh(), app.tim('.bt-canh-banh').length], [HIEN, HIEN, ['/files/h.png'], 0]);
   });
 
   xongHet = true;

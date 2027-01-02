@@ -169,7 +169,7 @@ def _tuan():
 		{"phai_thu": 140618750, "ncc": (1538476487, 1538476487),
 			"cho_chi": {"so": 15, "tien": 108715080, "so_cho_duyet": 0, "tien_cho_duyet": 0},
 			"tra_truoc": 49176500,
-			"du_bao": {"cuoi_ky": -350988019, "theo_tuan": {"qua_han": 1429761407}, "chua_chot": 6}})
+			"du_bao": {"cuoi_ky": -350988019, "theo_tuan": {"qua_han": 1429761407}, "chua_chot": 6}, "huy": []})
 	la("tiêu đề", td, "Tiền tuần 26/10 - 01/11")
 	la("các dòng", dong, [
 		"Tiền vào 405.208.222 đ, tiền ra 142.119.596 đ, dư ra 263.088.626 đ (tuần trước vào 772.885.124 đ, ra 575.062.253 đ)",
@@ -179,10 +179,11 @@ def _tuan():
 		"Tiền khách gửi trước (của khách, không phải của mình): 49.176.500 đ",
 		"Dự báo 30 ngày tới: âm 350.988.019 đ, vì đang tính cả 1.429.761.407 đ nợ nhà cung cấp quá hạn; "
 		"còn 6 nguồn chưa chốt số dư đầu",
+		"Hàng huỷ: không có phiếu nào",
 	])
 	_, d2 = ttc.soan_tuan("2026-10-26", "2026-11-01", None, None,
 		{"phai_thu": None, "ncc": (100, 20), "cho_chi": None, "tra_truoc": None, "du_bao": None})
-	la("phần hỏng ghi chưa đọc được", sum(1 for x in d2 if "chưa đọc được" in x), 5)
+	la("phần hỏng ghi chưa đọc được", sum(1 for x in d2 if "chưa đọc được" in x), 6)
 	dung("quá hạn một phần ghi số quá hạn", "Mình còn nợ nhà cung cấp: 100 đ, trong đó quá hạn 20 đ" in d2)
 
 
@@ -224,7 +225,7 @@ def _kiem_ke_sang():
 	dung("chỉ đúng nút trên app", "bấm \"Đếm hôm nay\" của bếp Pastry" in d[11])
 	chu = kz.soan_tin("viec", td, d, han=ttc.HAN_DEM_SANG, link="https://app.thevagabondpatisserie.com/kiem-ke")
 	la("tin bếp không có tiền", kz.bo_dong_tien(chu)[1], 0)
-	la("tên bếp Lab", ttc.ten_bep("Kho Lab - TV"), "Lab")
+	la("tên trên thẻ, trong tin", [kk.ten_noi_dem(k) for k in ("Kho Lab - TV", "Kho tổng 307 - TV")], ["Bếp Lab", "Kho tổng 307"])
 	dung("không món thì không soạn", ttc.soan_kiem_ke_sang("Kho Lab - TV", [], 0) is None)
 	_, d4 = ttc.soan_kiem_ke_sang("Kho Lab - TV", dong[:3], 3)
 	dung("hết quá hạn thì không có dòng còn", not any("quá hạn" in x for x in d4))
@@ -237,9 +238,9 @@ def _kho_bep():
 	for k in ("Pastry - Thành phẩm - TV", "Baker - Thành phẩm - TV", "Kho D1 - TV", "Kho tổng 307 - TV", "", None):
 		dung("bỏ %r" % k, not kk.la_kho_bep_dem(k))
 	t = kk.the_dem_hom_nay("Kho Lab - TV", None, 117)
-	la("chưa có phiếu: 10 món", (t["bep"], t["phieu"], t["so_mon"]), ("Lab", "", 10))
+	la("chưa có phiếu: 10 món", (t["ten"], t["phieu"], t["so_mon"]), ("Bếp Lab", "", 10))
 	t2 = kk.the_dem_hom_nay("Pastry - Nguyên liệu - TV", {"name": "PKK-1", "trang_thai": "Đang kiểm", "so_mon": 10, "da_dem": 4}, 0)
-	la("đã có phiếu: số đã đếm", (t2["bep"], t2["phieu"], t2["da_dem"], t2["so_mon"]), ("Pastry", "PKK-1", 4, 10))
+	la("đã có phiếu: số đã đếm", (t2["ten"], t2["phieu"], t2["da_dem"], t2["so_mon"]), ("Bếp Pastry", "PKK-1", 4, 10))
 	la("ít món đến hạn", kk.the_dem_hom_nay("Kho Lab - TV", None, 3)["so_mon"], 3)
 
 
@@ -352,7 +353,7 @@ def _chot_ca_that():
 	import vagabond
 	g = dict(frappe=NS(get_doc=lambda *a: doc, db=NS(commit=lambda: vet.append("commit")), session=NS(user="q@x"),
 			throw=_fr.throw),
-		_kiem_quyen=lambda: None, _ca_dang_mo=lambda q: "CA-1", doc_tien_mat_dem=lambda x: 2744000.0,
+		cua_tinh_tien=NS(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q), _kiem_quyen=lambda: None, _ca_dang_mo=lambda q: "CA-1", doc_tien_mat_dem=lambda x: 2744000.0,
 		now_datetime=lambda: "2026-11-01 20:19:48", _doanh_thu_he_thong=lambda *a: ({"Tiền mặt": 1420000.0}, {"Tiền mặt": 3}),
 		_pt_cua_diem=lambda q: ["Tiền mặt"], loc_trong_ket=lambda p, n: (p, {}), _ngoai_ket=lambda: [],
 		ghep_chi_tien_mat=lambda *a: [{"phuong_thuc": "Tiền mặt", "so_bill": 3, "may": 1420000, "phai_co": 2420000,
@@ -473,7 +474,7 @@ def _kiem_ke_sang_that():
 			return {"dong": [], "tong_den_han": 0}
 		return {"dong": [{"ten": "Bơ lạt", "dvt": "Gram"}], "tong_den_han": 1}
 	loi = []
-	vat = [um.patch.object(kk, "kho_bep", lambda: ["Baker - Nguyên liệu - TV", "Kho Lab - TV", "Pastry - Nguyên liệu - TV"]),
+	vat = [um.patch.object(kk, "kho_dem_ngay", lambda: ["Baker - Nguyên liệu - TV", "Kho Lab - TV", "Pastry - Nguyên liệu - TV"]),
 		um.patch.object(kk, "lich_kho", lich), um.patch.object(kz, "bao_hoac_ghi_loi", z),
 		um.patch.object(ttc, "_ghi_loi", lambda p: loi.append(p))] + _utils(nowdate=lambda: "2026-11-02")
 	for v in vat:
@@ -525,15 +526,15 @@ def _mo_phieu_that():
 		return []
 	co = {"p": {"name": "PKK-9", "so_mon": 10}}
 	g = dict(frappe=NS(db=NS(sql=sql, commit=lambda: vet.append("commit")), throw=_fr.throw), _duoc_dem=lambda: None,
-		la_kho_bep_dem=kk.la_kho_bep_dem,
-		kho_bep=lambda: ["Pastry - Nguyên liệu - TV"], nowdate=lambda: "2026-11-02", cint=lambda x: int(x or 0),
-		_phieu_hom_nay=lambda k, n: co["p"], tao_phieu_hom_nay=lambda k, n: {"ok": 1, "name": "MOI", "so_mon": n},
+		la_kho_dem_ngay=kk.la_kho_dem_ngay, _can_dem_kho=lambda k: None,
+		kho_dem_ngay=lambda: ["Pastry - Nguyên liệu - TV"], nowdate=lambda: "2026-11-02", cint=lambda x: int(x or 0),
+		_phieu_hom_nay=lambda k, n: co["p"], _tao_phieu_lich=lambda k, n, may_chia=False: {"ok": 1, "name": "MOI", "so_mon": n, "dau": may_chia},
 		MOI_NGAY_BEP=10)
 	mo = nap("kiem_ke.py", "mo_phieu_hom_nay", g)
 	la("mở lại phiếu có sẵn", mo("Pastry - Nguyên liệu - TV")["name"], "PKK-9")
 	la("kết thúc giao dịch đọc, khoá rồi mới đọc phiếu", vet, ["commit", "select for update"])
 	co["p"] = None
-	la("chưa có thì tạo 10 món", mo("Pastry - Nguyên liệu - TV"), {"ok": 1, "name": "MOI", "so_mon": 10})
+	la("chưa có thì tạo 10 món", mo("Pastry - Nguyên liệu - TV"), {"ok": 1, "name": "MOI", "so_mon": 10, "dau": True})
 	nem("kho thành phẩm bị từ chối", lambda: mo("Pastry - Thành phẩm - TV"))
 	nem("kho cửa hàng bị từ chối", lambda: mo("Kho D1 - TV"))
 
@@ -656,7 +657,7 @@ def _chup_lai_khi_chot():
 	la("không có mốc", kk.moc_dem(_PhieuKK(vgb_chup_luc=None)), None)
 	from vagabond import hooks
 	la("móc chạy khi lưu phiếu, sau bước giữ ảnh chụp cũ", hooks.doc_events["Phieu Kiem Ke"]["before_validate"],
-		["vagabond.kiem_ke.giu_anh_chup_ton", "vagabond.kiem_ke.chup_lai_khi_chot"])
+		["vagabond.kiem_ke.giu_anh_chup_ton", "vagabond.kiem_ke.chup_lai_khi_chot", "vagabond.kiem_ke.giu_dau_may_chia"])
 
 
 @ca("v628 Codex #527 vòng 5: hai người cùng bấm Đếm hôm nay khi chưa có phiếu (REPEATABLE READ) thì người sau mở lại phiếu người trước, không tạo phiếu thứ hai")
@@ -683,15 +684,15 @@ def _mo_phieu_hai_luot():
 	def commit():
 		db.anh = None
 
-	def tao_phieu(k, n):
+	def tao_phieu(k, n, may_chia=False):
 		tao.append(k)
 		ten = "PKK-%d" % len(tao)
 		db.da_commit = {"name": ten, "so_mon": n}
 		return {"ok": 1, "name": ten, "so_mon": n}
 	g = dict(frappe=NS(db=NS(sql=sql, commit=commit), throw=_fr.throw), _duoc_dem=lambda: None,
-		la_kho_bep_dem=kk.la_kho_bep_dem, kho_bep=lambda: (doc_phieu(), ["Pastry - Nguyên liệu - TV"])[1],
+		la_kho_dem_ngay=kk.la_kho_dem_ngay, _can_dem_kho=lambda k: None, kho_dem_ngay=lambda: (doc_phieu(), ["Pastry - Nguyên liệu - TV"])[1],
 		nowdate=lambda: "2026-11-02", cint=lambda x: int(x or 0), _phieu_hom_nay=lambda k, n: doc_phieu(),
-		tao_phieu_hom_nay=tao_phieu, MOI_NGAY_BEP=10)
+		_tao_phieu_lich=tao_phieu, MOI_NGAY_BEP=10)
 	mo = nap("kiem_ke.py", "mo_phieu_hom_nay", g)
 
 	def nguoi_truoc():

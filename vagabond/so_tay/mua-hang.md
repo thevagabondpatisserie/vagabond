@@ -112,7 +112,8 @@ Hàng đã có ở kho khác của tiệm thì xin kho đó soạn và chuyển 
 2. Chọn Kho xuất hàng (kho đang giữ hàng), Kho nhận hàng, Ngày cần, Bộ phận yêu cầu. Bấm [[Tiếp tục]].
 3. Chọn hàng, nhập số lượng, xem lại, bấm [[Lưu và gửi]].
 4. Kho xuất mở phiếu, bấm [[Soạn hàng (kho xuất)]] để lập phiếu điều chuyển.
-5. Hàng tới nơi, bên nhận bấm [[Đã nhận hàng]].
+5. Hàng tới nơi: Kho D1, Kho NVHTN đếm ở Hàng chuyển về kho tôi. Kho khác không phải bấm gì.
+6. Mở lại phiếu xem món nào đã giao, món nào còn thiếu.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -121,7 +122,8 @@ Hàng đã có ở kho khác của tiệm thì xin kho đó soạn và chuyển 
 
 **Lưu ý**
 - Kho xuất do chính bạn phụ trách thì màn hiện dòng [[Lập thẳng phiếu điều chuyển]], không cần xin ai.
-- Máy báo "Kho xuất đang soạn phiếu ..." khi bấm Đã nhận hàng: dừng lại. Nhận thêm ở đây là trừ kho hai lần, chờ kho xuất ghi sổ phiếu đó.
+- Xin theo đơn vị kho (cái, gram). Máy nhắc khi số xin gấp nhiều lần mức thường, và khi kho này đang chờ đúng món đó.
+- Còn thiếu: bấm [[Xin từ kho đang có hàng]] hoặc [[Thu lại phần chưa giao]]. Kho hết hàng bấm [[Không giao phần còn thiếu]].
 - Cách nhận hàng chuyển về: xem chương Kho.
 
 ## Gom yêu cầu mua thành đơn mua
@@ -136,7 +138,7 @@ Gom mọi yêu cầu mua chưa lên đơn theo nhà cung cấp, cộng phiếu c
 **Các bước**
 1. Trang chủ, ô [[Thu mua]], bấm [[Gom yêu cầu mua]].
 2. Mỗi thẻ là một nhà cung cấp. Số mua điền sẵn bằng tổng số xin. Chip dưới tên món: ngày cần (đỏ là gấp), tồn Kho tổng, Đang chờ về, VAT.
-3. Bấm chip [[N phiếu xin]] để xem từng phiếu. Lọc bằng chip đầu màn hoặc ô tìm.
+3. Bấm [[N phiếu]] để xem từng phiếu. Lọc bằng chip đầu màn hoặc ô tìm.
 4. Sửa ô số mua: mua chẵn thùng gõ nhiều hơn, chưa mua gõ 0. Số lẻ gõ dấu phẩy (7,5). Số đã sửa máy tự lưu.
 5. Bấm [[Chốt đơn N món]] cuối thẻ (Tạm tính đã cộng VAT) rồi [[Chốt đơn]]. Máy duyệt phiếu xin, lập và xác nhận đơn mua.
 6. Gửi đơn cho nhà cung cấp ở màn Đơn mua hàng như thường.
@@ -151,7 +153,68 @@ Gom mọi yêu cầu mua chưa lên đơn theo nhà cung cấp, cộng phiếu c
 **Lưu ý**
 - Số xin của nhân viên giữ nguyên, phần thu mua quyết nằm ở số duyệt. Gõ 0 là chưa mua đợt này; không mua hẳn thì bấm [[Từ chối]] kèm lý do.
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
-- VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
+- VAT theo mẫu thuế của món, 8% tính 10% từ 01/01/2027; chip Món chưa khai VAT thì sửa món trước khi chốt.
+
+## Đơn mua tách theo kho nhận
+Từ khoá: tách đơn theo kho, kho nhận, chi nhánh, địa chỉ giao, giao tới, giao về, nhà cung cấp giao nhầm chỗ, hai đơn cùng nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, Gom yêu cầu mua | [[Chốt đơn N món]] |
+
+Hàng của một nhà cung cấp về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản in ghi đúng kho và địa chỉ.
+
+**Cách làm**
+1. Ở Gom yêu cầu mua, thẻ nhà cung cấp có chip Giao 2 kho là sẽ ra hai đơn. Bấm [[N phiếu]] để xem phiếu nào giao về kho nào.
+2. Bấm [[Chốt đơn N món]] rồi [[Chốt đơn]]. Màn mở danh sách Đơn mua hàng, mỗi đơn ghi Giao về kho nào.
+3. Gửi đủ từng đơn cho nhà cung cấp.
+
+**Lưu ý**
+- Kho nhận lấy từ phiếu xin của bộ phận.
+- Đơn cũ hoặc đơn lập tay trên máy tính có hàng về nhiều kho: bản in ghi Giao: tên kho dưới từng món.
+- Phiếu nhập trên máy tính của đơn có hàng về nhiều kho: mỗi dòng giữ đúng kho trên đơn mua, ô Nhập vào kho ở đầu phiếu để trống. Chọn kho ở ô đó là đổi kho của mọi dòng.
+
+## Hai phiếu xin cùng một món
+Từ khoá: xin trùng, xin hai lần, order thêm, đơn cũ chưa về, hai dòng cùng món, gộp dòng, gom chung một dòng, lấy phiếu mới nhất, cần cả hai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Lấy phiếu mới nhất: ...]], [[Cần cả hai]] |
+| Mọi bộ phận xin mua | Đặt hàng > Yêu cầu mua hàng (/phan-he-dat-hang) | Khung vàng dưới tên món |
+
+Hai phiếu xin cùng món về cùng kho thì máy nhắc để Thu mua chọn. Cần cả hai thì đơn mua ghi một dòng.
+
+**Cách làm**
+1. Ở Gom yêu cầu mua, món có chip Xin hai lần thì đọc khung vàng: ai xin, bao nhiêu, lập lúc nào.
+2. Xin lại vì phiếu cũ chưa mua: bấm [[Lấy phiếu mới nhất: ...]]. Phiếu cũ ghi từ chối kèm lý do trùng.
+3. Hai bộ phận đều cần: bấm [[Cần cả hai]] rồi chốt như thường. Đơn mua ra một dòng cộng cả hai.
+4. Bấm nhầm Lấy phiếu mới nhất thì vào Đã từ chối gần đây ở cuối màn, bấm [[Trả lại]].
+5. Đơn mua còn nháp mà phiếu xin đã huỷ thì máy không cho xác nhận. Bỏ dòng đó khỏi đơn rồi chốt lại ở Gom yêu cầu mua.
+
+**Lưu ý**
+- Máy chỉ nhắc, không chặn chốt và không tự bớt số.
+- Khác kho, khác đơn vị mua, khác giá hay khác hãng thì vẫn tách dòng.
+- Hàng về một phần thì máy tính phiếu cần sớm nhất đã nhận trước.
+- Đơn mua lập trước bản này giữ nguyên hai dòng.
+
+## Máy nhắc khi xin mua sai đơn vị
+Từ khoá: sai đơn vị, nhầm đơn vị, 3 ML, chai, gói, hộp, đơn vị mua, quy đổi, kiểm lại đơn vị, đổi thành chai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận xin mua | Đặt hàng > Yêu cầu mua hàng (/phan-he-dat-hang) | [[Đổi thành N Chai]] |
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Tính theo Chai: mua ...]] |
+
+Chọn món là máy điền sẵn đơn vị thường mua (Chai, Hộp, Kg). Xin quá ít so với một đơn vị mua thì máy nhắc, không chặn.
+
+**Cách làm**
+1. Lúc xin mua, thấy khung vàng Kiểm lại đơn vị thì bấm [[Đổi thành N Chai]]. Đúng là cần ít thì bỏ qua.
+2. Bấm [[Tiếp tục]] mà còn món bị nhắc thì máy hỏi một lần. Bấm [[Đúng số, tiếp tục]] để đi tiếp.
+3. Thu mua thấy khung vàng ở Gom yêu cầu mua thì bấm [[Tính theo Chai: mua ...]], số mua tự tính lại, chia đúng từng phiếu. Chốt xong thì phiếu xin cũng sửa 3 ML thành 3 Chai và ghi lại trong lịch sử phiếu. Bấm nhầm thì [[Trả về số trên phiếu xin]] trước khi chốt. Chưa chốt mà phiếu xin đã đổi thì máy bỏ số vừa tính và nhắc xem lại.
+
+**Lưu ý**
+- Máy lấy đơn vị mua đã khai trên món; chưa khai thì lấy đơn vị hay mua nhất trong một năm.
+- Phiếu xin theo ML hay Gram mà ra đúng số chai, số gói thì đơn mua tự ghi theo Chai, Gói.
 
 ## Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
 Từ khoá: tạo mã, mã trùng, trùng tên, đã có mã, mã cùng loại, mã riêng, mã mới, hãng mới, danh mục sản phẩm, master code
@@ -228,7 +291,7 @@ Mã cũ tách theo hãng còn tồn, còn đơn chờ nhận thì chưa ngừng 
 2. Ô Đã gom vào mã: chọn mã chung. Bấm [[Save]].
 
 **Sau khi khai**
-- Yêu cầu mua hàng chỉ còn hiện mã chung.
+- Yêu cầu mua hàng chỉ còn hiện mã chung. Gõ tên hãng của mã cũ cũng ra mã chung.
 - Gom yêu cầu mua lấy tên hàng, giá, nhà cung cấp của các mã cũ cho mã chung.
 - Đơn đang chờ nhận, phiếu nhập, hoá đơn và tồn kho của mã cũ giữ nguyên, làm tiếp bình thường.
 - Hoá đơn ghi mã cũ mà phiếu nhập ghi mã chung vẫn nối được ở Đối chiếu mua. Dòng hoá đơn nháp lấy mã của phiếu nhập.
@@ -262,6 +325,54 @@ Mã bao bì ghi sẵn là phần nào của bộ, ai giữ, nhà cung cấp đó
 - Lần sau đặt cùng nhà cung cấp, cùng phần của bộ, hệ thống điền lại câu đã sửa, kể cả khi mã mùa mới khác mã cũ.
 - Khối Đặt theo bộ chỉ hiện khi mã đã khai Thuộc bộ.
 
+## Số nên đặt của từng món ở Gom yêu cầu mua
+Từ khoá: nên đặt, mua bao nhiêu, đặt dư, mua dư, mua thừa, chưa cần mua, đặt vượt, lý do đặt thêm, chưa tính được
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Gom yêu cầu mua (/gom-yeu-cau-mua); Đơn mua hàng | [[Lấy số này]], [[Chốt đơn]] |
+
+Dưới mỗi món có khung Nên đặt, kèm lý do: kho đang có bao nhiêu, mỗi ngày dùng bao nhiêu, bao lâu hàng về.
+
+**Các bước**
+1. Đọc khung dưới món. Khung vàng là đang mua nhiều hơn số cần, khung xanh là hợp lý.
+2. Muốn mua đúng số hệ thống tính thì bấm [[Lấy số này]].
+3. Bấm [[Chốt đơn]]. Còn món đặt nhiều hơn thì chọn một lý do, đơn vẫn lập như thường.
+
+**Tính thế nào**
+- Nguyên liệu: cùng cách với mục Tồn tối thiểu. Bao bì, vật tư, món dùng thưa: đo lượng kho xuất trong 90 ngày, mua đủ dùng khoảng 30 ngày.
+- Đã cộng hàng đang về, trừ phần bộ phận đang xin, làm tròn lên theo gói mua.
+- Món 90 ngày qua kho xuất chưa tới 4 ngày thì ghi chưa tính được.
+- Hộp, cup bánh mùa tính riêng tới hết mùa, xem mục dưới.
+
+**Lưu ý**
+- Hệ thống chỉ nhắc, không chặn. Xác nhận đơn ở màn Đơn mua hàng cũng hỏi như vậy.
+- Kho không ghi phiếu xuất thì số dùng thấp hơn thật.
+
+## Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
+Từ khoá: hộp Panettone, hộp Tết, hộp Noel, cup giấy, in dư hộp, in thừa, đặt dư, nên đặt, chưa khai bánh, đặt vượt, lý do đặt thêm, đặt thêm hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Gom yêu cầu mua (/gom-yeu-cau-mua); Danh mục sản phẩm | [[Chọn bánh]], [[Chốt đơn]] |
+
+Hệ thống lấy số bánh còn phải bán tới hết mùa, trừ hộp đang có ở mọi kho và hộp đang chờ về, ra số nên đặt.
+
+**Các bước**
+1. Khai một lần cho mỗi hộp, túi: ở Gom yêu cầu mua bấm [[Chọn bánh]], hoặc ở Danh mục sản phẩm bấm [[Sửa thông tin mua]]. Chọn ở ô Dùng cho bánh rồi lưu. Cup đã nằm trong công thức bánh thì không cần khai.
+2. Mở Gom yêu cầu mua, xem khung Nên đặt dưới từng món rồi làm như mục Số nên đặt của từng món.
+3. Bấm [[Chốt đơn]].
+4. Xem lại: mở đơn ở màn Đơn mua hàng, đầu đơn ghi ai đặt nhiều hơn và lý do.
+
+**Lưu ý**
+- Đơn xác nhận trên Desk thì hiện câu nhắc, không chặn.
+- Chip Chưa có dự bán: Sales nhập Dự bán của bánh ở Kế hoạch mua hàng thì mới tính được.
+- Bánh mùa trước còn bán tiếp thì chỉ tính đơn khách đã đặt. Muốn làm thêm thì nhập Dự bán.
+- Khung ghi "đã hết" mùa: dùng phần còn lại.
+- Có người xin mua thì hệ thống tự mở phiếu đếm đúng mấy mã đó cho kho đang giữ. Kho đếm xong là số nên đặt đổi theo (chương Kho, mục Đếm hộp, cup bánh mùa trước khi đặt thêm).
+- Khung ghi "có thể đặt ít hơn" nghĩa là đếm thấy hộp dùng ít hơn số bánh đã giao.
+- Khung ghi "Số đang có là ước" nghĩa là có bánh giao đúng ngày đếm hoặc các kho đếm khác lúc. Đếm lại sau lần giao cuối trong ngày thì số chắc.
+
 ## Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 Từ khoá: mua hãng nào, nhiều hãng một mã, đổi hãng, mua thêm hãng khác, tên hàng nhà cung cấp, quy cách, whipping, brand
 
@@ -273,7 +384,7 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 
 **Các bước**
 1. Đúng hãng rồi thì không bấm gì, chốt đơn như thường.
-2. Muốn hãng khác: bấm [[Đổi]], chọn tên hàng.
+2. Muốn hãng khác: bấm [[Đổi]], chọn tên hàng. Không muốn ghi hãng nào: chọn [[Không ghi tên hàng]].
 3. Mua hai hãng cùng lúc: bấm [[＋ Mua thêm hãng khác]], gõ số cho hãng thêm. Hãng đầu tự trừ còn lại.
 4. Hai hãng của hai nhà cung cấp thì máy lập hai đơn, hộp xác nhận ghi tên từng nhà.
 
@@ -286,9 +397,79 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 **Lưu ý**
 - Hãng được mua, Tiêu chuẩn lấy ở ô Thương hiệu, Quy cách của mã hàng; để trống thì không hiện.
 - Chọn hãng ngoài danh sách thì có dòng cam nhắc, vẫn chốt được.
-- Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
+- Bản in đơn mua: xem mục Nhãn hiệu, xuất xứ, quy cách trên đơn mua.
 - Số mua không chẵn hộp của hãng đã chọn thì đơn ghi theo gram hoặc ml, không ghi số hộp lẻ của cỡ khác.
 - Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
+
+## Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Từ khoá: sửa giá đơn mua, sai giá, sai tên hàng, khác hạng, giá mua khác lần trước, đơn đã xác nhận, đổi giá PO
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Sửa giá]], [[Sửa]] |
+
+Máy điền giá, tên hàng của lần mua gần nhất. Khác thực tế thì sửa ngay trên màn.
+
+**Trước khi chốt, ở Gom yêu cầu mua**
+1. Bấm [[Sửa giá]] hoặc [[Sửa giá, nhãn hiệu]] dưới tên món.
+2. Gõ giá chưa VAT theo đơn vị ghi trên hộp (Kg, Hộp), bấm [[Lưu]]. Đơn ghi theo giá vừa gõ.
+
+**Đơn đã xác nhận, hàng chưa về**
+1. Mở Đơn mua hàng, bấm vào đơn, bấm [[Sửa]] ở dòng hàng.
+2. Sửa giá, hoặc bấm [[Đổi]] để chọn tên hàng, rồi bấm [[Lưu]]. Tiền hàng, thuế, tổng tự tính lại.
+3. Đơn đã gửi nhà cung cấp thì gửi lại bản mới.
+
+**Lưu ý**
+- Đơn có phiếu nhập, hoá đơn hay phiếu trả trước, kể cả phiếu nháp, thì không còn nút [[Sửa]]. Cần đổi thì báo Kế toán.
+- Tên hàng ghi hạng khác hạng của món (món F50 mà tên ghi MK4) thì máy không tự điền, có dòng cam nhắc. Đúng ý thì vẫn chọn được.
+- Tên từng gắn nhầm món: máy theo món đã chọn trên hoá đơn ghi sổ gần nhất.
+- Mỗi lần sửa có ghi chú trên đơn: ai sửa, giá cũ, giá mới.
+
+## Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Từ khoá: nhãn hiệu, thương hiệu, xuất xứ, quy cách, hàng mới, hãng mới, bao bì, hai hãng cùng tên, chất liệu, in ấn, tên hàng dài, bản in đơn mua, PO, đơn đặt hàng, vỏ hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Sửa giá, nhãn hiệu]], [[Sửa]] |
+
+Dưới tên món, đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách. Hệ thống điền sẵn nhãn hiệu và quy cách. Xuất xứ thì Thu mua ghi một lần.
+
+**Trước khi chốt, ở Gom yêu cầu mua**
+1. Bấm [[Sửa giá, nhãn hiệu]] dưới món đã chọn tên hàng.
+2. Ghi Xuất xứ theo vỏ hộp. Nhãn hiệu, Quy cách sai thì sửa luôn.
+3. Bấm [[Lưu]]. Đơn sau của đúng hàng đó tự điền.
+
+**Đơn đã xác nhận, hàng chưa về**
+1. Mở Đơn mua hàng, bấm vào đơn, bấm [[Sửa]] ở dòng hàng.
+2. Sửa ba ô rồi bấm [[Lưu]]. Đơn đã gửi thì gửi lại bản mới cho nhà cung cấp.
+
+**Lưu ý**
+- Ô để trống thì đơn không in dòng đó.
+- Hàng khác cùng món, cùng nhãn hiệu tự theo xuất xứ đã ghi.
+- Có thêm dòng Tên hàng là khi chưa rõ nhãn hiệu, hoặc ba dòng chưa nói đủ loại hàng (nấm nâu, 35% béo). Ghi nhãn hiệu và quy cách đủ thì dòng đó tự bỏ.
+- Bao bì in Quy cách, Chất liệu, In ấn, lấy từ ô Quy cách của mã hàng.
+- Đơn lập trước bản này vẫn in tên hàng như cũ.
+- Tên trên hoá đơn nhà cung cấp vẫn được giữ để khớp hoá đơn.
+
+## Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+Từ khoá: hàng mới, hãng mới, nhãn hiệu mới, hai hãng cùng tên, bao bì, quy cách, chất liệu, in ấn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Sửa giá, nhãn hiệu]], [[Sửa giá, quy cách]] |
+
+**Hàng chưa có hoá đơn**
+1. Món chưa có tên hàng: bấm [[Sửa giá, nhãn hiệu]], ghi Nhãn hiệu, Xuất xứ, Quy cách, giá, bấm [[Lưu]].
+2. Món đã có tên hàng khác: bấm [[Đổi]], chọn Hàng chưa có trong danh sách rồi ghi như trên.
+3. Đơn sau hàng này nằm sẵn trong danh sách chọn. Hoá đơn đầu tiên ghi sổ thì hệ thống tự nhớ theo tên trên hoá đơn.
+
+**Hai nhãn hiệu trùng một tên trên hoá đơn**
+1. Bấm [[Sửa giá, nhãn hiệu]], bấm [[＋ Thêm nhãn hiệu khác cùng tên này]].
+2. Ghi nhãn hiệu mới, bấm [[Lưu]]. Xuất xứ để trống thì theo hàng cùng nhãn hiệu đã ghi trước. Lần sau bấm [[Đổi]] để chọn, mỗi nhãn hiệu một dòng.
+
+**Bao bì**
+1. Bấm [[Sửa giá, quy cách]], ghi kích thước, chất liệu, in ấn, cách nhau dấu phẩy.
+2. Bấm [[Lưu]]. Quy cách lưu vào mã hàng, mọi đơn sau tự theo.
 
 ## Kế hoạch mua hàng cho bánh theo mùa
 Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan
@@ -297,7 +478,7 @@ Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cầ
 |---|---|---|
 | Thu mua, Kế toán, Giám đốc | Kế hoạch mua hàng (/ke-hoach-mua-hang) | [[Tạo yêu cầu mua N món]] |
 
-Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, cộng hao sơ chế, trừ tồn Kho tổng và hàng đang chờ về, ra nguyên liệu còn thiếu và bán thành phẩm phải làm thêm.
+Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, ra nguyên liệu còn thiếu và bán thành phẩm phải làm thêm.
 
 **Các bước**
 1. Trang chủ, ô [[Thu mua]], bấm [[Kế hoạch mua hàng]]. Có nhiều mùa thì chọn mùa ở hàng chip đầu màn.
@@ -314,7 +495,7 @@ Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, c
 
 **Lưu ý**
 - Bánh chỉ được tính khi đủ ba thứ: Sales đã lập mùa ở Kiểm bánh theo mùa, đã nhập Dự bán, bánh đã có công thức (Bếp lập ở Đề xuất công thức, Kế toán bấm Tạo mã và công thức).
-- Còn thiếu = cần cả mùa (đã cộng hao sơ chế), trừ tồn Kho tổng, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ.
+- Còn thiếu = cần cả mùa (đã cộng hao sơ chế), trừ tồn Kho tổng, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. Bao bì trừ tồn mọi kho.
 - Hàng đã ở bếp không được trừ. Máy tính hiện dạng bảng.
 
 ## Hao sơ chế của nguyên liệu trong kế hoạch mua hàng
@@ -401,7 +582,7 @@ Từ khoá: tồn tối thiểu, trữ hàng, hàng sắp hết, yêu cầu mua 
 Mỗi sáng hệ thống tính tồn tối thiểu của từng nguyên liệu ở Kho tổng 307. Món xuống dưới mức vào thẳng Gom yêu cầu mua, bếp không phải canh.
 
 **Các bước**
-1. Mở Gom yêu cầu mua. Món có chip Dưới tồn tối thiểu là hệ thống soạn.
+1. Mở Gom yêu cầu mua. Món có chip Dưới tồn tối thiểu là hệ thống soạn. Chip đỏ Kế hoạch thiếu là món kế hoạch hôm nay cần mà Kho tổng đã hết: chốt trước.
 2. Xem số mua, sửa nếu cần, bấm [[Chốt đơn]].
 3. Đầu màn có giá trị nguyên liệu đang nằm ở Kho tổng so với trần. Bấm dòng Đang hoãn để xem món chưa mua vì vượt trần.
 
@@ -413,7 +594,7 @@ Mỗi sáng hệ thống tính tồn tối thiểu của từng nguyên liệu �
 - Vượt trần tiền thì hoãn món chưa gấp. Món sẽ hết trước khi hàng về vẫn mua.
 
 **Lưu ý**
-- Món xuất dưới 4 ngày trong 28 ngày không tính: bếp cần thì xin mua như thường.
+- Món xuất dưới 4 ngày trong 28 ngày không có tồn tối thiểu: hệ thống chỉ soạn khi kế hoạch hôm nay thiếu, còn lại bếp xin mua như thường.
 - Bánh khách đặt trước chưa cộng vào lượng dùng. Đợt đặt lớn thì gõ thêm số mua.
 - Chưa ai chốt thì sáng sau thay bằng số mới. Đã từ chối thì 3 ngày sau mới soạn lại.
 
@@ -504,7 +685,8 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 
 **Các bước**
 1. Mở Đơn mua hàng. Chọn khoảng ngày (30 ngày, 60 ngày, 6 tháng) và nhóm, hoặc gõ ô tìm.
-2. Bấm một đơn để xem mặt hàng, mục Các đợt đã nhận hàng, Đã nối với, Thư gửi nhà cung cấp.
+2. Bấm một đơn để xem mặt hàng, mục Các đợt đã nhận hàng (có ảnh phiếu giao, chạm để xem to), Đã nối với, Thư gửi nhà cung cấp.
+3. Mục Đã nối với ghi hoá đơn đã ghi sổ và hoá đơn chờ Kế toán ghi sổ. Hoá đơn nối vào phiếu nhập kho của đơn cũng hiện ở đây.
 
 **Trạng thái thư**
 | Nhãn | Nghĩa |
@@ -515,8 +697,204 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 | Chưa gửi | Chưa ai bấm gửi |
 
 **Lưu ý**
+- Đơn nhận đủ hàng mà còn ở nhóm Chưa có hoá đơn: hoá đơn chưa về, chưa nối phiếu nhập ở Đối chiếu mua, hoặc chưa đủ số lượng.
 - Tháng 8/2026 từng có 26 thư đơn mua không đi mà màn vẫn báo xong. Thấy Gửi lỗi thì báo quản trị hệ thống, đừng gửi lại liên tục.
 - Đơn còn món chưa về: kho nhận tiếp ở màn Nhập kho, thẻ [[Còn phải nhận]] (xem chương Kho).
+
+## Soạn đơn mua từ báo giá
+Từ khoá: báo giá nhà cung cấp, đọc báo giá, soạn đơn mua, tải báo giá, chụp báo giá, quotation, đơn mua nháp, xác nhận đơn mua
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng (/don-mua-hang) | [[Soạn đơn từ báo giá]], [[Lưu nháp đơn mua]], [[Xác nhận đơn mua]] |
+
+Thả báo giá vào, hệ thống đọc và soạn sẵn đơn. Thu mua chỉ kiểm rồi lưu.
+
+**Các bước**
+1. Vào Đơn mua hàng, bấm [[Soạn đơn từ báo giá]], chọn tệp PDF hoặc chụp ảnh (tối đa 5 tệp của một báo giá, mỗi tệp dưới 4 MB).
+2. Chờ đọc xong, thường dưới một phút. Rời màn thì bản đang kiểm vẫn giữ ở Phiếu đang soạn dở.
+3. Kiểm nhà cung cấp, ngày cần hàng, mã hàng, số lượng, đơn giá. Chỗ tô vàng là chỗ hệ thống chưa chắc.
+4. Chọn Thuế suất. Nhìn dòng đầu màn: tổng khớp số ghi trên báo giá là đạt.
+5. Bấm [[Lưu nháp đơn mua]]. Tệp báo giá nằm luôn trong đơn.
+6. Kiểm lần cuối trong đơn rồi bấm [[Xác nhận đơn mua]]. Kho thấy đơn để nhận hàng.
+
+**Lưu ý**
+- Phí giao, giảm giá, đặt cọc ghi trên báo giá chỉ được nhắc ở đầu màn, chưa đưa vào đơn.
+- Hệ thống không tự gửi thư cho nhà cung cấp khi xác nhận.
+- Món chưa có mã: xem mục Tạo mã hàng mới ngay trên báo giá.
+
+## Tạo mã hàng mới ngay trên báo giá
+Từ khoá: tạo mã từ báo giá, mã mới soạn sẵn, mua máy mới, mua thiết bị mới, chưa có mã, bảo hành, mua khuôn mới, mua dụng cụ mới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng > [[Soạn đơn từ báo giá]] | [[Tạo mã này]], [[Sửa]] |
+
+Món chưa có mã thì hệ thống soạn sẵn tên, quy cách, hãng, đơn vị. Thu mua xem đúng thì bấm một nút, không phải sang Danh mục sản phẩm.
+
+**Các bước**
+1. Nhìn phần "Có phải là" trước. Đúng món đã có mã thì chọn mã đó, kể cả khi khác hãng hoặc model.
+2. Món mới thật: xem khung Mã mới soạn sẵn. Đúng thì bấm [[Tạo mã này]], cần chỉnh thì bấm [[Sửa]].
+3. Đã có mã gần giống thì chọn thêm lý do cần mã riêng.
+4. Món là máy móc: kiểm ô Bảo hành (tháng) theo báo giá.
+5. Lưu và xác nhận đơn như thường.
+
+**Lưu ý**
+- Không bấm thì không có mã nào được tạo.
+- Nguyên liệu không soạn sẵn mã. Tạo ở Danh mục sản phẩm như cũ.
+- Máy móc, nội thất từ 30 triệu đồng một cái là tài sản cố định: nhờ Kế toán mở mã.
+- Hàng về, Kho nhập kho xong thì máy từ 500.000 đồng tự có trong Thiết bị và bảo trì, kèm mã hàng và đơn mua.
+
+## Thuế suất và dòng thuế trên đơn mua
+Từ khoá: KCT, không chịu thuế, dòng thuế, thuế suất đơn mua, chưa chọn thuế, giá đã gồm VAT, mỗi món một mức
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đơn mua hàng (/don-mua-hang), mở một đơn nháp | [[Đổi]] ở dòng Thuế GTGT |
+
+Đơn nào cũng có dòng Thuế GTGT, kể cả 0 đ. Tô vàng là chưa ai chọn thuế suất.
+
+**Các bước**
+1. Mở đơn nháp, bấm [[Đổi]] ở dòng Thuế GTGT.
+2. Chọn 10%, 8%, 5%, 0%, Không chịu thuế (KCT) hoặc Mỗi món một mức.
+3. Báo giá ghi giá đã có VAT thì chọn Đã gồm VAT: tổng đơn giữ nguyên, thuế được tách ra.
+4. Bấm [[Lưu thuế suất]].
+
+**Lưu ý**
+- Báo giá không ghi thuế thì hệ thống để Chưa chọn, không tự đoán. Hỏi nhà cung cấp rồi chọn.
+- 0% và KCT là hai loại khác nhau khi kê khai, chọn đúng chữ trên báo giá.
+- Đơn cần hàng từ 01/01/2027 chọn 8% thì hệ thống tính 10%.
+- Đơn đã xác nhận không đổi thuế được trên app. Hoá đơn mua vẫn theo hoá đơn của nhà cung cấp.
+
+## Hồ sơ của đơn hàng và tên tệp
+Từ khoá: hồ sơ đơn mua, hợp đồng nhà cung cấp, lưu hợp đồng, đính kèm báo giá, mẫu đã duyệt, tên tệp, đổi tên tệp, tải cả bộ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đơn mua hàng (/don-mua-hang), mở một đơn | [[Thêm hồ sơ]], [[Tải cả bộ]] |
+
+Báo giá, hợp đồng, mẫu đã duyệt, biên bản giao hàng, hoá đơn của đơn nằm chung một chỗ.
+
+**Các bước**
+1. Mở đơn, tới khối Hồ sơ của đơn hàng, bấm [[Thêm hồ sơ]].
+2. Chọn loại giấy, chọn tệp, bấm [[Lưu vào đơn]].
+3. Cần gửi hay lưu ra ngoài thì bấm [[Tải cả bộ]].
+
+**Tên tệp**
+- Mọi tệp gắn vào chứng từ, ở mọi màn, được hệ thống tự đặt tên: mã chứng từ, loại giấy, đối tác, số thứ tự. Ví dụ DMH-000001_bao-gia_nha-in-mau_1.pdf.
+- Tên gốc vẫn xem được ở dòng Tên gốc. Tệp cũ được đổi tên dần sau khi cập nhật.
+- Giấy tờ nhân sự giữ cách đặt tên riêng.
+
+**Lưu ý**
+- Lập Hồ sơ thanh toán cho đơn thì các tệp này tự đi theo, không phải đính lại.
+
+## Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
+Từ khoá: cổng nhà cung cấp, supplier, nhà cung cấp xác nhận đơn, xin đổi ngày giao, báo hết hàng, giao thiếu, trả lời nhà cung cấp, lịch nghỉ Tết nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng (/don-mua-hang), bấm vào đơn có nhãn Cần trả lời nhà cung cấp | [[Đồng ý]], [[Không đồng ý]] |
+
+Nhà cung cấp đăng nhập supplier.thevagabondpatisserie.com bằng email trên hồ sơ và mã 6 số, xem đơn mua của chính họ, bấm nhận đơn, xin ngày giao khác hoặc báo món thiếu. Họ cũng xem được hoá đơn nào đã trả và báo lịch nghỉ.
+
+**Các bước**
+1. Nhà cung cấp trả lời thì người lập đơn nhận tin Zalo, bấm link mở thẳng đơn.
+2. Đọc khối Nhà cung cấp xin đổi ngày giao hoặc Nhà cung cấp báo thiếu món ở đầu màn.
+3. Bấm [[Đồng ý]]: đơn hẹn lại đúng ngày họ xin. Bấm [[Không đồng ý]] thì ghi lý do. Nhà cung cấp nhận email kết quả ngay.
+4. Báo thiếu món mà không chờ nữa thì bấm thêm [[Huỷ phần chưa giao]].
+
+**Lưu ý**
+- Đơn không tự đổi khi nhà cung cấp trả lời. Chỉ đổi khi Thu mua bấm [[Đồng ý]].
+- Thu mua sửa đơn sau khi họ đã nhận thì họ phải nhận lại.
+- Nhà cung cấp báo lịch nghỉ thì khối lịch nghỉ hiện trên đơn, và máy nhắc khi ghi sổ đơn có ngày giao rơi vào kỳ nghỉ. Máy chỉ nhắc, không chặn.
+- Nhà cung cấp chưa có email trên hồ sơ thì chưa đăng nhập được. Thêm email ở hồ sơ nhà cung cấp là dùng được ngay.
+
+## Thuế trên đơn mua khi 8% đổi thành 10%
+Từ khoá: thuế đơn mua, thuế 8%, thuế 10%, VAT mua vào, thuế phiếu nhập kho, đổi thuế 2027, ngày cần hàng, purchase tax
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kho, Kế toán | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Chốt đơn]] |
+
+Từ 01/01/2027 mức 8% thành 10%. Hệ thống tự đổi theo ngày, không ai phải sửa mẫu thuế hay gõ lại.
+
+**Các bước**
+1. Lập đơn mua như thường, điền đúng ngày cần hàng.
+2. Lưu đơn. Hệ thống tính thuế theo ngày đó.
+3. Dời ngày cần hàng của đơn nháp qua hoặc về trước 01/01/2027 thì thuế tự đổi lại khi lưu.
+
+**Hệ thống tính thế nào**
+| Trường hợp | Thuế |
+|---|---|
+| Đơn mua cần hàng tới hết 31/12/2026 | 8% |
+| Đơn mua cần hàng từ 01/01/2027, dù đặt từ tháng 12 | 10% |
+| Đơn đã xác nhận với 8%, hàng nhập kho từ 01/01/2027 | Đơn giữ 8%, phiếu nhập kho 10% |
+| Trả hàng cho nhà cung cấp | Như phiếu nhập kho gốc |
+
+**Lưu ý**
+- Món 0%, 5%, 10% và đơn không thuế giữ nguyên.
+- Thuế trên đơn mua là số dự kiến. Hoá đơn mua ghi theo hoá đơn nhà cung cấp gửi, lệch với đơn thì theo hoá đơn.
+- Có văn bản gia hạn 8%: Kế toán đổi ngày ở Cài đặt cuối ngày, đơn mua đổi theo.
+
+## Hàng bạn đặt đã nhập kho: app báo ngay
+Từ khoá: hàng về, đã nhận hàng, đã nhận đủ, báo người đặt, thông báo nhập kho, còn thiếu, ảnh phiếu giao, chuông
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, người lập đơn mua | Thông báo điện thoại, chuông trong app, Đơn mua hàng (/don-mua-hang) | Bấm vào thông báo |
+
+Kho ghi sổ phiếu nhập xong thì app báo ngay cho người lập đơn mua. Kho không cần nhắn tay vào nhóm; nhóm chỉ còn dùng khi hàng thiếu, sai hoặc chưa có phiếu.
+
+**Các bước**
+1. Đọc tiêu đề: Nhận đủ, Thiếu mấy món, hoặc Hàng có vấn đề, kèm tên nhà cung cấp.
+2. Bấm thông báo, đơn mua mở ra. Xem mục Các đợt đã nhận hàng, chạm ảnh phiếu giao để xem to.
+3. Còn thiếu thì gọi nhà cung cấp hẹn giao nốt.
+
+**Lưu ý**
+- Thông báo chỉ nằm trong app, không vào nhóm Zalo. Điện thoại không rung thì bật thông báo của app; tin vẫn nằm ở chuông.
+- Người lập đơn tự ghi sổ phiếu nhập thì app không báo lại.
+- Người lập đơn đã nghỉ việc thì tin nằm ở chuông của Thu mua.
+- Hàng bộ phận nhận thẳng mà chưa có đơn mua, chưa có phiếu nhập thì app chưa biết để báo.
+
+## Duyệt phần nhà cung cấp giao dư
+Từ khoá: giao dư, giao thừa, phần dư, đơn bổ sung, duyệt hàng dư, nhập kho phần dư, trả nhà cung cấp, vượt số đặt, over delivery
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng (/don-mua-hang), bấm vào đơn có nhãn Giao dư, chờ duyệt | [[Nhập kho phần dư]], [[Trả nhà cung cấp]] |
+
+Kho đếm được nhiều hơn số đặt quá mức cho phép thì phần đặt vào kho ngay. Phần dư máy soạn sẵn đơn mua và phiếu nhập, giá theo đơn gốc, chờ Thu mua quyết. Không phải lập đơn bổ sung bằng tay nữa.
+
+**Các bước**
+1. Bấm tin Zalo "Nhà cung cấp giao dư, chờ duyệt", hoặc mở từ Việc cần làm. Đơn mở ra có sẵn món, số dư và ảnh lúc nhận hàng.
+2. Giữ hàng: bấm [[Nhập kho phần dư]]. Máy xác nhận đơn và ghi phiếu nhập trong một lần.
+3. Không giữ: bấm [[Trả nhà cung cấp]], chọn lý do. Kho nhận tin và để riêng hàng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Phiếu nhập ... của chuyến giao này đã huỷ | Bấm Trả nhà cung cấp để bỏ phần dư. Kho nhận lại chuyến hàng thì máy soạn phần dư mới |
+| Phần giao dư này đã nhập kho rồi | Muốn trả thì làm ở màn Trả hàng nhà cung cấp |
+
+**Lưu ý**
+- Duyệt sớm: phần dư chưa vào kho thì hoá đơn của chuyến đó còn thiếu phiếu nhập để nối.
+- Đơn gốc giữ nguyên số đã đặt.
+
+## Hoá đơn lệch hàng đã nhận: xem tin buổi sáng
+Từ khoá: hoá đơn lệch, lệch số lượng, phiếu giao khác hoá đơn, nhận thiếu, báo lệch, 08:50, hỏi nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Tin Zalo, Đối chiếu mua (/doi-chieu-mua) | Bấm vào tin |
+
+08:50 mỗi sáng máy kể hoá đơn nào lệch với hàng đã nhận, đúng món lệch, kèm số trên phiếu giao, số kho nhận, số trên hoá đơn. Hoá đơn khớp thì không báo. Mỗi hoá đơn báo một lần.
+
+**Các bước**
+1. So ba số. Phiếu giao bằng hoá đơn mà kho nhận ít hơn: hỏi Kho đếm lại. Kho nhận bằng phiếu giao mà hoá đơn khác: hỏi nhà cung cấp.
+2. Đang có phần giao dư chờ duyệt thì duyệt trước, có thể hết lệch.
+
+**Lưu ý**
+- Có số phiếu giao khi Kho đã chụp phiếu giao lúc nhận hàng và máy đọc được mọi đợt của món đó.
 
 ## Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 Từ khoá: đơn cũ quá hẹn, trễ hẹn, nhà cung cấp quên giao, không giao, đặt trùng, giao gộp, kho nhận dư, hẹn lại, huỷ phần chưa giao, đóng đơn
@@ -525,11 +903,11 @@ Từ khoá: đơn cũ quá hẹn, trễ hẹn, nhà cung cấp quên giao, khôn
 |---|---|---|
 | Thu mua | Đơn mua hàng (bấm vào đơn), Gom yêu cầu mua | [[Huỷ phần chưa giao]], [[Hẹn lại ngày giao]] |
 
-Món còn đơn cũ quá ngày hẹn mà nhà cung cấp chưa giao thì máy NHẮC khi lập đơn mới cho món đó (cả trên app lẫn Desk), không chặn: nhà cung cấp dễ giao gộp hai đơn làm kho nhận dư. Đơn đặt trước 01/12/2026 không được nhắc ở đâu.
+Món còn đơn cũ quá ngày hẹn mà nhà cung cấp chưa giao thì máy NHẮC khi lập đơn mới cho món đó (cả trên app lẫn Desk), không chặn: nhà cung cấp dễ giao gộp, kho nhận dư. Đơn đặt trước 01/12/2026 không nhắc.
 
 **Các bước**
 1. Hỏi nhà cung cấp còn giao không.
-2. Không giao nữa: bấm [[Huỷ phần chưa giao]], ghi lý do. Kho không nhận phần đó nữa; số đã nhận giữ nguyên.
+2. Không giao nữa: bấm [[Huỷ phần chưa giao]], ghi lý do. Còn cần thì chọn [[Huỷ và mua lại phần thiếu]], món vào ngay Gom yêu cầu mua; dọn đơn cũ hay bộ phận đã xin lại thì [[Huỷ, không mua lại]]. Số đã nhận giữ nguyên.
 3. Hứa giao: bấm [[Hẹn lại ngày giao]], chọn ngày (tới 60 ngày). Hết ngày đó mà chưa giao thì máy nhắc lại.
 4. Ở Gom yêu cầu mua, món có chip đỏ Đơn cũ quá hẹn có hai nút ngay dưới tên món; bấm Chốt đơn vẫn được, hộp xác nhận nhắc tên món. Chip lọc Đơn cũ quá hẹn gom các món này.
 5. Trên Desk: mở đơn, bấm nhóm nút [[Đơn chưa giao]] ở đầu form.
@@ -537,6 +915,7 @@ Món còn đơn cũ quá ngày hẹn mà nhà cung cấp chưa giao thì máy NH
 **Lưu ý**
 - Đơn còn trong hẹn không nhắc: đặt thêm khi hàng cũ đang trên đường là việc thường.
 - Kho đã nhận mà phiếu nhập kho còn nháp (tạo trong 7 ngày) thì đơn không tính là chưa giao, không nhắc: nhắc Kho ghi sổ phiếu nhập, đừng huỷ.
+- Huỷ nhầm: mở lại đơn trên Desk; đã chọn mua lại thì vào Gom bấm Từ chối món đó.
 - Tin 08:00 đơn mua trễ hẹn ghi "cần chọn" khi đơn trễ từ 3 ngày mà chưa về món nào.
 
 ## Tạo nhà cung cấp mới
@@ -854,23 +1233,21 @@ Từ v839 (Thu mua báo 16/12/2026). Thẻ ghi tên nhà cung cấp và số ho�
 - Hai người cùng bấm thì người sau thấy "Thư này đã có người xử lý trước", không ghi đè.
 - Thư đã đóng vẫn xem được ở Desk Hoá đơn trong thư, ô Ghi chú ghi ai đóng, lúc nào, vì sao.
 
-## Tin nhắc hàng về chưa có hoá đơn chỉ tính phiếu từ 01/11/2026
-Từ khoá: phiếu nhập chưa có hoá đơn, hàng về chưa hoá đơn, tin nhắc 08:25, nhóm Đặt hàng Nhận hàng
+## Hàng về chưa có hoá đơn: xem ở đâu
+Từ khoá: phiếu nhập chưa có hoá đơn, hàng về chưa hoá đơn, tin nhắc 08:25, nhóm Đặt hàng Nhận hàng, thiếu hoá đơn, báo nhầm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, Kế toán | Tin Zalo "VIỆC CẦN LÀM: … phiếu nhập từ 01/11 quá 3 ngày chưa có hoá đơn"; màn Nhập kho | Mở (trong tin) |
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | Ô tìm nhà cung cấp |
 
-Từ v688 (giám đốc chốt 23/11/2026).
+Từ v1356, tin Zalo 08:25 "phiếu nhập quá 3 ngày chưa có hoá đơn" đã tắt hẳn. Hoá đơn về thì hệ thống tự nối với phiếu nhập, tờ chưa chắc thì tích sẵn phiếu để người xem.
 
-**Trước đây:** tin 08:25 liệt kê mọi phiếu nhập quá 3 ngày chưa có hoá đơn, kể cả phiếu từ tháng 8, tháng 9, nên tin rất dài.
-**Từ nay:**
-- Tin chỉ tính phiếu nhập có ngày nhập từ 01/11/2026 trở đi. Phiếu cũ hơn không còn trong tin; phiếu vẫn giữ nguyên, không bị sửa hay xoá.
-- Bấm Mở trong tin vẫn vào màn Nhập kho như cũ; màn này không lọc theo ngày 01/11.
+**Trước khi đòi nhà cung cấp hoá đơn, kiểm đủ ba chỗ**
+1. Hoá đơn đang còn nháp: vào Đối chiếu mua, tìm tên nhà cung cấp, xem cả nhóm [[Chờ ghi sổ]].
+2. Hoá đơn đã ghi sổ mà chưa nối phiếu nhập: xem danh sách Hoá đơn mua của nhà cung cấp quanh ngày nhập.
+3. Hoá đơn rẻ hơn giá nhập: phiếu đã đủ số lượng thì là đủ hoá đơn, dù tiền chưa bằng.
 
-**Bạn cần làm**
-1. Mỗi sáng đọc tin, nhận hoá đơn của từng phiếu trong danh sách.
-2. Phiếu cũ trước 01/11 còn treo thì Kế toán tự rà trên danh sách Phiếu nhập kho (bỏ lọc ngày), máy không nhắc nữa.
+Cả ba chỗ đều không có thì mới đòi hoá đơn.
 
 ## Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
 Từ khoá: vagabond atelier, tạo app, app cá nhân, so giá nhà cung cấp, so giá ncc, báo giá, theo dõi giá, giá tới kho
@@ -1066,3 +1443,25 @@ App AI làm theo lời dặn, ví dụ: Mỗi sáng liệt kê nguyên liệu s�
 - Trần tiền AI: 50.000 đ mỗi app, 300.000 đ cả tiệm một tháng; mỗi người chạy tối đa 10 lần một ngày.
 - Chia sẻ là chia sẻ cách làm: ai chạy thì AI đọc theo quyền người đó.
 
+
+## Đặt hàng Shopee từ đơn mua
+Từ khoá: shopee, lazada, mua trên sàn, mua online, link sản phẩm, dán link, phân loại, chép địa chỉ, thông tin hoá đơn, hoá đơn shopee
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, Đơn mua hàng, mở đơn của Shopee | [[Mở sản phẩm]] |
+
+Đơn mua của Shopee có sẵn khối đặt hàng chia theo kho nhận. Hệ thống không tự đặt hàng và không trả tiền: người bấm mua trên Shopee.
+
+**Cách làm**
+1. Mở đơn mua đã xác nhận, xem khối Đặt hàng trên Shopee.
+2. Món đã có link: bấm [[Mở sản phẩm]], chọn đúng phân loại ghi trên màn, thêm vào giỏ đúng số lượng.
+3. Món chưa có link: tìm trên Shopee, bấm Chia sẻ, chọn Sao chép liên kết, rồi bấm [[Dán link sản phẩm]]. Ghi thêm phân loại cần chọn, bấm [[Lưu link]]. Lần sau hệ thống tự nhớ.
+4. Bấm [[Chép địa chỉ]] để dán địa chỉ kho vào Shopee.
+5. Ở trang Thanh toán của Shopee, mở mục Hoá đơn điện tử, bấm Yêu cầu, chọn Công ty. Bấm [[Chép thông tin hoá đơn]] để lấy sẵn chữ. Làm xong mới đặt hàng.
+
+**Lưu ý**
+- Đơn có hàng về nhiều kho thì đặt riêng mỗi kho một lần.
+- Shop không hiện mục Hoá đơn điện tử thì không yêu cầu được trên Shopee: hỏi shop trước khi mua.
+- Khối này hiện với Shopee, sàn khác và nhà cung cấp có Kênh đặt hàng mặc định là App nhà cung cấp, hoặc nhà đã có món được dán link. Nhận đủ hàng thì khối ẩn.
+- Địa chỉ kho lấy từ mẫu in Đơn đặt hàng.

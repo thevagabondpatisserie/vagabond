@@ -283,12 +283,6 @@ def _lich():
 	la("trễ hẹn", [(g.ma_tin, g.khoa, g.nguon) for g in goi], [("tm_don_mua_tre_hen", "dmh-tre:%s" % hom, "Purchase Order")])
 	# v613: không tiền, vẫn có phần trăm đã về.
 	dung("dòng có phần trăm, không tiền", "40%" in goi[0].dong[0] and "3.000.000" not in goi[0].dong[0])
-	bl_hd = []
-	# #610: mốc 01/11/2026 sau ngày giả HOM_NAY; ca lịch chung lùi mốc về trước phiếu giả.
-	with um.patch.object(tk, "NHAC_HOA_DON_TU", "2026-07-01"):
-		goi = _chay(tk.nhac_hang_ve_chua_hoa_don, get_all=lambda dt, **k: (bl_hd.append(k.get("filters")), ga(dt))[1])
-	la("chưa hoá đơn", [(g.ma_tin, g.khoa) for g in goi], [("tm_hang_ve_chua_hoa_don", "pnk-chua-hd:%s" % hom)])
-	la("loại phiếu trả hàng NCC (Codex #495 vòng 4)", bl_hd[0].get("is_return"), 0)
 	bo_loc, bo_loc_k = [], []
 	khoa_sql = []
 	db_k = types.SimpleNamespace(sql=lambda q, a=None, **kw: (khoa_sql.append((q, a)), [[1]])[1], commit=lambda: None)
@@ -297,8 +291,12 @@ def _lich():
 		if dt == "Stock Entry":
 			bo_loc.append(k.get("filters")); bo_loc_k.append(k)
 		return ga(dt) if dt == "Stock Entry" else []
+	from vagabond import nhan_dieu_chuyen
 	with um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten, chat: set()), um.patch.object(tk, "_chat_nhan", lambda: ["c-1"]):
-		goi = _chay(tk.nhac_chuyen_chua_nhan, get_all=ga_dc, db=db_k)
+		la("v1102: kho không phải bấm Đã nhận thì không nhắc", _chay(tk.nhac_chuyen_chua_nhan, get_all=ga_dc, db=db_k), [])
+		bo_loc.clear(); bo_loc_k.clear(); khoa_sql.clear()
+		with um.patch.object(nhan_dieu_chuyen, "KHO_PHAI_NHAN", ("Kho TC", "Kho D2")):
+			goi = _chay(tk.nhac_chuyen_chua_nhan, get_all=ga_dc, db=db_k)
 	# v802: một tin Việc cần làm cho MỖI KHO NHẬN, khoá theo tập phiếu, nguon ghi đúng phiếu để chống nhắc lại.
 	la("chuyển chưa nhận: một tin mỗi kho nhận", [(g.ma_tin, g.loai, g.kiem, g.nguon) for g in goi],
 		[("kho_chuyen_chua_nhan", "viec", "dc_chua_nhan", "PXK-6"), ("kho_chuyen_chua_nhan", "viec", "dc_chua_nhan", "PXK-5")])
@@ -388,7 +386,8 @@ def _don_web():
 	# Codex #495 P2: Ahamove không báo được -> quyet_phi_giao trả phi_khach None.
 	chua_ro = quyet_phi_giao(1200000, 2000000, False, None)
 	la("tiền đề: phí chưa rõ", (chua_ro["phi_khach"], chua_ro["trang_thai"]), (None, "chua_ro"))
-	goi = _chay(lambda: tk.bao_don_web_moi("DW-1", "Nguyễn Văn An", "2026-10-25T13:00", False, "", "12 Lê Lợi, Q1", mon, 1200000, chua_ro, "PK-77"))
+	with um.patch.object(tk, "_url", lambda d: d):
+		goi = _chay(lambda: tk.bao_don_web_moi("DW-1", "Nguyễn Văn An", "2026-10-25T13:00", False, "", "12 Lê Lợi, Q1", mon, 1200000, chua_ro, "PK-77"))
 	la("một tin", [(g.ma_tin, g.loai, g.chu_de, g.khoa) for g in goi], [("bh_don_web_moi", "thong_bao", "don_web", "don-web-moi:DW-1")])
 	d = goi[0].dong
 	la("đầu tin", d[0], "Khách N. V. An, nhận Chủ nhật, 25/10 13h - 15h")
@@ -396,7 +395,8 @@ def _don_web():
 	la("món cắt ở 5", (d[2], d[7]), ("Bánh 0 x2", "+1 món khác"))
 	# v613 (anh Việt 27/10/2026): tin đơn hàng không hiện tiền; phí chưa rõ vẫn nói Sales báo phí.
 	la("phí chưa rõ: không tiền, nói Sales báo phí", d[8], "Phí giao CHƯA RÕ (đơn vị giao không báo được), Sales báo phí khi gọi khách")
-	la("mã Pancake", d[9:], ["Đã vào Pancake, mã PK-77"])
+	la("mã Pancake", d[9:], ["Đã vào Đơn hàng Madeleine, mã PK-77"])
+	la("bấm vào mở đúng đơn", goi[0].link, "/quan-ly-don-hang-dat-truoc?mo=PK-77&ngay=2026-10-25")
 	dung("không lộ họ tên đầy đủ", not any("Nguyễn Văn An" in x for x in d))
 	# Bốn trạng thái phí, chạy đúng hàm quyet_phi_giao thật.
 	mp = quyet_phi_giao(1200000, 1000000, False, None)
@@ -429,7 +429,7 @@ def _goi_trong(ham, ten):
 	return [n for n in ast.walk(ham) if isinstance(n, ast.Call) and ast.unparse(n.func).endswith(ten)]
 
 
-@ca("v609 nối dây: hooks.py đủ 9 móc và 5 lịch, Nhận hàng giương cờ trước insert, ba chỗ gọi tay có thật và đứng đúng chỗ")
+@ca("v609 nối dây: hooks.py đủ 9 móc và 4 lịch, Nhận hàng giương cờ trước insert, ba chỗ gọi tay có thật và đứng đúng chỗ")
 def _noi_day():
 	src = open(os.path.join(GOI, "hooks.py"), encoding="utf-8").read()
 	for dt, sk, ham in (("Material Request", "after_insert", "khi_co_yeu_cau_mua"), ("Material Request", "on_submit", "khi_co_yeu_cau_mua"),
@@ -439,18 +439,20 @@ def _noi_day():
 			("Phieu Kiem Ke", "on_update", "khi_doi_phieu_kiem_ke")):
 		dung("móc %s %s" % (dt, sk), '("%s", "%s", "vagabond.tin_kho.%s")' % (dt, sk, ham) in src)
 	# v817: hai tin sáng dời về 05:40 để vào tin kho đầu ngày 06:00.
-	for lich, ham in (("40 5 * * *", "nhac_lo_sap_het_han"), ("40 5 * * *", "nhac_ton_duoi_muc"), ("0 8 * * *", "nhac_don_mua_tre_hen"),
-			("25 8 * * *", "nhac_hang_ve_chua_hoa_don")):
+	for lich, ham in (("40 5 * * *", "nhac_lo_sap_het_han"), ("40 5 * * *", "nhac_ton_duoi_muc"), ("0 8 * * *", "nhac_don_mua_tre_hen")):
 		dung("lịch %s" % ham, 'setdefault("%s", []).append("vagabond.tin_kho.%s")' % (lich, ham) in src)
 	dung("mỗi giờ chuyển chưa nhận", 'setdefault("hourly", []).append("vagabond.tin_kho.nhac_chuyen_chua_nhan")' in src)
 	# Nạp hooks.py thật để chắc các dòng nối không làm hỏng cấu trúc.
 	g = {"__file__": os.path.join(GOI, "hooks.py")}
 	exec(compile(src, "hooks.py", "exec"), g)
-	la("Stock Entry on_submit: tin kho đứng cuối, sau trừ kho bù", g["doc_events"]["Stock Entry"]["on_submit"][-2:],
-		["vagabond.tru_kho_bu.khi_nhap_kho", "vagabond.tin_kho.khi_ghi_so_phieu_kho"])
+	# v1073: bánh chụp hình soạn phiếu xuất dùng theo tồn CÒN LẠI, nên đứng sau trừ kho bù và tin kho.
+	la("Stock Entry on_submit: tin kho sau trừ kho bù, bánh chụp hình đứng cuối", g["doc_events"]["Stock Entry"]["on_submit"][-3:],
+		["vagabond.tru_kho_bu.khi_nhap_kho", "vagabond.tin_kho.khi_ghi_so_phieu_kho", "vagabond.banh_chup_hinh.khi_san_xuat"])
 	la("Phieu Kiem Ke on_update giữ giao việc", g["doc_events"]["Phieu Kiem Ke"]["on_update"],
-		["vagabond.giao_viec.khi_sinh_phieu", "vagabond.tin_kho.khi_doi_phieu_kiem_ke"])
-	la("Purchase Order on_submit", g["doc_events"]["Purchase Order"]["on_submit"], ["vagabond.tin_kho.khi_ghi_so_don_mua"])
+		["vagabond.giao_viec.khi_sinh_phieu", "vagabond.kiem_ke.bao_lech_khi_chot", "vagabond.tin_kho.khi_doi_phieu_kiem_ke"])
+	# v1148: dòng gộp hai phiếu xin soát và ghi số đã đặt TRƯỚC, bị chặn thì không có tin nào gửi đi.
+	la("Purchase Order on_submit", g["doc_events"]["Purchase Order"]["on_submit"],
+		["vagabond.gop_dong_mua.khi_doi_don", "vagabond.in_tang.khi_xac_nhan_don", "vagabond.tin_kho.khi_ghi_so_don_mua"])
 	# Nhận hàng: cờ đặt TRƯỚC insert.
 	nh = _ham(ast.parse(open(os.path.join(GOI, "nhan_hang.py"), encoding="utf-8").read()), "tao_phieu")
 	dong = [n.lineno for n in ast.walk(nh) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "pr.flags.vgb_nhap_ngay"]
@@ -460,7 +462,7 @@ def _noi_day():
 	# v639 Codex PR #542 vòng 2: thân cửa xac_nhan chuyển vào _xac_nhan_trong_khoa (khoá theo phiếu).
 	xn = _ham(ast.parse(open(os.path.join(GOI, "nhan_dieu_chuyen.py"), encoding="utf-8").read()), "_xac_nhan_trong_khoa")
 	la("xac_nhan gọi bao_da_nhan_chuyen một lần", len(_goi_trong(xn, "bao_da_nhan_chuyen")), 1)
-	gs = _ham(ast.parse(open(os.path.join(GOI, "kiem_ke.py"), encoding="utf-8").read()), "ghi_so")
+	gs = _ham(ast.parse(open(os.path.join(GOI, "kiem_ke.py"), encoding="utf-8").read()), "_ghi_so")
 	la("ghi_so gọi hai tin", (len(_goi_trong(gs, "bao_kiem_ke_da_ghi_so")), len(_goi_trong(gs, "bao_ke_toan_kiem_ke_lech"))), (1, 1))
 	td = _ham(ast.parse(open(os.path.join(GOI, "don_hang.py"), encoding="utf-8").read()), "tao_don")
 	goi = _goi_trong(td, "bao_don_web_moi")
@@ -468,42 +470,4 @@ def _noi_day():
 	dung("truyền nguyên phi, không ép phí chưa rõ thành 0 (Codex #495)", ast.unparse(goi[0].args[8]) == "phi" and "or 0" not in ast.unparse(goi[0]))
 	# Lời gọi nằm trong nhánh da_nhan: tìm If bao quanh.
 	bao_quanh = [n for n in ast.walk(td) if isinstance(n, ast.If) and any(c is goi[0] for c in ast.walk(n)) and "da_nhan" in ast.unparse(n.test)]
-	dung("chỉ khi Pancake đã nhận", len(bao_quanh) >= 1)
-
-
-@ca("#610 tin nhắc hàng về chưa có hoá đơn chỉ xét phiếu nhập từ 01/11/2026 (anh Việt chốt 23/11/2026)")
-def _nhac_hoa_don_tu_0111():
-	la("mốc mặc định", tk.NHAC_HOA_DON_TU, "2026-11-01")
-	# Biên: phiếu 01/11 đủ quá 3 ngày từ 04/11; trước đó chưa có gì để nhắc.
-	la("03/11: chưa có phiếu nào vừa mới vừa quá hạn", tk.khoang_nhac_hoa_don("2026-11-03"), None)
-	la("04/11: chỉ đúng ngày 01/11", tk.khoang_nhac_hoa_don("2026-11-04"), ("2026-11-01", "2026-11-01"))
-	la("23/11: từ 01/11 tới 20/11", tk.khoang_nhac_hoa_don("2026-11-23"), ("2026-11-01", "2026-11-20"))
-	la("qua năm: 02/01/2027", tk.khoang_nhac_hoa_don(datetime.date(2027, 1, 2)), ("2026-11-01", "2026-12-30"))
-	la("tiêu đề", tk.tieu_de_nhac_hoa_don(5), "5 phiếu nhập từ 01/11 quá 3 ngày chưa có hoá đơn")
-
-	# Chạy thật hàm lịch ngày 23/11: bộ lọc gửi xuống đúng khoảng, phiếu trả về được báo.
-	bo_loc = []
-
-	def ga(dt, **k):
-		bo_loc.append((dt, k.get("filters")))
-		return [D(name="PNK-11", supplier_name="Cty E", posting_date="2026-11-05")]
-	with um.patch.object(tk, "nowdate", lambda: "2026-11-23"):
-		goi = _chay(tk.nhac_hang_ve_chua_hoa_don, get_all=ga)
-	la("một lần đọc phiếu nhập", [d for d, _ in bo_loc], ["Purchase Receipt"])
-	f = bo_loc[0][1]
-	la("lọc ngày nhập trong khoảng", f.get("posting_date"), ["between", ["2026-11-01", "2026-11-20"]])
-	la("giữ các điều kiện cũ", (f.get("docstatus"), f.get("is_return"), f.get("per_billed"), f.get("status")),
-		(1, 0, ["<", 99.99], ["!=", "Closed"]))
-	la("một tin", [(g.ma_tin, g.loai, g.khoa) for g in goi], [("tm_hang_ve_chua_hoa_don", "viec", "pnk-chua-hd:2026-11-23")])
-	la("tiêu đề có mốc", goi[0].tieu_de, "1 phiếu nhập từ 01/11 quá 3 ngày chưa có hoá đơn")
-	# Codex #611: đường gửi thật đổi mọi link phiếu nhập về màn Nhập kho của app, bỏ hết
-	# tham số; nên không hứa lọc ngày ở đường dẫn. Kiểm sau bước đổi link thật.
-	from vagabond import lien_ket_app
-	la("đường dẫn sau bước đổi link thật: màn Nhập kho",
-		lien_ket_app.doi_link(goi[0].link, "https://app.vagabond.test", {"vagabond.test"}), "https://app.vagabond.test/nhap-kho")
-
-	# Trước ngày đủ hạn: không đọc, không gửi.
-	bo_loc[:] = []
-	with um.patch.object(tk, "nowdate", lambda: "2026-11-03"):
-		goi = _chay(tk.nhac_hang_ve_chua_hoa_don, get_all=ga)
-	la("03/11: không đọc phiếu, không gửi", (bo_loc, goi), ([], []))
+	dung("chỉ khi sổ đơn đã nhận", len(bao_quanh) >= 1)

@@ -1,0 +1,111 @@
+[
+ {
+  "ma": "ML-001",
+  "loai": 3,
+  "ten": "Đổi cách giữ chữ nhiều dòng mà sót một nơi hoặc sót kỳ vọng ở ca khác",
+  "ap_dung": {
+   "tep": [
+    "vagabond/banh_web.py",
+    "vagabond/mua_vu_web.py",
+    "vagabond/kho_banh.py"
+   ],
+   "chu": [
+    "giu_dong\\("
+   ]
+  },
+  "sai": "Nối các dòng Marketing gõ thành một dòng, hoặc đổi mã để giữ dòng mà ca ở tầng khác vẫn mong một dòng.",
+  "dung": "Chữ nhiều dòng giữ đúng chỗ xuống dòng từ lúc lưu tới lúc khách thấy. Đổi hành vi thì tìm mọi ca, cả khung lẫn bench, đang mong hành vi cũ.",
+  "chung_cu": [
+   "https://github.com/thevagabondpatisserie/vagabond/pull/1119",
+   "https://github.com/thevagabondpatisserie/vagabond/actions/runs/52214122243"
+  ],
+  "ca": [
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_mau_loi_1120.py",
+    "ten": "ML-001 chữ nhiều dòng giữ chỗ xuống dòng từ hàm lưu"
+   },
+   {
+    "tep": "vagabond/khung/kiem_that/thu_banh_web_644.py",
+    "ten": "v644 bench: Đưa lên web, ẩn khi Chờ ảnh, chặn ảnh trùng nội dung, bật hiện thì nhóm web mang đúng ảnh và mô tả"
+   }
+  ],
+  "dua_loi_lai": {
+   "tep": "vagabond/banh_web.py",
+   "tu": "\"\\n\".join(\" \".join(d.split()) for d in str(s or \"\").replace(\"\\r\", \"\").split(\"\\n\"))",
+   "thanh": "\" \".join(str(s or \"\").split())"
+  }
+ },
+ {
+  "ma": "ML-002",
+  "loai": 3,
+  "ten": "Khoá phụ của dòng bị rơi ở bước gộp",
+  "ap_dung": {
+   "tep": [
+    "vagabond/so_don.py",
+    "vagabond/so_don_thuan.py"
+   ],
+   "chu": [
+    "gop_van_don\\(",
+    "chot_tt\\(",
+    "ma_goc"
+   ]
+  },
+  "sai": "Thêm dữ liệu vào dòng bằng khoá bắt đầu bằng gạch dưới. Bước gộp bỏ mọi khoá như vậy nên màn không bao giờ thấy, trong khi ca thử riêng hàm đọc vẫn xanh.",
+  "dung": "Khoá cần đi tới màn thì không có gạch dưới, và ca phải đưa dòng qua đúng bước gộp rồi mới kiểm.",
+  "chung_cu": [
+   "https://github.com/thevagabondpatisserie/vagabond/pull/1118",
+   "https://github.com/thevagabondpatisserie/vagabond/actions/runs/52212554926"
+  ],
+  "ca": [
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_khach_tu_lay_1134.py",
+    "ten": "v1134 mã riêng của nguồn (anh Việt 28/12 09:31): mã web, số Pancake, phiếu tặng thành chip; trùng mã chính thì thôi; đọc có gạch hay không đều là một mã"
+   },
+   {
+    "tep": "vagabond/khung/kiem_that/thu_khach_tu_lay_1134.py",
+    "ten": "v1134 thật: đơn web có chip mã web, đơn tặng có số phiếu; mã nào khách đọc cũng tìm ra đúng đơn, đúng ngày; đơn tại bàn, đơn chưa trả ở quầy nói rõ; người ngoài không tìm được"
+   }
+  ],
+  "dua_loi_lai": {
+   "tep": "vagabond/so_don_thuan.py",
+   "tu": "if k.startswith(\"_\")]:\n\t\tr.pop(k)\n\treturn r\n\n\ndef chot_thu(r):",
+   "thanh": "if k.startswith(\"_\") or k == \"ma_goc\"]:\n\t\tr.pop(k)\n\treturn r\n\n\ndef chot_thu(r):"
+  }
+ },
+ {
+  "ma": "ML-003",
+  "loai": 4,
+  "ten": "Đơn chưa thanh toán mất dấu khoản phải đòi khi sang bước phân công",
+  "ap_dung": {
+   "tep": [
+    "vagabond/so_don.py",
+    "vagabond/so_don_thuan.py"
+   ],
+   "chu": [
+    "nhom_viec\\(",
+    "cho_tt"
+   ]
+  },
+  "sai": "Xếp nhóm việc theo cách nhận hàng mà quên khách chưa trả tiền: đơn rời Chờ trả tiền, không ai đòi. Hoặc đếm ô Cần phân công mà bỏ đơn chưa trả.",
+  "dung": "Nhóm chính của đơn chưa trả là Chờ trả tiền, trả đủ mới sang Cần phân công. Riêng ô đếm thì đơn chưa trả và chưa phân công nằm ở cả hai ô (cac_o, v1159). Ca kiểm cả trước và sau khi trả.",
+  "chung_cu": [
+   "https://github.com/thevagabondpatisserie/vagabond/pull/1118",
+   "https://github.com/thevagabondpatisserie/vagabond/actions/runs/52212554926"
+  ],
+  "ca": [
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_mau_loi_1120.py",
+    "ten": "ML-003 đơn chưa trả ở Chờ trả tiền, trả rồi mới Cần phân công, hẹn tự lấy cũng vậy"
+   },
+   {
+    "tep": "vagabond/khung/kiem_that/thu_khach_tu_lay_1134.py",
+    "ten": "v1134 thật: đơn hẹn tự lấy vào Cần phân công, gắn điểm mới sang Khách tự lấy; giao đổi sang tự lấy bỏ phí giao, ghi đúng số phải trả lại; đổi lại giao thì thu thêm, gỡ điểm; không chứng từ kế toán"
+   }
+  ],
+  "dua_loi_lai": {
+   "tep": "vagabond/so_don_thuan.py",
+   "tu": "\tif tt == \"cho_tt\":\n\t\treturn \"tra\"",
+   "thanh": "\tif tt == \"cho_tt\" and not r.get(\"tu_lay\"):\n\t\treturn \"tra\""
+  }
+ }
+]

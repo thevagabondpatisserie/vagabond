@@ -26,7 +26,7 @@ function sach(d) {
   r[P + 'chi_tiet'] = { message: d || dot('Chờ giám đốc duyệt', {}, { duyet: 1, tra: 1, sua: 1, huy: 1 }) };
   return r;
 }
-async function dx(t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="GIAMGIA"]'); await t.click('[data-go="GIAMGIA"]'); await t.waitForSelector('[data-ggalap]'); await t.waitForTimeout(400); }
+async function dx(t) { await t.click('.gt[data-nhom="MKT"]'); await t.waitForSelector('[data-go="GIAMGIA"]'); await t.click('[data-go="GIAMGIA"]'); await t.waitForSelector('[data-ggalap]'); await t.waitForTimeout(400); }
 async function cac(t) { await dx(t); await t.click('[data-ggatab="dot"]'); await t.waitForSelector('.brf-d[data-ggaxem]'); await t.waitForTimeout(400); }
 async function xem(t) { await cac(t); await t.click('[data-ggaxem="GGA-GIA-1"]'); await t.waitForSelector('.kmk-2, .brf-r'); await t.waitForTimeout(400); }
 module.exports = [

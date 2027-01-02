@@ -105,6 +105,7 @@ function dungMoi(vai, traLoi) {
   };
   that.window = that;
   require('./loc_gon_that.js')(that);
+  require('./quyen_vao_gia.cjs')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(MAN, that, { filename: '75-bai-dang.js' });
   return { g: that, tai: tai, goc: goc, goi: goi, toast: toastDs, hoi: hoi };
@@ -851,7 +852,7 @@ var MKT = ['Marketing'];
   });
 
   await ca('v668 lưới Facebook xem trước: mỗi ô đúng khung máy chủ gửi (bo_cuc_fb), đúng bảng cỡ ảnh anh Việt gửi', async function () {
-    var c = {}; vm.createContext(c); vm.runInContext(layHam(MAN, 'bdLuoiFb'), c);
+    var c = {}; require('./quyen_vao_gia.cjs')(c); vm.createContext(c); vm.runInContext(layHam(MAN, 'bdLuoiFb'), c);
     var ty = function (k) { var p = k.split(':'); return +p[0] / +p[1]; };
     /* [số ảnh, khung từng ô] lấy đúng như bo_cuc_fb trả (thu_bai_dang_668.py). */
     [[1, ['4:5']], [1, ['1:1']], [1, ['3:2']], [2, ['2:1', '2:1']], [2, ['1:2', '1:2']], [2, ['1:1', '1:1']],
@@ -1542,6 +1543,104 @@ var MKT = ['Marketing'];
     dung('bài khoá không mời chọn gợi ý', chu(n.goc).indexOf('gợi ý') < 0);
     bang('khoá', [n.goc.querySelectorAll('#bdTen').length, n.goc.querySelectorAll('[data-bdgoicd]').length], [0, 0]);
     dung('thấy tiêu đề', chu(n.goc).indexOf('Tên đã đặt') >= 0);
+  });
+
+  /* ---------- v1311 Kho story, Dùng lại, Đăng tay để gắn sticker ---------- */
+  function khoMau() {
+    var han = function (k, chu) { return { k: k, chu: chu, kieu: '', ngay: '' }; };
+    return Object.assign(lichMau(), { xem: 'bt', hom_nay: '2026-11-15', bt: [], ky_chu: '', chon_cd: 'CD-ST', chon_the: '',
+      chu_de: { ds: [{ ma: 'CD-ST', ten: 'Story', bt: '', story: 1, so: 0, hieu: 'vagabond' }, { ma: 'CD-2', ten: 'Mùa', bt: '', story: 0, so: 0, hieu: 'vagabond' }], so_sao: 0, tong: 0, khong_chu_de: 0, sua: false },
+      kho: [{ name: 'ST-1', tieu_de: 'Vượng lai', anh: '/f/1.jpg', luc: '2026-11-10 09:00', so_lan: 2, kenh: [{ k: 'ig' }], hieu: 'vagabond', han: han('con', 'Dùng quanh năm'), khong_mon: 0, mon: [{ ma: 'M1', ten: 'Vượng lai', anh: '', ngung: 1 }] },
+        { name: 'ST-2', tieu_de: 'Hộp Tết', anh: '', luc: '2026-07-01 09:00', so_lan: 1, kenh: [{ k: 'fb' }], hieu: 'vagabond', han: han('het', 'Hết hạn 01/09/2026'), khong_mon: 0, mon: [] },
+        { name: 'ST-3', tieu_de: 'Không gian', anh: '', luc: '2026-09-15 09:00', so_lan: 1, kenh: [], hieu: 'vagabond', han: han('chua', 'Chưa kiểm hạn'), khong_mon: 1, mon: [] }] });
+  }
+  function themKho(m) {
+    m.g.dsCongCu = function (cc) { m.cc = cc; return '<div id="cc"></div>'; };
+    m.g.dsCongCuNoi = function (b, cc, fn) { m.loc = fn; };
+    m.g.anhMon = function () { return '<i></i>'; };
+    m.g.vgbChonMon = function (o) { m.oChon = o; return Promise.resolve([{ ma: 'M1' }, { ma: 'M2' }]); };
+    return m;
+  }
+  function story(them) {
+    return baiMau(Object.assign({ kieu: 'Story', kenh_chon: ['ig'], ban: {}, cho_kenh: { ig: [{ ten: 'a1', url: '/f/1.jpg', khung: '9:16' }] },
+      mon: [], khong_mon: 0, han: { kieu: 'Chưa kiểm', ngay: '', k: 'chua', chu: 'Chưa kiểm hạn' }, dang_tay: 0, link_gan: '', dung_lai_duoc: 0 }, them || {}));
+  }
+  var KS = 'vagabond.kho_story.';
+  function goiKs(m, t) { return m.goi.filter(function (x) { return x.duong === KS + t; }).map(function (x) { return x.ts; }); }
+
+  await ca('v1311 thẻ Đã đăng chỉ có ở chủ đề Story; bấm thì hỏi máy chủ kho=1; lọc hạn, món, lúc đăng đúng dòng; đổi chủ đề thì về Bản thảo', async function () {
+    var m = themKho(dungMoi(MKT, { lich: function (ts) { var d = khoMau(); if (!+ts.kho) d.kho = null; return d; } }));
+    m.g.BD.xem = 'bt'; m.g.BD.cd = 'CD-2';
+    await m.g.scrBaiDang();
+    dung('chủ đề khác không có thẻ', !mot(m.goc, '[data-bdkho="1"]'));
+    m.g.BD.cd = 'CD-ST';
+    await m.g.scrBaiDang();
+    bam(m, mot(m.goc, '[data-bdkho="1"]'));
+    await choDen(function () { return !!mot(m.goc, '[data-bddunglai]'); });
+    bang('hỏi kho', goiTen(m, 'lich').pop().ts.kho, 1);
+    var thay = function () { return m.goc.querySelectorAll('[data-bddunglai]').map(function (x) { return x.getAttribute('data-bddunglai'); }); };
+    bang('đủ ba, số đếm', [thay(), m.cc.chang.dem], [['ST-1', 'ST-2', 'ST-3'], { tat_ca: 3, con: 1, het: 1, chua: 1 }]);
+    dung('ghi số lần đăng, món ngừng bán', chu(m.goc).indexOf('đã đăng 2 lần') >= 0 && chu(m.goc).indexOf('(ngừng bán)') >= 0);
+    m.loc('chang', 'het'); await cho(5); bang('hết hạn', thay(), ['ST-2']);
+    m.loc('chang', ''); m.loc('mon', '-'); await cho(5); bang('không gắn món', thay(), ['ST-3']);
+    m.loc('mon', '?'); await cho(5); bang('chưa ghi món', thay(), ['ST-2']);
+    m.loc('mon', 'M1'); await cho(5); bang('theo món', thay(), ['ST-1']);
+    m.loc('mon', ''); m.loc('luc', 'vua'); await cho(5); bang('1 đến 3 tháng', thay(), ['ST-3']);
+    m.loc('luc', '');
+    bang('mốc 30, 90 ngày', ['2026-10-16', '2026-10-15', '2026-08-17', '2026-08-16', ''].map(function (d) { return m.g.ksLuc(d, '2026-11-15'); }), ['moi', 'vua', 'vua', 'lau', 'lau']);
+  });
+
+  await ca('v1311 Dùng lại: mở bản nháp máy chủ trả; hình hết hạn thì hỏi trước, bấm Thôi thì không tạo; bấm liền hai lần chỉ gọi một lần', async function () {
+    var m = themKho(dungMoi(MKT, { lich: khoMau() }));
+    var api = m.g.api;
+    m.g.api = function (d, ts) { if (d === KS + 'dung_lai') { m.goi.push({ duong: d, ts: ts }); return cho(20).then(function () { return Object.assign(story({ name: 'ST-MOI' }), { da_co: ts.ma === 'ST-3' ? 1 : 0 }); }); } return api(d, ts); };
+    m.g.BD.xem = 'bt'; m.g.BD.cd = 'CD-ST'; m.g.BD.kho = 1;
+    await m.g.scrBaiDang();
+    m.g._dongY = false;
+    bam(m, mot(m.goc, '[data-bddunglai="ST-2"]')); await cho(40);
+    bang('hết hạn, bấm Thôi', [m.hoi.length, goiKs(m, 'dung_lai').length], [1, 0]);
+    var n1 = mot(m.goc, '[data-bddunglai="ST-1"]');
+    bam(m, n1); bam(m, n1);
+    await choDen(function () { return m.g.BD.bai && m.g.BD.bai.name === 'ST-MOI'; });
+    bang('một lời gọi, không hỏi thêm', [goiKs(m, 'dung_lai'), m.hoi.length], [[{ ma: 'ST-1' }], 1]);
+  });
+
+  await ca('v1311 màn soạn Story: ghi món, hạn dùng gọi đúng máy chủ; bài thường không có các dòng này; story đã đăng vẫn ghi được và có nút Dùng lại', async function () {
+    var b = themKho(dungMoi(MKT, { xem: baiMau() }));
+    await b.g.scrBaiDangSoan('BD-1');
+    dung('bài thường không có', !mot(b.goc, '[data-ksmon]') && !mot(b.goc, '[data-kstay]'));
+    var m = themKho(dungMoi(MKT, { xem: story({ sua: false, trang_thai: 'Đã đăng', dung_lai_duoc: 1 }) }));
+    m.g.api = (function (api) { return function (d, ts) { if (d === KS + 'ghi') { m.goi.push({ duong: d, ts: ts }); return Promise.resolve(story({ sua: false, trang_thai: 'Đã đăng', dung_lai_duoc: 1 })); } return api(d, ts); }; })(m.g.api);
+    await m.g.scrBaiDangSoan('BD-1');
+    dung('nút Dùng lại', !!mot(m.goc, '[data-bddunglai]'));
+    bam(m, mot(m.goc, '[data-ksmon]')); bam(m, mot(sheet(m), '[data-ksthem]'));
+    await choDen(function () { return goiKs(m, 'ghi').length === 1; });
+    bang('thêm hai món, chọn nhiều', [goiKs(m, 'ghi')[0], m.oChon.nhieu], [{ ma: 'BD-1', them: '["M1","M2"]' }, true]);
+    await cho(5);
+    m.g._link = '2027-02-06';
+    bam(m, mot(m.goc, '[data-kshan]')); bam(m, motCo(sheet(m), '[data-kschonhan]', 'data-kschonhan', 'Dùng tới ngày'));
+    await choDen(function () { return goiKs(m, 'ghi').length === 2; });
+    bang('hạn', goiKs(m, 'ghi')[1], { ma: 'BD-1', han_kieu: 'Dùng tới ngày', han_ngay: '2027-02-06' });
+  });
+
+  await ca('v1311 Đăng tay để gắn sticker: bật thì lưu dang_tay=1; đang bật thì có dòng Link, xem trước nói đăng tay; chờ đăng tay thì chép LINK vào app, không chép chữ', async function () {
+    var m = themKho(dungMoi(MKT, { xem: story(), luu: story({ dang_tay: 1, link_gan: 'https://vi-du.test/banh', ban_luu: 6 }) }));
+    await m.g.scrBaiDangSoan('BD-1');
+    dung('chưa bật thì chưa có dòng Link', !mot(m.goc, '[data-kslink]'));
+    bam(m, mot(m.goc, '[data-kstay]'));
+    await choDen(function () { return !!mot(m.goc, '[data-kslink]'); });
+    bang('lưu', JSON.parse(goiTen(m, 'luu')[0].ts.thay), { dang_tay: 1 });
+    dung('xem trước nói đăng tay', chu(mot(m.goc, '[data-bdthe="ig"]')).indexOf('Đăng tay: gắn sticker') >= 0);
+    bam(m, mot(m.goc, '[data-kstay]'));
+    await choDen(function () { return goiTen(m, 'luu').length === 2; });
+    bang('tắt', JSON.parse(goiTen(m, 'luu')[1].ts.thay), { dang_tay: 0 });
+    var chep = [];
+    m.g.bdChepChu = function (c) { chep.push(c); return Promise.resolve(true); };
+    m.g.fetch = function () { return Promise.reject(new Error('không mạng')); };
+    m.g.open = function () {};
+    m.g.BD.bai = story({ sua: false, trang_thai: 'Chờ đăng tay', dang_tay: 1, link_gan: 'https://vi-du.test/banh', y_chinh: 'chữ gốc', kenh: [{ k: 'ig', tt: 'Chờ đăng tay' }] }).bai;
+    try { await m.g.bdMoTay('ig'); } catch (e) { if (!chep.length) throw e; }
+    bang('chép link', chep, ['https://vi-du.test/banh']);
   });
 
   console.log('\n' + ket.dat + ' ca đạt, ' + ket.hong + ' ca hỏng.');

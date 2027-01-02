@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Tin Nhan",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-30 00:30:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Từng tin nhắn của một hội thoại trong Chat tư vấn khách: tin khách gửi, tin tiệm trả lời, câu trợ lý soạn, ghi chú nội bộ của Sales.",
@@ -37,6 +37,7 @@
  "links": [],
  "field_order": [
   "hoi_thoai",
+  "chu_rieng",
   "chieu",
   "loai",
   "noi_dung",
@@ -47,12 +48,15 @@
   "luc",
   "nguon",
   "nguoi",
+  "nguoi_gui",
   "trang_thai",
   "loi",
   "dua_tren",
   "nhom",
   "tra_loi_tin",
+  "trich",
   "ly_do_cho",
+  "nhac_lai",
   "mon_kem",
   "khoa_gui",
   "chu_de",
@@ -69,6 +73,14 @@
    "search_index": 1,
    "in_list_view": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "chu_rieng",
+   "fieldtype": "Link",
+   "label": "Chủ chat riêng",
+   "options": "User",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "chieu",
@@ -143,6 +155,12 @@
    "read_only": 1
   },
   {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Data",
+   "label": "Người nhắn trong nhóm chat",
+   "read_only": 1
+  },
+  {
    "fieldname": "trang_thai",
    "fieldtype": "Select",
    "label": "Trạng thái",
@@ -176,10 +194,26 @@
    "description": "Tin khách mà câu trợ lý soạn trả lời; khách nhắn thêm thì câu soạn không tự gửi."
   },
   {
+   "fieldname": "trich",
+   "fieldtype": "Long Text",
+   "label": "Tin khách đang trả lời",
+   "read_only": 1,
+   "hidden": 1,
+   "ignore_xss_filter": 1,
+   "description": "v1085: tin gốc khách bấm Trả lời (JSON), để app vẽ bong bóng trích dẫn."
+  },
+  {
    "fieldname": "ly_do_cho",
    "fieldtype": "Data",
    "label": "Chờ duyệt vì",
    "read_only": 1
+  },
+  {
+   "fieldname": "nhac_lai",
+   "fieldtype": "Data",
+   "label": "Câu nhắn lại khách (nhóm, lần)",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "mon_kem",

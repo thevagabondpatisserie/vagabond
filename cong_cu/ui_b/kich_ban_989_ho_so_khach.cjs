@@ -10,7 +10,7 @@ function dl(khach) {
 }
 function k(ma, ten) { return { name: ma, customer_name: ten, mobile_no: '0901234567', customer_group: 'Khách lẻ' }; }
 async function mo(t) {
-  await t.click('.gt[data-nhom="BH"]');
+  await t.click('.gt[data-nhom="TN"]');
   await t.waitForSelector('[data-go="POS"]');
   await t.click('[data-go="POS"]');
   await t.waitForTimeout(500);

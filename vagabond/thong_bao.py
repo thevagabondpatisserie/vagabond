@@ -28,12 +28,16 @@ kế của Web Push.
 
 import base64
 import json
+import re
+from urllib.parse import urlsplit
 
 import frappe
 from frappe.utils import cint
 
 DT_DK = "Vagabond Push Dang Ky"
 STG = "Vagabond Settings"
+# WNS chỉ cần ttl dương; một phút là đủ và vẫn gần như "không giữ".
+TTL_WINDOWS = 60
 
 
 def _b64(raw):
@@ -116,13 +120,13 @@ def _kiem_nguoi_nhan():
 	frappe.throw("Tài khoản chưa có hồ sơ nhân sự nên chưa bật thông báo được. Báo Kế toán.", frappe.PermissionError)
 
 
-def _hoi_vi_tri():
-	"""1 khi nên hỏi quyền vị trí: người có chấm công và chưa từ chối cho ghi vị trí ở màn Chấm công."""
+def _nhac_cham_cong():
+	"""Phần chấm công của hộp nhắc mỗi lần vào app: nên hỏi quyền vị trí không, và mục đồng ý nào đang tắt
+	mà Cài đặt chấm công cần (v1101). Người chưa có hồ sơ nhân viên thì không hỏi gì."""
 	from vagabond import cham_cong as cc
 
 	hs = cc.toi()
-	dy = cc.dong_y_cua(hs) if hs else None
-	return 1 if hs and (dy is None or dy.get("vi_tri")) else 0
+	return cc.nhac_dong_y(cc.dong_y_cua(hs), cc._cd()) if hs else {"hoi_vi_tri": 0, "dong_y_tat": []}
 
 
 def _cai_dat():
@@ -193,8 +197,57 @@ def _ds_dang_ky(nguoi):
 	)
 
 
-def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None):
+def goi_tin(tieu_de, than, duong_dan, tag=None, nut=None):
+	"""THUẦN: gói JSON mà www/sw.js đọc."""
+	d = {"tieu_de": tieu_de, "than": than, "duong_dan": duong_dan, "tag": tag or "vagabond"}
+	if nut:
+		d["nut"] = [{"action": k, "title": chu} for k, chu in nut]
+	return json.dumps(d, ensure_ascii=False)
+
+
+def tuy_chon_day(endpoint, giu_phut=None):
+	"""THUẦN: ttl, đầu thư cho một máy.
+
+	v1214: trình duyệt Edge trên Windows nhận qua máy chủ WNS của Microsoft, và WNS trả 400 cho MỌI tin có ttl 0
+	(mặc định của pywebpush) vì "Ttl value conflicts with X-WNS-Cache-Policy" (pywebpush #162). Máy đó cần ttl dương và
+	ghi rõ cho giữ tin. Máy Apple, Android giữ nguyên như trước."""
+	them = {"ttl": int(giu_phut) * 60, "headers": {"Urgency": "high"}, "timeout": 10} if giu_phut else {}
+	if may_chu_day(endpoint).endswith(".notify.windows.com"):
+		them["ttl"] = max(them.get("ttl", 0), TTL_WINDOWS)
+		them["headers"] = dict(them.get("headers") or {}, **{"X-WNS-Cache-Policy": "cache"})
+	return them
+
+
+def may_chu_day(endpoint):
+	"""THUẦN: tên máy chủ của một đăng ký, KHÔNG kèm phần đuôi (đuôi là địa chỉ riêng của máy người dùng)."""
+	return (urlsplit(str(endpoint or "")).hostname or "").lower()
+
+
+def xet_loi_day(e, may_chu):
+	"""THUẦN: (việc, tiêu đề, lời) khi máy chủ đẩy không nhận tin. việc: "tat" máy đã gỡ app, "tam" máy chủ kia bận hay
+	mất mạng, "hong" bị từ chối thật (gửi lại cũng vẫn hỏng). Lời chỉ có mã và lý do, không có địa chỉ hay khoá của máy."""
+	r = getattr(e, "response", None)
+	ma = getattr(r, "status_code", None)
+	if ma is None:
+		m = re.search(r"Push failed: (\d{3})", str(e))
+		ma = int(m.group(1)) if m else None
+	if ma in (404, 410):
+		return "tat", "", ""
+	ly_do = ""
+	for k, v in dict(getattr(r, "headers", None) or {}).items():
+		if str(k).lower() == "x-wns-error-description":
+			ly_do = str(v)[:200]
+	loi = "Máy chủ %s trả mã %s. %s" % (may_chu or "không rõ", ma or "không có", ly_do or type(e).__name__)
+	if ma is None or ma == 429 or ma >= 500:
+		return "tam", "thong_bao: may chu day ban", loi
+	return "hong", "thong_bao: gui that bai " + (may_chu or "khong ro"), loi
+
+
+def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None, nut=None, giu_phut=None):
 	"""Bắn thông báo tới mọi máy của một người. KHÔNG BAO GIỜ ném lỗi.
+
+	nut (v1057): [(mã, chữ)] nút trên thông báo, chỉ Android hiện; mã "thoi" là chỉ đóng thông báo (www/sw.js).
+	giu_phut: máy đang tắt mạng thì giữ tin chừng này phút rồi bỏ; mặc định là không giữ.
 
 	Hàm này được gọi từ giữa luồng duyệt phiếu. Một phiếu đã duyệt xong rồi
 	mà lời gọi thông báo ném lỗi thì cả thao tác duyệt bị cuốn theo - tức là
@@ -240,10 +293,7 @@ def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None):
 			frappe.log_error(frappe.get_traceback(), "thong_bao: khoa VAPID hong")
 			return {"gui": 0, "vi_sao": "khoa VAPID hong"}
 
-		than_goi = json.dumps({
-			"tieu_de": tieu_de, "than": than,
-			"duong_dan": duong_dan, "tag": tag or "vagabond",
-		}, ensure_ascii=False)
+		than_goi = goi_tin(tieu_de, than, duong_dan, tag, nut)
 		n = 0
 		for d in ds:
 			try:
@@ -255,15 +305,22 @@ def gui(nguoi, tieu_de, than, duong_dan="/bep", tag=None):
 					data=than_goi,
 					vapid_private_key=khoa,
 					vapid_claims={"sub": "mailto:thevagabondbakery@gmail.com"},
+					**tuy_chon_day(d["endpoint"], giu_phut),
 				)
 				n += 1
 			except Exception as e:
 				# 404 và 410 nghĩa là máy đó đã gỡ app hoặc xoá đăng ký. Tắt
 				# cờ để lần sau khỏi gọi lại, chứ không xoá (QT-20).
-				if "404" in str(e) or "410" in str(e):
+				viec, td, loi = xet_loi_day(e, may_chu_day(d["endpoint"]))
+				if viec == "tat":
 					frappe.db.set_value(DT_DK, d["name"], "con_dung", 0)
+				elif viec == "tam":
+					frappe.log_error(title=td, message=loi)
 				else:
-					frappe.log_error(frappe.get_traceback(), "thong_bao: gui that bai")
+					from vagabond import loi_gian
+
+					# Một máy hỏng thì tin nào cũng hỏng: một dòng mỗi 12 giờ, nêu đăng ký nào để tìm đúng người.
+					loi_gian.ghi(td, "%s Đăng ký %s." % (loi, d["name"]), gio=12, fr=frappe)
 		frappe.db.commit()
 		return {"gui": n}
 	except Exception:
@@ -290,8 +347,8 @@ def tinh_hinh():
 	except Exception:
 		cong = ""
 	return {
+		**_nhac_cham_cong(),
 		"may_cua_toi": len(_ds_dang_ky(frappe.session.user)),
-		"hoi_vi_tri": _hoi_vi_tri(),
 		"co_thu_vien": co_thu_vien,
 		"co_khoa": 1 if cong else 0,
 		"tong_may": frappe.db.count(DT_DK, {"con_dung": 1}),

@@ -193,4 +193,4 @@ def _du_kenh():
 	for k in t.KENH:
 		dung(k, k in t.TEN_KENH and k in t.CUA_SO_GIO and k in t.MIEN_PHI_GIO and all(o in c and o in t.O_KET_NOI_BAT for o in H.O_KENH[k]))
 	for o in P.O.values():
-		dung("ô Pancake có thật", all(x in c for x in o.values() if x))
+		dung("ô Pancake có thật", all(x in c for v in o.values() for x in (v if isinstance(v, tuple) else (v,)) if x))

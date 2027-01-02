@@ -184,7 +184,7 @@ function qtmBangDem(menhGia) {
   return (menhGia || []).map(function (mg) {
     return '<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #f1f5f9">' +
       '<span style="flex:1">' + money(mg) + '</span>' +
-      '<input class="tin" data-qtmmg="' + mg + '" inputmode="numeric" placeholder="0" value="' + h(QTM_DEM[mg] || '') + '" style="width:80px;height:44px;margin:0;text-align:center">' +
+      '<input class="tin" data-qtmmg="' + mg + '" data-oso="tien" inputmode="numeric" placeholder="0" value="' + h(QTM_DEM[mg] || '') + '" style="width:80px;height:44px;margin:0;text-align:center">' +
       '<span data-qtmtt="' + mg + '" style="width:110px;text-align:right">' + money(mg * (parseInt(QTM_DEM[mg], 10) || 0)) + '</span></div>';
   }).join('');
 }
@@ -332,7 +332,7 @@ async function scrQuyNop() {
   var q = QTM;
   var html = '<div class="card" style="padding:12px 13px">' +
     '<label style="font-size:13px;font-weight:700">Số tiền *</label>' +
-    '<input class="tin" id="qtmSoTien" inputmode="numeric" placeholder="Ví dụ 20.000.000" value="' + h(QTM_NOP.so || '') + '" style="width:100%;height:46px;box-sizing:border-box;margin:4px 0">' +
+    '<input class="tin" id="qtmSoTien" data-oso="tien" inputmode="numeric" placeholder="Ví dụ 20.000.000" value="' + h(QTM_NOP.so || '') + '" style="width:100%;height:46px;box-sizing:border-box;margin:4px 0">' +
     '<div style="font-size:12.5px;color:#667085">Quỹ đang có ' + qtmTien(q.so_du) + '</div>' +
     '<label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Nộp vào tài khoản *</label><div style="margin-top:4px">' +
     (q.tai_khoan_nh || []).map(function (x) {

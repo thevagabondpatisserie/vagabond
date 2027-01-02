@@ -418,11 +418,16 @@ O_DOC = ["name", "khach", "ten_khach", "so_tien", "ly_do", "dien_giai", "trang_t
 	"ngay_ghi_so", "nguoi_gui", "ly_do_huy", "vgb_bo_sao_ke"]
 
 
-def cua_khach(khach):
+# Hồ sơ của ô Số dư không đọc thông tin chuyển tiền hay mã sao kê.
+O_DOC_SO = ["name", "khach", "ten_khach", "so_tien", "ly_do", "trang_thai",
+	"creation", "ngay_ghi_so", "phieu_ghi_so", "nguoi_gui"]
+
+
+def cua_khach(khach, chi_doc=False):
 	"""Các phiếu hoàn cọc của một khách, mới trước (cho sổ khách)."""
 	t = _ttk()
 	return [_ban_ghi(r) for r in frappe.get_all(
-		DT, filters={"khach": khach, "cong_ty": t._cong_ty()}, fields=O_DOC,
+		DT, filters={"khach": khach, "cong_ty": t._cong_ty()}, fields=O_DOC_SO if chi_doc else O_DOC,
 		order_by="creation desc", limit_page_length=0)]
 
 
@@ -594,6 +599,7 @@ def chi_tiet(ten):
 	ra["sao_ke"] = _sao_ke_cua(r[0])
 	ra["so_anh"] = frappe.db.count("File", {"attached_to_doctype": DT, "attached_to_name": ra["name"]})
 	ra["la_ke_toan"] = 1 if _la_ke_toan() else 0
+	ra["tk_gd"] = _tk_gd_hien() if ra["la_ke_toan"] else None
 	return ra
 
 
@@ -853,9 +859,54 @@ def _chi_ke_toan():
 def _tk_gd_bat_buoc():
 	tk = _tk_gd()
 	if not tk:
-		frappe.throw("Chưa chọn Tài khoản ngân hàng cá nhân Giám đốc. Mở Cài đặt, mục Khách nạp tiền trả trước, "
-			"chọn ô này một lần rồi quay lại nối sao kê.", title="Chưa nối được sao kê")
+		frappe.throw("Chưa chọn Tài khoản ngân hàng cá nhân Giám đốc. Tải lại app, mở lại Phiếu hoàn cọc, bấm "
+			"Nối sao kê rồi chọn tài khoản ngay tại đó.", title="Chưa nối được sao kê")
 	return tk
+
+
+# v1045 (kế toán báo 25/12/2026): ô này chỉ nằm ở Cài đặt lõi, màn chỉ quản trị mở được, nên kế
+# toán bị chỉ tới chỗ không thấy. Cho kế toán chọn ngay trên phiếu, như ô phải thu Giám đốc (v615).
+def tk_gd_chon_duoc(ds, chip):
+	"""TK cá nhân, còn dùng, đã nối SePay (có trong `chip`), kèm nhãn ngân hàng và 4 số cuối. THUẦN."""
+	nhan = {c["ma"]: c["nhan"] for c in chip or ()}
+	return [{"ma": b["name"], "nhan": nhan[b["name"]], "ten": chuoi(b.get("account_name"))}
+		for b in ds or () if tk_gd_hop_le(b) and b["name"] in nhan]
+
+
+def _ds_tk_gd():
+	from vagabond import doi_soat_sepay
+
+	ds = frappe.get_all("Bank Account", filters={"is_company_account": 0, "disabled": 0},
+		fields=["name", "account_name", "is_company_account", "disabled"], order_by="name asc", limit_page_length=0)
+	return tk_gd_chon_duoc(ds, doi_soat_sepay.nhan_tai_khoan()[1])
+
+
+def _tk_gd_hien():
+	"""TK đang chọn, để phiếu ghi rõ tiền ra từ đâu; None là chưa chọn hoặc không còn dùng được."""
+	dang = _tk_gd()
+	return next((t for t in _ds_tk_gd() if t["ma"] in dang), None)
+
+
+@frappe.whitelist()
+def cac_tk_gd():
+	"""Các TK cá nhân kế toán chọn được làm TK ngân hàng cá nhân Giám đốc. Chỉ đọc."""
+	_chi_ke_toan()
+	return _ds_tk_gd()
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_tk_gd(tk=""):
+	"""Kế toán chọn TK ngân hàng cá nhân Giám đốc ngay trên phiếu. Chỉ ghi đúng một ô Cài đặt."""
+	_chi_ke_toan()
+	chon = next((t for t in _ds_tk_gd() if t["ma"] == chuoi(tk)), None)
+	if not chon:
+		frappe.throw("Chỉ chọn được tài khoản cá nhân còn dùng và đã nối SePay.", title="Chưa lưu được tài khoản")
+	doc = frappe.get_doc("Vagabond Settings")
+	doc.set("tk_nh_ca_nhan_gd", chon["ma"])
+	doc.flags.ignore_permissions = True
+	doc.save()
+	frappe.db.commit()
+	return chon
 
 
 @frappe.whitelist()

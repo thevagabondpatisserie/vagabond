@@ -1,4 +1,4 @@
-// #257: mở màn theo ba vai nghiệp vụ, tránh chỉ kiểm bằng Administrator.
+// #257: mở màn theo bốn vai nghiệp vụ, tránh chỉ kiểm bằng Administrator.
 // Đây là kiểm mở màn, chưa thay các ca E2E ghi sổ và kiểm GL/SLE.
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +15,9 @@ const {chromium} = require('playwright');
   try {
     for (const rong of [390, 1280]) {
       for (const [vai, duong, nhan, sanSang] of [
-        ['sales', 'van-don', 'Vận đơn', '#vdDate'],
+        // v1097: Sales mở link Vận đơn thì vào màn Đơn hàng; nhân viên giao hàng giữ màn Vận đơn.
+        ['sales', 'van-don', 'Đơn hàng', '#sddNhieu'],
+        ['giao_hang', 'van-don', 'Vận đơn', '#vdDate'],
         ['bep', 'san-xuat', 'Lệnh sản xuất', '#mNoBom'],
         ['ke_toan', 'ho-so-thanh-toan', 'Hồ sơ', '#hsTimO'],
         ['ke_toan', 'cong-no-phai-tra', 'Công nợ phải trả', '#cntDsTim']
@@ -57,7 +59,7 @@ const {chromium} = require('playwright');
         const batDau = Date.now();
         let dat = false;
         try {
-          // Ba vai fixture không có quyền báo cáo riêng. Kiểm cả trang chủ
+          // Bốn vai fixture không có quyền báo cáo riêng. Kiểm cả trang chủ
           // để không giữ thẻ bấm vào rồi mới bị từ chối ở màn tiếp theo.
           const boot = trang.waitForResponse(r => new URL(r.url()).pathname === '/api/method/vagabond.nhan_su.khoi_dong')
             .then(r => r.json()).then(body => ({body}), e => ({e}));
@@ -90,7 +92,7 @@ const {chromium} = require('playwright');
           mang: doMang.filter(x => x.status === 'fulfilled').map(x => x.value),
           loiDoMang: doMang.filter(x => x.status === 'rejected').map(x => String(x.reason))};
         ket.push(kq);
-        // Xuất từng ca để log chỉ rõ màn nào hỏng, không đợi cả sáu ca.
+        // Xuất từng ca để log chỉ rõ màn nào hỏng, không đợi cả mười ca.
         console.log(JSON.stringify(kq));
         if (!dat) fs.writeFileSync(path.join(dich, 'vai-' + vai + '-' + duong + '-' + rong + '-loi.html'), await trang.content());
         await trang.screenshot({path: path.join(dich, 'vai-' + vai + '-' + duong + '-' + rong + '.png'), fullPage: true});
@@ -104,5 +106,5 @@ const {chromium} = require('playwright');
     fs.writeFileSync(path.join(dich, 'mo-man-theo-vai.json'), JSON.stringify(ket, null, 2));
   }
   console.log(JSON.stringify({tong: ket.length, dat: ket.filter(x => x.dat).length, ket}, null, 2));
-  if (ket.length !== 8 || ket.some(x => !x.dat)) process.exitCode = 1;
+  if (ket.length !== 10 || ket.some(x => !x.dat)) process.exitCode = 1;
 })().catch(e => {console.error(e); process.exitCode = 1;});

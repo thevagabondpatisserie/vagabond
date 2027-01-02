@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import tinh_o
 # -*- coding: utf-8 -*-
 """Ca kiểm phép THUẦN của màn Giá vốn tạm tính (Issue #482).
 
@@ -480,7 +481,7 @@ def _o_trang_chu_dung_quyen():
 	la("JS khop may chu", set(re.findall(r"'([^']+)'", m.group(1))), set(G.QUYEN_XEM))
 	tc = open(os.path.join(goc, "02-trang-chu.js"), encoding="utf-8").read()
 	i = tc.index("card('🧮', 'Giá vốn tạm tính'")
-	dung("o boc coQuyenGvt()", tc[i - 20:i].endswith("coQuyenGvt() ? "))
+	dung('ô theo máy chủ', 'GVT' not in tinh_o(['Thu mua']) and 'GVT' in tinh_o(['Accounts User']))
 
 
 # ------------------------------------------------ v600 phiếu tính giá thử (R&D)

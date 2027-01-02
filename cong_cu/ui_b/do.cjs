@@ -2,7 +2,7 @@
  * được bằng node không cần trình duyệt (Codex #599: phép kiểm phải chứng minh được nó biết đỏ). */
 'use strict';
 
-var PHONG_CHUAN = ['Be Vietnam Pro', 'Doto'];
+var PHONG_CHUAN = ['Be Vietnam Pro', 'Doto', 'Vagabond Sans'];
 
 /* dung: [{ho, dam}] phông và độ đậm chữ trên màn đang KHAI.
  * mat:  [{ho, dam, trang_thai}] các mặt phông của trang (document.fonts), trang_thai là

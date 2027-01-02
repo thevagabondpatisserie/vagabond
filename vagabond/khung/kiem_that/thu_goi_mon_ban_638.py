@@ -98,5 +98,18 @@ def _vong_doi():
 		si.reload()
 		la("phiếu có hai dòng", [(x.item_code, flt(x.qty)) for x in si.items], [(ma, 2.0), (ma, 1.0)])
 		la("tổng phiếu", flt(si.total), float(3 * gia))
+		# 31/12/2026: mục Được gọi nhiều đếm hoá đơn ĐÃ GHI SỔ của quầy. Phiếu của ca chỉ đổi cờ
+		# trong điểm lưu rồi lùi lại, không ghi sổ thật.
+		la("phiếu nháp chưa tính là đã bán", diem_ban.da_ban_gan_day(quay["quay"]).get(ma), None)
+		frappe.db.savepoint("kt_goi_nhieu")
+		dat = lambda bo, gt: frappe.db.sql("update `tabSales Invoice` set " + bo + " where name = %s", gt + (si.name,))
+		dat("docstatus = 1, is_return = 0", ())
+		la("đã ghi sổ: cộng hai dòng", diem_ban.da_ban_gan_day(quay["quay"]).get(ma), 3.0)
+		la("quầy khác không thấy", diem_ban.da_ban_gan_day("QUAY-KHONG-CO-638"), {})
+		dat("is_return = 1", ())
+		la("phiếu trả hàng không tính", diem_ban.da_ban_gan_day(quay["quay"]).get(ma), None)
+		dat("is_return = 0, posting_date = date_sub(posting_date, interval 40 day)", ())
+		la("quá 30 ngày không tính", diem_ban.da_ban_gan_day(quay["quay"]).get(ma), None)
+		frappe.db.rollback(save_point="kt_goi_nhieu")
 		truoc_tt = g.trang_thai(r2["ma"], r2["token"])
 		la("khách thấy đã nhận", truoc_tt.get("trang_thai"), g.TT_NHAN)

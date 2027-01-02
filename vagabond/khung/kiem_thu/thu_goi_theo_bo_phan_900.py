@@ -132,6 +132,14 @@ class _Gia(object):
 
 	def __enter__(self):
 		f = nd.frappe
+		from contextlib import ExitStack
+		from unittest.mock import patch
+		from types import SimpleNamespace
+		self.khoa = ExitStack()
+		from vagabond import quyen_hieu_luc as h
+		self.khoa.enter_context(patch.object(h, '_the_he_lich_su', return_value=None))
+		for obj, key, val in [(f.db, "sql", lambda query, *a, **kw: [[1]] if "get_lock" in query else []), (f.db, "after_commit", SimpleNamespace(add=lambda fn: None)), (f.db, "after_rollback", SimpleNamespace(add=lambda fn: None)), (f.local, "_vgb_cap_khoa", False), (f.local, "_vgb_b3a_dau", None)]:
+			self.khoa.enter_context(patch.object(obj, key, val, create=True))
 		self.cu = {"exists": f.db.exists, "savepoint": getattr(f.db, "savepoint", None),
 			"rollback": getattr(f.db, "rollback", None), "defaults": getattr(f, "defaults", None),
 			"_vai_cua": nd._vai_cua, "_dat_vai": nd._dat_vai, "_dem_goi_bo_phan": nd._dem_goi_bo_phan,
@@ -189,6 +197,7 @@ class _Gia(object):
 			delattr(f.local, "message_log")
 		else:
 			f.local.message_log = self.cu["message_log"]
+		self.khoa.close()
 		return False
 
 

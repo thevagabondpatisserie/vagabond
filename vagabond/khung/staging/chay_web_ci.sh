@@ -7,8 +7,6 @@ set -euo pipefail
 : "${GITHUB_WORKSPACE:?}"
 cd "$VGB_BENCH"
 cd sites
-# Dấu gửi Pancake phải sống qua worker chết; chỉ chạy trên bench dùng một lần.
-../env/bin/python -m vagabond.khung.staging.day_pancake_ci 2>&1 | tee "$VGB_ARTIFACTS/pancake-durable.log"
 export VGB_STAGING_VAN_DON=1
 export VGB_STAGING_NHAN=1
 export VGB_STAGING_SAN_XUAT=1
@@ -24,13 +22,15 @@ for lan in $(seq 1 60); do
 done
 curl --silent --fail http://127.0.0.1:8000/api/method/ping
 hong=0
+# Trình duyệt của ca chạy giờ Việt Nam như máy ở tiệm: máy CI giờ UTC thì từ 0:00 tới 7:00 sáng màn mở ngày hôm qua.
+node() { TZ=Asia/Ho_Chi_Minh command node "$@"; }
 cd "$GITHUB_WORKSPACE"
 python3 -m unittest vagabond.khung.staging.thu_do_truy_van vagabond.khung.staging.thu_doc_nguon vagabond.khung.staging.thu_ten_ho_so || hong=1
 node vagabond/khung/staging/thu_tai_van_don.cjs || hong=1
 node vagabond/khung/staging/thu_quyen_nen.cjs || hong=1
 node vagabond/khung/staging/kiem_man.cjs || hong=1
-node vagabond/khung/staging/kiem_pancake.cjs || hong=1
-node vagabond/khung/staging/thu_loi_pancake.cjs || hong=1
+node vagabond/khung/staging/kiem_desk_so_don.cjs || hong=1
+node vagabond/khung/staging/thu_loi_desk.cjs || hong=1
 # #403: thẻ chờ duyệt trả trước ERP đo trên Chromium thật (CSS .card).
 node vagabond/khung/staging/do_the_cho_549.cjs || hong=1
 # Cac fixture dung ma rieng. Thu bang chung tung cua ke ca cua truoc do,

@@ -149,17 +149,17 @@ def _noi():
 
 
 def _dung_phieu():
-	"""Dựng _phieu_html và _khoi_hai_cach thật của cong_no.py trên Frappe giả
+	"""Dựng _phieu_html thật của cong_no.py trên Frappe giả
 	(cùng cách ca QR474 làm), trả hàm in phiếu."""
 	import ast
 	import html
 	import types
 
 	cay = ast.parse(_doc("cong_no.py"))
-	ham = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name in ("_phieu_html", "_khoi_hai_cach")]
-	la("đủ hai hàm in phiếu", sorted(n.name for n in ham), ["_khoi_hai_cach", "_phieu_html"])
+	ham = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name in ("_phieu_html", "_anh_qr_the")]
+	la("đủ hai hàm in phiếu", sorted(n.name for n in ham), ["_anh_qr_the", "_phieu_html"])
 	d = dict(qr=dict(bank="MB", stk="123", ten="Vagabond"), tong_tien=1224000, ma_phieu="DNTT-26-11-00002")
-	env = dict(xem_phieu=lambda name: d, frappe=types.SimpleNamespace(utils=types.SimpleNamespace(escape_html=html.escape),
+	env = dict(_doc_xem_phieu=lambda name: d, frappe=types.SimpleNamespace(utils=types.SimpleNamespace(escape_html=html.escape),
 		db=types.SimpleNamespace(get_value=lambda *a: ""), session=types.SimpleNamespace(user="test"),
 		log_error=lambda *a, **k: None, get_traceback=lambda: ""),
 		flt=lambda v: float(v or 0), _ngay_vn=lambda v: "", _tien_vn=lambda v: "{:,.0f}".format(float(v)).replace(",", "."),
@@ -182,8 +182,8 @@ def _phieu_pdf():
 			patch.object(q, "anh_lien_ket", side_effect=lambda u: ve.append(u) or "data:image/svg+xml;base64,THE"):
 		bat = in_phieu("x")
 	la("QR thẻ vẽ đúng link có khoá", ve, [link])
-	dung("có ô thẻ", "2. THẺ TÍN DỤNG, THẺ GHI NỢ" in bat and "base64,THE" in bat)
-	dung("có ô chuyển khoản", "1. CHUYỂN KHOẢN NGÂN HÀNG" in bat and "base64,CK" in bat)
+	dung("có ô thẻ", "Hoặc thẻ qua OnePay" in bat and "base64,THE" in bat)
+	dung("có ô chuyển khoản", "Chuyển khoản" in bat and "base64,CK" in bat)
 	dung("in link đủ khoá để gõ tay", "thevagabondpatisserie.com/tra-the/DNTT261100002?k=0123456789abcdef" in bat)
 	dung("không còn câu về phí thẻ (anh Việt bỏ 03/11)", "chịu phí" not in bat)
 	dung("số tiền đúng", "1.224.000 đ" in bat)

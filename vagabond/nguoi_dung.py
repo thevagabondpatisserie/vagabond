@@ -30,12 +30,15 @@ import json
 import frappe
 
 from vagabond import bo_phan_nguoi as bpn
+from vagabond.bo_phan_nguoi import ten_ngan_kho
 
 from vagabond.quyen_phan_he import ROLE_GIAM_DOC, ROLE_THU_MUA
 
 from frappe.utils import cint, now_datetime
 
 from vagabond.nhan_su import link_app, thu_moi_html, _lien_ket_dat_mat_khau
+
+from vagabond.bo_loc_luu import qua
 
 VAI_QUAN_TRI = "System Manager"
 VAI_QLND = "Quản lý người dùng"
@@ -612,20 +615,15 @@ def danh_sach(tu_khoa=None, chip=None, goi=None):
 	rows = [r for r in rows if not r["ngoai_pham_vi"]]
 	tat_ca = len(rows)
 
-	if chip == "dang_lam":
-		rows = [r for r in rows if r["bat"]]
-	elif chip == "da_tat":
-		rows = [r for r in rows if not r["bat"]]
-	elif chip == "chua_dang_nhap":
-		rows = [r for r in rows if not r["lan_cuoi"]]
-	elif chip == "chua_gan":
-		rows = [r for r in rows if not r["vai"]]
-	elif chip == "tuy_chinh":
-		rows = [r for r in rows if r["vai_thua"]]
-
-	if goi:
-		# Người giữ nhiều gói hiện ở MỌI gói họ giữ.
-		rows = [r for r in rows if goi in r["cac_goi"]]
+	nhom_chip = {
+		"dang_lam": lambda r: r["bat"],
+		"da_tat": lambda r: not r["bat"],
+		"chua_dang_nhap": lambda r: not r["lan_cuoi"],
+		"chua_gan": lambda r: not r["vai"],
+		"tuy_chinh": lambda r: r["vai_thua"],
+	}
+	# Người giữ nhiều gói hiện ở MỌI gói họ giữ.
+	rows = [r for r in rows if qua(chip, lambda k: nhom_chip[k](r) if k in nhom_chip else True) and qua(goi, lambda k: k in r["cac_goi"])]
 
 	if tu_khoa:
 		# v583: tim theo tung tu, bo dau, bo dau cau (tim_kiem.py).
@@ -776,15 +774,6 @@ def tach_kho(chuoi):
 		if t and t not in ra:
 			ra.append(t)
 	return ra
-
-
-def ten_ngan_kho(ten):
-	"""Bo duoi cong ty: "Kho Hàng Hoá - TV" thanh "Kho Hàng Hoá". THUAN."""
-	t = str(ten or "").strip()
-	for duoi in (" - TVD", " - TV"):
-		if t.endswith(duoi):
-			return t[: -len(duoi)]
-	return t
 
 
 def cac_kho_chon(ds):
@@ -987,6 +976,8 @@ def _dat_vai(email, vai_can, cham_vao):
 	cham_vao: tap vai duoc phep them hoac go o luot nay. Vai ngoai tap nay
 	giu nguyen. Tra ve (them, go).
 	"""
+	from vagabond.quyen_cap_ban_dau import huy_dau
+	huy_dau(email)
 	co_that = _vai_co_that()
 	cham_vao = set(cham_vao) & co_that
 	vai_can = set(vai_can) & co_that
@@ -1159,6 +1150,10 @@ def _dem_goi_bo_phan(bo_phan, tru=None):
 	return dem
 
 
+from vagabond.quyen_cap_ban_dau import cap_mot_lan
+
+
+@cap_mot_lan
 def xep_goi_nguoi_moi(email, bo_phan):
 	"""Xếp gói theo bộ phận cho người vừa được mời. Trả (khoá gói, câu báo).
 
@@ -1203,6 +1198,10 @@ def cau_goi_sau_moi(email, bo_phan):
 	if k in GOI_THEO_KEY:
 		return cau_xep_goi(bo_phan, k, "ten_bo_phan")
 	if not (_vai_cua(email) & VAI_QUAN_LY):
+		from vagabond.quyen_hieu_luc import da_ngung_cap_bu
+		if da_ngung_cap_bu():
+			from vagabond.quyen_cap_ban_dau import CAU
+			return CAU
 		return cau_xep_goi(bo_phan, "", "")
 	return ""
 

@@ -1,0 +1,112 @@
+{
+  "doctype": "DocType",
+  "name": "Vagabond Lan Quyen",
+  "module": "Vagabond",
+  "issingle": 0,
+  "autoname": "hash",
+  "engine": "InnoDB",
+  "fields": [
+    {
+      "fieldname": "loai",
+      "fieldtype": "Data",
+      "label": "Loại thay đổi",
+      "read_only": 1
+    },
+    {
+      "fieldname": "nguoi",
+      "fieldtype": "Link",
+      "label": "Người thực hiện",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "luc",
+      "fieldtype": "Datetime",
+      "label": "Lúc thực hiện",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ly_do",
+      "fieldtype": "Small Text",
+      "label": "Lý do",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ban_truoc",
+      "fieldtype": "Data",
+      "label": "Bản trước",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ban_dich",
+      "fieldtype": "Data",
+      "label": "Bản đích",
+      "read_only": 1
+    },
+    {
+      "fieldname": "the_he",
+      "fieldtype": "Int",
+      "label": "Thế hệ",
+      "read_only": 1
+    },
+    {
+      "fieldname": "noi_dung",
+      "fieldtype": "Long Text",
+      "label": "Ảnh chụp",
+      "read_only": 1,
+      "ignore_xss_filter": 1
+    },
+    {
+      "fieldname": "dau",
+      "fieldtype": "Data",
+      "label": "Mã kiểm nội dung",
+      "read_only": 1
+    },
+    {
+      "fieldname": "khoa_bam",
+      "fieldtype": "Data",
+      "label": "Mã lượt bấm",
+      "read_only": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "yeu_cau",
+      "fieldtype": "Data",
+      "label": "Mã yêu cầu",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ma_xem",
+      "fieldtype": "Data",
+      "label": "Mã xem trước",
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "loai",
+    "nguoi",
+    "luc",
+    "ly_do",
+    "ban_truoc",
+    "ban_dich",
+    "the_he",
+    "noi_dung",
+    "dau",
+    "khoa_bam",
+    "yeu_cau",
+    "ma_xem"
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1
+    },
+    {
+      "role": "Giám đốc",
+      "read": 1
+    }
+  ],
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "track_changes": 0
+}

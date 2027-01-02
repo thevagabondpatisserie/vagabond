@@ -36,6 +36,7 @@ async function moi(vai,{pe=[],cho=[],keToan=false,loiLap=false}={}){
  vm.runInContext(doc('01-khung-app.js'),g);vm.runInContext(doc('15-khuon-danh-sach.js'),g);
  /* hasRole thật của khung đọc S.roles: đặt vai ở đó, không thay hàm. */
  vm.runInContext('S.roles='+JSON.stringify(vai),g);
+ require('./nap_quyen_vao_that.cjs')(g);
  const src=doc('16-mua-hang.js');vm.runInContext(src.slice(src.indexOf('/* Công nợ NCC:'),src.indexOf('/* ---------------- Hoa don ban ra')),g);
  await g.scrNoPhaiTra();
  const m={g,root,document,calls,tin,xacNhan,row,
@@ -141,8 +142,9 @@ async function moi(vai,{pe=[],cho=[],keToan=false,loiLap=false}={}){
  assert(!t.root.querySelector('[data-cntduyet]'),'thu mua không duyệt được');
  assert(t.root.querySelector('[data-cntbo="PKT-9"]'));
 
- // Ca 6: không có vai nào thì chỉ có hướng dẫn, không gọi API ghi.
- const n=await moi([]);await n.click('[data-cntcan]');
+ // Ca 6: không có vai thao tác thì ẩn nút; gọi hàm cũ cũng không gọi API ghi.
+ const n=await moi([]);assert(!n.root.querySelector('[data-cntcan]'));
+ await n.g.cntCanTru(n.row);
  assert.equal(n.tin.length,1);assert.equal(n.goi('xem_truoc_erp').length,0);
  console.log('PASS 549+552: cấn hóa đơn trả trước ERP, thu mua gửi nháp, kế toán chọn vế Có ngay trong hộp duyệt, chống gửi hai lần');
 })().catch(e=>{console.error(e);process.exit(1);});

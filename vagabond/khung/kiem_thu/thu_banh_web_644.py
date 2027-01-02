@@ -100,7 +100,7 @@ def _():
 	la("chỉ Very Berry", [g["ten"] for g in ra], ["Very Berry"])
 	g = ra[0]
 	la("ảnh của thẻ Bánh, không lấy ảnh hồ sơ món", (g["anh"], g["anhs"]), ("/files/vb.png", ["/files/vb.png", "https://p/can.jpg"]))
-	la("mô tả và tầng", (g["mo_ta"], g["tang"], g["tu_web"]), ("Vỏ sô cô la. Trái cây tươi.", ["Vỏ - shell", "Kem - cream"], 1))
+	la("mô tả và tầng", (g["mo_ta"], g["tang"], g["tu_web"]), ("Vỏ sô cô la.\nTrái cây tươi.", ["Vỏ - shell", "Kem - cream"], 1))
 	dung("không lộ khoá riêng ở mọi nhóm, kể cả nhóm bị ẩn", all("_anh_erp" not in s and "_anh_dong" not in s for x in nhom for s in x["sizes"]))
 
 
@@ -230,7 +230,7 @@ def _():
 	dung("mã bánh sỉ bị chặn", "bánh sỉ" in loi_si)
 
 
-@ca("v644 quyền Đưa lên web: người Đồng bộ Pancake được (kế toán, thu mua, giám đốc) hoặc Marketing; thu ngân thì không")
+@ca("v644 quyền Đưa lên web: người Kéo đơn ngay được (kế toán, thu mua, giám đốc) hoặc Marketing; thu ngân thì không")
 def _():
 	danh_muc = _danh_muc()
 	for vai, duoc in ((["Accounts Manager"], True), (["Purchase User"], True), (["Marketing"], True), (["Sales User"], False)):

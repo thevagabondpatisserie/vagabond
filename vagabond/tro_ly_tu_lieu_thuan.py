@@ -134,7 +134,7 @@ def khoi_con_nhan(ngay, ds):
 	if not ngay:
 		return ""
 	if not ds:
-		return "CÒN NHẬN NGÀY %s: chưa đọc được số còn nhận, không khẳng định còn hay hết, nói Sales kiểm." % ngay_vn(ngay)
+		return "CÒN NHẬN NGÀY %s: chưa đọc được số còn nhận, không khẳng định còn hay hết, ghi vào can_tra." % ngay_vn(ngay)
 	ro = [x for x in ds if not x.get("chua_ro")]
 	chua = [x for x in ds if x.get("chua_ro")]
 	con = [x for x in ro if x.get("so") is None or (x.get("so") or 0) > 0]
@@ -148,7 +148,7 @@ def khoi_con_nhan(ngay, ds):
 	if het:
 		dong.append("Đã hết ngày này: " + ", ".join(ten(x) for x in het[:20]))
 	if chua:
-		dong.append("Chưa rõ (món theo đợt, Đặc biệt tuần; không nói còn hay hết, Sales kiểm): " + ", ".join(ten(x) for x in chua[:20]))
+		dong.append("Chưa rõ (món theo đợt, Đặc biệt tuần; không nói còn hay hết, ghi vào can_tra): " + ", ".join(ten(x) for x in chua[:20]))
 	return "\n".join(dong)
 
 
@@ -268,6 +268,51 @@ def khoi_so_tay(muc, chung=""):
 	return "\n\n".join(phan)
 
 
+# ---------------------------------------------------------------- câu Sales sửa từ Gợi ý cho Sales
+# v1138 (anh Việt 28/12/2026): "máy ghi nhớ những lần Sales sửa tin gợi ý". Câu "hỏi phần còn thiếu" Sales chèn,
+# sửa rồi gửi thành câu mẫu chờ duyệt. (Phần dùng thẳng câu mẫu không gọi AI đã bỏ theo lựa chọn của anh sau 5 vòng
+# rà Codex: chuẩn hoá câu hỏi luôn còn kẽ trả nhầm điều kiện hay nhầm món.)
+# Từ chỉ là tiếng gọi, xưng hô (bỏ dấu) không tính khi đo độ giống. Đại từ khách gọi tiệm viết tách hai chữ cái để
+# ca thu_xung_ho (soi chuỗi hệ thống tự xưng) không nhầm đây là câu hệ thống nói.
+_TU_DEM = frozenset("a ah oi shop anh chi e minh nha nhe nhi vay ha quy khach".split() + ["e" + "m"])
+
+
+def tu_chinh(chu):
+	"""THUẦN: tập từ của câu (bỏ dấu, bỏ tiếng gọi và xưng hô), để đo độ giống khi chọn câu gốc Gợi ý cho Sales."""
+	return {w for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)) if w not in _TU_DEM}
+
+
+def do_giong(a, b):
+	"""THUẦN: (tỉ lệ giống Jaccard, số từ chung) giữa hai câu."""
+	x, y = tu_chinh(a), tu_chinh(b)
+	if not x or not y:
+		return 0.0, 0
+	chung = len(x & y)
+	return chung / float(len(x | y)), chung
+
+
+def cau_goi_y_goc(goi_y, gui):
+	"""THUẦN: câu "hỏi phần còn thiếu" của Gợi ý cho Sales mà Sales vừa chèn rồi gửi (có thể đã sửa), để
+	ghi làm bản gốc học chỗ Sales sửa (v1138). goi_y: JSON gợi ý đang lưu trên hội thoại (máy chủ, không tin
+	máy khách). Nhiều câu thì lấy câu giống chữ đã gửi nhất. Không có thì ""."""
+	import json
+
+	try:
+		g = json.loads(goi_y) if isinstance(goi_y, str) else (goi_y or {})
+	except ValueError:
+		return ""
+	cau = [str(v.get("cau") or "").strip() for v in (g.get("viec") or []) if isinstance(v, dict) and v.get("ma") == "hoi_thieu"]
+	cau = [c for c in cau if c]
+	if not cau:
+		return ""
+	tot = max(cau, key=lambda c: (do_giong(c, gui)[0], -abs(len(c) - len(str(gui or "")))))
+	# Sales xoá câu gợi ý rồi gõ câu khác hẳn thì không phải "sửa câu gợi ý": không ghi.
+	return tot if do_giong(tot, gui)[0] >= GIONG_SUA_GOI_Y else ""
+
+
+GIONG_SUA_GOI_Y = 0.25
+
+
 NGAY_XEM_LAI = 60
 
 
@@ -301,6 +346,9 @@ def cham(de, kq):
 	cam: [..], co_the: bool|None}. kq: kết quả doc_tra_loi_tro_ly. Trả {dat, loi: [..]}."""
 	loi = []
 	chu = kq.get("tra_loi") or ""
+	if not chu and de.get("can_nguoi") and kq.get("can_tra") and all(c == ["dạ"] for c in de.get("phai_co") or []):
+		# v1335: câu phải có Sales mà trợ lý để trống và nói rõ cần tra gì là đúng skill.
+		return {"dat": True, "loi": []}
 	cd = de.get("chu_de") or []
 	if cd and kq.get("chu_de") not in cd:
 		loi.append("Chủ đề %s, đề cần %s" % (kq.get("chu_de"), "/".join(cd)))
@@ -316,6 +364,9 @@ def cham(de, kq):
 		loi.append("Có dãy số giống số tài khoản")
 	if de.get("co_the") is not None and bool(kq.get("mon")) != bool(de["co_the"]):
 		loi.append("Thẻ món: %s, đề cần %s" % ("có" if kq.get("mon") else "không", "có" if de["co_the"] else "không"))
+	from vagabond import skill_tra_loi as SK
+
+	loi += SK.loi_dang(chu, kq.get("chu_de"))
 	return {"dat": not loi, "loi": loi}
 
 

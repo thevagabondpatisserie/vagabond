@@ -90,6 +90,38 @@ def _doc_su_kien():
 	la("ảnh giữ link", ds[2]["tep"], "https://x/a.jpg")
 	la("Instagram", t.doc_meta(dict(goi, object="instagram"))[0]["kenh"], "instagram")
 	la("vật lạ", t.doc_meta({"object": "user"}), [])
+
+
+@ca("v1070 cuộc chat Pancake đang giữ: tin Instagram về ở standby vẫn đọc đủ, đúng chiều; về cả hai ngả thì cùng một mã tin")
+def _standby():
+	khach = {"sender": {"id": "K1"}, "recipient": {"id": "IG1"}, "timestamp": 1000, "message": {"mid": "m1", "text": "giao đúng giờ giúp mình"}}
+	tiem = {"sender": {"id": "IG1"}, "recipient": {"id": "K1"}, "timestamp": 2000, "message": {"mid": "m2", "text": "dạ", "is_echo": True, "app_id": 9}}
+	xem = {"sender": {"id": "K1"}, "recipient": {"id": "IG1"}, "timestamp": 3000, "read": {"mid": "m2"}}
+	ds = t.doc_meta({"object": "instagram", "entry": [{"id": "IG1", "standby": [khach, tiem, xem]}]})
+	la("hai tin", [(x["kenh"], x["ma_kenh"], x["ma_khach"], x["ma_tin"], x["chieu"], x["noi_dung"]) for x in ds],
+		[("instagram", "IG1", "K1", "m1", "Vào", "giao đúng giờ giúp mình"), ("instagram", "IG1", "K1", "m2", "Ra", "dạ")])
+	la("hai ngả một mã", {x["ma_tin"] for x in t.doc_meta({"object": "instagram", "entry": [{"id": "IG1", "messaging": [khach], "standby": [khach]}]})}, {"m1"})
+	dung("Trang xin cả standby", "standby" in t.TRUONG_TRANG.split(","))
+
+
+@ca("v1070 Meta từ chối vì ứng dụng khác giữ cuộc chat: câu lỗi chỉ sang Pancake; lỗi khác giữ câu cũ")
+def _giu_chat():
+	import sys
+	import types
+	import unittest.mock as um
+
+	from vagabond import hop_thu_khach as H
+
+	def loi(chu):
+		r = types.SimpleNamespace(status_code=400, content=b"x", json=lambda: {"error": {"code": 100, "message": chu}})
+		rq = types.SimpleNamespace(request=lambda *a, **k: r, exceptions=types.SimpleNamespace(ConnectTimeout=TimeoutError))
+		with um.patch.dict(sys.modules, {"requests": rq}):
+			try:
+				H._graph("POST", "me/messages", "tok", than={})
+			except H.LoiGui as e:
+				return str(e)
+	dung("chỉ chỗ trả lời", "Trả lời khách này trên Pancake" in loi("(#100) Invalid operation: not the thread owner"))
+	dung("lỗi khác", "Facebook từ chối" in loi("Lỗi lạ"))
 	wa = {"entry": [{"changes": [{"value": {"metadata": {"phone_number_id": "P1"}, "contacts": [{"wa_id": "84900000001", "profile": {"name": "Khách Thử"}}],
 		"messages": [{"from": "84900000001", "id": "w1", "timestamp": "5", "type": "text", "text": {"body": "Hello"}},
 			{"from": "84900000001", "id": "w2", "timestamp": "6", "type": "button", "button": {"text": "Đặt bánh"}}],
@@ -188,7 +220,7 @@ class LoiTrung(Exception):
 
 class Kho:
 	"""Kho giả trong bộ nhớ cho ba doctype của Chat tư vấn khách. Đủ phép lọc bằng, in,
-	not in, !=, >= mà mã nghiệp vụ dùng."""
+	not in, !=, >=, like đầu chuỗi mà mã nghiệp vụ dùng."""
 
 	def __init__(self, cd=None):
 		self.bang = {"Vagabond Hoi Thoai": {}, "Vagabond Tin Nhan": {}, "Vagabond Don Hop Thu": {}}
@@ -212,6 +244,8 @@ class Kho:
 				if op == "!=" and x == gt:
 					return False
 				if op == ">=" and not (x is not None and x >= gt):
+					return False
+				if op == "like" and not str(x or "").startswith(gt.rstrip("%")):
 					return False
 				if op == "<" and not (x is not None and x < gt):
 					return False
@@ -243,8 +277,8 @@ class Kho:
 		r = self.bang[dtp][ten]
 		r.update(o if isinstance(o, dict) else {o: gt})
 
-	def sql(self, *a, **k):
-		return []
+	def sql(self, cau="", *a, **k):
+		return [(1,)] if "get_lock" in str(cau) else []
 
 	def lam_commit(self, *a, **k):
 		self.commit += 1
@@ -262,7 +296,7 @@ class Kho:
 		if order_by and order_by.startswith("luc desc"):
 			ds.sort(key=lambda r: r.get("luc") or dt.datetime.min, reverse=True)
 		if pluck:
-			return [r[pluck] for r in ds]
+			return [r.get(pluck) for r in ds]
 		return ds[:limit_page_length] if limit_page_length else ds
 
 
@@ -294,7 +328,7 @@ class Ban(Doi):
 
 def _dung_kho(kho, vai=("Sales User",)):
 	db = types.SimpleNamespace(exists=kho.exists, get_value=kho.get_value, set_value=kho.set_value, sql=kho.sql,
-		commit=kho.lam_commit, rollback=lambda *a, **k: None)
+		commit=kho.lam_commit, after_commit=types.SimpleNamespace(add=lambda f: f()), rollback=lambda *a, **k: None)
 	return [
 		um.patch.object(frappe, "db", db, create=True),
 		um.patch.object(frappe, "get_doc", kho.get_doc, create=True),
@@ -459,7 +493,7 @@ def _len_don_lai():
 	gan = []
 	c = Doi(pancake_shop_id="67")
 	with Moi(kho), um.patch.object(hd, "now_datetime", lambda: BAY_GIO), um.patch.object(hd, "get_datetime", frappe.utils.get_datetime), \
-			um.patch.object(hd, "_them_gia", lambda x: x), um.patch("vagabond.lib.cfg", lambda: c, create=True), \
+			um.patch.object(hd, "_them_gia", lambda x, *a: x), um.patch("vagabond.lib.cfg", lambda: c, create=True), \
 			um.patch("vagabond.lib.key", lambda *a: "khoa-gia", create=True), \
 			um.patch.object(hd, "_tim_tren_pancake", lambda c, k, ma, sdt: ("PID-2", "9004") if ma == "DHT-2" else (None, None)), \
 			um.patch.object(hd, "_gan_don", lambda d, ht, p, pid, did: gan.append((d.name, pid, did))), \
@@ -744,6 +778,10 @@ def _nut_dang_ky_trang():
 	la("báo đạt có tên Trang và Instagram", k.get("bao_dat"), ["Đã đăng ký nhận tin Trang Trang Giả, Instagram @tiem_gia."])
 	la("Trang chưa nối Instagram thì nói rõ", k.get("chua_noi_ig"), ["Đã đăng ký nhận tin Trang Trang Giả, Trang chưa nối Instagram."])
 	la("lỗi: báo câu lỗi của hệ thống", k.get("bao_loi"), ["Token Facebook thiếu quyền nhắn tin."])
+	la("nút Sonneto gọi cùng hàm, kèm thương hiệu; nút The Vagabond không kèm", (k.get("sonneto") or {}).get("tham_so"), [{}, {"hieu": "sonneto"}])
+	dung("nút Sonneto báo tên Trang, đổi nhãn Đã đăng ký, trả chữ nút", "Trang Sonneto Giả" in k["sonneto"]["bao"] and "Đã đăng ký" in k["sonneto"]["tt"]
+		and k["sonneto"]["chu"] == "Đăng ký nhận tin Trang Sonneto")
+	la("dòng khách Sonneto có nhãn, The Vagabond không", k.get("nhan"), [True, True, False, False])
 	la("xong hay lỗi đều mở lại nút", (k.get("sau_bam"), k.get("sau_loi")), ([False, "Đăng ký nhận tin Trang"], [False, "Đăng ký nhận tin Trang"]))
 
 
@@ -813,8 +851,8 @@ def _ket_noi_kenh():
 	la("Sales Manager: thấy tình trạng, không sửa được", kn["sua"], 0)
 	la("cờ khoá: App Secret đã khai, Verify token chưa, WhatsApp có", (kn["khoa"]["meta_app_secret"], kn["khoa"]["meta_verify_token"], kn["khoa"]["wa_app_secret"]), (1, 0, 1))
 	la("không trả chữ khoá ra màn", BI_MAT in json.dumps(r) or "WA-GIA" in json.dumps(r), False)
-	la("đủ năm kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
-		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("tiktok", "tt_nhan", "tt_gui"), ("zalo", "zl_nhan", "zl_gui"), ("whatsapp", "wa_nhan", "wa_gui")])
+	la("đủ tám kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
+		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("facebook_so", "fbso_nhan", "fbso_gui"), ("instagram_so", "igso_nhan", "igso_gui"), ("tiktok", "tt_nhan", "tt_gui"), ("zalo", "zl_nhan", "zl_gui"), ("zalo_cn", "zcn_nhan", "zcn_gui"), ("whatsapp", "wa_nhan", "wa_gui")])
 	goi = json.dumps({"bat": 1, "ig_nhan": 1, "meta_verify_token": "token-moi"})
 	e, _ = loi_cua(lambda: chay(("Sales Manager",), lambda hk: hk.luu_ket_noi(goi), cd))
 	la("Sales Manager không lưu được, không ghi gì", (e or "").startswith("Chỉ quản trị hệ thống"), True)
@@ -840,17 +878,17 @@ def _ket_noi_kenh_man():
 	la("node chạy được", r.returncode, 0)
 	k = json.loads(r.stdout.decode("utf-8") or "{}")
 	la("không lỗi khi vẽ", k.get("loi"), None)
-	la("quản trị: có công tắc bật được, ô khoá, nút Lưu kết nối", k.get("quan_tri"), {"cong_tac_mo": 13, "o_khoa": 2, "nut_luu": True})
+	la("quản trị: có công tắc bật được, ô khoá, nút Lưu kết nối", k.get("quan_tri"), {"cong_tac_mo": 9, "o_khoa": 2, "nut_luu": True})
 	la("không phải quản trị: công tắc khoá, không ô khoá, không nút lưu", k.get("chi_xem"), {"cong_tac_mo": 0, "o_khoa": 0, "nut_luu": False, "bao": True})
 	la("bấm Nhận Instagram: đổi đúng ô, chữ khoá đang gõ còn", k.get("bam_ig"), {"ig_nhan": 1, "ig_gui": 0, "go_con": "khoa-dang-go"})
-	la("Lưu kết nối: gói gửi đi", k.get("goi"), {"bat": 1, "len_don_erp": 0, "sua_don_pancake": 0, "don_ve_erp": 0, "fb_nguon": "Meta", "ig_nguon": "Meta", "bo_pancake": 0, "bo_pancake_tu": "", "pancake_doc_cu": 1, "fb_nhan": 1, "fb_gui": 1, "ig_nhan": 1, "ig_gui": 0, "zl_nhan": 0, "zl_gui": 0, "wa_nhan": 0, "wa_gui": 0, "meta_verify_token": "khoa-dang-go"})
+	la("Lưu kết nối: gói gửi đi chỉ có ô vừa đổi (v1082)", k.get("goi"), {"ig_nhan": 1, "meta_verify_token": "khoa-dang-go"})
 	la("v979 TikTok: không có lựa chọn nguồn, có ô mã trang và khoá; Lưu gửi đúng ô, không gửi ô nguồn trống", k.get("tiktok"),
 		{"nguon": ["fb_nguon", "ig_nguon"], "nguon_goi": [], "trang": "ttm_giaGIA01", "ma": "ma-gia", "nhan": 1, "la": False})
 	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh.", "so_tay": "Câu hẹn đang gõ"})
 	la("lời trả muộn sau khi rời màn: không vẽ, không báo", k.get("tra_muon"), {"ve": False, "toast": 0})
 	la("Codex #680 vòng 3: rời màn lúc đang lưu rồi mở lại, màn mới không bị khoá trước và sau lời trả", k.get("mo_lai_khi_dang_luu"),
-		{"mo_truoc": 13, "mo_sau": 13, "nut": "Lưu kết nối"})
-	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"], "cong_tac_mo": 13})
+		{"mo_truoc": 9, "mo_sau": 9, "nut": "Lưu kết nối"})
+	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"], "cong_tac_mo": 9})
 	# v1025 (anh Việt 24/12): bấm Lưu cài đặt thì lưu luôn mục Kết nối kênh đang đổi (anh bật Trả lời
 	# Instagram, bấm Lưu cài đặt, công tắc không được lưu).
 	la("bấm công tắc Kết nối kênh rồi bấm Lưu cài đặt: lưu cài đặt rồi lưu kết nối, gói có ig_gui bật, màn vẽ theo máy chủ",
@@ -863,6 +901,6 @@ def _ket_noi_kenh_man():
 	la("Lưu cài đặt khi mục Kết nối kênh không đổi: báo như cũ", k.get("luu_cd_khong_doi"), {"toast": "Đã lưu cài đặt trợ lý."})
 	la("Codex #680 vòng 2: đang chờ lưu thì công tắc, ô khoá, nút lưu khoá lại kể cả khi màn vẽ lại; bấm công tắc không đổi; lời trả vẽ trạng thái máy chủ, mở lại công tắc",
 		k.get("dang_luu"), {"cong_tac_mo": 0, "o_khoa_khoa": True, "nut": [True, "Đang lưu..."], "sau_ve_lai_mo": 0, "ig_sau_bam": 0, "goi_luu": 1,
-			"sau": {"cong_tac_mo": 13, "ig_nhan": "true", "tro_ly_bat": "true", "so_tay": "Gõ trong lúc chờ", "toast": "Đã lưu kết nối kênh."}})
+			"sau": {"cong_tac_mo": 9, "ig_nhan": "true", "tro_ly_bat": "true", "so_tay": "Gõ trong lúc chờ", "toast": "Đã lưu kết nối kênh."}})
 	la("Codex #680: gõ khoá rồi bấm Bật trợ lý, chọn chế độ, nhóm tin, tự gửi: chữ khoá đang gõ còn", k.get("giu_khi_ve_lai"),
 		{"trolybat": "bi-mat-trolybat", "chedo": "bi-mat-chedo", "quan_trong": "bi-mat-quan_trong", "tu_dong": "bi-mat-tu_dong"})

@@ -12,7 +12,7 @@
  "search_fields": "ten,ma_hang",
  "sort_field": "modified",
  "sort_order": "DESC",
- "modified": "2026-12-02 21:30:00.000000",
+ "modified": "2027-01-01 09:30:00.000000",
  "description": "v644: ảnh, mô tả và tầng hương vị của MỘT bánh trên web (mọi size dùng chung). Sửa ở trình biên tập web, thẻ Bánh.",
  "field_order": [
   "khoa",
@@ -23,6 +23,7 @@
   "anh",
   "mo_ta",
   "tang",
+  "vi_hinh",
   "di_ung",
   "bao_quan",
   "seo_tieu_de",
@@ -31,7 +32,9 @@
   "kem_theo",
   "dua_boi",
   "dua_luc",
-  "nhac_luc"
+  "nhac_luc",
+  "tu_bat_ngay",
+  "may_thoi_luc"
  ],
  "fields": [
   {
@@ -94,6 +97,14 @@
    "description": "Mỗi dòng một tầng."
   },
   {
+   "fieldname": "vi_hinh",
+   "label": "Thẻ vị bánh có hình (JSON)",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "description": "Sửa ở trình biên tập web, thẻ Bánh. Có thẻ thì trang khách hiện thẻ thay danh sách Nguyên liệu chính."
+  },
+  {
    "fieldname": "di_ung",
    "label": "Thành phần dễ gây dị ứng",
    "fieldtype": "Small Text",
@@ -146,6 +157,20 @@
    "label": "Lần nhắc Marketing gần nhất",
    "fieldtype": "Datetime",
    "read_only": 1
+  },
+  {
+   "fieldname": "tu_bat_ngay",
+   "fieldtype": "Date",
+   "label": "Hệ thống tự bật ngày",
+   "read_only": 1,
+   "description": "Món mới đủ ảnh, giá, mô tả, dị ứng, bảo quản thì tự hiện trên web ngày này."
+  },
+  {
+   "fieldname": "may_thoi_luc",
+   "fieldtype": "Datetime",
+   "label": "Hệ thống thôi tự bật lúc",
+   "read_only": 1,
+   "description": "Đã bật một lần, hoặc Marketing đã tự bật, tự ẩn. Có ngày này thì hệ thống không tự bật nữa."
   }
  ],
  "permissions": [

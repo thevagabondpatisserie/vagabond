@@ -147,7 +147,7 @@ def _():
 	# mot trong hai la ca kiem do.
 	ma = _doc("van_don.py")
 	than = ma.split("def don_dep_anh_giao(")[1].split("\n@")[0]
-	dung("lọc đúng ô ảnh giao", '"attached_to_field": "anh_giao"' in than)
+	dung("lọc đúng ô ảnh giao", '"attached_to_field": ["in", ["anh_giao", "anh_kiem_hop"]]' in than)
 	dung("còn hàng rào thứ hai cho chữ ký", "ky == f.file_url" in than)
 
 

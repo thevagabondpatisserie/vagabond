@@ -140,17 +140,22 @@ def _chu_ngay(v):
 	return str(v)[:10] if v else ""
 
 
-def du_lieu(thang, chi_ma=None, chi_nv=None):
-	"""Số liệu của tháng "yyyy-mm". chi_ma, chi_nv: dòng lịch và nhân viên của ca bench."""
+def du_lieu(thang, chi_ma=None, chi_nv=None, them_nv=(), bang=None, khoang=None):
+	"""Số liệu của tháng "yyyy-mm". chi_ma, chi_nv: dòng lịch và nhân viên của ca bench.
+	them_nv: người phải có mặt dù đã nghỉ trước tháng, vì còn khoản tiền trả trong tháng (v1041, thưởng).
+	bang (v1352, bang_cong_ngay): bảng công {nhân viên: dòng} đã lọc theo quyền của người xuất; người có trong đó luôn được giữ.
+	khoang: (đầu, cuối) khi kỳ là một tuần, có thể vắt qua hai tháng."""
 	from vagabond import bien_dong_ns as bd, cham_cong as cc, ho_so_nhan_su as hs_m, lich_su_ns as ls, yeu_cau_ns as yc
 	from vagabond.onboard import _ten_bp
 	d0 = cc.ngay(thang + "-01")
 	d1 = cc.cuoi_thang(d0)
+	if khoang:
+		d0, d1 = khoang
 	loc = {"name": ["in", list(chi_nv) or [""]]} if chi_nv is not None else {}
 	nv = [e for e in frappe.get_all("Employee", filters=loc, fields=["name", "employee_number", "employee_name", "status", "department",
 		"designation", "date_of_joining", "relieving_date", "final_confirmation_date"], limit_page_length=0)
-		if trong_thang(e.date_of_joining, e.relieving_date, e.status, d0, d1)]
-	bo = an([e.name for e in nv])
+		if trong_thang(e.date_of_joining, e.relieving_date, e.status, d0, d1) or e.name in them_nv]
+	bo = an([e.name for e in nv]) - set(bang or ())
 	nv = [e for e in nv if e.name not in bo]
 	ma_nv = [e.name for e in nv]
 	hs = {}
@@ -159,15 +164,16 @@ def du_lieu(thang, chi_ma=None, chi_nv=None):
 	ob = {r.name: r for r in frappe.get_all("Vagabond Onboard", filters={"name": ["in", [h.onboard for h in hs.values() if h.onboard] or [""]]},
 		fields=["name", "thoi_han_hd", "chuc_danh", "noi_lam"], limit_page_length=0)}
 
-	dau_nam = datetime.date(d0.year, 1, 1)
+	dau_nam = datetime.date(d1.year, 1, 1)
 	xin = frappe.get_all(yc.DT, filters={"loai": "nghi", "trang_thai": yc.DA_DUYET, "nhan_vien": ["in", ma_nv or [""]],
-		"tu_ngay": ["<=", d1], "den_ngay": [">=", min(dau_nam, yc.CONG_TU)]}, fields=["nhan_vien", "loai_nghi", "ten_loai_nghi", "tu_ngay", "den_ngay"],
+		"tu_ngay": ["<=", d1], "den_ngay": [">=", min(d0, dau_nam, yc.CONG_TU)]}, fields=["nhan_vien", "loai_nghi", "ten_loai_nghi", "tu_ngay", "den_ngay"],
 		limit_page_length=0)
 	loai = cc._cd()["loai_nghi"]
 	co_luong = {l["ma"]: l.get("co_luong") for l in loai}
 	phep = loai_phep_nam(loai)
 	nghi_thang = rai_nghi(xin, d0, d1)
-	bang = {n["nhan_vien"]: n for n in cc.lam_bang_cong("thang", thang=thang, chi_ma=chi_ma, pv=(True, set(), set()))["nguoi"]}
+	if bang is None:
+		bang = {n["nhan_vien"]: n for n in cc.lam_bang_cong("thang", thang=thang, chi_ma=chi_ma, pv=(True, set(), set()))["nguoi"]}
 
 	doi = ls.ds(d0, d1, chi_nv=ma_nv)
 	hn = cc._hom_nay()

@@ -39,5 +39,5 @@ const {request} = require('playwright');
   } finally {
     fs.writeFileSync(path.join(dich, 'vai-http.json'), JSON.stringify(ket, null, 2));
   }
-  if (ket.length !== 4) throw new Error('Chua kiem du bon vai');
+  if (ket.length !== 5) throw new Error('Chua kiem du nam vai');
 })().catch(e => {console.error(e); process.exitCode = 1;});

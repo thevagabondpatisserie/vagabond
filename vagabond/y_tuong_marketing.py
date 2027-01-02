@@ -137,11 +137,13 @@ def danh_sach():
 	dip, nam = y_dip(b._hom_nay()), y_quanh_nam()
 	luu = [{"k": r.name, "ten": r.ten, "mo": r.mo or "", "bo": int(gd or r.nguoi_luu == frappe.session.user)} for r in
 		frappe.get_all(DT, filters={"da_bo": 0}, fields=["name", "ten", "mo", "nguoi_luu"], order_by="creation desc", limit_page_length=0)]
-	moi = [y for g in dip + nam for y in g["y"]] + luu
+	from vagabond import de_xuat_tuan
+	tuan = de_xuat_tuan.cho_man()
+	moi = [y for g in dip + nam for y in g["y"]] + luu + tuan["y"] + tuan["hoi"]
 	da = _da_viet([y["k"] for y in moi])
 	for y in moi:
 		y["viet"] = da.get(y["k"], "")
-	return {"dip": dip, "nam": nam, "luu": luu}
+	return {"dip": dip, "nam": nam, "luu": luu, "tuan": tuan}
 
 
 @frappe.whitelist()
@@ -184,7 +186,11 @@ def viet_bai(k=None):
 	"""Tạo bài nháp từ một ý. Người này còn bài nháp từ đúng ý đó thì mở lại bài đó, không tạo thêm."""
 	_kiem()
 	from vagabond import bai_dang as bd
+	from vagabond import de_xuat_tuan
 	k = str(k or "")
+	bai_tuan = de_xuat_tuan.viet(k)
+	if bai_tuan:
+		return bai_tuan
 	chu = tim_y(k)
 	if not chu:
 		r = frappe.db.get_value(DT, {"name": k, "da_bo": 0}, ["ten", "mo"], as_dict=True)

@@ -495,10 +495,10 @@ function tlcVe() {
   html += '<div class="sec">Hạn mức dùng</div><div class="card" style="padding:12px 14px">' +
     '<div style="display:flex;gap:10px;align-items:center">' +
     '<span style="font-size:13px;color:#374151;flex:1">Mỗi người một ngày</span>' +
-    '<input class="tin" id="tlcNgay" type="number" min="1" value="' + h(String(d.luot_ngay)) + '" style="width:110px"></div>' +
+    '<input class="tin" id="tlcNgay" type="text" data-oso="1" min="1" value="' + h(String(d.luot_ngay)) + '" style="width:110px"></div>' +
     '<div style="display:flex;gap:10px;align-items:center;margin-top:9px">' +
     '<span style="font-size:13px;color:#374151;flex:1">Cả tiệm một tháng</span>' +
-    '<input class="tin" id="tlcThang" type="number" min="1" value="' + h(String(d.luot_thang)) + '" style="width:110px"></div>' +
+    '<input class="tin" id="tlcThang" type="text" data-oso="1" min="1" value="' + h(String(d.luot_thang)) + '" style="width:110px"></div>' +
     '<div style="font-size:13px;color:#667085;margin-top:9px;line-height:1.6">' +
     'Hết hạn mức thì máy chặn trước khi gọi, nên không phát sinh thêm chi phí. ' +
     'Tháng này đã hỏi ' + num(d.da_hoi_thang_nay) + ' lượt, hôm nay ' + num(d.da_hoi_hom_nay) + ' lượt.' +
@@ -608,7 +608,7 @@ function tltLoc(ds, tt, loai, tim) {
   var tu = stBoDau(tim).split(/\s+/).filter(Boolean);
   return ds.filter(function (x) {
     if (tt && (tt === 'da') !== !!x.da) return false;
-    if (loai && x.loai !== loai) return false;
+    if (!locKhop(loai, x.loai)) return false;
     var c = stBoDau(x.cau);
     return tu.every(function (t) { return c.indexOf(t) >= 0; });
   });
@@ -658,7 +658,7 @@ function tltVe() {
   stCss(); tlCss();
   var dem = function (tt) { return tltLoc(TLT.ds, tt, TLT_LOAI, TLT_TIM).length; };
   var html = locGonThe([{ ten: 'Trạng thái', html: kmHangChip(TLT_TT_DS.map(function (n) { return tltChip('data-tlttt="' + n[0] + '"', h(n[1]) + ' <span data-dem="1">' + dem(n[0]) + '</span>', TLT_TT === n[0]); }).join('')) },
-    { ten: 'Loại', html: kmHangChip(TLT_LOAI_DS.map(function (n) { return tltChip('data-tltloai="' + h(n[0]) + '"', h(n[1]), TLT_LOAI === n[0]); }).join('')) },
+    { ten: 'Loại', tap: TLT_LOAI, html: kmHangChip(TLT_LOAI_DS.map(function (n) { return tltChip('data-tltloai="' + h(n[0]) + '"', h(n[1]), TLT_LOAI === n[0]); }).join('')) },
     { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(TLT_NGAY_DS.map(function (n) { return tltChip('data-tltngay="' + n[0] + '"', h(n[1]), TLT_NGAY === n[0]); }).join('')) }]) +
     '<div class="card" style="padding:10px 12px;margin-top:10px"><input class="tin" id="tltTim" style="min-height:44px;font-size:15px;font-weight:500;text-align:left;padding:0 16px" placeholder="Tìm trong câu hỏi" value="' + h(TLT_TIM) + '"></div>' +
     '<div id="tltDs">' + tltDanhSach() + '</div>';

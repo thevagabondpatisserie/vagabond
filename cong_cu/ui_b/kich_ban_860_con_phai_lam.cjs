@@ -1,4 +1,4 @@
-/* v860 (#793) Quản lý đơn hàng đặt trước: số to là đơn còn phải làm, dòng dưới là tổng của phạm vi.
+/* v860 (#793) màn Đơn hàng: số to là đơn còn phải làm, dòng dưới là tổng của phạm vi.
  * Ngày 20/11 giả: 24 đơn, 16 đã giao, 8 chưa giao (5 chờ giao, 2 cần xử lý, 1 chờ thanh toán).
  * Dữ liệu bịa, không lấy từ site thật.
  *
@@ -9,12 +9,13 @@
 var goc = require('./kich_ban_745_so_don.cjs');
 var dl = JSON.parse(JSON.stringify(goc[0].du_lieu));
 var NHAN = { cho_tt: 'Chờ thanh toán', cho_giao: 'Chờ giao', can_xu: 'Cần xử lý', da_giao: 'Đã giao' };
+var NHOM = { cho_tt: 'tra', cho_giao: 'gan', can_xu: 'xu', da_giao: 'xong' };
 var rows = [];
 function don(i, tt) {
   return { khoa: 'chat:DHT-1' + String(i).padStart(4, '0'), nguon: 'chat', nhan_nguon: 'Chat', ma: 'DHT-1' + String(i).padStart(4, '0'),
     ngay: '2026-11-20', gio: (7 + (i % 12)) + 'h - ' + (9 + (i % 12)) + 'h', khach: 'Khách giả ' + i, sdt: '0900000000',
     mon: [{ ma: i % 2 ? 'M-PAN' : 'M-CRO', ten: i % 2 ? 'Classic Panettone 680gr' : 'Croissant bơ', sl: i % 2 ? 1 : 6 }],
-    diem: 'SALES', tu_lay: 1, dia_chi: '', tt: tt, nhan_tt: NHAN[tt], mo: 'X', man: 'HTK', pancake_id: '', tien: null, ghi_chu: '',
+    diem: 'SALES', tu_lay: 1, dia_chi: '', tt: tt, nhom: NHOM[tt], nhan_tt: NHAN[tt], mo: 'X', man: 'HTK', pancake_id: '', tien: null, ghi_chu: '',
     thu: tt === 'da_giao' ? 0 : 200000, loi_chuc: '', sales: '', tre: 0 };
 }
 for (var i = 0; i < 16; i++) rows.push(don(i, 'da_giao'));

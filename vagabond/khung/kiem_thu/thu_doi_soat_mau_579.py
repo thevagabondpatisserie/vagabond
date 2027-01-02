@@ -701,4 +701,4 @@ def _():
 	import io as _io
 	import os as _os
 	dv = _io.open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "doi_soat_vendor.py"), encoding="utf-8").read()
-	dung("suc_khoe lấy danh sách từ nguon_suc_khoe, không duyệt MAU nữa", "mau_bc.nguon_suc_khoe()" in dv.split("def suc_khoe(")[1].split("\ndef ")[0])
+	dung("suc_khoe lấy danh sách từ nguon_suc_khoe, không duyệt MAU nữa", "mau_bc.nguon_suc_khoe()" in dv.split("def _doc_suc_khoe(")[1].split("\ndef ")[0])

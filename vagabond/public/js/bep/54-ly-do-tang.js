@@ -149,7 +149,7 @@ function tangVeForm(px, o, cd, st, gy) {
   if (gy && gy.ghi_chu_pancake) {
     s += '<div style="margin-top:10px;padding:8px 10px;background:#f1f5f9;border-radius:9px;font-size:12.5px;' +
       'color:#3e4c59;display:flex;gap:8px;align-items:center">' +
-      '<span style="flex:1;min-width:0">Ghi chú Pancake: "' + h(gy.ghi_chu_pancake) + '"</span>' +
+      '<span style="flex:1;min-width:0">Ghi chú đơn: "' + h(gy.ghi_chu_pancake) + '"</span>' +
       (r && r.can ? '<button type="button" class="btn gh" data-tgchep style="margin:0;padding:6px 10px;min-height:36px;' +
         'font-size:12.5px;width:auto">Chép vào</button>' : '') + '</div>';
   }

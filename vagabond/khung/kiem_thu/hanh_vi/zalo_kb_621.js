@@ -94,6 +94,7 @@ function dungMoi(vai, traLoi) {
   };
   that.window = that;
   require('./loc_gon_that.js')(that);
+  require('./quyen_vao_gia.cjs')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(MAN, that, { filename: '58-crm.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, hoi: hoi };
@@ -430,9 +431,9 @@ function mot(el, chon) { return el.querySelectorAll(chon)[0]; }
     bang('mở kịch bản khác: Mọi ngày', g2[g2.length - 1].ts.ky, '');
   });
 
-  await ca('đường vào: thẻ Tin Zalo tự động có trong phân hệ Khách hàng, đường dẫn tin-zalo-tu-dong mở màn này', async function () {
-    var nhom = TC.slice(TC.indexOf("k: 'KHG'"), TC.indexOf("k: 'KHG'") + 600);
-    dung('có trong danh sách khoá của phân hệ', /keys: \[[^\]]*'CRMZL'/.test(nhom));
+  await ca('đường vào: thẻ Tin Zalo tự động có trong phân hệ Marketing, đường dẫn tin-zalo-tu-dong mở màn này', async function () {
+    var nhom = require('./du_lieu_o_1113.cjs').tinh().nhom.find(n => n.k === 'MKT');
+    dung('có trong danh sách khoá của phân hệ', nhom.keys.includes('CRMZL'));
     var duong = {}; vm.runInNewContext('var X = {' + TC.slice(TC.indexOf("'cai-dat-cuoi-ngay'"), TC.indexOf("'ton-kho'")) + '};', duong);
     bang('đường dẫn', duong.X['tin-zalo-tu-dong'], 'CRMZL');
     var mo = [];

@@ -30,6 +30,7 @@ import re
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate
 
+from vagabond import chiem_sao_ke
 from vagabond.pt_ck import DS_CK
 
 # Ba nguồn của chip lọc trong nút Dò tiền.
@@ -55,6 +56,7 @@ NHAN_CTY = "Vào thẳng tài khoản chính công ty"
 # kế toán không biết của điểm nào. Thật ra nó nhận tiền đơn web (mã DW, kể cả link Sales gửi
 # khách) và điểm chưa khai tài khoản riêng (Sự kiện), không phải D1 hay Sales.
 NHAN_MAC_DINH = "Tài khoản ảo chung (đơn web, điểm chưa khai riêng)"
+NHAN_RIENG_DON = "Tài khoản riêng của từng đơn đặt trước"
 
 # Trạng thái tiền của một bill chuyển khoản.
 TT_DU = "du"        # ngân hàng đã nhận đủ
@@ -98,6 +100,11 @@ def bang_dau(cau_hinh, ten_diem=None):
 			nhan = khoa or "Tài khoản ảo"
 		ra.append({"dau": d, "khoa": khoa, "nhan": nhan})
 		da.add(d)
+	for stk in (cau_hinh or {}).get("rieng_don") or []:
+		d = dau_tk(stk)
+		if d and d not in da:
+			ra.append({"dau": d, "khoa": "@rieng_don", "nhan": NHAN_RIENG_DON})
+			da.add(d)
 	md = dau_tk(((cau_hinh or {}).get("mac_dinh") or {}).get("stk"))
 	if md and md not in da:
 		ra.append({"dau": md, "khoa": "@mac_dinh", "nhan": NHAN_MAC_DINH})
@@ -522,18 +529,20 @@ def ds_bill_ck(ngay=None, diem=""):
 		dm = diem_cua_dong(r.vgb_quay, r.custom_nguon, ma, diem_ds)
 		if d and dm != d:
 			continue
-		nhan = max(flt((theo_ma.get(ma) or {}).get("nhan")), flt((theo_ma.get(ma_tc) or {}).get("nhan")),
+		ro, ro_tc = chiem_sao_ke.phan_ro(theo_ma.get(ma)), chiem_sao_ke.phan_ro(theo_ma.get(ma_tc))
+		nhan = max(flt(ro[0]), flt(ro_tc[0]),
 			flt((theo_don.get(str(r.custom_pancake_display_id or "").strip()) or {}).get("nhan")))
 		# Bill đã ghi sổ là đủ tiền, khỏi hỏi sao kê theo số tham chiếu từng dòng
 		# (v646: điểm Sales có vài chục đơn mỗi ngày).
 		if cint(r.docstatus) == 0 and ma_tc and not bh.RE_MA_BILL.fullmatch(ma_tc):
-			nhan = max(nhan, flt((bh._sepay_theo_tham_chieu(ma_tc) or {}).get("nhan")))
+			nhan = max(nhan, flt((bh._sepay_theo_tham_chieu(ma_tc, so_ngay=bh._so_ngay_do_tien({"posting_date": ngay}, nowdate())) or {}).get("nhan")))
 		tt = TT_DU if cint(r.docstatus) == 1 else trang_thai_tien(nhan, bh._can_ck(r))
 		dem[tt] = dem.get(tt, 0) + 1
 		rows.append({
 			"name": r.name, "ma": ma, "ma_tc": ma_tc, "quay": r.vgb_quay or "", "diem": dm,
 			"gio": str(r.creation or "")[11:16], "tong": flt(r.grand_total),
 			"nhan": nhan, "tt": tt, "ghi_so": cint(r.docstatus),
+			"nhieu_ma": 1 if tt != TT_DU and (ro[2] or ro_tc[2]) else 0,
 			"khach": r.customer_name or "",
 			"vet": str(r.vgb_ghi_chu_doi_soat or "")[-160:],
 		})

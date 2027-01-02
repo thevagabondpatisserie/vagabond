@@ -21,11 +21,16 @@ from datetime import datetime, timedelta
 
 # Trạng thái của một nguồn kiểm. Chỉ "on" được tô xanh.
 ON, LOI, CU, CHUA_CHAY, TAT, THIEU_NGUON, THIEU_QUYEN = "on", "loi", "cu", "chua_chay", "tat", "thieu_nguon", "thieu_quyen"
+# v1229 (anh Việt 30/12/2026 "Lại lỗi nữa nè em"): lỗi vẫn được theo dõi nhưng KHÔNG có việc cho người của tiệm.
+# KY_THUAT: chỉ kỹ thuật xử được. THEO_DOI: từ lúc cập nhật app chưa lặp lại. Màn gom hai loại này vào một dòng thu gọn.
+KY_THUAT, THEO_DOI = "ky_thuat", "theo_doi"
+KHONG_CAN_NGUOI = (KY_THUAT, THEO_DOI)
 CHU_TT = {
 	ON: "Bình thường", LOI: "Đang lỗi", CU: "Số liệu cũ", CHUA_CHAY: "Chưa chạy",
 	TAT: "Đang tắt", THIEU_NGUON: "Chưa kiểm được", THIEU_QUYEN: "Không đủ quyền xem",
+	KY_THUAT: "Kỹ thuật xử lý", THEO_DOI: "Chưa lặp lại",
 }
-MAU_TT = {ON: "g", LOI: "r", CU: "y", CHUA_CHAY: "y", TAT: "x", THIEU_NGUON: "x", THIEU_QUYEN: "x"}
+MAU_TT = {ON: "g", LOI: "r", CU: "y", CHUA_CHAY: "y", TAT: "x", THIEU_NGUON: "x", THIEU_QUYEN: "x", KY_THUAT: "x", THEO_DOI: "x"}
 
 # Mức nặng của sự cố: 1 cần xem, 2 ảnh hưởng một bộ phận, 3 ảnh hưởng bán hàng hoặc tiền.
 NHE, VUA, NANG = 1, 2, 3
@@ -77,10 +82,10 @@ def quan_sat(nguon, trang_thai, pham_vi="", nguyen_nhan="", muc=NHE, so=None, an
 def la_su_co(q):
 	"""Quan sát nào mở sự cố. Tắt chủ động, thiếu quyền, thiếu nguồn KHÔNG mở sự cố (không có gì
 	hỏng để sửa), nhưng cũng không được tính là bình thường trên màn."""
-	return q.get("tt") in (LOI, CU, CHUA_CHAY)
+	return q.get("tt") in (LOI, CU, CHUA_CHAY) + KHONG_CAN_NGUOI
 
 
-_HANG = {LOI: 7, CU: 6, CHUA_CHAY: 5, THIEU_QUYEN: 4, THIEU_NGUON: 3, TAT: 2, ON: 1}
+_HANG = {LOI: 9, CU: 8, CHUA_CHAY: 7, KY_THUAT: 6, THEO_DOI: 5, THIEU_QUYEN: 4, THIEU_NGUON: 3, TAT: 2, ON: 1}
 
 
 def tom_nguon(qs):
@@ -171,10 +176,13 @@ def danh_gia_tac_vu(viec, bay_gio):
 		return THIEU_NGUON
 	if (bay_gio - cuoi) > timedelta(minutes=han_tre(ck)):
 		return CU
+	return LOI if hong_chua_xong(viec) else ON
+
+
+def hong_chua_xong(viec):
+	"""Nhật ký ghi lần hỏng gần nhất mới hơn lần xong gần nhất: bằng chứng hỏng thật."""
 	loi, xong = viec.get("loi_cuoi"), viec.get("xong_cuoi")
-	if loi and (not xong or xong < loi):
-		return LOI
-	return ON
+	return bool(loi and (not xong or xong < loi))
 
 
 # ------------------------------------------------------------ lỗi lặp
@@ -185,12 +193,15 @@ def danh_gia_tac_vu(viec, bay_gio):
 _MO_DUN = re.compile(r"^([a-z][a-z0-9_]{2,40})(?=[:.]|$)|^([a-z][a-z0-9]*_[a-z0-9_]{1,40})(?=\s)")
 # Tiêu đề viết chữ thường của các phần cũ: đưa về đúng nhóm thay vì dồn hết vào "khac".
 _DAU_NHOM = (("Don web", "don_web"), ("Vagabond: Pancake", "don_web"), ("Vagabond: ZNS", "zalo"),
-	("Zalo:", "kenh_zalo"), ("Vagabond: xử HĐĐT", "hddt_cho_xuat"), ("Vagabond: xuất rải", "ban_hang"))
+	("Zalo:", "kenh_zalo"), ("Vagabond: xử HĐĐT", "hddt_cho_xuat"), ("Vagabond: phát hành trong ngày", "hddt_cho_xuat"),
+	("Vagabond: phát hành cuối ngày", "hddt_cho_xuat"), ("Vagabond: bù HĐĐT", "hddt_cho_xuat"),
+	("Vagabond: không gửi được mã xác thực", "zalo"))
 # Tên nghiệp vụ hiện trên màn Hôm nay thay cho mã trơn. Nhóm chưa có tên thì hiện như trước.
 TEN_NHOM = {"ban_hang": "Bán hàng, ghi sổ hoá đơn", "don_web": "Đơn web", "zalo": "Tin Zalo cho khách",
-	"kenh_zalo": "Tin Zalo nội bộ", "hop_thu_khach": "Chat tư vấn khách", "pancake_tin": "Tin nhắn qua Pancake",
+	"kenh_zalo": "Tin Zalo nội bộ", "hop_thu_khach": "Madeleine", "pancake_tin": "Tin nhắn qua Pancake",
 	"chu_ky_cqt": "Hoá đơn mua, tệp XML", "dung_lai_hddt": "Hoá đơn mua, đọc dòng hàng",
 	"hddt_cho_xuat": "Hoá đơn điện tử chờ xuất", "mo_hinh_ai": "Trợ lý AI", "van_don": "Đơn giao hàng",
+	"thong_bao": "Thông báo trên điện thoại, máy tính", "zalo_phat_hanh": "Tin phát hành vào nhóm Zalo",
 	"frappe": "Máy chủ ERPNext", "khac": "Các phần khác"}
 
 
@@ -206,38 +217,185 @@ def nhom_loi(tieu_de):
 	return (m.group(1) or m.group(2)) if m else "khac"
 
 
-def cau_nhom(nhom, cau):
-	"""Câu trên màn Hôm nay, đứng đầu là tên nghiệp vụ của nhóm nếu có."""
-	ten = TEN_NHOM.get(nhom)
-	return "%s: %s%s" % (ten, cau[:1].lower(), cau[1:]) if ten else cau
-
-
 # v904: dòng Frappe tự ghi khi site đang cập nhật (bật chế độ bảo trì lúc deploy): mỗi lần
 # deploy vài trăm dòng, không có gì hỏng để sửa (site 18/12: 268 dòng lúc deploy v902).
 BO_QUA_LOI_LAP = ("Session Stopped",)
+# v1061 (anh Việt 25/12/2026 hỏi "Lỗi gì nữa?"): dòng nằm trong Error Log mà không có gì hỏng. Tin tiến độ
+# ("Nhật ký:", và "xuất rải" ghi trước v1061), và lời máy từ chối đúng luật khi người dùng bấm.
+BO_QUA_DAU = ("Nhật ký:", "Vagabond: xuất rải", "Máy đang tự kéo đơn",
+	"frappe.exceptions.PermissionError: Không được phép in tài liệu đã hủy")
+NGUONG_LE = 30
+
+# v1061: chuyện gì đang xảy ra và ai làm gì, bằng lời nghiệp vụ, cho các lỗi đã biết.
+# (đầu tiêu đề, mức, chuyện, việc cần làm). Việc rỗng: không ai phải làm gì.
+CHUYEN_LOI = (
+	("Zalo: chưa có nhóm nhận", VUA, "có loại tin nội bộ chưa chọn nhóm Zalo nhận nên không ai nhận được",
+		"Quản trị mở Cài đặt lõi và API, mục Nhóm nhận tin, bấm Chọn tin nhận cho đúng nhóm."),
+	("kenh_zalo: tin don hang lot tien", NHE, "có tin mang số tiền, máy đã tự bỏ số tiền trước khi gửi", ""),
+	("Don web: chua gui duoc su kien Meta", VUA, "đơn web chưa báo được sang Meta nên quảng cáo đếm thiếu đơn, đơn của khách không ảnh hưởng",
+		"Quản trị lấy mã Conversions API mới trên Meta, dán vào Cài đặt lõi và API."),
+	("Vagabond: Pancake chan the don web", NHE, "Sổ đơn không nhận thẻ của vài đơn web, đơn vẫn vào đủ",
+		"Sales xem ghi chú của đơn và gắn tay thẻ còn thiếu."),
+	("Vagabond: Pancake tu choi don", NANG, "Sổ đơn từ chối vài đơn web", "Sales kiểm các đơn web mới nhất đã có trong sổ đơn chưa, thiếu thì lên tay."),
+	("chu_ky_cqt: M-Invoice từ chối tải XML", NHE, "M-Invoice không cho tải tệp XML của hoá đơn mua, tệp gửi qua email vẫn vào", ""),
+	("hop_thu_khach: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
+	("pancake_tin: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
+	("doi_chieu_tin:", VUA, "máy đọc lại tin khách trên Facebook, Instagram, Zalo gặp trục trặc, có thể sót tin khách",
+		"Sales mở thẳng ứng dụng của kênh xem có tin chưa trả lời; Kỹ thuật đọc nhật ký lỗi để biết kênh nào."),
+	("thong_bao: gui that bai", VUA, "có máy của nhân viên không nhận được thông báo của app, các máy khác vẫn nhận",
+		"Kỹ thuật đọc nhật ký lỗi để biết máy nào; người dùng máy đó tắt rồi bật lại thông báo ở Cài đặt."),
+	("thong_bao: may chu day ban", NHE, "máy chủ thông báo của Apple, Google hoặc Microsoft bận trong chốc lát", ""),
+	("zalo_phat_hanh: khong doc duoc ban tin", NHE, "chưa đọc được bản tin cập nhật app để gửi vào nhóm Zalo",
+		"Kỹ thuật kiểm bản tin [ĐÃ DEPLOY] của bản đang chạy đã đăng chưa."),
+	("van_don: đơn cũ không đọc được từ sổ đơn", NHE, "có đơn quá ngày giao vẫn để mở mà sổ đơn không trả thông tin nữa",
+		"Sales mở Vận đơn, xem đơn quá ngày giao còn mở, đơn nào giao xong rồi thì chuyển sang Đã giao."),
+	("Zalo giám đốc: chưa", VUA, "có tin Zalo của giám đốc chưa đọc hoặc chưa soạn được, vài phút sau máy thử lại",
+		"Giám đốc mở Hôm nay của giám đốc, phần Tin Zalo chờ trả lời, xem câu báo lỗi ở đó."),
+	("ban_hang: lech tong don Pancake", VUA, "có đơn lệch tổng tiền với hoá đơn", "Sales mở đơn lệch, sửa lại cho khớp số khách trả."),
+	("ban_hang tu ghi so", NANG, "có hoá đơn máy ghi sổ chưa được, nhịp sau máy thử lại",
+		"Quản lý điểm bán xem các đơn chưa ghi sổ được trong ngày và bổ sung chỗ thiếu."),
+	("Vagabond: phát hành trong ngày", NANG, "có hoá đơn điện tử bị từ chối, nhịp sau máy phát hành lại",
+		"Kế toán xem các tờ chưa có số hoá đơn điện tử trong ngày."),
+	("Vagabond: phát hành cuối ngày", NANG, "lượt phát hành hoá đơn điện tử cuối ngày còn tờ chưa ra, máy tự bù mỗi giờ",
+		"Kế toán xem các tờ chưa có số hoá đơn điện tử."),
+	("Vagabond: bù HĐĐT", NANG, "lượt bù hoá đơn điện tử còn tờ chưa ra, giờ sau máy bù tiếp", "Kế toán xem các tờ chưa có số hoá đơn điện tử."),
+	("Vagabond: không gửi được mã xác thực", VUA, "có khách không nhận được mã xác thực", "Sales hỗ trợ khách qua chat nếu khách báo."),
+	("chi_phi_ai: có lượt gọi chưa ghi vào sổ", VUA, "có lượt gọi AI chưa ghi vào sổ Chi phí AI, tiền AI trên sổ đang thấp hơn thật",
+		"Kỹ thuật đọc nhật ký lỗi rồi sửa chỗ ghi sổ; tới lúc đó đối chiếu tiền AI với trang tính tiền của Anthropic."),
+	("Vagabond: ZNS khong gui duoc", VUA, "có tin Zalo cho khách không gửi được", "Sales báo khách qua chat nếu khách hỏi."),
+)
+KHONG_VIEC = "Không ai phải làm gì trên app."
+VIEC_KY_THUAT = "Kỹ thuật đọc nhật ký lỗi rồi báo lại, chưa rõ có ảnh hưởng gì không."
 
 
-def gom_loi_lap(dong, nguong=5):
+def chuyen_loi(tieu_de):
+	"""Số thứ tự trong CHUYEN_LOI của một dòng Error Log, None khi chưa biết đó là chuyện gì."""
+	td = str(tieu_de or "").strip()
+	return next((i for i, c in enumerate(CHUYEN_LOI) if td.startswith(c[0])), None)
+
+
+def _kieu(tieu_de):
+	"""Tiêu đề bỏ số, để cùng một lỗi trên nhiều chứng từ là một kiểu. CHỈ dùng để đếm, không hiện ra màn."""
+	return re.sub(r"\d+", "0", str(tieu_de or "").strip())
+
+
+DAU_THIEU_NHOM = "Zalo: chưa có nhóm nhận"
+# v1229: ai phải làm gì là khai rõ theo từng chuyện, không đoán từ câu chữ (Codex #1255). Chuyện có việc cần làm mà không
+# khai ở đây thì là việc của NGƯỜI trong tiệm và không tự hết nhờ bản mới.
+CHI_KY_THUAT = ("zalo_phat_hanh: khong doc duoc ban tin",)
+# Cần người khi còn đang lặp; bản mới lên mà không lặp nữa thì tin đã tới nơi, không ai phải làm gì.
+HET_NHO_BAN_MOI = (DAU_THIEU_NHOM, "thong_bao: gui that bai")
+
+
+def _ten_tin_thieu(x):
+	"""v1214: nêu tên từng loại tin chưa có nhóm (tên trong danh mục tin của kenh_zalo), để biết phải chọn nhóm cho tin nào."""
+	ds = sorted(x.get("tin") or ())
+	return ": " + ", ".join(ds[:6]) + (" và %d loại khác" % (len(ds) - 6) if len(ds) > 6 else "") if ds else ""
+
+
+def _vo_hai(x):
+	"""v1214: mọi dòng của nhóm đều là chuyện đã biết, mức nhẹ và không ai phải làm gì."""
+	return bool(x["chuyen"]) and sum(x["chuyen"].values()) == x["so"] and all(CHUYEN_LOI[i][1] == NHE and not CHUYEN_LOI[i][3] for i in x["chuyen"])
+
+
+def _viec(x):
+	"""Các chuyện của một nhóm mà người trong tiệm phải làm gì đó: [bản mới lên mà không lặp nữa thì thôi cần người].
+	Chuyện chưa biết là việc của kỹ thuật nên không nằm ở đây."""
+	return [CHUYEN_LOI[i][0] in HET_NHO_BAN_MOI for i in x.get("chuyen", {}) if CHUYEN_LOI[i][3] and CHUYEN_LOI[i][0] not in CHI_KY_THUAT]
+
+
+def cho_ai(x, muc):
+	"""v1229: trạng thái của một nhóm lỗi lặp, tức là ai phải làm gì.
+
+	Mức NẶNG (bán hàng, tiền, hoá đơn) luôn là Đang lỗi, kể cả khi vừa cập nhật app: không được giấu.
+	Còn việc cho người của tiệm (Sales gắn thẻ, sửa đơn lệch, đối chiếu tiền AI) cũng vậy, vì bản mới không sửa hộ dữ liệu
+	đó. Riêng HET_NHO_BAN_MOI (tin chưa có nhóm, máy không nhận thông báo) hết lặp sau cập nhật là thôi nhắc."""
+	if muc >= NANG:
+		return LOI
+	nguoi = _viec(x)
+	if any(not thoi for thoi in nguoi):
+		return LOI
+	if not x.get("sau_ban", True):
+		return THEO_DOI
+	return LOI if nguoi else KY_THUAT
+
+
+# Máy cũ còn chạy nốt vài phút sau lúc ghi bản vá: lỗi trong khoảng này vẫn là của bản cũ.
+PHUT_DOI_BAN = 10
+# Sau khi cập nhật, các lịch chạy dồn lại: trong khoảng này chưa kết luận một lịch là trễ.
+PHUT_CHO_LICH = 30
+
+
+def vua_cap_nhat(moc_ban, bay_gio):
+	return bool(moc_ban) and timedelta(0) <= bay_gio - moc_ban <= timedelta(minutes=PHUT_CHO_LICH)
+
+
+def loi_lap(nhom, x):
+	"""(mức, ảnh hưởng, việc cần làm) của một nhóm trong gom_loi_lap, nói rõ từng chuyện và lần gần nhất."""
+	biet = sorted(x.get("chuyen", {}).items(), key=lambda p: (-CHUYEN_LOI[p[0]][1], -p[1], p[0]))
+	la = x["so"] - sum(n for _, n in biet)
+	cau = ["%s%s (%d lần)" % (CHUYEN_LOI[i][2], _ten_tin_thieu(x) if CHUYEN_LOI[i][0] == DAU_THIEU_NHOM else "", n) for i, n in biet]
+	viec = []
+	for i, _ in biet:
+		if CHUYEN_LOI[i][3] and CHUYEN_LOI[i][3] not in viec:
+			viec.append(CHUYEN_LOI[i][3])
+	muc = max([CHUYEN_LOI[i][1] for i, _ in biet] or [NHE])
+	if la:
+		cau.append(("%d lỗi lẻ khác nhau, chưa rõ nguyên nhân" if x.get("roi") else "%d lỗi chưa rõ nguyên nhân") % la)
+		viec.append(VIEC_KY_THUAT)
+		muc = max(muc, muc_loi_lap(la, x.get("gian_la")))
+	chu = "; ".join(cau)
+	return muc, "%s%s. Lần gần nhất %s." % (chu[:1].upper(), chu[1:], _gio(x.get("cuoi")) or "chưa rõ"), " ".join(viec) or KHONG_VIEC
+
+
+def gom_loi_lap(dong, nguong=5, moc_ban=None):
 	"""dong: [(tieu_de, lan)] của Error Log trong 24 giờ. Trả {nhom: {so, dau, cuoi, gian}} các
 	nhóm có từ `nguong` dòng trở lên (lặp lại, không phải một lần lẻ). Bỏ qua BO_QUA_LOI_LAP.
 
 	v904 (Codex #869): nhóm có dòng giãn của loi_gian (một dòng thay cho cả loạt) thì vẫn là lỗi
-	lặp dù chưa đủ `nguong` dòng, để sự cố không tự đóng chỉ vì máy ghi thưa lại (gian=True)."""
+	lặp dù chưa đủ `nguong` dòng, để sự cố không tự đóng chỉ vì máy ghi thưa lại (gian=True).
+
+	v1061: nhóm chung "khac" chứa lỗi KHÁC nhau của nhiều phần, cộng dồn thì thành "một lỗi lặp 11 lần"
+	không có thật. Nhóm này chỉ tính khi một KIỂU lỗi đủ `nguong` dòng, hoặc cả đống từ NGUONG_LE dòng
+	(roi=True). chuyen: {số thứ tự trong CHUYEN_LOI: số dòng};
+	gian_la: có dòng giãn của lỗi CHƯA có trong CHUYEN_LOI.
+
+	v1214 (anh Việt 29/12/2026 "xử hết lỗi sự cố trong màn"): nhóm chỉ gồm chuyện đã biết là vô hại, không ai phải làm gì
+	(M-Invoice không cho tải XML, khách chưa lấy được tên) thì không mở sự cố khi dưới NGUONG_LE dòng: để đó thẻ không bao
+	giờ hết và che mất lỗi thật. Từ NGUONG_LE dòng trở lên là bất thường nên vẫn báo. Nhật ký lỗi vẫn còn đủ dòng.
+
+	v1229 moc_ban: lúc cập nhật app gần nhất. sau_ban=True khi còn dòng của bản đang chạy; không biết mốc hay không biết
+	giờ của dòng thì coi là của bản đang chạy."""
 	from vagabond.loi_gian import la_dong_gian
 
 	g = {}
 	for tieu_de, lan in dong or ():
-		if str(tieu_de or "").strip() in BO_QUA_LOI_LAP:
+		td = str(tieu_de or "").strip()
+		if td in BO_QUA_LOI_LAP or td.startswith(BO_QUA_DAU):
 			continue
 		n = nhom_loi(tieu_de)
-		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False})
+		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False, "gian_la": False, "roi": False, "chuyen": {}, "kieu": {}, "tin": set(), "sau_ban": False})
 		x["so"] += 1
+		x["sau_ban"] = x["sau_ban"] or not (moc_ban and lan) or lan > moc_ban + timedelta(minutes=PHUT_DOI_BAN)
 		x["gian"] = x["gian"] or la_dong_gian(tieu_de)
+		c, k = chuyen_loi(td), _kieu(td)
+		if td.startswith(DAU_THIEU_NHOM + " tin "):
+			x["tin"].add(td[len(DAU_THIEU_NHOM + " tin "):])
+		if c is not None:
+			x["chuyen"][c] = x["chuyen"].get(c, 0) + 1
+		elif la_dong_gian(tieu_de):
+			x["gian_la"] = True
+		x["kieu"][k] = x["kieu"].get(k, 0) + 1
 		if lan and (x["dau"] is None or lan < x["dau"]):
 			x["dau"] = lan
 		if lan and (x["cuoi"] is None or lan > x["cuoi"]):
 			x["cuoi"] = lan
-	return {k: v for k, v in g.items() if v["so"] >= nguong or v["gian"]}
+	x = g.get("khac")
+	if x and max(x["kieu"].values()) < nguong:
+		x["roi"] = True
+		if x["so"] < NGUONG_LE:
+			del g["khac"]
+	return {k: v for k, v in g.items() if (v["so"] >= nguong or v["gian"]) and not (_vo_hai(v) and v["so"] < NGUONG_LE)}
 
 
 def muc_loi_lap(so, gian=False):
@@ -273,7 +431,7 @@ SO_NGAY_BANH_CU = 7
 
 
 def danh_gia_ton_banh_cu(dong, bay_gio, so_ngay=SO_NGAY_BANH_CU):
-	"""dong: [{"ma", "kho", "sl", "gt", "cuoi"}] các dòng tồn dương của bánh tươi, cuoi là ngày
+	"""dong: [{"ma", "ten", "kho", "sl", "gt", "cuoi"}] các dòng tồn dương của bánh tươi, cuoi là ngày
 	nhập xuất cuối ở kho đó. None là không đọc được (THIẾU NGUỒN, không xanh). Trả một quan sát:
 	có dòng để quá so_ngay ngày là LỖI, kèm số dòng, giá trị và các kho."""
 	if dong is None:
@@ -295,9 +453,16 @@ def danh_gia_ton_banh_cu(dong, bay_gio, so_ngay=SO_NGAY_BANH_CU):
 		return quan_sat("ton_banh_cu", ON)
 	gt = sum(float(d.get("gt") or 0) for d in cu)
 	kho = sorted({str(d.get("kho") or "").replace(" - TV", "") for d in cu})
+	# v1229: nêu tên bánh, số cái, kho để người kiểm kê đi thẳng tới chỗ, không phải mở báo cáo tồn đi tìm.
+	theo_mon = {}
+	for d in sorted(cu, key=lambda d: (-float(d.get("sl") or 0), str(d.get("kho") or ""))):
+		theo_mon.setdefault(d.get("ten") or d.get("ma") or "chưa rõ tên", []).append("%g ở %s" % (float(d["sl"]), str(d.get("kho") or "").replace(" - TV", "")))
+	mon = ["%s (%s)" % (t, ", ".join(ds)) for t, ds in list(theo_mon.items())[:3]]
+	if len(theo_mon) > 3:
+		mon.append("%d món khác" % (len(theo_mon) - 3))
 	return quan_sat("ton_banh_cu", LOI, nguyen_nhan="ton_ao", muc=VUA, so=len(cu),
 		anh_huong="%d dòng bánh tươi còn tồn quá %d ngày không nhập xuất (khoảng %s đồng) ở %s: "
-			"tồn ảo làm giá trị kho và lãi lỗ sai." % (len(cu), so_ngay, "{:,.0f}".format(gt).replace(",", "."), ", ".join(kho)),
+			"%s. Tồn ảo làm giá trị kho và lãi lỗ sai." % (len(cu), so_ngay, "{:,.0f}".format(gt).replace(",", "."), ", ".join(kho), "; ".join(mon)),
 		hanh_dong="Kế toán kiểm kê các kho này, đưa dòng bánh không còn thật về 0 bằng phiếu Kiểm kê; "
 			"rồi tìm khâu chuyển kho hay trừ bán bị sót.")
 
@@ -323,11 +488,14 @@ def hop_nhat(cu, q, bay_gio):
 		moi.update({"trang_thai": MO, "het_luc": None, "lan_dau": bay_gio, "muc": q["muc"],
 			"so_lan_tai_phat": int(cu.get("so_lan_tai_phat") or 0) + 1})
 		return moi, "tai_phat"
-	if q["muc"] > int(cu.get("muc") or 0):
-		moi["muc"] = q["muc"]
-		return moi, "nang"
-	moi["muc"] = max(int(cu.get("muc") or 0), q["muc"])
-	return moi, "giu"
+	# v1061: mức là mức của lượt này, nhẹ đi thì hạ (trước giữ mức cao nhất, thẻ đỏ mãi). Nặng lại đúng
+	# mức đã báo thì nen_bao không báo lần nữa (muc_da_bao).
+	moi["muc"] = q["muc"]
+	if q["tt"] in KHONG_CAN_NGUOI:
+		moi["can_xem"] = 0
+	# v1229: từ chỗ không cần ai làm thành cần người làm cũng là nặng lên.
+	can_nguoi = cu.get("tt") in KHONG_CAN_NGUOI and q["tt"] not in KHONG_CAN_NGUOI
+	return moi, "nang" if can_nguoi or q["muc"] > int(cu.get("muc") or 0) else "giu"
 
 
 def tu_dong(cu, doc_duoc, bay_gio):
@@ -360,9 +528,10 @@ def nguon_doc_duoc(qs_cua_nguon, pham_vi=None):
 def nen_bao(viec, cu=None, moi=None):
 	"""Chỉ gắn nhãn Mới (cần giám đốc xem) khi mới phát sinh, nặng lên hoặc tái phát. "giu" và
 	"het" không báo. Đã báo đúng mức này rồi (hai tiến trình cùng thấy, tải lại) thì không báo lại."""
-	if viec not in ("mo", "nang", "tai_phat"):
+	if viec not in ("mo", "nang", "tai_phat") or (moi or {}).get("tt") in KHONG_CAN_NGUOI:
 		return False
-	da = int((cu or {}).get("muc_da_bao") or 0) if viec == "nang" else 0
+	# v1229: từ chỗ không cần ai làm thành cần người thì luôn báo, dù mức đó đã báo từ trước (Codex #1255).
+	da = int((cu or {}).get("muc_da_bao") or 0) if viec == "nang" and (cu or {}).get("tt") not in KHONG_CAN_NGUOI else 0
 	return int((moi or {}).get("muc") or 0) > da
 
 
@@ -397,7 +566,8 @@ def dong_man(sc, bay_gio):
 	"""Một dòng sự cố cho màn: ảnh hưởng, bộ phận, số trường hợp, lần thành công gần nhất, thời
 	gian tồn, việc cần làm, màn mở. Không có tên khách, nội dung thư hay log thô."""
 	ng = sc.get("nguon")
-	return {"khoa": sc.get("khoa"), "ten": TEN_NGUON.get(ng, ng), "pham_vi": sc.get("pham_vi") or "",
+	ten = (TEN_NHOM.get(sc.get("pham_vi")) if ng == "loi_lap" else None) or TEN_NGUON.get(ng, ng)
+	return {"khoa": sc.get("khoa"), "ten": ten, "pham_vi": sc.get("pham_vi") or "",
 		"tt": sc.get("tt"), "chu_tt": CHU_TT.get(sc.get("tt"), ""), "muc": int(sc.get("muc") or NHE),
 		"chu_muc": CHU_MUC.get(int(sc.get("muc") or NHE), ""), "bo_phan": BO_PHAN_NGUON.get(ng, ""),
 		"so": sc.get("so"), "anh_huong": sc.get("anh_huong") or "", "hanh_dong": sc.get("hanh_dong") or "",
@@ -427,9 +597,11 @@ def cho_man(su_co_mo, nguon_tt, lan_quet, bay_gio, da_dong_24h=0, hen_gio_tat=Fa
 		da_xem = bool(hen_gio_da_xem) and (not lan_quet or hen_gio_da_xem >= lan_quet)
 		su_co_mo.append(dict(HEN_GIO_TAT, lan_dau=lan_quet, can_xem=0 if da_xem else 1))
 	xep = sorted(su_co_mo, key=lambda s: (-int(s.get("muc") or NHE), s.get("lan_dau") or bay_gio))
-	ds = [dong_man(s, bay_gio) for s in xep]
+	tat_ca = [dong_man(s, bay_gio) for s in xep]
+	ds = [d for d in tat_ca if d["tt"] not in KHONG_CAN_NGUOI]
+	ky_thuat = [d for d in tat_ca if d["tt"] in KHONG_CAN_NGUOI]
 	nguon_tt = dict(nguon_tt or {})
-	chua_kiem = [{"ma": m, "ten": TEN_NGUON.get(m, m), "chu_tt": CHU_TT.get(nguon_tt.get(m), "Chưa kiểm lượt nào")}
+	chua_kiem = [{"ma": m, "ten": TEN_NGUON.get(m, m), "chu_tt": "Cất ở kho ngoài" if (m, nguon_tt.get(m)) == ("sao_luu", TAT) else CHU_TT.get(nguon_tt.get(m), "Chưa kiểm lượt nào")}
 		for m, _, _, _ in NGUON if m != "may_kiem" and nguon_tt.get(m) in (None, THIEU_NGUON, THIEU_QUYEN, TAT)]
 	chua_kiem += [{"ma": m, "ten": t, "chu_tt": "Chưa nối nguồn"} for m, t, _ in CHUA_NOI]
 	if mk == CU or any(d["muc"] >= NANG for d in ds):
@@ -441,5 +613,5 @@ def cho_man(su_co_mo, nguon_tt, lan_quet, bay_gio, da_dong_24h=0, hen_gio_tat=Fa
 	else:
 		tong = "g"
 	return {"tong": tong, "may_kiem": mk, "chu_may_kiem": CHU_TT[mk], "lan_quet": _gio(lan_quet),
-		"quet_cach": _ton(lan_quet, bay_gio), "su_co": ds, "chua_kiem": chua_kiem, "da_dong_24h": int(da_dong_24h or 0),
+		"quet_cach": _ton(lan_quet, bay_gio), "su_co": ds, "ky_thuat": ky_thuat, "chua_kiem": chua_kiem, "da_dong_24h": int(da_dong_24h or 0),
 		"so_moi": len([d for d in ds if d["moi"]]), "chip": CHIP_TONG[tong]}

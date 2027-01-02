@@ -169,9 +169,9 @@ def _dat_giam():
 	la("gọi lại không cộng dồn", (si.discount_amount, si.vgb_giam_ud), (50000.0, 20000.0))
 	u.dat_giam(si, 0)
 	la("bỏ thì về đúng phần khác", (si.discount_amount, si.vgb_giam_ud), (30000.0, 0.0))
-	la("không quá tổng còn lại", u.dat_giam(si, 999999), 155000.0)
+	la("không quá tổng còn lại sau giảm tay; điểm nhường, bên gọi hạ sau", u.dat_giam(si, 999999), 165000.0)
 	si.append("items", {"item_code": "NUTR00021", "qty": 1, "rate": 45000})
-	la("vừa thêm món chưa lưu: tổng tính từ dòng", u.dat_giam(si, 999999), 200000.0)
+	la("vừa thêm món chưa lưu: tổng tính từ dòng", u.dat_giam(si, 999999), 210000.0)
 
 
 # ------------------------------------------------------------- chạm hệ
@@ -281,7 +281,7 @@ def _nap_pos_chot():
 		if isinstance(n, ast.FunctionDef) and n.name in ("pos_chot", "_giam_tu_diem", "_giam_rieng"):
 			n.decorator_list = []
 			exec(compile(ast.Module(body=[n], type_ignores=[]), "ban_hang.py", "exec"), gl)
-	gl.update(_kiem_quyen_ban=lambda: None, _nan_pt_tai_cho=lambda si: None, _otp_la_sep=lambda: False, _pos_lay=None,
+	gl.update(cua_tinh_tien=types.SimpleNamespace(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q), _kiem_quyen_ban=lambda: None, _nan_pt_tai_cho=lambda si: None, _otp_la_sep=lambda: False, _pos_lay=None,
 		_otp_kiem=lambda *a: (_ for _ in ()).throw(AssertionError("không được đòi OTP")))
 	return m
 

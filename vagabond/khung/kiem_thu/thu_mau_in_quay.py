@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 # -*- coding: utf-8 -*-
 """Mau in an tai quay: nhan vien chinh duoc noi dung ban in.
 
@@ -177,7 +178,7 @@ def _():
 def _():
 	src = _js("02-trang-chu.js")
 	dung("có thẻ trong Cài đặt", "'CDMU')" in src)
-	dung("có trong nhóm Cài đặt", "'CDMI', 'CDMU'" in src)
+	dung("có trong nhóm Cài đặt", all(k in next(n for n in bo_cuc() if n['k'] == 'KHAC')['keys'] for k in ('CDMI','CDMU')))
 	dung("có đường dẫn ngắn", "'mau-in': 'CDMU'," in src)
 	dung("bấm vào thì mở màn", "if (k === 'CDMU') return go(scrMauIn);" in src)
 	man = _js("36-mau-in.js")
@@ -231,21 +232,22 @@ def _():
 	# Bam "In lai" mot to bill la chuyen thuong: giay ket, to bill mo chu,
 	# khach xin them mot to. Nhung mon nuoc da pha xong tu lan dau; phieu ra
 	# lan nua la quay bar pha them mot ly khong ai goi.
+	# v1272: máy chủ nhớ món đã ra phiếu theo từng bill (phieu_mon.lay), thay sổ
+	# localStorage của từng máy. Sổ cũ chỉ còn đọc cho bill in trước v1272.
+	# Hành vi: hanh_vi/phieu_mon_1272.js.
 	src = _js("10-bill-quay.js")
-	dung("có phép nhớ tờ đã in", "function posPmDaIn(" in src)
-	dung("có phép ghi nhớ", "function posPmGhiNho(" in src)
-	dung("ghi nhớ sau khi in xong", "posPmGhiNho(d.bill || d.name || '');" in src)
-	# Nho qua tai trang: thu ngan F5 giua ca la bien mat sach, ma to bill cu
-	# van con do de bam in lai.
-	dung("nhớ ở localStorage", "localStorage.getItem(POS_PM_KHOA)" in src)
-	dung("không cho phình mãi", "while (ds.length > 300) ds.shift();" in src)
+	dung("in kèm đi qua phần chưa in", "await posPhieuMonMoi(d, pmW, 1);" in src)
+	dung("phần chưa in do máy chủ trả", "vagabond.phieu_mon.lay" in src)
+	dung("sổ cũ của máy vẫn đọc", "localStorage.getItem(POS_PM_KHOA)" in src)
+	dung("không ghi thêm sổ cũ", "localStorage.setItem(POS_PM_KHOA" not in src)
 
 
 @ca("in kèm: nút bấm tay vẫn in được mọi lúc, không bị cái chặn kia chặn")
 def _():
 	# Duong ra khi giay ket hay phieu bay mat.
 	src = _js("10-bill-quay.js")
-	dung("nút tay vẫn gọi thẳng", "posInPhieuMon(pbBillObj());" in src)
+	dung("nút tay vẫn gọi", "posPhieuMonMoi(pbBillObj());" in src)
+	dung("đã in hết thì hỏi rồi vẫn in được", "'In lại cả bill'" in src)
 	# Goi khong kem tham so thi ham tu mo cua so nhu cu.
 	dung("thiếu cửa sổ thì tự mở",
 		"(wSan === undefined || wSan === null)" in src)
@@ -271,7 +273,7 @@ def _():
 	src = _js("10-bill-quay.js")
 	doan = src.split("async function posInBill(d) {")[1].split("\n}\n")[0]
 	i_bill = doan.index("await inTo('hoa_don'")
-	i_pm = doan.index("await posInPhieuMon(d, pmW, 1);")
+	i_pm = doan.index("await posPhieuMonMoi(d, pmW, 1);")
 	la("phiếu in sau bill", i_bill < i_pm, True)
 	dung("bọc try để lỗi phiếu không kéo theo", "} catch (e) {" in doan)
 	dung("báo rõ cho thu ngân biết mà bấm tay",

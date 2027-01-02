@@ -19,6 +19,9 @@ theo BTP sẵn (không còn theo Đủ decor) trừ các đơn chưa làm của 
 còn một, hai ngày thì bếp kịp decor từ vỏ. Ngày mai vẫn theo phiếu. Đủ decor chỉ
 còn là số theo dõi của bếp, không chặn web. Một phép con_btp cho thẻ web, cửa
 nhận đơn, cửa giữ hàng và bảng Kiểm bánh (so_web_ba_ngay).
+
+v1096 (anh Việt chọn 27/12/2026): từ ngày thứ tư tới ngày cuối của cài đặt, web nhận
+tối đa một số bánh mỗi cỡ một ngày (dat_xa_web). Ba ngày tới giữ nguyên.
 """
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -230,8 +233,35 @@ def chan_dat_truoc_ngay_xa(hang, ten_dat_truoc, ng):
     for h in hang or []:
         ma = h.get("variation_id")
         if ma in ten_dat_truoc:
-            nhac.append("%s là bánh đặt trước, nhận trong 3 ngày tới. Cần nhận ngày %s "
-                        "quý khách nhắn Zalo cho chúng tôi." % (ten_dat_truoc[ma], ng.strftime("%d/%m/%Y")))
+            nhac.append("%s là bánh đặt trước, nhận trong 3 ngày tới, chưa nhận cho ngày %s. "
+                        "Quý khách vui lòng chọn ngày nhận sớm hơn." % (ten_dat_truoc[ma], ng.strftime("%d/%m/%Y")))
+    return nhac
+
+
+def _kiem_xa(hang, ten, ng, nay, dong_btp):
+    """Câu nhắc cho bánh đặt trước nhận từ ngày thứ tư (dat_xa_web): trong khoảng mở thì theo
+    trần mỗi mã một ngày; ngoài khoảng, hay bánh không nhận xa, thì nhắc như trước."""
+    from vagabond import dat_xa_web, giu_ton_web
+
+    ch = dat_xa_web.cau_hinh()
+    cuoi = dat_xa_web.ngay_cuoi(ch, nay)
+    if not cuoi:
+        return chan_dat_truoc_ngay_xa(hang, ten, ng)
+    nhan = dat_xa_web.ma_nhan(dong_btp, nay, ch)
+    nhac = chan_dat_truoc_ngay_xa([h for h in hang if h["variation_id"] not in nhan], ten, ng)
+    hang = [h for h in hang if h["variation_id"] in nhan]
+    if ng > cuoi:
+        return nhac + ["%s nhận đặt trước tới hết ngày %s. Quý khách vui lòng chọn ngày nhận sớm hơn."
+                       % (nhan[m]["ten"], cuoi.strftime("%d/%m/%Y")) for m in dict.fromkeys(h["variation_id"] for h in hang)]
+    # v1100: bánh có nhận xa nhưng menu tháng này không chọn.
+    khong = [h for h in hang if not dat_xa_web.tran_ngay(nhan, h["variation_id"], ng)]
+    nhac += ["%s chưa nhận đặt trước cho ngày %s. Quý khách vui lòng chọn ngày nhận khác." % (nhan[m]["ten"], ng.strftime("%d/%m/%Y"))
+             for m in dict.fromkeys(h["variation_id"] for h in khong)]
+    hang = [h for h in hang if h not in khong]
+    if hang:
+        giu = dat_xa_web.da_giu(ng, ng).get(ng.isoformat()) or {}
+        thieu, _dong = giu_ton_web.tinh(hang, {m: (dat_xa_web.tran_ngay(nhan, m, ng), v["ten"]) for m, v in nhan.items()}, giu)
+        nhac += giu_ton_web._cau_thieu(thieu, ng)
     return nhac
 
 
@@ -279,14 +309,16 @@ def kiem(hang, ngay):
             if h["variation_id"] in ten_dt and h["variation_id"] not in ton:
                 ton[h["variation_id"]] = (0, ten_dt[h["variation_id"]])
     elif ng > mai:
-        # v671, v675: bánh đặt trước thường nhận tới ngày thứ ba. Xa hơn chỉ còn
-        # bánh làm theo mẻ (đã xét ở trên) và món của đợt (bên gọi đã bỏ ra).
+        # v671, v675: bánh đặt trước thường nhận tới ngày thứ ba. v1096: xa hơn theo
+        # trần mỗi ngày (dat_xa_web), ngoài khoảng mở thì chỉ còn bánh làm theo mẻ
+        # (đã xét ở trên) và món của đợt (bên gọi đã bỏ ra).
         if not hang:
             return nhac_rf
-        ten = {d.ma_hang: (d.ten_banh or d.ma_hang) for d in (frappe.get_single("BTP Banh O").dong or [])}
+        dong_btp = frappe.get_single("BTP Banh O").dong or []
+        ten = {d.ma_hang: (d.ten_banh or d.ma_hang) for d in dong_btp}
         for m, (_n, t) in (_ton_phieu(mai) or {}).items():
             ten.setdefault(m, t)
-        return list(nhac_rf) + chan_dat_truoc_ngay_xa(hang, ten, ng)
+        return list(nhac_rf) + _kiem_xa(hang, ten, ng, nay, dong_btp)
     else:
         ton = _ton_phieu(ng)
         # F21-4: chưa có phiếu Kiểm bánh của ngày nhận là chưa biết tồn, nhận như cũ.

@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 # -*- coding: utf-8 -*-
 """Kiểm thử nút Lên đơn tặng và các sửa màn Tặng quà khách VIP (v709, #644).
 
@@ -279,7 +280,7 @@ def _man_hinh():
 	la("ô chọn mẫu có dòng Thêm mẫu lời chúc", "label: 'Thêm mẫu lời chúc'" in js and "vagabond.tang_qua.luu_mau" in js, True)
 	la("dịp trong ô chọn mẫu có dấu", "(dm.ten_dip || {})[x.dip]" in js, True)
 	la("ba bộ lọc: trạng thái, nhóm khách và Của tôi, ngày giao, gom trong hàng chip gọn (v952)",
-		"locGon([{ ten: 'Trạng thái', html: chip }, { ten: 'Nhóm khách', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim" in js, True)
+		"locGon([{ ten: 'Trạng thái', tap: tq.loc === 'tat_ca' ? '' : tq.loc || '', html: chip }, { ten: 'Nhóm khách', tap: tq.nhom || '', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim" in js, True)
 	la("nút Lên đơn tặng lưu phiếu trước rồi mới gọi máy chủ", js.index("await tqLuu(p, 0, 1)") < js.index("api('vagabond.tang_qua_don.len_don'"), True)
 	la("không ô select, không ô gõ giờ giao tự do", ("<select" in js, "tqGioGiao" in js), (False, False))
 	chip = js[js.index("var TQ_CHIP = ["):js.index("function tqCauNganSach(")]
@@ -290,11 +291,10 @@ def _man_hinh():
 @ca("v709 #644: ô Tặng quà khách VIP nằm ở phân hệ Bán hàng, không còn ở Khách hàng & Marketing (anh Việt 02/12/2026)")
 def _phan_he():
 	js = _doc(BEP, "02-trang-chu.js")
-	bh = js[js.index("k: 'BH', ten: 'Bán hàng'"):js.index("k: 'KHG', ten: 'Khách hàng & Marketing'")]
-	khg = js[js.index("k: 'KHG', ten: 'Khách hàng & Marketing'"):]
-	khg = khg[:khg.index("  },")]
-	la("thanh bên Bán hàng có TQV ở keys và ở một nhóm", bh.count("'TQV'"), 2)
-	la("thanh bên Khách hàng & Marketing không còn TQV", khg.count("'TQV'"), 0)
+	bh = next(n for n in bo_cuc() if n['k']=='BH')
+	khg = next(n for n in bo_cuc() if n['k']=='KHG')
+	la('TQV ở keys và đúng một nhóm', int('TQV' in bh['keys']) + sum('TQV' in n['keys'] for n in bh['nhom']), 2)
+	la('Khách hàng không còn TQV', 'TQV' in khg['keys'], False)
 	la("trang chủ chỉ còn MỘT ô Tặng quà khách VIP", js.count("card('🎁', 'Tặng quà khách VIP'"), 1)
 	the = js.index("card('🎁', 'Tặng quà khách VIP'")
 	la("ô đứng trong khối Bán hàng của trang chủ", js.index('<div class="sec">Bán hàng</div>') < the

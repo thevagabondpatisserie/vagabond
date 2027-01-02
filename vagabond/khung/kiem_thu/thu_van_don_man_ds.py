@@ -193,8 +193,9 @@ def _doi_du_lieu_phai_tai_lai():
 def _o_tim_giu_con_tro():
 	than = _than(VD, "var oq = document.getElementById('vdQ');", "var btq =")
 	dung("co cho mot nhip roi moi ve", "}, 220);" in than)
-	dung("focus lai o tim", "i2.focus();" in than)
-	dung("dat lai vi tri con tro", "i2.setSelectionRange(vt, vt);" in than)
+	# v1048: frame() giu nguyen o dang go nen con tro khong mat, man khong tu focus lai nua
+	# (focus lai lam ban phim telex dut chu). Hanh vi: thu_o_go_giu_1048.
+	dung("khong tu focus lai o tim", ".focus(" not in than and "setSelectionRange" not in than)
 
 
 # ------------------------------------------------ Chip dấu hiệu, cắt ngang tab
@@ -222,7 +223,7 @@ def _chip_khong_con_trang_thai():
 def _chip_dau_hieu():
 	than = _than(VD, "function vdNhomDau()", "function vdNhomKenh(ds)")
 	for k in ("@cod_chua", "@cod", "@goc_huy", "@tre", "@chua_gio",
-		"@goi", "@anh", "@dc", "@lanh"):
+		"@goi", "@anh", "@lanh"):
 		dung("con chip %s" % k, "k: '%s'" % k in than)
 	# COD da thu ma chua doi soat la tien dang nam ngoai tiem, phai loc ra
 	# duoc bang mot cai bam.

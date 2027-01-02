@@ -50,17 +50,18 @@ def _don(cac_id=()):
     return list({r.name:r for r in rows}.values())
 
 
-def gop_giu(rows):
+def gop_giu(rows, ca_da_dem=False):
     """{ngày nguồn iso: {mã: số}} suất đơn web đang giữ mà nhịp đếm Kiểm bánh chưa có. THUẦN.
 
     v719 (Loan Anh báo 04/12/2026, Obon còn 1 trên thẻ mà gửi đơn bị chặn): MỘT
     phép cho cửa giữ hàng (kiem_va_giu, đọc dưới khoá) và mọi số hiển thị (thẻ
     bánh, bảng BTP: chua_dem, đọc không khoá). Đơn đã được nhịp đếm tính
-    (da_dem) thì số trên phiếu đã trừ nó, không trừ lần hai."""
+    (da_dem) thì số trên phiếu đã trừ nó, không trừ lần hai. `ca_da_dem`: đếm cả
+    các đơn đó, cho trần mỗi ngày của ngày xa (dat_xa_web), vì trần không đọc phiếu."""
     ra = {}
     for d in rows or []:
         b = json.loads(d.snapshot or '{}').get(O) or {}
-        if not b or b.get('da_dem'):
+        if not b or (b.get('da_dem') and not ca_da_dem):
             continue
         ng = datetime.fromisoformat(str(b.get('ngay_nguon') or d.ngay_nhan)).date().isoformat()
         m = ra.setdefault(ng, {})
@@ -128,12 +129,15 @@ def kiem_va_giu(hang, ngay):
     v675: ngày kia và ngày thứ ba giữ theo số còn nhận chung của ba ngày tới, trừ
     suất các đơn web ba ngày tới mà nhịp đếm chưa có, vì các đơn đó cùng ăn vào
     một nguồn. v677: nguồn là BTP sẵn (ton_don_web.con_btp, cùng phép với thẻ
-    web), trước đó là Đủ decor. Xa hơn không giữ (ton_don_web chặn)."""
+    web), trước đó là Đủ decor. Từ ngày thứ tư tới ngày cuối của cài đặt giữ theo
+    trần mỗi mã một ngày (kiem_va_giu_xa); xa hơn nữa là hết chỗ, như ton_don_web chặn."""
     if not ngay or not str(ngay).strip():
         return [], None
     ng = datetime.fromisoformat(str(ngay)).date()
     nay = hom_nay()
-    if not nay <= ng <= nay + timedelta(days=SO_NGAY_DAT_TRUOC):
+    if ng > nay + timedelta(days=SO_NGAY_DAT_TRUOC):
+        return kiem_va_giu_xa(hang, ng, nay)
+    if ng < nay:
         return [], None
     khoa()
     ton = {}
@@ -174,9 +178,38 @@ def kiem_va_giu(hang, ngay):
     # v719: cùng phép gop_giu, giu_cho_ngay với thẻ bánh trên web (chua_dem).
     giu = giu_cho_ngay(gop_giu(_don()), ng, nay)
     thieu, dong = tinh(hang,ton,giu)
-    nhac = ['%s ngày %s chỉ còn %s cái, quý khách đang chọn %s cái.' %
+    return _cau_thieu(thieu, ng), {'dong':dong,'da_dem':False} if dong else None
+
+
+def _cau_thieu(thieu, ng):
+    return ['%s ngày %s chỉ còn %s cái, quý khách đang chọn %s cái.' %
         (ten,ng.strftime('%d/%m/%Y'),con,so) for ten,con,so in thieu]
-    return nhac, {'dong':dong,'da_dem':False} if dong else None
+
+
+def kiem_va_giu_xa(hang, ng, nay):
+    """Từ ngày thứ tư tới ngày cuối: trần mỗi mã một ngày nhận (dat_xa_web, 27/12/2026).
+
+    Đếm các đơn web khác của đúng ngày đó SAU khoa(), nên hai khách cùng đặt chiếc
+    cuối thì chỉ một đơn qua. Khối giữ cùng dạng với ba ngày tới: khi ngày nhận vào
+    ba ngày tới, các phép sẵn có tự trừ đơn này vào BTP sẵn và phiếu."""
+    from vagabond import dat_xa_web
+    khoa()
+    # Đọc cài đặt CÓ KHOÁ (Codex #1078): màn Kiểm bánh có thể vừa hạ trần hay đóng ngày xa
+    # sau khi cửa ngoài đã cho qua. Đóng rồi thì trần là 0 (v1100: menu tháng vừa duyệt cũng nằm trong khối này), không phải bỏ kiểm.
+    ch = dat_xa_web.cau_hinh(khoa=True)
+    mo = dat_xa_web.trong_khoang(ng, nay, ch)
+    from vagabond import refill
+    btp = frappe.db.sql("""select ma_hang,ten_banh,so_btp,so_decor,so_refill,refill_tu,refill_den,refill_dot from `tabBTP Banh O Dong`
+        where parent='BTP Banh O' and parenttype='BTP Banh O' for update""", as_dict=True)
+    rf = refill.hieu_luc_web(btp, nay)
+    nhan = dat_xa_web.ma_nhan(btp, nay, ch)
+    # Bánh đặt trước không được nhận xa thì hết chỗ ngày này (như ton_don_web).
+    ton = {str(d.ma_hang): (dat_xa_web.tran_ngay(nhan, str(d.ma_hang), ng) if mo else 0,
+            (nhan.get(str(d.ma_hang)) or {}).get("ten") or d.ten_banh or d.ma_hang)
+        for d in btp if not refill.ngay_cua_refill(rf, str(d.ma_hang), ng)}
+    giu = dat_xa_web.da_giu(ng, ng, khoa=True).get(ng.isoformat()) or {}
+    thieu, dong = tinh(hang, ton, giu)
+    return _cau_thieu(thieu, ng), {'dong': dong, 'da_dem': False} if dong else None
 
 
 def giu_refill_cho(rows, ids, rf, ngay=None):

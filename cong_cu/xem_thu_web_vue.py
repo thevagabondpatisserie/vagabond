@@ -258,6 +258,26 @@ def mua_noel():
 		'sot_moi_banh': mua_vu_web.SOT_MOI_BANH}
 
 
+MP_HOP = {'ma': 'TETHOP01', 'tu': 5, 'ten': 'Hộp Tết Thử', 'km': 7}
+
+
+def mua_tet():
+	"""v1043: mùa Tết GIẢ, hộp quà mượn lịch nhận của loại Panettone. Gọi hang_theo_mua?vgb_mua=tet."""
+	d = mua_noel()
+	from vagabond import mua_vu_web
+	mon = [{'ma': 'TETHOP01', 'ten': 'Hộp Tết Thử', 'gia': 820000, 'con': 40, 'het': 0, 'anh': d['mon'][0]['anh'], 'la_hop': 0, 'ruot': '',
+		'nhom': 'Hộp Tết Thử', 'nhan_size': 'Hộp 9 bánh', 'loai': 'panettone'}]
+	nhom = mua_vu_web.gom_nhom(mon)
+	nhom[0]['kem_theo'] = []  # Marketing chọn không ghi đồ kèm, như site
+	# v1135: nhiều ảnh, thẻ vị có hình, mô tả nhiều dòng, miễn phí giao theo số hộp.
+	A = '/assets/vagabond/web_order/'
+	nhom[0].update(anhs=[d['mon'][0]['anh'], A + 'og-banh.jpg', A + 'croquembouche.jpg'], mo_ta='Dòng một.\nDòng hai.\n\nĐoạn hai.',
+		tang=['Vị thử một', 'Vị thử hai'], vi_hinh=[
+			{'ten': 'Bánh Thử Một', 'luong': '2 bánh, 35 g mỗi bánh', 'mo_ta': 'Vỏ vàng, nhân thử', 'anh': A + 'vi-hop-tet/dua.webp'},
+			{'ten': 'Bánh Thử Hai', 'luong': '1 bánh, 40 g', 'mo_ta': '', 'anh': A + 'vi-hop-tet/sakura.webp'}])
+	return dict(d, ten_mua='Tết (thử)', mien_phi_hop=MP_HOP, mon=mon, nhom=nhom, sot=[], ten_loai=mua_vu_web.ten_loai_mua(mon))
+
+
 QUAY = {'cap_nhat': '2026-10-11 09:41:00', 'quay': [
 	{'ma': 'TCV', 'ten': 'Trần Cao Vân', 'dia_chi': '9 Trần Cao Vân', 'mon': [
 		{'ma': 'TEST1', 'ten': 'Biscotti', 'nhom': 'Bánh nhẹ', 'con': 12, 'gia': 90000, 'anh': '/assets/vagabond/web_order/anh-bia.png'}]},
@@ -288,7 +308,7 @@ GY = {'bat': 1, 'toi_da': 4, 'thanh_mien_phi': 1, 'mon': [
 	{'ma': 'BACF00008', 'ten': 'Bánh Canelé', 'anh': A + 'anh-bia.png', 'gia': 65000, 'ly_do_vn': 'Giòn thơm, để được nhiều ngày', 'ghim': 0},
 	{'ma': 'BANU00015', 'ten': 'Bánh Plain Croissant, Full size', 'anh': A + 'og-banh.jpg', 'gia': 60000, 'ly_do_vn': 'Croissant bơ cho bữa sáng', 'ghim': 0}]}
 CAP_QUAY = {'bat': 1, 'toi_da': 4, 'nguong': 3, 'thanh_mien_phi': 1, 'mien_phi_tu': 500000, 'ghim': [], 'hom_nay': '2026-11-17',
-	'ly_do_nhom': {'Đồ uống': ['Uống kèm cho hợp', ''], 'Bánh trên tủ': ['Bánh còn trên tủ hôm nay', '']},
+	'ly_do_nhom': {'Đồ uống': ['Dùng chung nâng vị', ''], 'Bánh trên tủ': ['Bánh còn trên tủ hôm nay', '']},
 	'cap': [{'mon_goc': '', 'nhom_goc': 'Bánh lạnh', 'mon_goi_y': 'NUCF00007', 'ly_do_vn': 'Caramel muối hợp kem béo', 'uu_tien': 10},
 		{'mon_goc': '', 'nhom_goc': 'Bánh lạnh', 'mon_goi_y': 'NUTR00017', 'ly_do_vn': 'Trà lài thanh vị bánh kem', 'uu_tien': 20},
 		{'mon_goc': '', 'nhom_goc': 'Bánh lạnh', 'mon_goi_y': 'NUMC00008', 'ly_do_vn': 'Matcha đắng nhẹ cân vị ngọt', 'uu_tien': 30}]}
@@ -341,6 +361,8 @@ def tra_loi_get(phuong, q):
 				{'cm': 16, 'ma': 'BAWC00140', 'gia': 880000, 'con': 3, 'con_mai': 0, 'con_xa': 3}]}]})
 		return TON
 	if phuong == 'hang_theo_mua':
+		if 'vgb_mua=tet' in (q or ''):
+			return mua_tet()
 		return mua_noel() if (os.environ.get('VGB_MUA') == 'noel' or 'vgb_mua=noel' in (q or '')) else MUA
 	if phuong == 'con_tren_quay_web':
 		return QUAY

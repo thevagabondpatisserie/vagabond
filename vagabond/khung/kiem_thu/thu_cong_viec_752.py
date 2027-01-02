@@ -39,22 +39,22 @@ def _r(name, nv, **k):
 
 def _v(**k):
 	v = {"name": "VC-1", "trang_thai": cv.CHUA, "han_den": "2026-12-08 22:30:00", "chan_ra": 1, "cho_muon": 1, "phat_muon": 1, "tien_muon": 20000,
-		"phat_khong": 1, "tien_khong": 50000, "nhan_vien": "", "nv_xong": "", "cach": "chung", "ten_viec": "Tắt đèn"}
+		"phat_khong": 1, "tien_khong": 50000, "nhan_vien": "", "nv_xong": "", "cach": "chung", "ten_viec": "Tắt đèn", "cau_hinh": "q1"}
 	v.update(k)
 	return v
 
 
-@ca("v752 cài đặt: mặc định bật chặn Ra ca, mức đạt 8, giữ video 30 ngày; 0 là 0, ô ngoài khoảng về mặc định")
+@ca("v752 cài đặt: mức đạt 8, giữ video 30 ngày; 0 là 0, ô ngoài khoảng về mặc định")
 def _cai_dat():
 	cd = cv.lay_cai_dat({})["cai_dat"]
-	la("mặc định", (cd["chan_ra"], cd["muc_dat"], cd["giu_video_ngay"], cd["bao_khong"]), (1, 8, 30, 1))
-	cd = cv.lay_cai_dat({"cai_dat": {"chan_ra": 0, "muc_dat": 0, "giu_video_ngay": 999}})["cai_dat"]
-	la("0 giữ là 0", (cd["chan_ra"], cd["muc_dat"]), (0, 0))
+	la("mặc định", (cd["chan_dem"], cd["muc_dat"], cd["giu_video_ngay"], cd["bao_khong"]), (1, 8, 30, 1))
+	cd = cv.lay_cai_dat({"cai_dat": {"chan_dem": 0, "muc_dat": 0, "giu_video_ngay": 999}})["cai_dat"]
+	la("0 giữ là 0", (cd["chan_dem"], cd["muc_dat"]), (0, 0))
 	la("999 ngày về mặc định", cd["giu_video_ngay"], 30)
 	loi, _x = cv.kiem_khoi({"cai_dat": {"muc_dat": 11}}, {}, DM, "2026-12-08")
 	dung("mức 11 bị chặn: " + loi, "từ 0 tới 10" in loi)
-	loi, x = cv.kiem_khoi({"cai_dat": {"muc_dat": 0, "chan_ra": False}}, {}, DM, "2026-12-08")
-	la("lưu 0 và False", (loi, x["cai_dat"]["muc_dat"], x["cai_dat"]["chan_ra"]), ("", 0, 0))
+	loi, x = cv.kiem_khoi({"cai_dat": {"muc_dat": 0, "chan_dem": False}}, {}, DM, "2026-12-08")
+	la("lưu 0 và False", (loi, x["cai_dat"]["muc_dat"], x["cai_dat"]["chan_dem"]), ("", 0, 0))
 
 
 @ca("v752 cấu hình: mã danh mục kiểm lại ở đường ghi, giao theo nhân viên luôn là việc riêng, khung giờ đủ hai đầu, tiền trong trần")
@@ -159,12 +159,13 @@ def _tinh():
 	la("không chấp nhận", (t["k"], t["diem"], t["vi_pham"], t["tien"]), ("khong_nhan", 0, 1, 50000))
 
 
-@ca("v752 chặn Ra ca (1A): Chưa làm chặn; Đã xong, Xong muộn, Không làm được đều mở; công tắc chung tắt hay cấu hình không chặn thì thôi")
+@ca("v752 chặn Ra ca (1A): Chưa làm chặn; Đã xong, Xong muộn, Không làm được đều mở; việc Chỉ nhắc thì thôi")
 def _chan():
-	ds = [_v(name="a", ten_viec="Tắt đèn"), _v(name="b", trang_thai=cv.XONG), _v(name="c", trang_thai=cv.KHONG), _v(name="d", chan_ra=0, ten_viec="Lau kính")]
-	la("chỉ việc chưa làm có chặn", [v["name"] for v in cv.con_chan(ds, {"chan_ra": 1})], ["a"])
-	la("công tắc chung tắt", cv.con_chan(ds, {"chan_ra": 0}), [])
-	cau = cv.cau_chan(cv.con_chan(ds, {"chan_ra": 1}))
+	ds = [_v(name="a", ten_viec="Tắt đèn"), _v(name="b", trang_thai=cv.XONG), _v(name="c", trang_thai=cv.KHONG), _v(name="d", cau_hinh="q2", ten_viec="Lau kính")]
+	qt = [{"ma": "q1", "chan_ra": 1}, {"ma": "q2", "chan_ra": 0}]
+	la("chỉ việc chưa làm có chặn", [v["name"] for v in cv.con_chan(ds, qt)], ["a"])
+	la("đổi sang Chỉ nhắc, Tắt hay việc đã xoá thì thôi giữ ngay, dù dòng việc đã giao lúc còn khoá", [cv.con_chan(ds, x) for x in ([{"ma": "q1", "chan_ra": 0}], [{"ma": "q1", "chan_ra": 1, "hoat_dong": 0}], [])], [[], [], []])
+	cau = cv.cau_chan(cv.con_chan(ds, qt))
 	dung("câu nói số việc, tên việc và cách gỡ: " + cau, "Còn 1 việc" in cau and "Tắt đèn" in cau and "Không làm được" in cau)
 	nhieu = [_v(name=str(i), ten_viec="Việc %d" % i) for i in range(5)]
 	dung("năm việc rút gọn", "và 2 việc nữa" in cv.cau_chan(nhieu))
@@ -188,7 +189,7 @@ def _kiem_ra_ca():
 		cv.dam_bao = lambda ds, c: da_dung.extend(ds)
 		cv.viec_cua_dong = lambda r: viec.get(r, [])
 		cv.frappe.throw = nem
-		cv.cai_dat = lambda: {"cai_dat": {"chan_ra": 1}}
+		cv.cai_dat = lambda: cv.lay_cai_dat({"cai_dat": {"chan_dem": 0}, "quy_tac": [{"ma": "q1", "ten": "Q", "hoat_dong": 1, "chan_ra": 1}]})
 		try:
 			cv.kiem_ra_ca(["r1", "r2"])
 			dung("còn việc chặn phải ném lỗi", False)
@@ -197,7 +198,7 @@ def _kiem_ra_ca():
 		la("dựng việc còn thiếu trước khi đọc", da_dung, ["r1", "r2"])
 		cv.kiem_ra_ca(["r2"])
 		cv.kiem_ra_ca([])
-		cv.cai_dat = lambda: {"cai_dat": {"chan_ra": 0}}
+		cv.cai_dat = lambda: cv.lay_cai_dat({"cai_dat": {"chan_dem": 0}, "quy_tac": [{"ma": "q1", "ten": "Q", "hoat_dong": 1, "chan_ra": 0}]})
 		cv.kiem_ra_ca(["r1"])
 		dung("Không làm được, rỗng, công tắc tắt đều cho ra", True)
 	finally:
@@ -279,7 +280,7 @@ def _noi_tiep():
 	for x in viec["L1"]:
 		x.update({"han_tu": None, "bang_chung": "", "ho_ten_xong": "", "ly_do": ""})
 	try:
-		cv.cai_dat = lambda: {"cai_dat": {"chan_ra": 1}, "quy_tac": []}
+		cv.cai_dat = lambda: {"cai_dat": {"chan_dem": 0}, "quy_tac": [{"ma": "q1", "ten": "Q", "hoat_dong": 1, "chan_ra": 1}]}
 		cv.dam_bao = lambda ds, c=None: 0
 		cv.viec_cua_dong = lambda r, chuc_vu=None: viec.get(r["name"], [])
 		the = cv.cho_cua_toi(None, [n["ca"], n["ca2"]], "2026-12-08 21:00:00")

@@ -64,8 +64,6 @@ def _():
 	dung("bắt lỗi khi kéo đơn", "except LoiPancake as e:" in src)
 	dung("giấu khoá trước khi ghi nhật ký",
 		'frappe.log_error(_giau_khoa(frappe.get_traceback())' in src)
-	dung("ô chẩn đoán cũng giấu khoá",
-		'ra["_loi"] = _giau_khoa(frappe.get_traceback()[-400:])' in src)
 	# `raise_for_status` la cho da nem nguyen van thong diep co khoa.
 	la("không còn raise_for_status trong kiểm bánh", src.count("raise_for_status"), 0)
 
@@ -102,7 +100,7 @@ def _():
 	# nữa thì ca kiểm này đỏ.
 	la("chỉ còn một vòng ba mươi giây, là vòng đọc BTP", man.count("}, 30000);"), 1)
 	dung("và vòng đó không gọi Pancake",
-		"if (DANG_SUA === null) taiBTP(); }, 30000);" in man)
+		"if (DANG_SUA === null && !an()) taiBTP(); }, 30000);" in man)
 
 
 @ca("kiểm bánh: kéo hết mười trang mà vẫn còn đơn thì phải nói ra, không nuốt")

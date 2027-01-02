@@ -3,9 +3,10 @@
 Y anh Viet: cho MOI nhan vien di kiem hang moi ngay de khong bi don viec cuoi
 thang. Hai rang buoc anh chot:
 
-1. Nhan vien chi DEM va chot phieu; MOI dieu chinh ton kho deu phai qua quan
-   ly duyet (trang thai "Cho duyet" -> quan ly ghi so). Server chan them mot
-   lop: chi Stock Manager moi tao duoc Stock Reconciliation.
+1. Phieu kiem ke lap tay: nhan vien chi DEM va chot; dieu chinh ton kho qua
+   quan ly duyet (trang thai "Cho duyet" -> quan ly ghi so). Phieu Dem hom nay
+   cua bep thi KHONG qua duyet nua: chot la vao so luon (anh Viet 26/12/2026,
+   v1085, xem `chot_dem_hang_ngay`).
 2. May tu chia lich xoay vong, nhan vien mo app la thay hom nay dem gi, khong
    phai tu nghi - trong thang di het mot vong kho, hang dat tien dem day hon.
 
@@ -18,7 +19,7 @@ Cach chia hang (kieu ABC theo gia tri ton):
 """
 
 import frappe
-from frappe.utils import cint, flt, getdate, nowdate
+from frappe.utils import add_days, cint, flt, getdate, nowdate
 
 VAI_DEM = {
 	"System Manager",
@@ -87,6 +88,36 @@ def _ton_theo_kho(kho):
 	)
 
 
+# v1284 (anh Viet chon 31/12/2026 "Đếm trước món sổ vô lý"): so kho bep ghi con nhieu hon ca luong nhan
+# trong SO_NGAY_NHAN ngay thi may tuong bep con du, khong dien san mon do vao phieu dieu chuyen.
+SO_NGAY_NHAN = 30
+
+
+def _da_nhan(kho, cac_ma, hom_nay):
+	"""Ma hang -> luong da vao kho trong SO_NGAY_NHAN ngay. Phieu kiem ke khong phai hang ve."""
+	if not cac_ma:
+		return {}
+	return {r["ma"]: flt(r["sl"]) for r in frappe.db.sql(
+		"""
+		select item_code as ma, sum(actual_qty) as sl
+		from `tabStock Ledger Entry`
+		where is_cancelled = 0 and actual_qty > 0 and voucher_type != 'Stock Reconciliation'
+		  and item_code in %s and warehouse = %s and posting_date >= %s
+		group by item_code
+		""",
+		(tuple(cac_ma), kho, str(add_days(hom_nay, -SO_NGAY_NHAN))),
+		as_dict=True,
+	)}
+
+
+def ton_vo_ly(ton, da_nhan, so_ngay_chua_dem):
+	"""THUAN: ton so cao vo ly: nhieu hon ca luong nhan 30 ngay qua. `so_ngay_chua_dem` None la chua dem
+	bao gio. Moi dem trong 30 ngay thi so la so dem that, khong day len nua, de mon khac toi luot."""
+	if so_ngay_chua_dem is not None and so_ngay_chua_dem < SO_NGAY_NHAN:
+		return False
+	return flt(da_nhan) > 0 and flt(ton) > flt(da_nhan)
+
+
 def _xep_hang(ds):
 	"""Gan hang A/B/C cho tung ma theo gia tri ton luy ke."""
 	ds = sorted(ds, key=lambda x: flt(x.get("gia_tri")), reverse=True)
@@ -120,6 +151,9 @@ def lich_kho(kho, gioi_han=None):
 	ds = _xep_hang(_ton_theo_kho(kho))
 	lan_cuoi = _ngay_dem_gan_nhat(kho)
 
+	# Chi kho bep: Kho tong giu hang du tru nen ton cao hon luong nhan la binh thuong.
+	nhan = _da_nhan(kho, [x["ma"] for x in ds], hom_nay) if la_kho_bep_dem(kho) else {}
+
 	den_han = []
 	for x in ds:
 		ngay = lan_cuoi.get(x["ma"])
@@ -132,10 +166,12 @@ def lich_kho(kho, gioi_han=None):
 			x["ngay_dem_cuoi"] = str(ngay) if ngay else ""
 			x["qua_han"] = qua_han
 			x["chu_ky"] = chu_ky
+			x["vo_ly"] = ton_vo_ly(x.get("sl"), nhan.get(x["ma"]), (hom_nay - ngay).days if ngay else None)
 			den_han.append(x)
 
-	# Qua han lau nhat len truoc; cung muc thi hang dat tien truoc.
-	den_han.sort(key=lambda x: (-x["qua_han"], -flt(x.get("gia_tri"))))
+	# Mon so vo ly len truoc, mon dat truoc. Con lai: qua han lau nhat truoc, cung muc thi hang dat truoc.
+	# Khong tra dau `vo_ly` ra ngoai: nguoi dem khong duoc biet so may dang nghi mon nao.
+	den_han.sort(key=lambda x: (0, 0, -flt(x.get("gia_tri"))) if x["vo_ly"] else (1, -x["qua_han"], -flt(x.get("gia_tri"))))
 	chon = den_han[:gioi_han]
 	return {
 		"kho": kho,
@@ -169,6 +205,12 @@ def tao_phieu_hom_nay(kho=None, gioi_han=None):
 	dung nhung ma den han, di dem roi dien so.
 	"""
 	_duoc_dem()
+	return _tao_phieu_lich(kho, gioi_han)
+
+
+def _tao_phieu_lich(kho, gioi_han=None, may_chia=False):
+	"""`may_chia`: chi nut Dem hom nay truyen. Dau ghi thang vao CSDL sau insert,
+	cung giao dich, vi hook `giu_dau_may_chia` xoa dau tren moi duong luu khac."""
 	lich = lich_hom_nay(kho, gioi_han)
 	if not lich["dong"]:
 		return {"ok": 0, "ly_do": "Hôm nay kho này không có mã nào đến hạn đếm."}
@@ -195,6 +237,8 @@ def tao_phieu_hom_nay(kho=None, gioi_han=None):
 	doc.so_mon = len(doc.items)
 	doc.flags.ignore_permissions = True
 	doc.insert(ignore_permissions=True)
+	if may_chia:
+		doc.db_set("vgb_may_chia", 1, update_modified=False)
 	frappe.db.commit()
 	return {"ok": 1, "name": doc.name, "so_mon": doc.so_mon}
 
@@ -210,6 +254,9 @@ def tao_phieu_hom_nay(kho=None, gioi_han=None):
 MOI_NGAY_BEP = 10
 TIEN_TO_KHO_BEP = ("Baker", "Pastry", "Kho Lab")
 GHI_CHU_LICH = "Máy chia lịch xoay vòng ngày %s"
+# 30/12/2026: phiếu tự mở khi có người xin thêm bao bì bánh mùa (nen_dat.py). Không khoá nhập xuất và chụp
+# lại tồn lúc chốt như phiếu trên, nhưng qua duyệt mới ghi sổ.
+GHI_CHU_BAO_BI = "Đếm bao bì trước khi đặt thêm, ngày %s"
 
 
 def la_phieu_dem_hang_ngay(ghi_chu):
@@ -219,7 +266,75 @@ def la_phieu_dem_hang_ngay(ghi_chu):
 	san xuat, dieu chuyen, nhan hang binh thuong; khoa thi lenh san xuat cua
 	dung cac ma do bi chan tu luc bam "Dem hom nay" toi khi quan ly ghi so.
 	Phieu kiem ke thuong (lap tay ca kho) van khoa nhu cu."""
-	return str(ghi_chu or "").startswith(GHI_CHU_LICH.split("%s")[0])
+	return str(ghi_chu or "").startswith((GHI_CHU_LICH.split("%s")[0], GHI_CHU_BAO_BI.split("%s")[0]))
+
+
+def la_dem_bao_bi(ghi_chu):
+	"""THUAN: phieu dem bao bi banh mua do may mo."""
+	return str(ghi_chu or "").startswith(GHI_CHU_BAO_BI.split("%s")[0])
+
+
+def tu_ghi_so_duoc(doc):
+	"""THUAN: phieu nay chot xong la vao so luon, khong cho ai duyet.
+
+	Anh Viet 26/12/2026: "mấy cái phiếu kiểm kê hàng ngày thì cứ kiểm là sẽ vào
+	hệ thống luôn, không cần phải kế toán duyệt". Chi phieu may chia cho kho
+	nguyen lieu cua bep; phieu lap tay (ca kho, ton dau ky) van qua duyet.
+
+	Kho tong 307 vao cung duong nay (anh Viet 26/12/2026, 20:53).
+
+	Quyen vao so dua tren dau `vgb_may_chia` do may chu giu, khong dua tren ghi
+	chu: ghi chu ai co quyen sua phieu cung go duoc (Codex #1058)."""
+	return bool(cint(doc.get("vgb_may_chia")) and la_phieu_dem_hang_ngay(doc.get("ghi_chu"))
+		and la_kho_dem_ngay(doc.get("kho")))
+
+
+def giu_dau_may_chia(doc, method=None):
+	"""Dau may chia chi `_tao_phieu_lich` dat. Phieu moi luon bat dau khong co
+	dau; phieu cu giu dau dang nam trong CSDL. Doi kho, doi ngay, hay nguoi
+	khong duoc dem kho do luu phieu thi mat dau, phieu qua duyet nhu lap tay."""
+	cu = doc.get_doc_before_save()
+	# Codex #1191: "Đã ghi sổ" chi `_ghi_so` dat, sau khi so kho da doi that. Luu thang trang thai nay
+	# la mo khoa Ra ca ma khong co phieu dieu chinh, khong ai biet.
+	if doc.get("trang_thai") == "Đã ghi sổ" and (not cu or cu.get("trang_thai") != "Đã ghi sổ") \
+			and frappe.flags.get("vgb_kk_dang_ghi_so") != doc.get("name"):
+		frappe.throw("Phiếu kiểm kê chỉ sang Đã ghi sổ khi bấm Chốt phiếu hoặc Ghi sổ vào phần mềm.")
+	giu = cu and cint(cu.get("vgb_may_chia")) and cu.get("kho") == doc.get("kho") \
+		and str(cu.get("ngay_kiem")) == str(doc.get("ngay_kiem")) and duoc_dem_kho(doc.get("kho"))
+	doc.vgb_may_chia = 1 if giu else 0
+	if giu:
+		con = {r.get("item_code") for r in doc.get("items") or []}
+		bo = [r.get("item_name") or r.get("item_code") for r in cu.get("items") or [] if r.get("item_code") not in con]
+		if bo:
+			frappe.throw("Phiếu Đếm hôm nay không bỏ bớt món: %s. Trong kho hết sạch thì nhập 0." % ", ".join(bo[:3]))
+		# Vao trang thai da dem tu bat ky dau, ke ca khoi phuc phieu da huy (Codex #1143).
+		if doc.get("trang_thai") in TRANG_THAI_DA_DEM and cu.get("trang_thai") not in TRANG_THAI_DA_DEM:
+			phai_dem_du(doc)
+
+
+def phai_dem_du(doc):
+	"""Phieu Dem hom nay chot xong la duoc Ra ca, nen con mon chua nhap so thi khong chot."""
+	chua = [r.get("item_name") or r.get("item_code") for r in doc.get("items") or [] if not cint(r.get("da_dem"))]
+	if chua:
+		frappe.throw("Còn %d món chưa nhập số: %s. Đếm đủ rồi chốt. Trong kho hết sạch thì nhập 0."
+			% (len(chua), ", ".join(chua[:3]) + (" và %d món nữa" % (len(chua) - 3) if len(chua) > 3 else "")))
+
+
+LECH_LA = 10
+
+
+def so_dem_la(dong):
+	"""THUAN: mon da dem gap 10 lan hoac chua bang 1/10 ton so, thuong la go
+	nham kg voi gram. Chi de HOI LAI nguoi dem truoc khi vao so, khong chan.
+	Dem bang 0 la bep het hang that, khong hoi."""
+	ra = []
+	for r in dong or []:
+		sl, ton = flt(r.get("so_luong")), flt(r.get("ton_he_thong"))
+		if not cint(r.get("da_dem")) or sl <= 0 or ton <= 0:
+			continue
+		if sl >= ton * LECH_LA or sl * LECH_LA <= ton:
+			ra.append({"ten": r.get("item_name") or r.get("item_code") or "", "sl": sl, "dvt": r.get("dvt") or ""})
+	return ra
 
 
 def moc_dem(doc_or_luc):
@@ -267,42 +382,114 @@ def la_kho_bep_dem(ten):
 	return t.startswith(TIEN_TO_KHO_BEP) and "Thành phẩm" not in t
 
 
-def kho_bep():
+def la_kho_dem_ngay(ten):
+	"""THUAN: kho co phieu Dem hom nay: kho nguyen lieu cua ba bep va Kho tong
+	307 (anh Viet 26/12/2026)."""
+	from vagabond.kho_san_xuat import KHO_GOC
+
+	return la_kho_bep_dem(ten) or ten == KHO_GOC
+
+
+def duoc_dem_kho(kho):
+	"""Kho tong 307 chi bo phan Kho, nguoi duoc gan giu kho do, hoac nguoi ghi so
+	duoc moi dem. Kho bep nhu cu. Man hinh hoi cung luat nay o `kkCanEditWh`."""
+	from vagabond import viec_can_lam, zalo_rieng
+	from vagabond.kho_san_xuat import KHO_GOC
+
+	if kho != KHO_GOC or duoc_duyet():
+		return True
+	return zalo_rieng.ten_phong_ban(viec_can_lam._bo_phan()) == "Kho" or kho in viec_can_lam._kho_cua()
+
+
+def _can_dem_kho(kho):
+	if not duoc_dem_kho(kho):
+		frappe.throw("Kho tổng 307 do bộ phận Kho đếm và chốt số.")
+
+
+def kho_dem_ngay():
 	ds = frappe.get_all("Warehouse", filters={"is_group": 0, "disabled": 0}, pluck="name", order_by="name asc")
-	return [k for k in ds if la_kho_bep_dem(k)]
+	return [k for k in ds if la_kho_dem_ngay(k)]
+
+
+def ten_noi_dem(kho):
+	"""THUAN: ten tren the va tin sang: "Bếp Pastry", "Kho tổng 307"."""
+	ten = str(kho or "").split(" - ")[0].strip()
+	if not la_kho_bep_dem(kho):
+		return ten
+	return "Bếp " + (ten[4:] if ten.startswith("Kho ") else ten)
+
+
+def kho_dem_cua_phong(phong_ban, ds_kho):
+	"""THUAN: phong ban nay dem kho nao trong cac kho co phieu Dem hom nay.
+	"Bếp Baker - TV" dem kho cua Bep Baker, "Sonneto Lab" dem Kho Lab, "Kho" dem Kho tong."""
+	from vagabond.kho_san_xuat import KHO_GOC
+	from vagabond.zalo_rieng import ten_phong_ban
+
+	pb = ten_phong_ban(phong_ban)
+	if not pb:
+		return None
+	for kho in ds_kho:
+		ten = ten_noi_dem(kho)
+		if pb == ("Kho" if kho == KHO_GOC else ten) or (la_kho_bep_dem(kho) and pb == "Sonneto " + ten[4:]):
+			return kho
+	return None
+
+
+def viec_dem_cua_toi(bo_phan_hs, ds_ngay_ca):
+	"""Viec "Đếm 10 món" cua nguoi dang dang nhap truoc khi Ra ca (anh Viet 28/12/2026: "đưa
+	luôn vào việc phải làm nếu không làm thì không được check out"). Mot nguoi trong bo phan dem la
+	ca bo phan xong. None la khong co viec nay: viec Dem hom nay dang tat, ca khong phai cua hom nay
+	(phieu cua hom qua khong mo lai duoc), kho khong co mon den han, hay tai khoan khong co quyen dem
+	(khong giu nguoi lai vi viec ho khong lam duoc)."""
+	from vagabond import viec_can_lam, viec_tu_dong
+
+	ngay = nowdate()
+	if ngay not in [str(x)[:10] for x in ds_ngay_ca] or not VAI_DEM & set(frappe.get_roles()) or not viec_tu_dong.bat("dem_hom_nay"):
+		return None
+	ds = kho_dem_ngay()
+	# Phong ban tren tai khoan truoc: nguoi lam o Lab co ho so nhan su ghi Bep Pastry.
+	kho = kho_dem_cua_phong(viec_can_lam._bo_phan(), ds) or kho_dem_cua_phong(bo_phan_hs, ds)
+	if not kho or not duoc_dem_kho(kho):
+		return None
+	p = _phieu_hom_nay(kho, ngay)
+	if p:
+		return {"kho": kho, "ten": ten_noi_dem(kho), "so_mon": cint(p.get("so_mon")), "da_dem": cint(p.get("da_dem")),
+			"xong": 1 if p.get("trang_thai") in TRANG_THAI_DA_DEM else 0}
+	so = len(lich_kho(kho, MOI_NGAY_BEP)["dong"])
+	return {"kho": kho, "ten": ten_noi_dem(kho), "so_mon": so, "da_dem": 0, "xong": 0} if so else None
 
 
 def _phieu_hom_nay(kho, ngay):
-	"""Phieu may chia cua kho trong ngay, chua huy. Dem lai so mon da dem."""
+	"""Phieu may chia cua kho trong ngay, chua huy. Dem lai so mon da dem. Loc theo dau
+	`vgb_may_chia` may chu dat: phieu lap tay chep dung ghi chu khong mo khoa Ra ca (Codex #1143)."""
 	r = frappe.db.sql("""select p.name, p.trang_thai, p.so_mon,
 			(select count(*) from `tabChi Tiet Kiem Ke` c where c.parent = p.name and c.parenttype = 'Phieu Kiem Ke'
 				and c.da_dem = 1) da_dem
 		from `tabPhieu Kiem Ke` p
-		where p.kho = %s and p.ngay_kiem = %s and p.ghi_chu = %s and p.trang_thai != 'Đã huỷ'
+		where p.kho = %s and p.ngay_kiem = %s and p.ghi_chu = %s and p.vgb_may_chia = 1 and p.trang_thai != 'Đã huỷ'
 		order by p.creation asc limit 1""", (kho, ngay, GHI_CHU_LICH % ngay), as_dict=True)
 	return r[0] if r else None
 
 
 def the_dem_hom_nay(kho, phieu, so_den_han):
 	"""THUAN: mot the tren man Kiem ke cho mot kho bep."""
-	ten = str(kho or "")
-	if ten.startswith("Kho "):
-		ten = ten[4:]
-	ten = ten.split(" - ")[0].strip()
+	ten = ten_noi_dem(kho)
 	if phieu:
-		return {"kho": kho, "bep": ten, "phieu": phieu.get("name"), "trang_thai": phieu.get("trang_thai"),
+		return {"kho": kho, "ten": ten, "phieu": phieu.get("name"), "trang_thai": phieu.get("trang_thai"),
 			"so_mon": cint(phieu.get("so_mon")), "da_dem": cint(phieu.get("da_dem")), "so_den_han": cint(so_den_han)}
-	return {"kho": kho, "bep": ten, "phieu": "", "trang_thai": "", "so_mon": min(MOI_NGAY_BEP, cint(so_den_han)),
+	return {"kho": kho, "ten": ten, "phieu": "", "trang_thai": "", "so_mon": min(MOI_NGAY_BEP, cint(so_den_han)),
 		"da_dem": 0, "so_den_han": cint(so_den_han)}
 
 
 @frappe.whitelist()
 def ds_dem_hom_nay():
-	"""Man Kiem ke: moi kho bep mot the "Dem hom nay"."""
+	"""Man Kiem ke: moi kho mot the "Dem hom nay"; Kho tong chi hien voi nguoi dem duoc."""
 	_duoc_dem()
 	ngay = nowdate()
 	ra = []
-	for kho in kho_bep():
+	for kho in kho_dem_ngay():
+		if not duoc_dem_kho(kho):
+			continue
 		p = _phieu_hom_nay(kho, ngay)
 		den_han = 0
 		if not p:
@@ -320,9 +507,10 @@ def mo_phieu_hom_nay(kho=None):
 
 	Khoa dong kho truoc khi doc, de hai nguoi bam cung luc khong ra hai phieu."""
 	_duoc_dem()
-	if not la_kho_bep_dem(kho) or kho not in kho_bep():
-		frappe.throw("Kho này không thuộc danh sách đếm hằng ngày của bếp.")
-	# Codex #527 vòng 5: kho_bep() vừa đọc thường nên MariaDB REPEATABLE READ đã
+	if not la_kho_dem_ngay(kho) or kho not in kho_dem_ngay():
+		frappe.throw("Kho này không thuộc danh sách đếm hằng ngày.")
+	_can_dem_kho(kho)
+	# Codex #527 vòng 5: kho_dem_ngay() vừa đọc thường nên MariaDB REPEATABLE READ đã
 	# chụp ảnh số liệu. Kết thúc giao dịch đọc (chưa ghi gì) rồi mới xin khoá, để
 	# lần đọc phiếu sau khoá thấy phiếu người bấm trước vừa tạo và commit.
 	frappe.db.commit()
@@ -331,7 +519,7 @@ def mo_phieu_hom_nay(kho=None):
 	p = _phieu_hom_nay(kho, ngay)
 	if p:
 		return {"ok": 1, "name": p["name"], "so_mon": cint(p.get("so_mon")), "co_san": 1}
-	return tao_phieu_hom_nay(kho, MOI_NGAY_BEP)
+	return _tao_phieu_lich(kho, MOI_NGAY_BEP, may_chia=True)
 
 
 # ---------------------------------------------------- goi y tai khoan (v561)
@@ -391,6 +579,10 @@ def _doc_nho():
 def tk_goi_y(kho=None, dau_ky=0):
 	"""Man ghi so phieu kiem ke hoi tai khoan goi y."""
 	_duoc_dem()
+	return _tk_goi_y(kho, dau_ky)
+
+
+def _tk_goi_y(kho, dau_ky=0):
 	cong_ty = frappe.db.get_single_value("Global Defaults", "default_company")
 	mac_dinh = frappe.db.get_value("Company", cong_ty, "stock_adjustment_account") or ""
 	tam = frappe.db.get_value("Account", {"company": cong_ty, "account_type": "Temporary", "is_group": 0}, "name") or ""
@@ -410,7 +602,9 @@ def nho_tk(kho=None, tk=None, dau_ky=0):
 	if not tk or not frappe.db.exists("Account", {"name": tk, "is_group": 0}):
 		frappe.throw("Tài khoản %s không có trong hệ thống tài khoản." % (tk or ""))
 	moi = ghi_nho_tk(_doc_nho(), kho, cint(dau_ky), tk)
-	frappe.db.set_default(KHOA_NHO_TK, json.dumps(moi, ensure_ascii=False))
+	from vagabond import ghi_moc
+
+	ghi_moc.ghi(KHOA_NHO_TK, json.dumps(moi, ensure_ascii=False), ghi_moc.MAC_DINH)
 	return {"ok": 1}
 
 
@@ -443,6 +637,15 @@ TRUONG_MOI = {
 				"Thời điểm máy chụp tồn sổ của các mã trong phiếu. Chênh lệch "
 				"đếm ra là chênh lệch so với thời điểm này."
 			),
+		},
+		{
+			"fieldname": "vgb_may_chia",
+			"insert_after": "vgb_chup_luc",
+			"label": "Phiếu máy chia Đếm hôm nay",
+			"fieldtype": "Check",
+			"read_only": 1,
+			"no_copy": 1,
+			"description": "Máy tự đặt khi bếp bấm Đếm hôm nay. Phiếu có dấu này chốt xong là vào sổ kho luôn.",
 		},
 	],
 	"Chi Tiet Kiem Ke": [
@@ -565,12 +768,17 @@ def mo_phieu(name):
 	_duoc_dem()
 	doc = frappe.get_doc("Phieu Kiem Ke", name)
 	quan_ly = _la_quan_ly()
-	hien = kho_sap.duoc_thay_ton_so(doc.trang_thai, quan_ly)
+	# v1185: phieu Dem hom nay che voi MOI nguoi khi dang dem. Thu kho co vai Stock Manager,
+	# tinh la quan ly, nen truoc day nguoi dem Kho tong thay san so may roi go theo.
+	# Phieu da huy mo lai dem tiep duoc nen cung che (Codex #1191).
+	hien = kho_sap.duoc_thay_ton_so(doc.trang_thai, quan_ly and not tu_ghi_so_duoc(doc) and not la_dem_bao_bi(doc.get("ghi_chu")))
 	ra = doc.as_dict()
 	ra["items"] = kho_sap.che_ton_so(ra.get("items") or [], hien)
 	ra["dem_mu"] = 0 if hien else 1
 	ra["duoc_duyet"] = 1 if quan_ly else 0
 	ra["ly_do_lech"] = kho_sap.LY_DO_LECH
+	ra["tu_ghi_so"] = 1 if tu_ghi_so_duoc(doc) else 0
+	ra["dem_bao_bi"] = 1 if la_dem_bao_bi(doc.get("ghi_chu")) else 0
 	# Codex #527 vòng 4: phiếu đếm hằng ngày ghi sổ đúng mốc bếp chốt; màn Ghi sổ
 	# tra giá vốn theo cùng mốc (máy chủ vẫn tự đặt mốc lúc ghi sổ).
 	ra["moc_ghi_so"] = list(moc_dem(doc) or []) if la_phieu_dem_hang_ngay(doc.get("ghi_chu")) else []
@@ -608,6 +816,10 @@ def soat_truoc_khi_chot(doc, method=None):
 	# chot phieu sang "Cho duyet" nhu cu; quan ly mo ra thay hai cot, khai ly
 	# do roi moi ghi so duoc.
 	if doc.trang_thai not in ("Đã chốt", "Đã ghi sổ"):
+		return
+	# v1085: phieu Dem hom nay vao so thang tu tay nguoi dem, ho dem mu nen
+	# khong co gi de khai. May KHONG bia ly do: o ly do de trong.
+	if getattr(getattr(doc, "flags", None), "tu_ghi_so", None):
 		return
 	cu = doc.get_doc_before_save()
 	if cu and cu.trang_thai == doc.trang_thai:
@@ -691,16 +903,28 @@ def ghi_so(name, phieu):
 	không còn dòng thì ném EmptyStockReconciliationItemsError. Chỉ bắt đúng
 	lỗi đó ở insert, không bắt lỗi submit thành thành công.
 	"""
+	if not duoc_duyet():
+		frappe.throw("Chỉ quản lý kho mới ghi sổ phiếu kiểm kê.")
+	return _ghi_so(name, phieu)
+
+
+def _ghi_so(name, phieu, tu_dong=False):
+	"""Thân ghi sổ. `tu_dong`: phiếu Đếm hôm nay, người đếm không có quyền kho
+	nên máy ghi thay; người gọi phải tự kiểm vai trước."""
 	from erpnext.stock.doctype.stock_reconciliation.stock_reconciliation import (
 		EmptyStockReconciliationItemsError,
 	)
 
-	if not duoc_duyet():
-		frappe.throw("Chỉ quản lý kho mới ghi sổ phiếu kiểm kê.")
 	# Đọc bản mới nhất ngay trong phép khoá, không SELECT thường trên snapshot
 	# REPEATABLE READ sau khi đã đợi phiên khác ghi sổ xong.
 	doc = frappe.get_doc("Phieu Kiem Ke", name, for_update=True)
-	doc.check_permission("write")
+	if tu_dong:
+		if not tu_ghi_so_duoc(doc):
+			frappe.throw("Phiếu này phải qua quản lý ghi sổ.")
+		doc.flags.tu_ghi_so = True
+		doc.flags.ignore_permissions = True
+	else:
+		doc.check_permission("write")
 	if doc.trang_thai == "Đã ghi sổ":
 		return {"name": doc.stock_reconciliation, "khong_doi": not bool(doc.stock_reconciliation)}
 	if doc.trang_thai not in ("Chờ duyệt", "Đã chốt"):
@@ -729,6 +953,8 @@ def ghi_so(name, phieu):
 		sr.set_posting_time = 1
 		sr.set_warehouse = doc.kho
 		sr.expense_account = vao.get("expense_account")
+		if tu_dong:
+			sr.vgb_tk_thua = vao.get("tk_thua")
 		sr.cost_center = vao.get("cost_center")
 		for r in dong:
 			g = gia.get(r.item_code) or {}
@@ -742,17 +968,20 @@ def ghi_so(name, phieu):
 		frappe.db.savepoint("kiem_ke_khong_doi")
 		so_tin = len(frappe.message_log)
 		try:
-			sr.insert()
+			_nop_dieu_chinh(sr, tu_dong)
 		except EmptyStockReconciliationItemsError:
 			frappe.db.rollback(save_point="kiem_ke_khong_doi")
 			del frappe.message_log[so_tin:]
 			ma = None
 		else:
-			sr.submit()
 			ma = sr.name
 		doc.trang_thai = "Đã ghi sổ"
 		doc.stock_reconciliation = ma
-		doc.save()
+		frappe.flags.vgb_kk_dang_ghi_so = name
+		try:
+			doc.save()
+		finally:
+			frappe.flags.vgb_kk_dang_ghi_so = None
 		# v609: tin cho kho (dòng lệch) và kế toán (giá trị chênh lệch đã vào sổ).
 		from vagabond import tin_kho
 		tin_kho.bao_kiem_ke_da_ghi_so(doc, ma)
@@ -761,3 +990,151 @@ def ghi_so(name, phieu):
 	except Exception:
 		frappe.db.rollback(save_point="kiem_ke_ghi_so")
 		raise
+
+
+def _nop_dieu_chinh(sr, tu_dong):
+	"""Người đếm không có quyền kho: lõi ERPNext tự hỏi quyền ở giữa lúc nộp, cờ
+	ignore_permissions không qua được. Chỉ đúng bước này chạy quyền hệ thống,
+	trả lại người gọi ngay, chủ phiếu vẫn là người đếm."""
+	if not tu_dong:
+		sr.insert()
+		sr.submit()
+		return
+	from vagabond import thu_tien
+
+	with thu_tien.nang_quyen_lap_phieu() as goc:
+		sr.insert()
+		thu_tien._giu_chu(sr, goc)
+		sr.submit()
+
+
+# ------------------------------------ dem hom nay: chot la vao so (v1085)
+#
+# Anh Viet 26/12/2026: phieu kiem ke hang ngay khong cho ke toan duyet nua.
+# Duong ghi so DUNG CHUNG `_ghi_so` voi man Ghi so: cung moc bep chot, cung
+# luat gia von (gia_von_kiem_ke). Tai khoan: hach_toan_kiem_ke. Chi
+# khi may KHONG ghi duoc (mon chua co gia von, chua khai tai khoan, so kho bi
+# khoa) phieu moi nam lai "Cho duyet" kem ly do cho ke toan xu.
+
+SO_NGAY_THU_LAI = 2
+
+
+def _vao_tu_dong(kho):
+	"""Phần quản lý vẫn chọn trên màn Ghi sổ, máy điền thay. Giá vốn để trống
+	cho hook gia_von_kiem_ke.dien_gia tra theo đúng mốc."""
+	from vagabond import hach_toan_kiem_ke
+
+	cong_ty = frappe.db.get_value("Warehouse", kho, "company")
+	# Anh Viet 29/12/2026: hang thieu vao 1381, hang thua vao 3381, khong theo tai khoan nguoi ta chon lan truoc.
+	thieu, thua = hach_toan_kiem_ke.tai_khoan(cong_ty)
+	return {
+		"purpose": "Stock Reconciliation",
+		"expense_account": thieu,
+		"tk_thua": thua,
+		"cost_center": frappe.db.get_value("Company", cong_ty, "cost_center"),
+		"items": [],
+	}
+
+
+def _thu_ghi_so(name, kho):
+	"""Ghi sổ phiếu ĐÃ CHỐT. Không ghi được thì phiếu giữ nguyên "Chờ duyệt",
+	số đếm không mất, trả lý do."""
+	from vagabond.loi_csdl import chet_giao_dich
+
+	so_tin = len(frappe.message_log)
+	try:
+		kq = _ghi_so(name, _vao_tu_dong(kho), tu_dong=True)
+		frappe.db.commit()
+		return {"ok": 1, "da_ghi": 1, "name": kq["name"], "khong_doi": kq["khong_doi"]}
+	except frappe.ValidationError as e:
+		ly_do = frappe.utils.strip_html(str(e))[:300]
+	except Exception as e:
+		# Phiếu đã chốt và commit từ trước nên lùi cả giao dịch không mất số đếm.
+		frappe.db.rollback()
+		if not chet_giao_dich(e):
+			frappe.log_error(frappe.get_traceback(), "kiem_ke: tu ghi so %s" % name)
+		ly_do = "Máy chưa ghi sổ được, sẽ tự thử lại."
+	finally:
+		# Lời nhắc cho kế toán (hàng sai kho, câu lỗi lõi) không bật lên máy bếp.
+		del frappe.message_log[so_tin:]
+	from vagabond import tin_kho
+
+	tin_kho.bao_dem_chua_vao_so(frappe.get_doc("Phieu Kiem Ke", name), ly_do)
+	frappe.db.commit()
+	return {"ok": 1, "da_ghi": 0, "ly_do": ly_do}
+
+
+def cau_lech(doc):
+	"""THUAN: cac dong lech cua phieu, lech theo ty le lon len truoc: "Khăn mẫu: máy 150, đếm 120, lệch -30 Cái"."""
+	from vagabond.tin_kho import so
+
+	ds = [(flt(r.get("ton_he_thong")), flt(r.get("so_luong")), r) for r in doc.get("items") or [] if cint(r.get("da_dem"))]
+	ds = [x for x in ds if abs(x[1] - x[0]) > 0.0005]
+	ds.sort(key=lambda x: -abs(x[1] - x[0]) / (abs(x[0]) or 1.0))
+	return ["%s: máy %s, đếm %s, lệch %s %s" % (r.get("item_name") or r.get("item_code"), so(t), so(d), so(d - t), r.get("dvt") or "")
+		for t, d, r in ds]
+
+
+def bao_lech_khi_chot(doc, method=None):
+	"""Hook on_update, v1185: phieu Dem hom nay vao so khong qua ai duyet, nen lech thi chuong app cua
+	giam doc keu. Bam vao LUC CHOT (Dang kiem sang da dem), khong bam vao luc ghi so: may tu ghi, quan ly
+	bam Ghi so hay luu thang deu qua day dung mot lan (Codex #1191). Gui sau commit, hong thi chi ghi loi."""
+	cu = doc.get_doc_before_save()
+	if not cu or cu.get("trang_thai") in TRANG_THAI_DA_DEM or doc.get("trang_thai") not in TRANG_THAI_DA_DEM or not tu_ghi_so_duoc(doc):
+		return
+	ds, ten, noi = cau_lech(doc), str(doc.get("name")), ten_noi_dem(doc.get("kho"))
+	if ds:
+		frappe.db.after_commit.add(lambda: _gui_lech(ten, noi, ds))
+
+
+def _gui_lech(ten, noi, ds):
+	try:
+		from vagabond import thong_bao
+		from vagabond.bao_cham_cong import _giam_doc
+
+		than = "; ".join(ds[:3]) + ("; và %d món nữa" % (len(ds) - 3) if len(ds) > 3 else "")
+		for u in sorted(_giam_doc()):
+			thong_bao.gui(u, "Đếm lệch %d món" % len(ds), "%s. %s" % (noi, than), "/kiem-ke", "kk-lech-" + ten)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "kiem_ke: bao dem lech")
+
+
+@frappe.whitelist(methods=["POST"])
+def chot_dem_hang_ngay(name, da_xac_nhan=0):
+	"""Nút Chốt phiếu của phiếu Đếm hôm nay: chốt rồi vào sổ kho luôn.
+
+	Bấm lại (mạng chậm, hai máy) thì trả kết quả cũ, không sinh phiếu thứ hai."""
+	_duoc_dem()
+	doc = frappe.get_doc("Phieu Kiem Ke", name, for_update=True)
+	doc.check_permission("write")
+	if not tu_ghi_so_duoc(doc):
+		frappe.throw("Phiếu này phải qua quản lý ghi sổ.")
+	_can_dem_kho(doc.kho)
+	if doc.trang_thai == "Đã ghi sổ":
+		return {"ok": 1, "da_ghi": 1, "name": doc.stock_reconciliation, "khong_doi": not bool(doc.stock_reconciliation)}
+	if doc.trang_thai == "Đang kiểm":
+		if not any(cint(r.da_dem) for r in doc.get("items") or []):
+			frappe.throw("Phiếu chưa có món nào được đếm. Nhập số rồi chốt lại.")
+		phai_dem_du(doc)
+		la = [] if cint(da_xac_nhan) else so_dem_la(doc.get("items"))
+		if la:
+			return {"ok": 0, "hoi": la}
+		doc.trang_thai = "Chờ duyệt"
+		doc.save()
+		frappe.db.commit()
+	elif doc.trang_thai not in ("Chờ duyệt", "Đã chốt"):
+		frappe.throw("Phiếu này đã huỷ. Mở lại phiếu rồi chốt.")
+	return _thu_ghi_so(doc.name, doc.kho)
+
+
+def ghi_so_dem_con_lai():
+	"""Nhịp nền: phiếu Đếm hôm nay đã chốt mà chưa vào sổ (app mở từ bản cũ, chốt
+	trên Desk, lỗi tạm thời) thì ghi nốt. Chỉ phiếu trong SO_NGAY_THU_LAI ngày,
+	không tự đụng phiếu cũ tồn từ trước."""
+	tu = frappe.utils.add_days(nowdate(), 1 - SO_NGAY_THU_LAI)
+	ds = frappe.get_all(
+		"Phieu Kiem Ke",
+		filters={"trang_thai": ["in", ["Chờ duyệt", "Đã chốt"]], "ngay_kiem": [">=", tu]},
+		fields=["name", "kho", "ghi_chu", "vgb_may_chia"], order_by="vgb_chup_luc asc", limit_page_length=0,
+	)
+	return [_thu_ghi_so(p["name"], p["kho"]) for p in ds if tu_ghi_so_duoc(p)]

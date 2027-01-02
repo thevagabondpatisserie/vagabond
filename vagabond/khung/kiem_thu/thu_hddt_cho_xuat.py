@@ -475,6 +475,7 @@ def _tra_lai_quyen():
 		raise RuntimeError("hỏng giữa chừng")
 
 	with unittest.mock.patch.object(hddt_cho_xuat, "frappe", gia), \
+			unittest.mock.patch("vagabond.doi_nguoi.frappe", gia), \
 			unittest.mock.patch.object(hddt_cho_xuat, "_chay_nen_da_nang_quyen", no_ra):
 		try:
 			hddt_cho_xuat.chay_nen("2026-09-09", "giu_ngay", "x")
@@ -484,6 +485,7 @@ def _tra_lai_quyen():
 
 	ghi = []
 	with unittest.mock.patch.object(hddt_cho_xuat, "frappe", gia), \
+			unittest.mock.patch("vagabond.doi_nguoi.frappe", gia), \
 			unittest.mock.patch.object(hddt_cho_xuat, "_chay_nen_da_nang_quyen",
 				lambda *a, **k: ghi.append(ai["user"]) or {"ok": 1}):
 		hddt_cho_xuat.chay_nen("2026-09-09", "giu_ngay", "x")
@@ -550,7 +552,7 @@ def _thu_tu_chip():
 		ma = _doc("vagabond", "public", "js", "bep", tep)
 		i = ma.find(ham)
 		dung("tìm thấy %s trong %s" % (ham, tep), i > 0)
-		than = ma[i:i + 3000]
+		than = ma[i:i + 3600]
 		vi_doi = than.find("vgb_hddt_cho_doi_chieu")
 		vi_ngay = than.find("vgb_hddt_ngay_xuat")
 		dung("%s: cả hai nhánh còn đó" % tep, vi_doi > 0 and vi_ngay > 0)

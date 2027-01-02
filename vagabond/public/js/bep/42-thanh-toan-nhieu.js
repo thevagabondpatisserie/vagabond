@@ -92,7 +92,7 @@ function ttnSheet() {
         }).join('');
       return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:9px">' +
         '<select class="uom" data-ttnpt="' + i + '" style="flex:1;min-width:0">' + op + '</select>' +
-        '<input type="number" inputmode="numeric" class="khsx-o" data-ttnso="' + i + '" ' +
+        '<input type="text" data-oso="1" inputmode="numeric" class="khsx-o" data-ttnso="' + i + '" ' +
         'style="width:118px;text-align:right" value="' + (d.so_tien || '') + '">' +
         '<div class="del" data-ttnxoa="' + i + '">&times;</div></div>';
     }).join('');
@@ -151,6 +151,7 @@ function ttnSheet() {
       if (sach.length < 2) {
         return toast('Cần ít nhất hai đường có số tiền. Một đường thì chọn thẳng ở ô Phương thức.', 6000);
       }
+      if ((await nhamHoi({ pt: sach[0].pt, name: st.si, dong: JSON.stringify(sach) }, function () { return false; }, 'Không nhầm, lưu cách chia này')).k !== 'giu') return;
       busy(1);
       try {
         var r = await api('vagabond.thanh_toan_nhieu.luu', {

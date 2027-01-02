@@ -13,7 +13,7 @@ const nghi = () => new Promise(r => setImmediate(r));
 function phieu(them) {
   return Object.assign({ name: 'HC-MAU-1', khach: 'KH-MAU', ten_khach: 'Công ty Mẫu', so_tien: 5000000, trang_thai: 'Da ghi so',
     ngay: '2026-12-16', phieu_ghi_so: 'JE-MAU', ngay_ghi_so: '2026-12-16 15:00', noi_dung_ck: 'ND', nhan_ly_do: 'Khác',
-    la_ke_toan: 1, sao_ke: [], so_anh: 1, gd_ra: '' }, them || {});
+    la_ke_toan: 1, sao_ke: [], so_anh: 1, gd_ra: '', tk_gd: { ma: 'MB GD', nhan: 'MB · 0000', ten: 'TK Mẫu' } }, them || {});
 }
 const dong = (name, tien) => ({ name, con_lai: tien, tien, bank_account: 'MB GD', date: '2026-12-16', dung_duoc: 1 });
 
@@ -35,6 +35,11 @@ async function man(p, tl) {
         if (tl.loi_noi) throw Error(tl.loi_noi);
         p.sao_ke = JSON.parse(a.dong).map(x => ({ name: x.name, tien: x.phan_bo, ngay: '2026-12-16', mo_ta: 'chuyen tra' }));
         return { ok: 1, loi: tl.loi_so || '', trang_thai: 'Da ghi so' };
+      }
+      if (m === 'vagabond.hoan_coc.cac_tk_gd') return tl.tk || [];
+      if (m === 'vagabond.hoan_coc.luu_tk_gd') {
+        if (tl.loi_tk) throw Error(tl.loi_tk);
+        p.tk_gd = (tl.tk || []).filter(x => x.ma === a.tk)[0]; return p.tk_gd;
       }
       if (m === 'vagabond.hoan_coc.bo_noi_sao_ke') { p.sao_ke = []; return { ok: 1 }; }
       throw Error('api lạ ' + m);
@@ -125,6 +130,34 @@ async function man(p, tl) {
     o.value = 'khach mau so 7'; o.oninput(); assert.equal(dong().length, 1);
     dong()[0].click(); await nghi(); await nghi();
     assert.equal(m.lan('chi_tiet').pop()[1].ten, 'HC-MAU-7');
+  });
+  const TK2 = [{ ma: 'MB GD', nhan: 'MB · 0000', ten: 'TK Mẫu' }, { ma: 'OCB NV', nhan: 'OCB · 1111', ten: 'TK Mẫu 2' }];
+  const napSheet = m => { const t = doc('00-nen.js'); vm.runInContext(['vgbChuan', 'vgbKhop', 'sheet'].map(x => { const i = t.indexOf('\nfunction ' + x + '('); return t.slice(i, t.indexOf('\n}', i) + 2); }).join(''), m.g); };
+  await ca('v1045 chưa chọn TK Giám đốc: kế toán chọn ngay trên phiếu rồi vào thẳng màn chọn lệnh', async () => {
+    const m = await man(phieu({ tk_gd: null }), { tk: TK2 }); napSheet(m);
+    assert(m.chu().includes('Lần đầu')); assert(!m.nut('hcDoiTk'));
+    m.nut('hcNoi').click(); await nghi(); await nghi();
+    assert.equal(m.lan('ung_vien_sao_ke').length, 0, 'chưa có TK thì chưa gọi màn chọn lệnh');
+    const ds = m.g.document.body.querySelectorAll('.shi'); assert.equal(ds.length, 2);
+    ds[0].click(); for (let i = 0; i < 6; i++) await nghi();
+    assert(m.hoi[0].includes('MB · 0000') && m.hoi[0].includes('tự ghi sổ'));
+    assert.deepEqual(m.lan('luu_tk_gd').map(x => x[1]), [{ tk: 'MB GD' }]);
+    assert.equal(m.lan('ung_vien_sao_ke').length, 1, 'đi tiếp luôn'); assert.equal(m.chong.length, 2);
+  });
+  await ca('v1045 chỉ một TK thì hỏi luôn; không đồng ý, lưu hỏng, không có TK nào thì không đi tiếp', async () => {
+    const mot = async tl => { const m = await man(phieu({ tk_gd: null }), tl); napSheet(m); m.nut('hcNoi').click(); for (let i = 0; i < 6; i++) await nghi(); return m; };
+    let m = await mot({ tk: [TK2[0]] }); assert.equal(m.lan('luu_tk_gd').length, 1); assert.equal(m.lan('ung_vien_sao_ke').length, 1);
+    m = await mot({ tk: [TK2[0]], dong_y: false }); assert.equal(m.lan('luu_tk_gd').length, 0); assert.equal(m.lan('ung_vien_sao_ke').length, 0);
+    m = await mot({ tk: [TK2[0]], loi_tk: 'Hỏng mẫu' }); assert(m.tin.some(x => x.includes('Hỏng mẫu'))); assert.equal(m.lan('ung_vien_sao_ke').length, 0);
+    m = await mot({ tk: [] }); assert(m.tin.some(x => x.includes('Chưa có tài khoản cá nhân nào nối SePay'))); assert.equal(m.lan('luu_tk_gd').length, 0);
+  });
+  await ca('v1045 chọn nhầm: Đổi tài khoản Giám đốc luôn bày danh sách, đổi xong ở lại phiếu', async () => {
+    const m = await man(phieu(), { tk: TK2 }); napSheet(m);
+    assert(m.chu().includes('MB · 0000'));
+    m.nut('hcDoiTk').click(); await nghi(); await nghi();
+    m.g.document.body.querySelectorAll('.shi')[1].click(); for (let i = 0; i < 6; i++) await nghi();
+    assert.deepEqual(m.lan('luu_tk_gd').map(x => x[1]), [{ tk: 'OCB NV' }]);
+    assert.equal(m.chong.length, 1); assert(m.chu().includes('OCB · 1111'));
   });
   console.log(JSON.stringify({ dat, hong }));
   process.exit(hong ? 1 : 0);

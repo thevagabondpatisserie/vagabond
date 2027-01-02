@@ -27,6 +27,11 @@ from vagabond import anh_bang  # noqa: E402
 from vagabond import tin_banh_co_san as t  # noqa: E402
 
 
+# v1071: mốc gửi thật chỉ 09:00 và 15:00 (ca thu_bot_tin_nhom_1071). Các ca dưới chốt việc so dấu và
+# chống gửi lặp, nên dùng mốc dày 15 phút để mỗi lượt đều tới mốc.
+MOC_DAY = tuple("%02d:%02d" % (p // 60, p % 60) for p in range(8 * 60, 21 * 60 + 31, 15))
+
+
 def _dong(*cap):
 	return [dict(ma_hang=m, ten_banh=ten, hinh="https://anh/%s.jpg" % m, co_the_ban=so) for m, ten, so in cap]
 
@@ -82,7 +87,7 @@ def _chay(bay, dong, so, bo, anh="https://anh/luoi.png"):
 			return [dict(dau=x["dau"], creation=x["creation"]) for x in r[:1]]
 		return [dict(x) for x in dong]
 
-	vs = [um.patch.object(fr.db, "exists", lambda *a, **k: True), um.patch.object(fr, "get_all", get_all),
+	vs = [um.patch.object(t, "MOC_GUI", MOC_DAY), um.patch.object(fr.db, "exists", lambda *a, **k: True), um.patch.object(fr, "get_all", get_all),
 		um.patch.object(fr.db, "sql", so.sql), um.patch.object(fr, "cache", lambda: bo, create=True),
 		um.patch("frappe.utils.now_datetime", lambda: bay), um.patch("frappe.utils.nowdate", lambda: str(bay.date())),
 		um.patch("frappe.utils.get_datetime", lambda v: v if isinstance(v, dt.datetime) else dt.datetime.fromisoformat(str(v)), create=True),
@@ -197,6 +202,6 @@ def _can_gui():
 	la("đầu ngày bảng trống", t.can_gui("x", 0, None, b), (False, "đầu ngày, bảng chưa có bánh bán được"))
 	la("đầu ngày có bánh", t.can_gui("x", 3, None, b), (True, "tin đầu ngày"))
 	la("không đổi", t.can_gui("x", 3, "x", b, h(8, 0)), (False, "số bán được không đổi"))
-	la("đổi mà mới 10 phút", t.can_gui("y", 3, "x", b, h(9, 20))[0], False)
-	la("đổi đủ 15 phút", t.can_gui("y", 3, "x", b, h(9, 15)), (True, "số bán được đổi"))
-	la("dòng cũ chưa có dấu: gửi một lần để có dấu", t.can_gui("y", 3, "", b, h(9, 0))[0], True)
+	la("đổi mà mốc 09:00 đã có tin", t.can_gui("y", 3, "x", b, h(9, 0))[0], False)
+	la("đổi, đã tới mốc 15:00", t.can_gui("y", 3, "x", h(15, 0), h(9, 0)), (True, "số bán được đổi"))
+	la("dòng cũ chưa có dấu: gửi một lần để có dấu", t.can_gui("y", 3, "", b, h(8, 50))[0], True)

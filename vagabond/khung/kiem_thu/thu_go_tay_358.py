@@ -192,7 +192,7 @@ def _nap_gan(dong, quy_doi_co=None, la_kho=1, map_co=None, cua_nguon=True, danh_
 	hàng thì đóng (Codex #358 vòng 19)."""
 	quy_doi_co = dict(quy_doi_co or {})
 	ghi = {"luu": 0, "khai": [], "uom_moi": [], "commit": 0, "map": [], "uom_map": [], "map_moi": []}
-	doc = SimpleNamespace(name="HDM-1", docstatus=0, items=[dong], flags=SimpleNamespace(),
+	doc = SimpleNamespace(name="HDM-1", docstatus=0, supplier="NCC giả", items=[dong], flags=SimpleNamespace(),
 		save=lambda: ghi.__setitem__("luu", ghi["luu"] + 1), add_comment=lambda *a: None)
 
 	class Loi(Exception):
@@ -253,6 +253,7 @@ def _nap_gan(dong, quy_doi_co=None, la_kho=1, map_co=None, cua_nguon=True, danh_
 	env = dict(frappe=f, dvt_mua=dv, _kiem_quyen=lambda: None, _lam_duoc=lambda: True,
 		_cua_nguon_mo=lambda doc: bool(cua_nguon),
 		cint=lambda n: int(n or 0), flt=lambda n: float(n or 0), nowdate=lambda: "2026-09-22",
+		chon_phieu_nhap=SimpleNamespace(xep_tu_noi=lambda ncc: ghi.setdefault("xep", []).append(ncc)),
 		_ghi_quy_doi=ghi_quy_doi, _mst_cua_to=lambda d: "0315000500" if map_co else "")
 	# CHẠY THẬT cả mấy hàm phụ, không thay bằng bản giả: thay bằng bản giả thì
 	# sửa hỏng hàm thật ca kiểm vẫn xanh (đột biến 22/09, điều 17b).
@@ -445,7 +446,7 @@ def _chan_ghi_so_may_doan():
 	dung("màn Desk liệt kê cả dòng còn dấu",
 		"var choChot = function (d) { return !(d.item_code || '').trim() || (d.vgb_mon_may_doan || '').trim(); };" in pi_js)
 	# Codex #358 vòng 12: màn app đọc dấu từ so_sanh, nên so_sanh phải trả ô đó.
-	than_ss = MA_DCM.split("def so_sanh(")[1].split("\ndef ")[0]
+	than_ss = MA_DCM.split("def _doc_so_sanh(")[1].split("\ndef ")[0]
 	dung("so_sanh trả dấu máy đoán cho từng dòng", '"vgb_mon_may_doan": str(r.get("vgb_mon_may_doan")' in than_ss)
 	dung("nút chỉ hiện khi còn dòng chờ chốt",
 		"!(d.item_code || '').trim() || (d.vgb_mon_may_doan || '').trim(); }) &&" in pi_js)
@@ -575,6 +576,7 @@ def _dvt_phai_co_trong_danh_muc():
 	gan2, ghi2, _ = _nap_gan(d2, la_kho=1, cua_nguon=0,
 		map_co={"name": "76jk41445u", "item_code": "NVLT00141"})
 	gan2("HDM-TRA", 1, "NVLT00141", he_so=24, he_so_cho="NVLT00141", dvt_khai="Thùng")
+	la("v1356 gắn xong thì xếp lượt nối các tờ khác đúng một lần; lần bị hỏi lại thì không", (len(ghi2.get("xep", [])), ghi.get("xep")), (1, None))
 	la("ghi quy đổi vào Món", ghi2["khai"], [("NVLT00141", "Thùng", 24.0)])
 	la("ánh xạ NCC nhớ luôn đơn vị vừa chốt", ghi2["uom_map"], [("76jk41445u", "Thùng")])
 	# Nhà cung cấp này chưa có ánh xạ nào: đường LẬP MỚI cũng phải nhớ đơn vị.
@@ -628,8 +630,20 @@ def _dvt_phai_co_trong_danh_muc():
 		dvt_mua.dvt_ncc_cua_dong("Hạt dẻ (500g)", None, "Hạt dẻ (500g)", dvt_mua.KHONG_GHI), "")
 	la("nguồn có ghi đơn vị thì vẫn ra đúng đơn vị đó",
 		dvt_mua.dvt_ncc_cua_dong("Hạt dẻ (500g) (BAO)", None, "Hạt dẻ (500g)", "BAO"), "BAO")
-	than_ss = MA_DCM.split("def so_sanh(")[1].split("\ndef ")[0]
+	than_ss = MA_DCM.split("def _doc_so_sanh(")[1].split("\ndef ")[0]
 	dung("màn đối chiếu đọc ô riêng chứ không dò lại mô tả",
 		'r.get("vgb_dvt_ncc")' in than_ss and "dvt_tren_hoa_don(r.get" not in than_ss)
 	than_hd = MA_DCM.split("def _dong_hd(")[1].split("\ndef ")[0]
 	dung("phép đọc dòng lấy đủ ô riêng", '"vgb_dvt_ncc"' in than_hd and '"ten_hang_ncc"' in than_hd)
+
+
+@ca("v1221: đơn vị trên hoá đơn viết dấu tách rời vẫn là đơn vị đã khai trong Món")
+def _dau_tach_roi():
+	import unicodedata
+	for ten in ("Túi", "Gói", "Hộp", "Thùng", "Lốc", "Cuộn", "Bịch", "Kiện"):
+		roi = unicodedata.normalize("NFD", ten)
+		dung("chuỗi thử thật sự khác nhau: " + ten, roi != ten)
+		la("so được: " + ten, dvt_mua.cung_don_vi(roi, ten), True)
+		la("so được chữ hoa: " + ten, dvt_mua.cung_don_vi(roi.upper(), ten), True)
+		la("gợi ý như chữ thường: " + ten, dvt_mua.goi_y_don_vi(roi), dvt_mua.goi_y_don_vi(ten))
+	la("khác đơn vị vẫn khác", dvt_mua.cung_don_vi(unicodedata.normalize("NFD", "Túi"), "Gói"), False)

@@ -142,7 +142,7 @@ def bien_nhan_html(tt, lien_he):
 		'</dl>',
 		khoi_thanh_toan_html(tt.get("tt")),
 		('<p class="bn-luu-y">%s</p>' % _chu("bien_nhan_tt_ho_tro", "Cần hỗ trợ thanh toán? Quý khách nhắn hoặc gọi The Vagabond:")) if nut else "",
-		'<div class="bn-nut">%s<a class="nut chinh" href="/banh"><span data-vgb-chu="bien_nhan_3f197d985">Đặt thêm bánh</span></a></div>' % "".join(nut),
+		'<div class="bn-nut">%s<a class="nut chinh" href="/"><span data-vgb-chu="bien_nhan_3f197d985">Đặt thêm bánh</span></a></div>' % "".join(nut),
 		'</div></main>',
 	])
 
@@ -166,15 +166,20 @@ def khoi_thanh_toan_html(k):
 		# v808: Trả tại cửa hàng (đơn đặt cùng nhân viên), quầy thu ở màn Thu tiền đơn web.
 		ra.append('<p class="bn-tt-so">%s <b>%s</b></p>' % (_chu("bn808_tai_quay", "TRẢ TẠI CỬA HÀNG"), _e(k.get("con_chu"))))
 		ra.append('<p class="bn-tt-phu">%s</p>' % _chu("bn808_tai_quay_mo", "Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán."))
+	elif tt == "cho_xn":
+		ra.append('<p class="bn-tt-phu">%s</p>' % _chu("bn1145_cho_xn_mo", "Quý khách chưa cần thanh toán lúc này. The Vagabond xác nhận đơn xong, phần thanh toán sẽ hiện tại đây."))
 	elif tt == "da_thu":
 		ra.append('<p class="bn-tt-ok"><b>%s</b> %s · %s</p>' % (_chu("bien_nhan_tt_da_nhan", "Đã nhận tiền"),
 			_e(k.get("da_thu_chu")), _e(k.get("cach_thu"))))
+		qua = k.get("qua") or {}
+		if str(qua.get("link") or "").startswith("https://"):  # v1218: phần quà chờ khách nhận
+			ra.append('<p>%s: %s</p><a class="nut chinh" href="%s">%s</a>' % (_chu("bn1218_qua", "QUÀ CỦA QUÝ KHÁCH"), _e(qua.get("qua")), _e(qua["link"]), _chu("bn1218_nhan", "Nhận quà")))
 	else:
 		if tt == "thieu":
 			ra.append('<p class="bn-tt-thieu">%s %s</p>' % (_chu("bien_nhan_tt_thieu", "Đã nhận một phần, còn thiếu"), _e(k.get("con_chu"))))
 		the = k.get("the") or {}
 		ck = k.get("ck") or {}
-		if the.get("duong") and _lien_ket_an_toan(the.get("duong")):
+		if the.get("duong") and not ck and _lien_ket_an_toan(the.get("duong")):
 			ra.append('<p class="bn-tt-so">%s <b>%s</b></p>' % (_chu("bien_nhan_tt_so_the", "Số tiền thanh toán"), _e(k.get("con_chu"))))
 			ra.append('<a class="nut chinh" href="%s">%s</a>' % (_e(the["duong"]), _chu("bien_nhan_tt_the_nut", "Thanh toán bằng thẻ")))
 			ra.append('<p class="bn-tt-phu">%s</p>' % _chu("bien_nhan_tt_the_mo", "Quý khách được chuyển sang trang bảo mật của OnePay để nhập thẻ và mã OTP."))

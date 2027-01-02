@@ -26,6 +26,7 @@ import frappe
 import requests
 from frappe.utils import cint, flt, nowdate
 
+from vagabond import chong_nham, hoi_truoc_giao_thuan
 from vagabond.lib import GOONG, TIMEOUT, cfg, key
 
 # Khung buoi (gio bat dau, gio ket thuc)
@@ -259,7 +260,7 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 	chi_don_trong = 1: chi xep don CHUA gan shipper (khong dung vao chuyen
 	dang chay cua ai). De 0 thi xep lai toan bo don chua giao cua buoi do.
 	"""
-	from vagabond.van_don import _la_sales
+	from vagabond.van_don import _la_sales, loc_don_khach
 
 	if not _la_sales():
 		frappe.throw("Chỉ sales xếp tuyến được.")
@@ -273,11 +274,11 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 	if dung_goong is None:
 		dung_goong = cint(c.get("dung_goong_xep_tuyen"))
 
-	loc = {"ngay_giao": ngay, "trang_thai": "Chờ giao", "kenh": "Shipper nội bộ"}
+	loc = loc_don_khach({"ngay_giao": ngay, "trang_thai": "Chờ giao", "kenh": "Shipper nội bộ"})
 	ds = frappe.get_all(
 		"Van Don", filters=loc,
-		fields=["name", "ma_don", "khach", "sdt", "dia_chi", "phuong", "tag_gio", "buoi",
-			"tien_thu_ho", "lat", "lng", "shipper", "chuyen", "goi_truoc", "chup_truoc", "ghi_chu_in"],
+		fields=sorted({"name", "ma_don", "khach", "sdt", "dia_chi", "phuong", "tag_gio", "buoi",
+			"tien_thu_ho", "lat", "lng", "goi_truoc", "chup_truoc", "ghi_chu_in"} | set(chong_nham.O_THAY) | set(hoi_truoc_giao_thuan.O_KEM)),
 		limit_page_length=500,
 	)
 	if cint(chi_don_trong):
@@ -318,11 +319,13 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 				"name": d.name, "ma_don": d.ma_don, "khach": d.khach, "sdt": d.sdt,
 				"dia_chi": d.dia_chi, "phuong": d.phuong, "tag_gio": d.tag_gio,
 				"tien_thu_ho": flt(d.tien_thu_ho), "ghi_chu_in": d.ghi_chu_in,
-				"goi_truoc": d.goi_truoc, "chup_truoc": d.chup_truoc,
+				"goi_truoc": d.goi_truoc, "chup_truoc": d.chup_truoc, "xn": hoi_truoc_giao_thuan.kem_xn(d),
 				"thu_tu": k2 + 1, "gio_du_kien": _hhmm(moc[k2]),
 				"km_chang": round(km[truoc][i], 2),
 				"tre": 1 if (kg and moc[k2] > kg[1] + 0.5) else 0,
 				"lat": diem[i]["lat"], "lng": diem[i]["lng"],
+				# Ai đang giữ đơn lúc đề xuất: chốt tuyến gửi lại để máy chủ so (chống phân công đè).
+				"thay": chong_nham.thay_cua(d),
 			})
 			truoc = i
 		ra.append({
@@ -358,15 +361,20 @@ def chot_tuyen(tuyen):
 	"""Sales duyet de xuat: gan shipper + ghi thu tu, gio du kien vao tung don.
 
 	tuyen: json list [{"shipper": "...", "chuyen": "" hoac ma chuyen dang chay,
-	"diem": [{"name","thu_tu","gio_du_kien","km_chang","tre"}]}]
+	"diem": [{"name","thu_tu","gio_du_kien","km_chang","tre","thay"}]}]
+	Có đơn vừa được người khác phân công thì trả xung_dot, chưa ghi tuyến nào.
 	"""
-	from vagabond.van_don import _la_sales, gop_chuyen
+	from vagabond.van_don import _la_sales, _so_thay, gop_chuyen
 
 	if not _la_sales():
 		frappe.throw("Chỉ sales chốt tuyến được.")
 	if isinstance(tuyen, str):
 		tuyen = json.loads(tuyen)
 	ra = []
+	thay = {d["name"]: d.get("thay") for t in tuyen or [] for d in t.get("diem") or []}
+	xung = _so_thay([frappe.get_doc("Van Don", nm, for_update=True) for nm in sorted(thay)], thay)
+	if xung:
+		return xung
 	for t in tuyen or []:
 		diem = t.get("diem") or []
 		if not diem:

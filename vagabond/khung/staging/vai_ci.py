@@ -16,6 +16,7 @@ def tao():
         'kho': ['Stock User'],
         'bep': ['Manufacturing User'],
         'ke_toan': ['Accounts User'],
+        'giao_hang': ['Shipper'],
     }
     out = {}
     for name, roles in profiles.items():

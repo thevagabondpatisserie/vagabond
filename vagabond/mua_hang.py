@@ -21,7 +21,11 @@ from vagabond.khung import hop_dong as khai
 from vagabond.quyen_phan_he import QUYEN_THU_MUA, chan_neu_khong_thu_mua
 from vagabond.khung import tinh as _tinh
 from vagabond import don_mua_cho as _cho
-from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
+from vagabond import don_mua_hoa_don as _dmhd
+from vagabond import thue_don_mua
+from vagabond.bo_phan_nguoi import ten_ngan_bo_phan, ten_ngan_kho
+
+from vagabond.bo_loc_luu import khop_loc
 
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
 # danh muc nha cung cap va bang gia mua. Mot noi khai, khong co ban sao -
@@ -53,7 +57,8 @@ def _xep_po(d, bc=None):
 	if d.get("status") in ("Closed", "Completed"):
 		return "dong"
 	nhan = _tinh.so(d.get("per_received"))
-	hd = _tinh.so(d.get("per_billed"))
+	# v1186: hoá đơn nối qua phiếu nhập cũng là đã có hoá đơn (don_mua_hoa_don.py).
+	hd = _dmhd.phan_tram(d.get("per_billed"), ((bc or {}).get("hoa_don") or {}).get(d.get("name")))
 	if nhan < 99.99:
 		hom_nay = _tinh.ngay_chu((bc or {}).get("hom_nay"))
 		# v930: một nguồn chữ "quá hẹn" (don_mua_cho): Thu mua hẹn lại ngày giao
@@ -79,9 +84,9 @@ def _tre_ngay(hen, bc=None):
 	return (b - a).days
 
 
-def _nhom_po(d):
+def _nhom_po(d, hoa_don=None):
 	"""Ban co ngay he thong, cho duong cu goi. Ket qua y het _xep_po."""
-	return _xep_po(d, {"hom_nay": nowdate()})
+	return _xep_po(d, {"hom_nay": nowdate(), "hoa_don": hoa_don})
 
 
 NHOM_PO = [
@@ -95,6 +100,17 @@ NHOM_PO = [
 	{"k": "dong", "ten": "Đã đóng", "ic": "🔒"},
 	{"k": "huy", "ten": "Đã huỷ", "ic": "✖️"},
 ]
+
+
+def kho_cua_don(cac_don):
+	"""{mã đơn mua: [tên ngắn các kho nhận]}. Một nhà cung cấp hai kho là hai đơn cùng ngày, nhìn kho mới phân biệt được."""
+	ra = {}
+	for r in frappe.get_all("Purchase Order Item", filters={"parent": ["in", cac_don], "parenttype": "Purchase Order"},
+			fields=["parent", "warehouse"], order_by="parent asc, idx asc", limit_page_length=0) if cac_don else []:
+		k = ten_ngan_kho(r.warehouse)
+		if k and k not in ra.setdefault(r.parent, []):
+			ra[r.parent].append(k)
+	return ra
 
 
 @frappe.whitelist()
@@ -117,7 +133,7 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 			"name", "supplier", "supplier_name", "transaction_date", "schedule_date",
 			"grand_total", "total_qty", "status", "per_received", "per_billed",
 			"docstatus", "owner", "vgb_huy", "vgb_huy_ly_do", "vgb_huy_boi",
-		] + _o_gui_thu("Purchase Order") + _o_hen_lai(),
+		] + _o_gui_thu("Purchase Order") + _o_hen_lai() + _o_giao_du(),
 		order_by="transaction_date desc, name desc",
 		limit_page_length=0,
 	)
@@ -130,11 +146,18 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 		frappe.log_error(frappe.get_traceback(), "mua_hang: doc so con phai nhan")
 		con_nhan = {}
 
+	from vagabond import ncc_tra_loi
+
+	cho_ncc = ncc_tra_loi.don_cho_xu([d.name for d in ds])
+	kho = kho_cua_don([d.name for d in ds])
+	hoa_don = _dmhd.doc([d.name for d in ds])
 	q = (tu_khoa or "").strip().lower()
 	ra = []
 	for d in ds:
 		o = dict(d)
-		o["nhom"] = _nhom_po(d)
+		o["kho"] = kho.get(d.name) or []
+		o["ncc_cho"] = 1 if d.name in cho_ncc else 0
+		o["nhom"] = _nhom_po(d, hoa_don)
 		c = con_nhan.get(d.name) or {}
 		dong_roi = o["nhom"] in ("huy", "dong")
 		o["con_nhan"] = 0.0 if dong_roi else flt(c.get("sl_con"))
@@ -142,6 +165,8 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 		o["ngay"] = str(d.transaction_date or "")
 		o["hen"] = _cho.hen_hieu_luc(d.schedule_date, d.get(_cho.O_HEN_LAI))
 		o["hen_lai"] = str(d.get(_cho.O_HEN_LAI) or "")
+		# v1053: nháp máy soạn cho phần nhà cung cấp giao dư, chờ Thu mua duyệt.
+		o["giao_du"] = 1 if (d.get("vgb_du_tu_phieu") or "").strip() else 0
 		o["tre_ngay"] = 0
 		if o["nhom"] == "tre_hen":
 			o["tre_ngay"] = _cho.so_ngay_tre(d.schedule_date, d.get(_cho.O_HEN_LAI), nowdate())
@@ -158,7 +183,7 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 	# Dem va tong tinh tren TOAN BO tap khop dieu kien, cat danh sach sau -
 	# khong bao gio tinh tren phan da cat.
 	chon = (nhom or "").strip()
-	loc_ra = [o for o in ra if o["nhom"] == chon] if chon else ra
+	loc_ra = [o for o in ra if khop_loc(chon, o["nhom"])]
 	return {
 		"don": loc_ra[:300],
 		"tong_dong": len(loc_ra),
@@ -192,17 +217,22 @@ def xem_po(name):
 				"ma": r.item_code,
 				"ten": r.item_name,
 				"hang": r.get("vgb_hang_mua") or "",
+				"dd": r.get("vgb_dac_diem") or "",
 				"dan": r.get("vgb_dan_ncc") or "",
 				"giao": ten_ngan_bo_phan(r.get("vgb_giao_cho") or ""),
+				"kho": ten_ngan_kho(r.warehouse),
 				"sl": dat,
 				"da_nhan": nhan,
 				"con_lai": con if con > 0.0001 else 0.0,
 				"dvt": r.uom,
 				"gia": flt(r.rate),
 				"tien": flt(r.amount),
+				"thue": r.get(thue_don_mua.O_DONG) or "",
+				# 30/12/2026: số hệ thống tính nên đặt lúc xác nhận đơn, kèm vì sao (nen_dat.py).
+				"nen_vi": r.get("vgb_nen_dat_vi") or "",
 			}
 		)
-	from vagabond import hang_duoc_mua
+	from vagabond import dat_in, dat_san, hang_duoc_mua, in_tang, ncc_tra_loi, nhan_du, sua_don_mua, ten_ho_so
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -211,12 +241,8 @@ def xem_po(name):
 		fields=["parent"],
 		limit_page_length=0,
 	)
-	hd = frappe.get_all(
-		"Purchase Invoice Item",
-		filters={"purchase_order": name, "docstatus": 1},
-		fields=["parent"],
-		limit_page_length=0,
-	)
+	hoa_don = _dmhd.doc([name])
+	hd = hoa_don.get(name) or {}
 	return {
 		"name": d.name,
 		"ncc": d.supplier,
@@ -224,12 +250,17 @@ def xem_po(name):
 		"ngay": str(d.transaction_date or ""),
 		"hen": str(d.schedule_date or ""),
 		"tong": flt(d.grand_total),
-		"tong_hang": flt(d.total),
+		# v1056: tiền hàng TRƯỚC thuế. Đơn giá đã gồm VAT thì total còn lẫn thuế, cộng dòng thuế nữa là hai lần.
+		"tong_hang": flt(d.net_total),
 		"thue": flt(d.total_taxes_and_charges),
+		# v1056: dòng thuế luôn hiện, 0 đ cũng nói rõ là KCT, 0% hay chưa ai chọn.
+		"thue_dong": dict(thue_don_mua.thue_hien(d), gom=int(d.get(thue_don_mua.O_GOM) or 0)),
+		"ho_so": ten_ho_so.tep_cua("Purchase Order", d.name),
 		"trang_thai": d.status,
 		"docstatus": d.docstatus,
 		"nhom": _nhom_po(
 			{
+				"name": d.name,
 				"docstatus": d.docstatus,
 				"status": d.status,
 				"per_received": d.per_received,
@@ -237,7 +268,8 @@ def xem_po(name):
 				"schedule_date": d.schedule_date,
 				"vgb_huy": d.get("vgb_huy"),
 				_cho.O_HEN_LAI: d.get(_cho.O_HEN_LAI),
-			}
+			},
+			hoa_don,
 		),
 		# v930: Thu mua hẹn lại ngày giao; ngày hẹn đang hiệu lực và số ngày trễ.
 		"hen_lai": str(d.get(_cho.O_HEN_LAI) or ""),
@@ -247,11 +279,18 @@ def xem_po(name):
 		# Kho đang nhận (phiếu nhập nháp gần đây): không coi là nhà cung cấp chưa giao.
 		"dang_nhan": 1 if d.name in _cho.don_dang_nhan([d.name]) else 0,
 		"da_nhan": flt(d.per_received),
-		"da_hoa_don": flt(d.per_billed),
+		"da_hoa_don": _dmhd.phan_tram(d.per_billed, hd),
 		"mon": mon,
+		# Vì sao không sửa được giá, tên hàng trên đơn này; rỗng là sửa được (sua_don_mua.py).
+		"khoa_sua": sua_don_mua.khoa_vi(d),
 		"phieu_nhap": sorted({r.parent for r in pnk}),
-		"hoa_don": sorted({r.parent for r in hd}),
+		"hoa_don": hd.get("hoa_don") or [],
+		"hoa_don_nhap": hd.get("hoa_don_nhap") or [],
+		# 31/12/2026: đơn đặt in thì nói in để làm gì, Kế toán khỏi hỏi lại.
+		"viec_in": dat_in.cua_don([d.name]),
+		"khong_kho": int(in_tang.tat_ca_khong_kho([r.item_code for r in d.items])),
 		"ghi_chu": d.get("terms") or "",
+		"vuot": {"ly_do": d.get("vgb_vuot_ly_do") or "", "ai": d.get("vgb_vuot_nguoi") or ""} if d.get("vgb_vuot_nguoi") else None,
 		# Con phai nhan tren ca don, va lich su tung dot giao. Man hinh dung
 		# hai thu nay de bay bang lich su "dot 1 ngay 12/08 phieu PR-xxxx".
 		"con_nhan": sum(x["con_lai"] for x in mon),
@@ -260,7 +299,19 @@ def xem_po(name):
 		# Duong thu di. Man hinh khong tu dich ma loi, may dich san roi day
 		# xuong ca cau - de mot ngay doi cau chu thi sua mot cho.
 		"gui_thu": _tinh_trang_gui_thu("Purchase Order", name),
+		"giao_du": nhan_du.thong_tin(d),
+		# v1145: link sản phẩm, địa chỉ kho, thông tin hoá đơn để Thu mua đặt trên sàn. None thì màn không hiện.
+		"dat_san": dat_san.khoi(d, mon),
+		# v1060: nhà cung cấp trả lời đơn, báo lịch nghỉ trên Cổng nhà cung cấp.
+		"ncc_tra_loi": ncc_tra_loi.hien(ncc_tra_loi.con_hieu_luc([d.name]).get(d.name)),
+		"ncc_nghi": ncc_tra_loi.lich_nghi(d.supplier, d.company),
 	}
+
+
+def _o_giao_du():
+	from vagabond import nhan_du
+
+	return [nhan_du.O_TU_PHIEU] if nhan_du.co_o("Purchase Order", nhan_du.O_TU_PHIEU) else []
 
 
 def _o_hen_lai():
@@ -402,7 +453,8 @@ def _truoc_po(dong, bc):
 	"""
 	from vagabond import nhan_hang
 
-	return {"con_nhan": nhan_hang.con_lai_theo_don([r.get("name") for r in dong])}
+	ten = [r.get("name") for r in dong]
+	return {"con_nhan": nhan_hang.con_lai_theo_don(ten), "hoa_don": _dmhd.doc(ten)}
 
 
 def _con_nhan(r, bc):

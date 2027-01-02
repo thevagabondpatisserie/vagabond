@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Hoi Thoai",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2027-01-01 21:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách). Hệ thống ghi từ sự kiện của kênh.",
@@ -37,6 +37,7 @@
  "links": [],
  "field_order": [
   "kenh",
+  "chu_rieng",
   "ten_hien",
   "khach",
   "khong_tu_noi",
@@ -61,16 +62,22 @@
   "ho_so_luc",
   "nguon_qc",
   "luu_tru",
+  "khong_nhan",
   "sb_tin",
   "tin_cuoi",
+  "tin_cuoi_kin",
   "tin_cuoi_luc",
   "tin_cuoi_chieu",
   "cb2",
   "khach_nhan_cuoi",
   "han_nhan",
+  "khach_xem_luc",
   "cho_tra_loi",
   "so_chua_doc",
+  "doc_luc",
+  "quay_lai",
   "co_du_thao",
+  "cho_nhac",
   "goi_y",
   "goi_y_cho",
   "tl_trang_thai",
@@ -81,11 +88,20 @@
    "fieldname": "kenh",
    "fieldtype": "Select",
    "label": "Kênh",
-   "options": "facebook\ninstagram\ntiktok\nzalo\nwhatsapp",
+   "options": "facebook\ninstagram\nfacebook_so\ninstagram_so\ntiktok\nzalo\nzalo_cn\nzalo_rieng\nwhatsapp",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "chu_rieng",
+   "fieldtype": "Link",
+   "label": "Chủ chat riêng",
+   "options": "User",
+   "description": "Chỉ có ở kênh Zalo riêng: chỉ tài khoản này xem được hội thoại. Ghi lúc tạo, không đổi được.",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "ten_hien",
@@ -242,6 +258,12 @@
    "label": "Lưu trữ"
   },
   {
+   "fieldname": "khong_nhan",
+   "fieldtype": "Check",
+   "label": "Không phải khách, không nhận tin",
+   "description": "Zalo cá nhân: người nhà, nhà cung cấp nhắn Zalo tiệm."
+  },
+  {
    "fieldname": "sb_tin",
    "fieldtype": "Section Break",
    "label": "Tin nhắn"
@@ -250,6 +272,13 @@
    "fieldname": "tin_cuoi",
    "fieldtype": "Data",
    "label": "Tin cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tin_cuoi_kin",
+   "fieldtype": "Small Text",
+   "label": "Tin cuối của chat riêng (đã mã hoá)",
+   "hidden": 1,
    "read_only": 1
   },
   {
@@ -284,6 +313,12 @@
    "read_only": 1
   },
   {
+   "fieldname": "khach_xem_luc",
+   "fieldtype": "Datetime",
+   "label": "Khách đã xem tới tin lúc",
+   "read_only": 1
+  },
+  {
    "fieldname": "cho_tra_loi",
    "fieldtype": "Check",
    "label": "Chưa trả lời",
@@ -296,10 +331,29 @@
    "read_only": 1
   },
   {
+   "fieldname": "doc_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc nhân viên mở đọc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quay_lai",
+   "fieldtype": "Int",
+   "label": "Số lần tự về Chưa trả lời",
+   "read_only": 1
+  },
+  {
    "fieldname": "co_du_thao",
    "fieldtype": "Check",
    "label": "Trợ lý đã soạn",
    "read_only": 1
+  },
+  {
+   "fieldname": "cho_nhac",
+   "fieldtype": "Check",
+   "label": "Có câu nhắn lại chờ Sales",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "goi_y",

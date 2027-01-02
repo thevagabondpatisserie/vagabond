@@ -25,7 +25,7 @@ var CDL_IC = {
    bằng lời của người dùng, thay cho "3 mục · 18 ô". Nhóm máy chủ gửi mà chưa có
    dòng ở đây thì ghép tên các mục, không bao giờ để trống. */
 var CDL_MO = {
-  tab_ban_hang: 'Pancake, mã QR chuyển khoản, tự xuất hoá đơn',
+  tab_ban_hang: 'Mã QR chuyển khoản, tự xuất hoá đơn',
   tab_ke_toan: 'Hoá đơn điện tử, SePay, hoàn tiền, tài khoản tồn kho',
   tab_giao_hang: 'Ahamove, bản đồ Goong, GreenSM, xếp tuyến',
   tab_khach_hang: 'Quy đổi điểm, trừ điểm tại quầy, hạn điểm',
@@ -473,7 +473,7 @@ function cdlVeO(o, doc, loi) {
   var kieuNhap = { Int: 'number', Float: 'number', Currency: 'number', Percent: 'number', Date: 'date', Datetime: 'datetime-local', Time: 'time' }[o.kieu] || 'text';
   if (kieuNhap === 'datetime-local') giaTri = giaTri.replace(' ', 'T').slice(0, 16);
   return '<div class="cdl-f"' + id + '>' + nhan + '<input class="tin" type="' + kieuNhap + '"' +
-    (kieuNhap === 'number' ? ' inputmode="decimal" step="any"' : '') + ' data-cdlo="' + h(o.fn) + '" value="' + h(giaTri) + '">' + mo + '</div>';
+    (kieuNhap === 'number' ? ' inputmode="decimal" step="any"' + (/_(lat|lng|ma_cuoi)$/.test(o.fn) ? ' data-khong-ngan="toạ độ, mã"' : '') : '') + ' data-cdlo="' + h(o.fn) + '" value="' + h(giaTri) + '">' + mo + '</div>';
 }
 
 /* Thẻ tóm tắt dữ liệu app tự ghi: cùng hàm VGB_CD.tomTat với Desk, chỉ khác

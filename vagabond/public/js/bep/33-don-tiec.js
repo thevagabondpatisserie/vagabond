@@ -271,7 +271,7 @@ function scrTiecXuat() {
           ' · tồn ' + num(m.ton) + ' ' + h(m.dvt) + '</div>' +
           '<div class="row2">' +
           '<label class="hd-o"><span>Số lượng (' + h(m.dvt) + ')</span>' +
-          '<input class="tin tc-sl" type="number" inputmode="decimal" ' +
+          '<input class="tin tc-sl" type="text" data-oso="1" inputmode="decimal" ' +
           'value="' + (m.sl === '' ? '' : h(m.sl)) + '"></label>' +
           '<label class="hd-o"><span>Ghi chú</span>' +
           '<input class="tin tc-gc" value="' + h(m.ghi_chu || '') + '" ' +
@@ -353,13 +353,7 @@ function scrTiecXuat() {
             d.ket = await api('vagabond.xuat_kho.tim_hang',
               { kho: d.kho, tu_khoa: d.tim, gioi_han: 30 }) || [];
           } catch (e) { d.ket = []; }
-          var giu = document.activeElement === ti;
-          var vt = ti.selectionStart;
           draw();
-          if (giu) {
-            var t2 = document.getElementById('tcTim');
-            if (t2) { t2.focus(); try { t2.setSelectionRange(vt, vt); } catch (e) { } }
-          }
         }, 420);
       };
     }
@@ -494,8 +488,8 @@ function evTrongNgay(ngay, k, homNay) {
 }
 /* Lọc một dòng theo các hàng chip; bo: bỏ qua một hàng (để đếm chip của hàng đó). THUẦN. */
 function evKhop(r, loc, homNay, bo) {
-  if (bo !== 'tt' && loc.tt && r.tt !== loc.tt) return false;
-  if (bo !== 'loai' && loc.loai && r.loai !== loc.loai) return false;
+  if (bo !== 'tt' && !locKhop(loc.tt, r.tt)) return false;
+  if (bo !== 'loai' && !locKhop(loc.loai, r.loai)) return false;
   if (bo !== 'ngay' && loc.ngay && !evTrongNgay(r.ngay, loc.ngay, homNay)) return false;
   if (loc.tim && !vgbKhop([r.ma, r.ten, r.ten_khach, r.sdt_khach, r.dia_diem, r.mon_tom_tat], String(loc.tim).toLowerCase())) return false;
   return true;
@@ -536,8 +530,8 @@ function evCongCu(st, ma, homNay) {
   return {
     ma: ma,
     ho: [
-      { k: 'tt', tatCa: 'Mọi trạng thái', chon: st.tt, ds: (kq.tt || []).map(function (x) { return { k: x.k, ten: x.ten }; }), dem: evDem(rows, loc, homNay, 'tt'), mau: '#0f766e' },
-      { k: 'loai', tatCa: 'Mọi loại', chon: st.loai, ds: (kq.loai || []).map(function (x) { return { k: x.k, ten: x.ten, ic: EV_ICON[x.k] || '' }; }), dem: evDem(rows, loc, homNay, 'loai') },
+      { k: 'tt', nhieu: 1, tatCa: 'Mọi trạng thái', chon: st.tt, ds: (kq.tt || []).map(function (x) { return { k: x.k, ten: x.ten }; }), dem: evDem(rows, loc, homNay, 'tt'), mau: '#0f766e' },
+      { k: 'loai', nhieu: 1, tatCa: 'Mọi loại', chon: st.loai, ds: (kq.loai || []).map(function (x) { return { k: x.k, ten: x.ten, ic: EV_ICON[x.k] || '' }; }), dem: evDem(rows, loc, homNay, 'loai') },
       { k: 'ngay', tatCa: 'Mọi ngày', chon: st.ngay, ds: evCacNgay(), dem: evDem(rows, loc, homNay, 'ngay'), mau: '#7c3aed' }
     ],
     tim: { goiY: 'Tìm tên event, mã EV, khách, số điện thoại', gt: st.tim }
@@ -577,7 +571,7 @@ async function scrDonEvent(chiVe) {
   var body = dsCongCu(cc);
   if (!(kq.rows || []).length) {
     body += '<div class="emp"><div class="e1">🎉</div><div class="e2">Chưa có đơn event nào. ' +
-      (kq.sua ? 'Bấm nút + ở góc dưới để lên đơn tea break, event hay bánh thiết kế riêng đầu tiên.' : 'Sales lên đơn ở ô Đơn event trong Bán hàng.') + '</div></div>';
+      (kq.sua ? 'Bấm nút + ở góc dưới để lên đơn tea break, event hay bánh thiết kế riêng đầu tiên.' : 'Sales lên đơn ở ô Đơn event trong Đơn hàng và Sales.') + '</div></div>';
   } else if (!rows.length) {
     body += '<div class="emp"><div class="e1">🔎</div><div class="e2">Không có đơn nào khớp bộ lọc. Bấm "Mọi trạng thái", "Mọi loại", "Mọi ngày" để bỏ lọc.</div></div>';
   } else {
@@ -644,7 +638,7 @@ function evONhap(id, nhan, gt, kieu, phu, them) {
 function evDongMon(m, i) {
   var sl = '<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">' +
     '<button class="btn gh" data-evtru="' + i + '" aria-label="Bớt" style="width:44px;min-height:44px;margin:0;padding:0;font-size:20px">−</button>' +
-    '<input class="tin ev-sl" data-i="' + i + '" type="number" inputmode="decimal" value="' + h(m.sl === '' ? '' : m.sl) + '" style="width:64px;min-height:44px;text-align:center;font-size:15px;padding:0 4px">' +
+    '<input class="tin ev-sl" data-i="' + i + '" type="text" data-oso="1" inputmode="decimal" value="' + h(m.sl === '' ? '' : m.sl) + '" style="width:64px;min-height:44px;text-align:center;font-size:15px;padding:0 4px">' +
     '<button class="btn gh" data-evcong="' + i + '" aria-label="Thêm" style="width:44px;min-height:44px;margin:0;padding:0;font-size:20px">+</button></div>';
   var ten = m.lam_rieng
     ? '<input class="tin ev-ten" data-i="' + i + '" placeholder="Tên món làm riêng" value="' + h(m.ten || '') + '" style="width:100%;text-align:left;font-size:15px;font-weight:700;padding:0 10px;min-height:44px;box-sizing:border-box">'
@@ -685,7 +679,7 @@ function evLamTuHtml(m, i) {
     '<div style="font-size:13px;color:#6b7280;margin:8px 0 6px">Cỡ so với bánh gốc</div>' +
     '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
     EV_CO.map(function (c) { return posChipNut('data-evco="' + i + '|' + c[1] + '"', c[0], Math.abs(c[1] - tl) < 0.0005, false, '#0f766e'); }).join('') +
-    '<input class="tin ev-co" data-i="' + i + '" type="number" inputmode="decimal" placeholder="%" value="' + (khac ? h(Math.round(tl * 1000) / 10) : '') + '" aria-label="Cỡ khác, phần trăm" style="width:76px;min-height:44px;text-align:center;font-size:15px;padding:0 4px"> <span style="font-size:13px;color:#6b7280">%</span></div>' +
+    '<input class="tin ev-co" data-i="' + i + '" type="text" data-oso="1" inputmode="decimal" placeholder="%" value="' + (khac ? h(Math.round(tl * 1000) / 10) : '') + '" aria-label="Cỡ khác, phần trăm" style="width:76px;min-height:44px;text-align:center;font-size:15px;padding:0 4px"> <span style="font-size:13px;color:#6b7280">%</span></div>' +
     '<div data-evhop="' + i + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:center;gap:10px;min-height:48px;border:1.5px solid #d7dce5;border-radius:12px;padding:6px 10px;margin-top:8px;cursor:pointer;background:#fff">' +
     '<span style="font-size:20px">📦</span><div style="flex:1;min-width:0;font-size:14px"><b>' + h(m.ten_hop || 'Chưa chọn hộp') + '</b>' +
     '<div style="font-size:13px;color:#6b7280">' + (m.hop ? 'Mỗi cái một hộp · bấm để đổi' : 'Bấm để tìm hộp trong nhóm Bao bì') + '</div></div><span style="color:#98a2b3">›</span></div>' +
@@ -797,7 +791,7 @@ function scrEvSua() {
       '<span style="font-size:22px">🏢</span><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(f.ten_hs || 'Chưa chọn hồ sơ khách') + '</div>' +
       '<div style="font-size:13px;color:#6b7280">' + (f.khach_hang ? 'Bấm để đổi' : 'Bấm để tìm theo tên, số điện thoại, mã số thuế. Khách mới thì ghi số điện thoại bên dưới, máy tự nối hoặc tạo hồ sơ khi lưu.') + '</div></div><span style="color:#98a2b3">›</span></div>' +
       /* v930 (anh Việt 21/12 trên canvas): khách công ty mới ghi mã số thuế, máy tra tên như ở xuất hoá đơn. */
-      (f.khach_hang ? '' : evONhap('evMst', 'Mã số thuế (khách công ty)', f.mst, '', '<span id="evMstBao">Gõ đủ mã số thuế, máy tự tra tên công ty.</span>', ' inputmode="numeric" placeholder="10 số, hoặc 13 số với chi nhánh"') +
+      (f.khach_hang ? '' : evONhap('evMst', 'Mã số thuế (khách công ty)', f.mst, '', '<span id="evMstBao">Gõ đủ mã số thuế, máy tự tra tên công ty.</span>', ' data-khong-ngan="mã số thuế" inputmode="numeric" placeholder="10 số, hoặc 13 số với chi nhánh"') +
         evONhap('evTenCty', 'Tên công ty', f.ten_cty, '', '', ' placeholder="Máy điền khi tra được mã số thuế"')) +
       evONhap('evTenKh', 'Tên người liên hệ', f.ten_khach, '', '', ' placeholder="vd: chị Lan, phòng hành chính"') +
       evONhap('evSdt', 'Số điện thoại', f.sdt_khach, 'tel', '', ' inputmode="tel"') + '</div>';
@@ -977,7 +971,7 @@ async function evLuu(f) {
   if (r.moi) toast('Đã lên đơn ' + r.ma + '. Bếp nhận tin Zalo.', 6000);
   else if (r.khong_doi) toast('Không có gì đổi so với bản ' + r.ban_so + '.', 5000);
   else if (r.cho_bep) toast('Đã gửi bếp trưởng bản xin đổi. Đơn giữ bản ' + r.ban_so + ' tới khi bếp trưởng đồng ý.', 7000);
-  else toast('Đã lưu bản ' + r.ban_so + '. Bếp nhận tin phần đổi.', 6000);
+  else toast(r.nhac_giao ? 'Đã lưu bản ' + r.ban_so + '. ' + r.nhac_giao : 'Đã lưu bản ' + r.ban_so + '. Bếp nhận tin phần đổi.', r.nhac_giao ? 9000 : 6000);
   if (!conForm) return;
   if (r.moi) return go(function () { return scrEvXem(r.ten); }, true);
   back();
@@ -1166,7 +1160,7 @@ function evBriefSan(d) {
   if (d.ngay) { var x = new Date(d.ngay + 'T00:00:00'); x.setDate(x.getDate() - 2); han = tcNgayISO(x); if (han < today()) han = today(); }
   var sl = (d.mon || []).reduce(function (a, m) { return a + (Number(m.sl) || 0); }, 0);
   return { loai: 'In ấn', ten: 'In logo, thiệp: ' + (d.ten || d.ma), muc_dich: 'Đơn event ' + d.ma + ' giao ' + dmy(d.ngay) + ', khách ' + (d.ten_khach || ''),
-    chu_bat_buoc: d.noi_dung_in || '', chat_lieu: evSo(sl) + ' cái theo đơn', han: han, tu_viec: 'ev:' + d.name + '@' + d.ban_so };
+    chu_bat_buoc: d.noi_dung_in || '', chat_lieu: evSo(sl) + ' cái theo đơn', dung_cho: 'In cho đơn khách', don_khach: d.ma, han: han, tu_viec: 'ev:' + d.name + '@' + d.ban_so };
 }
 
 /* "Từ Bûche Noel, cỡ 1/3, hộp bûche nhỏ" cho chi tiết gói và thẻ bếp. THUẦN. */
@@ -1301,10 +1295,11 @@ async function scrEvXem(ten) {
   var duyet = async function (dongY) {
     if (!dongY && !await confirmSheet('Không đồng ý đổi?', 'Đơn giữ bản ' + d.ban_so + '. Báo Sales để Sales nói lại với khách.', 'Không đồng ý', true)) return;
     busy(true);
-    try { await api('vagabond.don_event.bep_duyet_doi', { ten: d.name, dong_y: dongY ? 1 : 0, ban_cho: d.cho.ma_yc }); }
+    var kqD;
+    try { kqD = await api('vagabond.don_event.bep_duyet_doi', { ten: d.name, dong_y: dongY ? 1 : 0, ban_cho: d.cho.ma_yc }); }
     catch (e) { busy(false); return toast(errMsg(e), 8000); }
     busy(false); EVB.kq = null; EV.kq = null;
-    toast(dongY ? 'Đã đồng ý, đơn lên bản ' + (d.ban_so + 1) + '.' : 'Đã giữ bản ' + d.ban_so + '.', 5000);
+    toast(dongY ? 'Đã đồng ý, đơn lên bản ' + (d.ban_so + 1) + '.' + (kqD && kqD.nhac_giao ? ' ' + kqD.nhac_giao : '') : 'Đã giữ bản ' + d.ban_so + '.', kqD && kqD.nhac_giao ? 9000 : 5000);
     render();
   };
   gan('evDongY', function () { duyet(true); });
@@ -1314,10 +1309,11 @@ async function scrEvXem(ten) {
     if (ly === null) return;
     if (!ly) return toast('Phải ghi lý do huỷ.', 5000);
     busy(true);
-    try { await api('vagabond.don_event.huy', { ten: d.name, ly_do: ly }); }
+    var kqH;
+    try { kqH = await api('vagabond.don_event.huy', { ten: d.name, ly_do: ly }); }
     catch (e) { busy(false); return toast(errMsg(e), 8000); }
     busy(false); EV.kq = null; EVB.kq = null;
-    toast('Đã huỷ đơn ' + d.ma + '. Bếp nhận tin.', 5000);
+    toast('Đã huỷ đơn ' + d.ma + '. Bếp nhận tin.' + (kqH && kqH.nhac_giao ? ' ' + kqH.nhac_giao : ''), kqH && kqH.nhac_giao ? 9000 : 5000);
     render();
   });
 }
@@ -1343,7 +1339,7 @@ async function scrEventSapToi(chiVe) {
   var cc = evCongCu(EVB, 'evb', homNay);
   var body = dsCongCu(cc);
   if (!(kq.rows || []).length) {
-    body += '<div class="emp"><div class="e1">📅</div><div class="e2">Chưa có event nào. Sales lên đơn ở ô Đơn event trong Bán hàng thì event hiện ở đây, bếp nhận tin Zalo.</div></div>';
+    body += '<div class="emp"><div class="e1">📅</div><div class="e2">Chưa có event nào. Sales lên đơn ở ô Đơn event trong Đơn hàng và Sales thì event hiện ở đây, bếp nhận tin Zalo.</div></div>';
   } else if (!rows.length) {
     body += '<div class="emp"><div class="e1">🔎</div><div class="e2">Không có event nào khớp bộ lọc. Bấm "Mọi trạng thái", "Mọi loại", "Mọi ngày" để bỏ lọc.</div></div>';
   } else {

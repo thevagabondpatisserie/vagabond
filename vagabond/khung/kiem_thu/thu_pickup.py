@@ -275,13 +275,10 @@ def _tab_mac_dinh():
 @ca("o phan cong xep ba diem giua shipper va app ngoai")
 def _o_phan_cong():
 	i = JS.find("function vdOpsGiao(")
-	than = JS[i:JS.find("async function vdGanNguoiGiao", i)]
-	a = than.find("x.user")
-	b = than.find("'diem:'")
-	c = than.find("'app:'")
-	dung("co lua chon diem", b > 0)
-	dung("diem dung sau shipper", a < b)
-	dung("diem dung truoc app ngoai", b < c)
+	than = JS[i:JS.find("function vdOpNguoi", i)]
+	dung("co lua chon diem", "'diem:'" in than)
+	# Thu tu that (nguoi giao, diem, hang xe) kiem bang bam bang chon o thu_khach_tu_lay_1134.
+	dung("nguoi giao, diem, app ngoai", "map(vdOpNguoi), diem, vdOpsHang()" in than)
 
 
 @ca("chon diem thi goi may chu voi tham so diem, khong gan nham shipper")
@@ -300,7 +297,7 @@ def _nut_hoan_tat():
 	dung("chu tren nut noi dung viec", "Khách đã lấy" in JS)
 	# Nut book xe PHAI con, va noi ro cho ra dau.
 	dung("khong giau nut book xe", "!d.booking_id && !laPickup" not in JS)
-	dung("nut book noi ro cho ra dau", "Book xe chở ra" in JS)
+	dung("nut book noi ro cho ra dau", "Xe hãng chở ra" in JS)
 	dung("chu rieng cho ban shipper bo hang xuong quay", "Đã bỏ hàng xuống" in JS)
 
 

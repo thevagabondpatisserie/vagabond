@@ -17,7 +17,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const dom = require('./dom_gia.js');
 const BEP = path.resolve(__dirname, '../../../public/js/bep');
 const doc = n => fs.readFileSync(path.join(BEP, n), 'utf8');
-const KHUNG = doc('01-khung-app.js'), GOM = doc('70-gom-mua.js'), SOAN_DO = doc('48-ban-soan-do.js');
+const KHUNG = doc('01-khung-app.js'), GOM = doc('70-gom-mua.js'), NHAP_KHO = doc('06-nhap-kho-kiem-ke.js'), SOAN_DO = doc('48-ban-soan-do.js');
 /* Ô tìm nhanh dùng chung của app: lấy nguyên hàm thật từ 00-nen và 07-hop-thoai. */
 function layHam(src, ten) {
   const dau = src.indexOf('function ' + ten + '(');
@@ -31,10 +31,10 @@ function layHam(src, ten) {
 }
 const NEN = doc('00-nen.js'), HOP = doc('07-hop-thoai.js');
 const TIM = [layHam(NEN, 'slDoc'), layHam(NEN, 'slCham'), layHam(NEN, 'slChuoi'), layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'), HOP.match(/^var VGB_NGUONG_TIM = \d+;$/m)[0],
-  layHam(doc('06-nhap-kho-kiem-ke.js'), 'hdmDong'), layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim')].join('\n');
+  layHam(doc('06-nhap-kho-kiem-ke.js'), 'hdmDong'), layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(doc('04-tao-phieu.js'), 'pvRutGon'), layHam(doc('16-mua-hang.js'), 'sgLuaChon')].join('\n');
 /* v930: thẻ món Gom mua dùng khối đơn cũ quá hẹn của màn Đơn mua hàng (16-mua-hang.js). */
 const MUA = doc('16-mua-hang.js');
-const DON_CU = MUA.match(/^var DC_HIEN = \d+;$/m)[0] + '\n' + ['dcCau', 'dcKhoi', 'dcHuy', 'dcHen', 'dcBam'].map(t => (/^dc(Huy|Hen|Bam)$/.test(t) ? 'async ' : '') + layHam(MUA, t)).join('\n');
+const DON_CU = layHam(NHAP_KHO, 'ddhDoc') + '\n' + MUA.match(/^var DC_HIEN = \d+;$/m)[0] + '\n' + ['dcCau', 'dcKhoi', 'dcHuy', 'dcHen', 'dcBam'].map(t => (/^dc(Huy|Hen|Bam)$/.test(t) ? 'async ' : '') + layHam(MUA, t)).join('\n');
 
 function khoMay() {
   const m = new Map();
@@ -127,7 +127,9 @@ function duLieuDai() {
     { ncc: 'NCC-B', ten_ncc: 'Bột Đông Á', so_mon: 4, so_phieu: 4, mon: [mon('BOT', 'Bột mì số 8'), mon('DUONG', 'Đường cát'), mon('MUOI', 'Muối'), mon('MEN', 'Men nở')] }] };
 }
 
-(async () => {
+/* v1143: ca khác mượn nguyên bộ nạp màn này. */
+module.exports = { appMoi, khoMay, nghi };
+if (require.main === module) (async () => {
   {
     /* v991 một mã nhiều hãng: chọn hãng, mua thêm hãng khác, chặn số sai, bản nháp giữ hãng. */
     const X = { ten: 'Kem Hãng X 1L', ncc: 'NCC-A', ten_ncc: 'Nhà A', dvt: 'Hộp', he_so: 1000, gia: 100, ngay: '2026-12-20' };
@@ -189,7 +191,7 @@ function duLieuDai() {
     await a.moMan();
     const bam = async el => { assert(el, 'thiếu chỗ bấm'); await a.tl.getElementById('vgbBody').onclick({ target: el }); await nghi(); };
     const dong = a.tl.querySelector('[data-gmmo="BO"]');
-    assert(dong && /(^|\s)li(\s|$)/.test(dong.getAttribute('class') || ''), 'cả dòng món Bơ là vùng bấm');
+    assert(dong && dong.querySelector('.li') && dong.querySelector('[data-gmchips="BO"]'), 'cả dòng món Bơ và phần thông tin dưới tên là vùng bấm');
     assert(/min-height:\s*44px/.test(dong.getAttribute('style') || ''), 'dòng cao ít nhất 44 điểm');
     await bam(a.o('BO'));
     assert(!a.g.GM.mo.BO, 'bấm ô số mua không mở phiếu xin');

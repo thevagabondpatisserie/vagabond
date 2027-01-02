@@ -158,9 +158,9 @@ def ke_hoach_gop(rows, gd_ds, ngay):
 	phai = nhom["Bi chan"] + nhom["Can xem"]
 	for r in phai[:SO_NEU]:
 		ly = (r.get("ly") or [{}])[0].get("cau") or "mở hồ sơ để xem"
-		dong.append("- %s, %s đ: %s" % (_gon(r.get("ten") or r.get("ma"), 40), tien(r.get("tien")), _gon(ly)))
+		dong.append("%s, %s đ: %s" % (_gon(r.get("ten") or r.get("ma"), 40), tien(r.get("tien")), _gon(ly)))
 	if len(phai) > SO_NEU:
-		dong.append("- và %d hồ sơ nữa phải xem" % (len(phai) - SO_NEU))
+		dong.append("và %d hồ sơ nữa phải xem" % (len(phai) - SO_NEU))
 	dong.append("Bấm link để duyệt cả nhóm Nên duyệt bằng một nút." if nhom["Dat"] else "Bấm link để xem từng hồ sơ.")
 	return {"loai": "viec", "chu_de": "cong_no", "ma_tin": "bgd_hstt_cho_duyet", "kiem": "hstt_con_cho_gd",
 		"link": DUONG + "?ra=1", "nguon": "cho-giam-doc", "khoa": "hstt_gop:%s" % ngay,
@@ -173,7 +173,7 @@ def ke_hoach_thu_loi(hs, vi_sao):
 	ma = hs.get("name") or ""
 	return {"loai": "viec", "chu_de": "cong_no", "ma_tin": "tm_hstt_thu_loi", "kiem": "hstt_thu_chua_gui",
 		"link": duong_mo(ma), "nguon": ma, "khoa": "hstt_thu:%s" % ma,
-		"tieu_de": "Hồ sơ %s đã chuyển tiền nhưng thư báo chưa gửi" % ma,
+		"tieu_de": "%s %s đã chuyển tiền nhưng thư báo chưa gửi" % ("Phiếu trả trước" if hs.get("loai") == "Tra truoc" else "Hồ sơ", ma),
 		"dong": ["Nhà cung cấp: %s" % (hs.get("ncc_ten") or hs.get("ncc") or ""),
 			"Lý do: %s" % (str(vi_sao or "").strip()[:160] or "chưa rõ"),
 			"Bấm link, sửa email nhà cung cấp nếu cần rồi bấm Gửi lại thư."],
@@ -317,4 +317,10 @@ def con_tu_choi(ma):
 
 
 def con_thu_chua_gui(ma):
+	from vagabond.lo_chi_tra_truoc import la_phieu
+
+	if la_phieu(ma):
+		from vagabond.thu_tra_truoc import da_gui
+
+		return ma not in da_gui([ma])
 	return not cint(frappe.db.get_value("Vagabond Ho So TT", ma, "email_da_gui"))

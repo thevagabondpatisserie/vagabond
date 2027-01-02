@@ -42,6 +42,8 @@ Luật của bảng kê
 
 from vagabond import but_toan_nhap as BN
 
+from vagabond.bo_loc_luu import khop_loc
+
 DT = "Vagabond Khoan 242"
 SO_TK = "242"
 SO_KY_TOI_DA = 36
@@ -441,6 +443,30 @@ def _rows(cty):
 	return ds
 
 
+def khoan_cho_khai(cty):
+	"""CHỈ ĐỌC: [{"ngay", "tien"}] các khoản chờ khai số tháng, tính cả chứng từ vừa ghi Nợ 242 mà bảng kê chưa
+	quét tới. Việc cần làm và chuông hỏi liên tục nên không gọi quet() (có ghi bảng kê); đọc thẳng sổ cái bằng
+	cùng câu _dong_tu_so_cai (Codex #1434)."""
+	so = {"%s:%s" % (r.voucher_type, r.voucher_no): r for r in _dong_tu_so_cai(cty)}
+	ra, co = [], set()
+	for r in _rows(cty):
+		co.add(r.khoa)
+		g = so.get(r.khoa)
+		con = BN.lam_tron_dong(g.con) if g else BN.lam_tron_dong(r.nguyen_gia)
+		# Chứng từ gốc vừa huỷ thì thôi; đang Huỷ mà sổ cái có lại thì quet() cũng mở lại khoản đó.
+		song_lai = r["trang_thai_hien"] == TT_HUY and g and not (cint(r.so_ky) and r.ky_bat_dau)
+		if con > 0 and (r["trang_thai_hien"] == TT_CHO or song_lai):
+			ra.append({"ngay": r.ngay, "tien": con})
+	moi = [r for k, r in so.items() if k not in co and BN.lam_tron_dong(r.con) > 0]
+	# Phiếu xuất CCDC đã ghi sẵn số tháng thì quet() tự khai, không phải việc của kế toán.
+	px = [r.voucher_no for r in moi if r.voucher_type == "Stock Entry"]
+	tu_khai = set()
+	if px and frappe.db.has_column("Stock Entry", "vgb_so_ky_phan_bo"):
+		tu_khai = set(frappe.get_all("Stock Entry", filters={"name": ["in", px], "vgb_so_ky_phan_bo": [">", 0]}, pluck="name", limit_page_length=0))
+	return ra + [{"ngay": r.ngay, "tien": BN.lam_tron_dong(r.con)} for r in moi
+		if not (r.voucher_type == "Stock Entry" and r.voucher_no in tu_khai)]
+
+
 def _anh_dau(ds):
 	"""Ảnh món đầu tiên của chứng từ gốc (phiếu xuất CCDC, hoá đơn mua) cho dòng bảng kê."""
 	from vagabond import xuat_kho
@@ -460,7 +486,8 @@ def _anh_dau(ds):
 @frappe.whitelist()
 def danh_muc():
 	"""Danh mục cho ô chọn có tìm: bộ phận (lá) và tài khoản chi phí (lá) của công ty."""
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CP242', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước"))
 	cty = _cty()
 	cc = frappe.get_all("Cost Center", filters={"company": cty, "is_group": 0, "disabled": 0},
 		fields=["name", "cost_center_name", "parent_cost_center"], order_by="lft asc", limit_page_length=0)
@@ -478,17 +505,19 @@ def danh_muc():
 def danh_sach(trang_thai=None, nguon=None, khoang=None, tu_khoa=None):
 	"""Bảng kê 242 cho màn app. Đếm chip tính trên toàn bộ khoản trong khoảng ngày
 	đang chọn (chip trạng thái và chip nguồn cùng một tập), danh sách lọc thêm."""
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CP242', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước"))
 	cty = _cty()
-	quet(cty)
+	if set(frappe.get_roles()) & BN.QUYEN_XEM:
+		quet(cty)
 	tat_ca = _rows(cty)
 	hn = nowdate()
 	trong_khoang = [r for r in tat_ca if loc_khoang(r.ngay, khoang or "", hn)]
 	dem = gom_dem(trong_khoang)
 	tk = (tu_khoa or "").strip().lower()
 	ra = [r for r in trong_khoang
-		if (not trang_thai or r["trang_thai_hien"] == trang_thai)
-		and (not nguon or r.nguon_loai == nguon)
+		if khop_loc(trang_thai, r["trang_thai_hien"])
+		and khop_loc(nguon, r.nguon_loai)
 		and (not tk or tk in " ".join(str(r.get(k) or "") for k in ("dien_giai", "nguon_so", "name", "bo_phan")).lower())]
 	tong = {
 		"nguyen_gia": sum(BN.lam_tron_dong(r.nguyen_gia) for r in ra),
@@ -509,7 +538,8 @@ def danh_sach(trang_thai=None, nguon=None, khoang=None, tu_khoa=None):
 
 @frappe.whitelist()
 def chi_tiet(ten):
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CP242', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước"))
 	d = frappe.get_doc(DT, ten)
 	da = da_phan_bo_theo_khoan([d.name]).get(d.name, 0)
 	da_tong = da + BN.lam_tron_dong(d.da_phan_bo_truoc)
@@ -657,11 +687,13 @@ def _ban_ke_khoan(bg):
 @frappe.whitelist()
 def xem_thang(ky):
 	"""Xem trước bút toán phân bổ tháng ky và tình trạng bản nháp."""
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem phân bổ chi phí trả trước")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CP242', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem phân bổ chi phí trả trước"))
 	if not BN.ky_hop_le(ky):
 		frappe.throw("Tháng không hợp lệ.")
 	cty = _cty()
-	quet(cty)
+	if set(frappe.get_roles()) & BN.QUYEN_XEM:
+		quet(cty)
 	bg = BN.doc_ban_ghi(BN.LOAI_242, cty, ky)
 	tt, info = BN.tinh_trang(bg)
 	can, cho = _can_thang(cty, ky)

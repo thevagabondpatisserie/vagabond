@@ -40,10 +40,10 @@ COT = {
 	"stt": ["stt", "so tt", "no."],
 	"ngay": ["ngay thuc hien", "ngay giao dich", "ngay", "transaction date", "ngay hieu luc"],
 	"ngay_ghi": ["ngay ghi nhan", "ngay hach toan", "posting date"],
-	"so_gd": ["so giao dich", "so tham chieu", "ma giao dich", "reference", "so but toan", "ref no"],
-	"noi_dung": ["noi dung", "dien giai", "mo ta", "description", "noi dung giao dich"],
-	"no": ["ps giam", "ps giam (no)", "no", "ghi no", "debit", "phat sinh giam", "tien ra"],
-	"co": ["ps tang", "ps tang (co)", "co", "ghi co", "credit", "phat sinh tang", "tien vao"],
+	"so_gd": ["so giao dich", "so tham chieu", "ma giao dich", "reference", "so but toan", "ref no", "transaction no", "ma but toan"],
+	"noi_dung": ["noi dung", "dien giai", "mo ta", "description", "noi dung giao dich", "ghi chu", "remark"],
+	"no": ["ps giam", "ps giam (no)", "no", "ghi no", "debit", "phat sinh giam", "tien ra", "phat sinh no", "ps no", "so tien ghi no"],
+	"co": ["ps tang", "ps tang (co)", "co", "ghi co", "credit", "phat sinh tang", "tien vao", "phat sinh co", "ps co", "so tien ghi co"],
 	"so_du": ["so du", "so du cuoi", "balance", "so du cuoi ky"],
 }
 
@@ -211,6 +211,8 @@ def doc_bang(bang):
 			"tien_ra": no,
 			"tien_vao": co,
 			"so_du": doc_so(o(dong, "so_du")),
+			# v1268: phân biệt "số dư bằng 0" với "tệp không có số dư".
+			"co_so_du": 1 if re.search(r"\d", str(o(dong, "so_du"))) else 0,
 		})
 	if not ra:
 		return [], (
@@ -242,7 +244,9 @@ def khoa_dong(d):
 # ===================================================================
 
 import frappe
-from frappe.utils import cint, flt
+from frappe.utils import flt
+
+from vagabond import so_phu
 
 BT = "Bank Transaction"
 # Trần dòng cho một lần nhập. Sao kê một tháng của tiệm khoảng 1.500 dòng,
@@ -288,114 +292,145 @@ def _doc_tep(file_url):
 		nc = ";" if dau.count(";") > dau.count(",") else ","
 		return [list(r) for r in csv.reader(_io.StringIO(noi_dung), delimiter=nc)], ""
 	if ten.endswith(".xls"):
+		try:
+			return _doc_xls(noi_dung), ""
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "nhap_sao_ke: doc xls loi")
 		return [], (
-			"Tệp .xls đời cũ máy chưa đọc được. Mở bằng Excel, bấm Lưu thành "
+			"Tệp .xls này máy chưa đọc được. Mở bằng Excel, bấm Lưu thành "
 			".xlsx hoặc CSV rồi tải lên lại."
 		)
-	return [], "Chỉ nhận tệp .xlsx hoặc .csv. Tệp vừa tải lên là %s." % (ten.rsplit(".", 1)[-1] or "không rõ")
+	return [], "Chỉ nhận tệp .xlsx, .xls hoặc .csv. Tệp vừa tải lên là %s." % (ten.rsplit(".", 1)[-1] or "không rõ")
 
 
-def _da_co(tai_khoan, ds):
-	"""Dòng nào trong sao kê ĐÃ có trong sổ. Trả về dict khoá -> mã Bank Transaction.
+def _doc_xls(noi_dung):
+	"""Bảng ô của tệp .xls đời cũ (v1268)."""
+	import xlrd
 
-	Dò hai lượt vì hai lượt bắt hai kiểu trùng khác nhau:
-
-	  1. Theo khoá của mình và theo `reference_number`. Bắt được dòng SePay
-	     đã đẩy về kèm đúng số giao dịch của ngân hàng.
-	  2. Theo bộ ba ngày, số tiền, tài khoản. Bắt được dòng SePay đẩy về mà
-	     ghi số tham chiếu theo cách riêng của họ, không trùng chuỗi với sao
-	     kê. Bỏ lượt này là mỗi lần nhập tệp lại nhân đôi sổ ngân hàng.
-	"""
-	ra = {}
-	khoa = [khoa_dong(d) for d in ds]
-	so_gd = [(d.get("so_gd") or "").strip() for d in ds if (d.get("so_gd") or "").strip()]
-	for lo in (khoa, so_gd):
-		for i in range(0, len(lo), 200):
-			phan = lo[i:i + 200]
-			if not phan:
-				continue
-			for t in ("transaction_id", "reference_number"):
-				for r in frappe.get_all(
-					BT, filters={t: ("in", phan)},
-					fields=["name", "transaction_id", "reference_number"],
-					limit_page_length=0,
-				):
-					for v in (r.get("transaction_id"), r.get("reference_number")):
-						if v:
-							ra[v] = r["name"]
-
-	ngay = sorted({d["ngay"] for d in ds})
-	if ngay:
-		co = {}
-		for r in frappe.get_all(
-			BT,
-			filters={
-				"bank_account": tai_khoan,
-				"date": ("between", [ngay[0], ngay[-1]]),
-				"docstatus": ("<", 2),
-			},
-			fields=["name", "date", "deposit", "withdrawal"],
-			limit_page_length=0,
-		):
-			k = "%s|%d|%d" % (str(r["date"])[:10], int(flt(r["deposit"])), int(flt(r["withdrawal"])))
-			co.setdefault(k, []).append(r["name"])
-		for d, k in zip(ds, khoa):
-			if k in ra or (d.get("so_gd") or "").strip() in ra:
-				continue
-			bo = co.get("%s|%d|%d" % (d["ngay"], int(d["tien_vao"]), int(d["tien_ra"])))
-			if bo:
-				# Cùng ngày cùng số tiền: coi như đã có. Thà bỏ sót một dòng
-				# thật hiếm hoi còn hơn nhân đôi một khoản tiền trong sổ.
-				ra[k] = bo[0]
+	so = xlrd.open_workbook(file_contents=noi_dung)
+	t = so.sheet_by_index(0)
+	ra = []
+	for i in range(t.nrows):
+		ra.append([xlrd.xldate_as_datetime(c.value, so.datemode) if c.ctype == xlrd.XL_CELL_DATE
+			else (None if c.value == "" else c.value) for c in t.row(i)])
 	return ra
 
 
-def _phan_loai(tai_khoan, ds):
-	"""Chia sao kê thành hai rổ: sẽ thêm và đã có."""
-	co = _da_co(tai_khoan, ds)
-	them, bo = [], []
-	thay = set()
-	for d in ds:
-		k = khoa_dong(d)
-		cu = co.get(k) or co.get((d.get("so_gd") or "").strip())
-		if cu:
-			bo.append(dict(d, khoa=k, vi_sao="Đã có trong sổ (%s)" % cu))
+def bo_da_huy(ds, khoa, da_co, huy, con=()):
+	"""{vị trí dòng tệp: tên giao dịch kế toán đã huỷ}. THUẦN.
+
+	Một dòng đã huỷ chỉ che MỘT dòng tệp. Nhận mã như lúc ghép dòng còn hiệu lực (số tham chiếu, khoá, hoặc
+	mã nằm trong nội dung SePay), thêm khoá mang đuôi riêng do trùng mã FT, và đúng số tiền; `huy` chỉ gồm
+	dòng của đúng tài khoản này. Nhiều dòng tệp cùng hợp thì lấy dòng đúng nội dung, rồi đúng ngày, nên thứ
+	tự dòng trong tệp không đổi kết quả. `con`: dòng còn hiệu lực, dòng nào chắc mã thì giữ chỗ trước."""
+	so = list(con) + list(huy)
+	cap, tim, theo_tien = [], so_phu._tim_theo_ma(so), {}
+	chu_so = [re.sub(r"[^a-z0-9]", "", bo_dau(h.get("mo_ta") or "")) for h in so]
+	for j, h in enumerate(so):
+		theo_tien.setdefault((so_phu.dong(h.get("vao")), so_phu.dong(h.get("ra"))), []).append(j)
+	for i, d in enumerate(ds):
+		if i in da_co:
 			continue
-		if k in thay:
-			bo.append(dict(d, khoa=k, vi_sao="Trùng với một dòng khác ngay trong tệp này"))
+		ma, chu = so_phu.gon_ma(d.get("so_gd")), re.sub(r"[^a-z0-9]", "", bo_dau(d.get("noi_dung") or ""))
+		mang_ma, duoi = set(tim(ma.upper())) if ma else (), re.compile(re.escape(khoa[i]) + "(-[0-9a-f]{8})?")
+		for j in theo_tien.get((so_phu.dong(d.get("tien_vao")), so_phu.dong(d.get("tien_ra"))), ()):
+			h = so[j]
+			chac = bool((ma and so_phu.gon_ma(h.get("ref")) == ma) or duoi.fullmatch(h.get("tid") or ""))
+			if chac or j in mang_ma:
+				cap.append((j >= len(con), not chac, chu != chu_so[j], d.get("ngay") != h.get("ngay"), i, j))
+	ra, dung, xong = {}, set(), set()
+	for la_huy, _chac, _chu, _ngay, i, j in sorted(cap):
+		if i not in xong and j not in dung:
+			xong.add(i)
+			dung.add(j)
+			if la_huy:
+				ra[i] = so[j]["name"]
+	return ra
+
+
+def _dong_so(tai_khoan, ds, tu, den, da_huy=False):
+	"""Dòng sao kê trong sổ của ĐÚNG tài khoản này: trong kỳ (nới một ngày mỗi đầu) và
+	dòng mang số giao dịch có trong tệp dù ghi ngày khác. `da_huy`: chỉ lấy dòng kế toán đã huỷ."""
+	from frappe.utils import add_days
+
+	cot = ["name", "date", "deposit", "withdrawal", "reference_number", "transaction_id", "description"]
+	dk = {"bank_account": tai_khoan, "docstatus": 2 if da_huy else ("<", 2)}
+	ra = {r["name"]: r for r in frappe.get_all(
+		BT, filters=dict(dk, date=("between", [add_days(tu, -1), add_days(den, 1)])),
+		fields=cot, limit_page_length=0)}
+	so = sorted({so_phu.gon_ma(d.get("so_gd")) for d in ds} - {""})
+	for i in range(0, len(so), 200):
+		phan = so[i:i + 200]
+		for o, gt in (("reference_number", phan), ("transaction_id", phan + [TIEN_TO + x for x in phan])):
+			for r in frappe.get_all(BT, filters=dict(dk, **{o: ("in", gt)}), fields=cot, limit_page_length=0):
+				ra[r["name"]] = r
+	return [{
+		"name": r["name"], "ngay": str(r["date"])[:10], "vao": flt(r["deposit"]), "ra": flt(r["withdrawal"]),
+		"ref": r.get("reference_number") or "", "tid": r.get("transaction_id") or "",
+		"mo_ta": r.get("description") or "",
+	} for r in ra.values()]
+
+
+def _phan_loai(ds, ghep):
+	"""Chia sao kê thành hai rổ: sẽ thêm và đã có. Ghép MỘT dòng tệp với MỘT dòng sổ.
+
+	v1268: bản trước coi mọi dòng cùng ngày cùng tiền là đã có, nên hai khách cùng trả
+	một số tiền trong ngày mà SePay sót một thì máy không bao giờ báo thiếu.
+	`ghep`: đúng kết quả của so_phu.ghep_tep, không tự ghép lại theo khoảng ngày khác."""
+	co = {i: "Đã có trong sổ (%s)" % n for i, n in ghep["cap"]}
+	co.update({i: "Đã có trong sổ, ghi ngày %s (%s)" % (so_phu.ngay_vn(ng), n) for i, n, ng in ghep["lech_ngay"]})
+	co.update({i: "Trùng với một dòng khác ngay trong tệp này" for i in ghep["trung_tep"]})
+	khoa = [khoa_dong(d)[:120] for d in ds]
+	dung = {}
+	for i in range(0, len(khoa), 200):
+		for r in frappe.get_all(BT, filters={"transaction_id": ("in", khoa[i:i + 200])},
+				fields=["name", "transaction_id"], limit_page_length=0):
+			dung[r["transaction_id"]] = r
+	huy = ghep["huy"]
+	them, bo, thay = [], [], {}
+	for i, d in enumerate(ds):
+		k = khoa[i]
+		if i in co:
+			bo.append(dict(d, khoa=k, vi_sao=co[i]))
 			continue
-		thay.add(k)
-		them.append(dict(d, khoa=k))
+		cu = dung.get(k)
+		if i in huy:
+			bo.append(dict(d, khoa=k, huy=1, vi_sao="Kế toán đã huỷ dòng này trong sổ (%s)" % huy[i]))
+			continue
+		# Ô khoá là duy nhất toàn hệ: phí đi kèm chung mã FT, hoặc chuyển giữa hai tài khoản
+		# cùng ngân hàng, phải mang đuôi riêng thì mới ghi được.
+		thay[k] = thay.get(k, 0) + 1
+		them.append(dict(d, khoa=k if not cu and thay[k] == 1 else "%s-%s" % (k, frappe.generate_hash(length=8))))
 	return them, bo
 
 
 def _tai_khoan_hop_le():
-	return [
-		r["name"]
-		for r in frappe.get_all("Bank Account", fields=["name"], limit_page_length=0)
-	]
+	# v1333: trước đây trả mọi Bank Account, gồm cả tài khoản nhà cung cấp.
+	return so_phu.tk_cua_tiem()
 
 
 @frappe.whitelist()
 def danh_sach_tai_khoan():
-	"""Tài khoản ngân hàng để Uyên chọn nhập vào đâu."""
+	"""Tài khoản ngân hàng của tiệm để chọn nhập vào đâu, tài khoản chính trước, tạm ứng sau."""
 	from vagabond.ban_hang import _kiem_quyen
 
 	_kiem_quyen()
-	ra = []
+	thu_tu, ra = _tai_khoan_hop_le(), []
 	for r in frappe.get_all(
 		"Bank Account",
 		fields=["name", "account_name", "bank", "bank_account_no"],
+		filters={"name": ("in", thu_tu or [""])},
 		limit_page_length=0,
 	):
 		ra.append({
 			"ma": r["name"],
 			"ten": r.get("account_name") or r["name"],
 			"ngan_hang": r.get("bank") or "",
-			"so_tk": r.get("bank_account_no") or "",
+			# v1268: chỉ đưa bốn số cuối ra màn.
+			"so_tk": (r.get("bank_account_no") or "")[-4:],
 		})
-	ra.sort(key=lambda x: (x["ngan_hang"], x["ten"]))
-	return {"ds": ra}
+	ra.sort(key=lambda x: thu_tu.index(x["ma"]))
+	return {"ds": ra, "xem_so_cai": 1 if _xem_so_cai() else 0}
 
 
 @frappe.whitelist()
@@ -407,9 +442,9 @@ def tai_len(ten=None, noi_dung=None):
 	"""
 	_chan()
 	ten = (ten or "").strip() or "sao-ke.xlsx"
-	if not ten.lower().endswith((".xlsx", ".xlsm", ".csv")):
+	if not ten.lower().endswith((".xlsx", ".xlsm", ".xls", ".csv")):
 		frappe.throw(
-			"Chỉ nhận tệp .xlsx hoặc .csv. Mở tệp ngân hàng gửi bằng Excel rồi bấm Lưu thành .xlsx hoặc CSV, vui lòng xong tải lên lại."
+			"Chỉ nhận tệp .xlsx, .xls hoặc .csv. Mở tệp ngân hàng gửi bằng Excel rồi bấm Lưu thành .xlsx hoặc CSV, vui lòng xong tải lên lại."
 		)
 	noi = (noi_dung or "").strip()
 	if not noi:
@@ -443,8 +478,9 @@ def tai_len(ten=None, noi_dung=None):
 def xem_truoc(file_url, tai_khoan):
 	"""Đọc tệp và nói TRƯỚC sẽ thêm gì, bỏ gì. KHÔNG ghi một dòng nào."""
 	_chan()
-	if tai_khoan not in _tai_khoan_hop_le():
-		frappe.throw("Chưa chọn tài khoản ngân hàng, hoặc tài khoản không còn trên hệ.")
+	hop_le = _tai_khoan_hop_le()
+	if tai_khoan and tai_khoan not in hop_le:
+		frappe.throw("Tài khoản này không phải tài khoản ngân hàng của công ty. Vui lòng chọn lại ở mục 1.")
 	bang, loi = _doc_tep(file_url)
 	if loi:
 		frappe.throw(loi)
@@ -456,8 +492,18 @@ def xem_truoc(file_url, tai_khoan):
 			"Tệp có %d dòng, quá trần %d dòng một lần nhập. Cắt sao kê theo "
 			"tháng rồi nhập từng tệp." % (len(ds), TRAN_DONG)
 		)
-	them, bo = _phan_loai(tai_khoan, ds)
+	# v1268: tệp ghi rõ số tài khoản khác thì tự chuyển sang đúng tài khoản đó.
+	dung = so_phu.tai_khoan_cua_tep(bang)
+	doi = 1 if tai_khoan and dung and dung != tai_khoan else 0
+	tai_khoan = dung or tai_khoan
+	if not tai_khoan:
+		frappe.throw("Tệp không ghi số tài khoản. Vui lòng chọn tài khoản ở mục 1 rồi chọn lại tệp.")
+	kq, ghep = so_phu.doi_chieu_tep(tai_khoan, bang, ds, xem_so_cai=_xem_so_cai())
+	them, bo = _phan_loai(ds, ghep)
+	huy = [d for d in bo if d.get("huy")]
 	return {
+		"so_phu": kq,
+		"doi_tai_khoan": doi,
 		"tong": len(ds),
 		"se_them": len(them),
 		"bo_qua": len(bo),
@@ -469,6 +515,8 @@ def xem_truoc(file_url, tai_khoan):
 		# dòng, và Uyên chỉ cần thấy mẫu để biết máy đọc có đúng không.
 		"mau_them": them[:60],
 		"mau_bo": bo[:60],
+		"so_huy": len(huy),
+		"mau_huy": huy[:60],
 		"file_url": file_url,
 		"tai_khoan": tai_khoan,
 	}
@@ -483,10 +531,25 @@ def nap(file_url, tai_khoan):
 	một dòng tiền bịa vào thẳng sổ ngân hàng.
 	"""
 	_chan()
+	# Hai người bấm Ghi cùng lúc: người sau chờ người trước ghi xong rồi mới đọc sổ. Khoá
+	# theo phiên cơ sở dữ liệu, không mất khi commit từng dòng.
+	khoa = "vgb_nhap_sao_ke"
+	if not frappe.db.sql("select get_lock(%s, 60)", (khoa,))[0][0]:
+		frappe.throw("Đang có người ghi sao kê vào sổ. Vui lòng chờ một phút rồi thử lại.")
+	try:
+		frappe.db.commit()
+		return _nap(file_url, tai_khoan)
+	finally:
+		frappe.db.sql("select release_lock(%s)", (khoa,))
+
+
+def _nap(file_url, tai_khoan):
 	xt = xem_truoc(file_url, tai_khoan)
 	bang, _ = _doc_tep(file_url)
 	ds, _ = doc_bang(bang)
-	them, bo = _phan_loai(tai_khoan, ds)
+	if xt["tai_khoan"] != tai_khoan:
+		frappe.throw("Tệp này là sổ phụ của tài khoản khác. Vui lòng chọn lại tệp để máy chọn đúng tài khoản.")
+	them, bo = _phan_loai(ds, so_phu.ghep_tep(tai_khoan, bang, ds)[1])
 
 	da, hong = 0, []
 	moi = []
@@ -500,7 +563,7 @@ def nap(file_url, tai_khoan):
 				"withdrawal": flt(d["tien_ra"]),
 				"currency": "VND",
 				"description": d["noi_dung"],
-				"reference_number": (d.get("so_gd") or "")[:140],
+				"reference_number": so_phu.gon_ma(d.get("so_gd"))[:140],
 				"transaction_id": d["khoa"][:140],
 			})
 			bt.insert(ignore_permissions=True)
@@ -536,8 +599,8 @@ def nap(file_url, tai_khoan):
 		"den_ngay": xt["den_ngay"],
 		"loi_nhan": (
 			"Đã thêm %d dòng vào sổ, bỏ qua %d dòng đã có. Kỳ %s đến %s."
-			% (da, len(bo), xt["tu_ngay"], xt["den_ngay"])
-		) + (" Có %d dòng lỗi, xem danh sách bên dưới." % len(hong) if hong else ""),
+			% (da, len(bo) - xt["so_huy"], xt["tu_ngay"], xt["den_ngay"])
+		) + (" Không thêm lại %d dòng kế toán đã huỷ." % xt["so_huy"] if xt["so_huy"] else "") + (" Có %d dòng lỗi, xem danh sách bên dưới." % len(hong) if hong else ""),
 	}
 
 
@@ -554,3 +617,37 @@ def _chan():
 			"Nhập sao kê ngân hàng chỉ mở cho Kế toán, Thu mua và Giám đốc. "
 			"Cần dùng thì báo quản trị hệ thống cấp thêm chức vụ trong màn Quản lý người dùng."
 		)
+
+
+def _xem_so_cai():
+	"""Số dư sổ cái và mốc chốt: chỉ Kế toán và Giám đốc, Thu mua nhập tệp thì không thấy."""
+	from vagabond.viec_can_lam import VAI_GIAM_DOC, VAI_KE_TOAN
+
+	return bool(set(frappe.get_roles()) & (VAI_KE_TOAN | VAI_GIAM_DOC))
+
+
+def _chan_so_cai():
+	if not _xem_so_cai():
+		frappe.throw("Số dư sổ cái chỉ mở cho Kế toán và Giám đốc.", frappe.PermissionError)
+
+
+@frappe.whitelist(methods=["POST"])
+def chot_so_du(file_url, tai_khoan):
+	"""Chốt số dư cuối kỳ của sổ phụ làm mốc cho màn Tiền hiện có. Không ghi sổ cái.
+
+	Số dư đọc lại từ tệp ở máy chủ, không nhận số do màn hình gửi lên."""
+	_chan_so_cai()
+	bang, loi = _doc_tep(file_url)
+	ds, loi2 = ([], "") if loi else doc_bang(bang)
+	if loi or loi2:
+		frappe.throw(loi or loi2)
+	if tai_khoan not in _tai_khoan_hop_le() or (so_phu.tai_khoan_cua_tep(bang) or tai_khoan) != tai_khoan:
+		frappe.throw("Tệp này là sổ phụ của tài khoản khác. Vui lòng chọn lại tệp để máy chọn đúng tài khoản.")
+	return so_phu.chot(tai_khoan, so_phu.doi_chieu_tep(tai_khoan, bang, ds)[0])
+
+
+@frappe.whitelist()
+def bang_so_du(ngay=None):
+	"""Từng tài khoản: số dư ngân hàng so với sổ cái tới hết một ngày. Chỉ đọc."""
+	_chan_so_cai()
+	return so_phu.bang_so_du(ngay)

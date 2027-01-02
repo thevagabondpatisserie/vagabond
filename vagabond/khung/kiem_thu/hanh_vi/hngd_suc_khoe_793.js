@@ -64,7 +64,7 @@ function napApp() {
   };
   g.window = g;
   g.addEventListener = function () {};
-  vm.createContext(g);
+  require('./quyen_vao_gia.cjs')(g); vm.createContext(g);
   vm.runInContext([
     'var root = document.getElementById("vgb");',
     'function h(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }',
@@ -133,6 +133,20 @@ function trongDetails(el) {
   await b.g.reset(b.g.scrHome);
   b.g.go(b.g.scrHomNayGd); await nghi();
   la('2 sự cố: bày hết, không thu gọn', [dongSuCo(b.tl).length, dongSuCo(b.tl).filter(function (d) { return trongDetails(d); }).length], [2, 0]);
+
+  /* v1229: chỉ còn lỗi kỹ thuật: không dòng nào đứng ngoài phần thu gọn, câu đầu nói không cần người làm. */
+  var c = napApp();
+  var sk3 = suCo(2);
+  sk3.ky_thuat = sk3.su_co.map(function (x, i) { return Object.assign({}, x, { tt: i ? 'theo_doi' : 'ky_thuat', chu_tt: i ? 'Chưa lặp lại' : 'Kỹ thuật xử lý', moi: 0 }); });
+  sk3.su_co = []; sk3.so_moi = 0;
+  c.tra['vagabond.hom_nay_gd.tong_hop'] = function () {
+    return { luc: '2099-03-01 10:00:00', dau: {}, cho_anh: { tong: 0, ds: [] }, bo_phan: [], chi_phi_ai: {}, suc_khoe: sk3 };
+  };
+  await c.g.reset(c.g.scrHome);
+  c.g.go(c.g.scrHomNayGd); await nghi();
+  la('lỗi kỹ thuật: đủ dòng, tất cả nằm trong phần thu gọn', [dongSuCo(c.tl).length, dongSuCo(c.tl).filter(trongDetails).length], [2, 2]);
+  var chu = c.tl.getElementById('vgb').innerHTML;
+  dung('nói không có sự cố cần người làm, có dòng đếm', chu.indexOf('Không có sự cố nào cần người làm') >= 0 && chu.indexOf('2 lỗi kỹ thuật máy đang theo dõi, không cần ai làm gì') >= 0);
 
   la('không có lời gọi nổ muộn', noMuon, []);
   console.log(dat + ' ca đạt, ' + hong + ' ca hỏng.');

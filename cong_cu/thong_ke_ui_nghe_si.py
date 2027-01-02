@@ -35,10 +35,10 @@ RA = os.path.join(GOC, "docs", "ui-nghe-si")
 # Nhóm trang chủ -> PR con (bản 4 mục 1). Thu mua đi cùng Kho vì chung luồng
 # hàng vào; Báo cáo, Nhân sự, Danh mục, Cài đặt là "các màn còn lại".
 PR_THEO_NHOM = OrderedDict([
-	("BH", 2), ("GH", 2),
-	("DH", 3), ("SX", 3), ("NK", 3), ("XK", 3), ("KK", 3), ("TM", 3),
+	("BH", 2), ("TN", 2), ("GH", 2),
+	("DH", 3), ("SX", 3), ("RD", 3), ("NK", 3), ("XK", 3), ("KK", 3), ("TM", 3),
 	("KT", 4), ("TC", 4),
-	("KHG", 5), ("BC", 5), ("NS", 5), ("DM", 5), ("KHAC", 5),
+	("KHG", 5), ("MKT", 5), ("BC", 5), ("NS", 5), ("DM", 5), ("KHAC", 5),
 ])
 
 # Màn thuộc khung nền, PR 1 chuyển cùng khung chung.
@@ -89,6 +89,11 @@ def tach_ham(cac_phan):
 
 def doc_nhom(ma_trang_chu):
 	"""Bảng VGB_NHOM: [(khoá nhóm, tên, [khoá ô])]."""
+	if 'var VGB_NHOM = TC_DU_PHONG.nhom;' in ma_trang_chu:
+		if GOC not in sys.path:
+			sys.path.insert(0, GOC)
+		from vagabond.danh_ba_o import bo_cuc
+		return [(n['k'], n['ten'], n['keys']) for n in bo_cuc()]
 	bd = ma_trang_chu.find("var VGB_NHOM = [")
 	if bd < 0:
 		return []

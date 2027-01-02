@@ -90,7 +90,7 @@ TRUONG_MOI = {
 			"read_only": 1,
 			"description": (
 				"Phần giảm giá đến TỪ ĐIỂM của khách. Tách riêng khỏi "
-				"discount_amount vì nhịp đồng bộ Pancake ghi đè discount_amount "
+				"discount_amount vì nhịp đồng bộ đơn ghi đè discount_amount "
 				"vô điều kiện mỗi 30 phút; ghi thẳng vào đó thì giảm giá từ điểm "
 				"biến mất trong khi bút trừ điểm vẫn nằm trong sổ."
 			),
@@ -286,13 +286,18 @@ def _gui_zns(so84, ma, ten_khach, so_diem, so_tien, kenh=None):
 # --------------------------------------------------------------- doc du lieu
 
 
-def _so_du(khach):
+def _so_du(khach, khoa=False):
 	"""So du diem CONG LAI TU SO, khong doc o tong hop tren Customer.
+
+	khoa: doc bang for update, goi SAU khi da khoa dong Customer. Doc thuong
+	sau khi cho khoa van thay anh chup cu cua giao dich (REPEATABLE READ), nen
+	hai may cung tieu mot so diem o hai bill van lot.
 
 	QT-19. O vgb_diem tren Customer chi la ban tong hop, lech luc nao thi
 	tinh lai tu so.
 	"""
-	tong = frappe.db.sql("select sum(diem) from `tab%s` where khach = %%s" % SO_DIEM, (khach,))
+	cau = "select sum(diem) from `tab%s` where khach = %%s" % SO_DIEM
+	tong = frappe.db.sql(cau + (" for update" if khoa else ""), (khach,))
 	return flt((tong or [[0]])[0][0])
 
 
@@ -306,12 +311,16 @@ def _sdt_khach(khach):
 		return ""
 
 
-def _hoa_don(si_name):
+def _hoa_don(si_name, khoa=False):
+	"""khoa: khoa dong hoa don roi moi doc, de hai may cung bam tren mot bill
+	thi may sau cho va thay so cua may truoc."""
 	d = frappe.db.get_value(
 		SI,
 		si_name,
-		["name", "customer", "grand_total", "docstatus", "vgb_huy", "custom_hddt_so", "vgb_khach_no", "vgb_giam_diem"],
+		["name", "customer", "grand_total", "docstatus", "vgb_huy", "custom_hddt_so", "vgb_khach_no", "vgb_giam_diem",
+			"vgb_tam_tinh"],
 		as_dict=True,
+		**({"for_update": True} if khoa else {})
 	)
 	if not d:
 		frappe.throw("Không có hoá đơn %s." % si_name)
@@ -326,28 +335,117 @@ def _khach_cua_don(si):
 	return "" if la_khach_gop(kh) else kh
 
 
-def _da_ghi(si_name, loai):
-	"""Don nay da co but loai do chua. Chan ghi hai lan."""
-	try:
-		return frappe.db.exists(SO_DIEM, {"hoa_don": si_name, "loai": loai})
-	except Exception:
-		return None
+def diem_dang_tru(but):
+	"""So diem con dang tru cua mot don tu cac but [(khach, diem)]. THUAN.
+
+	but gom ca but tru (am) lan but hoan (duong), nen don da go luot tru thi ra
+	0 va tru lai duoc. Tra (so diem duong, khach dang bi tru). Tach theo khach:
+	bo dung diem, doi sang khach khac roi dung diem lai thi chi hoan cho khach
+	dang bi tru.
+	"""
+	theo = {}
+	for kh, d in but or []:
+		theo[kh] = theo.get(kh, 0.0) + flt(d)
+	con = [(-d, kh) for kh, d in theo.items() if d < 0]
+	return max(con) if con else (0.0, "")
 
 
-def _diem_da_tru(si_name):
-	"""Tong so diem DA TRU cho don nay, doc tu so. Tra so duong."""
-	r = frappe.db.sql(
-		"select sum(diem) from `tab%s` where hoa_don = %%s and loai = %%s" % SO_DIEM,
-		(si_name, LOAI_TRU),
+def _but_cua_don(si_name, khoa=False):
+	return frappe.db.sql(
+		"select khach, diem from `tab%s` where hoa_don = %%s and loai in (%%s, %%s)" % SO_DIEM
+		+ (" for update" if khoa else ""),
+		(si_name, LOAI_TRU, LOAI_HOAN),
 	)
-	return abs(flt((r or [[0]])[0][0]))
+
+
+def _diem_da_tru(si_name, khoa=False):
+	"""So diem DANG TRU cua don nay, doc tu so, da bu phan hoan. Tra so duong."""
+	return diem_dang_tru(_but_cua_don(si_name, khoa))[0]
+
+
+# ------------------------------------------------ bill doi sau khi da tru diem
+
+
+def tien_truoc_diem(si):
+	"""Tien cua bill truoc phan giam tu diem: tong dong mon tru cac khoan giam khac."""
+	from vagabond.uu_dai_ban import tong_dong
+
+	return tong_dong(si.get("items")) - (flt(si.get("discount_amount")) - flt(si.get("vgb_giam_diem")))
+
+
+def diem_qua_tran(truoc_diem, giam_diem, tran_pt, toi_thieu):
+	"""Phan giam tu diem co vuot muc cho phep cua bill khong. THUAN. Lech 1 dong thi bo qua."""
+	if flt(giam_diem) <= 0:
+		return False
+	tran = min(flt(truoc_diem) * flt(tran_pt) / 100.0, flt(truoc_diem) - flt(toi_thieu))
+	return flt(giam_diem) > tran + 1
+
+
+def ha_diem_vua_muc(si, truoc_cu):
+	"""Bill da dung diem ma bi bot mon hay giam them: phan diem vuot muc cho phep
+	thi may tu ha ve dung muc, tra phan du cho khach. Khong chan nguoi dang lam.
+
+	Goi TRUOC khi luu: chi doi so tren doc, noi goi luu trong cung giao dich.
+	Tra so diem da tra lai, 0 la khong doi gi. Bill khong nho di thi khong xet,
+	de sua ghi chu hay so ban tren bill cu khong bi doi diem."""
+	giam = flt(si.get("vgb_giam_diem"))
+	moi = tien_truoc_diem(si)
+	if giam <= 0 or moi >= flt(truoc_cu) - 0.5:
+		return 0
+	c = _cd()
+	if not diem_qua_tran(moi, giam, c["tran_pt"], c["bill_toi_thieu"]):
+		return 0
+	return _ha_diem(si, lambda da_tru, ty_le: tran_dung_duoc(moi, da_tru, ty_le, c["tran_pt"], c["bill_toi_thieu"]),
+		"Bill nhỏ đi, trả lại phần điểm vượt mức")
+
+
+def tra_diem_truoc_khi_doi_khach(si, khach_moi):
+	"""Bill doi sang khach khac: tra du diem dang tru cho khach cu, bill het giam
+	tu diem. Goi truoc khi luu, nhu ha_diem_vua_muc. Tra so diem da tra lai."""
+	if flt(si.get("vgb_giam_diem")) <= 0:
+		return 0
+	_hoa_don(si.get("name"), khoa=True)
+	_da, khach = diem_dang_tru(_but_cua_don(si.get("name"), khoa=True))
+	if not khach or khach == (khach_moi or ""):
+		return 0
+	return _ha_diem(si, lambda da_tru, ty_le: 0, "Bill đổi sang khách khác, trả lại điểm đã dùng")
+
+
+def _ha_diem(si, giu_lai, ly_do):
+	"""giu_lai(da_tru, ty_le) cho so diem con giu tren bill; tra phan con lai cho
+	dung khach dang bi tru. ty_le la so tien moi diem cua CHINH luot da tru (phan
+	giam tren bill chia so diem trong so): quan tri doi ty le giua chung thi bill
+	dang mo khong bi tinh lai theo ty le moi (Codex PR #1096).
+	Loi thi nem, de noi goi lui ca luot: khong bao gio tra diem ma bill van giam."""
+	from vagabond.khach_hang import _ghi_so_diem
+
+	_hoa_don(si.get("name"), khoa=True)
+	da_tru, khach = diem_dang_tru(_but_cua_don(si.get("name"), khoa=True))
+	if da_tru <= 0 or not khach:
+		return 0
+	giam = flt(si.get("vgb_giam_diem"))
+	ty_le = giam / da_tru
+	giu = int(giu_lai(da_tru, ty_le))
+	tra = int(da_tru) - giu
+	if tra <= 0:
+		return 0
+	_ghi_so_diem(khach, tra, LOAI_HOAN, si.get("name"), ly_do)
+	con = float(int(giu * ty_le + 0.001))
+	si.discount_amount = max(0.0, flt(si.get("discount_amount")) - giam) + con
+	si.vgb_giam_diem = con
+	_ghi_vet(si.get("name"), "%s: %s điểm." % (ly_do, _so(tra)))
+	return tra
 
 
 # ------------------------------------------------------------------ kiem tra
 
 
-def _kiem_don_con_tru_duoc(si):
-	"""Hoa don nay con nhan duoc luot tru diem khong. Nem loi neu khong."""
+def _kiem_don_con_tru_duoc(si, tu_bill=0):
+	"""Hoa don nay con nhan duoc luot tru diem khong. Nem loi neu khong.
+
+	tu_bill: goi tu man bill Tam tinh cua quay. Bill do chot o may khac roi thi
+	khach da tra theo so cu, khong doi so nua. Don Sales khong di qua buoc Tam
+	tinh nen khong gui co nay."""
 	if cint(si.get("docstatus")) != 0:
 		frappe.throw(
 			"Hoá đơn %s đã ghi sổ nên không trừ điểm được nữa. Cần trừ thì báo "
@@ -355,6 +453,8 @@ def _kiem_don_con_tru_duoc(si):
 		)
 	if cint(si.get("vgb_huy")):
 		frappe.throw("Hoá đơn %s đã huỷ nên không trừ điểm được. Vui lòng lập bill mới." % si["name"])
+	if cint(tu_bill) and not cint(si.get("vgb_tam_tinh")):
+		frappe.throw("Bill này đã chốt nên không đổi điểm được nữa. Tải lại màn bill.")
 	if (si.get("custom_hddt_so") or "").strip():
 		frappe.throw(
 			"Hoá đơn %s đã xuất hoá đơn điện tử số %s nên không đổi được số tiền. "
@@ -362,8 +462,18 @@ def _kiem_don_con_tru_duoc(si):
 		)
 
 
+def _chan_si(khach):
+	"""Câu lý do khi khách sỉ định dùng điểm, rỗng khi được. Điểm cũ vẫn nằm trong sổ."""
+	from vagabond.gia_si_don import LY_SI, khach_si
+
+	return LY_SI if khach_si(khach) else ""
+
+
 def _kiem_khach_tieu_duoc(khach):
 	"""Hang cua khach co duoc tieu diem khong."""
+	ly = _chan_si(khach)
+	if ly:
+		frappe.throw(ly)
 	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
 	if hang.upper() in HANG_CAM_TIEU:
 		frappe.throw(
@@ -396,7 +506,7 @@ def _dang_bi_khoa(khach):
 
 @frappe.whitelist()
 @rate_limit(limit=30, seconds=600)
-def xin_ma(si_name=None, so_diem=None, kenh=None):
+def xin_ma(si_name=None, so_diem=None, kenh=None, tu_bill=0):
 	"""Sinh ma va gui ZNS toi so cua khach. KHONG tru diem o buoc nay.
 
 	So diem duyet duoc ghi thang vao ban ghi OTP. Pha xac nhan doc tu do
@@ -406,7 +516,7 @@ def xin_ma(si_name=None, so_diem=None, kenh=None):
 
 	_kiem_quyen_ban()
 	si = _hoa_don(si_name)
-	_kiem_don_con_tru_duoc(si)
+	_kiem_don_con_tru_duoc(si, tu_bill)
 
 	khach = _khach_cua_don(si)
 	if not khach:
@@ -418,7 +528,7 @@ def xin_ma(si_name=None, so_diem=None, kenh=None):
 
 	if _diem_da_tru(si["name"]) > 0:
 		frappe.throw(
-			"Đơn %s đã trừ điểm một lần rồi. Muốn đổi số điểm thì bấm Gỡ lượt trừ "
+			"Đơn %s đang dùng điểm rồi. Muốn đổi số điểm thì bấm Bỏ dùng điểm "
 			"trước, rồi làm lại." % si["name"]
 		)
 
@@ -484,7 +594,7 @@ def xin_ma(si_name=None, so_diem=None, kenh=None):
 
 @frappe.whitelist()
 @rate_limit(limit=60, seconds=600)
-def xac_nhan(si_name=None, ma=None):
+def xac_nhan(si_name=None, ma=None, tu_bill=0):
 	"""So ma, dung thi tru diem va cam giam gia vao don.
 
 	KHONG nhan so diem tu may khach. So diem lay tu ban ghi OTP.
@@ -492,8 +602,10 @@ def xac_nhan(si_name=None, ma=None):
 	from vagabond.ban_hang import _kiem_quyen_ban
 
 	_kiem_quyen_ban()
-	si = _hoa_don(si_name)
-	_kiem_don_con_tru_duoc(si)
+	# Khoa hoa don TRUOC khi doc: chot bill, doi khach, xac nhan o may khac
+	# chay cung luc thi mot ben cho ben kia. Thu tu khoa: hoa don, roi khach.
+	si = _hoa_don(si_name, khoa=True)
+	_kiem_don_con_tru_duoc(si, tu_bill)
 	khach = _khach_cua_don(si)
 	if not khach:
 		frappe.throw("Đơn này chưa gắn khách hàng thân thiết. Chọn khách rồi làm lại.")
@@ -538,11 +650,11 @@ def xac_nhan(si_name=None, ma=None):
 	# Kiem LAI toan bo rang buoc ngay truoc khi ghi. Giua luc xin ma va luc
 	# nay co the co giao dich khac chen vao lam so du tut xuong.
 	c = _cd()
-	so_du = _so_du(khach)
+	so_du = _so_du(khach, khoa=True)
 	duyet, loi = kiem_so_diem(o.get("so_diem"), si["grand_total"], so_du, c["quy_doi"], c["tran_pt"], c["bill_toi_thieu"])
 	if loi:
 		frappe.throw(loi)
-	if _diem_da_tru(si["name"]) > 0:
+	if _diem_da_tru(si["name"], khoa=True) > 0:
 		frappe.throw("Đơn này vừa được trừ điểm ở máy khác. Vui lòng tải lại màn hình.")
 
 	frappe.db.set_value(DT_OTP, o["name"], "da_dung", 1, update_modified=False)
@@ -558,8 +670,10 @@ def xac_nhan(si_name=None, ma=None):
 	}
 
 
-def _ghi_tru_diem(khach, diem, si_name, quy_doi):
-	"""Ghi but am vao so va cam giam gia vao hoa don. Tra so tien giam."""
+def _ghi_tru_diem(khach, diem, si_name, quy_doi, ai=""):
+	"""Ghi but am vao so va cam giam gia vao hoa don. Tra so tien giam.
+
+	ai: ai lam luot nay, mac dinh la thu ngan dang dang nhap."""
 	from vagabond.khach_hang import _ghi_so_diem
 
 	tien = tien_tu_diem(diem, quy_doi)
@@ -568,10 +682,10 @@ def _ghi_tru_diem(khach, diem, si_name, quy_doi):
 		-abs(int(diem)),
 		LOAI_TRU,
 		si_name,
-		"Dùng %s điểm, giảm %s đ. Thu ngân %s." % (_so(diem), _so(tien), frappe.session.user),
+		"Dùng %s điểm, giảm %s đ. %s." % (_so(diem), _so(tien), ai or "Thu ngân %s" % frappe.session.user),
 	)
 	dat_giam_diem(si_name, tien)
-	_ghi_vet(si_name, "Trừ %s điểm của khách, giảm %s đ." % (_so(diem), _so(tien)))
+	_ghi_vet(si_name, "Trừ %s điểm của khách, giảm %s đ.%s" % (_so(diem), _so(tien), (" %s." % ai) if ai else ""))
 	return tien
 
 
@@ -661,7 +775,7 @@ def giam_khong_phai_cua_diem(si, giam_moi=None):
 
 
 @frappe.whitelist()
-def go_luot_tru(si_name=None, ly_do=""):
+def go_luot_tru(si_name=None, ly_do="", tu_bill=0):
 	"""Go luot tru diem cua mot don CON NHAP, tra diem ve cho khach.
 
 	Dung khi thu ngan bam nham so diem. Khong sua but cu (QT-20), ghi but
@@ -670,12 +784,18 @@ def go_luot_tru(si_name=None, ly_do=""):
 	from vagabond.ban_hang import _kiem_quyen_ban
 
 	_kiem_quyen_ban()
-	si = _hoa_don(si_name)
+	si = _hoa_don(si_name, khoa=True)
 	if cint(si.get("docstatus")) != 0:
 		frappe.throw("Hoá đơn %s đã ghi sổ nên không gỡ được. Báo kế toán huỷ hoá đơn." % si["name"])
+	if cint(tu_bill) and not cint(si.get("vgb_tam_tinh")):
+		frappe.throw("Bill này đã chốt nên không bỏ dùng điểm được nữa. Tải lại màn bill.")
 	n = hoan_diem_don(si["name"], (ly_do or "").strip() or "Thu ngân gỡ lượt trừ")
 	if not n:
 		frappe.throw("Đơn này chưa trừ điểm nên không có gì để gỡ.")
+	# hoan_diem_don co y nuot loi go giam gia de khong chan viec huy chung tu.
+	# O day thi khong duoc nuot: tra diem ma bill van giam la mat tien.
+	if flt(_hoa_don(si_name, khoa=True).get("vgb_giam_diem")) > 0:
+		frappe.throw("Chưa bỏ được phần giảm trên bill nên điểm chưa trả lại. Tải lại màn rồi thử lại.")
 	return {"ok": 1, "da_hoan": n}
 
 
@@ -698,13 +818,11 @@ def hoan_diem_don(si_name, ly_do=""):
 	from vagabond.khach_hang import _ghi_so_diem
 
 	try:
-		da_tru = _diem_da_tru(si_name)
-		if da_tru <= 0:
-			return 0
-		if _da_ghi(si_name, LOAI_HOAN):
-			return 0
-		khach = frappe.db.get_value(SO_DIEM, {"hoa_don": si_name, "loai": LOAI_TRU}, "khach")
-		if not khach:
+		# Khoa hoa don truoc khi cong so: hai duong cung hoan mot luc thi duong
+		# sau thay but hoan cua duong truoc, con lai 0 va dung.
+		_hoa_don(si_name, khoa=True)
+		da_tru, khach = diem_dang_tru(_but_cua_don(si_name, khoa=True))
+		if da_tru <= 0 or not khach:
 			return 0
 		_ghi_so_diem(
 			khach,
@@ -782,6 +900,9 @@ def tinh_trang(si_name=None):
 	khach = _khach_cua_don(si)
 	if not khach:
 		ra["vi_sao"] = "Đơn chưa gắn khách hàng thân thiết."
+		return ra
+	ra["vi_sao"] = _chan_si(khach)
+	if ra["vi_sao"]:
 		return ra
 	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
 	if hang.upper() in HANG_CAM_TIEU:
@@ -1105,7 +1226,7 @@ def dung_ve(ve, si_name):
 	# Kiem LAI tran tren grand_total THAT. Giua luc khach doc ma va luc bam
 	# Thu tien, gio hang co the da doi.
 	c = _cd()
-	so_du = _so_du(khach)
+	so_du = _so_du(khach, khoa=True)
 	duyet, loi = kiem_so_diem(
 		o.get("so_diem"), si["grand_total"], so_du, c["quy_doi"], c["tran_pt"], c["bill_toi_thieu"]
 	)
@@ -1159,6 +1280,9 @@ def tinh_trang_quay(khach=None, tong=0):
 	}
 	if not khach:
 		ra["vi_sao"] = "Chưa chọn khách hàng thân thiết."
+		return ra
+	ra["vi_sao"] = _chan_si(khach)
+	if ra["vi_sao"]:
 		return ra
 	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
 	if hang.upper() in HANG_CAM_TIEU:

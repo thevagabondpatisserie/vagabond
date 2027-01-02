@@ -192,7 +192,16 @@ def _nhan_mang_stt():
 	dung("kem loai chung tu neu co", 'x.get("loai_chung_tu")' in than)
 	dung("kem so phieu noi bo neu co", 'x.get("de_nghi_chi")' in than)
 	# Anh trung chi lay mot lan, khong thi noi phieu xong la anh in hai lan.
-	dung("chan anh trung", "if not ma or ma in da_lay:" in than)
+	from unittest.mock import patch
+	from vagabond import ho_so_tt as hs
+	tep = {"file": "FILE-THU", "ten": "anh-thu.jpg"}
+	du_lieu = {"dong": [{"tep_dong": [{"ten": "khong-ma.jpg"}, tep], "scan": [tep]},
+		{"tep_dong": [tep]}], "ho_so_dinh_kem": [tep]}
+	with patch.object(hs, "_anh_b64", return_value="YW5o") as doc:
+		anh, bo = hs._gom_anh_ho_so(du_lieu)
+		la("ảnh trùng chỉ đọc một lần dù có ở nhiều khoản và đính chung", doc.call_count, 1)
+		la("chỉ một ảnh, giữ nhãn khoản đầu", (len(anh), bo, anh[0]["nhan"]),
+			(1, [], "Khoản 1 · anh-thu.jpg"))
 
 
 @ca("ban in: tep khong phai anh van giu MA File that de con ghep PDF")
@@ -283,20 +292,15 @@ def _phong_dejavu():
 		mc.PHONG.index("DejaVu Sans") < mc.PHONG.index("Arial"))
 
 
-@ca("to de nghi: da chuyen sang dung khuon chuan, khong tu dung nua")
+@ca("to de nghi: dung khuon chung mau_giay, khong tu ve bang rieng (v1329)")
 def _to_de_nghi_dung_khuon():
 	s = _doc("ho_so_tt.py")
 	i = s.find("def _to_app_html(")
-	j = s.find("def xuat_excel(")
-	than = s[i:j if j > i else i + 9000]
-	dung("nap khuon chuan", "from vagabond import mau_chuan as mc" in than)
-	dung("dung dai logo chung", "mc.dai_logo()" in than)
-	dung("dung block chu ky chung", "mc.khoi_chu_ky(" in than)
-	dung("cot bang song ngu", 'mc.o_th("STT", "No.")' in than)
-	# Ham tu dung o chu ky cu phai bo han, khong thi hai duong song song roi
-	# sua mot duong quen duong kia.
+	than = s[i:s.find("\n@frappe.whitelist", i)]
+	dung("goi khuon chung", "giay_de_nghi.dung(" in than)
+	dung("khong tu ve bang trong ho_so_tt", "<table" not in than)
+	dung("chu ky di qua mot cua", "vgb_chu_ky" in than)
 	dung("bo ham chu ky cu", "def _o_ky(" not in s)
-
 
 
 # ------------------------------------- Bẫy định dạng % làm chết Xuất bộ hồ sơ
@@ -330,31 +334,6 @@ def _an_phan_tram():
 	# de lai %% trong ban in.
 	dung("dau % tro lai binh thuong", "width:45%;" in ra)
 	dung("khong con %% sot lai", "%%" not in ra)
-
-
-@ca("to de nghi: KHONG ghep ham mau_chuan vao giua khuon dinh dang")
-def _to_de_nghi_khong_ghep_vao_khuon():
-	s = _doc("ho_so_tt.py")
-	i = s.find("def _to_app_html(")
-	j = s.find("def xuat_excel(")
-	than = s[i:j if j > i else i + 9000]
-	# Cai da lam chet nut Xuat bo ho so: `+ mc.dai_logo()` nam trong mot
-	# bieu thuc ket thuc bang `) % (`.
-	for dong in than.split("\n"):
-		# Bo qua dong chu thich: chinh doan giai thich cai bay nay cung nhac
-		# ten ham, ma no khong phai ma chay.
-		if dong.lstrip().startswith("#"):
-			continue
-		if "mc.dai_logo()" in dong:
-			dung("dai_logo chi noi chuoi, khong nam trong khuon %",
-			     "+ mc.dai_logo()" in dong)
-	# Khuon cua tieu de va cua bang phai dinh dang XONG truoc khi noi.
-	dung("tieu de dinh dang truoc", "dau_trang = (" in than)
-	dung("bang dinh dang truoc", "bang = (" in than)
-	dung("chu ky dung san truoc", "chu_ky = mc.khoi_chu_ky(" in than)
-	# Cau lenh return cuoi chi con phep NOI chuoi, khong con phep %.
-	k = than.rfind("\treturn (")
-	dung("return cuoi khong con dinh dang %", ") % (" not in than[k:])
 
 
 @ca("ban in: dong nhan phai nam CHUNG khoi chong ngat trang voi anh cua no")

@@ -57,11 +57,11 @@ def _khoa():
 		"đã giao một phần": ("ERP", dict(ok, per_delivered=50)),
 		"đã xuất hoá đơn": ("ERP", dict(ok, per_billed=100)),
 		"lệnh sản xuất": ("ERP", dict(ok, co_san_xuat=True)),
-		"Pancake chưa đọc": ("Pancake", ok),
-		"Pancake đang gửi": ("Pancake", dict(ok, pancake_tt=2)),
-		"Pancake đã huỷ": ("Pancake", dict(ok, pancake_tt=6)),
+		"Sổ đơn chưa đọc": ("Pancake", ok),
+		"Sổ đơn đang gửi": ("Pancake", dict(ok, pancake_tt=2)),
+		"sổ đơn đã huỷ": ("Pancake", dict(ok, pancake_tt=6)),
 		"Pancake trạng thái lạ": ("Pancake", dict(ok, pancake_tt="x")),
-		"Pancake có vận đơn": ("Pancake", dict(ok, pancake_tt=0, van_don="Đã gọi xe")),
+		"Sổ đơn có vận đơn": ("Pancake", dict(ok, pancake_tt=0, van_don="Đã gọi xe")),
 	}
 	for nhan, (n, tt) in khoa.items():
 		dung("khoá: " + nhan, S.ly_do_khoa(n, tt))
@@ -87,7 +87,7 @@ def _tien():
 	la("chưa trả", S.chenh_lech(820000, 0), {"loai": "chua_tra", "so": 820000})
 	dung("trả dư: câu kế toán hoàn, số có dấu chấm", "220.000 đ" in S.cau_tien({"loai": "tra_du", "so": 220000}, "chuyen_khoan") and "kế toán" in S.cau_tien({"loai": "tra_du", "so": 1}, "x"))
 	dung("thu thêm ERP: bấm Gửi QR", "Gửi QR" in S.cau_tien({"loai": "thu_them", "so": 1}, "chuyen_khoan", "ERP"))
-	dung("thu thêm Pancake: kiểm Pancake POS trước", "Pancake POS" in S.cau_tien({"loai": "thu_them", "so": 1}, "chuyen_khoan", "Pancake"))
+	dung("thu thêm đơn cũ: kiểm tiền trong sổ đơn trước", "trong sổ đơn" in S.cau_tien({"loai": "thu_them", "so": 1}, "chuyen_khoan", "Pancake"))
 	dung("tiền mặt: trả khi nhận", "khi nhận" in S.cau_tien({"loai": "thu_them", "so": 1}, "tien_mat"))
 	qr = lambda loai, tt, n: S.goi_qr_ngay({"loai": loai}, tt, n)  # noqa: E731
 	la("gửi QR ngay", [qr("thu_them", "chuyen_khoan", "ERP"), qr("chua_tra", "chuyen_khoan", "Pancake"),
@@ -147,6 +147,10 @@ def _pancake_thuan():
 		{"variation_id": "u1", "quantity": 1}]}, hang))
 	dung("khớp theo variation_info", S.khop_pancake({"items": [{"variation_info": {"id": "u1"}, "quantity": 2},
 		{"variation_info": {"id": "u2"}, "quantity": 1}]}, hang))
+	mua = [{"variation_id": "u1", "quantity": 2}, {"variation_id": "u2", "quantity": 1}]
+	dung("v1161 quà máy thêm, trùng mã món mua hay không: vẫn khớp", all(S.khop_pancake({"items": mua + [{"variation_id": v, "quantity": 1, "qua_cho": "KM"}]}, hang) for v in ("u1", "k9")))
+	dung("món lạ không phải quà: không", not S.khop_pancake({"items": mua + [{"variation_id": "k9", "quantity": 1}]}, hang))
+	dung("quà không bù cho món mua thiếu", not S.khop_pancake({"items": [mua[0], {"variation_id": "u2", "quantity": 1, "qua_cho": "KM"}]}, hang))
 	dung("sai số lượng: không", not S.khop_pancake({"items": [{"variation_id": "u1", "quantity": 1}, {"variation_id": "u2", "quantity": 1}]}, hang))
 	dung("không đọc được: không", not S.khop_pancake(None, hang))
 	dung("đơn rỗng: không", not S.khop_pancake({"items": []}, hang))
@@ -155,12 +159,12 @@ def _pancake_thuan():
 	ve = json.loads(json.dumps(body))
 	ve["shipping_address"]["phone_number"] = "+84900000001"
 	ve["note"] = " Ghi  chú "
-	la("Pancake nhận đủ (số điện thoại +84, khoảng trắng khác): không lệch", S.lech_pancake(200, ve, body, hang), [])
-	la("Pancake trả 422 dù đơn đọc về trùng: lệch", len(S.lech_pancake(422, ve, body, hang)), 1)
-	la("mất mạng: lệch", S.lech_pancake(0, ve, body, hang), ["Pancake trả mã mạng"])
+	la("Sổ đơn nhận đủ (số điện thoại +84, khoảng trắng khác): không lệch", S.lech_pancake(200, ve, body, hang), [])
+	la("Sổ đơn trả 422 dù đơn đọc về trùng: lệch", len(S.lech_pancake(422, ve, body, hang)), 1)
+	la("mất mạng: lệch", S.lech_pancake(0, ve, body, hang), ["Sổ đơn trả mã mạng"])
 	la("thiếu ô bắt buộc", S.lech_pancake(200, {k: v for k, v in ve.items() if k != "note"}, body, hang), ["note"])
 	la("tên người đặt khác", S.lech_pancake(200, dict(ve, bill_full_name="Khác"), body, hang), ["bill_full_name"])
-	la("Pancake không trả ô không bắt buộc: bỏ qua", S.lech_pancake(200, {k: v for k, v in ve.items() if k != "bill_full_name"}, body, hang), [])
+	la("Sổ đơn không trả ô không bắt buộc: bỏ qua", S.lech_pancake(200, {k: v for k, v in ve.items() if k != "bill_full_name"}, body, hang), [])
 
 
 # ---------------------------------------------------------------- cửa máy chủ, frappe giả
@@ -255,7 +259,7 @@ def _chay(kho, ham, *a, da_tra=0, khoa_pc=None, doc_pc=None, cap_erp=None, cap_p
 	from vagabond import hop_thu_khach as hk
 	from vagabond import sua_don as sd
 
-	def sach(du_lieu):
+	def sach(du_lieu, *_a):
 		p = json.loads(du_lieu) if isinstance(du_lieu, str) else dict(du_lieu)
 		for o, v in (("phi_giao", 0), ("mien_phi", 0), ("giam", 0)):
 			p.setdefault(o, v)
@@ -272,14 +276,14 @@ def _chay(kho, ham, *a, da_tra=0, khoa_pc=None, doc_pc=None, cap_erp=None, cap_p
 	va = [um.patch.object(frappe.db, "sql", kho.sql), um.patch.object(frappe.db, "get_value", kho.get_value),
 		um.patch.object(frappe.db, "exists", kho.exists), um.patch.object(frappe.db, "set_value", kho.set_value),
 		um.patch.object(frappe, "get_all", kho.get_all), um.patch.object(frappe, "get_doc", get_doc),
-		um.patch.object(hk, "_kiem", lambda: None),
+		um.patch.object(hk, "_kiem", lambda *a, **k: None),
 		um.patch.object(hk, "ds_sales", lambda: [{"ma": "sales@thu", "ten": "Sales Thử"}, {"ma": "sales2@thu", "ten": "Sales Hai"}]),
 		um.patch.object(D, "_sach", sach), um.patch.object(D, "_gia_mon", lambda ds: {m: {"ten": "Tên " + m, "gia": 1000, "anh": ""} for m in ds}),
 		um.patch.object(D, "_the_tao_don", lambda ht: {"ht": {"name": ht}, "p": {}, "ma": "", "da_len": [{"name": "DHT-1"}], "cua_hang": []}),
 		um.patch.object(D, "_ten_cua_hang", lambda: {"D1": "9TCV"}),
 		um.patch.object(D, "_ghi_noi_bo", lambda ht, chu: kho.noi_bo.append((ht, chu))),
 		um.patch.object(D, "_sao_ke_khop", lambda y: "BT-1" if y.get("name") in kho.khop else None),
-		um.patch.object(sd, "_doc_pancake", lambda d: doc_pc), um.patch.object(sd.cua_don, "qua", lambda m: m),
+		um.patch.object(sd, "_doc_pancake", lambda d: doc_pc), um.patch.object(sd.cua_don, "qua", lambda m: m), um.patch.object(sd.cua_don, "doc_pancake", lambda: True),
 		um.patch.object(sd, "now_datetime", lambda: datetime.datetime(2026, 12, 10, 23, 0)),
 		um.patch.object(sd, "get_datetime", lambda v: v)]
 	if da_tra is not None:
@@ -315,7 +319,7 @@ def _mo():
 	kho = _Kho(_don(), SO_OK)
 	kq = _chay(kho, sd.mo_sua_don, "DHT-1")
 	la("chế độ sửa", kq["sua"], {"ma": "DHT-1", "ma_don": "VGB2612D0001", "nguon": "ERP", "tong_cu": 820000,
-		"phien_ban": "2026-12-10 22:00:00", "giu_giam": 1, "trong_erp": 1})
+		"phien_ban": "2026-12-10 22:00:00", "giu_giam": 1, "trong_erp": 1, "tam": 0, "tt_cu": "chuyen_khoan"})
 	la("giá đã lưu, không theo bảng giá", kq["p"]["mon"][0]["gia"], 400000)
 	la("tổng của thẻ", kq["tong"]["tong"], 820000)
 	la("thẻ không mang mã nháp", [kq["ma"], kq["trang_thai"]], ["", "Nháp"])
@@ -325,9 +329,9 @@ def _mo():
 	dung("phiếu huỷ khoá", "huỷ" in (_loi(_Kho(_don(), dict(SO_OK, docstatus=2)), sd.mo_sua_don, "DHT-1") or ""))
 	dung("đơn web khoá", "form web" in (_loi(_Kho(_don(p=_p(don_web=1)), SO_OK), sd.mo_sua_don, "DHT-1") or ""))
 	pc = _don(phieu="")
-	dung("Pancake công tắc tắt: báo sửa trên Pancake POS", "Pancake POS" in (_loi(_Kho(pc, cong_tac=0), sd.mo_sua_don, "DHT-1",
+	dung("đơn cũ không có trong sổ: nói rõ không sửa được", "không có trong sổ đơn" in (_loi(_Kho(pc, cong_tac=0), sd.mo_sua_don, "DHT-1",
 		doc_pc={"status": 0}) or ""))
-	dung("Pancake đã gửi hàng: khoá", "qua bước xác nhận" in (_loi(_Kho(pc), sd.mo_sua_don, "DHT-1", doc_pc={"status": 2}) or ""))
+	dung("sổ đơn đã gửi hàng: khoá", "qua bước xác nhận" in (_loi(_Kho(pc), sd.mo_sua_don, "DHT-1", doc_pc={"status": 2}) or ""))
 	dung("Pancake huỷ: khoá", _loi(_Kho(pc), sd.mo_sua_don, "DHT-1", doc_pc={"status": 6}))
 	kq = _chay(_Kho(pc), sd.mo_sua_don, "DHT-1", doc_pc={"status": 1})
 	la("Pancake bật, Đã xác nhận: mở được, không giữ giảm", [kq["sua"]["nguon"], kq["sua"]["giu_giam"]], ["Pancake", 0])
@@ -438,7 +442,7 @@ def _erp_that():
 	dung("tổng lệch: dừng", loi and "khác tổng trên thẻ" in loi)
 
 
-@ca("v780 Cập nhật đơn Pancake: gửi thân không trạng thái, đọc lại đúng món và mọi ô vừa gửi (địa chỉ, phí, ghi chú) mới lưu, Pancake trả lỗi thì dừng; đọc lại sai thì báo kiểm Pancake POS và giữ bản cũ; mã QR chờ: sao kê đã khớp thành Đã thanh toán, còn lại huỷ")
+@ca("v780 Cập nhật đơn: gửi thân không trạng thái, đọc lại đúng món và mọi ô vừa gửi (địa chỉ, phí, ghi chú) mới lưu, sổ đơn trả lỗi thì dừng; đọc lại sai thì báo kiểm trong sổ đơn và giữ bản cũ; mã QR chờ: sao kê đã khớp thành Đã thanh toán, còn lại huỷ")
 def _cap_pc():
 	from vagabond import sua_don as sd
 
@@ -490,29 +494,29 @@ def _cap_pc():
 	la("mã QR chờ", {y["name"]: y["tinh_trang"] for y in kho.yc}, {"Y1": "Da thanh toan", "Y2": "Da thanh toan", "Y3": "Da huy"})
 	kho = _Kho(_don(phieu=""), yc=yc())
 	kq, loi = chay(vong(items=[{"variation_id": "u-M1", "quantity": 2}]), kho)
-	dung("đọc lại sai món: báo kiểm Pancake POS", loi and "Pancake POS" in loi)
+	dung("đọc lại sai món: báo kiểm trong sổ đơn", loi and "Chưa chắc sổ đơn" in loi)
 	la("giữ bản cũ, không đụng mã QR", [kho.don.get("_luu"), kho.yc[2]["tinh_trang"], kho.noi_bo], [None, "Cho thanh toan", []])
 	# Codex #722: chỉ đổi địa chỉ, phí giao: đơn cũ đọc về vẫn đúng món nên phải so cả các ô vừa sửa.
 	chi_dc = _p(dia_chi="9 Đường Khác", phi_giao=30000)
 	for nhan, doc in (("địa chỉ cũ", vong(**{"shipping_address.address": "5 Đường Thử"})), ("phí giao cũ", vong(shipping_fee=20000)),
-			("ghi chú cũ", vong(note="ghi chú cũ")), ("Pancake không trả ô địa chỉ", vong(shipping_address={}))):
+			("ghi chú cũ", vong(note="ghi chú cũ")), ("Sổ đơn không trả ô địa chỉ", vong(shipping_address={}))):
 		kho = _Kho(_don(phieu=""), yc=yc())
 		kq, loi = chay(doc, kho, sua=chi_dc)
-		la("chỉ đổi địa chỉ, phí; đọc về " + nhan + ": dừng, giữ bản cũ", [bool(loi and "Pancake POS" in loi), kho.don.get("_luu"), kho.yc[2]["tinh_trang"]],
+		la("chỉ đổi địa chỉ, phí; đọc về " + nhan + ": dừng, giữ bản cũ", [bool(loi and "Chưa chắc sổ đơn" in loi), kho.don.get("_luu"), kho.yc[2]["tinh_trang"]],
 			[True, None, "Cho thanh toan"])
 	kho = _Kho(_don(phieu=""), yc=yc())
 	kq, loi = chay(vong(), kho, http=422, sua=chi_dc)
-	la("Pancake từ chối (422) dù đơn đọc về trùng: dừng", [bool(loi and "Pancake trả lỗi" in loi), kho.don.get("_luu")], [True, None])
+	la("Sổ đơn từ chối (422) dù đơn đọc về trùng: dừng", [bool(loi and "Sổ đơn trả lỗi" in loi), kho.don.get("_luu")], [True, None])
 	kho = _Kho(_don(phieu=""), yc=yc())
 	kq, loi = chay(vong(), kho, sua=chi_dc)
-	la("chỉ đổi địa chỉ, phí; Pancake nhận đủ: được", [loi, kho.don.get("_luu")], [None, 1])
+	la("chỉ đổi địa chỉ, phí; sổ đơn nhận đủ: được", [loi, kho.don.get("_luu")], [None, 1])
 	kho = _Kho(_don(phieu=""), yc=[{"name": "Y1", "ma_don": "VGB2612D0001", "tinh_trang": "Da thanh toan", "so_tien": 820000}])
 	kq, loi = chay(vong(), kho)
 	la("Pancake khách đã trả một phần: không mời gửi QR tự động", [kq["chenh"]["loai"], kq["gui_qr"]], ["thu_them", 0])
-	dung("câu nhắc kiểm Pancake POS", "Pancake POS" in kq["loi_nhan"])
+	dung("câu nhắc kiểm tiền trong sổ đơn", "trong sổ đơn" in kq["loi_nhan"])
 
 
-@ca("v780 tiền đơn Pancake đã sửa tăng tổng: mã cũ đã trả chưa đủ thì còn Chờ khách trả; trả thêm mã mới đủ tổng thì Đã trả tiền")
+@ca("v780 tiền đơn đặt đã sửa tăng tổng: mã cũ đã trả chưa đủ thì còn Chờ khách trả; trả thêm mã mới đủ tổng thì Đã trả tiền")
 def _tien_sua():
 	from vagabond import hop_thu_don as D
 
@@ -558,7 +562,7 @@ def _hanh_vi():
 	la("bảng xem lại: nút Sửa đơn khi sửa được, không có khi không", k.get("nut_sua"), {"co": 1, "khong": 0, "bam_goi": "DHT-A"})
 	la("thẻ thường gọi xem_tong không mã sửa, thẻ sửa gọi kèm mã đơn đang sửa (giữ giá cũ)", k.get("tong_sua"), 1)
 	la("thẻ chế độ sửa", k.get("the_sua"), {"dai": 1, "dien_ai": 0, "da_len": 0, "chip_tra_khoa": 1, "giam_khoa": 1,
-		"nut": ["Bỏ sửa", "Cập nhật đơn"], "goi_mo": "mo_sua_don"})
+		"nut": ["Huỷ đơn", "Bỏ sửa", "Cập nhật đơn"], "goi_mo": "mo_sua_don"})
 	la("Cập nhật đơn: xem trước, xác nhận, gửi phiên bản, mời QR chỉ khi máy chủ báo gửi", k.get("cap_nhat"), {"goi": ["xem_sua", "cap_nhat_don"],
 		"phien_ban": "2026-12-10 22:00:00", "xac_nhan": 1, "qr": 1, "khong_qr": 1})
 	la("Cập nhật đơn: máy chủ báo lỗi thì không gửi", k.get("cap_nhat_loi"), {"goi": ["xem_sua"], "toast": 1})

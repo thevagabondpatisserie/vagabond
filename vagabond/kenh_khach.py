@@ -66,11 +66,23 @@ def noi_dung_uu_dai(ten_uu_dai, ma=None, dieu_kien=None):
 BASE_BIEN_NHAN = "https://thevagabondpatisserie.com/banh/xong?token="
 MAU_WA = {
 	"xac_nhan_don": ("vgb_xac_nhan_don", ("ten_khach", "ma_don", "ngay_nhan", "cach_nhan", "so_tien", "trang_thai")),
+	# Anh Việt 28/12/2026: "Zalo mà không gửi được thì gửi Whatsapp". Không có giá.
+	"hoi_giao": ("vgb_hoi_giao", ("ten_khach", "ma_don", "ngay_giao", "khung_gio")),
+	# Anh Việt 30/12/2026: gửi link theo dõi qua Zalo và WhatsApp. Người đặt có khi chuyển tiếp cho người được tặng nên không có giá.
+	"dang_giao": ("vgb_dang_giao", ("ten_khach", "ma_don", "khung_gio")),
 	"sau_mua": ("vgb_cam_on_don", ("ten_khach", "ma_hoa_don", "ngay_mua", "tong_tien", "diem_tich", "tong_diem", "hang")),
 	"hoan_diem": ("vgb_hoan_diem", ("ten_khach", "ma_don", "diem_hoan", "tong_diem", "hang")),
 	"bao_diem": ("vgb_bao_diem", ("ten_khach", "ma_khach", "tong_diem", "hang")),
 	"nhac_diem": ("vgb_nhac_diem", ("ten_khach", "diem_het_han", "ngay_het_han", "tong_diem", "hang")),
+	# Anh Việt 31/12/2026: "Hệ thống mà gửi Zalo không được thì gửi qua WhatsApp". Ba tin cuối còn thiếu, nút web là đường dẫn tĩnh.
+	"them_ngay_sinh": ("vgb_them_ngay_sinh", ("ten_khach", "ma_khach", "hang", "tong_diem")),
+	"nhac_sinh_nhat": ("vgb_nhac_sinh_nhat", ("ten_khach", "ten_dip", "ngay_sinh_nhat", "ngay_nhan", "goi_y_banh")),
+	"dat_som_tet": ("vgb_dat_som_tet", ("ten_khach",)),
 }
+# Mẫu có nút mở trang riêng của đơn: ô giữ phần đuôi của đường dẫn.
+NUT_WA = {"xac_nhan_don": "ma_xem", "hoi_giao": "ma_theo_doi", "dang_giao": "ma_theo_doi"}
+# Tin mời mua: chỉ khách đã đồng ý nhận tin, và mẫu có nút trả lời nhanh "Ngừng nhận ưu đãi" ở vị trí 1 (nút 0 là đường dẫn tĩnh).
+MOI_MUA_WA = ("nhac_sinh_nhat", "dat_som_tet")
 
 
 def tien_chu(v):
@@ -89,15 +101,18 @@ def tham_so_wa(loai, gt):
 	ten_mau, o = MAU_WA[loai]
 	gt = gt or {}
 	thieu = [k for k in o if gt.get(k) is None or str(gt.get(k)).strip() == ""]
-	if loai == "xac_nhan_don" and not str(gt.get("ma_xem") or "").strip():
-		thieu.append("ma_xem")
+	nut = NUT_WA.get(loai)
+	if nut and not str(gt.get(nut) or "").strip():
+		thieu.append(nut)
 	if thieu:
 		return "", "Thiếu giá trị cho mẫu WhatsApp: " + ", ".join(thieu)
 	ts = [tien_chu(gt[k]) if k == "so_tien" else " ".join(str(gt[k]).split()) for k in o]
 	comp = [{"type": "body", "parameters": [{"type": "text", "text": x[:900]} for x in ts]}]
-	if loai == "xac_nhan_don":
+	if nut:
 		comp.append({"type": "button", "sub_type": "url", "index": "0",
-			"parameters": [{"type": "text", "text": str(gt["ma_xem"]).strip()}]})
+			"parameters": [{"type": "text", "text": str(gt[nut]).strip()}]})
+	if loai in MOI_MUA_WA:
+		comp.append(_wa().comp_nut_ngung())
 	return ten_mau, comp
 
 
@@ -159,16 +174,21 @@ def gui_uu_dai(c, so84, ten, noi_dung, han, dong_y):
 	return w.gui_mau(c, so84, h["mau_uu_dai"], None, h["ngon_ngu"], components=w.comp_uu_dai(ten, noi_dung, han))
 
 
+def wa_khai(c):
+	"""WhatsApp đã khai số gửi và token chưa."""
+	from vagabond.lib import key
+
+	return bool(_wa().cau_hinh(c)["phone_id"] and key(c, "wa_token"))
+
+
 def gui_du_phong(c, so84, loai, gt):
 	"""v772: Zalo đã hỏng riêng khách này với tin tự động `loai` thì gửi mẫu
 	WhatsApp tương ứng. Trả (được, lỗi). Không tự đổi kênh cho mã xác thực
 	(khách chọn) hay ưu đãi (gui_uu_dai, cần đồng ý)."""
-	from vagabond.lib import key
-
+	if not wa_khai(c):
+		return False, "WhatsApp chưa khai"
 	w = _wa()
 	h = w.cau_hinh(c)
-	if not (h["phone_id"] and key(c, "wa_token")):
-		return False, "WhatsApp chưa khai"
 	ten_mau, comp = tham_so_wa(loai, gt)
 	if not ten_mau:
 		return False, comp

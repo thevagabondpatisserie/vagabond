@@ -191,6 +191,30 @@ def gom_hien(ds_url, ten_theo_url=None):
 	return ra
 
 
+def chon_dong_tep(cac_dong, doctype=None, ten=None, nguoi=None, o=None):
+	"""Chọn đúng dòng File cho một chứng từ khi nhiều dòng chung đường dẫn. THUẦN.
+
+	Frappe thấy ảnh giống hệt ảnh đã có thì KHÔNG lưu tệp thứ hai: nó tạo dòng
+	File mới nhưng dùng lại đường dẫn cũ. Một ảnh dùng cho ba phiếu là ba dòng
+	File, một đường dẫn. Hỏi "đường dẫn này của ai" mà chỉ đọc một dòng thì
+	nhận dòng mới nhất, tức dòng của phiếu lập sau (25/12/2026: mở phiếu thanh
+	toán nội bộ báo biên nhận thuộc chứng từ khác).
+
+	Thứ tự: dòng của chính chứng từ, dòng treo của người đang làm, dòng treo của
+	người khác, rồi mới tới dòng của chứng từ khác để nơi gọi báo lỗi. Có `o` thì
+	dòng của chứng từ nhưng nằm ở ô khác đứng sau dòng treo của người đang làm:
+	tải lại ảnh cũ vào ô uỷ nhiệm chi thì phải buộc dòng mới vào đúng ô đó.
+	"""
+	def hang(r):
+		if ten and r.get("attached_to_doctype") == doctype and r.get("attached_to_name") == ten:
+			return 0 if not o or r.get("attached_to_field") == o else 2
+		if r.get("attached_to_doctype") or r.get("attached_to_name"):
+			return 4
+		return 1 if r.get("owner") == nguoi else 3
+
+	return min(cac_dong or [], key=hang, default=None)
+
+
 # ------------------------------------------------------- phần cần Frappe
 
 import frappe  # noqa: E402
@@ -201,26 +225,47 @@ def _vai():
 	return set(frappe.get_roles())
 
 
-def _tep_theo_url(ds_url):
-	"""Bảng tra tên gốc theo đường dẫn, đọc một lần cho cả danh sách."""
+def _tep_theo_url(ds_url, doctype=None, ten=None):
+	"""Bảng tra tên hồ sơ theo đường dẫn, đọc một lần cho cả danh sách."""
+	from vagabond import ten_ho_so
+
 	ds_url = [u for u in (ds_url or []) if u]
 	if not ds_url:
 		return {}
-	ra = {}
+	ra, nhom = {}, {}
 	for r in frappe.get_all(
 		"File",
 		filters={"file_url": ["in", ds_url]},
-		fields=["file_url", "file_name"],
+		fields=["file_url", "file_name", "attached_to_doctype", "attached_to_name"] + ten_ho_so.cot(),
+		order_by="creation desc",
 		limit_page_length=0,
 	):
-		ra.setdefault(r.file_url, r.file_name)
+		nhom.setdefault(r.file_url, []).append(r)
+	for u, cac in nhom.items():
+		dung = [r for r in cac if ten and r.attached_to_doctype == doctype and r.attached_to_name == ten]
+		# Ảnh nằm ở nhiều chứng từ mà không biết đang xem tờ nào thì giữ tên gốc, không
+		# mượn tên hồ sơ của tờ khác.
+		if dung or len({ten_ho_so.ten_hien(r) for r in cac}) == 1:
+			ra[u] = ten_ho_so.ten_hien((dung or cac)[0])
+		else:
+			ra[u] = cac[0].file_name
 	return ra
 
 
-def hien(ds_url):
-	"""Danh sách ô thumbnail cho màn hình, đã tra tên thật của từng tệp."""
+def dong_tep(url, doctype=None, ten=None, o=None):
+	"""Dòng File của đường dẫn này ứng với chứng từ đang xét, hoặc None."""
+	return chon_dong_tep(frappe.get_all(
+		"File", filters={"file_url": url},
+		fields=["name", "owner", "file_name", "is_private", "attached_to_doctype", "attached_to_name",
+			"attached_to_field"],
+		order_by="creation desc", limit_page_length=0,
+	), doctype, ten, frappe.session.user, o)
+
+
+def hien(ds_url, doctype=None, ten=None):
+	"""Danh sách ô thumbnail cho màn hình, đã tra tên hồ sơ của từng tệp."""
 	ds = doc_ds(ds_url)
-	return gom_hien(ds, _tep_theo_url(ds))
+	return gom_hien(ds, _tep_theo_url(ds, doctype, ten))
 
 
 @frappe.whitelist()
@@ -283,12 +328,10 @@ def go_ra(url=None):
 	url = (url or "").strip()
 	if not url:
 		return {"ok": 0}
-	for r in frappe.get_all(
-		"File",
-		filters={"file_url": url},
-		fields=["name", "owner", "attached_to_doctype", "attached_to_name", "file_name"],
-		limit_page_length=0,
-	):
+	# Gỡ đúng MỘT dòng treo: cùng ảnh có thể đang nằm ở phiếu khác, hoặc ở
+	# khoản khác của chính phiếu đang soạn, những dòng đó phải còn nguyên.
+	r = dong_tep(url)
+	if r:
 		if r.attached_to_doctype or r.attached_to_name:
 			frappe.throw("Tệp này đã gắn vào chứng từ rồi, không gỡ ở đây được.")
 		if r.owner != frappe.session.user and "System Manager" not in _vai():
@@ -299,16 +342,19 @@ def go_ra(url=None):
 	return {"ok": 1}
 
 
-def gan_vao(doctype, ten_chung_tu, o="tep_dinh_kem", ds_url=None):
+def gan_vao(doctype, ten_chung_tu, o="tep_dinh_kem", ds_url=None, loai=None):
 	"""Buộc các tệp còn treo vào một chứng từ đã có mã.
 
 	KHÔNG phải hàm mở ra ngoài: chỉ mô đun nghiệp vụ gọi, ngay sau khi lập
 	xong chứng từ. Mở ra ngoài thì bất cứ ai cũng buộc được tệp bất kỳ vào
 	chứng từ bất kỳ.
 
-	Trả về danh sách đường dẫn đã buộc thành công, theo đúng thứ tự người
-	lập đã chọn.
+	loai: loại giấy người dùng đã chọn (ten_ho_so.LOAI), một chữ cho mọi tệp hoặc
+	{đường dẫn: loại}. Trả về danh sách đường dẫn đã buộc thành công, theo đúng thứ
+	tự người lập đã chọn.
 	"""
+	from vagabond import ten_ho_so
+
 	ds = doc_ds(ds_url)
 	if not ds:
 		return []
@@ -317,16 +363,15 @@ def gan_vao(doctype, ten_chung_tu, o="tep_dinh_kem", ds_url=None):
 
 	xong = []
 	for u in ds:
-		r = frappe.db.get_value(
-			"File", {"file_url": u},
-			["name", "owner", "file_name", "attached_to_doctype", "attached_to_name"],
-			as_dict=True,
-		)
+		r = dong_tep(u, doctype, ten_chung_tu, o)
 		if not r:
 			continue
 		# Tệp đã thuộc về đúng chứng từ này rồi thì coi như xong, không làm
 		# lại. Lưu phiếu lần hai không được sinh ra một bản sao.
 		if r.attached_to_doctype == doctype and r.attached_to_name == ten_chung_tu:
+			# Tờ đã nằm ở mục Chứng từ nay được đính vào ô uỷ nhiệm chi: tên theo ô mới.
+			if ten_ho_so.LOAI_THEO_O.get((doctype, o or "-")) == "uy-nhiem-chi":
+				ten_ho_so.doi_loai(r.name, "uy-nhiem-chi")
 			xong.append(u)
 			continue
 		if r.attached_to_doctype or r.attached_to_name:
@@ -342,6 +387,7 @@ def gan_vao(doctype, ten_chung_tu, o="tep_dinh_kem", ds_url=None):
 			"attached_to_field": o,
 			"is_private": 1,
 		}, update_modified=False)
+		ten_ho_so.dat_ten_em(r.name, (loai.get(u) if isinstance(loai, dict) else loai) or "")
 		xong.append(u)
 	return xong
 

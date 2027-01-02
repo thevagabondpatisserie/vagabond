@@ -144,6 +144,7 @@ def _het_han_khoa():
 @ca("kho SAP: đếm mù chỉ mù với người đếm")
 def _dem_mu():
 	la("người đếm khi đang kiểm thì không thấy", kho_sap.duoc_thay_ton_so("Đang kiểm", False), 0)
+	la("phiếu huỷ còn mở lại đếm được nên vẫn che", kho_sap.duoc_thay_ton_so("Đã huỷ", False), 0)
 	la("quản lý thì thấy", kho_sap.duoc_thay_ton_so("Đang kiểm", True), 1)
 	la("chốt xong ai cũng thấy", kho_sap.duoc_thay_ton_so("Chờ duyệt", False), 1)
 	dong = [{"ma": "BOLAT", "ton_he_thong": 12, "lech": 2, "so_luong": 14}]
@@ -220,7 +221,7 @@ def _noi_vao_he():
 @ca("kho SAP: nhận hàng gọi xuống phép thuần chứ không tự tính lại")
 def _nhan_hang_goi():
 	n = _doc("vagabond/nhan_hang.py")
-	dung("dung sai đi qua phép thuần", "kho_sap.soat_nhan_thua(" in n)
+	dung("dung sai đi qua phép thuần", n.count("nhan_du.chia(") == 2 and "kho_sap.soat_nhan_thua(" in _doc("vagabond/nhan_du.py"))
 	dung("hạn dùng đi qua phép thuần", "kho_sap.soat_han_dung(" in n)
 	dung("bắt buộc hạn dùng đi qua phép thuần", "kho_sap.bat_buoc_han_dung(" in n)
 	dung("ngưỡng đọc từ Cài đặt", "kho_cai_dat.doc()" in n)

@@ -33,6 +33,8 @@ from frappe.utils import flt, getdate, nowdate, now_datetime
 from vagabond import gia_mua, tim_kiem
 from vagabond.vai_cua_hang import VAI_QLCT
 
+from vagabond.bo_loc_luu import khop_loc, tri_sach
+
 BANG_GIA = "Giá vốn tạm tính"
 BANG_GIA_NHAP = gia_mua.BANG_GIA_MAC_DINH   # bảng mua mặc định của Cài đặt mua hàng (#825)
 BANG_GIA_BAN_MAC_DINH = "Standard Selling"
@@ -617,10 +619,8 @@ TT_THU = ("vuot_gia_ban", "vong", "thieu_gia", "duoi_muc_tieu", "chua_dat_muc_ti
 
 def chuan_loc_thu(trang_thai, nhom, khoang, nhom_hop_le=NHOM_BAN):
 	"""Bộ lọc chip của danh sách phiếu thử. THUẦN. Giá trị lạ về rỗng (tất cả)."""
-	tt = str(trang_thai or "").strip()
-	nh = str(nhom or "").strip()
 	kh = str(khoang or "").strip()
-	return (tt if tt in TT_THU else "", nh if (nh in nhom_hop_le or nh == CHUA_NHOM) else "",
+	return (tri_sach(trang_thai, TT_THU), tri_sach(nhom, list(nhom_hop_le) + [CHUA_NHOM]),
 		kh if kh in KHOANG_THU else "")
 
 
@@ -638,10 +638,10 @@ def loc_trang_thu(ds, trang_thai="", nhom="", bat_dau=0, trang=TRANG_THU):
 	Số trên chip trạng thái đếm trong nhóm đang chọn, số trên chip nhóm đếm
 	trong trạng thái đang chọn: bấm chip nào cũng ra đúng số thẻ đã hiện."""
 	def khop_nhom(p):
-		return not nhom or (p.get("nhom") or CHUA_NHOM) == nhom
+		return khop_loc(nhom, p.get("nhom") or CHUA_NHOM)
 
 	def khop_tt(p):
-		return not trang_thai or p.get("trang_thai") == trang_thai
+		return khop_loc(trang_thai, p.get("trang_thai"))
 	dem_tt, dem_nhom = {}, {}
 	for p in ds:
 		if khop_nhom(p):
@@ -782,6 +782,53 @@ def _doc(them_ma=()):
 	return thanh_phan, ma_bom, gia_la_cua, ket, ten_nl, mo_ho
 
 
+def von_tung_ma(ds_ma, ma_bom, ket, ten_nl, mo_ho, bo_qua=()):
+	"""{mã: {"gia_von", "thieu"}} của vài món, cho chỗ khác cần giá vốn nguyên liệu. THUẦN.
+
+	"thieu" là câu nói vì sao chưa tin được giá vốn, rỗng khi tính được trọn vẹn. Thiếu
+	giá một nguyên liệu thì gia_von là None: số non sẽ ra lãi đẹp giả. `bo_qua`: mã không
+	cần giá (nước máy), cùng luật với bon_so_lai_thuan.gia_von_ma."""
+	ra = {}
+	for ma in ds_ma or []:
+		bom, k, ly_do = (ma_bom or {}).get(ma), None, ""
+		if not bom:
+			ly_do = ("Món có nhiều công thức, chưa chọn công thức mặc định" if ma in (mo_ho or {})
+				else "Món chưa có công thức")
+		else:
+			k = (ket or {}).get(bom) or {}
+			thieu = sorted(set(k.get("thieu") or ()) - set(bo_qua))
+			if k.get("vong"):
+				ly_do = "Công thức vòng lặp"
+			elif k.get("so_ra_loi"):
+				ly_do = "Công thức chưa ghi số lượng làm ra"
+			elif thieu:
+				ten = [(ten_nl or {}).get(x) or x for x in thieu]
+				ly_do = "Công thức thiếu giá: %s%s" % (", ".join(ten[:3]), " và %d nguyên liệu khác" % (len(ten) - 3) if len(ten) > 3 else "")
+			elif flt(k.get("gia")) <= 0:
+				ly_do = "Giá vốn tính ra bằng 0"
+		ra[ma] = {"gia_von": None if ly_do else flt(k["gia"]), "thieu": ly_do}
+	return ra
+
+
+def von_va_gia_le(ds_ma):
+	"""{mã: {gia_von, thieu, gia_le}}: giá vốn nguyên liệu và giá bán lẻ hôm nay của vài món.
+
+	Cùng phép cộng dồn với màn Giá vốn tạm tính. KHÔNG tự kiểm quyền và không mở ra
+	ngoài: cửa gọi phải chặn người không được xem giá vốn."""
+	from vagabond.don_du_lieu import MA_NUOC
+
+	ds_ma = sorted({m for m in ds_ma or [] if m})
+	if not ds_ma:
+		return {}
+	_tp, ma_bom, _gia_la, ket, ten_nl, mo_ho = _doc()
+	ra = von_tung_ma(ds_ma, ma_bom, ket, ten_nl, mo_ho, (MA_NUOC,))
+	dvt = {i.name: i.stock_uom for i in _theo_lo("Item", "name", ds_ma, ["name", "stock_uom"])}
+	gia_le = _gia_ap_dung(ds_ma, _bang_gia_ban(), dvt)
+	for ma in ds_ma:
+		ra[ma]["gia_le"] = flt(gia_le.get(ma))
+	return ra
+
+
 def _bang():
 	thanh_phan, ma_bom, gia_la_cua, ket, ten_nl, mo_ho = _doc()
 	ban = [{"ma": i.name, "ten": i.item_name, "nhom": i.item_group, "dvt": i.stock_uom, "anh": i.image}
@@ -801,7 +848,8 @@ def _bang():
 @frappe.whitelist()
 def tinh():
 	"""Dữ liệu cả màn Giá vốn tạm tính. Chỉ đọc."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	bang, he_so = _bang()
 	bang.update({
 		"he_so": he_so, "cap_nhat_luc": now_datetime().strftime("%H:%M"),
@@ -816,7 +864,8 @@ def tinh():
 def chi_tiet(ma, bom=None):
 	"""Các dòng nguyên liệu một tầng của một món (hoặc của một công thức con
 	khi bấm xuống bán thành phẩm). Chỉ đọc."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	thanh_phan, ma_bom, gia_la_cua, ket, _ten, mo_ho = _doc()
 	bom = bom or ma_bom.get(ma)
 	if not bom and ma in mo_ho:
@@ -957,7 +1006,8 @@ def ds_thu(tu_khoa="", bat_dau=0, trang_thai="", nhom="", khoang=""):
 	lại. Giờ trả `con_nua` và `bat_dau_tiep` để màn nạp tiếp. Codex #486 v7:
 	lọc trạng thái, nhóm, khoảng ngày lập và đếm chip ở máy chủ
 	(loc_trang_thu), trả lại bộ lọc đã dùng để Xem thêm đi đúng bộ lọc đó."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	tu, bd = chuan_trang(tu_khoa, bat_dau)
 	tt, nh, kh = chuan_loc_thu(trang_thai, nhom, khoang)
 	loc = [["da_bo", "=", 0]]
@@ -981,7 +1031,8 @@ def ds_thu(tu_khoa="", bat_dau=0, trang_thai="", nhom="", khoang=""):
 @frappe.whitelist()
 def tinh_thu(phieu):
 	"""Tính thử một phiếu chưa lưu (màn nhập gọi mỗi lần đổi). Chỉ đọc."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	try:
 		p = chuan_phieu(phieu)
 	except ValueError as e:
@@ -1091,7 +1142,8 @@ def bo_thu(name, phien_ban=None):
 def tim_nl(tu_khoa):
 	"""Tìm nguyên liệu, bán thành phẩm, bao bì để thêm vào phiếu thử. Chỉ trong
 	các nhóm NHOM_NL và nhóm con (Codex #486 v13), không phải mọi thứ trừ bánh."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	tu = str(tu_khoa or "").strip()[:80]
 	if len(tu) < 2:
 		return []

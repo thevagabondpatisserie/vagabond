@@ -1146,6 +1146,7 @@ def lanh_vo_ruot(so_ngay=60):
 
 	truoc = _dem_vo_ruot()
 	kq = minvoice_dong_bo._keo(so_ngay=cint(so_ngay) or 60)
+	minvoice_dong_bo.xu_hd_mua_thay_the()
 	sau = _dem_vo_ruot()
 	return {
 		"ok": 1, "keo": kq, "truoc": truoc, "sau": sau,
@@ -1248,6 +1249,12 @@ def _tra_ma_hang(x, goc_mst, ncc):
 	if goc_mst:
 		from vagabond.quy_cach_ncc import tim_mon
 		mapped = tim_mon(goc_mst, x.get("ma"), x.get("ten"))
+		# Bảng ghi nhớ chính có tên này mà ô món để trống: người đã xoá món sai. Không lấy lại
+		# món cũ từ bảng học cũ, không thì xoá bao nhiêu lần cũng sai lại (01/01/2027).
+		if not mapped:
+			from vagabond.quy_cach_ncc import da_bo_trong
+			if da_bo_trong(goc_mst, x.get("ten")):
+				return None, uom if uom and frappe.db.exists("UOM", uom) else None, 1
 	if not mapped and x["ten"]:
 		mapped = frappe.db.get_value("Anh Xa Mat Hang NCC", {
 			"nha_cung_cap": ncc, "ten_hang_ncc": x["ten"]}, "ma_hang")
@@ -1721,6 +1728,7 @@ def dong_bo_ngay(so_ngay=None):
 	from vagabond import minvoice_dong_bo
 
 	keo = minvoice_dong_bo._keo(so_ngay=cint(so_ngay) or 0)
+	minvoice_dong_bo.xu_hd_mua_thay_the()
 	dung_ct = _chay()
 	hoan_tat = not (keo.get("loi_o_loai") or keo.get("nguon_chua_du") or dung_ct.get("con_hong") or dung_ct.get("dang_chay_do"))
 	return {

@@ -215,7 +215,7 @@ def _don_pancake(c, k, sdt_noi_dia, gioi_han=30, bao_loi=False):
 			r.raise_for_status()
 		goi = r.json()
 		if bao_loi and (not isinstance(goi, dict) or not isinstance(goi.get("data"), list) or goi.get("success") is False):
-			raise ValueError("Pancake trả dữ liệu lịch sử không hợp lệ")
+			raise ValueError("Sổ đơn trả dữ liệu lịch sử không hợp lệ")
 		ds = (goi or {}).get("data") or []
 	except Exception:
 		frappe.log_error(title="Vagabond: khong doc duoc don cua khach", message=frappe.get_traceback())

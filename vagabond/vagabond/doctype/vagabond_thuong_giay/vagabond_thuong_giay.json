@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "creation": "2026-12-30 23:00:00.000000",
+ "description": "Chương trình thưởng bếp nộp đủ giấy. Giám đốc bật và soạn phiếu thưởng trên Bảng thông báo.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "bat",
+  "tu_tuan",
+  "so_tuan",
+  "muc",
+  "tran",
+  "so_ngay_dat",
+  "da_soan",
+  "nhat_ky_nhac",
+  "ds_ngay"
+ ],
+ "fields": [
+  {
+   "fieldname": "bat",
+   "fieldtype": "Check",
+   "label": "Đang chạy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tu_tuan",
+   "fieldtype": "Date",
+   "label": "Bắt đầu từ thứ Hai",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_tuan",
+   "fieldtype": "Int",
+   "label": "Số tuần",
+   "read_only": 1
+  },
+  {
+   "fieldname": "muc",
+   "fieldtype": "Currency",
+   "label": "Mức mỗi người mỗi tuần",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tran",
+   "fieldtype": "Currency",
+   "label": "Trần tổng tiền",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_ngay_dat",
+   "fieldtype": "Int",
+   "label": "Số ngày đủ giấy để đạt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_soan",
+   "fieldtype": "Long Text",
+   "label": "Phiếu đã soạn",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "nhat_ky_nhac",
+   "fieldtype": "Long Text",
+   "label": "Đã nhắc trong ngày",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "ds_ngay",
+   "fieldtype": "Long Text",
+   "label": "Danh sách món hôm nay",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-31 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Thuong Giay",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "issingle": 1
+}

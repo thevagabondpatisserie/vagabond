@@ -10,6 +10,7 @@ import re
 # Bếp có thể gắn máy in, đúng chữ của ô custom_bep_nhan trên phiếu.
 CAC_BEP = ("Bếp Pastry", "Bếp Baker", "Bếp Lab")
 CA_HAI = "Cả hai bếp"
+KHONG_BAN = "KHÔNG BÁN"
 
 MOI, HUY, THU = "Mới", "Huỷ", "In thử"
 CHO, DANG, DA, BO = "Chờ in", "Đang in", "Đã in", "Bỏ qua"
@@ -64,7 +65,7 @@ def ghi_chu_dong(mo_ta, ten):
 def soan_bill(d, mon, hom_nay, bep, loai=MOI, lan=1, nghi_trung=False, ghi_chu=None):
 	"""Nội dung bill thành danh sách khối, in ĐỦ mọi dòng món.
 
-	d: {ten, bep_nhan, can (YYYY-MM-DD), kho, nguoi}; mon: [{ten, sl, dvt, gio, ghi_chu}].
+	d: {ten, bep_nhan, can (YYYY-MM-DD), kho, nguoi, chup_hinh}; mon: [{ten, sl, dvt, gio, ghi_chu}].
 	hom_nay là ngày LÚC IN: phiếu gửi tối qua cần hôm nay thì sáng nay in ra phải là GẤP."""
 	ra = []
 	if loai == THU:
@@ -78,6 +79,8 @@ def soan_bill(d, mon, hom_nay, bep, loai=MOI, lan=1, nghi_trung=False, ghi_chu=N
 		ra.append(("dai", "HUỶ"))
 	elif gap:
 		ra.append(("dai", "GẤP"))
+	if d.get("chup_hinh") and not huy:
+		ra += [("dai", KHONG_BAN), ("giua", "BÁNH CHỤP HÌNH, GIAO MARKETING")]
 	if nghi_trung or lan > 1:
 		ra.append(("giua", "IN LẠI, xem đã có bill này chưa" if nghi_trung else "IN LẠI LẦN %d" % lan))
 	ra.append(("to", bep.upper()))
@@ -90,7 +93,7 @@ def soan_bill(d, mon, hom_nay, bep, loai=MOI, lan=1, nghi_trung=False, ghi_chu=N
 	ngay = "%s/%s" % (can[8:10], can[5:7]) if len(can) == 10 else "chưa ghi"
 	ra.append(("hai", "Cần HÔM NAY" if gap and can == str(hom_nay)[:10] else "Cần ngày", ngay))
 	if d.get("kho"):
-		ra.append(("thuong", "Giao: " + d["kho"]))
+		ra.append(("thuong", ("Để tại: " if d.get("chup_hinh") else "Giao: ") + d["kho"]))
 	if d.get("nguoi"):
 		ra.append(("thuong", d["nguoi"]))
 	for g in ghi_chu or []:

@@ -4,6 +4,7 @@ nằm trong hàng ngày, hộp Điểm làm đơn web dùng hộp chọn chuẩn
 Mã của màn chạy thật trong node. Dữ liệu giả, không đụng site.
 """
 
+import re
 import json
 import os
 import subprocess
@@ -78,22 +79,27 @@ def _sap_gio():
 @ca("v821 thẻ đơn kiểu A: cột giờ tô màu trạng thái, giờ bắt đầu to; tên khách, ảnh món, món, lời chúc, nơi giao, tiền thu, chưa rõ điểm, nguồn và mã; chữ khách được thoát HTML")
 def _the_a():
 	ma = NEN + """
-var SDD_MAU = { cho_giao: { ic: '📦', nen: '#e0f2fe', chu: '#075985', mau: '#0369a1' }, can_xu: { ic: '⚠️', nen: '#fee2e2', chu: '#991b1b', mau: '#b42318' } };
+var VD_HANG_XE = [], SDD_MAN_RIENG = {}, NUT = { k: 'gan', chu: 'Phân công', chinh: 1 };
+function sddViec(r) { return r.nhom === 'gan' ? NUT : null; }
+var SDD_MAU = { gan: { ic: '📦', nen: '#e0f2fe', chu: '#075985', mau: '#0369a1' }, xu: { ic: '⚠️', nen: '#fee2e2', chu: '#991b1b', mau: '#b42318' } };
 function dsNhanGon(s) { return s; }
 var SDD_YC = [];
-""" + _js("00-nen.js", "anhMon") + _js("63-don-dat-truoc.js", "sddYcKhoa", "sddYcTen", "sddYcChip", "sddMonChu", "sddTenDiem", "sddGioCot", "sddThe") + """
-var kq = { cac_diem: [{ ma: 'TCV', ten: '9TCV' }] };
-var a = sddThe({ khoa: 'chat:1', ma: 'CHT-1', nhan_nguon: 'Chat', gio: '13h - 15h', khach: 'Chị <b>Giả</b>', tt: 'cho_giao', nhan_tt: 'Chờ giao',
+""" + _js("00-nen.js", "anhMon") + re.search(r"var VD_GC_MAU = .*;\n", open(os.path.join(GOC_JS, "12-van-don.js"), encoding="utf-8").read()).group(0) + _js("12-van-don.js", "vdDauXn", "vdChipXn", "vdNhay", "vdGcHang", "vdSoLuong", "vdSl", "vdGcKem", "vdGcBanh", "vdGcDau", "vdGcCuoi") + _js("63-don-dat-truoc.js", "sddYcKhoa", "sddYcTen", "sddYcChip", "sddGc", "sddChipMon", "sddMonThe", "sddChipCo", "sddTenDiem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddMoi", "sddChipMoi", "sddLucDat", "sddXepMoi", "sddNgayNgan", "sddConPhut", "sddDauNham", "sddGonDong", "sddGioCot", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddNhanTt", "sddChipTt", "sddNguoiGiao", "sddNut", "sddThe", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddNguonNhan", "sddChipNguon", "sddTienEvent", "sddChuThieuDc") + """
+var kq = { cac_diem: [{ ma: 'TCV', ten: '9TCV' }], nhom: [{ k: 'gan', ten: 'Cần phân công' }, { k: 'xu', ten: 'Cần xử lý' }] };
+var a = sddThe({ khoa: 'chat:1', ma: 'CHT-1', nhan_nguon: 'Chat', gio: '13h - 15h', khach: 'Chị <b>Giả</b>', tt: 'cho_giao', nhom: 'gan', nhan_tt: 'Chờ giao',
   mon: [{ ten: 'Bánh A', sl: 2 }], anh: '/files/banh-a.jpg', loi_chuc: 'Chúc mừng', dia_chi: '1 Đường Giả', diem: 'TCV', thu: 450000 }, kq);
-var b = sddThe({ khoa: 'web:2', ma: 'W-2', nhan_nguon: 'Web', gio: '', khach: 'Anh Giả', tt: 'can_xu', nhan_tt: 'Cần xử lý', mon: [], tu_lay: 1, diem: '' }, kq);
+var b = sddThe({ khoa: 'web:2', ma: 'W-2', nhan_nguon: 'Web', gio: '', khach: 'Anh Giả', tt: 'can_xu', nhom: 'xu', nhan_tt: 'Không giao được', mon: [], tu_lay: 1, diem: '' }, kq);
 process.stdout.write(JSON.stringify({ a: a, b: b }));
 """
 	kq = _node(ma)
 	a, b = kq["a"], kq["b"]
 	dung("cột giờ màu chờ giao", "background:#e0f2fe" in a and '<b style="font-size:17px">13h</b><span>15h</span>' in a)
-	dung("đủ thông tin", all(x in a for x in ("Bánh A x2", "✍️ Chúc mừng", "🛵 1 Đường Giả", "💵 Thu 450.000đ", "Chat · CHT-1", "Chờ giao")))
+	# So chữ người dùng đọc, không so thẻ bọc (mã đơn, giờ nằm trong thẻ chống ngắt dòng).
+	chu_a, chu_b = (re.sub(r"<[^>]+>", "", x).replace("&nbsp;", " ") for x in (a, b))
+	dung("đủ thông tin", all(x in chu_a for x in ("Bánh A2 cái", "Lời chúcChúc mừng", "📍 1 Đường Giả", "💵 Thu 450.000đ", "Cần phân công")) and re.search(r"data-sddma[^>]*>CHT-1</b>.*?<span[^>]*>(<span[^>]*>)?Chat</span>", a) and 'data-sddviec="gan"' in a)
 	dung("thoát HTML", "Chị &lt;b&gt;Giả&lt;/b&gt;" in a)
-	dung("cần xử lý tô đỏ, chưa có giờ, tự lấy, chưa rõ điểm", "background:#fee2e2" in b and "Chưa có giờ" in b and "🏬 Tự lấy" in b and "Chưa rõ điểm" in b)
+	dung("cần xử lý tô đỏ, chưa có giờ, tự lấy, chưa rõ điểm", "background:#fee2e2" in b and "Chưa có giờ" in chu_b and "🏬 Tự lấy" in b and "Chưa rõ điểm" in b)
+	dung("đơn cần xử lý nói rõ chuyện gì", "Không giao được" in b and "data-sddviec" not in b)
 	dung("không thu thì không có dòng thu", "Thu " not in b)
 	dung("ảnh món (2b.4): có ảnh thì ảnh, thiếu ảnh ô 🍰", '<img class="imm" src="/files/banh-a.jpg"' in a and 'class="imm immp">🍰' in b)
 	dung("chạm được", 'data-sddthe="chat:1"' in a and "min-height:44px" in a and "flex-direction:row" in a)

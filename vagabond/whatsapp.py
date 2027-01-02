@@ -51,6 +51,10 @@ CHU_NGUNG = ("dừng", "dung", "ngừng", "ngung", "stop", "ngừng nhận ưu �
 
 # ------------------------------------------------------------------ THUẦN
 
+# Đứt mạng hay phản hồi không đọc được: KHÔNG biết Meta đã nhận tin chưa, khác với Meta từ chối.
+LOI_MANG = "Không gọi được WhatsApp"
+
+
 def chi_so(v):
 	"""Ô mã số người dán tay: bỏ dấu cách, dấu chấm, dấu cộng. THUẦN."""
 	return re.sub(r"\D", "", str(v or ""))
@@ -122,8 +126,12 @@ def comp_otp(ma):
 def comp_uu_dai(ten, noi_dung, han):
 	"""Mẫu vgb_uu_dai: thân ba tham số; nút 0 là URL tĩnh (không gửi gì), nút 1
 	trả lời nhanh mang payload cố định để điểm nhận sự kiện gỡ đồng ý."""
-	return [comp_than([ten or "bạn", noi_dung, han]), {"type": "button", "sub_type": "quick_reply", "index": "1",
-		"parameters": [{"type": "payload", "payload": NUT_NGUNG}]}]
+	return [comp_than([ten or "bạn", noi_dung, han]), comp_nut_ngung()]
+
+
+def comp_nut_ngung():
+	"""Nút 1 trả lời nhanh "Ngừng nhận ưu đãi" của mọi mẫu mời mua. THUẦN."""
+	return {"type": "button", "sub_type": "quick_reply", "index": "1", "parameters": [{"type": "payload", "payload": NUT_NGUNG}]}
 
 
 def chu_ky_dung(than, chu_ky, bi_mat):
@@ -194,7 +202,7 @@ def _goi(phuong_thuc, duong, tok, than=None, params=None):
 		return r.status_code, (r.json() if r.content else {})
 	except Exception:
 		frappe.log_error(title="Vagabond: WhatsApp loi mang", message=frappe.get_traceback())
-		return 0, {"error": {"message": "Không gọi được WhatsApp"}}
+		return 0, {"error": {"message": LOI_MANG}}
 
 
 def gui_mau(c, sdt84, ten_mau, tham_so, ngon_ngu=None, components=None):
@@ -377,4 +385,8 @@ def webhook(**_ts):
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Chat tư vấn khách: xử lý tin WhatsApp", message=frappe.get_traceback())
+		return Response("ok", mimetype="text/plain")
+	from vagabond import da_xem
+
+	da_xem.nhan(da_xem.doc_whatsapp, json.loads(than.decode("utf-8") or "{}"))
 	return Response("ok", mimetype="text/plain")

@@ -180,7 +180,7 @@ def _tim(q, cot=("name", "item_name"), ma_vach=None):
 	import unittest.mock as um
 
 	b = _Bang(MON, ma_vach)
-	db = type("Db", (), {"sql": staticmethod(b.sql)})()
+	db = type("Db", (), {"sql": staticmethod(b.sql), "has_column": staticmethod(lambda dt, o: False), "exists": staticmethod(lambda *a: False)})()
 	with um.patch.object(tk.frappe, "get_all", b.get_all, create=True), \
 			um.patch.object(tk.frappe, "db", db, create=True):
 		return tk.ten_khop("Item", q, list(cot)), b
@@ -328,7 +328,7 @@ def _tran_sau_giao():
 	dong = [{"name": "SI%05d" % i, "item_name": "Bánh thường số %d" % i} for i in range(6000)]
 	dong.append({"name": "SI99999", "item_name": "Bánh đặc biệt, Xyz"})
 	b = _Bang(dong)
-	db = type("Db", (), {"sql": staticmethod(b.sql)})()
+	db = type("Db", (), {"sql": staticmethod(b.sql), "has_column": staticmethod(lambda dt, o: False), "exists": staticmethod(lambda *a: False)})()
 	with um.patch.object(tk.frappe, "get_all", b.get_all, create=True), \
 			um.patch.object(tk.frappe, "db", db, create=True):
 		la("banh xyz", tk.ten_khop("Item", "banh xyz", ["name", "item_name"]), ["SI99999"])
@@ -346,7 +346,7 @@ def _cua_tim_quyen():
 		pass
 
 	b = _Bang(MON)
-	db = type("Db", (), {"sql": staticmethod(b.sql)})()
+	db = type("Db", (), {"sql": staticmethod(b.sql), "has_column": staticmethod(lambda dt, o: False), "exists": staticmethod(lambda *a: False)})()
 	meta = type("M", (), {"fields": [_Df("item_name")], "title_field": "item_name", "search_fields": ""})()
 	bi_chan = []
 	with um.patch.object(tk.frappe, "get_all", b.get_all, create=True), \

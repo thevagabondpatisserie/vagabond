@@ -25,6 +25,9 @@ nhỏ chỉ đọc đơn mới (đơn cũ không có dấu này). Không sửa �
 import json
 
 import frappe
+from vagabond.quyen_vao import kiem_doc_o
+
+from vagabond.bo_loc_luu import dieu_kien, tri_sach
 
 try:
 	from frappe.rate_limiter import rate_limit
@@ -44,7 +47,7 @@ TRAN_LY_DO = 40
 LY_DO_NHOM_MAC_DINH = (
 	("Bánh khô", "Giòn thơm, để được nhiều ngày", "Crisp, keeps for days"),
 	("Bánh nướng", "Bếp nướng mới cho ngày giao", "Baked fresh for your delivery"),
-	("Đồ uống", "Uống kèm cho hợp", "A drink to go with it"),
+	("Đồ uống", "Dùng chung nâng vị", "A drink to go with it"),
 	("Bánh trên tủ", "Bánh còn trên tủ hôm nay", "On the counter today"),
 )
 QUYEN = ("Marketing", "System Manager", "Giám đốc", "AP Giám đốc")
@@ -413,21 +416,6 @@ def _khoa_cua_ma(ma):
 	return ra
 
 
-def _co_ma_pancake(ds):
-	"""Chỉ giữ món Pancake có mã (thiếu mã thì cả đơn bị từ chối lúc gửi)."""
-	from vagabond import don_hang
-	from vagabond.lib import cfg, key
-
-	try:
-		c = cfg()
-		k = key(c, "pancake_api_key")
-	except Exception:
-		return ds
-	if not k or not c.pancake_shop_id:
-		return ds
-	return [u for u in ds if don_hang._uuid_tu_ma(c, k, u["ma"])]
-
-
 def _ds(v):
 	try:
 		return [str(x)[:40] for x in (json.loads(v) if isinstance(v, str) else (v or []))][:40]
@@ -462,7 +450,7 @@ def goi_y_dat_truoc(ma=None, bo=None):
 		limit_page_length=0, ignore_permissions=True)}
 	uv = {m: u for m, u in uv.items() if m not in set(ds_bo)}
 	ds = xep_goi_y(gio, uv, _cap_duyet(), cd["ly_do_nhom"], _hom_nay(), mua_cung_dem(_snap_moi()), cd["toi_da"], nhom)
-	ra["mon"] = [{k: u.get(k) for k in ("ma", "ten", "anh", "gia", "ly_do_vn", "ly_do_en", "ghim")} for u in _co_ma_pancake(ds)]
+	ra["mon"] = [{k: u.get(k) for k in ("ma", "ten", "anh", "gia", "ly_do_vn", "ly_do_en", "ghim")} for u in ds]
 	return ra
 
 
@@ -492,8 +480,9 @@ def _quyen(ds=QUYEN):
 @frappe.whitelist()
 def man_hinh(trang_thai=None, tim=None):
 	"""Dữ liệu màn Món đi kèm: các cặp gom theo món gốc, cài đặt, món dưới mức giữ, báo cáo."""
-	_quyen()
-	loc = {"trang_thai": trang_thai} if trang_thai in TRANG_THAI else {}
+	kiem_doc_o("MONDK", lambda: _quyen())
+	tt = tri_sach(trang_thai, TRANG_THAI)
+	loc = {"trang_thai": dieu_kien(tt)} if tt else {}
 	rows = frappe.get_all(DOCTYPE, filters=loc, fields=["name", "mon_goc", "nhom_goc", "mon_goi_y", "ten_goi_y", "ly_do_vn", "ly_do_en",
 		"trang_thai", "ghim_tu", "ghim_den", "uu_tien", "nguon"], order_by="mon_goc asc, uu_tien asc, modified desc", limit_page_length=0,
 		ignore_permissions=True)
@@ -506,7 +495,7 @@ def man_hinh(trang_thai=None, tim=None):
 	dem = {t: frappe.db.count(DOCTYPE, {"trang_thai": t}) for t in TRANG_THAI}
 	cd = cai_dat()
 	return {"cap": rows, "dem": dem, "cai_dat": dict(cd, ly_do_nhom=[[k, v[0], v[1]] for k, v in cd["ly_do_nhom"].items()]),
-		"hom_nay": _hom_nay(), "sua_cai_dat": 1}
+		"hom_nay": _hom_nay(), "sua_cai_dat": int(bool(set(frappe.get_roles()) & set(QUYEN)))}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -557,7 +546,7 @@ def _kiem_danh_muc_cap(d):
 @frappe.whitelist()
 def danh_muc():
 	"""Danh mục cho các ô chọn của màn Món đi kèm (QT-31: chọn từ danh mục, không gõ)."""
-	_quyen(QUYEN_KHO)
+	kiem_doc_o("MONDK", lambda: _quyen(QUYEN_KHO))
 	from vagabond.banh_web import DT as BANH
 
 	banh = [{"k": x.khoa, "nhan": x.ten or x.khoa} for x in frappe.get_all(BANH, fields=["khoa", "ten"], order_by="ten asc",
@@ -626,14 +615,18 @@ def luu_cai_dat(du_lieu=None):
 @frappe.whitelist()
 def duoi_muc_giu():
 	"""Danh sách món bánh khô đang dưới mức giữ tại bếp, để bếp theo dõi."""
-	_quyen(QUYEN_KHO)
+	kiem_doc_o("MONDK", lambda: _quyen(QUYEN_KHO))
 	cd = cai_dat()
 	ds = frappe.get_all("Item", filters={O_MUC_GIU: [">", 0], "disabled": 0}, fields=["item_code", "item_name", "image", O_MUC_GIU],
 		limit_page_length=0, ignore_permissions=True)
 	ton = _ton([x.item_code for x in ds], cd["kho_bep"])
 	ra = [{"ma": x.item_code, "ten": x.item_name, "anh": _anh(x.get("image")), "muc": int(x.get(O_MUC_GIU) or 0), "ton": ton.get(x.item_code, 0)}
 		for x in ds if ton.get(x.item_code, 0) < int(x.get(O_MUC_GIU) or 0)]
-	return {"mon": sorted(ra, key=lambda x: (x["ton"] - x["muc"], x["ma"])), "co_muc": len(ds)}
+	kq = {"mon": sorted(ra, key=lambda x: (x["ton"] - x["muc"], x["ma"])), "co_muc": len(ds)}
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	if doc_chinh_sach_hieu_luc() is not None:
+		kq["sua_muc"] = bool(set(frappe.get_roles()) & set(QUYEN_KHO))
+	return kq
 
 
 @frappe.whitelist(methods=["POST"])
@@ -648,7 +641,7 @@ def dat_muc_giu(ma=None, so=None):
 @frappe.whitelist()
 def bao_cao_goi_y(ngay=30):
 	"""Báo cáo nhỏ: chỉ đơn mới (đơn trước bản v668 không có dấu thêm từ gợi ý)."""
-	_quyen()
+	kiem_doc_o("MONDK", lambda: _quyen())
 	n = _so(ngay, 30, 1, 365)
 	bc = bao_cao(_snap_moi(n))
 	anh = _anh_mon([m["ma"] for m in bc["mon"]])
@@ -700,7 +693,12 @@ def gieo_nhap():
 	from vagabond.goi_y_nhap import NHAP as DS
 
 	# Gieo MỘT lần trong đời site: Marketing xoá hết dòng thì lần deploy sau không gieo lại.
-	if frappe.db.get_default(DA_GIEO) or frappe.db.count(DOCTYPE):
+	from vagabond import gieo_mot_lan
+
+	if frappe.db.get_default(DA_GIEO) or gieo_mot_lan.da_qua("vgb_goi_y_nhap_v668", 668):
+		return 0
+	if frappe.db.count(DOCTYPE):
+		gieo_mot_lan.xong("vgb_goi_y_nhap_v668")
 		return 0
 	from vagabond.banh_web import DT as BANH
 

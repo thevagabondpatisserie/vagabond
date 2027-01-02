@@ -54,6 +54,7 @@ máy CI tay không. Chỉ `goc_anh()` và `_cac_quay()` hỏi hệ, và đều c
 phương án lùi.
 """
 
+import re
 from html import escape as _h
 
 from vagabond import thu_banner as _bn
@@ -78,9 +79,9 @@ CHU_CHAN = "#333333"
 PHONG = _bn.PHONG
 
 TEN_TIEM = "The Vagabond Pâtisserie"
-HOTLINE = "0931 224 334"
+HOTLINE = "0773 122 743"  # số dự phòng khi Cài đặt trống; nơi dùng gọi hotline()
 WEB = "thevagabondpatisserie.com"
-WEB_DAT_BANH = "order.thevagabondpatisserie.com/banh"
+WEB_DAT_BANH = "thevagabondpatisserie.com"
 HO_TRO_APP = "Cần hỗ trợ về app hãy nhắn quản trị hệ thống, 0901 486 556 (Zalo)."
 
 # Anh dung trong thu, nam trong repo de theo phien ban. Duoc phuc vu o
@@ -226,6 +227,29 @@ def chu_ky(ten, chuc_vu="", lien_he=""):
 	return '<p style="margin:18px 0 0;%s">Trân trọng,<br>%s</p>' % (_chu(14, MUC), "<br>".join(dong))
 
 
+def hotline():
+	"""Số hotline cho khách, MỘT nguồn: ô Số điện thoại ở thẻ Liên hệ của Biên tập web
+	(Vagabond Settings.web_dien_thoai). Ô trống hay chưa đọc được thì dùng HOTLINE.
+
+	Anh Việt 01/01/2027: bỏ số tổng đài cũ. Trước đó số nằm cứng ở chân thư, tin tuyển dụng
+	và dữ liệu cho Google, nên đổi trên web rồi mà ba chỗ này vẫn báo số đã bỏ."""
+	try:
+		from vagabond.lib import cfg_o
+		v = cfg_o("web_dien_thoai")
+	except Exception:
+		return HOTLINE
+	v = v.strip() if isinstance(v, str) else ""
+	return v if 8 <= len(re.sub(r"[^0-9]", "", v)) <= 12 else HOTLINE
+
+
+def hotline_quoc_te():
+	"""Hotline dạng +84773122743 cho dữ liệu có cấu trúc gửi Google. Số 1900, 1800 giữ nguyên."""
+	so = re.sub(r"[^0-9]", "", hotline())
+	if so.startswith("84") and len(so) >= 11:
+		return "+" + so
+	return "+84" + so[1:] if so.startswith("0") else so
+
+
 def _anh(goc, ten):
 	return (goc or "") + "/assets/vagabond/images/thu/" + ten
 
@@ -239,7 +263,7 @@ def _chan(loai, goc_anh, cac_quay):
 		dong.append("<b>%s</b>" % TEN_TIEM)
 		for q in cac_quay or []:
 			dong.append(h(q))
-		dong.append("Hotline %s &middot; %s" % (h(HOTLINE), h(WEB)))
+		dong.append("Hotline %s &middot; %s" % (h(hotline()), h(WEB)))
 		dong.append("Đặt bánh online: %s" % h(WEB_DAT_BANH))
 	elif loai == "ncc":
 		dong.append("<b>CÔNG TY TNHH PATISSERIE VAGABOND</b>")
@@ -389,6 +413,7 @@ MAU_THU = (
 	("don_mua", "Đơn mua hàng gửi nhà cung cấp", "ncc"),
 	("xin_bao_gia", "Yêu cầu báo giá gửi nhà cung cấp", "ncc"),
 	("doi_chieu", "Đối chiếu công nợ gửi nhà cung cấp", "ncc"),
+	("vao_cong_ncc", "Mã đăng nhập Cổng nhà cung cấp", "ncc"),
 	("phieu_thanh_toan", "Phiếu thanh toán hợp đồng", "khach"),
 	("dat_ban", "Đặt bàn thành công", "khach"),
 	("dat_ban_hen_lai", "Đặt bàn hẹn dịp khác", "khach"),
@@ -405,7 +430,7 @@ MAU_THU = (
 BANNER_MAU = {
 	"bao_gia": "bang_bao_gia", "hop_dong": "hop_dong", "da_nhan_tien": "da_nhan_thanh_toan",
 	"xuat_hoa_don": "hoa_don_dien_tu", "khuyen_mai": "ma_uu_dai", "bao_ncc": "thanh_toan_cong_no",
-	"moi_tai_khoan": "tai_khoan_san_sang", "don_mua": "don_mua_hang", "xin_bao_gia": "yeu_cau_bao_gia", "doi_chieu": "doi_chieu_cong_no",
+	"moi_tai_khoan": "tai_khoan_san_sang", "don_mua": "don_mua_hang", "xin_bao_gia": "yeu_cau_bao_gia", "doi_chieu": "doi_chieu_cong_no", "vao_cong_ncc": "dang_nhap_cong_ncc",
 	"phieu_thanh_toan": "phieu_thanh_toan", "dat_ban": "dat_ban_thanh_cong", "dat_ban_hen_lai": "dat_ban_hen_lai",
 	"onboard": "onboard_nhan_su", "thu_viec": "ket_qua_thu_viec", "tinh_luong": "du_lieu_tinh_luong",
 	"ban_giao": "ban_giao_tai_san", "moi_vao_app": "loi_moi_vao_app", "ho_so": "ho_so_nhan_su",
@@ -420,11 +445,13 @@ _RUOT_MAU = {
 		[("Mặt hàng", "Hộp giấy đựng bánh"), ("Số lượng dự kiến", "2.000 hộp mỗi tháng")]),
 	"doi_chieu": ("Kính gửi <b>Công ty Nguyên liệu Mẫu</b>, The Vagabond Pâtisserie gửi quý công ty biên bản đối chiếu công nợ.",
 		[("Số dư đầu kỳ", "0 đ"), ("Phát sinh trong kỳ", "12.500.000 đ"), ("Đã thanh toán", "9.000.000 đ"), ("Còn lại đến 31/12/2026", "3.500.000 đ")]),
+	"vao_cong_ncc": ("Kính gửi <b>Công ty Nguyên liệu Mẫu</b>, đây là mã đăng nhập Cổng nhà cung cấp của The Vagabond Pâtisserie.",
+		[("Mã đăng nhập", "123456")]),
 	"phieu_thanh_toan": ("The Vagabond Pâtisserie gửi Quý khách phiếu thanh toán. Mã QR nằm trong tệp PDF đính kèm.",
 		[("Số tiền", "6.250.000 đ"), ("Hạn thanh toán", "28/12/2026")]),
-	"dat_ban": ("Cảm ơn Quý khách đã chọn The Vagabond Pâtisserie. Tiệm đã giữ bàn cho Quý khách.",
+	"dat_ban": ("Cảm ơn Quý khách đã chọn The Vagabond Pâtisserie. The Vagabond đã giữ bàn cho Quý khách.",
 		[("Ngày", "Thứ Năm, 24/12/2026"), ("Giờ đến", "15:30"), ("Số khách", "4 khách")]),
-	"dat_ban_hen_lai": ("Rất tiếc, lần này tiệm chưa giữ được bàn cho Quý khách.",
+	"dat_ban_hen_lai": ("Rất tiếc, lần này The Vagabond chưa giữ được bàn cho Quý khách.",
 		[("Ngày", "Thứ Năm, 24/12/2026"), ("Lý do", "Khung giờ đã kín bàn")]),
 	"onboard": ("Kính gửi Phòng Nhân sự, The Vagabond Pâtisserie gửi thông tin nhân viên mới.",
 		[("Họ tên", "Nguyễn Văn Mẫu"), ("Ngày bắt đầu", "02/01/2027")]),
@@ -468,7 +495,7 @@ def _than_mau(ma):
 		)
 	if ma == "da_nhan_tien":
 		return (
-			doan("Tiệm xác nhận đã nhận được khoản thanh toán của Quý khách. Cảm ơn Quý khách.")
+			doan("The Vagabond xác nhận đã nhận được khoản thanh toán của Quý khách. Cảm ơn Quý khách.")
 			+ bang(
 				[("Nội dung", "left"), ("Số tiền", "right")],
 				[["Đơn bánh 28/08", tien(3200000)], ["Đơn bánh 01/09", tien(1650000)]],
@@ -477,13 +504,13 @@ def _than_mau(ma):
 		)
 	if ma == "xuat_hoa_don":
 		return (
-			doan("Tiệm đã nhận được yêu cầu xuất hoá đơn của Quý khách. "
+			doan("The Vagabond đã nhận được yêu cầu xuất hoá đơn của Quý khách. "
 				"Hoá đơn điện tử sẽ gửi về địa chỉ thư này trong ngày.")
 			+ cap([("Số bill", "HDB-26-09-00120"), ("Mã số thuế", "0316xxxxxx")])
 		)
 	if ma == "khuyen_mai":
 		return (
-			doan("Tiệm gửi Quý khách mã ưu đãi cho lần đặt bánh sắp tới.")
+			doan("The Vagabond gửi Quý khách mã ưu đãi cho lần đặt bánh sắp tới.")
 			+ o_kem('<div style="font-size:26px;font-weight:800;letter-spacing:3px">VGB0925</div>')
 			+ doan("Mã dùng đến hết 30/09/2026.")
 		)

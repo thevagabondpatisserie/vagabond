@@ -177,8 +177,10 @@ def _cost_center_tung_dong():
 	# phieu thoi thi so cai van vao trung tam chi phi mac dinh, va ca man
 	# nay thanh vo nghia ma khong bao gi.
 	m = _py("xuat_noi_bo.py")
-	than = m.split("def luu(")[1].split("\n@frappe.whitelist()")[0]
-	dung("moi dong mang cost_center", '"cost_center": ma_tt,' in than)
+	# v1073: phieu nhap dung o dung_nhap, luu va banh_chup_hinh cung goi.
+	dung("man luu di qua dung_nhap", "doc = dung_nhap(" in m.split("def luu(")[1].split("\n@frappe.whitelist()")[0])
+	than = m.split("def dung_nhap(")[1].split("\n@frappe.whitelist()")[0]
+	dung("moi dong mang cost_center", "cost_center=ma_tt)" in than)
 	dung("chan bo phan khong co that", 'frappe.db.exists("Cost Center", ma_tt)' in than)
 
 
@@ -195,28 +197,34 @@ def _con_tra():
 	la("tra vuot van la 0", tra_ncc.con_tra_duoc(10, 12), 0.0)
 
 
-@ca("tra ncc: gop so da tra doi dau AM sang duong")
-def _gop_da_tra():
-	# ERPNext ghi dong tra bang so AM. Quen doi dau la con lai tinh thanh
-	# da_nhan cong da_tra, tuc la cang tra cang duoc tra nhieu hon.
-	g = tra_ncc.gop_da_tra([{"ma": "A", "sl": -3}, {"ma": "A", "sl": -2}, {"ma": "B", "sl": -1}])
-	la("gop A", g["A"], 5.0)
-	la("gop B", g["B"], 1.0)
-	la("rong", tra_ncc.gop_da_tra([]), {})
+@ca("tra ncc: tinh theo TUNG dong phieu nhap, theo don vi kho")
+def _theo_dong():
+	goc = [{"dong": "r1", "ma": "A", "sl": 10, "he_so": 1}, {"dong": "r2", "ma": "A", "sl": 2, "he_so": 1000},
+		{"dong": "r3", "ma": "B", "sl": 5, "he_so": 1}]
+	# ERPNext ghi dong tra bang so AM. Quen doi dau la cang tra cang duoc tra nhieu hon.
+	so = tra_ncc.con_theo_dong(goc, [{"goc": "r2", "ma": "A", "sl_kho": -500}, {"goc": "r1", "ma": "A", "sl_kho": -4}])
+	la("dong gram con 6", so["r1"], {"da_tra": 4.0, "con": 6.0})
+	la("dong ky con 1,5 ky, khong lan voi dong gram", so["r2"], {"da_tra": 0.5, "con": 1.5})
+	la("mon khac khong bi dung", so["r3"], {"da_tra": 0.0, "con": 5.0})
+	so = tra_ncc.con_theo_dong(goc, [{"goc": None, "ma": "A", "sl_kho": -1010}])
+	la("phieu tra cu khong ghi dong: tru lan luot", (so["r1"]["con"], so["r2"]["con"]), (0.0, 1.0))
+	la("chua tra gi", tra_ncc.con_theo_dong(goc, [])["r1"], {"da_tra": 0.0, "con": 10.0})
 
 
-@ca("tra ncc: loc dong chan so vuot, bo dong 0 im lang")
+@ca("tra ncc: loc dong chan so vuot tung dong, bo dong 0 im lang")
 def _loc_dong():
-	con = {"A": 5.0, "B": 2.0}
-	sach, loi = tra_ncc.loc_dong_tra([{"ma": "A", "sl": 3}, {"ma": "B", "sl": 0}], con)
-	la("giu mot dong", len(sach), 1)
-	la("khong loi", loi, [])
-	la("dong 0 bi bo", sach[0]["ma"], "A")
-
-	sach2, loi2 = tra_ncc.loc_dong_tra([{"ma": "A", "sl": 9}], con)
-	la("dong vuot khong duoc giu", len(sach2), 0)
-	la("va co bao loi", len(loi2), 1)
-	dung("cau loi noi ro con bao nhieu", "chỉ còn 5" in loi2[0])
+	goc = [{"dong": "r1", "ma": "A", "sl": 5, "he_so": 1}, {"dong": "r2", "ma": "A", "sl": 3, "he_so": 1}, {"dong": "r3", "ma": "B", "sl": 2, "he_so": 1}]
+	con = tra_ncc.con_theo_dong(goc, [])
+	loc = lambda *d: tra_ncc.loc_dong_tra(list(d), con, goc)
+	la("hai dong cung mon giu rieng", loc({"dong": "r1", "ma": "A", "sl": 4}, {"dong": "r2", "ma": "A", "sl": 3}, {"dong": "r3", "ma": "B", "sl": 0}),
+		([{"dong": "r1", "sl": 4.0}, {"dong": "r2", "sl": 3.0}], []))
+	sach, loi = loc({"dong": "r2", "ma": "A", "sl": 4})
+	la("vuot dong r2 du dong r1 con nhieu", (sach, len(loi)), ([], 1))
+	dung("cau loi noi ro con bao nhieu", "chỉ còn 3" in loi[0])
+	la("cung mot dong gui hai lan thi cong lai", loc({"dong": "r1", "sl": 3}, {"dong": "r1", "sl": 3})[0], [])
+	la("man cu chi gui ma, mon mot dong", loc({"ma": "B", "sl": 1}), ([{"dong": "r3", "sl": 1.0}], []))
+	dung("man cu chi gui ma, mon hai dong: khong doan", "chọn lại phiếu nhập" in loc({"ma": "A", "sl": 1})[1][0])
+	dung("dong la", loc({"dong": "x9", "ma": "A", "sl": 1})[1] != [])
 
 
 @ca("tra ncc: ly do phai nam trong danh muc")
@@ -259,32 +267,24 @@ def _khong_dung_parent():
 
 	khong_ghi_chu = _re.sub(r"#.*", "", m)
 	la("khong co parent= lam doi so rieng", "parent=" in khong_ghi_chu, False)
-	dung("co loc bang parenttype", '"parenttype": "Purchase Receipt"' in m)
 
 
 # ========================================================= xuất bán sỉ
 
 
-@ca("xuat ban si: thieu gi bao du")
-def _thieu_si():
-	la("du het", xuat_ban.thieu_gi("KH-001", "Kho tổng", 2), [])
-	la("thieu khach", len(xuat_ban.thieu_gi("", "Kho tổng", 2)), 1)
-	la("thieu kho", len(xuat_ban.thieu_gi("KH-001", "", 2)), 1)
-	la("khong co dong", len(xuat_ban.thieu_gi("KH-001", "Kho tổng", 0)), 1)
-	la("thieu ca ba", len(xuat_ban.thieu_gi("", "", 0)), 3)
+@ca("v1290 bỏ màn Xuất bán sỉ: hết ô, hết cửa máy chủ; link cũ và phiếu giao mở Đơn sỉ web")
+def _bo_xuat_ban_si():
+	import inspect
 
+	from vagabond import danh_ba_o, duong_app, lien_ket_app
 
-@ca("xuat ban si: cau canh bao tru kho hai lan VAN CON")
-def _canh_bao():
-	# Bo cau nay di la nguoi lap khong con biet vi sao ton kho cua don si
-	# di khac ban le tai quay. Hoa don ban hien deu update_stock = 0.
-	c = xuat_ban.canh_bao_trung_kho()
-	dung("noi ro la tru kho that", "TRỪ KHO" in c)
-	dung("nhac ke toan dung bat Cap nhat kho", "Cập nhật kho" in c)
-	dung("noi ro hau qua", "hai lần" in c)
-	# Man hinh phai do cau nay tu may chu, khong go cung mot ban thu hai.
-	j = _js("45-xuat-kho-them.js")
-	dung("man hinh do tu may chu", "h(b.canh_bao || '')" in j)
+	dung("không còn ô trên trang chủ", "XKSI" not in {o["ma"] for o in danh_ba_o.DANH_BA})
+	la("link cũ mở Đơn sỉ web", duong_app.DUONG.get("xuat-ban-si"), "BSI")
+	la("link phiếu giao trong tin Zalo", lien_ket_app.duong_app("/app/delivery-note/DN-1"), "/don-si-web")
+	la("đường đó là màn thật", duong_app.DUONG.get("don-si-web"), "BSI")
+	la("máy chủ không còn cửa lập phiếu giao rời", [t for t, _h in inspect.getmembers(xuat_ban, inspect.isfunction)], ["dien_giai"])
+	for tep in ("02-trang-chu.js", "45-xuat-kho-them.js", "48-ban-soan-do.js"):
+		dung("%s không còn mã của màn" % tep, not any(x in _js(tep) for x in ("XKSI", "scrXkSi", "xuat_ban.", "XKT.si", "bootSi")))
 
 
 @ca("xuat ban si: dien giai phieu giao")
@@ -685,7 +685,7 @@ def _chan_nguoi_la():
 	chan = m.split("def _chan_khong_phai_kho_nhan(")[1].split("\n@frappe.whitelist()")[0]
 	dung("chan phieu khong phai dieu chuyen", 'LOAI["chuyen"]' in chan)
 	dung("chan phieu chua ghi so", "cint(doc.docstatus) != 1" in chan)
-	dung("chan kho khong phai cua minh", "doc.to_warehouse not in cua_toi" in chan)
+	dung("chan kho khong phai cua minh", "kho_nhan not in cua_toi" in chan)
 	than = m.split("def xac_nhan(")[1].split("\ndef _ghi_vet")[0]
 	# Codex PR #542 vong 2: doc trang thai bang locking read trong khoa, khong
 	# tin anh chup cua doc.
@@ -708,26 +708,23 @@ def _man_noi_ro():
 	dung("dien san theo so giao", "nhan: x.giao" in than)
 
 
-@ca("xuat kho them: ba man moi deu co trong bang duong dan")
+@ca("xuat kho them: hai man moi deu co trong bang duong dan")
 def _co_duong():
 	j = _js("02-trang-chu.js")
-	for khoa in ("XKNB", "XKTRA", "XKSI"):
+	for khoa in ("XKNB", "XKTRA"):
 		dung("%s co trong nhom Xuat kho" % khoa, "'%s'" % khoa in j)
 	dung("XKNB co dinh tuyen", "if (k === 'XKNB') return go(scrXkNbList);" in j)
 	dung("XKTRA co dinh tuyen", "if (k === 'XKTRA') return go(scrXkTraList);" in j)
-	dung("XKSI co dinh tuyen", "if (k === 'XKSI') return go(scrXkSiList);" in j)
 	dung("duong dan xuat dung noi bo", "'xuat-dung-noi-bo': 'XKNB'" in j)
 	dung("duong dan xuat tra ncc", "'xuat-tra-nha-cung-cap': 'XKTRA'" in j)
-	dung("duong dan xuat ban si", "'xuat-ban-si': 'XKSI'" in j)
 
 
-@ca("xuat kho them: ba man deu co ham dung o phan 45")
+@ca("xuat kho them: hai man deu co ham dung o phan 45")
 def _co_ham():
 	j = _js("45-xuat-kho-them.js")
 	for ten in (
 		"scrXkNbList", "scrXkNbNew", "scrXkNbView",
 		"scrXkTraList", "scrXkTraNew", "scrXkTraView",
-		"scrXkSiList", "scrXkSiNew", "scrXkSiView",
 		"scrNhanDcXacNhan",
 	):
 		dung("co %s" % ten, "function %s(" % ten in j)
@@ -747,9 +744,9 @@ def _khong_doi_chu_ky():
 	# v399: man chon hang cua 03 goi back() chu khong goi ham quay ve, nen
 	# man lap phieu phai tu keo XK.gio ve o dau ham. Loi v397 tren site that:
 	# chon mon xong ve man van "Chua co mon nao".
-	dung("hai man lap phieu deu keo gio ve o dau ham", j.count("xktKeoGioVe(st);") == 2)
-	dung("cam co dang chon truoc khi mo man chon hang", j.count("st.dangChon = true;") == 2)
-	dung("khong con tin vao ham quay ve cua man chon hang", "return scrXkNbNew(); });" not in j and "return scrXkSiNew(); });" not in j)
+	dung("man lap phieu keo gio ve o dau ham", j.count("xktKeoGioVe(st);") == 1)
+	dung("cam co dang chon truoc khi mo man chon hang", j.count("st.dangChon = true;") == 1)
+	dung("khong con tin vao ham quay ve cua man chon hang", "return scrXkNbNew(); });" not in j)
 	# Man chon hang: mon chua co anh thi o 🍰 giu hang, khong o chu cai
 	# (nguyen tac 4, AGENTS.md muc 2b).
 	dung("man chon hang khong ve o chu cai thay anh", "charAt(0).toUpperCase()" not in c[c.find("function scrXkChonHang"):c.find("function scrXkChonHang") + 12000])
@@ -775,7 +772,7 @@ def _khai_cua_ngo():
 	# cong tra ve 0, chi lo khi co nguoi bam vao man hinh.
 	from vagabond.khung.kiem_thu import thu_cua_ngo
 
-	for tep in ("bo_phan.py", "xuat_noi_bo.py", "tra_ncc.py", "xuat_ban.py",
+	for tep in ("bo_phan.py", "xuat_noi_bo.py", "tra_ncc.py",
 			"nhan_dieu_chuyen.py"):
 		dung("%s da khai" % tep, tep in thu_cua_ngo.CUA_NGO)
 

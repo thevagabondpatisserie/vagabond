@@ -34,8 +34,10 @@ import re
 
 import frappe
 
-from vagabond import diem_ban, pt_ck
+from vagabond import bo_ho_so, diem_ban, pt_ck
 from frappe.utils import add_days, add_months, flt, getdate, nowdate
+
+from vagabond.bo_loc_luu import dieu_kien, qua
 
 # Ai duoc xem. Anh Viet chot 12/08/2026: ban giam doc, Loan Anh (quan ly
 # sales), De (quan ly cua hang), Dung (ke toan), Vu (marketing - xem so de
@@ -191,9 +193,9 @@ def _hoa_don(tu, den, diem=None, nguon=None, pt=None):
 		"posting_date": ["between", [str(tu), str(den)]],
 	}
 	if nguon:
-		loc["custom_nguon"] = nguon
+		loc["custom_nguon"] = dieu_kien(nguon)
 	if pt:
-		loc["vgb_pt_thanh_toan"] = pt
+		loc["vgb_pt_thanh_toan"] = dieu_kien(pt)
 	ds = frappe.get_all(
 		"Sales Invoice",
 		filters=loc,
@@ -213,8 +215,9 @@ def _hoa_don(tu, den, diem=None, nguon=None, pt=None):
 	# vay: no van nam trong he thong de doi chieu, nhung khong phai tien.
 	ds = [r for r in ds if not r.get("vgb_tam_tinh") and not r.get("vgb_huy")]
 	if diem:
-		can = [d.strip().upper() for d in str(diem).split(",") if d.strip()]
-		ds = [r for r in ds if _diem(r) in can]
+		# Nhiều điểm ngăn bằng dấu phẩy (bản cũ) hoặc 'A|B', '!A|B' của chip Chọn nhiều.
+		can = "|".join(x.strip().upper() for x in str(diem).replace(",", "|").split("|"))
+		ds = [r for r in ds if qua(can, lambda k: _diem(r) == k)]
 	for r in ds:
 		r["_nhap"] = 1 if int(r.get("docstatus") or 0) == 0 else 0
 		r["ghi_so"] = NHAN_NHAP if r["_nhap"] else NHAN_GHI
@@ -430,6 +433,17 @@ def _bc_du_lieu_hao_hut(hd, tu=None, den=None, **kw):
 	chua co cong thuc. Doc kho va lenh, khong doc hd. Xem tin_hao_hut.py."""
 	from vagabond import tin_hao_hut
 	return tin_hao_hut.bao_cao(tu, den, _cot)
+
+
+def _bc_bo_ho_so(hd, tu=None, den=None, **kw):
+	"""BC20 (v1066) - danh muc ho so va cac tep nen cua ky. Xem bo_ho_so.py."""
+	from vagabond import bo_ho_so
+	return bo_ho_so.bao_cao(tu, den, _cot)
+
+
+def _duoc_bao_cao(b):
+	"""Bao cao co "quyen" rieng thi hep hon quyen vao phan he."""
+	return not b.get("quyen") or bool(set(b["quyen"]) & set(frappe.get_roles()))
 
 
 def _bc_khuyen_mai(hd, tu=None, den=None, **kw):
@@ -954,6 +968,10 @@ DANH_SACH = [
 		# v835: đọc đơn web theo ngày khách gửi, không theo hoá đơn.
 		"pham_vi": "Đơn web theo ngày khách gửi đơn, kể cả đơn chưa ghi sổ. Đơn gửi trước v835 ghi Chưa rõ.",
 		"loc_mo": "Báo cáo này đếm mọi đơn web của công ty, không lọc theo điểm bán, nguồn đơn hay phương thức thanh toán."},
+	{"ma": "BC20", "ten": "Bộ hồ sơ chứng từ", "ic": "📁", "mo": "Hoá đơn, báo giá, uỷ nhiệm chi của một kỳ, xếp thư mục sẵn để sao lưu", "ham": _bc_bo_ho_so, "nhom": "Kế toán", "ss": None, "khong_loc": 1,
+		"quyen": bo_ho_so.QUYEN, "ky": "thang",
+		"pham_vi": "Theo ngày chứng từ, kể cả chứng từ nháp và đã huỷ.",
+		"loc_mo": "Gồm mọi tệp gắn vào chứng từ mua hàng và thanh toán của công ty. Tệp chỉ gửi trong Zalo hay thư thì không có ở đây."},
 ]
 THEO_MA = {b["ma"]: b for b in DANH_SACH}
 
@@ -995,6 +1013,32 @@ def _ss_tong(ky, t, d, tong, so_hd, diem=None, nguon=None, pt=None, nhap=1):
 	}
 
 
+def _bao_cao_hien(b):
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc, duoc_vao
+	ma = "BC:" + b["ma"]
+	cs = doc_chinh_sach_hieu_luc(ma)
+	if cs and ma in cs.get("pham_vi", ()):
+		if duoc_vao(ma) is False:
+			return False
+	return _duoc_bao_cao(b)
+
+
+def _kiem_doc_bao_cao(ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	if ma and not isinstance(ma, str):
+		_kiem_quyen()  # Giữ thứ tự lỗi của cửa cũ trước khi chuẩn hoá mã.
+	b = THEO_MA.get((ma or "").strip().upper())
+	if b is None:
+		_kiem_quyen()
+		frappe.throw("Không có báo cáo mã %s." % ma)
+	if b["ma"] in ("BC03", "BC04", "BC05", "BC08", "BC07"):
+		kiem_doc_o("BC:" + b["ma"], _kiem_quyen)
+	else:
+		kiem_doc_o("BCHUB", lambda: None)
+		_kiem_quyen()
+	return b
+
+
 @frappe.whitelist()
 def danh_sach(ky="ngay", moc=None, tu=None, den=None, diem=None, ss=0, nhap=None):
 	"""Man chinh cua phan he: danh sach bao cao kem con so tong de nhin
@@ -1003,7 +1047,8 @@ def danh_sach(ky="ngay", moc=None, tu=None, den=None, diem=None, ss=0, nhap=None
 	Man chinh luon MAC DINH tinh ca don chua ghi so: day la con so nguoi ta
 	liec mot cai de biet hom nay ban duoc bao nhieu, ma trong ngay ban hang
 	thi gan het don deu chua ghi so."""
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('BCHUB', lambda: _kiem_quyen())
 	t, d = khoang_ngay(ky, moc, tu, den)
 	n = _mac_dinh_nhap({}, nhap)
 	tat_ca = _hoa_don(t, d, diem=diem)
@@ -1030,8 +1075,8 @@ def danh_sach(ky="ngay", moc=None, tu=None, den=None, diem=None, ss=0, nhap=None
 			for x in _diem_ban()
 		],
 		"bao_cao": [
-			{"ma": b["ma"], "ten": b["ten"], "ic": b["ic"], "mo": b["mo"], "nhom": b["nhom"]}
-			for b in DANH_SACH
+			{"ma": b["ma"], "ten": b["ten"], "ic": b["ic"], "mo": b["mo"], "nhom": b["nhom"], "ky": b.get("ky") or ""}
+			for b in DANH_SACH if _bao_cao_hien(b)
 		],
 	}
 
@@ -1051,10 +1096,11 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 	_mac_dinh_nhap. Du bat hay tat, khoi so nhap trong ket qua LUON co so
 	don va so tien dang cho ghi so, de man hinh noi duoc cho nguoi xem biet
 	phan chua tinh la bao nhieu."""
-	_kiem_quyen()
-	b = THEO_MA.get((ma or "").strip().upper())
+	b = _kiem_doc_bao_cao(ma)
 	if not b:
 		frappe.throw("Không có báo cáo mã %s." % ma)
+	if not _duoc_bao_cao(b):
+		frappe.throw("Báo cáo %s chỉ mở cho Kế toán và giám đốc." % b["ten"], frappe.PermissionError)
 	t, d = khoang_ngay(ky, moc, tu, den)
 	# Bao cao "khong_loc" (BC17) tinh theo ky hieu hoa don cua CA cong ty,
 	# khong co khai niem diem ban, nguon, phuong thuc. Bo ba bo loc o day
@@ -1069,6 +1115,8 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 	# còn BC17 xếp theo NGÀY LẬP hoá đơn. Hai tập khác nhau khi đơn được kéo
 	# ngày, nên BC17 không đọc và không trả đầu trang chung (Codex #369 vòng 4).
 	tat_ca = [] if khong_loc else _hoa_don(t, d, diem=diem, nguon=nguon, pt=pt)
+	# Chip nguồn, phương thức lấy từ bộ CHƯA lọc: lấy từ bộ đã lọc thì bấm một chip là cả hàng chip biến mất.
+	ca_ky = _hoa_don(t, d, diem=diem) if (nguon or pt) else tat_ca
 	so_nhap, tien_nhap = _do_nhap(tat_ca)
 	hd = _loc_nhap(tat_ca, n)
 	kq = b["ham"](hd, tu=t, den=d)
@@ -1185,10 +1233,12 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 		"pham_vi": b.get("pham_vi") or "",
 		"loc_mo": b.get("loc_mo") or "",
 		"ghi_chu": kq.get("ghi_chu") or "",
+		# v1066: BC20 kèm các tệp nén để tải.
+		"bo_tep": kq.get("bo_tep") or [],
 		# Chip loc doc tu TAT CA don trong ky, ke ca don chua ghi so: tat
 		# cong tac di ma chip cung bien mat thi nguoi dung tuong app hong.
-		"nguon_loc": [] if khong_loc else sorted({(r.custom_nguon or "").strip() for r in tat_ca if (r.custom_nguon or "").strip()}),
-		"pt_loc": [] if khong_loc else sorted({(r.vgb_pt_thanh_toan or "").strip() for r in tat_ca if (r.vgb_pt_thanh_toan or "").strip()}),
+		"nguon_loc": [] if khong_loc else sorted({(r.custom_nguon or "").strip() for r in ca_ky if (r.custom_nguon or "").strip()}),
+		"pt_loc": [] if khong_loc else sorted({(r.vgb_pt_thanh_toan or "").strip() for r in ca_ky if (r.vgb_pt_thanh_toan or "").strip()}),
 		# Diem ban gui kem de man hinh dung hang chip theo DANH SACH THAT,
 		# khong cai cung ba diem trong ma nguon app.
 		"diem_ban": _diem_ban(),
@@ -1204,7 +1254,7 @@ def xuat_excel(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None
 
 	day_du=1: file Excel luon co DU dong ke ca khi man hinh da cat bot.
 	"""
-	_kiem_quyen()
+	_kiem_doc_bao_cao(ma)
 	kq = chay(
 		ma, ky=ky, moc=moc, tu=tu, den=den, diem=diem, nguon=nguon, pt=pt,
 		ss=ss, day_du=1, nhap=nhap,

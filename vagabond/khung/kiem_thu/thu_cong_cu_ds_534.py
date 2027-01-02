@@ -81,7 +81,7 @@ def _ten_tep():
 def _so_khai():
 	from vagabond.khung.cong_cu_ds import MAN_XUAT
 	from vagabond.khung.kiem_thu.thu_cua_ngo import _ten_whitelist
-	la("sổ màn xuất", sorted(MAN_XUAT), ["cong_no", "cong_no_ncc", "hang_tang", "hoa_hong_gioi_thieu", "tien_da_ve", "tru_kho"])
+	la("sổ màn xuất", sorted(MAN_XUAT), ["cong_no", "cong_no_ncc", "duyet_tang", "hang_tang", "hoa_hong_gioi_thieu", "so_tang", "tien_da_ve", "tru_kho"])
 	for man, duong in MAN_XUAT.items():
 		mo_dun, ham = duong.rsplit(".", 1)
 		tep = mo_dun.split(".", 1)[1].replace(".", "/") + ".py"
@@ -107,7 +107,7 @@ def _cua_la():
 @ca("v534 hàng tặng: chặng tách Đã duyệt thành Chờ ghi sổ và Hoàn tất")
 def _chang():
 	from vagabond.hang_tang import chang_cua, KHOA_CHANG
-	la("năm chặng (v838 thêm Chờ quản lý)", KHOA_CHANG, ("cho_quan_ly", "cho_duyet", "cho_ghi_so", "hoan_tat", "tu_choi"))
+	la("sáu chặng (v838 thêm Chờ quản lý, v1183 thêm Chưa khai xong)", KHOA_CHANG, ("chua_khai", "cho_quan_ly", "cho_duyet", "cho_ghi_so", "hoan_tat", "tu_choi"))
 	la("chờ duyệt", chang_cua("Chờ duyệt", 0), "cho_duyet")
 	la("ô trống là chờ duyệt", chang_cua("", 0), "cho_duyet")
 	la("đã duyệt chưa ghi sổ", chang_cua("Đã duyệt", 0), "cho_ghi_so")
@@ -140,9 +140,9 @@ def _tang_chung():
 	s = _doc("hang_tang.py")
 	i = s.find("def ds_don(")
 	j = s.find("\n# Cột Excel", i)
-	dung("ds_don đọc từ _tap", "_tap(diem, chang, loai, tim, ky, tu, den, trang_thai)" in s[i:j])
+	dung("ds_don đọc từ _tap", "_tap(diem, chang, loai, tim, ky, tu, den, trang_thai, loc_doc, chi_doc)" in s[i:j])
 	i = s.find("def xuat_ds(")
-	dung("xuat_ds đọc từ _tap", "_tap(diem, chang, loai, tim, ky, tu, den)" in s[i:i + 900])
+	dung("xuat_ds đọc từ _tap", "_tap(diem, chang, loai, tim, ky, tu, den, loc_doc=loc_doc, chi_doc=chi_doc)" in s[i:i + 1600])
 	dung("xuat_ds kiểm quyền như màn", "_quyen()" in s[i:i + 900])
 	js = io.open(os.path.join(BEP, "41-duyet-don-tang.js"), encoding="utf-8").read()
 	dung("nút xem lại bill", "data-dtgbill" in js and "scrPosBill(maB)" in js)
@@ -153,7 +153,7 @@ def _tang_chung():
 	bh = [nh for nh in thu_gom_nhom_565._bang_nhom()["nhom"] if nh["k"] == "BH"]
 	dung("lối vào Sổ hàng tặng ở nhóm Bán hàng", bool(bh) and "SOTANG" in bh[0]["keys"]
 		and any("SOTANG" in g["keys"] for g in bh[0].get("nhom") or []))
-	dung("lối vào mở sẵn chặng Hoàn tất", "if (k === 'SOTANG') { dtgChang = 'hoan_tat';" in tc)
+	dung("lối vào mở sẵn chặng Hoàn tất", "if (k === 'SOTANG') { dtgCua = 'SOTANG'; dtgChang = 'hoan_tat';" in tc)
 
 
 # ------------------------------------------------------ tiền đã về, phiếu thu
@@ -307,12 +307,12 @@ def _chia_con_no():
 	i = s.find("def bang_khach_no(")  # v630: phép tính tách khỏi cửa whitelist ds_khach_no
 	than = s[i:s.find("\ndef ", i + 10)]
 	# Codex #531 vòng 4: phép tính dời vào tinh_con_doi, dùng chung với lập phiếu đòi nợ.
-	dung("ds_khach_no đi qua phép thuần", "rows, the_ve, khach_cho = tinh_con_doi(rows)" in than
+	dung("ds_khach_no đi qua phép thuần", "rows, the_ve, khach_cho = tinh_con_doi(rows, cong_ty) if cong_ty else tinh_con_doi(rows)" in than
 		and "return tt.chia_no_hoa_don(rows, ve)" in s[s.find("def tinh_con_doi("):s.find("def ds_khach_no(")])
 	# v630: cửa ds_khach_no chỉ còn cổng quyền rồi gọi bang_khach_no (trang Bánh sỉ gọi phép tính không cổng).
 	j = s.find("def ds_khach_no(")
 	cua = s[j:s.find("\ndef ", j + 10)]
-	dung("ds_khach_no kiểm quyền trước khi tính", 0 < cua.find("_kiem_quyen_cong_no()") < cua.find("return bang_khach_no(tim)"))
+	dung("ds_khach_no kiểm quyền trước khi tính", 0 < cua.find('kiem_doc_o("CN", _kiem_quyen_cong_no)') < cua.find("return bang_khach_no(tim,"))
 	dung("cộng khách theo số còn đòi", 'o["tien"] += flt(r["con_doi"])' in than)
 	dung("dòng hoá đơn: tiền là số còn đòi", '"tien": flt(r["con_doi"])' in than)
 	dung("dòng hoá đơn: có số đã về", '"da_ve": flt(r["da_ve"])' in than)
@@ -724,6 +724,8 @@ DOT2 = "đợt 2 (Kế toán)"
 DOT3 = "đợt 3 (Kho, bếp, giao hàng)"
 KHONG_PHAI = "màn chọn trong lúc lập phiếu hoặc danh mục cài đặt ngắn, không phải sổ để tra"
 MIEN = {
+	"scrMonThuLan": "v1343 các lần thử của MỘT món, mới trước; sổ để tra là màn Món đang thử có thanh công cụ chung",
+	"scrMonThuTo": "v1343 chi tiết một lần thử, không phải danh sách",
 	"scrKmkY": "v954 mục Ý tưởng là danh mục gợi ý ngắn chia nhóm bằng chip, không phải sổ để tra",
 	"scrBillBepCai": "v948 cài đặt máy in của ba bếp, không phải sổ để tra; sổ bill là màn Bill bếp có thanh công cụ chung",
 	"scrBienDong": "v794 màn nhân sự dùng ba hàng chip chuẩn E2 và ô tìm riêng như các màn Nhân sự khác",
@@ -738,8 +740,8 @@ MIEN = {
 	"scrTaiSan": DOT2, "scrBangGia": DOT2, "scrNcc": DOT2, "scrDonMua": DOT2,
 	"scrBaoCao": DOT2, "scrKPI": DOT2,
 	"scrXkHuyList": DOT3, "scrXkCkList": DOT3, "scrMfgList": DOT3, "scrRecvList": DOT3,
-	"scrVanDon": DOT3, "scrVdView": DOT3, "scrVdTuyen": DOT3, "scrKhsxDsPhieu": DOT3,
-	"scrXkNbList": DOT3, "scrXkTraList": DOT3, "scrXkSiList": DOT3, "scrXkPvList": DOT3,
+	"scrVdView": DOT3, "scrVdTuyen": DOT3, "scrKhsxDsPhieu": DOT3,
+	"scrXkNbList": DOT3, "scrXkTraList": DOT3, "scrXkPvList": DOT3,
 	"scrVclList": DOT3, "scrHuongDan": DOT3,
 	"scrHoSoTTTao": KHONG_PHAI, "scrHoanUngTao": KHONG_PHAI, "scrChiCongTyTao": KHONG_PHAI,
 	"scrNccGan": KHONG_PHAI, "scrTraTruocTao": KHONG_PHAI, "scrPhLap": KHONG_PHAI,
@@ -793,6 +795,8 @@ MIEN = {
 	"scrAtelierApps": "v900 ô App: app Vagabond Atelier của một người và bộ phận (mỗi người tối đa 20 app), có hai hàng chip có đếm và ô tìm riêng; không phải sổ chứng từ để tra",
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
+# Màn tách phần đọc máy chủ và phần vẽ (v1185): thanh công cụ nằm ở hàm vẽ, màn phải gọi đúng hàm đó.
+VE_RIENG = {"scrDuyetTang": "dtgVe"}
 
 
 def _man_danh_sach():
@@ -811,7 +815,15 @@ def _man_danh_sach():
 			j = min(x for x in (s.find("\nfunction ", i + 10), s.find("\nasync function ", i + 10), len(s)) if x > 0)
 			than = s[i:j]
 			goi = re.findall(r"api\('vagabond\.([\w.]+)'", than)
+			# Hai nhánh cùng đọc danh sách, chỉ khác cửa quyền của ô.
+			for a, b in re.findall(r"api\([^\n?]+\? 'vagabond\.([\w.]+)' : 'vagabond\.([\w.]+)'", than):
+				if all(re.search(r"\.(ds|danh_sach(?:_\w+)?|ds_\w+|\w+_ds|bang)$", g) for g in (a, b)):
+					goi.append(b)
 			if any(re.search(r"\.(ds|danh_sach|ds_\w+|\w+_ds|bang)$", g) for g in goi):
+				ve = VE_RIENG.get(m.group(1))
+				if ve and ve + "()" in than:
+					k = s.index("\nfunction %s(" % ve)
+					than += s[k:s.index("\n}\n", k)]
 				ra[m.group(1)] = (f, "dsCongCu(" in than)
 	return ra
 

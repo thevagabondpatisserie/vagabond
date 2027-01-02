@@ -378,18 +378,19 @@ await ca('v684 trả một phần: thẻ ghi Đã nhận và Còn thiếu, số 
   dung('đơn hàng', d.includes('Đã trả') && d.includes('400.000 đ') && d.includes('Còn thiếu'));
 });
 
-await ca('v684 thẻ ĐƠN HÀNG và NHẬN BÁNH: từng chiếc có cờ, thiệp; dĩa nĩa một dòng tặng kèm; nhận bánh chỉ có phường, tên viết tắt, không số điện thoại', async () => {
+await ca('v684 thẻ ĐƠN HÀNG và NHẬN BÁNH: từng chiếc có cờ, thiệp; dĩa, nĩa mỗi món một dòng tặng kèm có ảnh; nhận bánh chỉ có phường, tên viết tắt, không số điện thoại', async () => {
   const D = bienNhan(ttCho());
   Object.assign(D.bien_nhan, {ngay_nhan: 'Thứ 3, 24/11', khung_gio: '14h - 16h', cach_nhan: 'Giao tận nơi', ten: 'N. V. An',
     nhan_banh: {tu_lay: false, noi: 'Phường Bến Thành', nguoi_nhan: 'T. Bình', la_nguoi_dat: false},
     dong: [{loai: 'banh', ma: 'BAWC00139', ten: 'Epi · Ø 12cm', sl: 2, gia: '900.000 đ', chiec: [{co: true, loi_chuc: 'Happy 30', thiep: 'ep_kim', loi_thiep: 'Thương em'}, {co: false, loi_chuc: '', thiep: '', loi_thiep: ''}]},
-      {loai: 'them', ma: 'BAPK00010', ten: 'Nến số 3', sl: 1, gia: '10.000 đ'}, {loai: 'tang', muc: [{ma: 'dia', sl: 5}, {ma: 'nia', sl: 5}]}],
-    anh: {BAWC00139: '/files/epi.webp'}});
+      {loai: 'them', ma: 'BAPK00010', ten: 'Nến số 3', sl: 1, gia: '10.000 đ'}, {loai: 'tang', muc: [{ma: 'dia', ma_mon: 'BAPK00020', sl: 5}, {ma: 'nia', ma_mon: 'BAPK00018', sl: 5}]}],
+    anh: {BAWC00139: '/files/epi.webp', BAPK00020: '/files/dia.jpg', BAPK00018: '/files/nia.jpg'}});
   const b = await veBienNhan(D);
   const d = chu(theoId(b.goc, 'bn-don'));
   dung('tên web lúc đặt, cờ, thiệp', d.includes('Epi · Ø 12cm x2') && d.includes('Happy 30') && d.includes('Thiệp ép kim: “Thương em”') && d.includes('Không cờ'));
-  dung('mua thêm và tặng kèm', d.includes('Nến số 3') && d.includes('Dĩa giấy bã mía x5, nĩa gỗ x5') && d.includes('tặng kèm'));
-  la('ảnh món', tim(theoId(b.goc, 'bn-don'), n => n.the === 'img').map(n => n.props.src), ['/files/epi.webp']);
+  dung('mua thêm và tặng kèm', d.includes('Nến số 3') && d.includes('Dĩa giấy bã mía x5') && d.includes('Nĩa gỗ x5') && d.includes('tặng kèm'));
+  la('ảnh món, có cả dĩa, nĩa', tim(theoId(b.goc, 'bn-don'), n => n.the === 'img').map(n => n.props.src), ['/files/epi.webp', '/files/dia.jpg', '/files/nia.jpg']);
+  la('món chưa có ảnh giữ ô trống cho thẳng cột', tim(theoId(b.goc, 'bn-don'), n => n.props && n.props.class === 'bn6-anh-trong').length, 1);
   const n = chu(theoId(b.goc, 'bn-nhan'));
   dung('nhận bánh', n.includes('Thứ 3, 24/11 · 14h - 16h') && n.includes('Giao tận nơi · Phường Bến Thành') && n.includes('T. Bình'));
   dung('không số điện thoại', !/\d{9,}/.test(n));
@@ -400,7 +401,7 @@ await ca('v684 thẻ ĐƠN HÀNG và NHẬN BÁNH: từng chiếc có cờ, thi�
     bn684_thiep_ep_kim: 'Thiệp vàng', bn684_dia: 'đĩa giấy', bn684_nia: 'nĩa tre', bn684_tang_kem: 'quà kèm'});
   const s2 = chu(theoId((await veBienNhan(D)).goc, 'bn-don'));
   dung('chữ theo bảng chữ', s2.includes('Không gắn cờ') && s2.includes('Cờ ghi: “Happy 30”') && s2.includes('Thiệp vàng: “Thương em”')
-    && s2.includes('Không kèm thiệp') && s2.includes('Đĩa giấy x5, nĩa tre x5') && s2.includes('quà kèm'));
+    && s2.includes('Không kèm thiệp') && s2.includes('Đĩa giấy x5') && s2.includes('Nĩa tre x5') && s2.includes('quà kèm'));
   dung('không còn chữ mặc định', !s2.includes('Không cờ') && !s2.includes('tặng kèm') && !s2.includes('bã mía'));
 });
 
@@ -423,6 +424,27 @@ await ca('v731 thẻ ĐƠN HÀNG: chiếc có màu bánh thì màu đứng đầ
   D.nhan = Object.assign({}, D.nhan, {bn731_mau: 'Bánh màu {mau}'});
   const s2 = chu(theoId((await veBienNhan(D)).goc, 'bn-don'));
   dung('chữ theo bảng chữ', s2.includes('Bánh màu Đỏ · Không cờ') && !s2.includes('Màu Đỏ ·'));
+});
+
+await ca('v1146 đơn khách lên qua form: chờ Sales xác nhận thì không có gì để trả, hỏi lại mỗi 5 giây; xác nhận xong cùng trang mời trả, chọn chuyển khoản hoặc thẻ', async () => {
+  const cho_xn = ttCho({trang_thai: 'cho_xn'}); delete cho_xn.ck;
+  const the = {ma: 'DW261100123', k: 'khoa'};
+  const b = await veBienNhan(bienNhan(cho_xn), {'vagabond.thanh_toan_web.trang_thai': () => ttCho({da_xn: 1, the})});
+  const c1 = chu(b.goc);
+  dung('nói chờ xác nhận, có số tiền', chu(theoId(b.goc, 'bn-tt')).includes('CHỜ XÁC NHẬN ĐƠN') && c1.includes('936.000 đ') && c1.includes('chưa cần thanh toán'));
+  dung('không hứa xác nhận sau khi trả', !c1.includes('xác nhận sau khi quý khách thanh toán') && !c1.includes('Chuyển khoản'));
+  dung('bỏ hẳn câu dưới tiến trình (anh Việt 28/12)', !c1.includes('đặt lại') && tim(b.goc, n => n.props && n.props.class === 'bn-cau').length === 0);
+  la('không có đường trả', ['nut-the', 'nut-chep', 'bn-qr', 'bn-cach'].map(i => !!theoId(b.goc, i)), [false, false, false, false]);
+  la('hẹn hỏi lại', b.hen.map(x => x.ms), [NHIP_HOI]);
+  await b.chayHen();
+  dung('đã xác nhận, mời trả', chu(b.goc).includes('đã xác nhận đơn') && !!theoId(b.goc, 'nut-chep'));
+  la('mở sẵn chuyển khoản', [!!theoId(b.goc, 'bn-cach'), !!theoId(b.goc, 'nut-the')], [true, false]);
+  tim(theoId(b.goc, 'bn-cach'), n => n.props['data-cach'] === 'the')[0].props.onClick(); await cho();
+  la('chọn thẻ: hai loại thẻ', [!!theoId(b.goc, 'nut-the'), !!theoId(b.goc, 'nut-atm'), !!theoId(b.goc, 'nut-chep')], [true, true, false]);
+  for (const id of ['nut-the', 'nut-atm']) { theoId(b.goc, id).props.onClick(); await cho(); }
+  la('gửi đúng loại thẻ khách bấm', b.vet.filter(x => x[0] === 'vagabond.onepay.tao_gd').map(x => x[1].the), ['card', 'atm']);
+  const t2 = await veBienNhan(bienNhan(ttCho()));
+  la('đơn web thường không có ô chọn cách', !!theoId(t2.goc, 'bn-cach'), false);
 });
 
 console.log(dat + ' ca dat, ' + hong + ' ca hong, tong ' + (dat + hong) + ' ca.');

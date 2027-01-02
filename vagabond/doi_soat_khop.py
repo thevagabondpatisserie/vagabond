@@ -15,8 +15,10 @@ import hashlib
 import json
 import re
 from datetime import date
+from itertools import combinations
 
 from vagabond.doi_soat_nguon import LoiNguon, chuan_dong
+from vagabond.ma_don_chat import MAU_SO_DON
 
 NHOM_TEN = {"ban": "Tiền bán", "chuyen": "Chuyến đi", "the": "Thẻ tín dụng", "tong_hop": "Tổng hợp"}
 TEN_NHOM = {v: k for k, v in NHOM_TEN.items()}
@@ -42,10 +44,13 @@ _TRUONG_NOI_DUNG = ("ma_su_kien", "loai", "ngay", "ma_don", "ma_can_cu", "tien_h
 # dấu không đổi thì bản sửa bị coi là trùng, giữ dòng cũ sai.
 
 
+CAN_DOC_LAI = ("Lỗi tệp", "Cần xử lý")
+
+
 def doc_lai_duoc(trang_thai):
 	"""Codex #446 H4: tải lại đúng tệp đã nhận thì dừng ở mã băm, TRỪ nguồn
 	đang lỗi hoặc cần xử lý: cho đọc lại để gỡ được sau khi sửa mẫu."""
-	return trang_thai in ("Lỗi tệp", "Cần xử lý")
+	return trang_thai in CAN_DOC_LAI
 
 
 def dau_noi_dung(dong):
@@ -197,7 +202,27 @@ def so_don_dong_onepay(d):
 	soát (nối hoá đơn) và Chuyển lại tiền dư (v740): mã S<shop>O<số>T của link
 	Pancake, không có thì số đơn Pancake của đơn web máy chủ đã gắn (so_don_web).
 	Không có cả hai thì rỗng (dòng chỉ nối theo tiền)."""
-	return so_don_onepay(d.get("ma_tham_chieu")) or so_don_pancake(d.get("so_don_web"))
+	return so_don_onepay(d.get("ma_tham_chieu")) or so_don_pancake(ma_so_don_onepay(d.get("ma_tham_chieu"))) or so_don_pancake(d.get("so_don_web"))
+
+
+RE_MA_SO_DON_ONEPAY = re.compile(r"^(%s)-[0-9]{1,3}$" % MAU_SO_DON)
+RE_SO_CUA_VGB = re.compile(r"^([0-9]{2}(?:0[1-9]|1[0-2]))([0-9]{4,6})$")
+
+
+def ma_so_don_onepay(ma):
+	"""v1085: mã đơn của sổ đơn ERP (VGB2612E0001) trong mã giao dịch OnePay VGB2612E0001-1. THUẦN."""
+	m = RE_MA_SO_DON_ONEPAY.match(re.sub(r"\s+", "", str(ma or "")).upper())
+	return m.group(1) if m else ""
+
+
+def cac_dang_so_don(so):
+	"""Mọi cách ghi một số đơn: chỉ chữ số (26120001, dạng đối soát dùng) và mã sổ đơn ERP (VGB2612E0001). Số đơn Pancake
+	có sáu chữ số nên không lẫn. THUẦN."""
+	x = str(so or "").strip().upper()
+	if re.fullmatch(MAU_SO_DON, x):
+		return [so_don_pancake(x), x]
+	m = RE_SO_CUA_VGB.match(x)
+	return [x, "VGB%sE%s" % m.groups()] if m else [x] if x else []
 
 
 def so_don_pancake(ma_don=None, ghi_chu=None):
@@ -366,15 +391,15 @@ def ghi_chu_chua_hoa_don(so_don, hd=None, so_dong=1):
 	phương thức, ngoài khoảng ngày) hay nhiều giao dịch cùng một đơn thì câu
 	trung tính, mời kế toán xem lại; không hứa máy tự nối."""
 	if so_dong > 1:
-		return ("Đơn Pancake #%s có %d giao dịch OnePay trong tệp, mỗi hoá đơn chỉ nối một dòng. "
+		return ("Đơn #%s có %d giao dịch OnePay trong tệp, mỗi hoá đơn chỉ nối một dòng. "
 			"Kế toán xem lại dòng này (trả hai lần hay tiền thêm)." % (so_don, so_dong))
 	if hd and hd.get("docstatus") == 1:
-		return ("Đơn Pancake #%s đã có hoá đơn %s nhưng không nối được với dòng này (đã nối dòng khác, khác "
+		return ("Đơn #%s đã có hoá đơn %s nhưng không nối được với dòng này (đã nối dòng khác, khác "
 			"phương thức hoặc ngoài khoảng ngày). Kế toán xem lại." % (so_don, hd.get("name")))
 	if hd:
-		return ("Đơn Pancake #%s đã có hoá đơn nháp %s. Máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối "
+		return ("Đơn #%s đã có hoá đơn nháp %s. Máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối "
 			"dòng này. Kế toán không cần làm gì." % (so_don, hd.get("name")))
-	return ("Đơn Pancake #%s chưa có hoá đơn nào. Đơn chưa giao thì máy tự lập hoá đơn vào ngày giao, ghi sổ "
+	return ("Đơn #%s chưa có hoá đơn nào. Đơn chưa giao thì máy tự lập hoá đơn vào ngày giao, ghi sổ "
 		"cuối ngày rồi tự nối dòng này, kế toán không cần làm gì. Đã quá ngày giao mà dòng vẫn ở đây thì "
 		"báo kỹ thuật." % so_don)
 
@@ -495,7 +520,8 @@ MAU_TIEN_VE = {
 	"greensm_ngon": r"xanh ?sm|gsm|green ?sm",
 	# v765: "<mã> beFood thanh toan ky 05112026 06112026".
 	"befood": r"befood",
-	"shinhan": r"",
+	# v1383: "Shinhan thanh toan cho MID <số> ngay DD/MM/YYYY", mỗi MID (máy thẻ) một khoản.
+	"shinhan": r"shinhan thanh toan cho mid",
 }
 
 
@@ -583,7 +609,18 @@ def _ky_befood(nd):
 	return (tu, den) if tu and den and tu <= den else KY_SAI
 
 
-KY_NOI_DUNG = {"shopeefood": _ky_shopee, "payoo": _ky_payoo, "onepay": _ky_onepay, "befood": _ky_befood}
+def _ky_shinhan(nd):
+	"""v1383: "shinhan thanh toan cho mid 123 ngay 31/12/2026". Ngày là NGÀY TRẢ
+	TIỀN, không phải ngày quẹt thẻ: nơi gọi đưa ngày tiền về của báo cáo làm kỳ."""
+	r = re.search(r"cho mid\s*\d+\s*ngay\s*(\d{1,2})[./](\d{1,2})[./](\d{4})", nd)
+	if not r:
+		return None
+	n = _ngay_iso(r.group(3), r.group(2), r.group(1))
+	return (n, n) if n else KY_SAI
+
+
+KY_NOI_DUNG = {"shopeefood": _ky_shopee, "payoo": _ky_payoo, "onepay": _ky_onepay, "befood": _ky_befood,
+	"shinhan": _ky_shinhan}
 
 # Cửa hàng GrabFood: tài khoản nguồn "GRABFOOD:<mã cửa hàng>" và chữ tên cửa
 # hàng có thể hiện trong nội dung chuyển khoản (đã bỏ dấu, chữ thường).
@@ -627,6 +664,12 @@ def ma_chuyen_noi_dung(mo_ta):
 	return r.group(0).upper() if r else ""
 
 
+def mid_noi_dung(mo_ta):
+	"""v1383: số máy thẻ (MID) Shinhan ghi trong nội dung chuyển khoản, hoặc "". THUẦN."""
+	r = re.search(r"cho mid\s*(\d+)", _bo_dau(mo_ta))
+	return r.group(1) if r else ""
+
+
 def cua_hang_noi_dung(mo_ta):
 	"""Mã cửa hàng GrabFood mà nội dung chuyển khoản gọi tên, hoặc "". THUẦN."""
 	nd = _bo_dau(mo_ta)
@@ -645,6 +688,9 @@ def thuoc_ky(mau, mo_ta, ky=None, ma_chuyen="", tai_khoan=""):
 		ma = ma_chuyen_noi_dung(mo_ta)
 		if ma:
 			return ma == str(ma_chuyen).upper()
+	if nhom == "shinhan" and ma_chuyen and mid_noi_dung(mo_ta) not in str(ma_chuyen).split(","):
+		# ma_chuyen của Shinhan là các MID có trong báo cáo, cách nhau dấu phẩy.
+		return False
 	if nhom == "grabfood":
 		ch = cua_hang_noi_dung(mo_ta)
 		cua_ta = str(tai_khoan or "").split(":", 1)[-1]
@@ -797,13 +843,13 @@ GIU_GIAO_DICH = "Đã thấy tiền về"
 def ly_do_khong_tu_nhan(mau, co_tien_mat=False, bi_thay=False):
 	"""Vì sao KHÔNG được tự nhận một giao dịch cùng số tiền. THUẦN. Rỗng là được.
 
-	Codex #450: nguồn không có mẫu nội dung chuyển khoản (Shinhan) thì mọi
-	tiền vào cùng số đều thành ứng viên; báo cáo GrabFood có đơn tiền mặt thì
-	chưa rõ Grab có trừ tiền tài xế thu hộ khỏi tiền chuyển (đặc tả nguồn)."""
+	Codex #450: nguồn không có mẫu nội dung chuyển khoản thì mọi tiền vào cùng
+	số đều thành ứng viên.
+	v1383: báo cáo GrabFood có đơn tiền mặt thì TỰ NHẬN được. Trước đây chặn vì
+	chưa rõ Grab có trừ tiền tài xế thu hộ không; 5 báo cáo thật tháng 12/2026 đều
+	về đúng bằng tổng, tức Grab không trừ. Số khác tổng thì vẫn ra lệch như thường."""
 	if not MAU_TIEN_VE.get(nhom_tien_ve(mau), ""):
 		return "nguồn này không có nội dung chuyển khoản để nhận diện"
-	if co_tien_mat and mau.startswith("grab"):
-		return "báo cáo có đơn tiền mặt, chưa rõ Grab có trừ khỏi tiền chuyển"
 	if bi_thay:
 		# Codex #450 vòng 14: kế toán đã dùng bản sửa của vendor cho một dòng
 		# của báo cáo này, tổng thực nhận cũ không còn là căn cứ chắc.
@@ -860,6 +906,16 @@ def _ung_vien_tien_ve(mau, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None, ma
 	return dung_ky, khong_ngay, mau_nd
 
 
+def gop_khoan(cac):
+	"""THUẦN (v1383). Nhiều khoản Shinhan của một đợt thành MỘT lựa chọn: kế toán bấm
+	một lần, nguồn giữ đủ các giao dịch trong ten."""
+	if len(cac) == 1:
+		return cac[0]
+	ten = [g["name"] for g in cac]
+	return dict(name=", ".join(ten), ten=ten, ngay=cac[0]["ngay"], tien=sum(g["tien"] for g in cac),
+		mo_ta="%s khoản cộng lại: %s. %s" % (len(cac), ", ".join(_vn(g["tien"]) for g in cac), cac[0]["mo_ta"] or ""))
+
+
 def ung_vien_chon(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None, ma_chuyen="", tai_khoan=""):
 	"""THUẦN. Giao dịch kế toán được chọn cho nguồn "Cần chọn tiền về" (v673,
 	chị Dung 18/11/2026: "trùng tiền thì mình làm gì tiếp"). Đúng các giao dịch
@@ -872,6 +928,10 @@ def ung_vien_chon(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None
 	dung = [g for g in cung if g["tien"] == can_ve]
 	if dung:
 		return dung
+	if nhom_tien_ve(mau) == "shinhan":
+		# v1383: một đợt Shinhan gồm nhiều khoản, chọn một khoản khác số là sai; các khoản
+		# cộng đúng báo cáo thì chọn cả tổ hợp.
+		return [gop_khoan(dung_ky)] if dung_ky and sum(g["tien"] for g in dung_ky) == can_ve else []
 	return (dung_ky or khong_ngay) if mau_nd else []
 
 
@@ -882,7 +942,9 @@ def con_hop_le(mau, gd_ten, ngay_tu, ngay_den, giao_dich, da_dung=(), ky=None, m
 	chọn khoản khác số để báo lệch với đối tác."""
 	dung_ky, khong_ngay, _m = _ung_vien_tien_ve(mau, ngay_tu, ngay_den, giao_dich, da_dung, ky,
 		ma_chuyen, tai_khoan)
-	return next((g for g in dung_ky + khong_ngay if g["name"] == gd_ten), None)
+	ten = [x for x in str(gd_ten or "").split(", ") if x]
+	co = [g for g in dung_ky + khong_ngay if g["name"] in ten]
+	return gop_khoan(co) if co and len(co) == len(ten) else None
 
 
 def ket_qua_chon(can_ve, gd):
@@ -896,8 +958,74 @@ def ket_qua_chon(can_ve, gd):
 		gd["name"], _vn(gd["tien"]), _vn(can_ve), _vn(gd["tien"] - can_ve))
 
 
+def _khop_shinhan(can_ve, dung_ky, ly_do_tay, ky, ma_chuyen):
+	"""THUẦN (v1383). Shinhan trả mỗi MID một khoản riêng cùng ngày, báo cáo thì
+	gộp mọi MID: cộng các khoản đúng ngày trả rồi so với báo cáo (42 trên 42 báo cáo
+	thật từ 15/09/2026 bằng nhau từng đồng). Thiếu khoản của một MID là CHỜ, đủ MID
+	mà khác số mới là lệch. Tổng đúng mà còn thiếu MID thì máy không tự nhận, kế toán
+	xem sao kê (Codex #1458)."""
+	tong = sum(g["tien"] for g in dung_ky)
+	ten = [g["name"] for g in dung_ky]
+	ve = {mid_noi_dung(g["mo_ta"]) for g in dung_ky}
+	con_cho = [m for m in str(ma_chuyen or "").split(",") if m and m not in ve]
+	if dung_ky and tong == can_ve:
+		if con_cho and not ly_do_tay:
+			ly_do_tay = "chưa thấy khoản của %s máy thẻ khác trong báo cáo" % len(con_cho)
+		if ly_do_tay:
+			return "Cần chọn tiền về", [], "Có %s khoản cộng đúng %s đồng nhưng %s; kế toán xem sao kê rồi xác nhận." % (
+				len(ten), _vn(can_ve), ly_do_tay)
+		return GIU_GIAO_DICH, ten, "Shinhan trả %s khoản theo từng máy thẻ, cộng đúng %s đồng." % (len(ten), _vn(can_ve)) \
+			if len(ten) > 1 else ""
+	if dung_ky and ma_chuyen and not con_cho:
+		return "Lệch tiền về", ten, "Shinhan trả %s khoản cộng %s, báo cáo %s (lệch %s)." % (
+			len(ten), _vn(tong), _vn(can_ve), _vn(tong - can_ve))
+	return "Chưa thấy tiền về", [], "Chưa thấy đủ tiền Shinhan trả%s: đã về %s trên %s đồng." % (
+		" ngày %s" % _ky_chu(ky) if ky else "", _vn(tong), _vn(can_ve))
+
+
+# v1383: khách quét voucher GrabFood Dine-Out, thu ngân làm lại trong ít phút.
+GD_LAM_LAI_PHUT = 15
+
+
+def _giay(gio):
+	try:
+		a = str(gio).split(":")
+		return int(a[0]) * 3600 + int(a[1]) * 60 + (int(float(a[2])) if len(a) > 2 else 0)
+	except (ValueError, IndexError):
+		return None
+
+
+def giai_thich_voucher(can_ve, giao_dich, dong, ngay_ve=""):
+	"""THUẦN (v1383). Tiền GrabFood về thiếu có đúng bằng lượt voucher Dine-Out bị
+	làm lại không.
+
+	Bốn lần lệch thật (22/11, 23/12, 29/12, 31/12/2026) và một lần lẫn khoản bồi hoàn
+	(13/12) cùng một mẫu: báo cáo có hai lượt voucher (mã GD-) cách nhau 3 tới 6 phút,
+	lượt sau có bill, lượt trước không có bill, và tiền Grab chuyển thiếu đúng thực
+	nhận của lượt không bill. Chỉ nhận khi đủ cả ba dấu và chỉ có MỘT cách giải thích;
+	còn lại vẫn là lệch để người xem.
+
+	dong: [{name, ma, gio, nhan, bill, trong}] các dòng bán của báo cáo, trong là
+	dòng máy không thấy chứng từ. Trả (giao dịch, [dòng]) hoặc None."""
+	gd = [d for d in dong if str(d.get("ma") or "").upper().startswith("GD-") and _giay(d.get("gio")) is not None]
+	lai = [d for d in gd if d.get("trong") and not d.get("bill") and int(d.get("nhan") or 0) > 0
+		and any(x.get("bill") and 0 < _giay(x["gio"]) - _giay(d["gio"]) <= GD_LAM_LAI_PHUT * 60 for x in gd)]
+	if not lai or len(lai) > 8:
+		return None
+	ra = []
+	for g in giao_dich:
+		if ngay_ve and g["ngay"] != ngay_ve:
+			continue
+		thieu = can_ve - g["tien"]
+		if thieu <= 0:
+			continue
+		for n in range(1, len(lai) + 1):
+			ra.extend((g, list(b)) for b in combinations(lai, n) if sum(int(d["nhan"]) for d in b) == thieu)
+	return ra[0] if len(ra) == 1 else None
+
+
 def khop_ngan_hang(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ly_do_tay="", ky=None,
-		ma_chuyen="", tai_khoan=""):
+		ma_chuyen="", tai_khoan="", ngay_ve=""):
 	"""Tìm giao dịch tiền vào đúng số tiền vendor phải trả.
 
 	giao_dich: [{name, ngay, tien, mo_ta}] tiền VÀO trong khoảng ngày máy chủ
@@ -909,11 +1037,16 @@ def khop_ngan_hang(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ly_do_
 	tai_khoan) không là ứng viên, kể cả trùng số tiền. Chưa có tiền đúng kỳ là
 	CHỜ, không phải lệch.
 	"Lệch tiền về" chỉ khi có đúng một ứng viên; nhiều ứng viên thì kế toán chọn.
+	ngay_ve (v1383): ngày Grab báo sẽ chuyển. Nội dung Grab không ghi ngày kỳ, mà
+	tiền luôn về đúng ngày báo (138 trên 138 lần), nên khoản khác số của ngày khác là
+	tiền của báo cáo khác: không lấy làm "gần nhất" để báo lệch.
 	"""
 	if can_ve <= 0:
 		return "Không áp dụng", [], "Không có tiền vendor phải trả trong tệp này."
 	dung_ky, khong_ngay, mau_nd = _ung_vien_tien_ve(mau, ngay_tu, ngay_den, giao_dich, da_dung, ky,
 		ma_chuyen, tai_khoan)
+	if nhom_tien_ve(mau) == "shinhan":
+		return _khop_shinhan(can_ve, dung_ky, ly_do_tay, ky, ma_chuyen)
 	cung = dung_ky + khong_ngay
 	dung = [g for g in cung if g["tien"] == can_ve]
 	if len(dung) == 1:
@@ -928,6 +1061,8 @@ def khop_ngan_hang(mau, can_ve, ngay_tu, ngay_den, giao_dich, da_dung=(), ly_do_
 		return "Cần chọn tiền về", [], "Có %s giao dịch cùng %s đồng (%s); máy không tự chọn. Xem sao kê để biết giao dịch nào của đợt này." % (
 			len(dung), _vn(can_ve), ", ".join(g["name"] for g in dung[:10]))
 	uv = dung_ky or khong_ngay
+	if ngay_ve and mau == "grabfood":
+		uv = [g for g in uv if g["ngay"] == ngay_ve]
 	if uv and mau_nd:
 		if len(uv) == 1:
 			gan = uv[0]

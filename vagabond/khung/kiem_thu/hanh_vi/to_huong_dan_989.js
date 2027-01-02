@@ -62,12 +62,12 @@ const lanLuu = () => goi.filter(x => x.url.endsWith('.luu'));
   assert(html().indexOf('Đường &lt;thử&gt;') >= 0, 'tên được thoát');
   assert(/<details[^>]*><summary[^>]*min-height:44px[^>]*>[^<]*1 dòng lệch/.test(html()) && !/<details[^>]* open/.test(html()), 'cảnh báo lệch thu gọn một dòng, bấm mới mở (Codex #969)');
   /* 3. Tờ giấy chờ soát */
-  choSoat = { gio: 72, bao_quan: 'BẢO QUẢN MÁT 0 - 5°C' };
+  choSoat = { gio: 72, bao_quan: 'BẢO QUẢN TỦ MÁT 2 - 4°C' };
   await box.scrHuongDanSoan('TP1', 'Bánh Mẫu');
-  assert(html().indexOf('chưa lên tem. Tem đang in: 72 giờ, bảo quản mát 0 - 5°C') >= 0, 'báo số tem đang in');
+  assert(html().indexOf('chưa lên tem. Tem đang in: 72 giờ, bảo quản tủ mát 2 - 4°C') >= 0, 'báo số tem đang in');
   dongY = false; await box.hdLuu(); await nghi();
   assert.strictEqual(lanLuu().length, 1, 'chưa đồng ý thì không lưu');
-  assert(/Tem sẽ in 48 giờ, Mát 0 - 5°C\. Trước đó: 72 giờ/.test(hoi.slice(-1)[0].m), hoi.slice(-1)[0].m);
+  assert(/Tem sẽ in 48 giờ, Tủ mát 2 - 4°C\. Trước đó: 72 giờ/.test(hoi.slice(-1)[0].m), hoi.slice(-1)[0].m);
   dongY = true; await box.hdLuu(); await nghi();
   assert.strictEqual(JSON.parse(lanLuu()[1].args.du_lieu).da_soat_giay, 1);
   assert(html().indexOf('chưa lên tem') < 0, 'soát xong hết câu báo');

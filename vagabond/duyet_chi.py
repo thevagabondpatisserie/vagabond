@@ -353,6 +353,11 @@ TIN_BUOC = {
 }
 
 
+# Hai câu mở đầu của vết ghi sổ, chuỗi duyệt đọc lại để biết lúc ghi.
+VET_XAC_NHAN = "Xác nhận đã chuyển tiền"
+VET_MAY_GHI = "Máy ghi sổ theo uỷ nhiệm chi và sao kê"
+
+
 def tin_doi_buoc(cu, moi):
 	"""THUẦN: (tên hàm gửi, tiêu đề) khi phiếu vừa sang bước moi từ bước cu; None nếu không đổi
 	bước hoặc bước không cần báo."""
@@ -361,7 +366,7 @@ def tin_doi_buoc(cu, moi):
 	return TIN_BUOC.get(moi)
 
 
-def dong_tin_buoc(moi, tien, ncc, nguoi, ma_gd=""):
+def dong_tin_buoc(moi, tien, ncc, nguoi, ma_gd="", may=0):
 	"""THUẦN: các dòng của tin đổi bước phiếu chi (tin kế toán, được mang số tiền)."""
 	dong = ["%s cho %s" % (_tien(tien), ncc or "nhà cung cấp")]
 	if moi == TT_CHO_GD:
@@ -370,8 +375,11 @@ def dong_tin_buoc(moi, tien, ncc, nguoi, ma_gd=""):
 		dong.append("Giám đốc %s đã duyệt. Kế toán chuyển khoản, đính uỷ nhiệm chi rồi bấm Xác nhận đã chuyển tiền." % (nguoi or ""))
 	elif moi == TT_TRA_LAI:
 		dong.append("%s trả lại phiếu. Người lập xem lý do trong phiếu, sửa rồi gửi kiểm tra lại." % (nguoi or "Người duyệt"))
+	elif moi == TT_DA_GHI_SO and may:
+		dong.append("Giám đốc đã duyệt, có uỷ nhiệm chi và sao kê%s đúng số tiền nên máy đã ghi sổ. Kế toán không cần bấm thêm."
+			% ((" " + ma_gd) if ma_gd else ""))
 	elif moi == TT_DA_GHI_SO:
-		dong.append("Kế toán %s đã chuyển tiền%s. Phiếu đã ghi sổ, thu mua báo nhà cung cấp nếu cần."
+		dong.append("Kế toán %s đã chuyển tiền%s. Phiếu đã ghi sổ, thư báo nhà cung cấp tự gửi khi có email."
 			% (nguoi or "", (", mã giao dịch %s" % ma_gd) if ma_gd else ""))
 	return dong
 
@@ -383,7 +391,12 @@ def _bao_app_cho_gd(tieu, dong, **kw):
 
 def _bao_app_da_duyet(tieu, dong, **kw):
 	from vagabond import kenh_zalo
-	return kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", tieu, dong, ma_tin="kt_app_da_duyet", **kw)
+	return kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", tieu, dong, ma_tin="kt_app_da_duyet", kiem="app_da_duyet", **kw)
+
+
+def con_cho_chuyen_tien(ma):
+	"""Phiếu còn chờ kế toán chuyển tiền và ghi sổ không (kenh_zalo.DIEU_KIEN)."""
+	return frappe.db.get_value(PE, ma, ["workflow_state", "docstatus"]) == (TT_DA_DUYET_CHI, 0)
 
 
 def _bao_app_tra_lai(tieu, dong, **kw):
@@ -394,6 +407,11 @@ def _bao_app_tra_lai(tieu, dong, **kw):
 def _bao_app_da_chi(tieu, dong, **kw):
 	from vagabond import kenh_zalo
 	return kenh_zalo.bao_hoac_ghi_loi("thong_bao", "cong_no", tieu, dong, ma_tin="kt_app_da_chi", **kw)
+
+
+def _may_ghi(doc):
+	"""Lượt này do máy tự ghi (lo_chi_tra_truoc.ghi_nhan, tu_dong), không phải kế toán bấm."""
+	return bool((getattr(doc, "flags", None) or {}).get("vgb_may_tu_ghi"))
 
 
 def bao_doi_buoc(doc, method=None):
@@ -418,7 +436,7 @@ def bao_doi_buoc(doc, method=None):
 			khoa += ":" + str(doc.get("modified") or "")[:19]
 		globals()[ham](tieu % doc.name,
 			dong_tin_buoc(moi, flt(doc.get("paid_amount")), doc.get("party_name") or doc.get("party"), nguoi,
-				doc.get("vgb_chi_ma_gd") or ""),
+				doc.get("vgb_chi_ma_gd") or "", 1 if _may_ghi(doc) else 0),
 			link=frappe.utils.get_url("/app/payment-entry/%s" % doc.name), khoa=khoa, nguon=doc.name)
 	except Exception as e:
 		from vagabond.loi_csdl import chet_giao_dich
@@ -452,7 +470,8 @@ def tien_ra(ten_phieu):
 	from vagabond.ho_so_tt import _sepay_theo_ma_app
 
 	o = (_sepay_theo_ma_app([ten_phieu]) or {}).get(ten_phieu) or {}
-	ra = {"chi": flt(o.get("chi")), "so_gd": cint(o.get("so_gd")), "ma_gd": o.get("ma_gd") or "", "lo": "", "vi_sao": ""}
+	ra = {"chi": flt(o.get("chi")), "so_gd": cint(o.get("so_gd")), "ma_gd": o.get("ma_gd") or "", "lo": "", "vi_sao": "",
+		"ngay": o.get("ngay_cuoi") or "", "ds_gd": sorted(x for x in o.get("ds_gd") or [] if x)}
 	if ra["so_gd"]:
 		return ra
 	from vagabond.lo_chi import phan_cua_ho_so
@@ -464,7 +483,7 @@ def tien_ra(ten_phieu):
 	ly = lo["cau"] or _ly_do_dong_gop(pe, lo["bt"])
 	if ly:
 		return dict(ra, vi_sao=ly)
-	return dict(ra, chi=flt(pe.paid_amount), so_gd=1, ma_gd=lo["bt"], lo=lo["lo"])
+	return dict(ra, chi=flt(pe.paid_amount), so_gd=1, ma_gd=lo["bt"], lo=lo["lo"], ngay="")
 
 
 def _con_cho_phieu(g, khoa=False):
@@ -573,7 +592,13 @@ def dung_chuoi_duyet(vet, nguoi_lap, ngay_lap, chi_boi, chi_luc, da_ghi_so):
 			tu = i + 1
 	luot = {}
 	for v in ds[tu:]:
-		luot[_chu(v.get("content"))] = v
+		b = _chu(v.get("content"))
+		if b == TT_CHO_GD and b in luot:
+			# v1187 (Codex #1192): về lại Chờ giám đốc duyệt trong cùng lượt là đổi tài
+			# khoản nhận sau khi đã duyệt. Kế toán giữ dấu cũ, chữ ký giám đốc hết giá trị.
+			luot.pop(TT_DA_DUYET_CHI, None)
+			continue
+		luot[b] = v
 	ra = []
 	for ma, nhan, buoc in BUOC_CHUOI:
 		if ma == "lap":
@@ -585,7 +610,7 @@ def dung_chuoi_duyet(vet, nguoi_lap, ngay_lap, chi_boi, chi_luc, da_ghi_so):
 		else:
 			v = luot.get(buoc)
 			ra.append({"ma": ma, "nhan": nhan, "xong": 1 if v else 0, "ai": (v or {}).get("owner") or "",
-				"luc": str((v or {}).get("creation") or "")[:10]})
+				"luc": str((v or {}).get("creation") or "")[:10], "luc_ky": str((v or {}).get("creation") or "")})
 	return ra
 
 
@@ -598,10 +623,18 @@ def _chu(x):
 @frappe.whitelist()
 def chuoi_duyet(name):
 	"""Chuỗi duyệt của phiếu chi, tên người thật. Chỉ ĐỌC, ai đọc được phiếu thì đọc được."""
-	from frappe.utils import get_fullname
-
 	doc = frappe.get_doc(PE, name)
 	doc.check_permission("read")
+	from vagabond.lo_chi import _lo_khac
+
+	# v1026: phiếu đang nằm trong lô chi thì tiền đi theo lô, không chuyển lẻ.
+	return {"buoc": chuoi_cua(doc), "lo": _lo_khac(doc.name) if cint(doc.docstatus) == 0 else ""}
+
+
+def chuoi_cua(doc):
+	"""Bốn bước của phiếu đã đọc. Nơi gọi đã kiểm quyền xem."""
+	from frappe.utils import get_fullname
+
 	vet = frappe.get_all("Comment", filters={"reference_doctype": PE, "reference_name": doc.name,
 		"comment_type": "Workflow"}, fields=["content", "owner", "creation"],
 		order_by="creation asc", limit_page_length=0)
@@ -612,19 +645,16 @@ def chuoi_duyet(name):
 			ten[u] = get_fullname(u) or u
 		return ten.get(u, "")
 
-	# Lúc ghi sổ: vết "Xác nhận đã chuyển tiền" do xac_nhan_da_chuyen ghi; không có thì lấy ngày phiếu.
+	# Lúc ghi sổ: vết do ghi_so_da_chuyen để lại (người bấm hoặc máy tự ghi); không có thì lấy ngày phiếu.
 	chi = frappe.get_all("Comment", filters={"reference_doctype": PE, "reference_name": doc.name,
-		"comment_type": "Info", "content": ["like", "Xác nhận đã chuyển tiền%"]},
+		"comment_type": "Info"}, or_filters=[["content", "like", VET_XAC_NHAN + "%"], ["content", "like", VET_MAY_GHI + "%"]],
 		fields=["creation"], order_by="creation desc", limit_page_length=1)
-	ra = dung_chuoi_duyet(vet, doc.get("nguoi_lap_ten") or tn(doc.owner), doc.posting_date,
+	ra = dung_chuoi_duyet(vet, doc.get("nguoi_lap_ten") or tn(doc.owner), str(doc.get("creation") or doc.posting_date or "")[:10],
 		tn(doc.get("vgb_chi_boi")), chi[0].creation if chi else doc.posting_date, cint(doc.docstatus) == 1)
 	for b in ra:
 		if b["ma"] in ("fin", "gd") and b["ai"]:
-			b["ai"] = tn(b["ai"])
-	from vagabond.lo_chi import _lo_khac
-
-	# v1026: phiếu đang nằm trong lô chi thì tiền đi theo lô, không chuyển lẻ.
-	return {"buoc": ra, "lo": _lo_khac(doc.name) if cint(doc.docstatus) == 0 else ""}
+			b["boi"], b["ai"] = b["ai"], tn(b["ai"])
+	return ra
 
 
 VAI_THEM_CHUNG_TU = VAI_FIN | {"AP Officer", "Purchase User", "Purchase Manager"}
@@ -738,7 +768,9 @@ def xac_nhan_da_chuyen(name, ma_giao_dich=None, ly_do_som=None, unc=None):
 		from vagabond.lo_chi import dong_lo_xong
 
 		dong_lo_xong(lo)
-	return {"ok": 1, "buoc": doc.get("workflow_state") or "", "ma_gd": doc.vgb_chi_ma_gd}
+	from vagabond.thu_tra_truoc import tu_gui
+
+	return {"ok": 1, "buoc": doc.get("workflow_state") or "", "ma_gd": doc.vgb_chi_ma_gd, "thu": tu_gui(doc.name)}
 
 
 def ghi_so_da_chuyen(doc, ma_giao_dich=None, ly_do_som=None):
@@ -757,12 +789,19 @@ def ghi_so_da_chuyen(doc, ma_giao_dich=None, ly_do_som=None):
 	if not kq["ok"]:
 		frappe.throw(kq["vi_sao"], title="Chưa ghi sổ phiếu chi được")
 
+	ly = _ly_do_dong_phieu(doc, bc, da_chi)
+	if ly:
+		frappe.throw(ly, title="Chưa ghi sổ phiếu chi được")
+
 	# Tiền ra bằng dòng gộp của lô thì mã giao dịch là chính dòng đó, không theo
 	# số người bấm gõ (số tham chiếu trên uỷ nhiệm chi là của từng lệnh).
 	doc.vgb_chi_ma_gd = bc["ma_gd"] if bc["lo"] else (ma_giao_dich or bc["ma_gd"] or "").strip()
 	doc.vgb_chi_boi = frappe.session.user
 	if ly_do and not sepay_du(flt(doc.paid_amount), da_chi):
 		doc.vgb_chi_ly_do_som = ly_do
+	ngay = _ngay_tien_ra(doc, bc, da_chi)
+	if ngay:
+		doc.posting_date = doc.reference_date = ngay
 	doc.workflow_state = TT_DA_GHI_SO
 	# Co rieng cho hang rao biet la duong nay DA SOAT roi, khoi soat hai lan.
 	doc.flags.vgb_da_soat_duyet_chi = 1
@@ -771,8 +810,9 @@ def ghi_so_da_chuyen(doc, ma_giao_dich=None, ly_do_som=None):
 	doc.submit()
 	_ghi_vet(
 		doc.name,
-		"Xác nhận đã chuyển tiền %s%s%s%s"
+		"%s %s%s%s%s"
 		% (
+			VET_MAY_GHI if _may_ghi(doc) else VET_XAC_NHAN,
 			_tien(doc.paid_amount),
 			(" - giao dịch " + doc.vgb_chi_ma_gd) if doc.vgb_chi_ma_gd else "",
 			(" (dòng gộp cả lô " + bc["lo"] + ")") if bc["lo"] else "",
@@ -780,6 +820,53 @@ def ghi_so_da_chuyen(doc, ma_giao_dich=None, ly_do_som=None):
 		),
 	)
 	return bc["lo"]
+
+
+def ly_do_bo_dong(tien_phieu, dong):
+	"""Các dòng sao kê mang mã phiếu có dùng được để ghi sổ không. THUẦN. "" là được.
+
+	dong: [{"dung_tk": đúng tài khoản chi của phiếu, "tk": tên tài khoản của dòng, "con": phần chưa
+	dùng cho chứng từ khác}]."""
+	sai = next((d for d in dong if not d["dung_tk"]), None)
+	if sai:
+		return ("Sao kê cho thấy tiền của phiếu đi từ tài khoản %s, khác tài khoản chi trên phiếu. Bấm "
+			"Chọn tài khoản chi, chọn đúng tài khoản đó rồi xác nhận lại." % sai["tk"])
+	con = sum(flt(d["con"]) for d in dong)
+	if con + LECH_NOI < flt(tien_phieu):
+		return ("Dòng sao kê mang mã phiếu đã dùng cho chứng từ khác, chỉ còn %s trên %s. Kế toán mở Sao kê "
+			"chưa có chứng từ kiểm lại dòng đó trước khi ghi sổ." % (_tien(con), _tien(tien_phieu)))
+	return ""
+
+
+def _ly_do_dong_phieu(doc, bc, da_chi):
+	"""Phiếu TRẢ TRƯỚC: khoá các dòng sao kê mang mã phiếu rồi soát tài khoản và phần tiền còn, TRƯỚC khi
+	ghi sổ (v1211, Codex #1225). Trước đó nút kế toán bấm chỉ so tổng tiền: tiền ra từ tài khoản khác thì
+	bút toán vẫn ghi Có tài khoản trên phiếu, tới lúc nối sao kê mới báo. Dòng gộp cả lô đã soát ở `tien_ra`."""
+	from vagabond.tra_truoc import neo_phieu
+
+	if not bc.get("ds_gd") or not sepay_du(flt(doc.paid_amount), da_chi) or not neo_phieu(doc):
+		return ""
+	dong = []
+	for ten in bc["ds_gd"]:
+		g = frappe.get_doc("Bank Transaction", ten, for_update=True)
+		dong.append({"dung_tk": frappe.db.get_value("Bank Account", g.bank_account, "account") == doc.paid_from,
+			"tk": g.bank_account, "con": min(flt(g.unallocated_amount), _con_cho_phieu(g, True))})
+	return ly_do_bo_dong(doc.paid_amount, dong)
+
+
+def _ngay_tien_ra(doc, bc, da_chi):
+	"""Ngày tiền ra theo sao kê cho phiếu TRẢ TRƯỚC, None thì giữ ngày trên phiếu (v1211).
+
+	Phiếu mang ngày LẬP; duyệt và chuyển tiền có khi nhiều ngày sau, nên bút toán vào sổ trước cả ngày
+	tiền ra. Cùng luật v858 của hồ sơ thanh toán: ngày chi là ngày trên sao kê, nhiều dòng thì ngày dòng
+	cuối. Ghi sổ sớm khi chưa có sao kê thì không có ngày nào để theo."""
+	from vagabond.tra_truoc import neo_phieu
+	from vagabond.tu_ghi_nhan_app import ngay_chi_that
+
+	if not sepay_du(flt(doc.paid_amount), da_chi) or not neo_phieu(doc):
+		return None
+	ngay = bc.get("ngay") or (frappe.db.get_value("Bank Transaction", bc["ma_gd"], "date") if bc.get("ma_gd") else None)
+	return ngay_chi_that(None, ngay)
 
 
 def noi_va_ghi_vet(ten):
@@ -854,6 +941,13 @@ def noi_sao_ke(ten_pe):
 		g = frappe.get_doc("Bank Transaction", bt, for_update=True)
 		da_noi = _da_noi(g, pe.name)
 		ba_account = frappe.db.get_value("Bank Account", g.bank_account, "account")
+		if not da_noi and flt(g.unallocated_amount) + LECH_NOI < flt(pe.paid_amount):
+			nhieu = _dong_mang_ma(pe.name)
+			if len(nhieu) > 1 and bt in nhieu:
+				ly = _noi_nhieu_dong(pe, nhieu)
+				if ly:
+					frappe.db.rollback(save_point="vgb_noi_sao_ke")
+				return ly
 		ly = ly_do_khong_noi(pe, g.as_dict(), ba_account, da_noi)
 		if not ly:
 			# Dòng đang nằm trong bộ sao kê của chứng từ khác (hồ sơ APP, phiếu
@@ -889,6 +983,39 @@ def noi_sao_ke(ten_pe):
 		frappe.db.rollback(save_point="vgb_noi_sao_ke")
 		frappe.clear_messages()
 		return "lỗi khi nối: %s" % str(e)[:160]
+
+
+def _dong_mang_ma(ten_pe):
+	"""Mọi dòng sao kê tiền ra mang mã phiếu: một khoản có thể chuyển thành nhiều lần."""
+	from vagabond.ho_so_tt import _sepay_theo_ma_app
+
+	o = (_sepay_theo_ma_app([ten_pe]) or {}).get(ten_pe) or {}
+	return sorted(x for x in o.get("ds_gd") or [] if x)
+
+
+def _noi_nhieu_dong(pe, ds):
+	"""Nối phiếu vào từng dòng sao kê mang mã của nó tới khi đủ số phiếu (v1211, Codex #1225). Trước đó chỉ
+	mở một dòng và đòi dòng đó đủ cả số phiếu, nên khoản chuyển hai lần không nối được dòng nào.
+	Trả lý do khi không đủ; nơi gọi lùi về điểm lưu, không để nối dở."""
+	can = flt(pe.paid_amount)
+	for ten in ds:
+		g = frappe.get_doc("Bank Transaction", ten, for_update=True)
+		lay = min(flt(g.unallocated_amount), _con_cho_phieu(g, True), can)
+		ly = ly_do_khong_noi(dict(pe, paid_amount=lay), g.as_dict(), frappe.db.get_value("Bank Account", g.bank_account, "account"), _da_noi(g, pe.name))
+		if ly:
+			return "đã nối một phần từ trước, kế toán nối nốt ở Đối chiếu ngân hàng" if ly == "da_noi" else ly
+		if lay <= 0:
+			continue
+		g.flags.ignore_permissions = True
+		g.add_payment_entries([{"payment_doctype": PE, "payment_name": pe.name}])
+		g.unallocated_amount = lay
+		g.allocate_payment_entries()
+		g.save(ignore_permissions=True)
+		g.reload()
+		can -= sum(flt(r.allocated_amount) for r in g.payment_entries or [] if r.payment_document == PE and r.payment_entry == pe.name)
+		if can <= LECH_NOI:
+			return ""
+	return "các dòng sao kê mang mã phiếu không còn đủ tiền chưa đối chiếu"
 
 
 def noi_sao_ke_con_thieu(chi_phieu=None):
@@ -930,7 +1057,7 @@ def dinh_unc_sau(name, unc=None):
 	còn nút nào để đính. Chỉ buộc tệp vào ô vgb_chi_unc, không đụng bút toán.
 	"""
 	_kiem_quyen_fin()
-	doc = frappe.get_doc(PE, name)
+	doc = frappe.get_doc(PE, name, for_update=True)
 	# Phiếu đã ghi sổ: neo đơn mua đọc cả dòng đã cấn và diễn giải, vì gỡ hoá
 	# đơn trên Desk làm mất dòng đơn mua (xem tra_truoc.neo_phieu).
 	from vagabond.tra_truoc import neo_phieu
@@ -940,13 +1067,9 @@ def dinh_unc_sau(name, unc=None):
 	if cint(doc.docstatus) != 1:
 		frappe.throw("Phiếu chưa ghi sổ: đính uỷ nhiệm chi ở bước Xác nhận đã chuyển tiền.")
 	from vagabond import tep_dinh_kem
+	from vagabond.phieu_tra_truoc_app import them_unc
 
-	da = tep_dinh_kem.doc_ds(doc.get("vgb_chi_unc"))
-	them = tep_dinh_kem.gan_vao(PE, doc.name, "vgb_chi_unc", unc)
-	if not them:
-		frappe.throw("Chưa có tệp uỷ nhiệm chi nào được đính. Chọn lại tệp rồi bấm lưu.")
-	moi = tep_dinh_kem.ghi_ds(da + them)
-	frappe.db.set_value(PE, doc.name, "vgb_chi_unc", moi, update_modified=False)
+	them, moi = them_unc(doc, unc)
 	_ghi_vet(doc.name, "Đính bổ sung %d tờ uỷ nhiệm chi sau khi ghi sổ" % len(them))
 	frappe.db.commit()
 	return {"ok": 1, "so_unc": len(tep_dinh_kem.doc_ds(moi))}

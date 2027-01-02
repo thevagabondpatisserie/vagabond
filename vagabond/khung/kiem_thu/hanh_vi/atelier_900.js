@@ -36,6 +36,7 @@ function khoMoi() { const m = {}; return { getItem: k => (k in m ? m[k] : null),
 
 function appMoi(tuy) {
   tuy = tuy || {};
+  const quyen = require('./du_lieu_o_1113.cjs').tinh(['Purchase User'], {cham_cong: {}, atelier_tao: !!tuy.tao});
   const tl = dom.taiLieuGia();
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');
@@ -99,6 +100,8 @@ function appMoi(tuy) {
     'confirmSheet = function () { return Promise.resolve(true); };',
     'S.user = "tm@vagabond.invalid"; S.roles = ["Purchase User"];'
   ].join('\n'));
+  g.__quyen = {user: 'tm@vagabond.invalid', ma: quyen.ma, danh_muc: {}};
+  chay('tcNhanQuyen(window.__quyen,S.user);');
   return { g, goi, chay };
 }
 function cuoi(a) { const ve = a.chay('window.VE'); return ve[ve.length - 1] || ''; }

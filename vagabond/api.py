@@ -1,4 +1,4 @@
-"""Tra khach cu (Pancake) va tra ma so thue (VietQR).
+"""Tra khach cu (so dia chi ERP) va tra ma so thue (VietQR).
 
 Phi giao o vagabond/giao_hang.py, goi y dia chi o vagabond/dia_chi.py.
 """
@@ -11,7 +11,7 @@ import requests
 from frappe.rate_limiter import rate_limit
 
 from vagabond import hoa_don_vat
-from vagabond.lib import PANCAKE, TIMEOUT, VIETQR, cache_get, cache_set, cfg, key
+from vagabond.lib import TIMEOUT, VIETQR, cache_get, cache_set
 
 
 @frappe.whitelist(allow_guest=True)
@@ -29,44 +29,11 @@ def tra_khach(phone=None):
 	if len(phone) < 9:
 		return {"addresses": []}
 
-	c = cfg()
-	k = key(c, "pancake_api_key")
-	if not k or not c.pancake_shop_id:
-		return {"addresses": [], "ly_do": "chua_dien_khoa_pancake"}
+	# v1350: sổ địa chỉ trong ERP. Chỉ sổ của đúng khách mang số đã xác thực.
+	from vagabond import so_dia_chi
 
-	try:
-		r = requests.get(
-			"%s/shops/%s/customers" % (PANCAKE, c.pancake_shop_id),
-			params={"api_key": k, "search": phone},
-			timeout=TIMEOUT,
-		)
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "Vagabond: Pancake khong goi duoc")
-		return {"addresses": [], "ly_do": "pancake_loi"}
-
-	if r.status_code != 200:
-		return {"addresses": [], "ly_do": "pancake_tu_choi"}
-
-	# Pancake tim kiem long tay: go so nay co the ra ca khach khac.
-	# Chi giu dia chi nao co dung so dien thoai vua go, khong thi tiem lo
-	# ten va dia chi cua khach khac cho nguoi la.
-	duoi = phone[-9:]
-	out = []
-	for kh in (r.json() or {}).get("data") or []:
-		for a in kh.get("shop_customer_addresses") or []:
-			so = "".join(ch for ch in (a.get("phone_number") or "") if ch.isdigit())
-			if so[-9:] != duoi:
-				continue
-			full = a.get("full_address") or ""
-			out.append(
-				{
-					"ho_ten": kh.get("name") or "",
-					"dia_chi_che": re.sub(r"^\s*[0-9]+([/\-][0-9A-Za-z]+)*", "***", full),
-					"dia_chi": full,
-					"phone": a.get("phone_number") or phone,
-				}
-			)
-	return {"addresses": out[:5]}
+	return {"addresses": [{"ho_ten": r["ho_ten"], "dia_chi": r["dia_chi"], "phone": phone,
+		"dia_chi_che": re.sub(r"^\s*[0-9]+([/\-][0-9A-Za-z]+)*", "***", r["dia_chi"])} for r in so_dia_chi.cua_so(phone)]}
 
 
 @frappe.whitelist(allow_guest=True)

@@ -22,7 +22,7 @@ function cat(ten) {
 
 var tl = dg.taiLieuGia();
 var SO = [{ name: 'DC-1', ten_goi: 'Địa chỉ giao', dia_chi: '38 Đường Cũ, Phường Thử', so_lan: 1, phuong: '', tinh: '' }];
-var luu = [];
+var luu = [], hongLuu = 0;
 var ctx = {
   console: console, Promise: Promise, JSON: JSON, Math: Math, Date: Date, String: String, parseInt: parseInt,
   setTimeout: function () { return 1; }, clearTimeout: function () {},
@@ -30,6 +30,7 @@ var ctx = {
   api: function (ten, a) {
     if (ten === 'd.so_dia_chi') return Promise.resolve(JSON.parse(JSON.stringify(SO)));
     if (ten === 'd.luu_dia_chi') {
+      if (hongLuu) { hongLuu--; return Promise.reject(new Error('mất mạng')); }
       var d = JSON.parse(a.du_lieu); luu.push(d);
       return Promise.resolve({ ma: 'DC-2', ds: SO.concat([Object.assign({ name: 'DC-2' }, d)]) });
     }
@@ -46,8 +47,8 @@ var ctx = {
   }
 };
 vm.createContext(ctx);
-vm.runInContext(['htkSoDiaChi', 'htkFormDiaChi', 'htkDcGon', 'htkDcDangChon', 'htkBoAi'].map(cat).join('\n') +
-  '\nthis.htkSoDiaChi = htkSoDiaChi; this.htkDcDangChon = htkDcDangChon;', ctx);
+vm.runInContext(['htkTenTran', 'htkSoDiaChi', 'htkFormDiaChi', 'htkDcGon', 'htkDcDangChon', 'htkBoAi', 'htkDatDiaChi', 'htkBaoTachNhan'].map(cat).join('\n') +
+  '\nthis.htkSoDiaChi = htkSoDiaChi; this.htkDcDangChon = htkDcDangChon; this.htkFormDiaChi = htkFormDiaChi;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
 function chu(e) { return e ? String(e.textContent || '') : ''; }
@@ -91,5 +92,23 @@ var AI_DC = 'Toà Nhà Thử, 32A Đường Mới, Phường Thử Hai';
   kq.rong = { giu: b.querySelector('[data-giu]') ? 1 : 0, chip: b.querySelector('[data-i="0"]').querySelectorAll('.hk-tt').map(chu) };
   b.remove();
   kq.thuan = [ctx.htkDcDangChon({ dia_chi: 'A' }, []), ctx.htkDcDangChon({ dia_chi: ' ' }, SO), ctx.htkDcDangChon({ dia_chi: 'x', ma_dia_chi: 'DC-1' }, SO)];
+  /* v1292: địa chỉ dán có người nhận khác. Không có sổ thì vào thẳng đơn; có sổ thì tên, số ghi ở ô riêng của địa chỉ. */
+  async function dan(khach, dc, phu, hong, sua) {
+    var q = Object.assign({ ten: 'Anh Thử', sdt: '0900000001', dia_chi: '', nguoi_nhan_la_nguoi_dat: 1, ten_nhan: '', sdt_nhan: '' }, phu || {});
+    ctx.htkFormDiaChi(khach, q, null, function () {}); await xa();
+    var f = bang(); f.querySelector('[data-f="dia_chi"]').value = dc;
+    luu.length = 0; hongLuu = hong || 0; await f.querySelector('[data-luu]').onclick(); await xa();
+    if (sua) f.querySelector('[data-f="sdt_nhan"]').value = sua;
+    if (hong) { await f.querySelector('[data-luu]').onclick(); await xa(); }
+    tl.body.querySelectorAll('.shb').forEach(function (x) { x.remove(); });
+    return { don: [q.nguoi_nhan_la_nguoi_dat, q.ten_nhan, q.sdt_nhan], dc: q.dia_chi, so: luu.map(function (d) { return [d.dia_chi, d.nguoi_nhan, d.sdt_nhan]; }) };
+  }
+  var DAN = 'Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu';
+  kq.dan = [await dan('', DAN), await dan('KH-1', DAN), await dan('', DAN, { sales_chon: ['nguoi_nhan_la_nguoi_dat'] }),
+    await dan('KH-1', DAN, { nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Đã Chọn', sdt_nhan: '0900000009' }),
+    await dan('KH-1', DAN, { nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Đã Chọn', sdt_nhan: '0900000009' }, 1),
+    await dan('KH-1', DAN, null, 1),
+    await dan('KH-1', DAN, { nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Đã Chọn', sdt_nhan: '0900000009' }, 1, '0900000007'),
+    await dan('KH-1', DAN, { sales_chon: ['nguoi_nhan_la_nguoi_dat'] })];
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

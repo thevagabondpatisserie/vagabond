@@ -225,6 +225,13 @@ def bo_danh_dau_huy(doctype, name):
 	"""Danh dau nham thi go ra duoc - nhung van ghi vet lai."""
 	if doctype not in KHOA_XOA:
 		frappe.throw("Loại chứng từ này không dùng nút huỷ ở đây.")
+	if doctype == "Payment Entry":
+		# Khoá phiếu đặt, dòng sao kê TRƯỚC phiếu thu, cùng thứ tự với bộ khớp.
+		so_dat, gd_cu = frappe.db.get_value(doctype, name, ["vgb_phieu_dat", "vgb_gd_tkr"]) or ("", "")
+		if so_dat and gd_cu:
+			from vagabond.ung_truoc_don import khoa_dong_sao_ke
+			frappe.db.sql("select name from `tabSales Order` where name=%s for update", (so_dat,))
+			hang_gd = khoa_dong_sao_ke([gd_cu]).get(gd_cu)
 	doc = frappe.get_doc(doctype, name, for_update=(doctype == "Payment Entry"))
 	# Go dau huy la lam song lai mot chung tu, nang hon huy - chi ke toan.
 	_kiem_quyen_huy(doc, cho_chu_phieu=False)
@@ -236,6 +243,12 @@ def bo_danh_dau_huy(doctype, name):
 		from vagabond.ban_hang import _chiem_gd_bill
 		from vagabond.chiem_sao_ke import tach_gd
 		_chiem_gd_bill(doc, tach_gd(doc.vgb_gd_sepay))
+	if doctype == "Payment Entry" and so_dat and gd_cu and cint(doc.docstatus) == 0:
+		# Phiếu huỷ đã nhả dòng sao kê: trong lúc đó chứng từ khác có thể đã nhận.
+		from vagabond.ung_truoc_don import chu_trong_khoa
+		chu = chu_trong_khoa([dict(hang_gd or {}, name=gd_cu)], tru_phieu=name).get(gd_cu)
+		if chu:
+			frappe.throw("Khoản tiền của phiếu %s đã thuộc %s nên không gỡ dấu huỷ được." % (name, chu))
 	if doctype == 'Payment Entry' and doc.get('vgb_bo_cong_no'):
 		frappe.throw('Phiếu thu của bộ đã hủy. Bỏ bộ trên phiếu công nợ rồi khớp lại để lập phiếu mới, giữ nguyên lịch sử.')
 	gt = {"vgb_huy": 0, "vgb_huy_ly_do": "", "vgb_huy_luc": None, "vgb_huy_boi": ""}
@@ -250,7 +263,7 @@ def bo_danh_dau_huy(doctype, name):
 		)
 		if da_co:
 			them = (
-				" Mã đơn Pancake %s không trả lại được vì hoá đơn %s đang giữ."
+				" Mã đơn %s không trả lại được vì hoá đơn %s đang giữ."
 				% (ma_cu, da_co)
 			)
 		else:

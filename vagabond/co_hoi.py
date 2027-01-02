@@ -10,9 +10,13 @@ import datetime
 import json
 
 import frappe
+from vagabond.quyen_vao import kiem_doc_o
 from frappe.utils import add_to_date, cint, get_datetime, now_datetime
 
+from vagabond import chat_rieng, kenh_sonneto
 from vagabond import co_hoi_thuan as T
+
+from vagabond.bo_loc_luu import tri_sach
 
 DT = "Vagabond Co Hoi"
 CAI_DAT = "Vagabond Settings"
@@ -65,6 +69,11 @@ def _cai_dat():
 	r = frappe.db.sql("select field, value from `tabSingles` where doctype=%s and field in %s", (CAI_DAT, O_CAI_DAT))
 	cd = {k: None for k in O_CAI_DAT}
 	cd.update({f: v for f, v in r})
+	# v1214: hai ô số chỉ đọc, không màn nào cho điền. Frappe tự ghi 0 cho ô số trống mỗi lần lưu Cài đặt, nên 0 ở đây
+	# là "để trống" (4 giờ, 2 lần), không phải số ai đã chọn. Site 29/12: im 0 giờ đã tính, và ai cũng "chạm trần 0 lần".
+	for o in ("co_hoi_gio_im", "co_hoi_tran"):
+		if not cint(cd[o]):
+			cd[o] = None
 	return cd
 
 
@@ -110,16 +119,20 @@ def _gioi_han(loc, ds):
 
 
 COT_HT = ["name", "kenh", "ten_hien", "khach", "sdt", "sales", "giai_doan", "loai_chat", "luu_tru",
-	"tin_cuoi_luc", "tin_cuoi_chieu", "khach_nhan_cuoi"]
+	"tin_cuoi_luc", "tin_cuoi_chieu", "khach_nhan_cuoi", "ma_khach_kenh"]
 
 
 def _ung_vien(quy_tac, moc, bay_gio, cd, gh):
 	"""Bản ghi nguồn đủ điều kiện của một quy tắc: [(bản ghi, lúc sự kiện)]."""
 	ra = []
 	if quy_tac == "m01_chat":
+		from vagabond.pancake_tin_thuan import RIENG, la_nhom
+
 		gio_im = T.so_nguyen(cd.get("co_hoi_gio_im"), T.GIO_IM_MAC_DINH)
 		loc = _gioi_han([["tin_cuoi_luc", ">=", moc], ["tin_cuoi_chieu", "=", "Ra"]], gh.get("hoi_thoai"))
 		for x in _doc_het(DT_HT, loc, COT_HT):
+			if la_nhom(x.get("ma_khach_kenh")) or x.get("kenh") == RIENG or kenh_sonneto.la(x.get("kenh")):
+				continue  # Sonneto: lời nhắc soạn cho The Vagabond; v1082: nhóm chat không phải một khách hỏi dở; v1144: chat riêng không đưa ra cho Sales khác nhắc
 			dk, luc = T.chat_chua_chot(x, bay_gio, gio_im, moc)
 			if dk:
 				ra.append((x, luc))
@@ -128,7 +141,7 @@ def _ung_vien(quy_tac, moc, bay_gio, cd, gh):
 			["mo_luc", "is", "set"]], gh.get("form"))
 		for x in _doc_het(DT_FORM, loc, ["name", "hoi_thoai", "khach", "sales", "trang_thai", "het_han", "mo_luc"]):
 			dk, luc = T.form_bo_do(x, bay_gio, moc)
-			if dk:
+			if dk and chat_rieng.chu_cua(x.get("hoi_thoai")) is None:
 				ra.append((x, luc))
 	elif quy_tac == "m01_web":
 		loc = _gioi_han([["trang_thai", "=", "Da huy"], ["modified", ">=", moc]], gh.get("don_web"))
@@ -163,10 +176,23 @@ def _da_mua(ch, sau):
 	if khach and frappe.get_all("Sales Invoice", filters=[["customer", "=", khach], ["docstatus", "=", 1],
 			["creation", ">", sau]], pluck="name", limit_page_length=1, ignore_permissions=True):
 		return True
-	if khach and frappe.get_all("Vagabond Don Hop Thu", filters=[["khach", "=", khach], ["trang_thai", "=", "Đã lên đơn"],
-			["gui_luc", ">", sau]], pluck="name", limit_page_length=1, ignore_permissions=True):
+	if khach and _don_chat_con([["khach", "=", khach], ["gui_luc", ">", sau]]):
 		return True
 	return _web_cung_sdt(sdt, sau, ["Da nhan", "Da ghi so"])
+
+
+def don_chat_con(loc, them=()):
+	"""Các đơn chat CÒN hiệu lực. huy_luc tới trễ nên hỏi thẳng chứng từ nguồn qua hop_thu_don.da_huy (Codex #1232)."""
+	from vagabond import hop_thu_don
+
+	return [d for d in frappe.get_all("Vagabond Don Hop Thu", filters=[["trang_thai", "=", "Đã lên đơn"]] + loc,
+		fields=["huy_luc", "phieu_dat", "ma_don", "gui_luc"] + list(them), order_by="gui_luc asc", limit_page_length=0, ignore_permissions=True)
+		if not hop_thu_don.da_huy(d)]
+
+
+def _don_chat_con(loc):
+	"""Lúc lên của các đơn chat còn hiệu lực."""
+	return [d.gui_luc for d in don_chat_con(loc)]
 
 
 def _web_cung_sdt(sdt, sau, cac_tt):
@@ -185,6 +211,28 @@ def _cho_tien(ch, sau):
 	return _web_cung_sdt(T.chuan_sdt(ch.get("sdt")), sau, ["Cho doi soat", "Dang gui"])
 
 
+def _chat_da_xong(ch, bay_gio):
+	"""v1214: chat đã xong việc mua hay không còn nhắn được, dù khách im sau tin của tiệm. Trả (đã mua, chữ hết điều kiện)."""
+	from vagabond import hop_thu_thuan
+
+	if ch.get("quy_tac") != "m01_chat":
+		return False, ""
+	im = get_datetime(ch.get("su_kien_luc"))
+	tu, den = add_to_date(im, hours=-T.GIO_DOC_TIN), add_to_date(im, seconds=1)
+	don = _don_chat_con([["hoi_thoai", "=", ch.get("doi_tuong")], ["gui_luc", ">=", tu]])
+	tin = frappe.get_all("Vagabond Tin Nhan", filters=[["hoi_thoai", "=", ch.get("doi_tuong")], ["chieu", "in", ["Ra", "Vào"]],
+		["luc", ">=", tu], ["luc", "<=", den]], fields=["chieu", "nguon", "noi_dung", "trang_thai", "luc"], order_by="luc asc, creation asc",
+		limit_page_length=0, ignore_permissions=True)
+	if T.da_mua_xong(tin, don):
+		return True, ""
+	ht = frappe.db.get_value(DT_HT, ch.get("doi_tuong"), ["kenh", "khach_nhan_cuoi"], as_dict=True) or {}
+	kn = get_datetime(ht.get("khach_nhan_cuoi")) if ht.get("khach_nhan_cuoi") else None
+	# Chưa rõ khách nhắn lúc nào thì giữ. Số giờ của từng kênh chỉ có MỘT nguồn: hop_thu_thuan.cua_so.
+	if kn and not hop_thu_thuan.cua_so(ht.get("kenh"), kn.timestamp(), bay_gio.timestamp()).get("mo"):
+		return False, "quá giờ kênh chat cho nhắn lại"
+	return False, ""
+
+
 def _nguon_doi(ch):
 	qt = ch.get("quy_tac")
 	if qt == "m01_chat":
@@ -193,13 +241,15 @@ def _nguon_doi(ch):
 	if qt == "m01_form":
 		tt = frappe.db.get_value(DT_FORM, ch.get("doi_tuong"), "trang_thai")
 		return "" if tt == "Chờ khách điền" else ("form đã " + (tt or "xoá").lower())
+	if qt == "m01_web" and (frappe.db.get_value(DT_WEB, ch.get("doi_tuong"), "ly_do") or "").strip() in T.MA_NGUOI_HUY:
+		return "đơn đã huỷ trong sổ đơn"
 	return ""
 
 
 def _khieu_nai(ch, bay_gio):
 	if not ch.get("khach"):
 		return False
-	return bool(frappe.get_all(DT_HT, filters=[["khach", "=", ch["khach"]], ["loai_chat", "=", "Khiếu nại"],
+	return bool(frappe.get_all(DT_HT, filters=[["khach", "=", ch["khach"]], ["kenh", "!=", chat_rieng.RIENG], ["loai_chat", "=", "Khiếu nại"],
 		["tin_cuoi_luc", ">=", add_to_date(bay_gio, days=-14)]], pluck="name", limit_page_length=1, ignore_permissions=True))
 
 
@@ -292,7 +342,7 @@ def _tao(qt, x, luc, bay_gio, cd):
 		return False
 	# Đã mua hay đang chờ tiền ngay từ đầu thì không mở việc.
 	sau = moi["su_kien_luc"]
-	if _da_mua(moi, sau) or _cho_tien(moi, sau):
+	if _da_mua(moi, sau) or _cho_tien(moi, sau) or any(_chat_da_xong(moi, bay_gio)):
 		return False
 	moi["hanh_dong"] = _xem_truoc(moi, cd, bay_gio)
 	moi["che_do"] = T.che_do(cd.get(T.O_CHE_DO[qt]))
@@ -321,6 +371,8 @@ def _dong_het(bay_gio, cd, gh):
 				th["cho_tien"] = _cho_tien(ch, sau)
 			if not (th["da_mua"] or th["cho_tien"]):
 				th["nguon_doi"] = _nguon_doi(ch)
+			if not any(th.values()):
+				th["da_mua"], th["nguon_doi"] = _chat_da_xong(ch, bay_gio)
 			kq = T.xet_dong(ch, th)
 			if kq and _doi_tt(ch["name"], kq[0], kq[1], bay_gio, "", chi_khi_mo=True):
 				so += 1
@@ -359,7 +411,7 @@ COT_MAN = ["name", "quy_tac", "nguon", "doi_tuong", "khach", "ten_khach", "sdt",
 @frappe.whitelist()
 def hom_nay(tt="", nguon="", khoang="7_ngay", tim=""):
 	"""Danh sách cơ hội cho màn Hôm nay, đếm theo trạng thái và nguồn trong khoảng ngày đã chọn."""
-	_kiem(XEM, "xem màn Hôm nay")
+	kiem_doc_o("HOMNAY", lambda: _kiem(XEM, 'xem màn Hôm nay'))
 	return _hom_nay(tt, nguon, khoang, tim)
 
 
@@ -377,7 +429,7 @@ def _hom_nay(tt="", nguon="", khoang="7_ngay", tim="", chi=None):
 		for k in ("su_kien_luc", "mo_luc", "dong_luc"):
 			r[k] = str(r[k]) if r.get(k) else ""
 	trong = T.loc_hom_nay(dong, "", "", khoang, "", bay_gio)
-	ds = T.loc_hom_nay(trong, tt if tt in T.TRANG_THAI else "", nguon if nguon in T.NGUON else "", khoang, tim, bay_gio)
+	ds = T.loc_hom_nay(trong, tri_sach(tt, T.TRANG_THAI), tri_sach(nguon, T.NGUON), khoang, tim, bay_gio)
 	cd = _cai_dat()
 	lan = T.doc_json(cd.get("co_hoi_lan_quet"), {})
 	return {

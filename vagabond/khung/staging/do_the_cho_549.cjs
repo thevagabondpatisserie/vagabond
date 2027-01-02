@@ -21,6 +21,10 @@ const g = {console, money: (n) => Number(n).toLocaleString('vi-VN'),
 vm.createContext(g);
 const k15 = doc('15-khuon-danh-sach.js');
 vm.runInContext(k15.slice(k15.indexOf('function ngayNgan'), k15.indexOf('/* Danh sach dai qua')), g);
+// Thẻ hỏi quyền xem bút toán bằng hàm thật của phần 01, chạy với vai Kế toán.
+g.hasRole = (r) => r === 'Accounts User';
+const k01 = doc('01-khung-app.js');
+vm.runInContext(k01.slice(k01.indexOf('function coQuyenMua'), k01.indexOf('/* Ai duoc vao PHAN HE KE TOAN')), g);
 const s16 = doc('16-mua-hang.js');
 vm.runInContext(s16.slice(s16.indexOf('function cntLucGui'), s16.indexOf('async function cntDuyetTruocErp')), g);
 

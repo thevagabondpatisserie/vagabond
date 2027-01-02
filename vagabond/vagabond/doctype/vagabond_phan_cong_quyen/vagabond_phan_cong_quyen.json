@@ -1,0 +1,53 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Phan Cong Quyen",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 10:00:00.000000",
+ "field_order": [
+  "nguoi_dung",
+  "ban_quyen",
+  "sua_ngoai_le",
+  "kiem_nhiem",
+  "ngoai_le"
+ ],
+ "fields": [
+  {
+   "fieldname": "nguoi_dung",
+   "fieldtype": "Link",
+   "label": "Người dùng",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "ban_quyen",
+   "fieldtype": "Link",
+   "label": "Bảng đề xuất",
+   "options": "Vagabond Bang Quyen",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sua_ngoai_le",
+   "fieldtype": "Check",
+   "label": "Ngoại lệ đã được sửa"
+  },
+  {
+   "fieldname": "kiem_nhiem",
+   "fieldtype": "Table",
+   "label": "Bộ phận kiêm nhiệm",
+   "options": "Vagabond Quyen Kiem Nhiem"
+  },
+  {
+   "fieldname": "ngoai_le",
+   "fieldtype": "Table",
+   "label": "Ngoại lệ theo người",
+   "options": "Vagabond Quyen Ngoai Le"
+  }
+ ],
+ "permissions": [],
+ "autoname": "field:nguoi_dung",
+ "track_changes": 1,
+ "actions": [],
+ "allow_rename": 0
+}

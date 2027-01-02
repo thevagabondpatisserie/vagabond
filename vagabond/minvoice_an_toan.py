@@ -245,6 +245,39 @@ TRUONG_MOI = {"Sales Invoice": [{
 }]}
 
 
+def nguoi_mua_theo_don(si, don):
+	"""Bốn ô người mua lấy từ khối Xuất hoá đơn của đơn ERP. THUẦN. None là không phải điền gì.
+
+	v1122: tờ nháp lập trước khi máy biết đọc khối này còn trống người mua; ghi sổ xong thì thành
+	"Bán cho người tiêu dùng" dù khách xin hoá đơn công ty. Hoá đơn điện tử đã ra thì không sửa lại
+	được, nên điền ở cửa cuối, trước khi gửi. Tên thật người ta đã điền thì giữ nguyên."""
+	if not ten_mac_dinh(si.get("vgb_xhd_ten")) or not (don or {}).get("invoice_info_list"):
+		return None
+	mst, ten, dia_chi, mail = hoa_don_vat.nguoi_mua_cua_don(don)
+	if ten_mac_dinh(ten) or hoa_don_vat.thieu_ten_rieng(ten):
+		raise ValueError("Khách xin hoá đơn công ty nhưng thông tin trên đơn chưa đủ. Mở khối Hoá đơn điện tử, "
+			"điền tên và mã số thuế người mua rồi xuất lại.")
+	return {"vgb_xhd_ten": ten[:140], "vgb_xhd_mst": mst, "vgb_xhd_dia_chi": dia_chi,
+		"vgb_xhd_email": mail or chuoi(si.get("vgb_xhd_email"))}
+
+
+def _dien_nguoi_mua_tu_don(si, luu=0):
+	from vagabond import cua_don
+
+	ma = chuoi(si.get("custom_pancake_id"))
+	if not cua_don.la_ma(ma) or not ten_mac_dinh(si.get("vgb_xhd_ten")):
+		return
+	try:
+		moi = nguoi_mua_theo_don(si, cua_don.doc(ma))
+	except ValueError as loi:
+		frappe.throw(str(loi))
+	if not moi:
+		return
+	si.update(moi)
+	if luu:
+		frappe.db.set_value("Sales Invoice", si.name, moi, update_modified=False)
+
+
 @frappe.whitelist()
 def kiem_goi(phieu, goi, giu_cho=0):
 	"""Kiểm payload; khi gửi thật lưu dấu trước HTTP để timeout không gửi đúp.
@@ -274,6 +307,7 @@ def kiem_goi(phieu, goi, giu_cho=0):
 		hddt_cho_xuat.chan_neu_con_ngay_cu(si)
 	except ValueError as loi:
 		frappe.throw(str(loi))
+	_dien_nguoi_mua_tu_don(si, luu=giu_cho)
 	try:
 		ma_gop = [x.strip() for x in str(
 			frappe.db.get_single_value("MInvoice Phat Hanh Settings", "ma_hang_gop") or ""

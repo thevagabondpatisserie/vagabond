@@ -1,0 +1,113 @@
+{
+ "actions": [],
+ "creation": "2027-01-01 03:00:00.000000",
+ "description": "Việc của từng bộ phận để mở bán một món mới. App tự ghi.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "tin",
+  "viec",
+  "bo_phan",
+  "phong",
+  "nguoi",
+  "han",
+  "xong_luc",
+  "xong_boi",
+  "may",
+  "bo",
+  "nhac_ngay"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "tin",
+   "fieldtype": "Data",
+   "label": "Thẻ món",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "viec",
+   "fieldtype": "Data",
+   "label": "Việc",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Data",
+   "label": "Bộ phận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phong",
+   "fieldtype": "Data",
+   "label": "Phòng ban",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Người phụ trách",
+   "read_only": 1
+  },
+  {
+   "fieldname": "han",
+   "fieldtype": "Date",
+   "label": "Hạn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xong_luc",
+   "fieldtype": "Datetime",
+   "label": "Xong lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xong_boi",
+   "fieldtype": "Data",
+   "label": "Người làm xong",
+   "read_only": 1
+  },
+  {
+   "fieldname": "may",
+   "fieldtype": "Check",
+   "label": "Hệ thống tự đánh dấu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bo",
+   "fieldtype": "Data",
+   "label": "Lý do không cần",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhac_ngay",
+   "fieldtype": "Date",
+   "label": "Ngày nhắc gần nhất",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 03:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Viec Mon Moi",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "autoname": "field:khoa",
+ "naming_rule": "By fieldname",
+ "in_create": 1
+}

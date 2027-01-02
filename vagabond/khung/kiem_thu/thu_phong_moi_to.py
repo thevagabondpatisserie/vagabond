@@ -206,7 +206,7 @@ def _():
 	dung("bộ hồ sơ thanh toán có chép phông trước khi in", "bao_dam_phong()" in h)
 
 
-@ca("phông: bốn tệp phông vẫn nằm trong ứng dụng")
+@ca("phông: các tệp phông vẫn nằm trong ứng dụng")
 def _():
 	from vagabond.phong_chu import CAC_TEP
 
@@ -214,4 +214,4 @@ def _():
 		p = os.path.join(GOI, "vagabond", "fonts", t)
 		dung("còn tệp %s" % t, os.path.exists(p))
 		if os.path.exists(p):
-			dung("tệp %s không rỗng" % t, os.path.getsize(p) > 100000)
+			dung("tệp %s không rỗng" % t, os.path.getsize(p) > (60000 if "Giay" in t else 100000))

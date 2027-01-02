@@ -129,12 +129,14 @@ class Hop:
 	def __init__(self, can, ton, da=None, si=None, hong_mon=None, hong_het=None):
 		self.can, self.ton, self.da = dict(can), dict(ton), dict(da or {})
 		self.si = D(name="HDB-26-10-00033", docstatus=1, vgb_tru_kho_ban=1, vgb_chua_tru_kho=1,
-			vgb_tru_bu="", company="CÔNG TY TNHH PATISSERIE VAGABOND")
+			vgb_tru_bu="", posting_date="2026-10-01", posting_time="10:10:00", company="CÔNG TY TNHH PATISSERIE VAGABOND")
 		self.si.update(si or {})
 		self.phieu, self.ghi, self.lui, self.diem_luu, self.khoa = [], [], [], [], []
+		self.dem = {}
 		self.hong_mon, self.hong_het = set(hong_mon or ()), hong_het
 
-	def lap_phieu(self, si, kho, tk632, lay, nguon):
+	def lap_phieu(self, si, kho, tk, lay, nguon):
+		self.tk = tk
 		if self.hong_het:
 			raise self.hong_het
 		if any(k[0] in self.hong_mon for k in lay):
@@ -157,8 +159,10 @@ class Hop:
 				patch.object(tb, "_kho_diem_ban", lambda si: KHO), \
 				patch.object(tb, "can_cua", lambda si, kho: dict(self.can)), \
 				patch.object(tb, "da_tru_cua", lambda ten: dict(self.da)), \
-				patch.object(tb, "_ton", lambda cap, khoa=False: {k: self.ton.get(k, 0) for k in cap}), \
+				patch.object(tb, "_ton", lambda cap, khoa=False: setattr(self, "ton_khoa", khoa) or {k: self.ton.get(k, 0) for k in cap}), \
 				patch.object(tb, "_lap_phieu", self.lap_phieu), \
+				patch("vagabond.moc_dem.dem_sau", lambda cap, luc: {k: v for k, v in self.dem.items() if k in cap}), \
+				patch.object(tb, "_cho_luot_dem", lambda luc: getattr(self, "cho", False)), \
 				patch.object(tb, "_ghi_hd", lambda si, gt: (self.ghi.append(("hd", dict(gt))), si.update(gt))), \
 				patch.object(tb, "now_datetime", lambda: "2026-10-01 14:20:00"), \
 				patch("vagabond.hach_toan_kho._kiem_cau_hinh", lambda kho, ct: "632 - Giá vốn hàng bán - TV"):
@@ -192,6 +196,36 @@ def _ve_hang():
 	la("ô Trừ bù", h.si.vgb_tru_bu, "Đủ")
 	la("chip màn hình", tb.trang_thai_kho(h.si), "da_tru_bu")
 	la("tồn D1 không âm", h.ton[B], 4.0)
+
+
+@ca("v1262 trừ bù: đơn tặng vào 64181, hoá đơn bán vào 632, chưa khai 64181 thì chờ chứ không ghi nhầm 632")
+def _tk_tang():
+	from vagabond import hang_tang_kho as tk
+	h = Hop({A: 1}, {A: 5})
+	h.chay()
+	la("bán", h.tk[:3], "632")
+	h = Hop({A: 1}, {A: 5}, si={"vgb_tang_so_cai": 1})
+	with patch.object(tk, "tk_gia_von", lambda kho, ct: "64181 - TV"):
+		h.chay()
+	la("tặng", (h.tk, h.si.vgb_chua_tru_kho), ("64181 - TV", 0))
+
+	def hong(kho, ct):
+		raise ValueError("chưa có 64181")
+	h = Hop({A: 1}, {A: 5}, si={"vgb_tang_so_cai": 1})
+	with patch.object(tk, "tk_gia_von", hong):
+		r = h.chay()
+	la("chưa khai thì chờ", (r["ok"], h.phieu, h.si.vgb_chua_tru_kho), (0, [], 1))
+
+
+@ca("v1262 dấu Chờ giá vốn của đơn tặng đi cùng dấu Chưa trừ kho, hoá đơn bán không bị đụng")
+def _cho_gia_von():
+	for tang, gt, mong in ((1, {"vgb_chua_tru_kho": 0}, 0), (1, {"vgb_chua_tru_kho": 1}, 1), (1, {"vgb_tru_bu": "Một phần"}, None),
+			(0, {"vgb_chua_tru_kho": 0}, None)):
+		si, ghi = D(name="HDB-X", vgb_tang_so_cai=tang), []
+		si.set = lambda k, v: None
+		with patch.object(tb.frappe, "db", NS(set_value=lambda dt, ten, g, **k: ghi.append(g))):
+			tb._ghi_hd(si, gt)
+		la("%s %s" % (tang, gt), ghi[0].get("vgb_tang_cho_gia_von"), mong)
 
 
 @ca("v550 kho vẫn chưa có gì: không lập phiếu, ô Trừ bù giữ nguyên, tờ vẫn chờ")
@@ -280,6 +314,7 @@ def _hook_nhap():
 	la("đúng hàm", a[0], "vagabond.tru_kho_bu.tru_bu_kho")
 	la("đúng kho", k["kho"], KHO)
 	la("gộp trùng", k.get("deduplicate"), True)
+	la("v1233 việc nặng đi hàng long, không chắn tin báo tiền ở hàng short", k.get("queue"), "long")
 
 
 @ca("v550 huỷ tay phiếu bù: hoá đơn về Chưa trừ kho, gắn Gỡ tay; huỷ theo hoá đơn thì không đụng")
@@ -314,7 +349,9 @@ def _dang_ky():
 	dung("huỷ phiếu kho giữ hook vận đơn", de["Stock Entry"]["on_cancel"][0] == "vagabond.van_don.dong_van_don_khi_huy_phieu")
 	for dt in ("Stock Entry", "Stock Reconciliation", "Purchase Receipt"):
 		dung("%s ghi sổ xếp trừ bù" % dt, "vagabond.tru_kho_bu.khi_nhap_kho" in de[dt]["on_submit"])
-	dung("nhịp mỗi giờ", "vagabond.tru_kho_bu.quet_moi_gio" in ns["scheduler_events"]["hourly"])
+	# v1233: đúng một nhịp, ở hàng long; nằm hàng default thì đầu giờ tin báo tiền cho quầy phải chờ nó xong.
+	for ham in ("vagabond.tru_kho_bu.quet_moi_gio", "vagabond.doi_soat_vendor.quet_moi_gio"):
+		la("nhịp mỗi giờ của %s" % ham, [k for k, v in ns["scheduler_events"].items() if k != "cron" and ham in v], ["hourly_long"])
 	tt = _doc("vagabond/truong_tu_them.py")
 	dung("ô mới dựng sau nhóm hach_toan_kho",
 		tt.index('_dung_nhom(hach_toan_kho.TRUONG_MOI') < tt.index('_dung_nhom(tru_kho_bu.TRUONG_MOI'))

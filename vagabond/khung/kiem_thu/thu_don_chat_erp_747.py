@@ -13,6 +13,7 @@ Dữ liệu giả cùng dạng, không đụng site.
 
 import datetime as dt
 import json
+import re
 import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, la, nem
@@ -106,7 +107,7 @@ def _chay_len_don(kho, ten, bat=1):
 	gan = []
 	with Moi(kho), um.patch.object(dce, "bat", lambda: bat), um.patch.object(dce, "lap_phieu_dat", lap_phieu), \
 			um.patch.object(dce, "khach_cua", lambda k, s, n: k or "KH-MOI"), \
-			um.patch.object(hd, "_sach", lambda p: (p, [])), um.patch.object(hd, "_them_gia", lambda x: x), \
+			um.patch.object(hd, "_sach", lambda p, *a: (p, [])), um.patch.object(hd, "_them_gia", lambda x, *a: x), \
 			um.patch.object(hd, "_gan_don", lambda d, ht, p, pid, did, phieu_dat=None: gan.append((d.name, pid, did, phieu_dat))), \
 			um.patch("vagabond.pickup.ds", lambda: [{"ma": "D1", "nhan": "Điểm D1"}], create=True), \
 			um.patch.object(frappe.db, "get_value", kho.get_value, create=True), \
@@ -145,7 +146,7 @@ def _len_don_chan():
 	la("thẻ lập phiếu đặt, không Pancake: " + str(r.get("loi", "")), (r.get("ok"), [x[2] for x in lap], gui), (1, ["the"], []))
 	_don(kho, "DHT-4", "Đang gửi")
 	r, lap, gui, _g = _chay_len_don(kho, "DHT-4")
-	dung("nháp đang ở Pancake: " + r.get("loi", ""), "đã gửi sang Pancake" in r.get("loi", "") and not lap and not gui)
+	dung("nháp đang ở Pancake: " + r.get("loi", ""), "đã gửi vào sổ đơn" in r.get("loi", "") and not lap and not gui)
 	_don(kho, "DHT-5", ngay="", khung_gio="")
 	r, lap, gui, _g = _chay_len_don(kho, "DHT-5")
 	dung("thiếu ngày và khung giờ báo một lượt", "Chưa chọn ngày nhận" in r.get("loi", "") and "Chưa chọn khung giờ" in r.get("loi", "") and not lap)
@@ -188,7 +189,9 @@ def _gui_qr_erp():
 				link_yeu_cau=lambda c, y: "https://order.thevagabondpatisserie.com/tt?m=" + y.ma_bam):
 		r = hd.gui_qr("DHT-7")
 	la("không xin QR Pancake", pancake, [])
-	la("link của yêu cầu", (r["link"], r["so_tien"], r["lech"]), ("https://order.thevagabondpatisserie.com/tt?m=ab12cd", 1175000, 0))
+	# v1085: một link cho cả đơn, tin gửi khách không còn mang link riêng của yêu cầu.
+	dung("link trang của đơn", re.fullmatch(r"https://order\.thevagabondpatisserie\.com/don-hang/CHT2612D0008-[2-9a-z]{8}", r["link"]) and r["link"] in gui[0])
+	la("số tiền", (r["so_tien"], r["lech"]), (1175000, 0))
 	dung("câu gửi có mã đơn CHT", gui and "CHT2612D0008" in gui[0])
 	dung("câu gửi không có số tài khoản", gui and not t.so_tai_khoan_trong(gui[0]))
 

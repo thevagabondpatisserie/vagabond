@@ -114,9 +114,9 @@ def _cua_ngo_btp():
 
 	ds = thu_cua_ngo.CUA_NGO.get("btp.py")
 	dung("có mục btp.py", bool(ds))
-	# v646: thêm luu_refill (ô Refill trên bảng kiểm bánh). v653: thêm lich_su_btp.
-	la("đủ chín tên", sorted(ds), sorted([
-		"bang_btp", "gieo_tu_kiem_banh", "lich_su_btp", "luu_btp", "luu_decor", "luu_refill", "quyen_btp",
+	# v646: thêm luu_refill (ô Refill trên bảng kiểm bánh). v653: thêm lich_su_btp. v1096: thêm luu_web_nhan_xa.
+	la("đủ mười tên", sorted(ds), sorted([
+		"bang_btp", "gieo_tu_kiem_banh", "lich_su_btp", "luu_btp", "luu_decor", "luu_refill", "luu_web_nhan_xa", "quyen_btp",
 		"them_ma_btp", "xoa_ma_btp",
 	]))
 

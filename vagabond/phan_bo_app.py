@@ -36,7 +36,7 @@ def _dinh_dang_tien(value):
     return nguyen + (("," + le) if le else "")
 
 
-def dang_giu_chi_tiet(tru_ho_so="", khoa=False, hoa_don=None):
+def dang_giu_chi_tiet(tru_ho_so="", khoa=False, hoa_don=None, cong_ty=None):
     import frappe
     co_loc_hoa_don = hoa_don is not None
     hoa_don = tuple(sorted(set(hoa_don or ())))
@@ -45,6 +45,13 @@ def dang_giu_chi_tiet(tru_ho_so="", khoa=False, hoa_don=None):
     # Đọc từng dòng để không dựa vào aggregate snapshot sau lúc chờ khóa.
     dieu_kien_hd = " and d.hoa_don in %s" if co_loc_hoa_don else ""
     tham_so = (GIU, tru_ho_so, hoa_don) if co_loc_hoa_don else (GIU, tru_ho_so)
+    if cong_ty is not None:
+        from vagabond.ho_so_tt import _ma_doc_cong_ty
+        hop_le = _ma_doc_cong_ty(cong_ty)
+        if not hop_le:
+            return {}
+        dieu_kien_hd += " and p.name in %s"
+        tham_so += (tuple(hop_le),)
     rows = frappe.db.sql("""select d.hoa_don, d.so_tien, p.name, p.ma
         from `tabVagabond Ho So TT Dong` d
         join `tabVagabond Ho So TT` p on p.name=d.parent
@@ -58,8 +65,8 @@ def dang_giu_chi_tiet(tru_ho_so="", khoa=False, hoa_don=None):
         da_chi = frappe.db.sql("""select pe.vgb_ho_so_tt, r.reference_name, r.allocated_amount
             from `tabPayment Entry Reference` r join `tabPayment Entry` pe on pe.name=r.parent
             where pe.docstatus=1 and pe.vgb_ho_so_tt in %s
-            and r.reference_doctype='Purchase Invoice'""" + (" for update" if khoa else ""),
-            (tuple(sorted({k[0] for k in theo_app})),), as_dict=True)
+            and r.reference_doctype='Purchase Invoice'""" + (" and pe.company=%s" if cong_ty is not None else "") + (" for update" if khoa else ""),
+            (tuple(sorted({k[0] for k in theo_app})),) + ((cong_ty,) if cong_ty is not None else ()), as_dict=True)
         chi_muc = {(key[0], key[2]): key for key in theo_app}
         for r in da_chi:
             key = chi_muc.get((r.vgb_ho_so_tt, r.reference_name))
@@ -69,8 +76,8 @@ def dang_giu_chi_tiet(tru_ho_so="", khoa=False, hoa_don=None):
         can = frappe.db.sql("""select j.vgb_ho_so_tt, d.reference_name, d.debit_in_account_currency
             from `tabJournal Entry Account` d join `tabJournal Entry` j on j.name=d.parent
             where j.docstatus=1 and j.vgb_ho_so_tt in %s
-            and d.reference_type='Purchase Invoice'""" + (" for update" if khoa else ""),
-            (tuple(sorted({k[0] for k in theo_app})),), as_dict=True)
+            and d.reference_type='Purchase Invoice'""" + (" and j.company=%s" if cong_ty is not None else "") + (" for update" if khoa else ""),
+            (tuple(sorted({k[0] for k in theo_app})),) + ((cong_ty,) if cong_ty is not None else ()), as_dict=True)
         for r in can:
             key = chi_muc.get((r.vgb_ho_so_tt, r.reference_name))
             if key:

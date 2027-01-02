@@ -70,7 +70,7 @@ CAU_HOI_TV = (
 DT_HO_SO = "Vagabond Ho So CRM"
 VI_LICH_SU = 20      # số mã đã dùng/hết hạn/đã huỷ hiện trong Ví quà
 VI_CON_TOI_DA = 200  # trần an toàn cho mã chưa dùng của một khách
-COT_TV = ("ten_goi", "email_khach", "so_thich", "anh_dai_dien", "anh_mau", "dy_zalo", "qua_chao_mung")
+COT_TV = ("ten_goi", "email_khach", "so_thich", "anh_dai_dien", "anh_mau", "dy_zalo", "qua_chao_mung", "kenh_nhac_sn")
 
 
 # ------------------------------------------------------------------ THUẦN
@@ -166,6 +166,13 @@ def hien_sinh_nhat(v):
 		except ValueError:
 			return {"ngay": "", "thang": "", "nam": ""}
 	return {"ngay": v.day, "thang": v.month, "nam": "" if v.year == NAM_AN else v.year}
+
+
+def kenh_nhac(v):
+	"""Kênh khách chọn để nhận nhắc sinh nhật; lạ hay trống thì là Zalo như trước. THUẦN."""
+	from vagabond.nhac_sinh_nhat_thuan import kenh
+
+	return kenh(v)
 
 
 def chuan_email(s):
@@ -323,14 +330,16 @@ def _mo_ta_ma(km_cache, ctkm):
 
 	if ctkm not in km_cache:
 		km_cache[ctkm] = frappe.db.get_value("Vagabond CTKM", ctkm,
-			["name", "ten", "kieu_giam", "gia_tri", "hd_toi_thieu"], as_dict=True) or {}
+			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu", "qr_tu_luc", "hc_tu_ngay", "vi_phat", "doi_tuong"], as_dict=True) or {}
 	return mo_ta_uu_dai(km_cache[ctkm])
 
 
 def _vi(khach, hom_nay):
 	from vagabond.zalo_kich_ban import ngay_vn
 
-	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung"]
+	from vagabond import khuyen_mai, qua_qr
+
+	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung", "mon_hua", "gui_cho", "chi_nguoi_nhan"]
 	# Mã CHƯA DÙNG lấy riêng, không cắt theo 20 mã mới nhất: khách nhiều mã
 	# đã dùng hay đã huỷ (tin Zalo thử lại phát rồi huỷ) không được đẩy mã còn
 	# hạn ra khỏi ví (Codex PR #517 vòng 11). Chỉ phần lịch sử bị giới hạn.
@@ -340,11 +349,18 @@ def _vi(khach, hom_nay):
 		fields=cot, order_by="creation desc", limit_page_length=VI_LICH_SU)
 	ds = list(con) + list(cu)
 	km, ra = {}, []
+	si = _la_khach_si(khach)
 	for v in ds:
 		ten_ud, dk = _mo_ta_ma(km, v.ctkm)
+		if si and v.trang_thai == "Chua dung" and khuyen_mai.la_qua_thanh_vien(km[v.ctkm], v) and not khuyen_mai.cai_dich_danh(km[v.ctkm]):
+			continue  # v1287: quầy sẽ từ chối mã này, đừng bày ra ví
 		ra.append({"ma": v.ma, "ten": v.ten_ctkm or "", "uu_dai": ten_ud, "dieu_kien": dk,
 			"han": ngay_vn(v.han_dung) if v.han_dung else "", "trang_thai": trang_thai_voucher(v, hom_nay),
 			"ngay_dung": ngay_vn(v.ngay_dung) if v.ngay_dung else ""})
+		# v1218: quà là món thì khách tự chọn dùng cho đơn kế tiếp, hệ thống tự đưa món vào đơn.
+		if qua_qr.chon_duoc(km.get(v.ctkm)):
+			ra[-1].update(mon=qua_qr.anh_ten_mon(v.ctkm, v.mon_hua), chon=1 if qua_qr.con_chon(v.chon_dung) else 0,
+				hieu="passeport" if km[v.ctkm].get("hc_tu_ngay") else "cadeau" if km[v.ctkm].get("qr_tu_luc") else "")
 	# Dùng được lên đầu, rồi sắp mở/đã dùng.
 	thu_tu = {"dung_duoc": 0, "da_dung": 1, "het_han": 2, "da_huy": 3}
 	ra.sort(key=lambda x: thu_tu.get(x["trang_thai"], 9))
@@ -457,11 +473,77 @@ def toi():
 		'don_loi':ls['loi'], 'don_chua_mo':ls['chua_mo'], 'co_ho_so':bool(kh)}
 	ra.update(_phan_moi(kh, noi_dia))
 	ra['the_le'] = _the_le(kh.get('name'))
+	ra['sinh_nhat'] = _khoi_sinh_nhat(kh)
+	if kh:  # v1219: dấu và mốc của Hộ chiếu bánh, đếm từ hoá đơn thật
+		from vagabond import ho_chieu
+
+		ra['ho_chieu'] = ho_chieu.cho_trang(kh['name'])
 	# v658: hạng không được dùng điểm (diem_web.HANG_CAM_TIEU, cùng luật quầy và
 	# web) thì khối điểm trên trang không mời "Đặt bánh và dùng điểm".
 	from vagabond.diem_web import HANG_CAM_TIEU
 	ra['diem_dung_duoc'] = 0 if str((hang or {}).get('ten_hang') or kh.get('vgb_hang') or '').strip().upper() in HANG_CAM_TIEU else 1
+	if kh and _la_khach_si(kh['name']):
+		ra.update(hang=None, diem_dung_duoc=0)
 	return ra
+
+
+def _khoi_sinh_nhat(kh, nguoi=0, ngan_sach=0):
+	"""v1220: khối Sinh nhật sắp tới. Đọc hỏng thì ẩn khối, không làm hỏng trang thành viên."""
+	if not (kh or {}).get('name'):
+		return None
+	try:
+		from vagabond import nhac_sinh_nhat
+
+		return nhac_sinh_nhat.cho_trang(kh['name'], kh.get('vgb_sinh_nhat'), nguoi, ngan_sach)
+	except Exception:
+		frappe.log_error(title="Trang thành viên: gợi ý bánh sinh nhật", message=frappe.get_traceback())
+		return None
+
+
+@frappe.whitelist(allow_guest=True)
+@rate_limit(limit=60, seconds=600)
+def goi_y_sinh_nhat(nguoi=0, ngan_sach=0):
+	"""v1220: gợi ý bánh sinh nhật theo số người và ngân sách. Khách lấy theo phiên, không nhận mã khách từ trình duyệt."""
+	_khong_cache()
+	so = _so_phien()
+	if not so:
+		return {'ok':0,'ly_do':'chua_dang_nhap'}
+	kh, ly = _khach_cua_so(_dn()._sdt_noi_dia(so))
+	if ly:
+		return {'ok':0,'ly_do':ly}
+	return {'ok':1, 'sinh_nhat':_khoi_sinh_nhat(kh, nguoi, ngan_sach)}
+
+
+def _doi_ngay_nhac(viec):
+	"""Khách lấy theo phiên đã xác thực, không nhận mã khách từ trình duyệt. `viec(khách)` trả mã lỗi, rỗng là xong."""
+	_khong_cache()
+	so = _so_phien()
+	if not so:
+		return {'ok':0,'ly_do':'chua_dang_nhap'}
+	kh, ly = _khach_cua_so(_dn()._sdt_noi_dia(so))
+	ly = ly or ('can_doi_chieu' if not kh else viec(kh['name']))
+	if ly:
+		return {'ok':0,'ly_do':ly}
+	frappe.db.commit()
+	return {'ok':1, 'sinh_nhat':_khoi_sinh_nhat(kh)}
+
+
+@frappe.whitelist(allow_guest=True, methods=['POST'])
+@rate_limit(limit=30, seconds=600)
+def them_ngay_nhac(ngay=None, thang=None, ten=None):
+	"""v1225: khách thêm một ngày để được nhắc đặt bánh mỗi năm."""
+	from vagabond import nhac_sinh_nhat
+
+	return _doi_ngay_nhac(lambda k: nhac_sinh_nhat.them_ngay(k, ngay, thang, ten))
+
+
+@frappe.whitelist(allow_guest=True, methods=['POST'])
+@rate_limit(limit=30, seconds=600)
+def bo_ngay_nhac(ma=None):
+	"""v1225: khách bỏ một ngày của chính mình."""
+	from vagabond import nhac_sinh_nhat
+
+	return _doi_ngay_nhac(lambda k: nhac_sinh_nhat.bo_ngay(k, ma))
 
 
 def _lich_su(khach, noi_dia, bat_dau=0):
@@ -543,21 +625,25 @@ def _phan_moi(kh, noi_dia):
 	if not kh:
 		hs = muc_ho_so({})
 		return {"ho_so": {"ten": "", "sinh_nhat": hien_sinh_nhat(None), "email": "", "so_thich": [], "dong_y_zalo": 0,
-			"anh_mau": ""}, "anh": "", "muc": hs, "vi": [], "qua": qua, "tien_do": None, "ma_tv": "", "tu_nam": "", "tu_thang": ""}
+			"anh_mau": "", "kenh_nhac": "Zalo"}, "anh": "", "muc": hs, "vi": [], "qua": qua, "tien_do": None, "ma_tv": "", "tu_nam": "", "tu_thang": ""}
 	tv = _ho_so_tv(kh["name"])
 	so_thich = chuan_so_thich(tv.get("so_thich"))
 	anh = _anh_data_url(tv.get("anh_dai_dien"))
 	ho_so = {"ten": tv.get("ten_goi") or ten_that(kh.get("customer_name")), "sinh_nhat": hien_sinh_nhat(kh.get("vgb_sinh_nhat")),
 		"email": tv.get("email_khach") or "", "so_thich": so_thich,
 		"dong_y_zalo": 1 if (tv.get("dy_zalo") or "") == "Đồng ý" else 0,
-		"anh_mau": tv.get("anh_mau") if tv.get("anh_mau") in ANH_MAU else ""}
+		"anh_mau": tv.get("anh_mau") if tv.get("anh_mau") in ANH_MAU else "", "kenh_nhac": kenh_nhac(tv.get("kenh_nhac_sn"))}
 	muc = muc_ho_so({"ten": tv.get("ten_goi") or "", "sinh_nhat": kh.get("vgb_sinh_nhat"), "dong_y": ho_so["dong_y_zalo"],
 		"anh": anh or ho_so["anh_mau"], "so_thich": so_thich})
 	vi = _vi(kh["name"], hn)
 	if _qua_da_cap(kh["name"], noi_dia, tv.get("qua_chao_mung")):
 		qua["da_nhan"] = 1
+	si = _la_khach_si(kh["name"])
+	if si:
+		# mo 0, da_nhan 1: trang không mời nhận quà chào mừng hay quà sinh nhật theo hạng.
+		qua.update(mo=0, da_nhan=1)
 	tao = kh.get("creation")
-	return {"ho_so": ho_so, "anh": anh, "muc": muc, "vi": vi, "qua": qua, "tien_do": _tien_do(kh["name"]),
+	return {"ho_so": ho_so, "anh": anh, "muc": muc, "vi": vi, "qua": qua, "tien_do": None if si else _tien_do(kh["name"]),
 		"vi_cho": len(vi_du_dieu_kien(kh, noi_dia, hn)),
 		"ma_tv": kh["name"], "tu_nam": str(tao)[:4] if tao else "", "tu_thang": thang_nam(tao)}
 
@@ -741,6 +827,8 @@ def luu_ho_so(dat=None):
 
 	crm._ho_so(khach, tao=True)
 	v = {"ten_goi": ten, "email_khach": email, "so_thich": json.dumps(chuan_so_thich(dat.get("so_thich")))}
+	if dat.get("kenh_nhac") is not None:  # lời gọi không gửi ô này (bước nhận quà) thì giữ nguyên lựa chọn cũ
+		v["kenh_nhac_sn"] = kenh_nhac(dat["kenh_nhac"])
 	if anh_mau:
 		cu = _ho_so_tv(khach).get("anh_dai_dien")
 		_xoa_anh(cu)
@@ -834,6 +922,8 @@ def nhan_qua(quay=None):
 	if ly or not kh:
 		return {'ok':0, 'ly_do':ly or 'ho_so_thieu', 'thieu':[] if ly else ['ten', 'sinh_nhat', 'dong_y']}
 	khach = kh["name"]
+	if _la_khach_si(khach):
+		return {'ok':0, 'ly_do':'khach_si'}
 	crm._ho_so(khach, tao=True)
 	frappe.db.sql("select name from `tabVagabond Ho So CRM` where name = %s for update", (khach,))
 	tv = _ho_so_tv(khach)
@@ -976,6 +1066,12 @@ LY_VI = {
 }
 
 
+def _la_khach_si(khach):
+	from vagabond.gia_si_don import khach_si
+
+	return khach_si(khach)
+
+
 def xet_vi(km, khach, sinh_nhat, sdt, hom_nay, la_nv=None):
 	"""Khách có đủ điều kiện nhận mã Ví quà của chương trình hôm nay không,
 	CHƯA xét đã nhận trong kỳ. Trả (hạn mã, lý do). Một nguồn cho trang thành
@@ -1059,6 +1155,10 @@ def cap_vi_tv():
 			"sdt": noi_dia, "danh_cho": khach, "gui_cho": "Ví quà thành viên", "chi_nguoi_nhan": 1}).insert(ignore_permissions=True)
 		moi.append({"ma": ma, "ten": km.ten or "", "uu_dai": mo_ta_uu_dai(km)[0], "han": ngay_vn(han)})
 	frappe.db.commit()
+	# v1219: đủ dấu hộ chiếu thì quà vào ví ngay lúc mở trang, không đợi lượt quét. Lỗi ở đây không làm mất mã vừa cấp ở trên.
+	from vagabond import ho_chieu, qua_qr
+
+	moi += qua_qr._an_toan(ho_chieu.xet_lai, khach) or []
 	return {'ok':1, 'moi':moi}
 
 

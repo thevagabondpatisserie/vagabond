@@ -15,6 +15,7 @@ from datetime import datetime
 
 import frappe
 
+from vagabond import ghi_moc
 from vagabond import suc_khoe_thuan as T
 
 DT = "Vagabond Su Co He Thong"
@@ -56,6 +57,15 @@ def _nguon_hen_gio(bay_gio):
 	return [T.quan_sat("hen_gio", T.ON)]
 
 
+def _moc_ban():
+	"""Lúc cập nhật app gần nhất: giờ ghi dòng dong_bo_cau_truc cuối cùng trong Patch Log (mỗi bản phát hành có một dòng).
+	Không đọc được thì None: mọi lỗi coi là của bản đang chạy."""
+	try:
+		return _dt(frappe.db.sql("select max(creation) from `tabPatch Log` where patch like 'vagabond.patches.dong_bo_cau_truc%%' and ifnull(skipped, 0)=0", ())[0][0])
+	except Exception:
+		return None
+
+
 O_VIEC = ["name", "method", "frequency", "cron_format", "stopped", "last_execution", "creation"]
 
 
@@ -82,13 +92,16 @@ def _doc_nhat_ky(bay_gio, chi_ten=None):
 	return ra
 
 
-def _nguon_tac_vu(bay_gio, viec=None, nhat_ky=None, chi_ten=None):
+def _nguon_tac_vu(bay_gio, viec=None, nhat_ky=None, chi_ten=None, moc_ban=None):
 	"""Tác vụ nền của app vagabond. viec, nhat_ky (ca kiểm): thay cho bảng thật; chi_ten (ca bench):
 	chỉ đọc các tác vụ và nhật ký của ca.
 
 	Mỗi tác vụ chưa kiểm được (lịch đọc không ra, chưa chạy mà còn trong thời gian chờ) giữ một quan
 	sát thiếu nguồn mang đúng phạm vi của nó: sự cố cũ của tác vụ đó không bị tự đóng khi chưa có
-	bằng chứng phục hồi, và nguồn không được tô xanh (Codex #798)."""
+	bằng chứng phục hồi, và nguồn không được tô xanh (Codex #798).
+
+	v1229 moc_ban: vừa cập nhật app thì site đứng vài phút, lịch nào cũng trễ một nhịp (22, 27, 28, 29/12 mỗi lần deploy
+	mở vài sự cố rồi tự đóng sau 5 phút). Trong lúc đó coi là chưa kiểm được, không mở sự cố mới."""
 	if viec is None:
 		try:
 			viec = _doc_viec(chi_ten)
@@ -113,6 +126,8 @@ def _nguon_tac_vu(bay_gio, viec=None, nhat_ky=None, chi_ten=None):
 		v["last_execution"] = _dt(v.get("last_execution"))
 		v["creation"] = _dt(v.get("creation"))
 		tt = T.danh_gia_tac_vu(v, bay_gio)
+		if tt == T.CU and T.vua_cap_nhat(moc_ban, bay_gio) and not T.hong_chua_xong(v):
+			tt = T.THIEU_NGUON
 		ten = str(v.get("method") or "").replace("vagabond.", "", 1)
 		if tt in (T.THIEU_NGUON, T.THIEU_QUYEN):
 			ra.append(T.quan_sat("tac_vu_nen", tt, pham_vi=ten))
@@ -144,7 +159,7 @@ def _doc_loi(bay_gio, tien_to=None):
 	return frappe.db.sql(sql + " order by creation desc limit 5000", tham)
 
 
-def _nguon_loi_lap(bay_gio, dong=None, tien_to=None):
+def _nguon_loi_lap(bay_gio, dong=None, tien_to=None, moc_ban=None):
 	if dong is None:
 		try:
 			dong = _doc_loi(bay_gio, tien_to)
@@ -152,13 +167,17 @@ def _nguon_loi_lap(bay_gio, dong=None, tien_to=None):
 			return [T.quan_sat("loi_lap", T.THIEU_QUYEN)]
 		except Exception:
 			return [T.quan_sat("loi_lap", T.THIEU_NGUON)]
-	nhom = T.gom_loi_lap([(r[0], _dt(r[1])) for r in dong])
+	nhom = T.gom_loi_lap([(r[0], _dt(r[1])) for r in dong], moc_ban=moc_ban)
 	if not nhom:
 		return [T.quan_sat("loi_lap", T.ON)]
-	return [T.quan_sat("loi_lap", T.LOI, pham_vi=n, nguyen_nhan=n, muc=T.muc_loi_lap(x["so"], x.get("gian")), so=x["so"],
-		anh_huong=T.cau_nhom(n, ("Một lỗi vẫn đang lặp (máy ghi thưa lại, %d dòng trong 24 giờ)." % x["so"]) if x.get("gian")
-			else "Một lỗi lặp %d lần trong 24 giờ." % x["so"]),
-		hanh_dong="Báo kỹ thuật đọc Error Log theo mã bên dưới; không xoá log.") for n, x in sorted(nhom.items())]
+	ra = []
+	for n, x in sorted(nhom.items()):
+		muc, anh_huong, hanh_dong = T.loi_lap(n, x)
+		tt = T.cho_ai(x, muc)
+		if tt == T.THEO_DOI:
+			hanh_dong = "%s Chưa lặp lại từ lúc cập nhật app %s; qua 24 giờ thì máy tự đóng." % (T.KHONG_VIEC, T._gio(moc_ban))
+		ra.append(T.quan_sat("loi_lap", tt, pham_vi=n, nguyen_nhan=n, muc=muc, so=x["so"], anh_huong=anh_huong, hanh_dong=hanh_dong))
+	return ra
 
 
 def _nguon_ai(bay_gio, tom_tat=None):
@@ -209,7 +228,7 @@ def _nguon_ton_banh_cu(bay_gio, dong=None):
 	"""Dòng tồn dương của bánh tươi và ngày nhập xuất cuối ở kho đó (chỉ đọc)."""
 	if dong is None:
 		try:
-			dong = frappe.db.sql("""select b.item_code ma, b.warehouse kho, b.actual_qty sl, b.stock_value gt,
+			dong = frappe.db.sql("""select b.item_code ma, i.item_name ten, b.warehouse kho, b.actual_qty sl, b.stock_value gt,
 				(select max(s.posting_date) from `tabStock Ledger Entry` s where s.item_code=b.item_code
 					and s.warehouse=b.warehouse and s.is_cancelled=0) cuoi
 				from `tabBin` b join `tabItem` i on i.name=b.item_code
@@ -221,11 +240,12 @@ def _nguon_ton_banh_cu(bay_gio, dong=None):
 
 def doc_nguon(bay_gio, gia=None):
 	"""Mọi quan sát của một lượt. gia (ca kiểm): {nguồn: dữ liệu giả} thay cho đọc site."""
+	moc_ban = gia.get("moc_ban") if gia else _moc_ban()
 	gia = gia or {}
 	ra = []
 	ra += gia["hen_gio"] if "hen_gio" in gia else _nguon_hen_gio(bay_gio)
-	ra += _nguon_tac_vu(bay_gio, gia.get("tac_vu"), gia.get("nhat_ky", {} if "tac_vu" in gia else None))
-	ra += _nguon_loi_lap(bay_gio, gia.get("loi"))
+	ra += _nguon_tac_vu(bay_gio, gia.get("tac_vu"), gia.get("nhat_ky", {} if "tac_vu" in gia else None), moc_ban=moc_ban)
+	ra += _nguon_loi_lap(bay_gio, gia.get("loi"), moc_ban=moc_ban)
 	ra += _nguon_ai(bay_gio, gia.get("ai"))
 	ra += _nguon_sao_luu(bay_gio, gia.get("sao_luu"))
 	ra += _nguon_ton_banh_cu(bay_gio, gia.get("ton_banh_cu", [] if gia else None))
@@ -313,8 +333,8 @@ def quet(gia=None, bay_gio=None):
 		qs = doc_nguon(bay_gio, gia)
 		kq = ap_luot(qs, bay_gio)
 		tt = T.tom_nguon(qs)
-		frappe.db.set_global(G_NGUON, json.dumps(tt))
-		frappe.db.set_global(G_LAN_QUET, str(bay_gio)[:19])
+		ghi_moc.ghi(G_NGUON, json.dumps(tt))
+		ghi_moc.ghi(G_LAN_QUET, str(bay_gio)[:19])
 		kq["nguon"] = tt
 		return kq
 	finally:
@@ -359,5 +379,5 @@ def da_xem():
 	# sau (sau một lượt quét mới) mới gắn Mới lại (Codex #798).
 	bay_gio = _bay_gio()
 	if _nguon_hen_gio(bay_gio)[0]["tt"] == T.LOI:
-		frappe.db.set_global(G_HEN_GIO_XEM, str(bay_gio)[:19])
+		ghi_moc.ghi(G_HEN_GIO_XEM, str(bay_gio)[:19])
 	return cho_man(bay_gio)

@@ -5,10 +5,10 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-30 00:30:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
+ "description": "Cài đặt Madeleine (Chat tư vấn khách): kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
  "permissions": [
   {
    "role": "System Manager",
@@ -37,18 +37,28 @@
   "sb_kenh",
   "fb_nhan",
   "ig_nhan",
+  "fbso_nhan",
+  "igso_nhan",
   "tt_nhan",
   "zl_nhan",
+  "zcn_nhan",
+  "zcr_nhan",
   "wa_nhan",
   "cb_kenh",
   "fb_gui",
   "ig_gui",
+  "fbso_gui",
+  "igso_gui",
   "tt_gui",
   "zl_gui",
+  "zcn_gui",
+  "zcr_gui",
   "wa_gui",
   "sb_meta",
   "meta_verify_token",
   "meta_app_secret",
+  "so_fb_trang",
+  "so_ig_trang",
   "sb_pancake",
   "fb_nguon",
   "pc_fb_trang",
@@ -66,6 +76,17 @@
   "pc_tt_ma",
   "pc_tt_tu",
   "pc_tt_moc",
+  "cb_pancake_zcn",
+  "pc_zcn_trang",
+  "pc_zcn_ma",
+  "pc_zcn_tu",
+  "pc_zcn_moc",
+  "cb_pancake_zcr",
+  "zcr_chu",
+  "pc_zcr_trang",
+  "pc_zcr_ma",
+  "pc_zcr_tu",
+  "pc_zcr_moc",
   "sb_tro_ly",
   "tro_ly_bat",
   "che_do",
@@ -82,13 +103,14 @@
   "so_tay_muc",
   "chu_de_tu_gui_them",
   "tin_tu_dong",
+  "nhan_lai",
   "form_khach"
  ],
  "fields": [
   {
    "fieldname": "bat",
    "fieldtype": "Check",
-   "label": "Bật Chat tư vấn khách",
+   "label": "Bật Madeleine",
    "description": "Tắt thì hệ thống không ghi tin mới từ các kênh."
   },
   {
@@ -127,7 +149,7 @@
   {
    "fieldname": "sua_don_pancake",
    "fieldtype": "Check",
-   "label": "Cập nhật đơn Pancake từ Chat tư vấn",
+   "label": "Cập nhật đơn Pancake từ Madeleine",
    "description": "Bật: nút Sửa đơn sửa thẳng đơn Pancake cùng mã (món, ngày giờ, địa chỉ, phí giao), đọc lại đơn để chắc Pancake đã nhận. Thử trên một đơn thử trước khi bật. Tắt: đơn Pancake sửa trên Pancake POS; đơn ERP vẫn sửa được."
   },
   {
@@ -153,6 +175,16 @@
    "label": "Nhận tin Instagram"
   },
   {
+   "fieldname": "fbso_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Facebook Sonneto"
+  },
+  {
+   "fieldname": "igso_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Instagram Sonneto"
+  },
+  {
    "fieldname": "tt_nhan",
    "fieldtype": "Check",
    "label": "Nhận tin TikTok"
@@ -161,6 +193,16 @@
    "fieldname": "zl_nhan",
    "fieldtype": "Check",
    "label": "Nhận tin Zalo OA"
+  },
+  {
+   "fieldname": "zcn_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Zalo cá nhân"
+  },
+  {
+   "fieldname": "zcr_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Zalo riêng"
   },
   {
    "fieldname": "wa_nhan",
@@ -182,6 +224,16 @@
    "label": "Trả lời Instagram từ hệ thống"
   },
   {
+   "fieldname": "fbso_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Facebook Sonneto từ hệ thống"
+  },
+  {
+   "fieldname": "igso_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Instagram Sonneto từ hệ thống"
+  },
+  {
    "fieldname": "tt_gui",
    "fieldtype": "Check",
    "label": "Trả lời TikTok từ hệ thống"
@@ -190,6 +242,16 @@
    "fieldname": "zl_gui",
    "fieldtype": "Check",
    "label": "Trả lời Zalo OA từ hệ thống"
+  },
+  {
+   "fieldname": "zcn_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Zalo cá nhân từ hệ thống"
+  },
+  {
+   "fieldname": "zcr_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Zalo riêng từ hệ thống"
   },
   {
    "fieldname": "wa_gui",
@@ -212,6 +274,20 @@
    "fieldtype": "Password",
    "label": "App Secret của ứng dụng Meta",
    "description": "Để trống thì dùng App Secret của mục WhatsApp (cùng một ứng dụng Meta)."
+  },
+  {
+   "fieldname": "so_fb_trang",
+   "fieldtype": "Data",
+   "label": "Mã Trang Facebook Sonneto nhận tin",
+   "read_only": 1,
+   "description": "Máy tự ghi khi bấm Đăng ký nhận tin Trang Sonneto ở mục Kết nối kênh của Madeleine."
+  },
+  {
+   "fieldname": "so_ig_trang",
+   "fieldtype": "Data",
+   "label": "Mã tài khoản Instagram Sonneto nhận tin",
+   "read_only": 1,
+   "description": "Máy tự ghi cùng lúc với Mã Trang Facebook Sonneto."
   },
   {
    "fieldname": "sb_pancake",
@@ -319,6 +395,73 @@
    "read_only": 1
   },
   {
+   "fieldname": "cb_pancake_zcn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pc_zcn_trang",
+   "fieldtype": "Data",
+   "label": "Mã trang Zalo cá nhân trên Pancake"
+  },
+  {
+   "fieldname": "pc_zcn_ma",
+   "fieldtype": "Password",
+   "length": 2000,
+   "label": "Mã truy cập trang Zalo cá nhân trên Pancake",
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ, ô Public API access token. Quản trị trang tự dán."
+  },
+  {
+   "fieldname": "pc_zcn_tu",
+   "fieldtype": "Int",
+   "label": "Zalo cá nhân: nhận tin Pancake từ (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pc_zcn_moc",
+   "fieldtype": "Int",
+   "label": "Zalo cá nhân: mốc đã đọc Pancake (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_pancake_zcr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "zcr_chu",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Chủ Zalo riêng",
+   "description": "Chỉ tài khoản này xem và trả lời được tin của Zalo riêng."
+  },
+  {
+   "fieldname": "pc_zcr_trang",
+   "fieldtype": "Data",
+   "label": "Mã trang Zalo riêng trên Pancake"
+  },
+  {
+   "fieldname": "pc_zcr_ma",
+   "fieldtype": "Password",
+   "length": 4000,
+   "label": "Mã truy cập trang Zalo riêng trên Pancake",
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ, ô Public API access token. Chủ số Zalo hoặc quản trị trang tự dán. Lưu dạng mã hoá, không đọc lại được."
+  },
+  {
+   "fieldname": "pc_zcr_tu",
+   "fieldtype": "Int",
+   "label": "Zalo riêng: nhận tin Pancake từ (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pc_zcr_moc",
+   "fieldtype": "Int",
+   "label": "Zalo riêng: mốc đã đọc Pancake (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "sb_tro_ly",
    "fieldtype": "Section Break",
    "label": "Trợ lý trả lời khách"
@@ -412,7 +555,14 @@
    "fieldtype": "Long Text",
    "label": "Tin tự động gửi khách",
    "read_only": 1,
-   "description": "Chữ mẫu, công tắc từng tin và link đánh giá Google của từng cửa hàng. Sửa ở app: Chat tư vấn khách, bánh răng, mục Tin tự động gửi khách."
+   "description": "Chữ mẫu, công tắc từng tin và link đánh giá Google của từng cửa hàng. Sửa ở app: Madeleine, bánh răng, mục Tin tự động gửi khách."
+  },
+  {
+   "fieldname": "nhan_lai",
+   "fieldtype": "Long Text",
+   "label": "Nhắn lại khách hỏi dở",
+   "read_only": 1,
+   "description": "Công tắc và chữ mẫu từng nhóm. Sửa ở app: Madeleine, bánh răng, mục Nhắn lại khách hỏi dở."
   },
   {
    "fieldname": "form_khach",
@@ -420,7 +570,7 @@
    "fieldtype": "Long Text",
    "label": "Form đặt bánh gửi khách",
    "read_only": 1,
-   "description": "Tiêu đề, lời dặn, hạn link và các ô hiện trên form khách tự điền. Sửa ở app: Chat tư vấn khách, bánh răng, mục Form đặt bánh gửi khách."
+   "description": "Tiêu đề, lời dặn, hạn link và các ô hiện trên form khách tự điền. Sửa ở app: Madeleine, bánh răng, mục Form đặt bánh gửi khách."
   }
  ],
  "issingle": 1

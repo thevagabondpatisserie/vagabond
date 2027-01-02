@@ -3,8 +3,8 @@
 
 Nhân viên mời người quen đặt bánh trên web hoặc gọi món tại bàn. Khách gõ
 SỐ ĐIỆN THOẠI của nhân viên đó vào ô "Mã giới thiệu". Đơn ghi sổ hoá đơn xong
-thì nhân viên được hoa hồng, cuối tháng cộng vào phiếu KPI tháng có sẵn rồi đi
-Đề nghị chi như hoa hồng doanh số.
+thì nhân viên được hoa hồng, cuối tháng cộng vào phiếu KPI tháng có sẵn rồi vào
+bảng lương như hoa hồng doanh số.
 
 Những điều anh Việt chốt, và chỗ mỗi điều được giữ trong tệp này:
 
@@ -149,7 +149,7 @@ TRUONG_MOI = {
 		{"fieldname": O_KPI_HH, "label": "Hoa hồng giới thiệu (cộng thêm)", "fieldtype": "Currency",
 			"insert_after": "bi_tran", "read_only": 1,
 			"description": "Tổng hoa hồng giới thiệu của các hoá đơn đã ghi sổ trong tháng. Không nhân hệ số xếp loại, "
-				"không tính vào trần. Đẩy chi cùng hoa hồng doanh số."},
+				"không tính vào trần. Cộng vào bảng lương cùng hoa hồng doanh số."},
 		{"fieldname": O_KPI_LUC, "label": "Đưa hoa hồng giới thiệu vào lúc", "fieldtype": "Datetime",
 			"insert_after": O_KPI_HH, "read_only": 1},
 		{"fieldname": O_KPI_DON, "label": "Hoá đơn tính hoa hồng giới thiệu (JSON)", "fieldtype": "Long Text",
@@ -365,7 +365,7 @@ def phieu_da_chot(p):
 	"""Phiếu KPI đã chốt (đóng băng, đã đẩy chi, đã huỷ): không ghi đè. THUẦN,
 	một phép cho cả bước lập kế hoạch lẫn bước ghi trong khoá."""
 	p = p or {}
-	return bool(int(_so(p.get("dong_bang")))) or p.get("trang_thai") in ("Da day chi", "Da huy")
+	return bool(int(_so(p.get("dong_bang")))) or p.get("trang_thai") in ("Cong vao luong", "Da day chi", "Da huy")
 
 
 def ke_hoach_kpi(rows, phieu):
@@ -444,7 +444,9 @@ def gieo_mac_dinh():
 	bấm gì. Chạy lại không đổi gì vì chỉ ghi ô CHƯA có dòng.
 	"""
 	for o, v in ((O_BAT, 1), (O_PT_WEB, PT_MAC_DINH), (O_PT_TAI_BAN, PT_MAC_DINH)):
-		if _doc_o(o) is None:
+		# Lỗi đọc phải nổi lên cho bên migrate ghi log, không biến thành ô thiếu.
+		co = frappe.db.sql("select value from `tabSingles` where doctype='Vagabond Settings' and field=%s", (o,))
+		if not co:
 			frappe.db.set_single_value("Vagabond Settings", o, v)
 
 

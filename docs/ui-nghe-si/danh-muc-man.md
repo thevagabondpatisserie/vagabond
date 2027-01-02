@@ -183,9 +183,6 @@ Cách đọc cột: **Thành phần** là khung dùng chung màn đó dùng (PR 
 | scrXkTraList | Xuất trả nhà cung cấp | Xuất kho | 45 | nút nổi, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
 | scrXkTraNew | Lập phiếu trả hàng | Xuất kho | 45 | ảnh món, ô nhập | baoTin, sheet, xacNhan | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
 | scrXkTraView | Phiếu trả hàng | Xuất kho | 45 | ảnh món, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
-| scrXkSiList | Xuất bán sỉ | Xuất kho | 45 | nút nổi, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
-| scrXkSiNew | Lập phiếu giao hàng | Xuất kho | 45 | ảnh món, ô nhập | baoTin, sheet, xacNhan (+1) | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
-| scrXkSiView | Phiếu giao hàng | Xuất kho | 45 | ảnh món, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
 | scrXkPvList | Xuất kho phục vụ bán hàng | Xuất kho | 46 | nút nổi, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
 | scrXkPvNew | Chốt kho điểm bán | Xuất kho | 46 | ảnh món, ô nhập | sheet, xacNhan | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
 | scrXkPvView | Phiếu xuất kho phục vụ bán hàng | Xuất kho | 46 | ảnh món, ô nhập | hoiChu, xacNhan | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
@@ -263,7 +260,6 @@ Cách đọc cột: **Thành phần** là khung dùng chung màn đó dùng (PR 
 | scrSePay | SePay | Cài đặt | 17 | thẻ, ô nhập | baoTin, sheet | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
 | scrNhapSaoKe | Nhập sao kê ngân hàng | Cài đặt | 17 | thẻ, ô nhập, tiền | baoTin, hoiCo | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, số lớn, âm, 0, hộp thoại mở, bàn phím ảo | - |
 | scrThongBao | Thông báo trên điện thoại | Cài đặt | 17 | thẻ | baoTin | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở | - |
-| scrCaiDatWeb | Trang đặt bánh web | Cài đặt | 17 | thẻ | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi | - |
 | scrCaiDatKho | Ngưỡng kho | Cài đặt | 17 | nút nổi, thẻ, ô nhập | - | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, bàn phím ảo | - |
 | scrMayIn | Máy in | Cài đặt | 18 | thanh đáy, thẻ, ô nhập | baoTin | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |
 | scrMayIn0 | Máy in | Cài đặt | 18 | thanh đáy, thẻ, ô nhập | baoTin | có dữ liệu, tên dài, cỡ chữ 150% và 200%, rỗng, đang tải, lỗi, hộp thoại mở, bàn phím ảo | - |

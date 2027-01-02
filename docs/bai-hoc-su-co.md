@@ -6,6 +6,17 @@ sửa những chỗ có liên quan, vì phần lớn các lỗi đó KHÔNG có 
 
 Tệp này chỉ giữ bài học rút gọn. Nhật ký đầy đủ từng ngày nằm ngoài repo.
 
+## 28/12/2026 - Đột biến phải chạy đúng mô đun đã sửa trong bộ nhớ
+
+Ca giả lập dùng `patch.dict(sys.modules)` rồi nhập thêm mô đun đã khôi phục cả
+bảng mô đun khi thoát. Lần gọi sau nạp lại nguồn sạch, khiến đột biến không còn
+nằm trên hàm được kiểm. Chỉ thay và trả lại đúng mục giả lập; kiểm cả cửa đọc
+bị bỏ và phạm vi dữ liệu bị nới, không tính lỗi thiếu môi trường là bắt được lỗi quyền.
+
+## 27/12/2026 - Dời quyền ô về máy chủ phải kiểm cả vòng đời và các công cụ đọc danh bạ
+
+PR A v1113: mẫu trước phải đo từ nguyên app gốc, giữ cả nhãn và thứ tự, không tự viết lại đáp án theo luật vừa chuyển. Khi nguồn danh bạ đổi từ JS sang Python, công cụ định tuyến, thống kê UI, OTP và máy chủ giả của ca UI cũng phải đọc nguồn mới; biểu thức chính quy không tìm thấy bảng cũ có thể làm mất phạm vi kiểm. Quyền, ghim và lời đáp chậm phải gắn tài khoản/lượt gọi. Cùng tài khoản giữ quyền đã tải để tránh nháy ô; chỉ làm mới nền sau 5 phút, lỗi nền giữ bản cũ, đổi tài khoản xoá sạch. Lỗi đọc chấm công một phần phải được báo ra để dùng ô chung, không trả danh sách thành công nhưng thiếu Chấm công.
+
 ## 27/10/2026 - Thêm trường cho tin Zalo phải đi qua MỌI đường gửi, kể cả xả giờ im (#504)
 
 v613 thêm ảnh bảng cho tin, đường gửi ngay đã truyền ảnh nhưng đường gộp tin hoãn
@@ -3263,3 +3274,143 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Một dòng hoá đơn gộp nhiều mã của phiếu nhập: ERPNext chỉ cho một dòng hoá đơn trỏ
   một dòng phiếu nhập và phải cùng mã, nên phải tách dòng hoá đơn. Máy chỉ gợi ý khi
   tổng lượng đúng và có một cách ghép duy nhất; người bấm mới tách.
+
+## 25/12/2026 (v1040): chín phiếu thanh toán nội bộ không mở được vì dùng chung một ảnh
+
+- Frappe thấy tệp trùng nội dung thì tạo dòng File mới nhưng dùng lại `file_url` cũ. Đọc
+  `frappe.db.get_value("File", {"file_url": ...})` ra dòng MỚI NHẤT, tức dòng của phiếu lập
+  sau, nên mọi phiếu lập trước bị coi là đính tệp của chứng từ khác.
+- Luật: đường dẫn không phải khoá của tệp. Hỏi "tệp này của ai" thì đi qua
+  `tep_dinh_kem.dong_tep(url, doctype, ten, o)`, không tự đọc một dòng File.
+- Phép soát lúc ghi không được đứng chặn lúc ĐỌC. Màn chi tiết gọi chung hàm soát nên phiếu
+  hỏng biên nhận không mở được, và cũng không trả lại, không huỷ được. Đường xem và đường
+  bỏ phiếu phải luôn mở.
+- Người dùng gặp phiếu kẹt thì lập phiếu mới: một khoản thưởng thành ba lượt phiếu. Kẹt ở
+  chứng từ tiền là nguy cơ chi hai lần, không chỉ là phiền.
+
+## 26/12/2026 (v1069): bếp còn dư hàng mà phiếu máy vẫn xin 1 gram
+
+- Phần hàng thay thế làm tròn 6 số lẻ, số cần thì không, nên hiệu còn dư vài phần triệu gram. Hàm làm tròn LÊN ba số lẻ biến
+  nó thành 0,001, hàm số xin tối thiểu 1 biến tiếp thành 1 gram. Luật: so ngưỡng TRƯỚC khi làm tròn lên.
+- Phiếu tự động phải chạy thử trên số thật của một ngày trước khi bật tin nhắn: hơn nửa số dòng là món Kho tổng đã hết.
+
+## Ghi mốc bằng set_global xoá bộ nhớ đệm của cả site (26/12/2026, v1076)
+
+- `frappe.db.set_global`, `frappe.db.set_default`, `frappe.defaults.set_global_default` ghi xong gọi `frappe.clear_cache()`: mọi khoá Redis của site mất. Hai việc nền 15 phút ghi giờ chạy bằng cách này nên cả hệ thống tính lại từ đầu 8 lần mỗi giờ. Bản đếm "giữ 3 giờ" mà cứ khoảng 8 phút lại mất (v950) là do đây.
+- Ghi mốc chạy theo lịch hay thao tác hằng ngày: dùng `vagabond.ghi_moc.ghi`. Ca `thu_ghi_moc_1076` chặn chỗ mới.
+- Dấu hiệu nhận ra: xếp các lượt chậm theo phút trong giờ, thấy lặp đúng phút của một lịch cron.
+- Bộ nhớ đệm mới phải có hạn hoặc có chỗ xoá khi dữ liệu đổi. Tên người (`ten_nguoi`) từng chỉ đúng nhờ bị xoá nhầm.
+
+## Bảng Chọn món đứng 5 tới 6 giây vì canh giữa từng dòng (26/12/2026, v1077)
+
+- Bộ theo dõi DOM của 81-ui-b.js gọi hàm quét cho từng phần tử thêm vào, mỗi lần kết bằng một lượt đọc rồi ghi kiểu. Gán `innerHTML` 538 dòng là 538 lần tính lại cả trang. Bản sửa v904 chỉ gom trong MỘT phần tử nên không che được. Luật: gom trên cả đợt báo của MutationObserver, đọc hết rồi ghi hết.
+- Máy phát triển đo 0,15 giây nên tưởng là nhanh. Đo giao diện phải ghìm CPU 6 lần và thử cả lượt VẼ LẠI, không chỉ lượt mở đầu, với dữ liệu có món chưa có ảnh.
+- Danh sách trên 100 dòng: dựng phần nhìn thấy trước, cuộn thì dựng tiếp; tìm và lọc vẫn chạy trên đủ dữ liệu.
+
+## Ảnh bánh sửa ở web ba lần mà app vẫn sai (27/12/2026, v1092)
+
+- Hannari 16cm, 18cm hiện ảnh sai trên phiếu yêu cầu sản xuất dù đã sửa ngày 10/08, 12/10, 17/10. Cả ba lần chỉ sửa cách trang web chọn ảnh; app đọc thẳng `Item.image`, tệp sai vẫn nằm đó.
+- Luật: báo sai ảnh, sai tên, sai giá thì tìm MỌI nơi đọc dữ liệu đó (web, app, bản in, tin gửi khách) và sửa dữ liệu gốc, không chỉ xếp lại thứ tự ưu tiên ở một màn.
+- Từ v1092 đổi ảnh bìa ở thẻ Bánh thì `banh_web.gan_anh_mon` đưa ảnh vào hồ sơ món của mọi size.
+
+## Ô số nhảy ra cả dãy khi bật bộ gõ tiếng Việt (27/12/2026, v1111)
+
+- v1094 cho lõi tự chấm hàng nghìn ở mọi ô số. Quầy dùng Windows bật bộ gõ tiếng Việt, gõ hai số ở ô giảm giá đơn ShopeeFood mà ô nhảy ra cả dãy. Đã thử gõ từng phím, dán, sửa giữa số, nhưng chưa thử bộ gõ.
+- Bộ gõ giữ cả cụm đang soạn và thay cả cụm ở mỗi phím. Mã trang ghi vào ô giữa chừng thì cụm cũ nằm lại, phím sau chèn thêm cả cụm nữa. Ô `class="tien"`, `data-sl` cũ hơn cũng dính.
+- Luật: từ compositionstart tới compositionend không mã nào ghi vào ô đang gõ. Sửa ô gõ thì thử thêm bằng CDP `Input.imeSetComposition` (kịch bản `kich_ban_1085_o_so.cjs`), không chỉ bằng bàn phím thường.
+
+## 28/12/2026 - B2b.1b: cấp ô đọc không cấp hồ sơ chuyển tiền
+
+Sổ trả trước trả cả đối tượng hoàn cọc nên che số tài khoản ở màn phiếu chưa
+đủ: mảng `hoan` của `so_khach` cũng phải dùng tập trường đọc hẹp. Lọc mã
+phiếu, khách và công ty ngay trong truy vấn; hoá đơn phân bổ từ phiếu nạp
+cũng phải kiểm lại khách/công ty. Tài chính gọi lõi riêng sau cửa vai cũ để
+thu ô không chặn dự báo. Tệp hợp đồng phải được tra từ phiếu và File gắn đúng
+phiếu; không đổi File cũ để mở quyền. Ca chạy thân thật đã phát hiện tổng CN
+còn gộp pháp nhân và UNC của CN/CNPT còn trả URL gốc, nên hai ô này chưa đưa
+vào O_THU_DUOC. Chưa chạy bench ERPNext thì không coi ca khung là bằng chứng
+đã nghiệm thu quyền trên site.
+## Tin link giao hàng bật rồi mà khách không nhận (28/12/2026, v1136)
+
+- Tin gắn vào nút Bắt đầu giao. Đo trên site: nhân viên giao hàng chỉ bấm nút đó vài giây trước khi bấm Giao xong, đa số không bấm. Đơn đi BE thì đặt xe ngoài app, không có lượt Gọi xe nào để gắn tin.
+- Luật: việc máy phải tự làm thì đọc TRẠNG THÁI của chứng từ theo nhịp, không gắn vào một nút mà người dùng có thể bỏ qua. Trước khi gắn vào nút nào, đếm trên site xem nút đó có ai bấm và bấm lúc nào.
+- Sau khi bật một tin tự động thì đếm số tin thật đã gửi theo từng loại (khoá gửi `td:`), không chỉ nhìn công tắc.
+
+## 28/12/2026 - B2b: ghép File phải giữ cặp loại và mã chứng từ
+
+Hai điều kiện `attached_to_doctype in (...)` và `attached_to_name in (...)`
+không giữ quan hệ từng cặp. Bản thử HDMUA nhận PDF của MInvoice Invoice
+cùng tên Purchase Invoice, dù danh sách đã lọc đúng công ty. Khi ghép nhiều
+loại, nhóm và kiểm theo cả loại/mã trước khi lấy tệp; ca phải có hai chứng
+từ khác loại trùng tên. Đã sửa trong mã sản phẩm; ca hồi quy: `thu_quyen_chi_mua.hdmua_tep`.
+
+## 28/12/2026 - B2b: ca hồi quy phải đi theo lõi và ngữ cảnh cửa đọc
+
+Tách cửa whitelist khỏi `_doc_...` làm ca dò thân hàm cũ báo đỏ dù phép
+nghiệp vụ vẫn ở lõi. Cập nhật đúng hàm nguồn, không bỏ assertion; ca hành
+vi nạp hàm quyền từ bep/ thật, không giả `qvChan` luôn cho qua. Đọc danh
+sách whitelist theo cấu trúc, không cắt 400/1200 ký tự rồi tìm tên hàm.
+
+Khi chuyển từ phiếu chi sang hồ sơ APP, hoặc từ màn Rà sang Xem, phải
+truyền tiếp ngữ cảnh cửa đọc. Ca chạy nguyên app cần đi từ link/ô vào,
+bấm dòng rồi lùi, kiểm đúng API được gọi. Địa chỉ cũ không còn caller vẫn
+phải gác ô; cửa dùng chung chỉ chặn khi tất cả ô liên quan `is False`, rồi
+kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ điều này ở
+`thu_quyen_chi_mua.py` và `cong_cu/dot_bien_b2b1.py`.
+
+## Gom đơn mua gộp hai kho vào một đơn, nhà cung cấp không biết giao đâu (28/12/2026, v1142)
+
+- Gom yêu cầu mua nhóm theo nhà cung cấp. Từng dòng đơn vẫn đúng kho, nhưng bản in chỉ có một khối Giao tới, nên giấy gửi đi sai địa chỉ cho phần hàng của kho kia. Không ca nào đỏ vì mọi ca kiểm chỉ dùng một kho.
+- Luật: gộp chứng từ gửi ra ngoài thì khoá gộp phải gồm mọi thứ bản in chỉ ghi được một lần (nhà cung cấp, kho nhận). Ca kiểm của việc gộp phải có ít nhất hai giá trị cho từng khoá.
+
+## Phiếu nhập hai kho mở ra thành một kho (28/12/2026, v1147)
+
+- Một Client Script trên Desk (23/07/2026) điền ô Nhập vào kho bằng kho của dòng đầu ngay khi mở phiếu nháp. ERPNext chép ô đó xuống mọi dòng. Bản lưu vẫn đúng nên đọc cơ sở dữ liệu không thấy lỗi, chỉ người đang mở màn thấy, và bấm Lưu là sai thật.
+- Luật: ô đầu phiếu mà lõi chép xuống dòng (kho, ngày cần, trung tâm chi phí) thì chỉ tự điền khi mọi dòng đã cùng giá trị. Người dùng báo "máy tự nhảy" thì xem cả Client Script trên Desk, không chỉ mã trong repo.
+
+## Màn danh sách hỏi cơ sở dữ liệu theo từng bill, và máy quét Facebook mở dồn một trang (28/12/2026, v1146)
+
+- Màn Hoá đơn chưa trừ kho đã đọc theo lô từ v771 nhưng mỗi tờ vẫn đọc lại ngày bật trừ nguyên liệu và dựng lại danh sách điểm bán; hơn mười nghìn tờ là 7 tới 9 giây. Ca kiểm cũ thay luôn hai hàm đó bằng bản giả nên đếm câu đọc không thấy. Luật: ca đếm câu đọc phải đếm cả hàm đọc Cài đặt.
+- Link tiệm lên Facebook thì khoảng 50 máy quét của họ mở cùng trang trong một phút, trùng việc nền đầu giờ là cả app chậm. `may_quet.py` trả bản đã dựng cho máy quét. Thêm trang khách mang chuyện riêng của khách thì không được đưa vào `trang_duoc_nho`.
+
+## Duyệt xong bấm lùi thì ra màn đăng nhập (28/12/2026, v1150)
+
+- `frappe.set_user` đổi cả `session.sid` và làm trống `session.data`, không chỉ đổi tên người. Đổi sang người khác rồi `set_user` lại người cũ thì tên đúng mà phiên đã hỏng: trả lời xong, `Session.update` ghi bản trống vào bộ đệm dưới mã phiên thật, lượt gọi kế tiếp thành khách và app đưa ra màn đăng nhập.
+- Dính ở duyệt đợt dự chi, lập phiếu thu, ưu đãi và điểm tại bàn, xử hoá đơn ngày cũ và ghi sổ tại chỗ khi hàng đợi hỏng. `try/finally` trả lại tên người là chưa đủ.
+- Luật: trong lượt gọi của người dùng, đổi người bằng `vagabond.doi_nguoi.lam_thay`; gọi hàm việc nền tại chỗ thì bọc `giu_phien`. Ca `thu_doi_nguoi_1150` chặn chỗ mới gọi thẳng `frappe.set_user`.
+- Dấu hiệu nhận ra: người dùng bị văng đăng nhập NGAY SAU một nút duyệt hay lập phiếu, không phải sau thời gian dài không dùng.
+
+## Đổi tên cửa đọc của màn mà quên bộ kiểm bằng trình duyệt (29/12/2026, v1168)
+
+- Đổi API hay thêm hàm quyền vào một màn thì bench còn chạy `vagabond/khung/staging/*.cjs` sau hai lượt ca nghiệp vụ. Bộ này không nằm trong cổng máy, nên máy xanh, 1.240 ca bench xanh mà bước mở màn vẫn đỏ sau 30 phút.
+- Luật: trước khi đẩy, grep tên cửa vừa đổi trong `khung/staging/` và chạy các tệp không cần site: `thu_tai_van_don.cjs`, `thu_quyen_nen.cjs`, `do_the_cho_549.cjs`.
+
+## Ảnh gốc tải lên trang biên tập web giữ máy chủ tới một phút (29/12/2026, v1187)
+
+- Máy chủ thu ảnh về cạnh 1600 từ v697 nhưng trình duyệt vẫn gửi ảnh gốc. Chín ảnh tải cùng lúc qua mạng tiệm, mỗi lượt mất 3 tới 61 giây.
+- Luật: chỗ nào nhận ảnh người dùng chọn thì thu nhỏ trên máy trước khi gửi (`web_order/anh-nho.js`, `vxNenAnh`, `hsNenAnh`), máy chủ thu lại lần nữa chỉ để phòng.
+
+## Khoá xong vẫn đọc số cũ (31/12/2026, v1269)
+
+- Hai đơn cùng món ghi sổ cùng lúc: đơn sau chờ khoá Bin rồi đọc tồn bằng `get_stock_balance`, vẫn thấy số bánh đơn trước vừa lấy. Giao dịch REPEATABLE READ giữ ảnh chụp từ câu đọc đầu tiên; chỉ câu `for update` mới thấy số vừa ghi. ERPNext từ chối phiếu xuất nên kho không âm, nhưng đơn phải chờ lượt trừ bù mỗi giờ. Bench `dong_thoi` xanh nhiều lần chỉ vì deadlock làm rớt đơn sau rồi ghi lại từ đầu.
+- Luật: khoá dòng nào thì lấy luôn số cần dùng từ chính câu khoá đó (`hach_toan_kho.ton_sau_khoa`). Số không lấy được từ câu khoá thì so dòng vừa khoá với bản đọc thường, lệch nhau là có lượt khác chen vào (`tru_kho_bu.luot_khac_vua_tru`).
+
+## Giấy A4 dựng PDF khác hẳn bản xem trên trình duyệt (31/12/2026, v1329)
+
+- Bộ dựng PDF trên site co trang còn 80%, bỏ qua `@page`, bỏ qua `page-break-after: avoid` (tiêu đề nằm trơ cuối trang) và làm méo SVG không ghi `width`, `height`. Xem trên Chromium thì không thấy lỗi nào.
+- Luật: giấy mới dựng từ khuôn `mau_giay` (đã chữa sẵn bốn chỗ), dùng bảng và khối thường, không flex, không grid. Trước khi bàn giao phải dựng thử bằng đúng bộ dựng của site rồi mở ra nhìn từng trang.
+- Khối cuối nằm sát đáy nhờ ước chiều cao phần trên. Ước theo số chữ trung bình thì số chứng từ viết hoa dài và dòng phụ nhiều mục bị thiếu dòng, ô ký rơi sang trang hai. `mau_giay.so_dong`, `cao_hang` nay đo theo bề ngang thật của phông; đổi phông hay cỡ chữ thì đo lại và thử tờ 1 tới 5 dòng. Máy chủ chưa chép phông thì chữ rơi về DejaVu, rộng hơn và cũng tràn trang: `mau_giay.logo_uri` tự chép phông trước mỗi tờ. Bộ in của site co trang còn 80%, bộ in của bench giữ đúng cỡ: `mau_giay.phong_to` tự đo bằng một tờ thử, đừng viết cứng 1,25.
+
+## Màn bày hoá đơn mà cửa gom từ chối (31/12/2026, v1292)
+- Màn Công nợ quét hai đường (cờ, dòng thanh toán công nợ), cửa lập phiếu tự đọc riêng một ô nên tờ trả hỗn hợp bị chặn. Danh sách và cửa ghi phải hỏi chung một hàm: `thu_tien.loc_hd_cong_no`.
+- Tờ trả hỗn hợp có hai khoản: phần trả ngay (phiếu thu nháp khoá `ghi_so|`) và phần nợ. Trừ tiền đã về hay đọc dư nợ sổ cái mà không tách hai khoản là đòi thiếu hoặc đòi lại. Nhận từng phiếu thu theo dấu `vgb_thu_luc_ghi_so` hay phiếu đòi nợ của nó (`tach_phieu_thu`), không suy từ chênh lệch sổ cái: phiếu phần trả ngay có khi chưa từng lập được.
+
+## Hoá đơn đơn sỉ mang mã "SALES" nên lượt xuất hoá đơn điện tử bỏ sót, cảnh báo cũng im (31/12/2026, v1292)
+- Đơn online để TRỐNG ô `vgb_quay` trên hoá đơn; "SALES" là mã điểm bán, chỉ dùng tra tài khoản nhận tiền và trên phiếu thu. Hoá đơn ghi "SALES" thì bộ lọc điểm bán (dấu @ là quầy trống) loại cả lúc xuất lẫn lúc đếm tờ sót. Ca của mọi đường lập hoá đơn mới phải hỏi `hddt_cho_xuat.thuoc_diem_dang_xuat`.
+
+## Máy tự nhớ món cho tên hàng nên ghi nhớ sai sửa hoài không hết (01/01/2027, v1356)
+
+- Mỗi lần lưu hoá đơn mua, hệ học mọi mã đang nằm trên tờ. Xoá một ghi nhớ sai xong, tờ nháp cũ lưu lại là ghi nhớ sai sống dậy. Mã do máy điền, máy đổi theo phiếu nhập hay dựng lại tờ cũng tự thành "đã có người chọn".
+- Luật: chỉ học mã NGƯỜI vừa chọn trong đúng lần lưu đó. Chỗ nào máy đặt mã lên dòng hoá đơn mua thì gọi `dung_lai_hddt.ghi_ma_may`, hoặc đặt cờ `vgb_may_dien_ma` nếu cả lượt lưu là của máy. Cờ nằm trên tay nên đọc lại tờ bằng `get_doc` là mất, chép dòng bằng `as_dict` cũng mất: xét theo cặp tên hàng và mã của cả tờ.
+- Lưu xong một bước giữa chừng rồi mới biết không nối được thì phải lùi về điểm lưu, không chỉ `return`. Lưu nháp có thể kéo giá về hoá đơn gốc, nên so khớp lại sau mỗi lần lưu.
+- Ca bench cần bản ghi kiểu cũ (ánh xạ đuôi `-001`) thì đặt bằng `db.set_value`: `insert()` chạy phép chuẩn hoá nên ca xanh hay đỏ đều không nói lên điều định kiểm.

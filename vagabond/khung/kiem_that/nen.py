@@ -63,6 +63,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
+from frappe.utils import nowdate
 
 from vagabond import thue_ban_ra
 from vagabond.khung.kiem_that import cach_ly_thuan as clt
@@ -256,6 +257,11 @@ def _dem(cac_doctype):
 	return {dt: frappe.db.count(dt) for dt in cac_doctype}
 
 
+def _con_rac():
+	"""Chứng từ ca lập mà điểm lưu không lùi được, còn nằm lại."""
+	return [{"doctype": dt, "ten": ten} for dt, ten in _DA_TAO if frappe.db.exists(dt, ten)]
+
+
 def _cac_singles():
 	global _SINGLES
 	if _SINGLES is None:
@@ -290,6 +296,20 @@ def _don_cache_singles(cac_dt, xoa_goc):
 			frappe.clear_cache(doctype=dt)
 		except Exception:
 			pass
+
+
+def _don_cache_mac_dinh():
+	try:
+		from frappe.cache_manager import clear_defaults_cache
+		clear_defaults_cache()
+	except Exception:
+		pass
+
+
+def ma_chu(dai=8):
+	"""Đuôi mã giả chỉ toàn chữ. Mã hex ngẫu nhiên có lúc ra 8 chữ số liền nhau, bộ chặn số tài khoản tưởng là số
+	tài khoản nên không gửi tin và ca đỏ oan (bench #1168, chừng 1 trong 40 lượt)."""
+	return "".join("GHJKMNPQRS"[int(c)] if c.isdigit() else c for c in frappe.generate_hash(length=dai).upper())
 
 
 @contextmanager
@@ -381,6 +401,9 @@ def _cach_ly():
 		"role_permissions", "new_doc_templates", "user_perms")
 	request_cu = {k: (hasattr(frappe.local, k), getattr(frappe.local, k, None))
 		for k in truong_phien}
+	# Mẫu bản ghi mới của Frappe giữ luôn ngày mặc định "Today" của lần tạo đầu tiên. Trên site mỗi yêu cầu, mỗi việc nền bắt
+	# đầu với bộ mẫu trống; bench chạy một tiến trình dài nên qua nửa đêm phiếu mới vẫn mang ngày hôm trước. Cho mỗi ca như site.
+	frappe.local.new_doc_templates = {}
 	co_cu = frappe.flags.get("vagabond_kiem_that")
 	co_co = "vagabond_kiem_that" in frappe.flags
 	khoa_cu = frappe.db._disable_transaction_control
@@ -443,6 +466,9 @@ def _cach_ly():
 
 	frappe.flags.pop("warehouse_account_map", None)
 	frappe.local.request_cache.clear()
+	# Ca trước đã lùi, số phiếu được cấp lại: bỏ bộ nhớ theo số phiếu của ERPNext (lo_hang.lui_diem_luu).
+	if getattr(frappe.local, "future_sle", None):
+		frappe.local.future_sle = {}
 	frappe.db.value_cache.clear()
 	frappe.db._disable_transaction_control = khoa_cu + 1
 	frappe.flags.vagabond_kiem_that = True
@@ -464,6 +490,9 @@ def _cach_ly():
 			# Không xoá chứng từ. Dữ liệu chỉ được lùi bằng savepoint.
 			for dt, name in cham | set(_DA_TAO[dau_tao:]):
 				xoa_goc(dt, name)
+			# Giá trị mặc định chung (frappe.defaults) cũng vậy: ca v884 lưu Bảng giá mua làm mặc định, lùi rồi mà
+			# phiếu yêu cầu mua của ca ngay sau vẫn trỏ về bảng giá đã mất (bench #1275).
+			_don_cache_mac_dinh()
 		finally:
 			if phien is not None:
 				phien.clear()
@@ -474,6 +503,13 @@ def _cach_ly():
 					setattr(frappe.local, k, cu)
 				elif hasattr(frappe.local, k):
 					delattr(frappe.local, k)
+			# set_user trong ca thay hẳn frappe.local.cache, nên mọi lần dọn ở trên chỉ tới bộ đệm mới. Bộ đệm cũ trả lại
+			# đây còn tài liệu ca đọc TRƯỚC khi đổi người, kể cả Cài đặt riêng của ca (bench #1343). Chỉ bỏ tài liệu, không
+			# làm trống cả bộ đệm: giá trị ngắn hạn trong Redis theo mã đơn (trang_don._tien) còn của ca trước dùng cùng mã.
+			dem = getattr(frappe.local, "cache", None)
+			for k in list(dem) if isinstance(dem, dict) else []:
+				if "document_cache::" in (k.decode("utf-8", "replace") if isinstance(k, bytes) else str(k)):
+					dem.pop(k, None)
 			for bo, cu in doi_cu:
 				bo._functions = cu
 			frappe.flags.pop("warehouse_account_map", None)
@@ -502,6 +538,30 @@ DEM_CANH = ("Purchase Receipt", "Purchase Invoice", "Stock Ledger Entry",
 	"Warehouse", "Account", "Batch", "Serial and Batch Bundle")
 
 
+def _chay_mot(ham):
+	"""Chạy một ca trong điểm lưu riêng rồi lùi. Trả (các lỗi, mất điểm lưu)."""
+	global _LOI
+	_LOI = []
+	mat_diem_luu = False
+	try:
+		with _cach_ly():
+			frappe.db.savepoint(DIEM_LUU)
+			try:
+				ham()
+			except Exception:
+				_LOI.append("nổ giữa chừng:\n" + traceback.format_exc())
+			finally:
+				try:
+					frappe.db.rollback(save_point=DIEM_LUU)
+				except Exception:
+					mat_diem_luu = True
+					_LOI.append("KHÔNG lùi được về điểm lưu, DỪNG lượt kiểm: " + traceback.format_exc())
+	except Exception:
+		mat_diem_luu = True
+		_LOI.append("Lỗi bảo vệ khung kiểm, DỪNG lượt kiểm: " + traceback.format_exc())
+	return _LOI, mat_diem_luu
+
+
 def chay_het(im=1):
 	"""Chạy mọi ca trong điểm lưu riêng; mất điểm lưu thì dừng cả lượt."""
 	global _LOI
@@ -511,35 +571,27 @@ def chay_het(im=1):
 	_DA_CHAN.clear()
 	cai_dat_lech = []
 	truoc = _dem(DEM_CANH)
-	ket = []
+	ket, qua_nua_dem = [], []
 	dat = hong = da_chay = 0
 	mat_diem_luu = False
 
-	for ten, ham in CA:
-		_LOI = []
+	for ten, ham in clt.xep_ca(CA):
 		da_chay += 1
 		sg_truoc = _doc_singles()
-		try:
-			with _cach_ly():
-				frappe.db.savepoint(DIEM_LUU)
-				try:
-					ham()
-				except Exception:
-					_LOI.append("nổ giữa chừng:\n" + traceback.format_exc())
-				finally:
-					try:
-						frappe.db.rollback(save_point=DIEM_LUU)
-					except Exception:
-						mat_diem_luu = True
-						_LOI.append("KHÔNG lùi được về điểm lưu, DỪNG lượt kiểm: " + traceback.format_exc())
-		except Exception:
-			mat_diem_luu = True
-			_LOI.append("Lỗi bảo vệ khung kiểm, DỪNG lượt kiểm: " + traceback.format_exc())
-		if not mat_diem_luu:
-			lech_sg = clt.singles_lech(sg_truoc, _doc_singles())
-			if lech_sg:
-				cai_dat_lech.append({"ca": ten, "cai_dat": lech_sg})
-				_LOI.append("Cài đặt thật (tabSingles) khác trước ca: %s" % ", ".join(lech_sg))
+		ngay = nowdate()
+		_LOI, mat_diem_luu = _chay_mot(ham)
+		lech_sg = [] if mat_diem_luu else clt.singles_lech(sg_truoc, _doc_singles())
+		if (not lech_sg and clt.hong_vi_doi_ngay(_LOI, mat_diem_luu, ngay, nowdate())
+				and _dem(DEM_CANH) == truoc and not _con_rac()):
+			# Ca đọc "hôm nay" nhiều lần: nửa đêm rơi vào giữa thì phiếu lập ngày cũ, phép so tính ngày mới. Kết quả đó
+			# không nói gì về mã. Chạy lại trọn ca trong ngày mới, đúng một lần, vẫn phải đạt đủ. Lượt đầu để sót Cài đặt
+			# hay chứng từ thì KHÔNG chạy lại: lượt sau có thể xoá dấu và che mất lỗi cách ly.
+			qua_nua_dem.append({"ca": ten, "loi_luot_dau": list(_LOI)})
+			_LOI, mat_diem_luu = _chay_mot(ham)
+			lech_sg = [] if mat_diem_luu else clt.singles_lech(sg_truoc, _doc_singles())
+		if lech_sg:
+			cai_dat_lech.append({"ca": ten, "cai_dat": lech_sg})
+			_LOI.append("Cài đặt thật (tabSingles) khác trước ca: %s" % ", ".join(lech_sg))
 		if _LOI:
 			hong += 1
 			ket.append({"ca": ten, "dat": 0, "loi": list(_LOI)})
@@ -551,15 +603,14 @@ def chay_het(im=1):
 			break
 
 	sau = _dem(DEM_CANH)
-	rac = [{"doctype": dt, "ten": ten} for dt, ten in _DA_TAO
-		if frappe.db.exists(dt, ten)]
+	rac = _con_rac()
 	lech = {dt: [truoc[dt], sau[dt]] for dt in DEM_CANH if truoc[dt] != sau[dt]}
 	return {
 		"so_ca": len(CA), "da_chay": da_chay, "chua_chay": len(CA) - da_chay,
 		"dat": dat, "hong": hong, "ket_qua": ket,
 		"mat_diem_luu": mat_diem_luu,
 		"chung_tu_con_sot": rac, "so_luong_lech": lech,
-		"cai_dat_lech": cai_dat_lech,
+		"cai_dat_lech": cai_dat_lech, "qua_nua_dem": qua_nua_dem,
 		"da_chan": {"tac_vu": sum(1 for k, _ in _DA_CHAN if k == "tac_vu"),
 			"goi_ra_ngoai": sorted({c for k, c in _DA_CHAN if k == "goi_ra_ngoai"})[:20]},
 		"sach": 1 if (not mat_diem_luu and not rac and not lech and not cai_dat_lech) else 0,

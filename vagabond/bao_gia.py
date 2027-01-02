@@ -27,7 +27,9 @@ from vagabond.cong_no import (
 	_tien_vn,
 )
 from vagabond.qr_chuyen_khoan import anh_qr as _qr_data_uri
-from vagabond.thue_ban_ra import muc_theo_ngay
+from vagabond import thue_ban_ra
+
+from vagabond.bo_loc_luu import dieu_kien, khop_loc, tri
 
 DT = "Bao Gia Ban Hang"
 DT_TV = "Bao Gia Thu Vien"
@@ -768,6 +770,79 @@ def _tinh(doc):
 	return doc
 
 
+def _ngay_thue(doc):
+	"""Ngày quyết định 8% hay 10% của một tờ báo giá.
+
+	Có ngày giao thì theo ngày giao. Chưa có thì theo ngày báo giá; tờ còn
+	Nháp mà ngày báo giá đã qua thì theo hôm nay, vì không thể giao lùi lại."""
+	if doc.get("ngay_giao"):
+		return str(doc.get("ngay_giao"))[:10]
+	ngay = str(doc.get("ngay_bao_gia") or "")[:10]
+	if (doc.get("trang_thai") or "Nháp") == "Nháp":
+		return max(ngay, nowdate())
+	return ngay or nowdate()
+
+
+def ap_thue(doc, ngay=None):
+	"""Máy tự đổi mức 8% và 10% theo ngày giao (anh Việt 25/12/2026: Sales
+	không phải nhớ). Nhận tài liệu hoặc dict; trả True nếu có mức nào đổi."""
+	return thue_ban_ra.doi_to_bao_gia(
+		doc, thue_ban_ra.het_8(ngay or _ngay_thue(doc), thue_ban_ra.han_8()))
+
+
+def _doc_cap_thue(name, ghi=False):
+	"""Đọc một tờ; tờ còn Nháp thì thuế theo đúng ngày ngay cả khi nằm qua năm.
+
+	ghi: lưu luôn mức mới, dùng ngay trước khi gửi khách. Tờ khách đã cầm và
+	tờ mẫu giữ nguyên từng số."""
+	doc = frappe.get_doc(DT, name)
+	if doc.get("la_mau") or doc.get("thay_the_boi") or (doc.trang_thai or "Nháp") != "Nháp":
+		return doc
+	if not ap_thue(doc):
+		return doc
+	_tinh(doc)
+	if ghi:
+		doc.db_update()
+		for d in doc.get("dong") or []:
+			d.db_update()
+	return doc
+
+
+def chuan_hoa_khi_luu(doc, truoc=None):
+	"""Thuế và tổng đúng theo ngày giao trên MỌI đường lưu: app, Desk, nhập tệp.
+
+	Controller gọi trong validate, truoc là bản trước lần lưu này. Xét trạng
+	thái CŨ: Desk vừa sửa ngày giao vừa chọn Đã gửi khách trong một lần lưu thì
+	tờ vẫn phải tính lại. Tờ khách đã cầm giữ nguyên từng số. Trả True nếu đã
+	tính lại, False nếu tờ phải giữ nguyên."""
+	cu = ((truoc if truoc is not None else doc).get("trang_thai") or "Nháp")
+	if doc.get("la_mau") or cu != "Nháp":
+		return False
+	ap_thue(doc, None if doc.get("ngay_giao") or truoc is None else max(str(doc.get("ngay_bao_gia") or "")[:10], nowdate()))
+	_tinh(doc)
+	return True
+
+
+def nhac_giu_thue(doc, truoc):
+	"""Câu nhắc khi dời ngày giao của tờ khách đã cầm, "" khi không cần. THUẦN."""
+	if truoc is None or str(doc.get("ngay_giao") or "") == str(truoc.get("ngay_giao") or ""):
+		return ""
+	if doc.get("la_mau") or (truoc.get("trang_thai") or "Nháp") == "Nháp":
+		return ""
+	return ("Khách đã cầm báo giá này nên thuế và tổng tiền giữ nguyên. Muốn tính lại thuế theo "
+		"ngày giao mới thì mở báo giá trong app, bấm Tạo phiên bản kế tiếp.")
+
+
+def ban_theo_ngay(doc, ngay):
+	"""Bản trong bộ nhớ của tờ báo giá, thuế và tổng tính theo ngày giao này.
+
+	Dùng khi lên hợp đồng: tờ khách đã cầm không bị sửa một chữ."""
+	tam = frappe.copy_doc(doc)
+	if ap_thue(tam, ngay):
+		_tinh(tam)
+	return tam
+
+
 def _kiem_to_khop(d):
 	"""Chan mot to bao gia ma cac dong khong cong lai ra dong tong.
 
@@ -865,6 +940,9 @@ def _goi(doc):
 	ra.update({
 		"trang_thai": doc.trang_thai or "Nháp",
 		"ngay_bao_gia": str(doc.ngay_bao_gia or ""),
+		"ngay_giao": str(doc.get("ngay_giao") or ""),
+		"thue_goc": flt(doc.get("thue_goc")),
+		"thue_phi_goc": flt(doc.get("thue_phi_goc")),
 		"hieu_luc_den": str(doc.hieu_luc_den or ""),
 		"hieu_luc_ngay": int(doc.hieu_luc_ngay or 30),
 		"hop_dong": doc.hop_dong or "",
@@ -901,6 +979,7 @@ def _goi(doc):
 			"kieu_ck": d.get("kieu_ck") or "",
 			"ck_tien_dong": flt(d.get("ck_tien_dong")),
 			"thue_pt": flt(d.thue_pt),
+			"thue_goc": flt(d.get("thue_goc")),
 			"thanh_tien": flt(d.thanh_tien),
 		})
 		ra["dong"].append(x)
@@ -932,6 +1011,7 @@ def cai_dat():
 		"trang_thai": TRANG_THAI,
 		"chip_hieu_luc": CHIP_HIEU_LUC,
 		"chip_vat": CHIP_VAT,
+		"thue_8_den": str(thue_ban_ra.han_8()),
 		"duoc_sua": bool(QUYEN_SUA & set(frappe.get_roles())),
 		"mau_in": MAU_IN,
 		"phan_loai": PHAN_LOAI,
@@ -1011,16 +1091,18 @@ def danh_sach(trang_thai=None, loc=None, tim=None, ban_cu=None):
 
 	ra = tat_ca if xem_cu else ds
 	if trang_thai:
-		ra = [x for x in ra if x["trang_thai"] == trang_thai]
-	if loc == "cho_khach":
-		ra = [x for x in ra if x["trang_thai"] == "Đã gửi khách"]
-	elif loc == "sap_het":
-		ra = [x for x in ra if x["sap_het"]]
-	elif loc == "qua_han":
-		ra = [x for x in ra if x["qua_han"]]
-	elif loc == "cua_toi":
-		ra = [x for x in ra if x["cua_toi"] and x["dang_mo"]]
-	elif loc == "gia_tri":
+		ra = [x for x in ra if khop_loc(trang_thai, x["trang_thai"])]
+	viec = {
+		"cho_khach": lambda x: x["trang_thai"] == "Đã gửi khách",
+		"sap_het": lambda x: x["sap_het"],
+		"qua_han": lambda x: x["qua_han"],
+		"cua_toi": lambda x: x["cua_toi"] and x["dang_mo"],
+	}
+	# "Giá trị lớn nhất" là cách xếp, không phải bộ lọc: chọn cùng việc khác thì vẫn lọc theo việc đó rồi xếp theo tiền.
+	tru, chon = tri(loc)
+	if any(k in viec for k in chon):
+		ra = [x for x in ra if any(viec[k](x) for k in chon if k in viec) != tru]
+	if "gia_tri" in chon and not tru:
 		ra = sorted(ra, key=lambda x: -flt(x["tong_cong"]))
 	# Khong loc lai o tim o day nua: co so du lieu da loc roi.
 	return {"dem": dem, "ds": ra[:200]}
@@ -1029,7 +1111,7 @@ def danh_sach(trang_thai=None, loc=None, tim=None, ban_cu=None):
 @frappe.whitelist()
 def chi_tiet(name):
 	_quyen()
-	return _goi(frappe.get_doc(DT, name))
+	return _goi(_doc_cap_thue(name))
 
 
 @frappe.whitelist()
@@ -1039,12 +1121,12 @@ def moi():
 	nd = frappe.session.user
 	c = _cd()
 	u = frappe.db.get_value("User", nd, ["full_name", "mobile_no"], as_dict=True) or {}
-	return {
+	d = {
 		"name": "", "trang_thai": "Nháp", "song_ngu": 1, "gia_da_gom_vat": 1,
 		"ten": "", "ten_en": "", "khach_hang": "", "ten_khach": "",
 		"ma_so_thue": "", "dia_chi": "", "nguoi_lien_he": "", "chuc_vu": "",
 		"dien_thoai": "", "email": "",
-		"ngay_bao_gia": nowdate(), "hieu_luc_ngay": 30,
+		"ngay_bao_gia": nowdate(), "ngay_giao": "", "hieu_luc_ngay": 30,
 		"hieu_luc_den": add_days(nowdate(), 30),
 		"hop_dong": "",
 		"loi_mo": c["loi_mo_vi"], "loi_mo_en": c["loi_mo_en"],
@@ -1054,7 +1136,7 @@ def moi():
 		"chinh_sach_huy_en": c["chinh_sach_huy_en"],
 		"luu_y_vi": c["luu_y_vi"], "luu_y_en": c["luu_y_en"],
 		"giao_hang": "", "dong_goi": "", "ghi_chu": "", "ghi_chu_noi_bo": "",
-		"chiet_khau_pt": 0, "chiet_khau_tien": 0, "kieu_ck": "", "thue_pt": flt(muc_theo_ngay(8)), "thue_tien": 0,
+		"chiet_khau_pt": 0, "chiet_khau_tien": 0, "kieu_ck": "", "thue_pt": 8, "thue_tien": 0,
 		# BAT BUOC co mat. Thieu dong nay la app khong gui kieu_thue len,
 		# may chu tinh mot dang roi co so du lieu ghi mot dang - dung su co
 		# to VGB-PQ-2026-0008 ngay 19/08/2026.
@@ -1068,6 +1150,8 @@ def moi():
 		"email_lap": c["email_ban"] or nd,
 		"dong": [], "dich_vu": [], "moc": list(c["moc_mau"]),
 	}
+	ap_thue(d)
+	return d
 
 
 @frappe.whitelist()
@@ -1141,7 +1225,9 @@ def _do_vao(doc, d):
 		doc.mo_ta_mau = d.get("mo_ta_mau") or None
 	for f in ("ngay_bao_gia", "hieu_luc_den"):
 		doc.set(f, d.get(f) or None)
-	for f in F_SO:
+	if "ngay_giao" in d:
+		doc.ngay_giao = d.get("ngay_giao") or None
+	for f in F_SO + ("thue_goc", "thue_phi_goc"):
 		doc.set(f, flt(d.get(f)))
 	for f in F_CO:
 		doc.set(f, 1 if d.get(f) else 0)
@@ -1170,6 +1256,7 @@ def _do_vao(doc, d):
 			flt(x.get("thue_pt")) if x.get("thue_pt") not in (None, "")
 			else flt(doc.thue_pt)
 		)
+		row["thue_goc"] = flt(x.get("thue_goc") if x.get("thue_pt") not in (None, "") else doc.thue_goc)
 		doc.append("dong", row)
 	if not doc.get("dong"):
 		frappe.throw("Báo giá phải có ít nhất một dòng sản phẩm.")
@@ -1190,6 +1277,7 @@ def _do_vao(doc, d):
 			"noi_dung_en": x.get("noi_dung_en") or None,
 			"trach_nhiem": x.get("trach_nhiem") or "Vagabond / Seller",
 		})
+	ap_thue(doc)
 	return doc
 
 
@@ -1222,6 +1310,8 @@ def doi_trang_thai(name, trang_thai):
 			"kế tiếp\", bản mới sinh ra sẽ ở trạng thái Nháp để sửa thoải "
 			"mái." % (name, cu.get("trang_thai"))
 		)
+	if trang_thai != "Nháp":
+		_doc_cap_thue(name, ghi=True)
 	frappe.db.set_value(DT, name, "trang_thai", trang_thai)
 	return trang_thai
 
@@ -1279,6 +1369,10 @@ def nhan_ban(name):
 	# thua ca "goc" lan "thay_the_boi" cua to cu, tuc no chao doi da o trang
 	# thai dong bang va khong ai sua duoc.
 	_xoa_dau_phien_ban(moi_)
+	# Khach khac thi ngay giao khac: Sales chon lai, may tinh lai thue.
+	moi_.ngay_giao = None
+	if ap_thue(moi_):
+		_tinh(moi_)
 	moi_.insert(ignore_permissions=True)
 	return moi_.name
 
@@ -1362,6 +1456,8 @@ def tao_phien_ban(name, ly_do=None):
 	moi_.ngay_bao_gia = nowdate()
 	moi_.hieu_luc_den = add_days(nowdate(), int(cu.hieu_luc_ngay or 30))
 	moi_.nguoi_lap = frappe.session.user
+	if ap_thue(moi_):
+		_tinh(moi_)
 	moi_.insert(ignore_permissions=True)
 
 	# Dong bang ban cu. Dung db.set_value chu khong doc.save vi:
@@ -1425,7 +1521,7 @@ def tv_danh_sach(loai=None, tim=None):
 	_quyen()
 	loc = {}
 	if loai:
-		loc["loai"] = loai
+		loc["loai"] = dieu_kien(loai)
 	ds = frappe.get_all(
 		DT_TV,
 		filters=loc,
@@ -1825,8 +1921,6 @@ def thong_tin_khach(khach):
 # co du dau tieng Viet, may nao thieu Arial thi roi vao no chu khong
 # roi vao mot phong khong co dau.
 from vagabond.phong_chu import NGAN_XEP as PHONG  # noqa: E402
-VIEN = "1px solid #c9c4bd"
-LA_MA = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
 
 
 def _esc(s):
@@ -1836,11 +1930,6 @@ def _esc(s):
 	from vagabond.hop_dong_pdf import don_dau_dai
 
 	return frappe.utils.escape_html(don_dau_dai(s))
-
-
-def _br(s):
-	"""Doi xuong dong thanh <br>, giu nguyen phan con lai da escape."""
-	return _esc(s).replace("\n", "<br>")
 
 
 def _anh_data(url):
@@ -1896,7 +1985,7 @@ def _anh_data(url):
 		return ""
 
 
-def _html(name=None, d=None):
+def _html(name=None, d=None, dang_gui=False):
 	"""To bao gia song ngu, dung khuon to Loan Anh dang gui khach.
 
 	Nhan MOT trong hai: ten to da luu, hoac san cuc du lieu da goi. Duong
@@ -1906,461 +1995,44 @@ def _html(name=None, d=None):
 	"""
 	if d is None:
 		d = chi_tiet(name)
+	from vagabond import giay_ban_hang, mau_giay, tai_khoan
+	from vagabond.hop_dong_pdf import lam_sach
+
 	c = _cd()
-	sng = bool(d.get("song_ngu"))
-	ra = []
-	so_muc = [0]
-
-	def muc(vi, en):
-		so_muc[0] += 1
-		nhan = LA_MA[min(so_muc[0] - 1, len(LA_MA) - 1)]
-		t = "%s. %s%s" % (nhan, _esc(vi), nghieng_xuyet(en, "#555"))
-		ra.append(
-			'<div style="font-size:13px;font-weight:bold;margin:16px 0 7px;'
-			'border-bottom:2px solid #1c1a17;padding-bottom:3px">%s</div>' % t
-		)
-
-	# ---------------------------------------------------------------------
-	# MOT CUA DUY NHAT sinh chu tieng Anh tren to.
-	#
-	# Anh Viet 15/08/2026: *"Toan bo phan dich tieng Anh duoc generate ra
-	# trong bao gia bat buoc phai dinh dang in nghieng"*.
-	#
-	# Truoc do co ba cho ghep chu Anh thang vao HTML sau dau gach cheo -
-	# muc(), _ben() va dong_cong() - nen chung ra chu dung, trong khi sn()
-	# va th() lai nghieng. To in ra nua nghieng nua dung.
-	# Nay moi cho in tieng Anh deu phai di qua hai ham nay. Them mau moi o
-	# Nhom 5 cung chi phai nho mot luat.
-	def nghieng(chu, mau="#666", tho=False):
-		"""Mot doan tieng Anh. Rong hoac to chi tieng Viet thi tra ve rong.
-
-		tho = True khi chuoi DA la HTML dung san (vd da thay xuong dong bang
-		the ngat dong), luc do khong thoat ky tu nua.
-		"""
-		if not (sng and str(chu or "").strip()):
-			return ""
-		return '<i style="font-style:italic;color:%s">%s</i>' % (
-			mau, str(chu) if tho else _esc(chu)
-		)
-
-	def nghieng_xuyet(chu, mau="#666"):
-		"""Dang " / English" dung ngay sau mot cum tieng Viet."""
-		o = nghieng(chu, mau)
-		return (" / " + o) if o else ""
-
-	def sn(vi, en, co=None, tho=False):
-		"""Mot o song ngu: tieng Viet tren, tieng Anh nghieng nho ben duoi.
-
-		tho = True khi vi va en DA la HTML dung san (co the <b>), luc do
-		khong escape nua - neu escape thi khach nhin thay chu <b> tren to.
-		"""
-		lam = (lambda x: str(x or "").replace("\n", "<br>")) if tho else _br
-		o = '<div style="font-size:%s">%s</div>' % (co or "10.5px", lam(vi))
-		if sng and (en or "").strip():
-			# Di qua nghieng() de luat in nghieng chi nam o MOT cho. Chuoi da
-			# duoc lam() xu ly xuong dong roi nen truyen vao dang tho.
-			o += (
-				'<div style="font-size:9.5px;margin-top:1px">%s</div>'
-				% nghieng(lam(en), "#666", tho=True)
-			)
-		return o
-
-	def th(vi, en, rong=None):
-		return (
-			'<th style="border:%s;padding:5px 6px;background:#f3f0ec;font-size:10px;'
-			'font-weight:bold;text-align:center;%s">%s%s</th>'
-			% (
-				VIEN,
-				("width:%s;" % rong) if rong else "",
-				_esc(vi),
-				('<div style="font-weight:normal">%s</div>' % nghieng(en, "#555"))
-				if (sng and en) else "",
-			)
-		)
-
-	def td(noi, canh="left", dam=False, ngat=True):
-		return (
-			'<td style="border:%s;padding:4px 6px;font-size:10.5px;text-align:%s;'
-			'vertical-align:top;%s%s">%s</td>'
-			% (VIEN, canh, "font-weight:bold;" if dam else "",
-			   "" if ngat else "white-space:nowrap;", noi)
-		)
-
-	# ------------------------------------------------------------ dau to
-	ra.append(
-		'<div style="font-family:%s;color:#1c1a17;font-size:11px;line-height:1.4">' % PHONG
-	)
-	ra.append(
-		'<table style="width:100%;border:none;border-collapse:collapse"><tr>'
-		'<td style="border:none;width:42%;vertical-align:middle">'
-		'<img src="/files/vagabond_logo_print.png" width="145" height="60" '
-		'style="width:145px !important;height:60px !important;object-fit:contain"></td>'
-		'<td style="border:none;text-align:right;vertical-align:middle;font-size:9px;'
-		'color:#444;line-height:1.5">'
-		'<b style="font-size:10px;color:#1c1a17">' + _esc(c["ten_ban"]) + "</b><br>"
-		"MST: " + _esc(c["mst_ban"]) + "<br>"
-		+ _esc(c["dia_chi_ban"]) + "<br>" + _esc(c["web_ban"])
-		+ "</td></tr></table>"
-	)
-	# Anh Viet 15/08/2026: doi "BANG BAO GIA SAN PHAM" thanh "THU BAO GIA",
-	# va "Production Price Quotation" thanh "Price Quotation". "Bang" nghe
-	# nhu mot to liet ke hang, "Thu" dat dung vi the mot loi moi hop tac.
-	# Anh da duyet viec cac to cu in lai cung mang tieu de moi: day la nhan
-	# hien thi, khong dung toi mot con so nao.
-	ra.append(
-		'<div style="text-align:center;margin:12px 0 3px">'
-		'<div style="font-size:18px;font-weight:bold;letter-spacing:1px">%s</div>%s%s</div>'
-		% (
-			"THƯ BÁO GIÁ",
-			('<div style="font-size:11px">%s</div>' % nghieng("Price Quotation", "#555"))
-			if sng else "",
-			('<div style="font-size:12px;margin-top:4px">%s</div>' % sn(d["ten"], d.get("ten_en"), "12px"))
-			if d.get("ten") else "",
-		)
-	)
-	hl = d.get("hieu_luc_ngay") or 30
-	ra.append(
-		'<table style="width:100%%;border-collapse:collapse;margin-top:8px">'
-		"<tr>%s%s</tr><tr>%s</tr></table>"
-		% (
-			td(sn("Mã báo giá: <b>%s</b>" % _esc(d["name"]), "Quotation No.", tho=True)),
-			td(sn("Ngày báo giá: <b>%s</b>" % _ngay_vn(d["ngay_bao_gia"]), "Date", tho=True)),
-			'<td colspan="2" style="border:%s;padding:4px 6px;font-size:10.5px">%s</td>'
-			% (VIEN, sn(
-				"Báo giá có hiệu lực trong vòng %d ngày kể từ ngày báo giá (đến hết %s)."
-				% (hl, _ngay_vn(d["hieu_luc_den"])),
-				"This quotation is valid for %d days from the date of issue." % hl,
-			)),
-		)
-	)
-	if (d.get("loi_mo") or "").strip():
-		ra.append(
-			'<div style="border:%s;padding:8px 10px;margin-top:8px;background:#faf8f5">%s</div>'
-			% (VIEN, sn(d["loi_mo"], d.get("loi_mo_en")))
-		)
-
-	# --------------------------------------------- I. Thong tin dai dien
-	muc("Thông tin đại diện", "Representative Information")
-	def _ben(nhan_vi, nhan_en, ds):
-		o = ['<div style="font-weight:bold;font-size:10.5px;margin-bottom:3px">%s%s</div>'
-			 % (_esc(nhan_vi), nghieng_xuyet(nhan_en, "#555"))]
-		for nvi, nen, gt in ds:
-			if not (gt or "").strip():
-				continue
-			o.append(
-				'<div style="font-size:10px;margin-top:2px"><span style="color:#666">%s%s:</span> '
-				'<b>%s</b></div>' % (_esc(nvi), nghieng_xuyet(nen), _esc(gt))
-			)
-		return "".join(o)
-
-	mua = _ben("Bên mua", "Buyer", [
-		("Đơn vị", "Company", d.get("ten_khach")),
-		("Mã số thuế", "Tax code", d.get("ma_so_thue")),
-		("Đại diện", "Representative", d.get("nguoi_lien_he")),
-		("Chức vụ", "Title", d.get("chuc_vu")),
-		("Địa chỉ", "Address", d.get("dia_chi")),
-		("Điện thoại", "Tel", d.get("dien_thoai")),
-		("Email", "Email", d.get("email")),
-	])
-	ban = _ben("Bên bán", "Seller", [
-		("Đơn vị", "Company", c["ten_ban"]),
-		("Mã số thuế", "Tax code", c["mst_ban"]),
-		("Đại diện", "Representative", d.get("ten_nguoi_lap_in")),
-		("Chức vụ", "Title", d.get("chuc_vu_lap")),
-		("Địa chỉ", "Address", c["dia_chi_ban"]),
-		("Điện thoại", "Tel", d.get("dt_nguoi_lap")),
-		("Email", "Email", d.get("email_lap")),
-	])
-	ra.append(
-		'<table style="width:100%%;border-collapse:collapse"><tr>'
-		'<td style="border:%s;padding:7px 9px;width:50%%;vertical-align:top">%s</td>'
-		'<td style="border:%s;padding:7px 9px;width:50%%;vertical-align:top">%s</td>'
-		"</tr></table>" % (VIEN, mua, VIEN, ban)
-	)
-
-	# ------------------------------------------------ II. Menu de xuat
-	mons = [x for x in d["dong"] if (x.get("loai") or "Món") == "Món"]
-	co_menu = any(
-		(x.get("mo_ta") or x.get("hinh") or x.get("di_ung_vi") or x.get("kich_thuoc"))
-		for x in mons
-	)
-	if mons and co_menu:
-		muc("Các món đề xuất", "Proposed Menu")
-		ra.append('<table style="width:100%;border-collapse:collapse">')
-		ra.append(
-			"<tr>" + th("No.", "", "30px") + th("Tên món", "Name")
-			+ th("Mô tả", "Description") + th("Danh mục", "Category")
-			+ th("Dị ứng", "Allergen") + th("Kích thước", "Size", "62px")
-			+ th("Minh hoạ", "Image", "88px") + "</tr>"
-		)
-		for i, x in enumerate(mons, 1):
-			anh = _anh_data(x.get("hinh"))
-			o_anh = (
-				'<img src="%s" style="width:80px;height:auto;max-height:70px;'
-				'object-fit:contain">' % anh
-			) if anh else '<span style="color:#bbb;font-size:9px">-</span>'
-			ra.append(
-				"<tr>" + td(str(i), "center") + td(sn(x["ten_mon"], x.get("ten_en")))
-				+ td(sn(x.get("mo_ta"), x.get("mo_ta_en")))
-				+ td(sn(x.get("danh_muc_vi"), x.get("danh_muc_en")))
-				+ td(sn(x.get("di_ung_vi"), x.get("di_ung_en")))
-				+ td(_esc(x.get("kich_thuoc")), "center")
-				+ td(o_anh, "center") + "</tr>"
-			)
-		ra.append("</table>")
-
-	# --------------------------------------------- III. Bao gia tam tinh
-	muc("Báo giá tạm tính", "Estimated Quotation")
-	ghi_vat = (
-		"Đơn giá đã bao gồm VAT."
-		if d.get("gia_da_gom_vat") else "Đơn giá chưa bao gồm VAT."
-	)
-	ghi_vat_en = (
-		"Unit prices include VAT."
-		if d.get("gia_da_gom_vat") else "Unit prices exclude VAT."
-	)
-	ra.append('<div style="margin-bottom:4px">%s</div>' % sn(ghi_vat, ghi_vat_en, "10px"))
-	ra.append('<table style="width:100%;border-collapse:collapse">')
-	co_ck = any(flt(x["chiet_khau"]) for x in d["dong"])
-	ra.append(
-		"<tr>" + th("No.", "", "30px") + th("Hạng mục", "Description")
-		+ th("Đơn giá", "Unit price", "92px") + th("Số lượng", "Qty", "58px")
-		+ (th("CK", "Disc.", "44px") if co_ck else "")
-		+ th("Thành tiền", "Amount", "104px") + "</tr>"
-	)
-	for i, x in enumerate(d["dong"], 1):
-		o = "<tr>" + td(str(i), "center") + td(sn(x["ten_mon"], x.get("ten_en")))
-		o += td(_tien_vn(x["don_gia"]), "right", ngat=False)
-		o += td(
-			_tien_vn(x["so_luong"]) + (" " + _esc(x.get("dvt")) if x.get("dvt") else ""),
-			"center", ngat=False,
-		)
-		if co_ck:
-			if not flt(x["chiet_khau"]):
-				o += td("-", "center")
-			elif (x.get("kieu_ck") or "") == CK_TIEN:
-				o += td(_tien_vn(x["chiet_khau"]), "center", ngat=False)
-			else:
-				o += td("%g%%" % flt(x["chiet_khau"]), "center")
-		o += td(_tien_vn(x["thanh_tien"]), "right", dam=True, ngat=False) + "</tr>"
-		ra.append(o)
-
-	so_cot = 5 + (1 if co_ck else 0)
-
-	def dong_cong(vi, en, tien, dam=False):
-		return (
-			'<tr><td colspan="%d" style="border:%s;padding:5px 6px;text-align:right;'
-			'font-size:%s;%s">%s</td>'
-			'<td style="border:%s;padding:5px 6px;text-align:right;white-space:nowrap;'
-			'font-size:%s;%s">%s</td></tr>'
-			% (
-				so_cot - 1, VIEN, "11px" if dam else "10.5px",
-				"font-weight:bold;" if dam else "",
-				(_esc(vi) + nghieng_xuyet(en, "#555")),
-				VIEN, "12px" if dam else "10.5px",
-				"font-weight:bold;" if dam else "", _tien_vn(tien),
-			)
-		)
-
 	_kiem_to_khop(d)
-	if (flt(d["chiet_khau_tien"]) or flt(d["phi_giao"]) or flt(d["thue_tien"])
-			or d.get("tom_tat_thue")):
-		ra.append(dong_cong("Cộng tiền hàng", "Subtotal", d["tam_tinh"]))
-	if flt(d["chiet_khau_tien"]):
-		# In dung kieu dang dung. Chiet khau theo so tien ma in ra "%" thi
-		# khach doc so 500000% - buon cuoi va mat uy tin.
-		nhan_ck = ("Chiết khấu" if (d.get("kieu_ck") or "") == CK_TIEN
-		           else "Chiết khấu %g%%" % flt(d["chiet_khau_pt"]))
-		ra.append(dong_cong(nhan_ck, "Discount", -flt(d["chiet_khau_tien"])))
-	if flt(d["phi_giao"]):
-		ra.append(dong_cong("Phí giao hàng", "Delivery fee", d["phi_giao"]))
-	# Ba dong khach hay hoi (anh Viet 18/08/2026): *"nhieu khach ho yeu cau
-	# so tien truoc thue va so tien sau thue, so tien thue"*. Tron nhieu muc
-	# thue thi in them mot dong cho tung muc.
-	tt = d.get("tom_tat_thue") or None
-	if tt:
-		# TEN BIEN: co y KHONG dat la "muc".
-		#
-		# Nghiem thu tren site that 19/08/2026 vo ngay o day: trong ham nay
-		# da co san mot ham ten muc() de in tua de tung muc cua to bao gia.
-		# Dat bien trung ten la ghi de len ham do, va dong muc("Quy trinh
-		# van hanh"...) phia duoi nem TypeError: 'list' object is not
-		# callable. Ca to bao gia va ca phu luc cua hop dong tra ve 500.
-		muc_thue = [m for m in tt["theo_muc"] if flt(m["tien_hang"]) or flt(m["tien_thue"])]
-		ra.append(dong_cong("Cộng tiền hàng chưa thuế", "Subtotal excluding VAT", tt["tien_hang"]))
-		if len(muc_thue) > 1:
-			for m in muc_thue:
-				ra.append(dong_cong(
-					"Thuế GTGT %g%% trên %s" % (flt(m["thue_pt"]), _tien_vn(m["tien_hang"])),
-					"VAT %g%%" % flt(m["thue_pt"]), m["tien_thue"],
-				))
-			ra.append(dong_cong("Cộng tiền thuế GTGT", "Total VAT", tt["tien_thue"]))
-		else:
-			ra.append(dong_cong(
-				"Thuế GTGT %g%%" % (flt(muc_thue[0]["thue_pt"]) if muc_thue else 0),
-				"VAT", tt["tien_thue"]
-			))
-	elif flt(d["thue_tien"]):
-		ra.append(dong_cong("Thuế GTGT %g%%" % flt(d["thue_pt"]), "VAT", d["thue_tien"]))
-	ra.append(dong_cong("TỔNG TIỀN TẠM TÍNH", "Estimated Total", d["tong_cong"], dam=True))
-	ra.append("</table>")
-	ra.append(
-		'<div style="margin-top:5px;font-size:10.5px">%s</div>'
-		% sn("Bằng chữ: <i>%s</i>" % _esc(_chu_so_tien(d["tong_cong"])), "", tho=True)
-	)
-
-	# ----------------------------------------------- IV. Dich vu them
-	if d.get("dich_vu"):
-		muc("Dịch vụ thêm", "Additional Services")
-		ra.append('<table style="width:100%;border-collapse:collapse">')
-		ra.append(
-			"<tr>" + th("No.", "", "30px") + th("Hạng mục", "Description")
-			+ th("Đơn giá", "Unit price", "190px") + "</tr>"
-		)
-		for i, x in enumerate(d["dich_vu"], 1):
-			ra.append(
-				"<tr>" + td(str(i), "center") + td(sn(x["ten_vi"], x.get("ten_en")))
-				+ td(sn(x.get("gia_vi"), x.get("gia_en"))) + "</tr>"
-			)
-		ra.append("</table>")
-
-	# --------------------------------------------- V. Quy trinh van hanh
-	if d.get("moc"):
-		muc("Quy trình vận hành", "Operation Process")
-		ra.append('<table style="width:100%;border-collapse:collapse">')
-		ra.append(
-			"<tr>" + th("Mốc thời gian", "Timeline", "150px")
-			+ th("Nội dung", "Action") + th("Trách nhiệm", "Responsibility", "120px") + "</tr>"
-		)
-		for x in d["moc"]:
-			ra.append(
-				"<tr>" + td(sn(x["moc_vi"], x.get("moc_en")))
-				+ td(sn(x.get("noi_dung_vi"), x.get("noi_dung_en")))
-				+ td(_esc(x.get("trach_nhiem")), "center") + "</tr>"
-			)
-		ra.append("</table>")
-
-	def khoi(vi_key, en_key, nhan_vi, nhan_en):
-		if not (d.get(vi_key) or "").strip():
-			return
-		muc(nhan_vi, nhan_en)
-		ra.append(
-			'<div style="border:%s;padding:7px 9px">%s</div>'
-			% (VIEN, sn(d[vi_key], d.get(en_key)))
-		)
-
-	khoi("yeu_cau_vi", "yeu_cau_en", "Yêu cầu vận hành", "Operation Requirements")
-
-	# ------------------------------------------ Dieu khoan thanh toan
-	muc("Điều khoản thanh toán", "Payment Terms")
-	from vagabond import tai_khoan
-
 	try:
 		qr = tai_khoan.tk_phieu_no() or {}
 	except Exception:
 		qr = {}
 	tien_qr = flt(d["dat_coc_tien"]) or flt(d["tong_cong"])
-	# Noi dung chuyen khoan: ma to la thu duy nhat can de doi soat. Ten khach
-	# chi them khi VUA HET, cat lung chung nhin rat au tren to gui khach.
-	_ten_kh = str(d.get("ten_khach") or "").strip()
-	nd_qr = d["name"] + ((" " + _ten_kh) if len(_ten_kh) <= 22 else "")
-	anh_qr = _qr_data_uri(qr, tien_qr, nd_qr) if qr.get("stk") else ""
-	tt = []
-	if (d.get("thanh_toan") or "").strip():
-		tt.append(sn(d["thanh_toan"], d.get("thanh_toan_en")))
-	if flt(d["dat_coc_tien"]):
-		tt.append(
-			'<div style="margin-top:5px;font-size:11.5px"><b>%s: %s đ</b></div>'
-			% (
-				"Số tiền đặt cọc (%g%%)" % flt(d["dat_coc_pt"])
-				+ (" / Deposit" if sng else ""),
-				_tien_vn(d["dat_coc_tien"]),
-			)
-		)
-	if qr.get("stk"):
-		tt.append(
-			'<div style="margin-top:6px;font-size:10.5px;line-height:1.6">'
-			'<b>%s</b><br>%s<br>%s: <b>%s</b> &nbsp; %s: %s<br>%s: <b>%s</b></div>'
-			% (
-				_esc(c["ten_ban"]),
-				_esc(TEN_NGAN_HANG_DAY_DU.get(qr.get("bank") or "", qr.get("bank") or "")),
-				"Số tài khoản" + (" / Account No." if sng else ""),
-				_esc(qr.get("stk") or ""),
-				"Số tiền" + (" / Amount" if sng else ""),
-				_tien_vn(tien_qr) + " đ",
-				"Nội dung" + (" / Reference" if sng else ""),
-				_esc(nd_qr),
-			)
-		)
-	o_qr = (
-		'<td style="border:none;width:130px;text-align:center;vertical-align:top;'
-		'padding-left:10px"><img src="%s" width="118" height="118" '
-		'style="width:118px !important;height:118px !important">'
-		'<div style="font-size:8.5px;color:#666;margin-top:2px">%s</div></td>'
-		% (anh_qr, "Quét mã để chuyển khoản" + ("<br>Scan to pay" if sng else ""))
-	) if anh_qr else ""
-	ra.append(
-		'<table style="width:100%%;border:%s;border-collapse:collapse"><tr>'
-		'<td style="border:none;padding:7px 9px;vertical-align:top">%s</td>%s</tr></table>'
-		% (VIEN, "".join(tt), o_qr)
-	)
-
-	khoi("chinh_sach_huy_vi", "chinh_sach_huy_en",
-		 "Chính sách huỷ và thay đổi", "Cancellation & Amendment Policy")
-	khoi("luu_y_vi", "luu_y_en", "Lưu ý", "Notes")
-
-	them = []
-	for nvi, nen, gt in (
-		("Thời gian và địa điểm giao hàng", "Delivery", d.get("giao_hang")),
-		("Quy cách đóng gói", "Packaging", d.get("dong_goi")),
-		("Ghi chú", "Notes", d.get("ghi_chu")),
-	):
-		if (gt or "").strip():
-			them.append(
-				'<div style="margin-bottom:4px"><b>%s%s:</b> %s</div>'
-				% (_esc(nvi), (" / " + _esc(nen)) if sng else "", _br(gt))
-			)
-	if them:
-		muc("Nội dung khác", "Other Details")
-		ra.append('<div style="border:%s;padding:7px 9px;font-size:10.5px">%s</div>'
-				  % (VIEN, "".join(them)))
-
-	# ------------------------------------------------------------ chu ky
+	# Nội dung chuyển khoản: mã tờ là thứ duy nhất cần để đối soát. Tên khách chỉ thêm khi vừa hết, cắt lưng chừng rất xấu.
+	ten_kh = str(d.get("ten_khach") or "").strip()
+	nd_qr = d["name"] + ((" " + ten_kh) if len(ten_kh) <= 22 else "")
+	tra = {
+		"ten": c["ten_ban"], "ngan_hang": TEN_NGAN_HANG_DAY_DU.get(qr.get("bank") or "", qr.get("bank") or ""),
+		"stk": qr["stk"], "tien": tien_qr, "noi_dung": nd_qr, "anh": _qr_data_uri(qr, tien_qr, nd_qr),
+	} if qr.get("stk") else {}
 	ngay = getdate(d["ngay_bao_gia"]) if d.get("ngay_bao_gia") else getdate(nowdate())
-	ra.append(
-		'<div style="text-align:right;margin-top:16px;font-size:10.5px">%s</div>'
-		% sn(
-			"Thành phố Hồ Chí Minh, ngày %02d tháng %02d năm %d" % (ngay.day, ngay.month, ngay.year),
-			"Ho Chi Minh City, %s %d, %d" % (ngay.strftime("%B"), ngay.day, ngay.year),
-		)
+	return giay_ban_hang.bao_gia(
+		lam_sach(d), lam_sach(c), tra, _anh_data, _ngay_vn, _chu_so_tien,
+		("Thành phố Hồ Chí Minh, ngày %02d tháng %02d năm %d" % (ngay.day, ngay.month, ngay.year),
+		 "Ho Chi Minh City, %s %d, %d" % (ngay.strftime("%B"), ngay.day, ngay.year)),
+		_chu_ky_nguoi_lap(d, dang_gui) if name else "", mau_giay.logo_uri(), CK_TIEN,
 	)
-	ra.append(
-		'<table style="width:100%%;border:none;border-collapse:collapse;margin-top:8px">'
-		'<tr><td style="border:none;width:50%%;text-align:center;font-size:10.5px">'
-		"<b>Đại diện bên mua%s</b>"
-		'<div style="font-size:9px;color:#666">(Ký, ghi rõ họ tên)</div>'
-		'<div style="height:58px"></div>_____________________</td>'
-		'<td style="border:none;width:50%%;text-align:center;font-size:10.5px">'
-		"<b>Đại diện bên bán%s</b>"
-		'<div style="font-size:9px;color:#666">(Ký, ghi rõ họ tên)</div>'
-		'<div style="height:58px"></div>_____________________'
-		'<div style="font-weight:bold;margin-top:3px">%s</div>'
-		'<div style="font-size:9.5px;color:#555">%s</div></td></tr></table>'
-		% (
-			" / Buyer" if sng else "", " / Seller" if sng else "",
-			_esc(d.get("ten_nguoi_lap_in")), _esc(d.get("chuc_vu_lap")),
-		)
-	)
-	ra.append(
-		'<div style="margin-top:10px;font-size:9px;color:#777;text-align:center">%s</div>'
-		% (
-			"Khi ký vào bảng báo giá này, hai bên đồng ý với toàn bộ điều khoản nêu trên."
-			+ ("<br><i>By signing, both parties agree to the terms and conditions stated "
-			   "in this quotation.</i>" if sng else "")
-		)
-	)
-	ra.append("</div>")
-	return "".join(ra)
+
+
+def _chu_ky_nguoi_lap(d, dang_gui=False):
+	"""Chữ ký bên bán trên tờ ĐÃ GỬI KHÁCH: chỉ khi tên in ở ô ký đúng là người lập tờ, không ký thay ai. Tờ nháp để trống;
+	`dang_gui` là bản đính vào thư gửi khách, bản này rời trạng thái nháp ngay khi thư đi."""
+	from vagabond.chu_ky_nguoi import vgb_chu_ky
+
+	if (d.get("trang_thai") or "Nháp") == "Nháp" and not dang_gui:
+		return ""
+	nguoi = d.get("nguoi_lap") or ""
+	ten = (frappe.db.get_value("User", nguoi, "full_name") or "") if nguoi else ""
+	if not ten or ten.strip().lower() != str(d.get("ten_nguoi_lap_in") or "").strip().lower():
+		return ""
+	return vgb_chu_ky(nguoi, frappe.db.get_value(DT, d["name"], "creation"))
 
 
 @frappe.whitelist()
@@ -2417,6 +2089,10 @@ def _ten_tep(name):
 @frappe.whitelist()
 def xuat_pdf(name):
 	"""To bao gia ra PDF A4 doc de gui khach."""
+	return _pdf(name)
+
+
+def _pdf(name, dang_gui=False):
 	_quyen()
 	from frappe.utils.pdf import get_pdf
 	from vagabond.phong_chu import bao_dam_phong
@@ -2430,9 +2106,9 @@ def xuat_pdf(name):
 
 	khung = (
 		"<html><head><meta charset='utf-8'>"
-		"<style>@page{margin:11mm 9mm}body{margin:0}" + khung_style(PHONG) +
+		"<style>@page{margin:15mm}body{margin:0}" + khung_style(PHONG) +
 		"table{page-break-inside:auto}tr{page-break-inside:avoid}</style>"
-		"</head><body>" + _html(name) + "</body></html>"
+		"</head><body>" + _html(name, dang_gui=dang_gui) + "</body></html>"
 	)
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	return {
@@ -2471,7 +2147,7 @@ def xem_nguoi_nhan(name, email=None):
 def gui_email(name, email=None, loi_nhan=None):
 	"""Gui to bao gia PDF sang email khach, dong thoi doi trang thai."""
 	_quyen(sua=True)
-	doc = frappe.get_doc(DT, name)
+	doc = _doc_cap_thue(name, ghi=True)
 	cd = _cd()
 
 	# Kiem o MAY CHU chu khong tin app (QT-19). Gui nham cho ca phong ban ben
@@ -2493,7 +2169,7 @@ def gui_email(name, email=None, loi_nhan=None):
 	toi_la = (frappe.session.user or "").strip().lower()
 	cc = [x for x in cc if x.lower() not in da_co and x.lower() != toi_la]
 
-	tep = xuat_pdf(name)
+	tep = _pdf(name, dang_gui=True)
 	from vagabond import thu_khung as _tk
 
 	than = (
@@ -2574,6 +2250,7 @@ def goi_y_hop_dong(name):
 
 	d = frappe.get_doc(DT, name)
 	ngay = nowdate()
+	tu_10 = thue_ban_ra.dau_10()
 	b = _ben_b()
 	# Nguoi ky ben B lay tu HOP DONG GAN NHAT da dien, khong lay o "dai
 	# dien" trong Cai dat bao gia.
@@ -2603,6 +2280,13 @@ def goi_y_hop_dong(name):
 		# ngay ky, khong phai goi lai may chu chi de doi tam chu so dau.
 		"viet_tat": viet_tat_khach(d.ten_khach or d.khach_hang or ""),
 		"loai": "HDMB",
+		# Thue theo ngay giao: man hinh noi ngay muc thue va tong moi khi
+		# chon ngay, so luu xuong van do tao_hop_dong tinh.
+		"ngay_giao": str(d.get("ngay_giao") or ""),
+		"tu_10": tu_10,
+		"tong_bao_gia": flt(d.tong_cong),
+		"tong_truoc": flt(ban_theo_ngay(d, str(thue_ban_ra.han_8())).tong_cong),
+		"tong_sau": flt(ban_theo_ngay(d, tu_10).tong_cong),
 		"so_goi_y": _sinh_so(ngay, d.ten_khach or d.khach_hang or ""),
 		"ten_khach": d.ten_khach or "",
 		"nguoi_ky_a": _bo_ho(d.nguoi_lien_he or ""),
@@ -2655,8 +2339,10 @@ def tao_hop_dong(name, so_hop_dong=None, ngay_ky=None, ngay_su_kien=None,
 
 	ngay = ngay_ky or nowdate()
 	so = (so_hop_dong or "").strip() or _sinh_so(ngay, doc.ten_khach or doc.khach_hang)
+	ngay_su_kien = ngay_su_kien or doc.get("ngay_giao")
+	tong = flt(ban_theo_ngay(doc, ngay_su_kien or ngay).tong_cong)
 	coc_pt = flt(doc.dat_coc_pt)
-	coc_tien = chia_hai_dot(doc.tong_cong, coc_pt)[0]
+	coc_tien = chia_hai_dot(tong, coc_pt)[0]
 	hd = frappe.get_doc({
 		"doctype": "Hop Dong Ban Hang",
 		"ten": doc.ten,
@@ -2665,7 +2351,7 @@ def tao_hop_dong(name, so_hop_dong=None, ngay_ky=None, ngay_su_kien=None,
 		"khach_hang": doc.khach_hang,
 		"ngay_ky": ngay,
 		"ngay_su_kien": ngay_su_kien or None,
-		"gia_tri": flt(doc.tong_cong),
+		"gia_tri": tong,
 		"mo_ta": noi_dung,
 		"ghi_chu": "Lập từ báo giá %s" % doc.name,
 		"bao_gia": doc.name,
@@ -2765,6 +2451,10 @@ def mau_luu(name, ten_mau):
 	# truong nay thi luu mau tu mot ban da dong bang se de ra mot mau cung
 	# mang co dong bang, va khong ai sua duoc mau do.
 	_xoa_dau_phien_ban(m)
+	# Mau giu muc goc 8% va khong giu ngay giao: lap to moi thi may tinh lai.
+	m.ngay_giao = None
+	if thue_ban_ra.doi_to_bao_gia(m, False):
+		_tinh(m)
 	m.insert(ignore_permissions=True)
 	# mau_in va phan_loai da theo copy_doc sang; khong xoa vi day chinh la
 	# thu Loan Anh muon giu lai khi luu mot to dep thanh mau.
@@ -2804,6 +2494,7 @@ def tu_mau(name_mau):
 		d["tu_mau"] = m["ten_mau"]
 		if d.get("hieu_luc_ngay"):
 			d["hieu_luc_den"] = add_days(nowdate(), int(d["hieu_luc_ngay"]))
+		ap_thue(d)
 		return d
 
 	if not frappe.db.get_value(DT, name_mau, "la_mau"):
@@ -2815,7 +2506,7 @@ def tu_mau(name_mau):
 		"phan_loai", "mau_in",
 		"thanh_toan", "thanh_toan_en", "yeu_cau_vi", "yeu_cau_en",
 		"chinh_sach_huy_vi", "chinh_sach_huy_en", "luu_y_vi", "luu_y_en",
-		"giao_hang", "dong_goi", "ghi_chu", "chiet_khau_pt", "kieu_ck", "thue_pt",
+		"giao_hang", "dong_goi", "ghi_chu", "chiet_khau_pt", "kieu_ck", "thue_pt", "thue_goc",
 		"phi_giao", "dat_coc_pt", "hieu_luc_ngay",
 	)
 	for f in giu:
@@ -2827,6 +2518,7 @@ def tu_mau(name_mau):
 	d["tu_mau"] = frappe.db.get_value(DT, name_mau, "ten_mau") or name_mau
 	if d.get("hieu_luc_ngay"):
 		d["hieu_luc_den"] = add_days(nowdate(), int(d["hieu_luc_ngay"]))
+	ap_thue(d)
 	return d
 
 
@@ -2838,12 +2530,15 @@ def tu_mau(name_mau):
 # Truoc moc nay tren he KHONG co o "Cach tinh thue", nen khong mot to nao
 # co the do NGUOI chon che do "Theo tung dong". To nao mang gia tri do ma
 # lap truoc moc thi chac chan la do cot co "default" tu dien vao luc
-# Migrate, khong phai y cua ai.
+# Migrate lúc đó. Mốc này không chứng minh người dùng chưa sửa lại về sau.
 MOC_CO_O_KIEU_THUE = "2026-08-19 13:47:11"
 
 
 def sua_kieu_thue_bi_dat_mac_dinh():
-	"""Tra lai che do thue cho cac to bi cot default ghi de. LAP LAI DUOC.
+	"""Hàm chữa thuế của bản vá cũ, giữ để đối chiếu lịch sử.
+
+	Từ v1123 không gọi khi migrate: người dùng có thể đã chọn lại cách tính
+	thuế sau bản vá. Không dùng điều kiện cũ để tự sửa dữ liệu hiện tại.
 
 	Vi sao phai co ham nay
 	----------------------

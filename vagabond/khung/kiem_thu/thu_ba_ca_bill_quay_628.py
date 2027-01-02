@@ -25,6 +25,7 @@ import sys
 import types
 from unittest import mock as um
 
+from vagabond import chiem_sao_ke
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 QUAY = ["VGB - Nhân viên bán hàng"]
@@ -178,6 +179,7 @@ def _the_gioi(vai, hd, hoan=(), bay_gio="2026-11-02 12:00:00", gd_cua_bill=None)
 	g = {
 		"frappe": fr, "re": re,
 		"tai_khoan": types.SimpleNamespace(CN_DIEM="@diem:", tk_cho=lambda n, diem: {"rieng": 1}),
+		"cua_tinh_tien": types.SimpleNamespace(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q),
 		"_kiem_quyen_ban": lambda: None,
 		"_diem_cua_bill": lambda s: s.get("vgb_quay") or "SALES",
 		"RE_MA_NGAN_HANG": re.compile(r"[A-Z0-9]{6,40}"),
@@ -190,6 +192,7 @@ def _the_gioi(vai, hd, hoan=(), bay_gio="2026-11-02 12:00:00", gd_cua_bill=None)
 		"nowdate": lambda: bay_gio[:10],
 		"_phut_trong_ngay": _phut,
 		"_sepay_cho_bill": _sepay_cho_bill,
+		"chiem_sao_ke": chiem_sao_ke,
 	}
 	for ten in ("_bill_nha", "_gd_qua_han", "_gd_da_co_chu", "_ma_cua_bill", "_chu_ma_bill",
 			"_gd_co_chu_toan_he", "_gan_tien_vao", "pos_gan_tien", "_gd_cua_bill",

@@ -67,10 +67,10 @@ def _luu():
 			dung(nhan + ": " + str(e), chu in str(e))
 
 
-@ca("v761 mã link: 43 ký tự ngẫu nhiên, máy chủ chỉ giữ mã băm; mã sai dạng không tra")
+@ca("v761 mã link: 8 ký tự ngẫu nhiên (v1082 rút gọn), máy chủ chỉ giữ mã băm; mã sai dạng không tra")
 def _ma():
 	ma, bam = F.tao_ma()
-	la("độ dài", len(ma), 43)
+	la("độ dài", len(ma), 8)
 	dung("dạng hợp lệ", F.ma_hop_le(ma))
 	la("mã băm sha256", bam, F.bam(ma))
 	dung("mã băm không chứa mã", ma not in bam)
@@ -199,7 +199,7 @@ def _tin():
 	dung("bỏ ô link thì chặn", any("[Link form]" in x for x in T.kiem_chu("form", "Dạ tiệm gửi form ạ")))
 	dung("mẫu thử có đủ ô", all(o in T.MAU_THU for o in m[6]))
 	chu = T.dien(m[7], {"[Link form]": "https://order.thevagabondpatisserie.com/banh?f=" + "A" * 43, "[Hạn link]": "24 giờ"}, "chị")
-	dung("điền đủ, không còn ô", "[" not in chu and "24 giờ" in chu and chu.startswith("Dạ tiệm gửi chị"))
+	dung("điền đủ, không còn ô", "[" not in chu and "24 giờ" in chu and chu.startswith("The Vagabond xin gửi chị"))
 	from vagabond import hop_thu_thuan as t
 
 	la("link form không bị chặn như số tài khoản", t.so_tai_khoan_trong(chu), "")

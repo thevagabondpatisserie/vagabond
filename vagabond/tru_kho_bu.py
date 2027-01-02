@@ -249,17 +249,40 @@ def tat_ca_kho_diem():
 	return {d.get("kho_tang") for d in diem_ban.ds() if d.get("kho_tang")}
 
 
+def kho_cho_rieng(kho_ds):
+	"""Trong các kho này, kho nào có hoá đơn đơn sỉ (kho người bán chọn, v1255) đang chờ hàng."""
+	kho_ds = sorted({k for k in kho_ds or [] if k})
+	if not kho_ds:
+		return set()
+	loc = {"docstatus": 1, "vgb_tru_kho_ban": 1, "vgb_chua_tru_kho": 1}
+	ra = set(frappe.get_all("Sales Invoice", filters=dict(loc, vgb_kho_xuat=["in", kho_ds]), pluck="vgb_kho_xuat",
+		limit_page_length=0))
+	# v1287: mỗi món của đơn sỉ ở kho của nó, không chỉ kho ghi ở đầu hoá đơn.
+	cho = frappe.get_all("Sales Invoice", filters=dict(loc, vgb_kho_xuat=["is", "set"]), pluck="name", limit_page_length=0)
+	return ra | {k for ds in _kho_tren_dong(cho).values() for k in ds if k in kho_ds}
+
+
+def _kho_tren_dong(ten_ds):
+	"""{hoá đơn: tập kho trên các dòng hàng} của các hoá đơn sỉ."""
+	ra = {}
+	for lo in _lo(ten_ds):
+		for r in frappe.db.sql("""select distinct parent, warehouse from `tabSales Invoice Item`
+			where parenttype = 'Sales Invoice' and parent in %(ten)s and ifnull(warehouse, '') != ''""", {"ten": tuple(lo)}):
+			ra.setdefault(r[0], set()).add(r[1])
+	return ra
+
+
 def _la_hang_ton(ma):
 	return bool(ma and frappe.get_cached_value("Item", ma, "is_stock_item"))
 
 
 def can_cua(si, kho):
-	"""Lượng phải trừ theo (mã, kho điểm bán), đúng đơn vị kho của lõi."""
+	"""Lượng phải trừ theo (mã, kho), đúng đơn vị kho của lõi."""
 	return can_tu_dong(si.get("items") or [], si.get("packed_items") or [], kho, si.get("posting_date"),
-		si.get("vgb_nvl_ct"))
+		si.get("vgb_nvl_ct"), si=si)
 
 
-def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None):
+def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None, moc=None, si=None):
 	"""Một nguồn cho số cần trừ: dùng cho cả một tờ (can_cua) lẫn cả lô (_dung).
 
 	items: dòng hàng có item_code, stock_qty; packed: thành phần bộ có
@@ -267,16 +290,20 @@ def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None):
 	món không theo dõi tồn (v877, tru_nvl_cong_thuc) khi hoá đơn ghi từ ngày bật.
 	ct_luu: số nguyên liệu công thức đã chốt lúc ghi sổ (ô vgb_nvl_ct); có thì
 	dùng đúng số đó, không đọc lại công thức mặc định hiện tại (Codex #833 P1).
+	moc: ngày bật đã đọc sẵn khi tính cả lô; None thì tự đọc (nút Trừ bù).
+	si: hoá đơn, để biết từng dòng trừ ở kho nào (hach_toan_kho.kho_cua_dong); thành phần bộ theo kho dòng bộ.
 	"""
-	from vagabond.hach_toan_kho import nhu_cau_kho
+	from vagabond.hach_toan_kho import kho_cua_dong, nhu_cau_kho
 	from vagabond.tru_nvl_cong_thuc import can_cong_thuc, doc_luu
-	dong = [frappe._dict(item_code=d.get("item_code"), warehouse=kho, stock_qty=d.get("stock_qty"))
+	si = si or {}
+	kho_bo = {d.get("name"): kho_cua_dong(si, d, kho) for d in items if d.get("name")}
+	dong = [frappe._dict(item_code=d.get("item_code"), warehouse=kho_cua_dong(si, d, kho), stock_qty=d.get("stock_qty"))
 		for d in items if _la_hang_ton(d.get("item_code"))]
-	tp = [frappe._dict(item_code=p.get("item_code"), warehouse=kho, qty=p.get("qty"))
+	tp = [frappe._dict(item_code=p.get("item_code"), warehouse=kho_bo.get(p.get("parent_detail_docname")) or kho, qty=p.get("qty"))
 		for p in packed if _la_hang_ton(p.get("item_code"))]
 	chot = doc_luu(ct_luu)
 	if chot is None:
-		chot = can_cong_thuc(items, kho, ngay)
+		chot = can_cong_thuc(items, kho, ngay, moc)
 	tp += [frappe._dict(item_code=ma, warehouse=k, qty=sl) for (ma, k), sl in sorted(chot.items())]
 	return nhu_cau_kho(dong, tp)
 
@@ -332,11 +359,11 @@ def _dong_hang_nhieu(ten_ds):
 	"""({hoá đơn: [dòng hàng]}, {hoá đơn: [thành phần bộ]}) đọc theo lô."""
 	items, packed = {}, {}
 	for lo in _lo(ten_ds):
-		for r in frappe.db.sql("""select parent, item_code, stock_qty from `tabSales Invoice Item`
+		for r in frappe.db.sql("""select parent, name, item_code, stock_qty, warehouse from `tabSales Invoice Item`
 			where parenttype = 'Sales Invoice' and parent in %(ten)s order by parent, idx""",
 				{"ten": tuple(lo)}, as_dict=True):
 			items.setdefault(r.parent, []).append(r)
-		for r in frappe.db.sql("""select parent, item_code, qty from `tabPacked Item`
+		for r in frappe.db.sql("""select parent, item_code, qty, parent_detail_docname from `tabPacked Item`
 			where parenttype = 'Sales Invoice' and parent in %(ten)s order by parent, idx""",
 				{"ten": tuple(lo)}, as_dict=True):
 			packed.setdefault(r.parent, []).append(r)
@@ -355,16 +382,28 @@ def _phieu_nhieu(ten_ds):
 
 def _ton(cap, khoa=False):
 	from erpnext.stock.utils import get_stock_balance
-	ra = {}
-	for (ma, kho) in sorted(cap):
-		if khoa:
-			frappe.db.sql("select name from `tabBin` where item_code=%s and warehouse=%s for update", (ma, kho))
-		ra[(ma, kho)] = flt(get_stock_balance(ma, kho))
-	return ra
+	from vagabond.hach_toan_kho import ton_sau_khoa
+	return {(ma, kho): ton_sau_khoa(ma, kho) if khoa else flt(get_stock_balance(ma, kho))
+		for (ma, kho) in sorted(cap)}
+
+
+O_TRU_BU = ("docstatus", "vgb_chua_tru_kho", "vgb_tru_bu", "vgb_ly_do_chua_tru_kho")
+
+
+def luot_khac_vua_tru(khoa, si):
+	"""Trong lúc chờ khoá hoá đơn đã có lượt khác trừ xong chưa. THUẦN.
+
+	khoa: dòng đọc bằng câu khoá (số mới nhất); si: bản đọc theo ảnh chụp. Lệch nhau thì phiếu bù của
+	lượt kia cũng không thấy được trong lượt này, tính tiếp là trừ kho hai lần.
+	"""
+	return any(str(khoa.get(o) or "") != str(si.get(o) or "") for o in O_TRU_BU)
 
 
 def _ghi_hd(si, gia_tri):
 	"""Ghi trạng thái lên hoá đơn đã ghi sổ, cả bản trong bộ nhớ nếu có."""
+	if si.get("vgb_tang_so_cai") and "vgb_chua_tru_kho" in gia_tri:
+		# Đơn tặng: dấu Chờ giá vốn đi cùng dấu Chưa trừ kho (v1262).
+		gia_tri = dict(gia_tri, vgb_tang_cho_gia_von=cint(gia_tri["vgb_chua_tru_kho"]))
 	frappe.db.set_value("Sales Invoice", si.name, gia_tri, update_modified=False)
 	for k, v in gia_tri.items():
 		si.set(k, v)
@@ -377,12 +416,22 @@ def _tt_chi_phi(si):
 	return si.get("cost_center") or frappe.get_cached_value("Company", si.company, "cost_center")
 
 
-def _lap_phieu(si, kho, tk632, lay, nguon):
+def tk_gia_von(si, kho):
+	"""Tài khoản nhận giá vốn của phiếu bù: đơn tặng 64181, hoá đơn bán 632. Chưa khai đúng thì ném."""
+	if si.get("vgb_tang_so_cai"):
+		from vagabond.hang_tang_kho import tk_gia_von as tk_tang
+		return tk_tang(kho, si.company)
+	from vagabond.hach_toan_kho import _kiem_cau_hinh
+	return _kiem_cau_hinh(kho, si.company)
+
+
+def _lap_phieu(si, kho, tk, lay, nguon):
 	se = frappe.new_doc("Stock Entry")
 	se.stock_entry_type = "Material Issue"
 	se.purpose = "Material Issue"
 	se.company = si.company
-	se.from_warehouse = kho
+	cac_kho = {k for _ma, k in lay}
+	se.from_warehouse = cac_kho.pop() if len(cac_kho) == 1 else kho
 	se.vgb_hd_tru_bu = si.name
 	se.remarks = ("Trừ kho bù cho hoá đơn %s (bán lúc kho chưa có hàng, hoặc nguyên liệu theo công thức món "
 		"không theo dõi tồn). Lập bởi: %s." % (si.name, nguon))[:1000]
@@ -390,26 +439,29 @@ def _lap_phieu(si, kho, tk632, lay, nguon):
 	for (ma, k), sl in sorted(lay.items()):
 		dvt = frappe.get_cached_value("Item", ma, "stock_uom")
 		se.append("items", {"item_code": ma, "s_warehouse": k, "qty": sl, "uom": dvt, "stock_uom": dvt,
-			"conversion_factor": 1, "transfer_qty": sl, "expense_account": tk632, "cost_center": tt})
+			"conversion_factor": 1, "transfer_qty": sl, "expense_account": tk, "cost_center": tt})
 	se.flags.ignore_permissions = True
+	se.flags.vgb_may_tru_bu = 1
 	se.insert()
 	se.submit()
 	return se.name
 
 
-def _lap_cac_phieu(si, kho, tk632, lay, nguon):
+def _lap_cac_phieu(si, kho, tk, lay, nguon):
 	"""Lập phiếu bù cho cả nhóm món; lõi từ chối thì thử TỪNG MÓN một.
 
 	Một món lỗi lô (lô tắt, lô không đủ) không được kéo các món khác về
 	"chưa trừ" như v542. Trả về (danh sách phiếu, {(mã, kho): đã lấy}, lỗi).
 	"""
+	from vagabond.lo_hang import lui_diem_luu
+
 	def mot_lan(phan):
 		moc = "vgb_bp_" + frappe.generate_hash(length=10)
 		frappe.db.savepoint(moc)
 		try:
-			return _lap_phieu(si, kho, tk632, phan, nguon), None
+			return _lap_phieu(si, kho, tk, phan, nguon), None
 		except Exception as loi:
-			frappe.db.rollback(save_point=moc)
+			lui_diem_luu(moc)
 			frappe.clear_last_message()
 			if not isinstance(loi, frappe.ValidationError):
 				raise
@@ -430,21 +482,29 @@ def _lap_cac_phieu(si, kho, tk632, lay, nguon):
 	return phieu, da_lay, cac_loi
 
 
-def tru_bu(ten_si, nguon="máy", tay=False):
+def tru_bu(ten_si, nguon="máy", tay=False, tran=None, vua_lam=None):
 	"""Trừ phần còn thiếu của một hoá đơn bằng tồn hiện có. Không bao giờ ném.
 
 	tay=True: người bấm nút, được trừ lại cả tờ "Gỡ tay". Lượt tự động bỏ
 	qua tờ đó để không lập lại phiếu kế toán vừa huỷ có chủ ý.
+	tran: {(mã, kho): số tối đa} lượt tự ghi sản xuất dành cho tờ này (v1170), mã không có thì không giới hạn.
+	vua_lam: {(mã, kho)} bánh lượt đó vừa nhập kho hôm nay: nhập sau lần đếm nên trừ cũng phải sau lần đếm.
+
+	v1172: món đã kiểm kê sau lúc bán thì phần bán đó đã nằm trong số đếm, không trừ nữa.
 	"""
 	from vagabond import hach_toan_kho as hk
+	from vagabond.lo_hang import lui_diem_luu
 	if frappe.flags.get("vgb_dang_tru_bu"):
 		return {"ok": 0, "loi": "Đang trừ bù trong cùng lượt."}
 	moc = "vgb_bu_" + frappe.generate_hash(length=10)
 	frappe.db.savepoint(moc)
 	frappe.flags.vgb_dang_tru_bu = True
 	try:
-		frappe.db.sql("select name from `tabSales Invoice` where name=%s for update", (ten_si,))
+		khoa = frappe.db.sql("select %s from `tabSales Invoice` where name=%%s for update" % ", ".join(O_TRU_BU),
+			(ten_si,), as_dict=True)
 		si = frappe.get_doc("Sales Invoice", ten_si)
+		if khoa and luot_khac_vua_tru(khoa[0], si):
+			return {"ok": 1, "bo_qua": "Hoá đơn vừa được trừ kho ở lượt khác. Tải lại để xem."}
 		if si.docstatus != 1 or not cint(si.get("vgb_tru_kho_ban")) or not cint(si.get("vgb_chua_tru_kho")):
 			return {"ok": 1, "bo_qua": "Hoá đơn không còn chờ trừ kho."}
 		bu_cu = si.get("vgb_tru_bu") or ""
@@ -454,16 +514,33 @@ def tru_bu(ten_si, nguon="máy", tay=False):
 		if not kho:
 			return {"ok": 0, "loi": "Điểm bán chưa khai kho xuất (Cài đặt > Điểm bán)."}
 		try:
-			tk632 = hk._kiem_cau_hinh(kho, si.company)
+			tk = tk_gia_von(si, kho)
 		except Exception as loi:
 			frappe.clear_last_message()
 			return {"ok": 0, "loi": "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi}
 		da = da_tru_cua(si.name)
 		thieu = con_thieu(can_cua(si, kho), da)
+		try:
+			for k in sorted({k for _ma, k in thieu} - {kho}):
+				tk_gia_von(si, k)
+		except Exception as loi:
+			frappe.clear_last_message()
+			return {"ok": 0, "loi": "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi}
+		from vagabond import moc_dem
+		ban_luc = moc_dem.luc_ban(si)
+		dem = {k: v for k, v in moc_dem.dem_sau(thieu, ban_luc).items() if k not in (vua_lam or ())}
+		cho_dem = {}
+		if dem and vua_lam is None and _cho_luot_dem(ban_luc):
+			# Tối nay máy còn ghi phần bếp làm cho đúng các hoá đơn này: để nguyên, chưa kết luận.
+			cho_dem = {k: thieu[k] for k in dem}
+		thieu = {k: v for k, v in thieu.items() if k not in dem}
 		ton = _ton(thieu, khoa=True)
+		if tran:
+			ton = {k: min(v, flt(tran[k])) if k in tran else v for k, v in ton.items()}
 		lay = ke_hoach(thieu, ton)
-		phieu, da_lay, cac_loi = _lap_cac_phieu(si, kho, tk632, lay, nguon) if lay else ([], {}, [])
+		phieu, da_lay, cac_loi = _lap_cac_phieu(si, kho, tk, lay, nguon) if lay else ([], {}, [])
 		con = con_thieu(thieu, da_lay)
+		con.update(cho_dem)
 		if phieu or not con:
 			bu = gia_tri_bu(bool(da) or bool(phieu), con)
 		else:
@@ -477,12 +554,18 @@ def tru_bu(ten_si, nguon="máy", tay=False):
 			gia_tri["vgb_ly_do_chua_tru_kho"] = cau[:1000]
 		else:
 			gia_tri["vgb_chua_tru_kho"] = 0
-			gia_tri["vgb_ly_do_chua_tru_kho"] = "Đã trừ bù đủ lúc %s." % str(now_datetime())[:16]
+			gia_tri["vgb_ly_do_chua_tru_kho"] = ("Đã trừ bù đủ lúc %s." % str(now_datetime())[:16]
+				if da or phieu or not dem else "")
+		if dem and not cho_dem:
+			# Giá trị phần này đã nằm ở bút toán chênh lệch của phiếu kiểm kê, không ghi thêm 632.
+			gia_tri["vgb_ly_do_chua_tru_kho"] = ("%s Đã nằm trong kiểm kê, không trừ thêm: %s." % (
+				gia_tri["vgb_ly_do_chua_tru_kho"], ", ".join("%s (đếm %s)" % (m, moc_dem.gio_vn(v))
+				for (m, _k), v in sorted(dem.items())))).strip()[:1000]
 		_ghi_hd(si, gia_tri)
 		return {"ok": 1, "phieu": phieu, "da_tru": {"%s|%s" % k: v for k, v in da_lay.items()},
 			"con_thieu": {"%s|%s" % k: v for k, v in con.items()}, "loi_mon": cac_loi}
 	except Exception as loi:
-		frappe.db.rollback(save_point=moc)
+		lui_diem_luu(moc)
 		frappe.clear_last_message()
 		cau = str(loi) or type(loi).__name__
 		try:
@@ -497,7 +580,15 @@ def tru_bu(ten_si, nguon="máy", tay=False):
 		frappe.flags.vgb_dang_tru_bu = False
 
 
-def _hd_cho(kho=None, tu_dong=True):
+def _cho_luot_dem(ban_luc):
+	"""Hoá đơn hôm nay còn chờ lượt máy ghi sản xuất 23:35 (may_ghi_sx) hay không."""
+	from frappe.utils import nowdate
+	from vagabond.may_ghi_sx import moc_hieu_luc
+	moc, ngay = moc_hieu_luc(), str(ban_luc)[:10]
+	return bool(moc and ngay >= str(moc)[:10] and ngay >= nowdate())
+
+
+def _hd_cho(kho=None, tu_dong=True, diem=None):
 	"""Hoá đơn đã ghi sổ còn chờ trừ kho, cũ trước, tuỳ chọn theo một kho.
 
 	Codex 3c93e55 F1: KHÔNG cắt số dòng trước khi lọc Gỡ tay và lọc kho. Cắt
@@ -508,9 +599,16 @@ def _hd_cho(kho=None, tu_dong=True):
 	from vagabond import hach_toan_kho as hk
 	loc = {"docstatus": 1, "vgb_tru_kho_ban": 1, "vgb_chua_tru_kho": 1}
 	moc = hk._moc(hk.O_BAN_TU)
+	if tu_dong:
+		# v1134: đã bật máy tự ghi sản xuất thì bánh máy ghi là của hoá đơn từ ngày bật; tờ
+		# cũ hơn không tự lấy phần đó, chỉ trừ khi người bấm Trừ bù (may_ghi_sx.py).
+		from vagabond.may_ghi_sx import moc_hieu_luc
+		may = moc_hieu_luc()
+		if may and (not moc or str(may) > str(moc)):
+			moc = str(may)
 	if moc:
 		loc["posting_date"] = [">=", moc]
-	ds = frappe.get_all("Sales Invoice", filters=loc, fields=["name", "vgb_quay", "vgb_tru_bu"],
+	ds = frappe.get_all("Sales Invoice", filters=loc, fields=["name", "vgb_quay", "vgb_kho_xuat", "vgb_tru_bu"],
 		order_by="posting_date asc, posting_time asc, name asc", limit_page_length=0)
 	# Lọc "Gỡ tay" bằng Python: ô Select để trống là NULL, phép != của SQL
 	# loại luôn NULL, tức là loại cả những tờ chưa trừ bù lần nào.
@@ -518,7 +616,12 @@ def _hd_cho(kho=None, tu_dong=True):
 		ds = [r for r in ds if (r.vgb_tru_bu or "") != BU_GO_TAY]
 	if not kho:
 		return [r.name for r in ds]
-	return [r.name for r in ds if _kho_diem_ban(r) == kho]
+	# diem: nút Trừ bù cả điểm gồm cả đơn sỉ của điểm đó xuất từ kho khác (v1255), đúng tập màn đang hiện.
+	from vagabond import diem_ban
+	# v1287: hàng về kho nào thì gọi cả đơn sỉ có MÓN chờ ở kho đó.
+	tren_dong = _kho_tren_dong([r.name for r in ds if r.get("vgb_kho_xuat") and r.vgb_kho_xuat != kho])
+	return [r.name for r in ds if _kho_diem_ban(r) == kho or kho in tren_dong.get(r.name, ())
+		or (diem and r.get("vgb_kho_xuat") and (diem_ban.ma_theo_quay(r.vgb_quay) or "SALES") == diem)]
 
 
 def tru_bu_kho(kho=None, nguon="máy: hàng về kho"):
@@ -622,8 +725,13 @@ def khi_nhap_kho(doc, method=None):
 	"""
 	if doc.get("vgb_hd_tru_bu"):
 		return
+	if frappe.flags.get("vgb_dang_may_ghi_sx"):
+		# v1134: lượt máy ghi sản xuất tự trừ kho đúng các hoá đơn của nó ngay sau đó.
+		return
 	try:
-		kho_ds = kho_bi_cham(doc.get("items") or [], tat_ca_kho_diem())
+		dong_ds = doc.get("items") or []
+		kho_ds = kho_bi_cham(dong_ds, tat_ca_kho_diem()
+			| kho_cho_rieng([d.get("t_warehouse") or d.get("warehouse") for d in dong_ds]))
 	except Exception:
 		return
 	for kho in kho_ds:
@@ -644,7 +752,7 @@ def _viec_sau_commit(kho):
 def _xep_viec(kho):
 	"""Xếp việc trừ bù cho một kho. Không bao giờ ném."""
 	try:
-		frappe.enqueue("vagabond.tru_kho_bu.tru_bu_kho", queue="short", kho=kho,
+		frappe.enqueue("vagabond.tru_kho_bu.tru_bu_kho", queue="long", kho=kho,
 			job_id="vgb_tru_bu_" + frappe.scrub(kho), deduplicate=True)
 	except Exception:
 		try:
@@ -669,7 +777,7 @@ def _kiem_tru():
 		frappe.throw("Chỉ kế toán, quản lý cửa hàng hoặc giám đốc được bấm trừ bù.", frappe.PermissionError)
 
 
-_O_DS = ["name", "posting_date", "posting_time", "customer_name", "grand_total", "vgb_quay",
+_O_DS = ["name", "posting_date", "posting_time", "customer_name", "grand_total", "vgb_quay", "vgb_kho_xuat",
 	"vgb_chua_tru_kho", "vgb_ly_do_chua_tru_kho", "vgb_tru_bu", "vgb_tru_kho_ban", "update_stock", "docstatus",
 	"vgb_nvl_ct"]
 
@@ -689,10 +797,17 @@ def _dung(rows):
 	da_ds = da_tru_nhieu(ten_ds)
 	phieu_ds = _phieu_nhieu(ten_ds)
 	tam, cap_ton = [], set()
+	# v1146: ngày bật đọc một lần cho cả lượt, trước đây mỗi tờ một câu đọc cơ sở dữ liệu.
+	from vagabond.tru_nvl_cong_thuc import moc_ap_dung
+	moc = moc_ap_dung() if rows else ""
+	ma_quay, kho_quay = diem_ban.tra_ma_quay(), {}
 	for r in rows:
-		kho = _kho_diem_ban(r)
+		q = (r.vgb_quay, r.get("vgb_kho_xuat") or "")
+		if q not in kho_quay:
+			kho_quay[q] = _kho_diem_ban(r)
+		kho = kho_quay[q]
 		can = can_tu_dong(items.get(r.name, []), packed.get(r.name, []), kho, r.get("posting_date"),
-			r.get("vgb_nvl_ct")) if kho else {}
+			r.get("vgb_nvl_ct"), moc, si=r) if kho else {}
 		cap_ton.update(can)
 		tam.append((r, kho, can, da_ds.get(r.name, {})))
 	ton = _ton(cap_ton)
@@ -700,14 +815,14 @@ def _dung(rows):
 	for r, kho, can, da in tam:
 		dong = []
 		for (ma, k) in sorted(can):
-			dong.append({"ma": ma, "ten": frappe.get_cached_value("Item", ma, "item_name") or ma,
+			dong.append({"ma": ma, "kho": k, "ten": frappe.get_cached_value("Item", ma, "item_name") or ma,
 				"dvt": frappe.get_cached_value("Item", ma, "stock_uom") or "",
 				"can": can[(ma, k)], "da_tru": flt(da.get((ma, k))), "ton": ton.get((ma, k), 0),
 				"nhan": nhan_dong(can[(ma, k)], da.get((ma, k)), ton.get((ma, k)))})
 		o = dict(r)
 		o["tt_kho"] = trang_thai_kho(r)
 		o["kho_nay"] = nhan_hoa_don([d["nhan"] for d in dong]) if cint(r.vgb_chua_tru_kho) else ""
-		o["diem"] = diem_ban.ma_theo_quay(r.vgb_quay) or "SALES"
+		o["diem"] = ma_quay(r.vgb_quay) or "SALES"
 		o["ten_diem"] = ten_diem.get(o["diem"], o["diem"])
 		o["kho"] = kho
 		o["dong"] = dong
@@ -751,7 +866,8 @@ def _tap(diem=None, ky=None, tu=None, den=None, tim=None):
 		fields=_O_DS, order_by="posting_date desc, posting_time desc", limit_page_length=0)
 	chon = (diem or "").strip().upper()
 	if chon:
-		ds = [r for r in ds if (diem_ban.ma_theo_quay(r.vgb_quay) or "SALES") == chon]
+		ma_quay = diem_ban.tra_ma_quay()
+		ds = [r for r in ds if (ma_quay(r.vgb_quay) or "SALES") == chon]
 	return _dung(ds)
 
 
@@ -781,7 +897,8 @@ def cat_man(tap, chang, so=None):
 def ds_chua_tru_kho(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None, so=None):
 	"""Màn Hoá đơn chưa trừ kho: tờ còn chờ, tờ đã trừ bù, tờ gỡ tay."""
 	from vagabond import diem_ban
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('TRUKHO', lambda: _kiem_xem())
 	tap = _tap(diem, ky, tu, den, tim)
 	hien, tong, con = cat_man(tap, chang, so)
 	return {"hd": hien, "dem": dem_chang(tap), "tong": tong, "bi_cat": con, "gioi_han": len(hien),
@@ -792,7 +909,8 @@ def ds_chua_tru_kho(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None
 
 def xuat_ds(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None, **khac):
 	"""Adapter Xuất Excel: một dòng một món, đúng tập đang lọc trên màn."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('TRUKHO', lambda: _kiem_xem())
 	# Xuất Excel lấy ĐỦ dòng, không cắt TRAN như màn hình.
 	tap = _tap(diem, ky, tu, den, tim)
 	nhan_tt = {TT_DA_TRU: "Đã trừ kho", TT_CHUA_TRU: "Chưa trừ kho", TT_MOT_PHAN: "Đã trừ một phần",
@@ -862,7 +980,7 @@ def tru_bu_diem(diem):
 	if not kho:
 		frappe.throw("Điểm bán %s chưa khai kho xuất." % (diem or ""))
 	kq = {"xong": 0, "mot_phan": 0, "khong_doi": 0, "loi": 0}
-	for ten in _hd_cho(kho, tu_dong=False):
+	for ten in _hd_cho(kho, tu_dong=False, diem=d["ma"]):
 		r = tru_bu(ten, nguon=frappe.session.user, tay=True)
 		if not r.get("ok"):
 			kq["loi"] += 1

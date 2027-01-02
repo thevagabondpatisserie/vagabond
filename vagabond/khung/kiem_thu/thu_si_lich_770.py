@@ -159,6 +159,8 @@ class _So:
 				self.dong_sql.append(a)
 			return []
 		return [mock.patch.object(bs, "tom_tat", lambda n, khoa=False: self.t()),
+			# v1102: vận đơn của đơn sỉ có ca riêng (thu_si_van_don_1102, cả bench).
+			mock.patch.object(bs.si_van_don, "dong_bo_kem", lambda n: ""),
 			mock.patch.object(bs, "_khoa_don", lambda n: None), mock.patch.object(bs, "_hom_nay", lambda: "2026-12-10"),
 			mock.patch.object(bs, "_do_lai_giu_cho", lambda *n: self.do.append(sorted(str(x) for x in n if x))),
 			mock.patch.object(_fr, "get_roles", lambda *a: list(vai)),
@@ -374,14 +376,14 @@ def _nhan():
 	la("trang không gọi khoá đã gỡ", [k for k in cu if "'%s'" % k in js], [])
 
 
-@ca("v770 màn Sales mới (chip lịch, thẻ lịch, sheet chốt ngày, tiêu đề ngày): mọi cỡ chữ từ 13 điểm (sổ mẫu loại 9)")
+@ca("v770 màn Sales mới (chip lịch, khối nhận bánh, sheet chốt ngày, tiêu đề ngày): mọi cỡ chữ từ 13 điểm (sổ mẫu loại 9)")
 def _chu_13():
 	nguon = (GOC / "vagabond/public/js/bep/64-banh-si.js").read_text(encoding="utf-8")
 
 	def ham(ten):
 		i = nguon.index("function %s(" % ten)
 		return nguon[i:nguon.index("\nfunction ", i + 1)]
-	phan = [ham(t) for t in ("bsiChipLich", "bsiTheLich", "bsiSheetLich")]
+	phan = [ham(t) for t in ("bsiChipLich", "bsiKhoiNhan", "bsiSheetLich")]
 	phan += [x for x in nguon.splitlines() if "bsiNhanNgay(ngayCu" in x]
 	dung("đủ bốn phần", len(phan) == 4)
 	co = [float(x) for p in phan for x in re.findall(r"font-size:([0-9.]+)px", p)]

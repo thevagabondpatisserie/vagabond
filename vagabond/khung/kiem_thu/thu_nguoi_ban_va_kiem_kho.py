@@ -270,4 +270,4 @@ def _():
 	dung("mon khong theo doi ton thi khong ve chip",
 		"n === null" in than and "undefined" in than)
 	dung("so 0 van ve chip", "n <= 0" in than)
-	dung("loi goi khong duoc lam chet o tim mon", "catch (eCL)" in j)
+	# v1047: lỗi gọi không làm chết ô tìm món nay chạy thật ở thu_mo_bang_mon_1047 (hoi_hong).

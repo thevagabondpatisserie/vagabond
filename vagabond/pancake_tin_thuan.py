@@ -16,6 +16,9 @@ Giờ Pancake trả là giờ UTC không ghi múi.
 v979 (anh Việt 23/12/2026): giữ Pancake làm cầu nối tin nhắn lâu dài. Lấy thêm tên, ảnh đại
 diện, giới tính, ngày sinh của khách (ho_so), và nhận thêm tin TikTok. TikTok chỉ có đường
 Pancake, không có ô chọn nguồn; mã trang dạng ttm_ kèm chữ và số.
+
+v1066 (anh Việt 26/12/2026): Zalo cá nhân của tiệm, cũng chỉ có đường Pancake. Mã trang pzl_ kèm số;
+hội thoại một người là pzl_u_, nhóm là pzl_g_. Chỉ nhận hội thoại một người: xem bo_hoi_thoai.
 """
 
 import datetime as _dt
@@ -23,15 +26,19 @@ import html
 import re
 from urllib.parse import quote
 
-KENH = ("facebook", "instagram", "tiktok")
-TEN = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok"}
+# v1144: Zalo riêng của một nhân viên, chỉ người đó xem được. Luật khoá ở chat_rieng.py.
+RIENG = "zalo_rieng"
+KENH = ("facebook", "instagram", "tiktok", "zalo_cn", RIENG)
+TEN = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo_cn": "Zalo cá nhân", RIENG: "Zalo riêng"}
 NGUON = ("Meta", "Pancake")
 # Tên ô trên Vagabond Cai Dat Hop Thu của từng kênh.
 O = {
 	"facebook": {"nguon": "fb_nguon", "trang": "pc_fb_trang", "ma": "pc_fb_ma", "tu": "pc_fb_tu", "moc": "pc_fb_moc"},
 	"instagram": {"nguon": "ig_nguon", "trang": "pc_ig_trang", "ma": "pc_ig_ma", "tu": "pc_ig_tu", "moc": "pc_ig_moc"},
 	# TikTok không có đường Meta nên không có ô nguồn: luôn là Pancake.
-	"tiktok": {"nguon": "", "trang": "pc_tt_trang", "ma": "pc_tt_ma", "tu": "pc_tt_tu", "moc": "pc_tt_moc"},
+	"tiktok": {"nguon": "", "trang": "pc_tt_trang", "ma": "pc_tt_ma", "tu": "pc_tt_tu", "moc": "pc_tt_moc", "bat": ("tt_nhan", "tt_gui")},
+	"zalo_cn": {"nguon": "", "trang": "pc_zcn_trang", "ma": "pc_zcn_ma", "tu": "pc_zcn_tu", "moc": "pc_zcn_moc", "bat": ("zcn_nhan", "zcn_gui")},
+	RIENG: {"nguon": "", "trang": "pc_zcr_trang", "ma": "pc_zcr_ma", "tu": "pc_zcr_tu", "moc": "pc_zcr_moc", "bat": ("zcr_nhan", "zcr_gui")},
 }
 O_NGUON = tuple(O[k]["nguon"] for k in KENH if O[k]["nguon"])
 O_TRANG = tuple(O[k]["trang"] for k in KENH)
@@ -43,13 +50,14 @@ LUI_GIAY = 120
 RE_TRANG = re.compile(r"^(igo_)?\d{5,30}$")
 # Mã thật dài khoảng 40 ký tự. Chặn ở 80 để khoá hội thoại và mã hội thoại Pancake (ghép mã trang) vừa ô 140.
 RE_TRANG_TT = re.compile(r"^ttm_[A-Za-z0-9_-]{5,76}$")
+RE_TRANG_ZCN = re.compile(r"^pzl_\d{5,30}$")
 GOC_ANH = "https://pages.fm/api/v1/pages/%s/avatar/%s"
 # Tên ô khoá trên màn Pancake, để câu chỉ chỗ khớp chữ người dùng thấy.
 TEN_O_MA = "Public API access token"
 
 
 def qua_pancake(c, kenh):
-	"""Kênh này đang nhận và gửi tin qua Pancake. Ô chưa từng lưu là Meta; TikTok chỉ có Pancake."""
+	"""Kênh này đang nhận và gửi tin qua Pancake. Ô chưa từng lưu là Meta; TikTok, Zalo cá nhân chỉ có Pancake."""
 	o = O.get(kenh)
 	if o and not o["nguon"]:
 		return True
@@ -60,6 +68,8 @@ def loi_trang(o, chu):
 	"""Câu lỗi của ô mã trang, rỗng nếu đúng dạng. o: tên ô."""
 	if o == O["tiktok"]["trang"]:
 		return "" if RE_TRANG_TT.match(chu) else "Mã trang TikTok trên Pancake bắt đầu bằng ttm_, chép nguyên từ địa chỉ trang Pancake."
+	if o in (O["zalo_cn"]["trang"], O[RIENG]["trang"]):
+		return "" if RE_TRANG_ZCN.match(chu) else "Mã trang Zalo trên Pancake gồm pzl_ và dãy số, chép nguyên từ địa chỉ trang Pancake."
 	return "" if RE_TRANG.match(chu) else "Mã trang trên Pancake chỉ gồm chữ số (Instagram có igo_ đứng trước)."
 
 
@@ -82,6 +92,8 @@ def _bo_trang(ma, trang):
 def ma_khach(ht, trang):
 	"""Mã khách trên kênh (PSID) của một hội thoại Pancake, "" nếu không chắc."""
 	ht = ht or {}
+	if ma_nhom(ht):
+		return ma_nhom(ht)
 	cua_trang = {str(trang or ""), ma_kenh(trang)}
 	ung = [ht.get("from_psid"), (ht.get("page_customer") or {}).get("psid")]
 	ung += [(k or {}).get("fb_id") for k in ht.get("customers") or []]
@@ -146,8 +158,60 @@ def ho_so(ht, goi, trang, khach=""):
 	if not ten and _bo_trang(tu.get("id"), trang) == khach:
 		ten = str(tu.get("name") or "")
 	nha = rieng.get("personal_info") if isinstance(rieng.get("personal_info"), dict) else {}
-	return {"ten": ten.strip()[:140], "anh": anh_khach(trang, khach), "gioi_tinh": _gioi_tinh(goi.get("gender") or nha.get("gender")),
+	ra = {"ten": ten.strip()[:140], "anh": anh_khach(trang, khach), "gioi_tinh": _gioi_tinh(goi.get("gender") or nha.get("gender")),
 		"ngay_sinh": _ngay_sinh(goi.get("birthday") or rieng.get("birthday"))}
+	if la_zalo_cn(trang):
+		nguoi = [x for x in ((ht.get("from") or {}), tu, rieng) if isinstance(x, dict)]
+		anh = next((str(x["avatar_url"]) for x in nguoi if str(x.get("avatar_url") or "").startswith("https://")), "")
+		so = so_zalo(ht)
+		ra.update({"anh": anh or ra["anh"]}, **({"sdt": so} if so else {}))
+	return ra
+
+
+def la_zalo_cn(trang):
+	return str(trang or "").startswith("pzl_")
+
+
+def so_zalo(ht):
+	"""Số điện thoại Zalo của người nhắn (bạn bè mới có), dạng 0xxxxxxxxx, rỗng nếu không có."""
+	from vagabond.lib import sdt
+
+	tu = (ht or {}).get("from")
+	return sdt((tu if isinstance(tu, dict) else {}).get("phone_number") or "")
+
+
+def la_nhom(ma):
+	"""v1082 THUẦN, MỘT nguồn: mã khách trên kênh (ma_khach_kenh) là của một nhóm chat Zalo, không phải một người."""
+	return str(ma or "").startswith("pzl_g_")
+
+
+def ma_nhom(ht):
+	"""Mã nhóm của hội thoại Pancake, "" nếu không CHẮC là nhóm: mã hội thoại, mã người gửi và cờ nhóm phải cùng nói vậy."""
+	tu = (ht or {}).get("from")
+	tu = tu if isinstance(tu, dict) else {}
+	return str(tu["id"]) if tu.get("is_group") and la_nhom(tu.get("id")) and la_nhom((ht or {}).get("id")) else ""
+
+
+def bo_hoi_thoai(kenh, ht, trang):
+	"""Zalo cá nhân: nhận hội thoại CHẮC là với một người, hoặc chắc là một nhóm chat (anh Việt 26/12/2026: "Nhóm chat cũng
+	phải vào"). Cuộc nhắn với chính mình và khuôn lạ (Pancake đổi cách ghi, không rõ người hay nhóm) thì bỏ.
+	Zalo riêng cũng nhận nhóm (anh Việt 28/12/2026: "nhóm chat cũng cho vào luôn"), vẫn chỉ chủ số Zalo xem được."""
+	if kenh not in ("zalo_cn", RIENG) or ma_nhom(ht):
+		return False
+	ht = ht or {}
+	tu = ht.get("from") if isinstance(ht.get("from"), dict) else {}
+	if tu.get("is_group") or any((k or {}).get("is_group_customer") for k in ht.get("customers") or []):
+		return True
+	khach = ma_khach(ht, trang)
+	return not (str(ht.get("id") or "").startswith("pzl_u_") and khach.startswith("pzl_u_")) or khach[6:] == str(trang)[4:]
+
+
+# Zalo cá nhân: lượt thả cảm xúc và dòng Zalo nhắc sinh nhật không phải tin khách nhắn, không được tính là chờ trả lời.
+KHONG_PHAI_TIN = ("reaction", "pzl_chat_recommended")
+
+
+def khong_phai_tin(m):
+	return any(isinstance(a, dict) and str(a.get("type") or "").lower() in KHONG_PHAI_TIN for a in m.get("attachments") or [])
 
 
 def giay_utc(s):
@@ -182,7 +246,7 @@ def chu_tin(m):
 def la_tin_trang(m, trang):
 	"""Tin do Trang gửi: người gửi là trang, hoặc có mã nhân viên, máy tự gửi."""
 	tu = m.get("from") or {}
-	if str(tu.get("id") or "") in (str(trang), ma_kenh(trang)):
+	if str(tu.get("id") or "") in (str(trang), ma_kenh(trang)) or (la_zalo_cn(trang) and str(tu.get("id") or "") == "pzl_u_" + str(trang)[4:]):
 		return True
 	return any(tu.get(k) for k in ("admin_id", "uid", "ai_generated", "is_automated"))
 
@@ -200,6 +264,10 @@ LOAI_STORY = {"instagram_story_reply": "[Trả lời tin story]", "story_reply":
 	"instagram_story_mention": "[Nhắc tiệm trong tin story]"}
 
 
+# v1085: khách bấm Trả lời một tin cũ thì Pancake kèm tin đó ở đây.
+LOAI_TRICH = "replied_message"
+
+
 def dinh_kem(a):
 	"""Một đính kèm Pancake -> (loại, chữ, đường dẫn) để ghi tin."""
 	from vagabond import hop_thu_thuan as t
@@ -214,6 +282,26 @@ def dinh_kem(a):
 	return loai, t._chu_tep(loai), _tep(a)
 
 
+def tin_goc(kenh, trang, m, nhom=False):
+	"""v1085: tin khách đang trả lời. Pancake để trong đính kèm loại replied_message (mã, người nhắn, chữ, ảnh của tin gốc);
+	trả lời story nằm ở đính kèm loại riêng. Mọi kênh cùng một dạng."""
+	from vagabond import hop_thu_thuan as t, trich_tin
+
+	for a in m.get("attachments") or []:
+		if not isinstance(a, dict):
+			continue
+		if a.get("type") == LOAI_TRICH:
+			tep = [dinh_kem(b) for b in a.get("attachments") or [] if isinstance(b, dict)]
+			anh = [x[2] for x in tep if x[0] == "Ảnh"]
+			ra = la_tin_trang(a, trang)
+			ten = str((a.get("from") or {}).get("name") or "") if nhom and not ra else ""
+			return trich_tin.trich(t.khoa_tin(kenh, a["id"]) if a.get("id") else "", ("Ra" if ra else "Vào") if a.get("from") else "", ten,
+				chu_tin(a) or (tep[0][1] if tep and not anh else ""), anh[0] if anh else "", len(anh))
+		if str(a.get("type") or "").lower() in LOAI_STORY and "reply" in str(a["type"]).lower():
+			return trich_tin.trich(chieu="Ra", chu=trich_tin.CHU_STORY, anh=dinh_kem(a)[2])
+	return {}
+
+
 def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 	"""Tin Pancake của MỘT hội thoại -> khuôn ghi_tin của hop_thu_khach, cũ trước.
 
@@ -224,19 +312,25 @@ def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 	if not khach:
 		return []
 	ten = ten_khach(ht, trang)
+	nhom = la_nhom(khach)
 	qc = next((str(x) for x in (ht or {}).get("ad_ids") or [] if x), "")
 	ra = []
 	for m in ds_tin or []:
 		luc = giay_utc(m.get("inserted_at"))
-		if not m.get("id") or m.get("is_removed") or luc < tu_giay or str(m.get("type") or "INBOX") != "INBOX":
+		if not m.get("id") or m.get("is_removed") or luc < tu_giay or str(m.get("type") or "INBOX") != "INBOX" or khong_phai_tin(m):
 			continue
 		tep = [a for a in m.get("attachments") or [] if isinstance(a, dict) and a.get("type") != "system_message"]
 		chu = chu_tin(m)
 		if not chu and not tep:
 			continue
-		chung = {"quang_cao": qc, "ten": ten}
+		# v1085: tin gốc được trích không phải tệp của tin này.
+		tep = [a for a in tep if a.get("type") != LOAI_TRICH] or ([] if chu else [{}])
+		chung = {"quang_cao": qc, "ten": ten, "trich": tin_goc(kenh, trang, m, nhom)}
 		chieu = "Ra" if la_tin_trang(m, trang) else "Vào"
 		ms = int(luc * 1000)
+		# v1082: trong nhóm phải biết ai nhắn; tin của tiệm thì đã có tên Sales hay "Gửi từ Pancake".
+		tu = m.get("from") if isinstance(m.get("from"), dict) else {}
+		chung["nguoi_gui"] = str(tu.get("name") or tu.get("displayName") or "Thành viên nhóm") if nhom and chieu == "Vào" else ""
 		if chu:
 			ra.append(t._tin(kenh, ma_kenh(trang), khach, m["id"], chieu, ms, chu, "Chữ", "", **chung))
 		for i, a in enumerate(tep):
@@ -251,13 +345,18 @@ def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 
 def kiem_nguon(c, thay):
 	"""Câu lỗi khi một kênh chọn Pancake mà thiếu mã trang hoặc mã truy cập. c: đọc giá trị
-	SAU khi ghi (hàm lấy theo tên ô). TikTok không có ô nguồn: xét khi bật Nhận hoặc Trả lời."""
+	SAU khi ghi (hàm lấy theo tên ô). TikTok, Zalo không có ô nguồn: xét khi bật Nhận hoặc Trả lời."""
 	loi = []
+	rieng = c(O[RIENG]["trang"])
+	if rieng and rieng == c(O["zalo_cn"]["trang"]):
+		loi.append("Zalo cá nhân và Zalo riêng đang khai cùng một Mã trang. Mỗi số Zalo chỉ khai ở một kênh.")
 	for k, ten in TEN.items():
 		o = O[k]
-		dung = str(c(o["nguon"]) or "") == "Pancake" if o["nguon"] else any(str(c(x) or 0) == "1" for x in ("tt_nhan", "tt_gui"))
+		dung = str(c(o["nguon"]) or "") == "Pancake" if o["nguon"] else any(str(c(x) or 0) == "1" for x in o["bat"])
 		if dung and not (c(o["trang"]) and c(o["ma"])):
 			loi.append("%s nhận tin từ Pancake cần đủ Mã trang và Mã truy cập trang của Pancake." % ten)
+		if dung and k == RIENG and not c("zcr_chu"):
+			loi.append("Zalo riêng cần chọn chủ số Zalo trước khi bật.")
 	return loi
 
 

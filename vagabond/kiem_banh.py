@@ -31,9 +31,9 @@ import frappe
 from frappe.utils import add_days, getdate, now_datetime
 
 from vagabond import pancake_nhip, tat_ban_web
-from vagabond import quyen_kiem_banh
-from vagabond.anh_web import chon_anh
-from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cache_set, cfg, giau_khoa, key
+from vagabond import kiem_cuoi_ngay_thuan, quyen_kiem_banh
+from vagabond.anh_web import chon_anh, la_anh_pancake_da_chep
+from vagabond.lib import PANCAKE, TIMEOUT, cfg, giau_khoa, key
 
 
 def _mang():
@@ -82,6 +82,8 @@ TIEN_TO_MA = ("BAWC", "BAWS")
 # NU** do uong, NVLT nguyen lieu tho, CCDC cong cu, VVPP van phong pham,
 # KMCB combo khuyen mai, SLOP khoa hoc. Nhung thu do khong ai kiem dem o bang
 # banh, de vao chi lam danh sach tim kiem dai them ma khong dung duoc.
+# v1268: bánh theo mùa. Không tự thành dòng, chỉ hiện ở khối "Bánh mùa giao ngày này".
+TIEN_TO_MUA = ("BASS",)
 TIEN_TO_THEM_TAY = TIEN_TO_MA + ("BANU", "BAEN", "BACF", "BASS", "BTPB", "BTPN")
 
 # Man hinh tu goi dong bo lien tuc; chan doi lai Pancake day hon muc nay.
@@ -124,13 +126,17 @@ class LoiPancake(Exception):
 		super().__init__(loi_nguoi_doc)
 
 
+class QuaNhieuDon(LoiPancake):
+	"""Khoảng này quá mức một lượt kéo. Bên gọi chẻ nhỏ khoảng được thì chẻ."""
+
+
 # Giau khoa API truoc khi bat ky chuoi nao di ra man hinh. Ban goc va ly do
 # nam trong vagabond/lib.py - dat o do vi Pancake khong phai mo dun duy nhat
 # gui khoa di trong duong dan.
 _giau_khoa = giau_khoa
 
 
-def _keo_don(c, k, update_status, dau, cuoi):
+def _keo_don(c, k, update_status, dau, cuoi, mang=None):
 	"""Keo het don trong khoang thoi gian, lat qua tung trang.
 
 	Ba dieu tep cu khong lam, va ca ba deu da can tro Sales that:
@@ -151,7 +157,7 @@ def _keo_don(c, k, update_status, dau, cuoi):
 		ds = None
 		for lan in range(len(THU_LAI) + 1):
 			try:
-				r = _mang().get(
+				r = (mang or _mang()).get(
 					"%s/shops/%s/orders" % (PANCAKE, c.pancake_shop_id),
 					params={
 						"api_key": k,
@@ -167,12 +173,12 @@ def _keo_don(c, k, update_status, dau, cuoi):
 				if lan < len(THU_LAI):
 					time.sleep(THU_LAI[lan])
 					continue
-				raise LoiPancake(0, "Không nối được Pancake: %s" % _giau_khoa(e))
+				raise LoiPancake(0, "Không nối được sổ đơn: %s" % _giau_khoa(e))
 			if r.status_code == 200:
 				body = r.json()
 				if (not isinstance(body, dict) or body.get("success") is False
 					or not isinstance(body.get("data"), list)):
-					raise LoiPancake(0, "Pancake trả phản hồi không đầy đủ; chưa thể kết luận danh sách đơn.")
+					raise LoiPancake(0, "Sổ đơn trả phản hồi không đầy đủ; chưa thể kết luận danh sách đơn.")
 				ds = body["data"]
 				break
 			# 403 va 429 la "goi qua day" hoac "khoa sai"; 5xx la ben ho tro
@@ -187,7 +193,7 @@ def _keo_don(c, k, update_status, dau, cuoi):
 		if len(ds or []) < 100:
 			return ra
 	# Ra khoi vong for nghia la trang thu MAX_TRANG van con day 100 don.
-	raise LoiPancake(
+	raise QuaNhieuDon(
 		0,
 		"Ngày này có hơn %d đơn, nhiều hơn mức máy kéo về một lượt. "
 		"Số trên bảng sẽ thiếu. Báo quản trị hệ thống để nới mức kéo."
@@ -195,20 +201,41 @@ def _keo_don(c, k, update_status, dau, cuoi):
 	)
 
 
+def dat_chua_roi(doc):
+	"""v1200: ghi vào từng dòng số bánh của đơn hôm nay CÒN trong tủ (chưa ai chở, khách chưa lấy). KHÔNG tự lưu.
+	Đọc hỏng thì giữ số cũ."""
+	from vagabond.trang_don_thuan import dang_giao
+
+	try:
+		don = kiem_cuoi_ngay_thuan.doc_don(getattr(doc, "don_trong_ngay", None))
+		vd = []
+		ma = sorted({x[0] for x in don if x[0]})
+		for i in range(0, len(ma), 200):
+			vd += frappe.get_all("Van Don", filters={"pancake_id": ["in", ma[i:i + 200]]},
+					fields=["pancake_id", "trang_thai", "roi_bep_luc", "kenh", "tracking_url"], order_by="modified asc",
+					limit_page_length=0, ignore_permissions=True)
+		con = kiem_cuoi_ngay_thuan.chua_roi(don, kiem_cuoi_ngay_thuan.chon_van_don(vd), dang_giao)
+	except Exception:
+		frappe.log_error(title="Kiểm bánh: chưa đọc được đơn còn trong tủ", message=frappe.get_traceback())
+		return
+	for d in doc.dong:
+		d.chua_roi = con.get(d.ma_hang, 0)
+
+
 def _loi_theo_ma(ma):
 	"""Cau tieng Viet cho tung ma HTTP, viet cho Sales doc chu khong cho lap trinh."""
 	if ma in (403, 429):
 		return (
-			"Pancake đang từ chối lượt gọi (mã %s). Thường là do nhiều máy cùng "
+			"Sổ đơn đang từ chối lượt gọi (mã %s). Thường là do nhiều máy cùng "
 			"mở màn kiểm bánh nên gọi quá dày, đợi vài phút là hết. Nếu vài "
-			"tiếng vẫn vậy thì khoá API Pancake trong Cài đặt đã hết hạn."
+			"tiếng vẫn vậy thì báo quản trị hệ thống."
 			% ma
 		)
 	if ma == 401:
-		return "Pancake không nhận khoá API. Vào Cài đặt dán lại khoá Pancake."
+		return "Sổ đơn cũ không nhận khoá. Báo quản trị hệ thống."
 	if ma >= 500:
-		return "Máy chủ Pancake đang trục trặc (mã %s). Lát nữa thử lại." % ma
-	return "Pancake trả về mã %s, chưa kéo được đơn." % ma
+		return "Máy chủ sổ đơn cũ đang trục trặc (mã %s). Lát nữa thử lại." % ma
+	return "Sổ đơn trả về mã %s, chưa kéo được đơn." % ma
 
 
 def _dem_banh(dons, dang_theo_doi=None):
@@ -247,36 +274,8 @@ def _dem_banh(dons, dang_theo_doi=None):
 	return dem, ten, hinh, khach
 
 
-def _tra_anh_ten(c, k, ma):
-	"""Tra anh + ten cua mot ma tu danh muc Pancake, thieu thi lay ben Next.
-
-	Nhieu ma (vi du BAWC00053) co anh o cap SAN PHAM nhung variation nam
-	trong don hang lai KHONG nhung anh - dem tu don thi thieu. Ham nay tra
-	thang danh muc: uu tien anh cua variation, thieu thi lay anh san pham.
-
-	Ma khong co tren Pancake thi lui ve danh muc Hang hoa ben Next. Han bao
-	03/08/2026: BAWC00025 hien tren man kiem banh khong co ten - ly do la
-	ma do CHI ton tai ben Next (Banh O Hokkaido, size 16cm), Pancake khong
-	co variation nao mang ma nay nen ham tra ve rong, man hinh in ra trong.
-	"""
-	try:
-		r = _mang().get(
-			"%s/shops/%s/products/variations" % (PANCAKE, c.pancake_shop_id),
-			params={"api_key": k, "search": ma, "page_size": 5},
-			timeout=TIMEOUT,
-		)
-		for v in (r.json() or {}).get("data") or []:
-			if str(v.get("display_id") or "").strip().lower() == ma.lower():
-				ten = ((v.get("product") or {}).get("name")) or v.get("name") or ""
-				ds = v.get("images") or ((v.get("product") or {}).get("images")) or []
-				return ten, (ds[0] if ds else "")
-	except Exception:
-		pass
-	return _tra_ben_next(ma)
-
-
-def _tra_ben_next(ma):
-	"""Lui ve danh muc Hang hoa ben Next khi Pancake khong co ma."""
+def _tra_anh_ten(ma):
+	"""Tên và ảnh của một mã, đọc ở danh mục Hàng hoá trong ERP (v1350: thôi hỏi Pancake, ERP là gốc)."""
 	it = frappe.db.get_value("Item", ma, ["item_name", "image"], as_dict=True)
 	if not it:
 		return "", ""
@@ -406,13 +405,9 @@ def chuyen_ton(d, ngay, ban):
 	vào lô cũ trước: ton_cu -> ton_d2 -> ton_d1 -> sx; phần còn dư lùi một bậc
 	tuổi. Một nguồn cho chốt ngày và cho lần chuyển lại sau chốt (v660).
 	"""
-	lo = [
-		[int(d.get("ton_cu") or 0), d.get("nsx_cu")],
-		[int(d.get("ton_d2") or 0), d.get("nsx_d2")],
-		[int(d.get("ton_d1") or 0), d.get("nsx_d1")],
-		[int(d.get("sx") or 0), ngay],
-	]
-	tru_theo_lo(lo, ban)
+	# v1200: món đã đếm thì chuyển theo số đếm của từng ngày làm, trừ phần rời tủ sau lúc đếm.
+	lo = kiem_cuoi_ngay_thuan.lo_chuyen(d, ngay)
+	tru_theo_lo(lo, kiem_cuoi_ngay_thuan.tru_khi_chuyen(d, ban))
 	# lo[0]+lo[1] dồn thành "cũ hơn" của ngày mai, lấy NSX cũ nhất làm mốc
 	cu = lo[0][0] + lo[1][0]
 	nsx_cu = lo[0][1] if lo[0][0] else (lo[1][1] if lo[1][0] else None)
@@ -451,7 +446,8 @@ def co_dau_vet(d):
 			return True
 		if int(d.get("may_chuyen_" + o) or 0):
 			return True
-	return bool((d.get("kiem_dem_ghi") or "").strip() not in ("", "{}"))
+	# v1200: đã đếm tủ, kể cả đếm ra 0, cũng là dấu vết.
+	return bool(int(d.get("da_dem") or 0) or (d.get("kiem_dem_ghi") or "").strip() not in ("", "{}"))
 
 
 def dong_duoc_xoa(d):
@@ -509,12 +505,9 @@ def _nguon_ton_cho_man(d):
 	}
 
 
-def _co_that(c, k, ma):
-	"""Ma co that: co tren Pancake, hoac co trong danh muc Hang hoa ben Next."""
-	if frappe.db.exists("Item", ma):
-		return True
-	ten, _anh = _tra_anh_ten(c, k, ma)
-	return bool(ten)
+def _co_that(ma):
+	"""Mã có thật: có trong danh mục Hàng hoá của ERP."""
+	return bool(frappe.db.exists("Item", ma))
 
 
 def _lay_hoac_tao(ngay):
@@ -579,6 +572,33 @@ def dong_bo(ngay=None):
 	return _dong_bo_thu_lai(ngay)
 
 
+def _ghi_don_mua(doc, ngay, dons):
+	"""v1268: ghi khối chỉ xem "Bánh mùa giao ngày này". KHÔNG tự lưu, không đụng dòng nào của bảng, nên không đổi
+	Bán được, tồn, số web nhận. Trả True khi danh sách đổi. Đọc hỏng thì giữ danh sách cũ."""
+	from vagabond import dat_banh
+
+	try:
+		phieu = [{"ma": d.get("item_code"), "don": d.get("parent"),
+				"sl": dat_banh.con_giu_cho(d.get("qty"), d.get("delivered_qty"), d.get("da_xuat_hd"))}
+			for d in dat_banh.dong_phieu_dat(ngay) if str(d.get("item_code") or "").upper().startswith(TIEN_TO_MUA)]
+		ds = kiem_cuoi_ngay_thuan.don_mua(dons, phieu, TIEN_TO_MUA, BO_QUA_TT)
+		thieu = {m["ma"]: m for m in ds if not (m["ten"] and m["hinh"])}
+		for it in frappe.get_all("Item", filters={"name": ["in", sorted(thieu)]}, fields=["name", "item_name", "image"],
+				limit_page_length=0, ignore_permissions=True) if thieu else []:
+			m, anh = thieu.get(str(it.name).upper()), str(it.get("image") or "")
+			if m:
+				m["ten"] = m["ten"] or it.get("item_name") or ""
+				m["hinh"] = m["hinh"] or ("" if anh.startswith("/private") else anh)
+	except Exception:
+		frappe.log_error(title="Kiểm bánh: chưa đọc được đơn bánh mùa", message=frappe.get_traceback())
+		return False
+	moi = json.dumps(ds, ensure_ascii=False)
+	if moi == (getattr(doc, "don_mua", None) or "[]"):
+		return False
+	doc.don_mua = moi
+	return True
+
+
 def ma_dang_theo_doi(doc):
 	"""Tập mã (viết hoa) đang có dòng trên bảng. Một nguồn cho mọi phép đếm."""
 	return {str(d.ma_hang or "").upper() for d in doc.dong if d.ma_hang}
@@ -626,7 +646,7 @@ def _dong_bo_mot_lan(ngay=None):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k or not c.pancake_shop_id:
-		frappe.throw("Chua dien khoa Pancake trong Vagabond Settings")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 
 	ngay = getdate(ngay) if ngay else getdate()
 
@@ -644,7 +664,7 @@ def _dong_bo_mot_lan(ngay=None):
 	if con:
 		return _bang_kem_loi(
 			ngay,
-			"Pancake vừa từ chối nên máy đang nghỉ %d giây rồi thử lại. "
+			"Sổ đơn vừa từ chối nên máy đang nghỉ %d giây rồi thử lại. "
 			"Số dưới đây là của lần đồng bộ gần nhất." % con,
 			con,
 		)
@@ -704,8 +724,9 @@ def _dong_bo_mot_lan(ngay=None):
 				d.ten_khach_cho = ", ".join(khach_cho.get(d.ma_hang, []))
 				doi_cho = True
 		doi = ghi_sau_chot(doc.dong, pc, khac, _giu_cho_bay_gio(ngay))
+		doi_mua = _ghi_don_mua(doc, ngay, giao_hom_nay)
 		doc.dong_bo_luc = now_datetime()
-		if doi or doi_cho:
+		if doi or doi_cho or doi_mua:
 			doc.save(ignore_permissions=True)
 		else:
 			frappe.db.set_value("Kiem Banh Ngay", ma_doc, "dong_bo_luc", doc.dong_bo_luc, update_modified=False)
@@ -779,12 +800,17 @@ def _dong_bo_mot_lan(ngay=None):
 		if nho.get_value(khoa):
 			continue
 		nho.set_value(khoa, "1", expires_in_sec=6 * 3600)
-		ten_p, anh_p = _tra_anh_ten(c, k, ma)
+		ten_p, anh_p = _tra_anh_ten(ma)
 		if anh_p:
 			d.hinh = anh_p
 		if ten_p and not d.ten_banh:
 			d.ten_banh = ten_p
 
+	theo_doi = {str(x).upper() for x in dang_theo_doi}
+	doc.don_trong_ngay = json.dumps(kiem_cuoi_ngay_thuan.don_cua_ngay(chot_don,
+		lambda ma: ma.upper().startswith(TIEN_TO_MA) or ma.upper() in theo_doi, BO_QUA_TT))
+	_ghi_don_mua(doc, ngay, giao_hom_nay)
+	dat_chua_roi(doc)
 	doc.dong_bo_luc = now_datetime()
 	doc.save(ignore_permissions=True)
 	# v671: hôm nay và ngày mai đều là nguồn số của web theo cột Có thể bán, cột
@@ -1094,10 +1120,13 @@ def bang(ngay=None):
 	ngay = getdate(ngay) if ngay else getdate()
 	ma = "KB-%s" % ngay
 	if not frappe.db.exists("Kiem Banh Ngay", ma):
-		return {"ngay": str(ngay), "co_so": 0, "dong": []}
+		return {"ngay": str(ngay), "co_so": 0, "dong": [], "don_mua": []}
+	from vagabond import kiem_cuoi_ngay
+
 	doc = frappe.get_doc("Kiem Banh Ngay", ma)
 	tat = tat_ban_web.bang([d.ma_hang for d in doc.dong], ngay)
 	ten = _ten_nguoi_sx({d.get("sx_nguoi") for d in doc.dong if d.get("sx_nguoi")})
+	co_dong = ma_dang_theo_doi(doc)
 	return {
 		"ngay": str(ngay),
 		"co_so": 1,
@@ -1106,6 +1135,8 @@ def bang(ngay=None):
 		"sua_sx": int(quyen_kiem_banh.phien_sua_bep_lam()),
 		"dong_bo_luc": str(doc.dong_bo_luc or ""),
 		"chot_luc": str(doc.chot_luc or ""),
+		# v1268: bánh mùa giao ngày này, chỉ để xem. co_dong: món đã có dòng trên bảng.
+		"don_mua": [dict(m, co_dong=int(m["ma"] in co_dong)) for m in kiem_cuoi_ngay_thuan.doc_mua(getattr(doc, "don_mua", None))],
 		"dong": [
 			{
 				"ma_hang": d.ma_hang, "ten_banh": d.ten_banh, "hinh": d.hinh or "",
@@ -1113,6 +1144,8 @@ def bang(ngay=None):
 				"ton_d2": d.ton_d2 or 0, "nsx_d2": str(d.nsx_d2 or ""),
 				"ton_d1": d.ton_d1 or 0, "nsx_d1": str(d.nsx_d1 or ""),
 				"sx": d.sx or 0, "huy": d.huy or 0, "da_dat": d.da_dat or 0,
+				# v1200: kết quả đếm tủ; chưa đếm thì trống, số máy không lộ ra trước khi đếm.
+				"dem": kiem_cuoi_ngay.ket_qua(True, d),
 				# v653: ai sửa ô Bếp làm lần gần nhất, chữ ngắn "Hân 21:05".
 				"sx_ai": ai_sua_sx(d, ten),
 				"phat_sinh": d.phat_sinh or 0, "ten_khach_ps": d.ten_khach_ps or "",
@@ -1216,6 +1249,7 @@ def luu_o(ngay, ma_hang, truong, gia_tri):
 				ghi_dem_tay(d, truong, so, frappe.session.user, now_datetime())
 			else:
 				d.set(truong, so)
+			da_dem = d.get("da_dem")
 			# Cửa này đã tự ghi nguồn; báo cho lớp doctype khỏi đánh dấu lại.
 			frappe.flags.vgb_ton_da_co_nguon = True
 			try:
@@ -1223,7 +1257,7 @@ def luu_o(ngay, ma_hang, truong, gia_tri):
 			finally:
 				frappe.flags.vgb_ton_da_co_nguon = False
 			frappe.db.commit()
-			return {"ok": 1, "co_the_ban": d.co_the_ban}
+			return {"ok": 1, "co_the_ban": d.co_the_ban, "dem_lai": 1 if da_dem and not d.get("da_dem") else 0}
 	frappe.throw("Khong thay ma hang %s" % ma_hang)
 
 
@@ -1254,8 +1288,6 @@ def doc_so_o(truong, gia_tri, ma_hang=None):
 def them_dong(ngay, ma_hang):
 	"""Bep them banh se lam hom nay ma chua co don nao."""
 	chan_ngay_da_qua(ngay)
-	c = cfg()
-	k = key(c, "pancake_api_key")
 	ma_hang = str(ma_hang or "").strip()
 	if not ma_hang:
 		frappe.throw("Thieu ma hang")
@@ -1268,13 +1300,13 @@ def them_dong(ngay, ma_hang):
 		)
 	doc = _lay_hoac_tao(ngay)
 	if any(d.ma_hang == ma_hang for d in doc.dong):
-		frappe.throw("Ma nay da co trong bang")
-	if not _co_that(c, k, ma_hang):
+		frappe.throw("Mã này đã có trong bảng.")
+	if not _co_that(ma_hang):
 		frappe.throw(
-			"Không tìm thấy mã %s ở cả Pancake lẫn danh mục Hàng hoá bên Next. "
-			"Anh chị kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
+			"Không tìm thấy mã %s trong danh mục Hàng hoá. "
+			"Kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
 		)
-	ten, anh = _tra_anh_ten(c, k, ma_hang)
+	ten, anh = _tra_anh_ten(ma_hang)
 	doc.append("dong", dong_moi(ma_hang=ma_hang, ten_banh=ten, hinh=anh))
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
@@ -1341,6 +1373,7 @@ def chot_ngay(ngay=None):
 	# lần đều bị chen thì DỪNG (DongBoBiChen), không chốt trên số cũ.
 	_dong_bo_thu_lai(ngay, chot=True)
 	doc.reload()
+	dat_chua_roi(doc)
 
 	mai = _lay_hoac_tao(add_days(ngay, 1))
 	co_mai = {d.ma_hang: d for d in mai.dong}
@@ -1511,12 +1544,6 @@ def _tach_ten_size(ten):
 	return RE_TIEN_TO.sub("", goc).strip(), int(m.group(2))
 
 
-# Anh va mo ta tren web phai bam theo danh muc Pancake. Sales thay anh
-# hay sua mo ta ben do thi web doi theo trong vong nua tieng (Minh Vu bao
-# 10/08/2026: anh banh Hannari doi roi ma web van anh cu).
-CACHE_SP_GIAY = 1800
-CACHE_SP_LOI_GIAY = 600
-
 
 def _sach_html(s):
 	"""Mo ta Pancake la HTML. Doi <br>, </p>, <li> thanh xuong dong roi bo
@@ -1536,171 +1563,27 @@ def _sach_html(s):
 	return "\n".join([d for d in dong if d])
 
 
-def _mo_ta_san_pham(c, k, sp_id):
-	"""Mo ta cua mot SAN PHAM ben Pancake theo id.
+def ho_so_mon(cac_ma):
+	"""{mã: {"anhs": [...], "mo_ta": "..."}} đọc ở hồ sơ món trong ERP: ảnh công khai đính kèm món và ô Mô tả (v1350).
 
-	Endpoint bien the chi tra ban rut gon nen phai hoi rieng trang san pham
-	moi lay duoc mo ta sales viet.
-	"""
-	if not sp_id:
-		return ""
-	try:
-		r = _mang().get(
-			"%s/shops/%s/products/%s" % (PANCAKE, c.pancake_shop_id, sp_id),
-			params={"api_key": k},
-			timeout=TIMEOUT,
-		)
-		d = (r.json() or {})
-		d = d.get("data") if isinstance(d.get("data"), dict) else d
-		for truong in (
-			"description", "note_product", "note", "content", "detail", "summary",
-		):
-			gt = _sach_html(d.get(truong) or "")
-			if gt:
-				return gt
-	except Exception:
-		pass
-	return ""
-
-
-def _sp_pancake(c, k, ma):
-	"""Anh + mo ta cua mot ma ben Pancake. Tra {"anhs": [...], "mo_ta": "..."}.
-
-	Trang dat banh co day 5 o anh (anh chinh, can canh, mat cat, chi tiet,
-	dong goi) va khoi mo ta - tat ca lay tu danh muc Pancake, sales sua ben
-	do la web tu doi, khong phai sua ma. Nho cache nua tieng vi ham nay chay
-	trong endpoint khach vang lai goi.
-	"""
-	ck = "vgb:sp:" + str(ma)
-	hit = cache_get(ck)
-	if hit is not None:
-		try:
-			return json.loads(hit) if isinstance(hit, str) else hit
-		except Exception:
-			pass
-	ra = {"anhs": [], "mo_ta": "", "khoa_bt": [], "khoa_sp": []}
-	try:
-		r = _mang().get(
-			"%s/shops/%s/products/variations" % (PANCAKE, c.pancake_shop_id),
-			params={"api_key": k, "search": ma, "page_size": 5},
-			timeout=TIMEOUT,
-		)
-		for v in (r.json() or {}).get("data") or []:
-			if str(v.get("display_id") or "").strip().lower() != str(ma).lower():
-				continue
-			sp = v.get("product") or {}
-			ra["khoa_bt"] = sorted(list(v.keys()))
-			ra["khoa_sp"] = sorted(list(sp.keys()))
-			for u in (v.get("images") or []) + (sp.get("images") or []):
-				u = str(u or "").strip()
-				if u and u not in ra["anhs"]:
-					ra["anhs"].append(u)
-			ra["mo_ta"] = _sach_html(
-				sp.get("description")
-			or v.get("description")
-			or sp.get("note_product")
-			or sp.get("note")
-			or ""
-			)
-			# API bien the tra ban RUT GON cua san pham, thuong khong kem mo
-			# ta. Chua co mo ta thi hoi thang trang san pham (Minh Vu bao
-			# 10/08/2026: sua mo ta ben Pancake ma web khong doi).
-			if not ra["mo_ta"]:
-				ra["mo_ta"] = _mo_ta_san_pham(c, k, sp.get("id") or v.get("product_id"))
-			break
-	except Exception:
-		# v912: Pancake lỗi hay quá giờ (TIMEOUT 12 giây) thì nhớ "chưa có" 10 phút. Trước
-		# đây không nhớ gì, nên mỗi lượt tính tab In store lại hỏi Pancake và chờ hết giờ.
-		loi = {"anhs": [], "mo_ta": ""}
-		try:
-			cache_set(ck, json.dumps(loi), CACHE_SP_LOI_GIAY)
-		except Exception:
-			pass
-		return loi
-	ra["anhs"] = ra["anhs"][:5]
-	cache_set(ck, json.dumps(ra), CACHE_SP_GIAY)
-	return ra
-
-
-def _anh_pancake(c, k, ma):
-	"""Danh sach anh cua mot ma - giu ten cu cho cac cho dang goi."""
-	return (_sp_pancake(c, k, ma) or {}).get("anhs") or []
-
-
-@frappe.whitelist()
-def tra_sp_pancake(ma=None, moi=0, soi=0):
-	"""Xem Pancake dang giu anh va mo ta gi cho mot ma hang.
-
-	Dung khi trang dat banh hien sai anh hay sai mo ta: goi ham nay ra la
-	biet ngay loi o Pancake (sales chua sua) hay o he thong minh. Truyen
-	moi=1 de bo qua bo nho dem, hoi thang Pancake.
-	"""
-	if frappe.session.user == "Guest":
-		frappe.throw("Cần đăng nhập.")
-	ma = (ma or "").strip()
+	Trước đây hỏi danh mục Pancake. Tệp `sp-*` là bản chép tự động từ hồi đó, có khi của size khác (Hannari 17/10/2026),
+	nên không kể vào bộ ảnh; anh_web.chon_anh vẫn dùng nó làm dự phòng khi món không có ảnh nào khác."""
+	ma = sorted({str(m) for m in cac_ma or [] if m})
+	ra = {m: {"anhs": [], "mo_ta": ""} for m in ma}
 	if not ma:
-		frappe.throw("Thiếu mã hàng.")
-	c = cfg()
-	k = key(c, "pancake_api_key")
-	if not (k and c.pancake_shop_id):
-		frappe.throw("Chưa điền khoá Pancake trong Vagabond Settings.")
-	if frappe.utils.cint(moi):
-		try:
-			frappe.cache().delete_value("vgb:sp:" + ma)
-		except Exception:
-			pass
-	sp = _sp_pancake(c, k, ma) or {}
-	dong = [d for d in (sp.get("mo_ta") or "").split("\n") if d.strip()]
-	return {
-		"ma": ma,
-		"anhs": sp.get("anhs") or [],
-		"mo_ta": dong[0] if dong else "",
-		"tang": dong[1:][:12],
-		"khoa_bien_the": sp.get("khoa_bt") or [],
-		"khoa_san_pham": sp.get("khoa_sp") or [],
-		"soi": _soi_pancake(c, k, ma) if frappe.utils.cint(soi) else {},
-	}
-
-
-def _soi_pancake(c, k, ma):
-	"""Do het cac truong CHU cua mot ma ben Pancake ra de tim xem mo ta nam o
-	dau. Chi dung khi go loi, khong goi trong luong chay thuong."""
-	def chu(d, tien):
-		ra = {}
-		for k2, v2 in (d or {}).items():
-			if isinstance(v2, str) and v2.strip():
-				ra[tien + k2] = v2.strip()[:400]
 		return ra
-	ra = {}
-	try:
-		r = _mang().get(
-			"%s/shops/%s/products/variations" % (PANCAKE, c.pancake_shop_id),
-			params={"api_key": k, "search": ma, "page_size": 5},
-			timeout=TIMEOUT,
-		)
-		for v in (r.json() or {}).get("data") or []:
-			if str(v.get("display_id") or "").strip().lower() != str(ma).lower():
-				continue
-			sp = v.get("product") or {}
-			ra.update(chu(v, "bt."))
-			ra.update(chu(sp, "sp."))
-			sp_id = sp.get("id") or v.get("product_id")
-			ra["_sp_id"] = str(sp_id or "")
-			if sp_id:
-				r2 = _mang().get(
-					"%s/shops/%s/products/%s" % (PANCAKE, c.pancake_shop_id, sp_id),
-					params={"api_key": k},
-					timeout=TIMEOUT,
-				)
-				ra["_http"] = str(r2.status_code)
-				d2 = (r2.json() or {})
-				d2 = d2.get("data") if isinstance(d2.get("data"), dict) else d2
-				ra.update(chu(d2, "ep."))
-				ra["_khoa_ep"] = ", ".join(sorted(list((d2 or {}).keys())))
-			break
-	except Exception:
-		# Giau khoa: o chan doan nay in thang ra man hinh cho nguoi dung xem.
-		ra["_loi"] = _giau_khoa(frappe.get_traceback()[-400:])
+	for f in frappe.get_all("File", filters={"attached_to_doctype": "Item", "attached_to_name": ["in", ma], "is_private": 0},
+			fields=["attached_to_name", "file_url"], order_by="creation asc", limit_page_length=0, ignore_permissions=True):
+		u = str(f.file_url or "")
+		o = ra.get(f.attached_to_name)
+		if o is not None and u.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and not la_anh_pancake_da_chep(u) and u not in o["anhs"]:
+			o["anhs"].append(u)
+	for x in frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "item_name", "description"], limit_page_length=0, ignore_permissions=True):
+		chu = _sach_html(x.description or "")
+		if x.name in ra and chu not in (x.item_name, x.name):  # ERPNext tự chép tên món vào ô Mô tả khi để trống
+			ra[x.name]["mo_ta"] = chu
+	for o in ra.values():
+		o["anhs"] = o["anhs"][:5]
 	return ra
 
 
@@ -1736,8 +1619,7 @@ def _co_the_ban_hom_nay_tinh():
 	doc = frappe.get_doc("Kiem Banh Ngay", ma)
 	# v719 (Loan Anh báo 04/12/2026): số trên thẻ trừ luôn suất các đơn web đang
 	# giữ mà nhịp đếm chưa có, cùng phép với bước gửi đơn (giu_ton_web).
-	from vagabond import giu_ton_web
-	con_hn = dict(zip(map(id, doc.dong), con_sau_giu(doc.dong, giu_ton_web.giu_cho_ngay(_giu_web_chua_dem(ngay), ngay, ngay))))
+	con_hn = dict(zip(map(id, doc.dong), con_tung_dong(doc.dong, ngay)))
 	# Trang nay ban LE. Ma BAWS la banh si, chi bep va sales nam voi nhau
 	# ben man kiem banh, khong duoc bay len web (anh Viet 10/08/2026).
 	dong = [
@@ -1881,38 +1763,22 @@ def _anh_noi_dung_web(ds_nhom):
 
 
 def _bo_anh_mo_ta(ds_nhom):
-	"""Bo anh, mo ta va tang huong lop vi cho tung nhom banh.
+	"""Bỏ ảnh, mô tả và tầng hương vị cho từng nhóm bánh khi bảng Bánh trên web chưa dùng, và lúc gieo bảng đó.
 
-	Mo ta o Pancake nam trong truong note_product: dong dau la gioi thieu,
-	cac dong sau la tang huong lop vi. Sales sua ben Pancake la web doi
-	theo trong nua tieng (Minh Vu bao 10/08/2026). Dung chung cho ca tab
-	banh trong ngay lan tab dat banh truoc - truoc day chi tab trong ngay
-	co anh va mo ta, tab dat truoc thi khong.
-
-	ANH (#367, 25/09/2026): truoc day ham nay de anh Pancake len anh ho so
-	mon ERP, va thoat som khi chua dien khoa Pancake nen nhom khong anh nao
-	ra o den. Nay thu tu do `anh_web.chon_anh` quyet: ERP, Pancake, anh luu
-	trong dong, anh nen. Moi size mang san `_anh_erp` va `_anh_dong`; ham nay
-	boc hai khoa rieng do ra truoc khi tra cho khach.
+	Mô tả ở hồ sơ món: dòng đầu là giới thiệu, các dòng sau là tầng hương lớp vị. Thứ tự ảnh do `anh_web.chon_anh` quyết:
+	ảnh bìa hồ sơ món, ảnh đính kèm món, ảnh lưu trong dòng, ảnh nền (#367). Mỗi size mang sẵn `_anh_erp` và `_anh_dong`;
+	hàm này bóc hai khoá riêng đó ra trước khi trả cho khách.
 	"""
-	c = cfg()
-	khoa = key(c, "pancake_api_key")
-	co_pancake = bool(khoa and c.pancake_shop_id)
+	ho_so = ho_so_mon([s["ma"] for g in ds_nhom or [] for s in g.get("sizes") or []])
 	for g in ds_nhom or []:
 		anhs, mo_ta = [], ""
 		sizes = g.get("sizes") or []
 		anh_erp = [s.pop("_anh_erp", "") for s in sizes]
 		anh_dong = [s.pop("_anh_dong", "") for s in sizes]
-		if co_pancake:
-			for s in sizes:
-				sp = _sp_pancake(c, khoa, s["ma"]) or {}
-				for u in sp.get("anhs") or []:
-					if u not in anhs:
-						anhs.append(u)
-				if not mo_ta and (sp.get("mo_ta") or "").strip():
-					mo_ta = sp["mo_ta"].strip()
-				if len(anhs) >= 5 and mo_ta:
-					break
+		for s in sizes:
+			sp = ho_so.get(s["ma"]) or {}
+			anhs += [u for u in sp.get("anhs") or [] if u not in anhs]
+			mo_ta = mo_ta or (sp.get("mo_ta") or "").strip()
 		dong_luu = next((u for u in anh_dong if u), "") or g.get("anh") or ""
 		g["anh"], g["anhs"] = chon_anh(anh_erp, anhs, dong_luu,
 			ma_hang=[s.get("ma") for s in sizes])
@@ -1980,6 +1846,14 @@ def con_sau_giu(dong, giu):
 		con_giu[ma] = int(con_giu.get(ma, 0)) - tru
 		ra.append(n - tru)
 	return ra
+
+
+def con_tung_dong(dong, ngay):
+	"""[số] còn bán thật của từng dòng Kiểm bánh ngày này, đã trừ đơn web đang giữ. MỘT phép cho trang đặt bánh và
+	bảng tra bánh của Sales (tra_banh)."""
+	from vagabond import giu_ton_web
+
+	return con_sau_giu(dong, giu_ton_web.giu_cho_ngay(_giu_web_chua_dem(ngay), ngay, ngay))
 
 
 def _giu_web_chua_dem(ngay):
@@ -2056,10 +1930,18 @@ def _dat_truoc_theo_decor():
 		so_rf, ton_don_web.da_lam_dot_vuot(so_rf, ngay)).items() if n - giu_xa.get(m, 0) > 0 and not m.upper().startswith("BAWS")
 		# Ngày kia và ngày thứ ba đều thuộc đợt refill còn nhận thì hai ngày đó theo đợt.
 		and any(not refill.ngay_cua_refill(rf_mo, m, add_days(ngay, i)) for i in range(2, ton_don_web.SO_NGAY_DAT_TRUOC + 1))}
+	# v1096 (anh Việt chọn 27/12/2026): từ ngày thứ tư tới ngày cuối của cài đặt, mỗi mã nhận
+	# tối đa một số bánh mỗi ngày, cùng phép với cửa nhận đơn và cửa giữ hàng (dat_xa_web).
+	from vagabond import dat_xa_web
+	mo_xa = dat_xa_web.cho_web(dong_btp, ngay) if dong_btp else None
+
+	def con_nhieu_nhat(ma):
+		"""Số còn của ngày xa trống nhất; 0 khi mã không nhận xa hoặc mọi ngày đã đủ."""
+		return dat_xa_web.con_cao_nhat(mo_xa, ma)
 	# Mỗi mã một dòng nguồn (tên, ảnh): phiếu ngày mai trước, bảng BTP cho mã chỉ còn refill hay BTP sẵn.
 	nguon = {}
 	for b in dong_btp:
-		if any((r.get("con") or 0) > 0 for r in rf.get(b.ma_hang) or []) or b.ma_hang in con_xa:
+		if any((r.get("con") or 0) > 0 for r in rf.get(b.ma_hang) or []) or b.ma_hang in con_xa or con_nhieu_nhat(b.ma_hang) > 0:
 			nguon[b.ma_hang] = b
 	for d in dong_mai:
 		if d.ma_hang in con_mai:
@@ -2092,7 +1974,8 @@ def _dat_truoc_theo_decor():
 		r = ds_rf[0] if ds_rf else None
 		con_rf = int((r or {}).get("con") or 0)
 		xa = con_xa.get(b.ma_hang, 0)
-		if con <= 0 and con_rf <= 0 and xa <= 0:
+		con_trong = con_nhieu_nhat(b.ma_hang)
+		if con <= 0 and con_rf <= 0 and xa <= 0 and con_trong <= 0:
 			continue
 		ten_day = x.get("item_name") or b.ten_banh or b.ma_hang
 		goc, cm = _tach_ten_size(ten_day)
@@ -2109,13 +1992,17 @@ def _dat_truoc_theo_decor():
 				"gia": int(x.get("standard_rate") or 0),
 				# v675: con giữ cho trang cũ (số đầu tiên còn nhận); con_mai là ngày mai
 				# theo phiếu, con_xa là ngày kia và ngày thứ ba theo BTP sẵn (v677).
-				"con": con if con > 0 else (xa if xa > 0 else con_rf),
+				"con": con if con > 0 else (xa if xa > 0 else (con_rf if con_rf > 0 else con_trong)),
 				"con_mai": con,
 				"con_xa": xa,
 				"_anh_erp": x.get("image") or "",
 				"_anh_dong": b.hinh or "",
 			}
 		)
+		if mo_xa and b.ma_hang in mo_xa["ma"]:
+			# Số còn từng ngày xa; ngày không ghi là còn đủ trần của tháng đó (xa_thang, v1100).
+			g["sizes"][-1]["xa_ngay"] = mo_xa["ma"][b.ma_hang]
+			g["sizes"][-1]["xa_thang"] = mo_xa["thang"][b.ma_hang]
 		if con_rf > 0:
 			# Khoảng ngày nhận của refill; chỉ còn refill (phiếu ngày mai hết) thì web
 			# chỉ cho chọn ngày trong khoảng này.
@@ -2130,6 +2017,8 @@ def _dat_truoc_theo_decor():
 	return {
 		"cap_nhat_luc": cap_nhat,
 		"nhom": ra,
+		# v1096: ngày cuối và trần của các ngày xa; None là web chỉ nhận trong ba ngày tới.
+		"xa": {"den": mo_xa["den"], "tran": mo_xa["tran"]} if mo_xa else None,
 	}
 
 

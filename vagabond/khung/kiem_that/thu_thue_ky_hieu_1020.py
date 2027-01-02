@@ -31,15 +31,28 @@ def _nam_tai_chinh():
 			nen._DA_TAO.append((fy.doctype, fy.name))
 
 
+def _tk_so(cong_ty, so):
+	ten = frappe.db.get_value("Account", {"company": cong_ty, "account_number": so, "is_group": 0, "disabled": 0}, "name")
+	dung("công ty thử có tài khoản " + so, bool(ten))
+	return ten
+
+
+def _so_hieu(ds):
+	"""Số hiệu tài khoản đọc từ danh mục, không suy từ tên hay từ dòng hàng."""
+	return {frappe.db.get_value("Account", d.account, "account_number") for d in ds}
+
+
 def _ban(ngay, gia=(110000,), muc=(8,), gom=1, tang=False):
 	_nam_tai_chinh()
 	hd = _hoa_don(tang)
 	tk = tai_khoan(hd.company, "33311", "Liability")
 	mon = {k: v for k, v in hd.items[0].as_dict().items() if k not in ("name", "parent", "parenttype", "parentfield", "idx")}
+	hd.debit_to = _tk_so(hd.company, "131")
+	mon["income_account"] = _tk_so(hd.company, "5111")
 	hd.set("items", [])
 	for g, m in zip(gia, muc):
 		hd.append("items", dict(mon, rate=g, price_list_rate=g, qty=1, item_tax_template=_mau(tk, m) if m is not None else None))
-	hd.taxes[0].description = "VAT 8%"
+	hd.taxes[0].description = "VAT %d%%" % hd.taxes[0].rate  # tờ gốc lập hôm nay: sau 31/12/2026 dòng thuế đã là 10%
 	hd.taxes[0].included_in_print_rate = gom
 	_doi_ngay(hd, ngay)
 	return hd, tk
@@ -62,12 +75,16 @@ def _ghi(hd):
 
 
 def _so(hd, tk):
-	"""(Nợ phải thu, Có doanh thu, Có thuế) đọc từ sổ cái."""
+	"""(Nợ 131, Có 5111, Có 33311) đọc từ sổ cái, tiền nằm sai tài khoản là đỏ."""
 	ds = [d for d in _gl(hd) if not d.is_cancelled]
 	la("sổ cân", round(sum(d.debit - d.credit for d in ds), 6), 0)
-	pt = sum(d.debit - d.credit for d in ds if d.party_type == "Customer")
-	thue = sum(d.credit - d.debit for d in ds if d.account == tk)
-	dt = sum(d.credit - d.debit for d in ds if d.account in {i.income_account for i in hd.items})
+	phai_thu = [d for d in ds if d.party_type == "Customer"]
+	doanh_thu = [d for d in ds if d.account in {i.income_account for i in hd.items}]
+	thue_ra = [d for d in ds if d.account == tk]
+	la("số hiệu phải thu, doanh thu, thuế trên sổ", [_so_hieu(x) for x in (phai_thu, doanh_thu, thue_ra)], [{"131"}, {"5111"}, {"33311"}])
+	pt = sum(d.debit - d.credit for d in phai_thu)
+	thue = sum(d.credit - d.debit for d in thue_ra)
+	dt = sum(d.credit - d.debit for d in doanh_thu)
 	return pt, dt, thue
 
 
@@ -236,3 +253,26 @@ def _ban_va():
 	frappe.clear_document_cache("Server Script", ten)
 	minvoice_v1020.execute()
 	dung("giữ nguyên bản lạ", frappe.db.get_value("Server Script", ten, "script") == chu_la)
+
+
+@ca("v1122 bản vá: kịch bản nạp đang chạy trên site được thay bằng bản không hỏi Pancake về đơn VGB; chạy lại không đổi; kịch bản lạ giữ nguyên; không đụng hoá đơn")
+def _ban_va_nap():
+	from vagabond import minvoice_kich_ban as kb
+	from vagabond.khung.kiem_thu.thu_minvoice_227 import ban_nap_v454
+	from vagabond.patches import minvoice_v1122
+
+	def doc():
+		return frappe.db.get_value("Server Script", kb.TEN_NAP, "script")
+
+	def dat(ma):
+		frappe.db.set_value("Server Script", kb.TEN_NAP, "script", ma)
+		frappe.clear_document_cache("Server Script", kb.TEN_NAP)
+	truoc = frappe.db.sql("select count(*), max(modified) from `tabSales Invoice`")
+	dat(ban_nap_v454())
+	for lan in (1, 2):
+		minvoice_v1122.execute()
+		dung("lượt %d ra bản mới" % lan, doc() == kb.ban_moi("nap"))
+	dat("# kich ban la\npass")
+	minvoice_v1122.execute()
+	la("giữ nguyên bản lạ", doc(), "# kich ban la\npass")
+	la("không đụng hoá đơn", frappe.db.sql("select count(*), max(modified) from `tabSales Invoice`"), truoc)

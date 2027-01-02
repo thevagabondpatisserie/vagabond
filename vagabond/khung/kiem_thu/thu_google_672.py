@@ -93,7 +93,21 @@ def _xml():
 	la("danh mục Bakery", a.find(G + "google_product_category").text, "1876")
 	la("không có mã vạch", a.find(G + "identifier_exists").text, "no")
 	la("nhãn nguồn để lọc trong Merchant", b.find(G + "custom_label_0").text, "dac_biet")
+	la("bánh một ảnh thì không có ảnh phụ", a.findall(G + "additional_image_link"), [])
 	la("tệp rỗng vẫn hợp lệ", len(ET.fromstring(gm.xml_tep([]).encode()).findall("./channel/item")), 0)
+
+
+@ca("v1322 Merchant: tệp gửi Google đủ bộ ảnh của bánh, ảnh chính không lặp ở ảnh phụ, bỏ ảnh nền và ảnh riêng tư, cùng bộ ảnh với trang /mon")
+def _anh_phu():
+	goc = gm.GOC
+	m1 = gm.gop_mon([[_mon(anh="/files/dot.jpg", anhs=["/files/1.jpg?a=1&b=2", "/files/dot.jpg", gm.ANH_NEN, "/private/files/x.jpg", "/files/2.jpg"])]])
+	it = ET.fromstring(gm.xml_tep(m1).encode("utf-8")).find("./channel/item")
+	la("một ảnh chính", [x.text for x in it.findall(G + "image_link")], [goc + "/files/dot.jpg"])
+	phu = [x.text for x in it.findall(G + "additional_image_link")]
+	la("ảnh phụ", phu, [goc + "/files/1.jpg?a=1&b=2", goc + "/files/2.jpg"])
+	la("trang bánh cùng bộ ảnh", gm.product_ld(m1[0])["image"], [goc + "/files/dot.jpg"] + phu)
+	la("tối đa năm ảnh kể cả ảnh chính", len(gm.bo_anh("/files/0.jpg", ["/files/%d.jpg" % i for i in range(1, 9)])), 5)
+	la("ảnh chính hỏng thì bánh vẫn bị bỏ", gm.gop_mon([[_mon(anh="", anhs=["/files/1.jpg"])]]), [])
 
 
 @ca("v672 Merchant trang bánh: dữ liệu có cấu trúc trùng giá và tình trạng của tệp, chữ không làm gãy thẻ script")
@@ -146,7 +160,7 @@ def _dac_biet():
 	from vagabond import banh_web, dac_biet_tuan as dbt
 	dot = {"mo_don": "2026-11-20T08:00", "chot_don": "2026-11-21T20:00",
 		"mon_dt": [{"khoa": "very berry", "mo_ta": "Dâu rừng", "anh": ""}, {"khoa": "an", "mo_ta": "", "anh": ""}]}
-	the = [_D(khoa="very berry", ten="Very Berry", trang_thai=banh_web.DANG_HIEN, anh='[{"url": "/files/vb.jpg"}]', mo_ta="", ma_hang="VB16\nVB18"),
+	the = [_D(khoa="very berry", ten="Very Berry", trang_thai=banh_web.DANG_HIEN, anh='[{"url": "/files/vb.jpg"}, {"url": "/files/vb2.jpg"}]', mo_ta="", ma_hang="VB16\nVB18"),
 		_D(khoa="an", ten="Ẩn", trang_thai=banh_web.DA_AN, anh='[{"url": "/files/an.jpg"}]', mo_ta="", ma_hang="AN1")]
 	item = [_D(item_code="VB16", item_name="Very Berry, size 16cm", standard_rate=520000, disabled=0, is_sales_item=1),
 		_D(item_code="VB18", item_name="Very Berry, size 18cm", standard_rate=680000, disabled=1, is_sales_item=1),
@@ -165,6 +179,7 @@ def _dac_biet():
 	la("tên kèm size", ds[0]["ten"], "Very Berry 16cm")
 	la("mô tả của đợt", ds[0]["mo_ta"], "Dâu rừng")
 	la("ảnh của thẻ", ds[0]["anh"], "/files/vb.jpg")
+	la("món Đặc biệt gửi đủ ảnh của thẻ", ds[0]["anhs"], ["/files/vb.jpg", "/files/vb2.jpg"])
 
 
 def gm_frappe():
@@ -240,7 +255,7 @@ def _dang():
 			("accounts/1/locations/2/localPosts/9", "https://local.google.com/p/9"))
 		pt, url, tok, than, cb = goi[-1]
 		la("đúng đường localPosts của hồ sơ", (pt, url, tok, cb), ("POST", m.GG_BAI + "/accounts/1/locations/2/localPosts", "TOK", True))
-		la("nút Đặt hàng mở trang đặt bánh", than["callToAction"], {"actionType": "ORDER", "url": "https://thevagabondpatisserie.com/banh"})
+		la("nút Đặt hàng mở trang đặt bánh", than["callToAction"], {"actionType": "ORDER", "url": "https://thevagabondpatisserie.com/"})
 		la("một ảnh", than["media"], [{"mediaFormat": "PHOTO", "sourceUrl": "https://app/files/bd.jpg"}])
 		la("tiếng Việt", than["languageCode"], "vi")
 		n = len(goi)

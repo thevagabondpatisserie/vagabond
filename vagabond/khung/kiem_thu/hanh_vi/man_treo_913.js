@@ -34,7 +34,7 @@ var root = tai.createElement('div');
 tai.body.appendChild(root);
 var ctx = {
   document: tai, console: { error: function (a, b) { if (process.env.GO_LOI) process.stderr.write(String(b && b.stack || b) + '\n'); } }, Promise: Promise, JSON: JSON, String: String,
-  setTimeout: setTimeout, S: { stack: [] }, VGB_SO_VE: 0, mrFilter: { q: '', status: 'Tất cả', bep: 'Tất cả' },
+  setTimeout: setTimeout, S: { stack: [] }, VGB_SO_VE: 0, MASTER_NAP: null, mrFilter: { q: '', status: 'Tất cả', bep: 'Tất cả' },
   loiMayChu: null, soLanGoi: 0
 };
 ctx.frame = function (t, html) { root.innerHTML = '<div class="vh"><b>' + t + '</b></div><div class="vb" id="vgbBody">' + html + '</div>'; return tai.getElementById('vgbBody'); };
@@ -49,7 +49,7 @@ ctx.api = function () { return Promise.resolve({ rows: [] }); };
 ctx.today = function () { return '2026-12-21'; };
 ctx.srchBox = function (id) { return '<input id="' + id + '"><button id="' + id + 'scan"></button>'; };
 vm.createContext(ctx); require('./loc_gon_that.js')(ctx);
-vm.runInContext(catMotDong(nen, 'h') + cat(kho, 'errMsg') + cat(kho, 'bepMau') + kho.match(/\nvar BEPS = [^\n]*\n/)[0] + cat(kho, 'scrMRList') + cat(kho, 'mrEvent') + cat(kho, 'mrEventCon') + cat(kho, 'mrDongEvent') +
+vm.runInContext(catMotDong(nen, 'h') + cat(kho, 'errMsg') + cat(kho, 'bepMau') + kho.match(/\nvar BEPS = [^\n]*\n/)[0] + 'var MR_MO = null;' + cat(kho, 'scrMRList') + cat(kho, 'mrEvent') + cat(kho, 'mrEventCon') + cat(kho, 'mrDongEvent') +
   ['render', 'vgbDangCho', 'vgbCauManHong', 'vgbTheManHong', 'vgbManHong'].map(function (t) { return cat(khung, t); }).join('') +
   'this.__ham = { render: render, scrMRList: scrMRList, vgbDangCho: vgbDangCho };', ctx);
 var ham = ctx.__ham;

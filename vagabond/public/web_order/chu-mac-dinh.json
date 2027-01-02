@@ -1422,9 +1422,9 @@
     "nhieu_dong": true
   },
   "dat_banh_289234b8c": {
-    "ten": "00 / Giao bánh tại tiệm",
+    "ten": "00 / Giao bánh tại The Vagabond",
     "nhom": "dat_banh",
-    "mac_dinh": "00 / Giao bánh tại tiệm",
+    "mac_dinh": "00 / Giao bánh tại The Vagabond",
     "nhieu_dong": true
   },
   "dat_banh_3e8df5af5": {
@@ -3240,11 +3240,6 @@
     "nhom": "dat_banh",
     "mac_dinh": "{so} người"
   },
-  "huong_size_meo_980": {
-    "ten": "Hộp chọn size: lời khuyên",
-    "nhom": "dat_banh",
-    "mac_dinh": "Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size."
-  },
   "huong_size_ok": {
     "ten": "Hộp chọn size: nút đóng chính",
     "nhom": "dat_banh",
@@ -3683,6 +3678,12 @@
     "ten": "Số của nhân viên Vagabond không nhận quà chào mừng.",
     "nhom": "thanh_vien",
     "mac_dinh": "Số của nhân viên Vagabond không nhận quà chào mừng.",
+    "nhieu_dong": true
+  },
+  "tv1287_ly_khach_si": {
+    "ten": "Quý khách đang hưởng giá sỉ riêng nên chương trình quà thành viên không áp dụng.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đang hưởng giá sỉ riêng nên chương trình quà thành viên không áp dụng.",
     "nhieu_dong": true
   },
   "tv6_ly_ho_so": {
@@ -4739,12 +4740,12 @@
   "bsi_ly_do_3": {
     "ten": "Bánh sỉ: Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng",
     "nhom": "banh_si",
-    "mac_dinh": "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"
+    "mac_dinh": "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"
   },
-  "bsi_ly_do_4": {
-    "ten": "Bánh sỉ: Thời gian giao bánh linh hoạt",
+  "bsi1188_ly_do_4": {
+    "ten": "Bánh sỉ: lý do 4, xuất hoá đơn và giấy phép",
     "nhom": "banh_si",
-    "mac_dinh": "Thời gian giao bánh linh hoạt"
+    "mac_dinh": "Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra"
   },
   "bsi_khach_si": {
     "ten": "Bánh sỉ: Khách sỉ",
@@ -4781,10 +4782,10 @@
     "nhom": "banh_si",
     "mac_dinh": "Sales xem lịch Bếp rồi xác nhận ngày giao. Quý khách theo dõi trong Tài khoản."
   },
-  "bsi770_dat_don": {
-    "ten": "Bánh sỉ: nút gửi đơn kèm ngày muốn nhận",
+  "bsi1188_gui_don": {
+    "ten": "Bánh sỉ: nút gửi đơn",
     "nhom": "banh_si",
-    "mac_dinh": "Gửi đơn, muốn nhận {ngay}"
+    "mac_dinh": "Gửi đơn"
   },
   "bsi770_muon_ngay": {
     "ten": "Bánh sỉ: dòng Muốn nhận trên màn đã gửi đơn",
@@ -5065,11 +5066,6 @@
     "ten": "Bánh sỉ: Đang tải...",
     "nhom": "banh_si",
     "mac_dinh": "Đang tải..."
-  },
-  "bsi_ve_banh": {
-    "ten": "Bánh sỉ: Về trang đặt bánh",
-    "nhom": "banh_si",
-    "mac_dinh": "Về trang đặt bánh"
   },
   "bsi_title": {
     "ten": "Bánh sỉ: tên thẻ trình duyệt của trang",
@@ -5676,12 +5672,6 @@
     "mac_dinh": "Ghi chú cho quầy",
     "nhieu_dong": true
   },
-  "goi_ban_ghi_chu_goi": {
-    "ten": "Gọi món tại bàn: Ví dụ: mang trà ra trước, bánh để sau",
-    "nhom": "dat_banh",
-    "mac_dinh": "Ví dụ: mang trà ra trước, bánh để sau",
-    "nhieu_dong": true
-  },
   "goi_ban_ten": {
     "ten": "Gọi món tại bàn: Tên để quầy gọi (không bắt buộc)",
     "nhom": "dat_banh",
@@ -5704,18 +5694,6 @@
     "ten": "Gọi món tại bàn: Gọi món · {tien}",
     "nhom": "dat_banh",
     "mac_dinh": "Gọi món · {tien}",
-    "nhieu_dong": true
-  },
-  "goi_ban_thanh_toan": {
-    "ten": "Gọi món tại bàn: Thanh toán tại quầy khi dùng xong. Nhân viên mang món ra bàn",
-    "nhom": "dat_banh",
-    "mac_dinh": "Thanh toán tại quầy khi dùng xong. Nhân viên mang món ra bàn {ban}.",
-    "nhieu_dong": true
-  },
-  "goi_ban_huong_dan": {
-    "ten": "Gọi món tại bàn: Bấm + trên món để thêm vào giỏ, rồi bấm Gọi món. Thanh toán ",
-    "nhom": "dat_banh",
-    "mac_dinh": "Bấm + trên món để thêm vào giỏ, rồi bấm Gọi món. Thanh toán tại quầy khi dùng xong.",
     "nhieu_dong": true
   },
   "goi_ban_ngoai_gio": {
@@ -5778,24 +5756,6 @@
     "mac_dinh": "Gọi thêm · {tien}",
     "nhieu_dong": true
   },
-  "goi_ban_cung_bill": {
-    "ten": "Gọi món tại bàn: Gọi thêm sẽ cộng vào cùng bill của bàn {ban}. Thanh toán tại qu",
-    "nhom": "dat_banh",
-    "mac_dinh": "Gọi thêm sẽ cộng vào cùng bill của bàn {ban}. Thanh toán tại quầy khi dùng xong, hoặc bấm Xin tính tiền để nhân viên mang bill ra bàn.",
-    "nhieu_dong": true
-  },
-  "goi_ban_chuong_nut": {
-    "ten": "Gọi món tại bàn: Gọi nhân viên",
-    "nhom": "dat_banh",
-    "mac_dinh": "Gọi nhân viên",
-    "nhieu_dong": true
-  },
-  "goi_ban_xin_tinh_tien": {
-    "ten": "Gọi món tại bàn: Xin tính tiền",
-    "nhom": "dat_banh",
-    "mac_dinh": "Xin tính tiền",
-    "nhieu_dong": true
-  },
   "goi_ban_e9f3a4b5c": {
     "ten": "Gọi món tại bàn: Gọi nhân viên · {ban}",
     "nhom": "dat_banh",
@@ -5806,18 +5766,6 @@
     "ten": "Gọi món tại bàn: Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} trong giây lát.",
     "nhom": "dat_banh",
     "mac_dinh": "Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} trong giây lát.",
-    "nhieu_dong": true
-  },
-  "goi_ban_chuong_qua_lau": {
-    "ten": "Gọi món tại bàn: Quá 3 phút chưa thấy, quý khách bấm lại hoặc nhắn Zalo.",
-    "nhom": "dat_banh",
-    "mac_dinh": "Quá 3 phút chưa thấy, quý khách bấm lại hoặc nhắn Zalo.",
-    "nhieu_dong": true
-  },
-  "goi_ban_chuong_hoi": {
-    "ten": "Gọi món tại bàn: Quý khách cần gì? Nhân viên tới ngay.",
-    "nhom": "dat_banh",
-    "mac_dinh": "Quý khách cần gì? Nhân viên tới ngay.",
     "nhieu_dong": true
   },
   "goi_ban_chuong_chi_tiet": {
@@ -5836,36 +5784,6 @@
     "ten": "Gọi món tại bàn: Mỗi bàn bấm được tối đa 3 lần trong 10 phút để tránh bấm nhầm.",
     "nhom": "dat_banh",
     "mac_dinh": "Mỗi bàn bấm được tối đa 3 lần trong 10 phút để tránh bấm nhầm.",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_1": {
-    "ten": "Gọi món tại bàn: Có việc cần hỏi, cần hỗ trợ tại bàn",
-    "nhom": "dat_banh",
-    "mac_dinh": "Có việc cần hỏi, cần hỗ trợ tại bàn",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_2": {
-    "ten": "Gọi món tại bàn: Nhân viên mang bill ra, trả tại bàn hoặc tại quầy",
-    "nhom": "dat_banh",
-    "mac_dinh": "Nhân viên mang bill ra, trả tại bàn hoặc tại quầy",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_3": {
-    "ten": "Gọi món tại bàn: Miễn phí",
-    "nhom": "dat_banh",
-    "mac_dinh": "Miễn phí",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_4": {
-    "ten": "Gọi món tại bàn: Nhân viên mang ra bàn",
-    "nhom": "dat_banh",
-    "mac_dinh": "Nhân viên mang ra bàn",
-    "nhieu_dong": true
-  },
-  "goi_ban_ly_5": {
-    "ten": "Gọi món tại bàn: Gõ vài chữ cho quầy",
-    "nhom": "dat_banh",
-    "mac_dinh": "Gõ vài chữ cho quầy",
     "nhieu_dong": true
   },
   "goi_ban_tp_toi_da": {
@@ -5982,12 +5900,6 @@
     "mac_dinh": "Thanh toán",
     "nhieu_dong": true
   },
-  "goi_ban_tra_xong_ban": {
-    "ten": "Gọi món tại bàn: Đã báo quầy lúc {gio}. Nhân viên mang bill ra bàn {ban} trong giây lát.",
-    "nhom": "dat_banh",
-    "mac_dinh": "Đã báo quầy lúc {gio}. Nhân viên mang bill ra bàn {ban} trong giây lát.",
-    "nhieu_dong": true
-  },
   "goi_ban_tra_xong_quay": {
     "ten": "Gọi món tại bàn: Đã báo quầy lúc {gio}. Quý khách ra quầy, báo bàn {ban} với thu ngân.",
     "nhom": "dat_banh",
@@ -6000,34 +5912,10 @@
     "mac_dinh": "Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.",
     "nhieu_dong": true
   },
-  "goi_ban_tra_hd": {
-    "ten": "Gọi món tại bàn: Xuất hoá đơn điện tử (không bắt buộc)",
-    "nhom": "dat_banh",
-    "mac_dinh": "Xuất hoá đơn điện tử (không bắt buộc)",
-    "nhieu_dong": true
-  },
-  "goi_ban_tra_hd_goi": {
-    "ten": "Gọi món tại bàn: Mã số thuế hoặc email nhận hoá đơn",
-    "nhom": "dat_banh",
-    "mac_dinh": "Mã số thuế hoặc email nhận hoá đơn",
-    "nhieu_dong": true
-  },
-  "goi_ban_tra_hd_phu": {
-    "ten": "Gọi món tại bàn: Có mã số thuế thì thu ngân hỏi thêm tên công ty khi in bill.",
-    "nhom": "dat_banh",
-    "mac_dinh": "Có mã số thuế thì thu ngân hỏi thêm tên công ty khi in bill.",
-    "nhieu_dong": true
-  },
   "goi_ban_tra_chua_online": {
     "ten": "Gọi món tại bàn: Thanh toán online ngay tại bàn sẽ mở sau. Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.",
     "nhom": "dat_banh",
     "mac_dinh": "Thanh toán online ngay tại bàn sẽ mở sau. Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.",
-    "nhieu_dong": true
-  },
-  "goi_ban_tra_gui": {
-    "ten": "Gọi món tại bàn: Báo quầy tính tiền",
-    "nhom": "dat_banh",
-    "mac_dinh": "Báo quầy tính tiền",
     "nhieu_dong": true
   },
   "goi_ban_luot": {
@@ -6052,6 +5940,186 @@
     "ten": "Gọi món tại bàn: Combo này hiện gọi được tối đa {so} bộ.",
     "nhom": "dat_banh",
     "mac_dinh": "Combo này hiện gọi được tối đa {so} bộ.",
+    "nhieu_dong": true
+  },
+  "o2o_bot_mon": {
+    "ten": "Gọi món tại bàn: Bớt một {ten}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bớt một {ten}",
+    "nhieu_dong": true
+  },
+  "o2o_chao": {
+    "ten": "Gọi món tại bàn: Lựa bánh gì đây cho tâm trạng hôm nay?",
+    "nhom": "dat_banh",
+    "mac_dinh": "Lựa bánh gì đây cho tâm trạng hôm nay?",
+    "nhieu_dong": true
+  },
+  "o2o_chi_con": {
+    "ten": "Gọi món tại bàn: Chỉ còn {so}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chỉ còn {so}",
+    "nhieu_dong": true
+  },
+  "o2o_cuoi": {
+    "ten": "Gọi món tại bàn: Số bánh trên tủ cập nhật liên tục theo từng hoá đơn tại quầy.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Số bánh trên tủ cập nhật liên tục theo từng hoá đơn tại quầy.",
+    "nhieu_dong": true
+  },
+  "o2o_da": {
+    "ten": "Gọi món tại bàn: Đá",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đá",
+    "nhieu_dong": true
+  },
+  "o2o_da_hay_nong": {
+    "ten": "Gọi món tại bàn: Đá hay nóng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đá hay nóng",
+    "nhieu_dong": true
+  },
+  "o2o_gc_ly": {
+    "ten": "Gọi món tại bàn: Ghi chú pha chế",
+    "nhom": "dat_banh",
+    "mac_dinh": "Ghi chú pha chế",
+    "nhieu_dong": false
+  },
+  "o2o_gc_mang_di": {
+    "ten": "Gọi món tại bàn: Mang đi cả đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mang đi cả đơn",
+    "nhieu_dong": false
+  },
+  "o2o_gc_cung_luc": {
+    "ten": "Gọi món tại bàn: Mang ra cùng lúc",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mang ra cùng lúc",
+    "nhieu_dong": false
+  },
+  "o2o_gc_nuoc_truoc": {
+    "ten": "Gọi món tại bàn: Đồ uống ra trước",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đồ uống ra trước",
+    "nhieu_dong": false
+  },
+  "o2o_gc_goi_rieng": {
+    "ten": "Gọi món tại bàn: Gói riêng từng món",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gói riêng từng món",
+    "nhieu_dong": false
+  },
+  "o2o_gc_nuoc_loc": {
+    "ten": "Gọi món tại bàn: Xin nước lọc",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xin nước lọc",
+    "nhieu_dong": false
+  },
+  "o2o_gc_ly_da": {
+    "ten": "Gọi món tại bàn: Xin thêm ly đá",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xin thêm ly đá",
+    "nhieu_dong": false
+  },
+  "o2o_dang_tai": {
+    "ten": "Gọi món tại bàn: Đang mở thực đơn...",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang mở thực đơn...",
+    "nhieu_dong": true
+  },
+  "o2o_goi_nhieu": {
+    "ten": "Gọi món tại bàn: Được gọi nhiều",
+    "nhom": "dat_banh",
+    "mac_dinh": "Được gọi nhiều",
+    "nhieu_dong": true
+  },
+  "o2o_het_mon": {
+    "ten": "Gọi món tại bàn: Quầy hiện chưa có món gọi được. Quý khách vui lòng hỏi nhân viên tại quầy.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Quầy hiện chưa có món gọi được. Quý khách vui lòng hỏi nhân viên tại quầy.",
+    "nhieu_dong": true
+  },
+  "o2o_ket_qua": {
+    "ten": "Gọi món tại bàn: Kết quả tìm",
+    "nhom": "dat_banh",
+    "mac_dinh": "Kết quả tìm",
+    "nhieu_dong": true
+  },
+  "o2o_nhom": {
+    "ten": "Gọi món tại bàn: Nhóm món",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhóm món",
+    "nhieu_dong": true
+  },
+  "o2o_nong": {
+    "ten": "Gọi món tại bàn: Nóng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nóng",
+    "nhieu_dong": true
+  },
+  "o2o_tiet_kiem": {
+    "ten": "Gọi món tại bàn: Tiết kiệm {tien}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tiết kiệm {tien}",
+    "nhieu_dong": true
+  },
+  "o2o_wifi": {
+    "ten": "Gọi món tại bàn: Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam": {
+    "ten": "Gọi món tại bàn: Chạm để chép mật khẩu wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chạm để chép mật khẩu wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam_android": {
+    "ten": "Gọi món tại bàn: Chạm để chép mật khẩu và mở Cài đặt Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chạm để chép mật khẩu và mở Cài đặt Wifi",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_bam_mo": {
+    "ten": "Gọi món tại bàn: Wifi không cần mật khẩu, chạm để xem cách vào",
+    "nhom": "dat_banh",
+    "mac_dinh": "Wifi không cần mật khẩu, chạm để xem cách vào",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi": {
+    "ten": "Gọi món tại bàn: Đã chép mật khẩu. Vào Cài đặt, Wifi, chọn {ten}, nhấn giữ ô mật khẩu rồi bấm Dán.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã chép mật khẩu. Vào Cài đặt, Wifi, chọn {ten}, nhấn giữ ô mật khẩu rồi bấm Dán.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi_loi": {
+    "ten": "Gọi món tại bàn: Máy chưa chép được. Quý khách nhấn giữ vào mật khẩu để chép, rồi vào Cài đặt, Wifi, chọn {ten}.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Máy chưa chép được. Quý khách nhấn giữ vào mật khẩu để chép, rồi vào Cài đặt, Wifi, chọn {ten}.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_chi_mo": {
+    "ten": "Gọi món tại bàn: Vào Cài đặt, Wifi, chọn {ten}.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Vào Cài đặt, Wifi, chọn {ten}.",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_mk": {
+    "ten": "Gọi món tại bàn: Mật khẩu",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mật khẩu",
+    "nhieu_dong": true
+  },
+  "o2o_wifi_mo_cai_dat": {
+    "ten": "Gọi món tại bàn: Mở Cài đặt Wifi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mở Cài đặt Wifi",
+    "nhieu_dong": true
+  },
+  "o2o_xem_mon": {
+    "ten": "Gọi món tại bàn: Xem {ten}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem {ten}",
     "nhieu_dong": true
   },
   "goi_ban_0dc232137": {
@@ -6312,6 +6380,12 @@
     "mac_dinh": "Chưa áp được ưu đãi. Quý khách thử lại.",
     "nhieu_dong": true
   },
+  "goi_ban_ud_da_ap_diem": {
+    "ten": "Gọi món tại bàn: Đã trừ ưu đãi, trả lại phần điểm vượt mức.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trừ ưu đãi. Phần điểm vượt mức đã trả lại tài khoản của quý khách.",
+    "nhieu_dong": true
+  },
   "goi_ban_ud_da_ap": {
     "ten": "Gọi món tại bàn: Đã trừ ưu đãi vào hoá đơn của bàn.",
     "nhom": "dat_banh",
@@ -6322,6 +6396,60 @@
     "ten": "Gọi món tại bàn: Chưa bỏ được ưu đãi. Quý khách thử lại.",
     "nhom": "dat_banh",
     "mac_dinh": "Chưa bỏ được ưu đãi. Quý khách thử lại.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_da_bo": {
+    "ten": "Gọi món tại bàn: Đã trả lại điểm vào tài khoản của quý khách.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trả lại điểm vào tài khoản của quý khách.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_da_dung": {
+    "ten": "Gọi món tại bàn: Đã trừ điểm vào hoá đơn của bàn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trừ điểm vào hoá đơn của bàn.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_loi": {
+    "ten": "Gọi món tại bàn: Chưa thực hiện được. Quý khách vui lòng thử lại hoặc báo nhân viên.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chưa thực hiện được. Quý khách vui lòng thử lại hoặc báo nhân viên.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_dong": {
+    "ten": "Gọi món tại bàn: Điểm tích lũy (đã trừ)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điểm tích lũy (đã trừ)",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_dang": {
+    "ten": "Gọi món tại bàn: Đang dùng {so} điểm",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang dùng {so} điểm",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_bo": {
+    "ten": "Gọi món tại bàn: Bỏ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bỏ",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_ten": {
+    "ten": "Gọi món tại bàn: Điểm tích lũy: {so}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điểm tích lũy: {so}",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_duoc": {
+    "ten": "Gọi món tại bàn: Dùng {so} điểm, giảm {tien} cho hoá đơn này",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dùng {so} điểm, giảm {tien} cho hoá đơn này",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_nut": {
+    "ten": "Gọi món tại bàn: Dùng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dùng",
     "nhieu_dong": true
   },
   "dat_banh_dd_tieu_goi_y": {
@@ -7659,6 +7787,18 @@
     "mac_dinh": "Quý khách điền tên.",
     "nhieu_dong": false
   },
+  "mst_khong_co": {
+    "ten": "Hoá đơn công ty: hướng dẫn khi không có mã số thuế",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đơn vị không có mã số thuế (cơ quan nhà nước, trường học, hội, tổ chức nước ngoài) vui lòng để trống ô này, điền tên và địa chỉ.",
+    "nhieu_dong": true
+  },
+  "web_giao_thieu_dc_cty": {
+    "ten": "Đặt giao: không có mã số thuế mà thiếu địa chỉ hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.",
+    "nhieu_dong": false
+  },
   "web_giao_thieu_cty": {
     "ten": "Đặt giao: thiếu tên công ty khi xin hoá đơn",
     "nhom": "dat_banh",
@@ -7935,13 +8075,13 @@
     "nhom": "Gợi ý mua thêm"
   },
   "gy_tieu_uong": {
-    "ten": "Gợi ý mua thêm: UỐNG KÈM CHO HỢP",
-    "mac_dinh": "UỐNG KÈM CHO HỢP",
+    "ten": "Gợi ý mua thêm: DÙNG CHUNG NÂNG VỊ (giỏ có bánh, gợi ý đồ uống)",
+    "mac_dinh": "DÙNG CHUNG NÂNG VỊ",
     "nhom": "Gợi ý mua thêm"
   },
   "gy_tieu_an": {
-    "ten": "Gợi ý mua thêm: ĂN KÈM CHO HỢP",
-    "mac_dinh": "ĂN KÈM CHO HỢP",
+    "ten": "Gợi ý mua thêm: DÙNG CHUNG NÂNG VỊ (giỏ chỉ có đồ uống, gợi ý bánh)",
+    "mac_dinh": "DÙNG CHUNG NÂNG VỊ",
     "nhom": "Gợi ý mua thêm"
   },
   "gy_them": {
@@ -7976,6 +8116,12 @@
     "mac_dinh": "Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc nhắn Zalo cho chúng tôi.",
     "nhieu_dong": true
   },
+  "dat_truoc_ngay_het": {
+    "ten": "Đặt bánh trước: nhắc khi khách bấm ngày đã đủ số lượng hoặc chưa mở nhận",
+    "nhom": "dat_banh",
+    "mac_dinh": "Ngày này đã đủ số lượng nhận hoặc chưa mở nhận đặt trước. Quý khách vui lòng chọn ngày khác còn sáng trên lịch.",
+    "nhieu_dong": true
+  },
   "dat_truoc_ngay_me": {
     "ten": "Đặt bánh trước: ghi chú khi ngày nhận là ngày của mẻ refill hay của đợt",
     "nhom": "dat_banh",
@@ -7998,6 +8144,12 @@
     "ten": "Đặt bánh trước: nhắc khi bánh mới và bánh trong giỏ không có chung ngày nhận",
     "nhom": "dat_banh",
     "mac_dinh": "Bánh này và bánh trong giỏ không có chung ngày nhận (bánh đặt trước nhận trong 3 ngày tới theo số còn của từng ngày, bánh làm theo mẻ nhận trong khoảng của mẻ). Quý khách gửi đơn đang có trước rồi đặt tiếp.",
+    "nhieu_dong": true
+  },
+  "dat_truoc_khac_ngay_xa": {
+    "ten": "Đặt bánh trước: nhắc khi bánh mới và bánh trong giỏ không có chung ngày nhận (web đang nhận xa ngày)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bánh này và bánh trong giỏ không có chung ngày nhận. Quý khách vui lòng gửi đơn đang có trước, sau đó đặt đơn tiếp theo.",
     "nhieu_dong": true
   },
   "hom_nay_het_khung": {
@@ -8047,6 +8199,34 @@
     "nhom": "gio_hang",
     "mac_dinh": "Miễn phí giao cho đơn từ {tien} trong bán kính {km} km",
     "nhieu_dong": true
+  },
+  "mp_hop_km": {
+    "ten": "Hộp theo mùa: miễn phí giao từ số hộp, trong bán kính",
+    "nhom": "gio_hang",
+    "mac_dinh": "{ten}: miễn phí giao nội thành từ {so} hộp, trong bán kính {km} km.",
+    "nhieu_dong": true
+  },
+  "mp_hop": {
+    "ten": "Hộp theo mùa: miễn phí giao từ số hộp, không giới hạn bán kính",
+    "nhom": "gio_hang",
+    "mac_dinh": "{ten}: miễn phí giao nội thành từ {so} hộp.",
+    "nhieu_dong": true
+  },
+  "mp_hop_banh_thuong": {
+    "ten": "Giỏ có hộp và bánh khác: mức của bánh khác",
+    "nhom": "gio_hang",
+    "mac_dinh": "Bánh khác: miễn phí giao từ {tien}, không tính tiền hộp.",
+    "nhieu_dong": true
+  },
+  "mv_vi_banh": {
+    "ten": "Hộp theo mùa: tiêu đề các thẻ vị bánh",
+    "nhom": "dat_banh",
+    "mac_dinh": "Vị bánh"
+  },
+  "mv_vi_trong_hop": {
+    "ten": "Hộp theo mùa: chữ nghiêng sau Vị bánh",
+    "nhom": "dat_banh",
+    "mac_dinh": "trong hộp"
   },
   "ct675_mien_phi_km": {
     "ten": "Chân trang: miễn phí giao từ mức tiền, trong bán kính",
@@ -8253,16 +8433,6 @@
     "nhom": "dat_banh",
     "mac_dinh": "Tích điểm cho {sdt}"
   },
-  "goi_ban_sec_cach": {
-    "ten": "Gọi món tại bàn: mục 01 của Thanh toán",
-    "nhom": "dat_banh",
-    "mac_dinh": "Cách thanh toán"
-  },
-  "goi_ban_sec_hd": {
-    "ten": "Gọi món tại bàn: mục 02 của Thanh toán",
-    "nhom": "dat_banh",
-    "mac_dinh": "Hoá đơn điện tử"
-  },
   "goi_ban_club_gan": {
     "ten": "Gọi món tại bàn: câu đã gắn số",
     "nhom": "dat_banh",
@@ -8329,12 +8499,6 @@
     "ten": "Gọi món tại bàn: Đã chép nội dung chuyển khoản",
     "nhom": "dat_banh",
     "mac_dinh": "Đã chép nội dung chuyển khoản",
-    "nhieu_dong": true
-  },
-  "goi_ban_sec_ck": {
-    "ten": "Gọi món tại bàn: Chuyển khoản",
-    "nhom": "dat_banh",
-    "mac_dinh": "Chuyển khoản",
     "nhieu_dong": true
   },
   "goi_ban_ck_buoc": {
@@ -8461,12 +8625,6 @@
     "ten": "Gọi món tại bàn: Kiểm tra tiền về",
     "nhom": "dat_banh",
     "mac_dinh": "Kiểm tra tiền về",
-    "nhieu_dong": true
-  },
-  "goi_ban_ck_lay": {
-    "ten": "Gọi món tại bàn: Hiện cách chuyển khoản",
-    "nhom": "dat_banh",
-    "mac_dinh": "Hiện cách chuyển khoản",
     "nhieu_dong": true
   },
   "hoi_bo_chiec_sua": {
@@ -9733,9 +9891,9 @@
     "mac_dinh": "Đặt bánh của mùa"
   },
   "mm_giao_banh_tai_tiem": {
-    "ten": "Bảng chọn mục: Giao bánh tại tiệm (tab Tại quầy cũ)",
+    "ten": "Bảng chọn mục: Giao bánh tại The Vagabond (tab Tại quầy cũ)",
     "nhom": "dat_banh",
-    "mac_dinh": "Giao bánh tại tiệm"
+    "mac_dinh": "Giao bánh tại The Vagabond"
   },
   "mm_nhom_giao_hang": {
     "ten": "Bảng chọn mục: tên nhóm mua bánh",
@@ -10269,6 +10427,90 @@
     "mac_dinh": "",
     "anh": true
   },
+  "anh_tv_bellboy": {
+    "ten": "Trang Thành viên: hình bellboy ở banner Birthday Concierge (ảnh ngang 1000 x 720, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_bia": {
+    "ten": "Hộ chiếu bánh: bìa hộ chiếu (ảnh dọc 720 x 1000, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_troi": {
+    "ten": "Hộ chiếu bánh: nền trời sao sau các hành tinh. Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_sao": {
+    "ten": "Hộ chiếu bánh: ngôi sao ở đích, nơi ghi phần quà (ảnh vuông, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_0": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 1 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_1": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 2 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_2": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 3 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_3": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 4 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_4": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 5 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_5": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 6 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_6": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 7 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_7": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 8 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_8": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 9 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_hc_hanh_tinh_9": {
+    "ten": "Hộ chiếu bánh: hành tinh của dấu thứ 10 (ảnh vuông 176 x 176, nền trong). Để trống thì dùng hình có sẵn",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
   "bsi769_anh_1": {
     "ten": "Bánh sỉ: Chú thích dưới ảnh croissant",
     "nhom": "banh_si",
@@ -10466,6 +10708,138 @@
     "mac_dinh": "Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.",
     "nhieu_dong": true
   },
+  "tv1117_cau_don": {
+    "ten": "Trang thành viên: câu trên ô đăng nhập khi khách vào từ link đơn hàng để dùng điểm",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đăng nhập bằng số điện thoại đặt bánh để dùng điểm cho đơn {don}.",
+    "nhieu_dong": true
+  },
+  "tv1220_con": {
+    "ten": "Sinh nhật ở trang thành viên: Dòng nhỏ khi còn mấy ngày",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} ngày tới sinh nhật {ngay}",
+    "nhieu_dong": false
+  },
+  "tv1220_nay": {
+    "ten": "Sinh nhật ở trang thành viên: Dòng nhỏ đúng ngày sinh nhật",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chúc mừng sinh nhật Quý khách",
+    "nhieu_dong": false
+  },
+  "tv1220_da_dat": {
+    "ten": "Sinh nhật ở trang thành viên: Tiêu đề khi đã đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "The Vagabond đã nhận đơn bánh cho dịp này",
+    "nhieu_dong": false
+  },
+  "tv1220_da_dat_chu": {
+    "ten": "Sinh nhật ở trang thành viên: Câu khi đã đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách sẽ không nhận thêm lời nhắc cho dịp này.",
+    "nhieu_dong": false
+  },
+  "tv1220_ten": {
+    "ten": "Sinh nhật ở trang thành viên: Tiêu đề gợi ý bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Trợ lý riêng nhắc tiệc cho bạn",
+    "nhieu_dong": false
+  },
+  "tv1220_nguoi": {
+    "ten": "Sinh nhật ở trang thành viên: Nhãn số người",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số người",
+    "nhieu_dong": false
+  },
+  "tv1220_tat_ca": {
+    "ten": "Sinh nhật ở trang thành viên: Lựa chọn mọi số người",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tất cả",
+    "nhieu_dong": false
+  },
+  "tv1220_toi": {
+    "ten": "Sinh nhật ở trang thành viên: Lựa chọn số người",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tới {n} người",
+    "nhieu_dong": false
+  },
+  "tv1220_tien": {
+    "ten": "Sinh nhật ở trang thành viên: Nhãn ngân sách",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Ngân sách",
+    "nhieu_dong": false
+  },
+  "tv1220_moi_gia": {
+    "ten": "Sinh nhật ở trang thành viên: Lựa chọn mọi mức giá",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mọi mức giá",
+    "nhieu_dong": false
+  },
+  "tv1220_duoi": {
+    "ten": "Sinh nhật ở trang thành viên: Lựa chọn mức giá",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tới {tien}",
+    "nhieu_dong": false
+  },
+  "tv1220_het": {
+    "ten": "Sinh nhật ở trang thành viên: Câu khi chưa có bánh phù hợp",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa có bánh phù hợp còn nhận được cho dịp này. Quý khách vui lòng chọn số người hoặc ngân sách khác.",
+    "nhieu_dong": true
+  },
+  "tv1220_nhan": {
+    "ten": "Sinh nhật ở trang thành viên: Câu trên danh sách bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Các bánh còn nhận đặt, nhận ngày {ngay}.",
+    "nhieu_dong": false
+  },
+  "tv1220_phan": {
+    "ten": "Sinh nhật ở trang thành viên: Khẩu phần của bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "{a} tới {b} người",
+    "nhieu_dong": false
+  },
+  "tv1220_dat": {
+    "ten": "Sinh nhật ở trang thành viên: Nút đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đặt bánh",
+    "nhieu_dong": false
+  },
+  "tv1220_loi": {
+    "ten": "Sinh nhật ở trang thành viên: Câu khi chưa tải được gợi ý",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa tải được gợi ý bánh. Quý khách vui lòng thử lại sau.",
+    "nhieu_dong": false
+  },
+  "tv1220_kenh": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, tên mục chọn cách nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhắc sinh nhật",
+    "nhieu_dong": false
+  },
+  "tv1220_k_zalo": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, nhắc qua Zalo",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Qua Zalo",
+    "nhieu_dong": false
+  },
+  "tv1220_k_trang": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, chỉ nhắc trên trang",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chỉ trên trang này",
+    "nhieu_dong": false
+  },
+  "tv1220_k_tat": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, không nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Không nhắc",
+    "nhieu_dong": false
+  },
+  "tv1220_k_ghi": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, câu giải thích cách nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhắc qua Zalo cần bật ô đồng ý nhận tin ở trên. Lời nhắc tự dừng khi Quý khách đã đặt bánh.",
+    "nhieu_dong": true
+  },
   "bgs890_td_trang": {
     "ten": "Bảng giá sỉ: Tiêu đề thẻ trình duyệt",
     "nhom": "banh_si",
@@ -10637,8 +11011,826 @@
     "mac_dinh": "Máy chưa cho chép link. Quý khách chép trên thanh địa chỉ."
   },
   "quay_ghi_chu_980": {
-    "ten": "Giao bánh tại tiệm: ghi chú cuối danh sách",
+    "ten": "Giao bánh tại The Vagabond: ghi chú cuối danh sách",
     "nhom": "dat_banh",
     "mac_dinh": "Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này."
+  },
+  "bsi1244_chon_banh": {
+    "ten": "Bánh sỉ: Chọn bánh",
+    "nhom": "banh_si",
+    "mac_dinh": "Chọn bánh"
+  },
+  "bsi1244_tom_tat": {
+    "ten": "Bánh sỉ: Tóm tắt đơn",
+    "nhom": "banh_si",
+    "mac_dinh": "Tóm tắt đơn"
+  },
+  "bsi1255_phi_giao": {
+    "ten": "Bánh sỉ: Phí giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Phí giao"
+  },
+  "bsi1255_mien_phi": {
+    "ten": "Bánh sỉ: Miễn phí giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Miễn phí"
+  },
+  "bsi1255_dang_tinh": {
+    "ten": "Bánh sỉ: Đang tính phí giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Đang tính..."
+  },
+  "bsi1255_cho_dia_chi": {
+    "ten": "Bánh sỉ: Chưa có địa chỉ để tính phí",
+    "nhom": "banh_si",
+    "mac_dinh": "Điền địa chỉ để xem phí"
+  },
+  "bsi1256_dang_cap_nhat": {
+    "ten": "Bánh sỉ: số tiền đơn vừa đổi, đang lấy mã mới",
+    "nhom": "banh_si",
+    "mac_dinh": "Số tiền của đơn vừa thay đổi. Mã QR mới đang được cập nhật, Quý khách vui lòng chờ trong giây lát."
+  },
+  "bsi1256_thu_lai": {
+    "ten": "Bánh sỉ: nút lấy lại mã mới",
+    "nhom": "banh_si",
+    "mac_dinh": "Cập nhật lại"
+  },
+  "bsi1255_sales_bao": {
+    "ten": "Bánh sỉ: Sales báo phí sau",
+    "nhom": "banh_si",
+    "mac_dinh": "Sales báo phí sau"
+  },
+  "bsi1255_con_thieu": {
+    "ten": "Bánh sỉ: Còn thiếu {thieu} để miễn phí giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Đặt thêm {thieu} để được miễn phí giao hàng (đơn từ {muc})."
+  },
+  "bsi1255_dieu_khoan": {
+    "ten": "Bánh sỉ: Điều khoản phí giao, mức {muc}",
+    "nhom": "banh_si",
+    "mac_dinh": "Đơn từ {muc} được miễn phí giao hàng. Đơn dưới mức này tính phí giao theo quãng đường."
+  },
+  "bsi1255_chua_vat": {
+    "ten": "Bánh sỉ: Tiền hàng và phí giao chưa VAT",
+    "nhom": "banh_si",
+    "mac_dinh": "Tiền hàng và phí giao chưa VAT"
+  },
+  "bsi1255_phi_moi": {
+    "ten": "Bánh sỉ: Phí giao của đơn là {phi}",
+    "nhom": "banh_si",
+    "mac_dinh": "Phí giao của đơn là {phi}. Quý khách vui lòng xem lại tổng tiền rồi bấm Gửi đơn."
+  },
+  "bsi1255_phi_chua_ro": {
+    "ten": "Bánh sỉ: Phí giao chưa báo được",
+    "nhom": "banh_si",
+    "mac_dinh": "Phí giao hiện chưa báo được. Quý khách bấm Gửi đơn lần nữa, Sales sẽ báo phí sau."
+  },
+  "bsi1188_dia_chi_vd": {
+    "ten": "Bánh sỉ: Số nhà, tên đường",
+    "nhom": "banh_si",
+    "mac_dinh": "Số nhà, tên đường"
+  },
+  "bsi1102_loi_dc": {
+    "ten": "Bánh sỉ: Quý khách vui lòng điền địa chỉ giao: số nhà, tên đường, phường.",
+    "nhom": "banh_si",
+    "mac_dinh": "Quý khách vui lòng điền địa chỉ giao: số nhà, tên đường, phường."
+  },
+  "bsi1102_loi_sdt": {
+    "ten": "Bánh sỉ: Số điện thoại người nhận chưa đúng.",
+    "nhom": "banh_si",
+    "mac_dinh": "Số điện thoại người nhận chưa đúng."
+  },
+  "bsi1102_nguoi_nhan": {
+    "ten": "Bánh sỉ: Người nhận (không bắt buộc)",
+    "nhom": "banh_si",
+    "mac_dinh": "Người nhận (không bắt buộc)"
+  },
+  "bsi1102_nho": {
+    "ten": "Bánh sỉ: Địa chỉ được lưu cho các đơn sau.",
+    "nhom": "banh_si",
+    "mac_dinh": "Địa chỉ được lưu cho các đơn sau."
+  },
+  "bsi1102_noi_giao": {
+    "ten": "Bánh sỉ: Nơi giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Nơi giao"
+  },
+  "bsi1102_sdt_nhan": {
+    "ten": "Bánh sỉ: Số điện thoại người nhận (không bắt buộc)",
+    "nhom": "banh_si",
+    "mac_dinh": "Số điện thoại người nhận (không bắt buộc)"
+  },
+  "form_tt_sau": {
+    "ten": "Form đặt bánh: Quý khách chưa cần thanh toán ở bước này. The Vagabond xác nhận đơn xong sẽ mời Quý khách thanh toán.",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Quý khách chưa cần thanh toán ở bước này. The Vagabond xác nhận đơn xong sẽ mời Quý khách thanh toán."
+  },
+  "form_sl_khoa": {
+    "ten": "Form đặt bánh: Số lượng: {n}",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Số lượng: {n}"
+  },
+  "form_thieu_khoa": {
+    "ten": "Form đặt bánh: Chưa đặt được qua trang này: {ds}. Quý khách vui lòng nhắn lại trong khung chat để được hỗ trợ.",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Chưa đặt được qua trang này: {ds}. Quý khách vui lòng nhắn lại trong khung chat để được hỗ trợ."
+  },
+  "form_gio_khoa": {
+    "ten": "Form đặt bánh: Bánh đã được chọn theo trao đổi với Quý khách. Cần đổi bánh, Quý khách vui lòng nhắn lại trong khung chat.",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Bánh đã được chọn theo trao đổi với Quý khách. Cần đổi bánh, Quý khách vui lòng nhắn lại trong khung chat."
+  },
+  "bn1145_cho_xn": {
+    "ten": "CHỜ XÁC NHẬN ĐƠN",
+    "nhom": "bien_nhan",
+    "mac_dinh": "CHỜ XÁC NHẬN ĐƠN"
+  },
+  "bn1145_cho_xn_mo": {
+    "ten": "Quý khách chưa cần thanh toán lúc này. The Vagabond xác nhận đơn xong, phần thanh toán sẽ hiện tại đây.",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Quý khách chưa cần thanh toán lúc này. The Vagabond xác nhận đơn xong, phần thanh toán sẽ hiện tại đây."
+  },
+  "bn1145_ck": {
+    "ten": "Chuyển khoản",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Chuyển khoản"
+  },
+  "bn1145_the": {
+    "ten": "Thẻ",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Thẻ"
+  },
+  "bn1258_the_qt": {
+    "ten": "THẺ QUỐC TẾ",
+    "nhom": "bien_nhan",
+    "mac_dinh": "THẺ QUỐC TẾ"
+  },
+  "bn1258_the_atm": {
+    "ten": "THẺ ATM NỘI ĐỊA",
+    "nhom": "bien_nhan",
+    "mac_dinh": "THẺ ATM NỘI ĐỊA"
+  },
+  "bn1145_da_xn": {
+    "ten": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.",
+    "nhom": "bien_nhan",
+    "mac_dinh": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng."
+  },
+  "bn1218_qua": {
+    "ten": "QUÀ CỦA QUÝ KHÁCH",
+    "nhom": "bien_nhan",
+    "mac_dinh": "QUÀ CỦA QUÝ KHÁCH"
+  },
+  "bn1218_han": {
+    "ten": "Nhận quà đến hết ",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Nhận quà đến hết "
+  },
+  "bn1218_nhan": {
+    "ten": "Nhận quà",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Nhận quà"
+  },
+  "tv1224_so_dau": {
+    "ten": "Hộ chiếu bánh: số hành tinh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "{co}/{can} hành tinh"
+  },
+  "tv1219_ten": {
+    "ten": "Hộ chiếu bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Hộ chiếu bánh"
+  },
+  "tv1219_du": {
+    "ten": "Quý khách đã đủ {can} hành tinh. Quà {qua} đang được chuyển vào Ví.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã đủ {can} hành tinh. Quà {qua} đang được chuyển vào Ví."
+  },
+  "tv1219_con": {
+    "ten": "Còn {con} hành tinh nữa để nhận {qua}.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} hành tinh nữa để nhận {qua}."
+  },
+  "tv1219_qua": {
+    "ten": "Xem quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Xem quà"
+  },
+  "tv1219_ghi": {
+    "ten": "Một hành tinh tương đương {tien}đ giá trị hoá đơn, không gồm phí giao, cộng dồn ",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Một hành tinh tương đương {tien}đ giá trị hoá đơn, không gồm phí giao, cộng dồn qua các hoá đơn mang số điện thoại của Quý khách. Đủ {can} hành tinh, Quý khách nhận quà và bắt đầu chuyến mới."
+  },
+  "tv1224_doi_mon": {
+    "ten": "Món quà vừa được thay đổi. Quý khách vui lòng đóng hộp và chọn lại.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Món quà vừa được thay đổi. Quý khách vui lòng đóng hộp và chọn lại."
+  },
+  "tv1224_vua_het": {
+    "ten": "Món quà này vừa hết. Quý khách vui lòng chọn món khác.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Món quà này vừa hết. Quý khách vui lòng chọn món khác."
+  },
+  "tv1224_xem_qua": {
+    "ten": "Xem quà của hộ chiếu",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Xem quà của hộ chiếu"
+  },
+  "tv1224_nhan": {
+    "ten": "Nhận quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhận quà"
+  },
+  "tv1224_chon": {
+    "ten": "Chọn 1 món quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chọn 1 món quà"
+  },
+  "tv1224_qua_cua": {
+    "ten": "Quà của hộ chiếu",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà của hộ chiếu"
+  },
+  "tv1224_dong": {
+    "ten": "Đóng",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đóng"
+  },
+  "tv1224_mon_het": {
+    "ten": "Tạm hết",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tạm hết"
+  },
+  "tv1224_moi_chon": {
+    "ten": "Món quà Quý khách chọn sẽ vào Ví quà và không đổi lại được.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Món quà Quý khách chọn sẽ vào Ví quà và không đổi lại được."
+  },
+  "tv1224_xem": {
+    "ten": "Còn {con} hành tinh nữa, Quý khách được chọn 1 trong {so} món quà.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} hành tinh nữa, Quý khách được chọn 1 trong {so} món quà."
+  },
+  "tv1224_xem_mot": {
+    "ten": "Còn {con} hành tinh nữa, món quà này sẽ vào Ví của Quý khách.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} hành tinh nữa, món quà này sẽ vào Ví của Quý khách."
+  },
+  "tv1224_loi_chon": {
+    "ten": "Chưa nhận được quà. Quý khách vui lòng thử lại.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa nhận được quà. Quý khách vui lòng thử lại."
+  },
+  "tv1224_da_nhan": {
+    "ten": "Quà {qua} đã vào Ví của Quý khách.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà {qua} đã vào Ví của Quý khách."
+  },
+  "tv1224_du_chon": {
+    "ten": "Quý khách đã đủ {can} hành tinh và được chọn 1 trong {so} món quà.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã đủ {can} hành tinh và được chọn 1 trong {so} món quà."
+  },
+  "tv1224_con_chon": {
+    "ten": "Còn {con} hành tinh nữa để chọn 1 trong {so} món quà.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} hành tinh nữa để chọn 1 trong {so} món quà."
+  },
+  "tv1224_nut_chon": {
+    "ten": "Chọn quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chọn quà"
+  },
+  "tv1223_ve": {
+    "ten": "Ví quà: chữ dọc trên cuống vé",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Voucher"
+  },
+  "tv1223_the_hang": {
+    "ten": "Ví quà: dòng nhỏ trên cuống vé",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Thẻ thành viên {hang}"
+  },
+  "tv1223_ve_club": {
+    "ten": "Ví quà: dòng nhỏ trên cuống vé",
+    "nhom": "thanh_vien",
+    "mac_dinh": "The Vagabond Club"
+  },
+  "tv1218_qua_khong_thay": {
+    "ten": "Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn."
+  },
+  "tv1218_qua_het_han": {
+    "ten": "Phần quà này đã hết hạn.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Phần quà này đã hết hạn."
+  },
+  "tv1218_qua_thu_hoi": {
+    "ten": "Đơn hàng kèm phần quà này đã huỷ nên quà không còn hiệu lực.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đơn hàng kèm phần quà này đã huỷ nên quà không còn hiệu lực."
+  },
+  "tv1218_qua_nguoi_khac": {
+    "ten": "Phần quà này đã có người nhận.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Phần quà này đã có người nhận."
+  },
+  "tv1218_qua_nhan_vien": {
+    "ten": "Số điện thoại của nhân viên The Vagabond không nhận quà này.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số điện thoại của nhân viên The Vagabond không nhận quà này."
+  },
+  "tv1218_qua_het_luot": {
+    "ten": "Quý khách đã nhận đủ số quà của chương trình này.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã nhận đủ số quà của chương trình này."
+  },
+  "tv1218_qua_da_dung": {
+    "ten": "Phần quà này đã được dùng.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Phần quà này đã được dùng."
+  },
+  "tv1218_doi_chieu": {
+    "ten": "Số điện thoại này đang nằm ở nhiều hồ sơ. The Vagabond cần kiểm tra lại trước khi trao quà.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số điện thoại này đang nằm ở nhiều hồ sơ. The Vagabond cần kiểm tra lại trước khi trao quà."
+  },
+  "tv1218_da_chon": {
+    "ten": "Đã chọn. Trong 24 giờ tới, món quà tự có trong đơn đặt trên web hoặc hoá đơn tại cửa hàng của Quý khách.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đã chọn. Trong 24 giờ tới, món quà tự có trong đơn đặt trên web hoặc hoá đơn tại cửa hàng của Quý khách."
+  },
+  "tv1218_dat_banh": {
+    "ten": "Đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đặt bánh"
+  },
+  "tv1218_de_sau": {
+    "ten": "Để dùng sau",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Để dùng sau"
+  },
+  "tv1218_dung": {
+    "ten": "Dùng cho đơn kế tiếp",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Dùng cho đơn kế tiếp"
+  },
+  "tv1218_loi_chon": {
+    "ten": "Chưa chọn được phần quà. Quý khách vui lòng thử lại.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa chọn được phần quà. Quý khách vui lòng thử lại."
+  },
+  "tv1218_loi_nhan": {
+    "ten": "Chưa nhận được quà. Quý khách vui lòng tải lại trang.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa nhận được quà. Quý khách vui lòng tải lại trang."
+  },
+  "tv1218_qua_cu": {
+    "ten": "Quà {qua} đã nằm trong Ví của Quý khách, dùng đến hết {han}.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà {qua} đã nằm trong Ví của Quý khách, dùng đến hết {han}."
+  },
+  "tv1218_qua_moi": {
+    "ten": "Quý khách đã nhận quà {qua}, dùng đến hết {han}.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã nhận quà {qua}, dùng đến hết {han}."
+  },
+  "tv1218_moi_da_nhan": {
+    "ten": "Quà {qua} đã được nhận. Đăng nhập đúng số điện thoại đã nhận để xem lại trong Ví.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà {qua} đã được nhận. Đăng nhập đúng số điện thoại đã nhận để xem lại trong Ví."
+  },
+  "tv1218_moi_mo": {
+    "ten": "Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}."
+  },
+  "tv1225_ly_ngay": {
+    "ten": "Trợ lý nhắc tiệc: Quý khách vui lòng chọn đúng ngày và tháng.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách vui lòng chọn đúng ngày và tháng."
+  },
+  "tv1225_ly_du": {
+    "ten": "Trợ lý nhắc tiệc: Đã đủ 20 ngày nhắc. Quý khách vui lòng bỏ bớt một ngày trước khi thêm.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đã đủ 20 ngày nhắc. Quý khách vui lòng bỏ bớt một ngày trước khi thêm."
+  },
+  "tv1225_loi": {
+    "ten": "Trợ lý nhắc tiệc: Chưa lưu được ngày này. Quý khách vui lòng thử lại.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa lưu được ngày này. Quý khách vui lòng thử lại."
+  },
+  "tv1225_ten_dip": {
+    "ten": "Trợ lý nhắc tiệc: Tên dịp, ví dụ: Sinh nhật mẹ",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tên dịp, ví dụ: Sinh nhật mẹ"
+  },
+  "tv1225_ngay": {
+    "ten": "Trợ lý nhắc tiệc: Ngày",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Ngày"
+  },
+  "tv1225_thang": {
+    "ten": "Trợ lý nhắc tiệc: Tháng",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tháng"
+  },
+  "tv1225_luu": {
+    "ten": "Trợ lý nhắc tiệc: Lưu ngày này",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Lưu ngày này"
+  },
+  "tv1225_con": {
+    "ten": "Trợ lý nhắc tiệc: còn {con} ngày",
+    "nhom": "thanh_vien",
+    "mac_dinh": "còn {con} ngày"
+  },
+  "tv1225_hom_nay": {
+    "ten": "Trợ lý nhắc tiệc: hôm nay",
+    "nhom": "thanh_vien",
+    "mac_dinh": "hôm nay"
+  },
+  "tv1225_sn": {
+    "ten": "Trợ lý nhắc tiệc: Sinh nhật Quý khách",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Sinh nhật Quý khách"
+  },
+  "tv1225_bo": {
+    "ten": "Trợ lý nhắc tiệc: Bỏ",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Bỏ"
+  },
+  "tv1225_bo_ngay": {
+    "ten": "Trợ lý nhắc tiệc: Bỏ nhắc {ten} {ngay}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Bỏ nhắc {ten} {ngay}"
+  },
+  "tv1225_rong": {
+    "ten": "Trợ lý nhắc tiệc: Chưa có ngày nào. Quý khách thêm sinh nhật người thân, ngày kỷ niệm để",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa có ngày nào. Quý khách thêm sinh nhật người thân, ngày kỷ niệm để được nhắc trước mỗi năm."
+  },
+  "tv1225_them": {
+    "ten": "Trợ lý nhắc tiệc: Thêm ngày để nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Thêm ngày để nhắc"
+  },
+  "tv1225_kenh_zalo": {
+    "ten": "Trợ lý nhắc tiệc: The Vagabond nhắc Quý khách qua Zalo trước mỗi dịp.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "The Vagabond nhắc Quý khách qua Zalo trước mỗi dịp."
+  },
+  "tv1225_kenh_dong_y": {
+    "ten": "Trợ lý nhắc tiệc: Để được nhắc qua Zalo, Quý khách bật nhận tin Zalo trong mục Hồ sơ.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Để được nhắc qua Zalo, Quý khách bật nhận tin Zalo trong mục Hồ sơ."
+  },
+  "tv1225_kenh_trang": {
+    "ten": "Trợ lý nhắc tiệc: Lời nhắc và gợi ý bánh hiện tại trang này trước mỗi dịp 30 ngày.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Lời nhắc và gợi ý bánh hiện tại trang này trước mỗi dịp 30 ngày."
+  },
+  "tv1225_dang": {
+    "ten": "Trợ lý nhắc tiệc: Đang nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đang nhắc"
+  },
+  "tv1225_nhac": {
+    "ten": "Trợ lý nhắc tiệc: Nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhắc"
+  },
+  "tv1225_nhac_ngay": {
+    "ten": "Trợ lý nhắc tiệc: Nhắc ngày {ngay}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhắc ngày {ngay}"
+  },
+  "tv1225_da_mua": {
+    "ten": "Trợ lý nhắc tiệc: Những ngày Quý khách đã đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Những ngày Quý khách đã đặt bánh"
+  },
+  "tv1225_xem_het": {
+    "ten": "Trợ lý nhắc tiệc: Xem tất cả {so} ngày",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Xem tất cả {so} ngày"
+  },
+  "tv1225_moi": {
+    "ten": "Trợ lý nhắc tiệc: Quý khách thêm ngày, The Vagabond nhớ giúp",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách thêm ngày, The Vagabond nhớ giúp"
+  },
+  "tv1225_con_dip": {
+    "ten": "Trợ lý nhắc tiệc: Còn {con} ngày tới {ten} {ngay}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} ngày tới {ten} {ngay}"
+  },
+  "tv1225_nay_dip": {
+    "ten": "Trợ lý nhắc tiệc: Hôm nay là {ten}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Hôm nay là {ten}"
+  },
+  "tv1225_goi_y": {
+    "ten": "Trợ lý nhắc tiệc: Gợi ý bánh cho ngày {ngay}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Gợi ý bánh cho ngày {ngay}"
+  },
+  "tv1224_het": {
+    "ten": "Hộ chiếu bánh: đã phát hết quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chương trình đã phát hết quà. Trân trọng cảm ơn Quý khách."
+  },
+  "tv1224_da_doi": {
+    "ten": "Hộ chiếu bánh: số phần quà đã nhận",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đã nhận {so} phần quà"
+  },
+  "goi_ban_hd_mail_sai": {
+    "ten": "Gọi món tại bàn: Email chưa đúng dạng, ví dụ ketoan@congty.vn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Email chưa đúng dạng, ví dụ ketoan@congty.vn.",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_trong": {
+    "ten": "Gọi món tại bàn: Quý khách vui lòng nhập mã số thuế hoặc email nhận hoá đơn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Quý khách vui lòng nhập mã số thuế hoặc email nhận hoá đơn.",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_bill_moi": {
+    "ten": "Gọi món tại bàn: Đây là hoá đơn mới của bàn. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đây là hoá đơn mới của bàn. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_vua_doi": {
+    "ten": "Gọi món tại bàn: Thông tin vừa được sửa. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Thông tin vừa được sửa. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.",
+    "nhieu_dong": true
+  },
+  "goi_ban_mst_thieu_dc": {
+    "ten": "Gọi món tại bàn: Đã tìm thấy {ten} nhưng chưa có địa chỉ. Quý khách điền địa chỉ trên hoá đơn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã tìm thấy {ten} nhưng chưa có địa chỉ. Quý khách điền địa chỉ trên hoá đơn.",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_loi": {
+    "ten": "Gọi món tại bàn: Chưa lưu được thông tin hoá đơn. Quý khách thử lại.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chưa lưu được thông tin hoá đơn. Quý khách thử lại.",
+    "nhieu_dong": true
+  },
+  "goi_ban_cung_bill_1369": {
+    "ten": "Gọi món tại bàn: Gọi thêm sẽ cộng vào cùng hoá đơn của bàn {ban}. Dùng xong, quý",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gọi thêm sẽ cộng vào cùng hoá đơn của bàn {ban}. Dùng xong, quý khách bấm Tính tiền để thanh toán trên điện thoại.",
+    "nhieu_dong": true
+  },
+  "goi_ban_thanh_toan_1369": {
+    "ten": "Gọi món tại bàn: Nhân viên mang món ra bàn {ban}. Dùng xong, quý khách thanh toá",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhân viên mang món ra bàn {ban}. Dùng xong, quý khách thanh toán trên điện thoại này.",
+    "nhieu_dong": true
+  },
+  "goi_ban_tro_giup": {
+    "ten": "Gọi món tại bàn: Trợ giúp",
+    "nhom": "dat_banh",
+    "mac_dinh": "Trợ giúp",
+    "nhieu_dong": true
+  },
+  "goi_ban_tinh_tien": {
+    "ten": "Gọi món tại bàn: Tính tiền",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tính tiền",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_xong_ban_1369": {
+    "ten": "Gọi món tại bàn: Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} thu tiền trong g",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} thu tiền trong giây lát.",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_con_cho": {
+    "ten": "Gọi món tại bàn: Còn {n} lượt gọi đang chờ quầy nhận, chưa có trong số tiền này.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Còn {n} lượt gọi đang chờ quầy nhận, chưa có trong số tiền này. Quý khách nên chờ quầy nhận rồi thanh toán một lần.",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_an_mon": {
+    "ten": "Gọi món tại bàn: Thu gọn hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Thu gọn hoá đơn",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_xem_mon": {
+    "ten": "Gọi món tại bàn: Xem {n} món trong hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem {n} món trong hoá đơn",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_giam": {
+    "ten": "Gọi món tại bàn: Ưu đãi, điểm đã trừ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Ưu đãi, điểm đã trừ",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_truoc": {
+    "ten": "Gọi món tại bàn: Điền trước khi thanh toán, hoá đơn điện tử gửi vào email",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điền trước khi thanh toán, hoá đơn điện tử gửi vào email",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_da_luu": {
+    "ten": "Gọi món tại bàn: Đã ghi thông tin hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã ghi thông tin hoá đơn",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_sua": {
+    "ten": "Gọi món tại bàn: Sửa thông tin",
+    "nhom": "dat_banh",
+    "mac_dinh": "Sửa thông tin",
+    "nhieu_dong": true
+  },
+  "goi_ban_hd_luu": {
+    "ten": "Gọi món tại bàn: Lưu thông tin hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Lưu thông tin hoá đơn",
+    "nhieu_dong": true
+  },
+  "goi_ban_sec_khac": {
+    "ten": "Gọi món tại bàn: Tiền mặt hoặc thẻ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tiền mặt hoặc thẻ",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_ve_ck": {
+    "ten": "Gọi món tại bàn: Chuyển khoản ngay, không phải chờ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chuyển khoản ngay, không phải chờ",
+    "nhieu_dong": true
+  },
+  "goi_ban_ck_dang": {
+    "ten": "Gọi món tại bàn: Đang lấy hoá đơn của bàn...",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang lấy hoá đơn của bàn...",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_khac": {
+    "ten": "Gọi món tại bàn: Gọi nhân viên, trả tiền mặt hoặc thẻ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gọi nhân viên, trả tiền mặt hoặc thẻ",
+    "nhieu_dong": true
+  },
+  "goi_ban_bar_ban_tien": {
+    "ten": "Gọi món tại bàn: Bàn {ban} · {tien}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bàn {ban} · {tien}",
+    "nhieu_dong": true
+  },
+  "goi_ban_bar_moi_tra": {
+    "ten": "Gọi món tại bàn: Tự trả, dùng điểm, voucher",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tự trả, dùng điểm, voucher",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_ud": {
+    "ten": "Gọi món tại bàn: Điểm và voucher",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điểm và voucher",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_ud_moi": {
+    "ten": "Gọi món tại bàn: Đăng nhập thành viên, trừ thẳng vào hoá đơn này",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đăng nhập thành viên, trừ thẳng vào hoá đơn này",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_ud_mo": {
+    "ten": "Gọi món tại bàn: Dùng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dùng",
+    "nhieu_dong": true
+  },
+  "goi_ban_chuong_qua_lau_1369": {
+    "ten": "Gọi món tại bàn: Quá 3 phút chưa thấy nhân viên, quý khách vui lòng bấm lại.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Quá 3 phút chưa thấy nhân viên, quý khách vui lòng bấm lại.",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_may": {
+    "ten": "Gọi món tại bàn: Làm ngay trên điện thoại",
+    "nhom": "dat_banh",
+    "mac_dinh": "Làm ngay trên điện thoại",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_nguoi": {
+    "ten": "Gọi món tại bàn: Cần nhân viên tới bàn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Cần nhân viên tới bàn",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_tra": {
+    "ten": "Gọi món tại bàn: Xem hoá đơn, dùng điểm, voucher rồi thanh toán",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem hoá đơn, dùng điểm, voucher rồi thanh toán",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_hd": {
+    "ten": "Gọi món tại bàn: Hoá đơn công ty",
+    "nhom": "dat_banh",
+    "mac_dinh": "Hoá đơn công ty",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_hd_phu": {
+    "ten": "Gọi món tại bàn: Nhập mã số thuế, hệ thống tự tra tên",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhập mã số thuế, hệ thống tự tra tên",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_don": {
+    "ten": "Gọi món tại bàn: Món đã gọi",
+    "nhom": "dat_banh",
+    "mac_dinh": "Món đã gọi",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_don_phu": {
+    "ten": "Gọi món tại bàn: Xem quầy đã nhận món chưa",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem quầy đã nhận món chưa",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_wifi": {
+    "ten": "Gọi món tại bàn: Wifi {ten}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Wifi {ten}",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_wifi_mo": {
+    "ten": "Gọi món tại bàn: Không cần mật khẩu",
+    "nhom": "dat_banh",
+    "mac_dinh": "Không cần mật khẩu",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_wifi_xong": {
+    "ten": "Gọi món tại bàn: Đã chép mật khẩu {mk}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã chép mật khẩu {mk}",
+    "nhieu_dong": true
+  },
+  "goi_ban_giup_wifi_mk": {
+    "ten": "Gọi món tại bàn: Mật khẩu: {mk}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mật khẩu: {mk}",
+    "nhieu_dong": true
+  },
+  "goi_ban_da_tra": {
+    "ten": "Gọi món tại bàn: Đã thanh toán",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã thanh toán",
+    "nhieu_dong": true
+  },
+  "goi_ban_ck_lai": {
+    "ten": "Gọi món tại bàn: Thử lại",
+    "nhom": "dat_banh",
+    "mac_dinh": "Thử lại",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_goi_nv": {
+    "ten": "Gọi món tại bàn: Gọi nhân viên tới thu",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gọi nhân viên tới thu",
+    "nhieu_dong": true
+  },
+  "goi_ban_tra_bao_quay": {
+    "ten": "Gọi món tại bàn: Báo quầy chuẩn bị",
+    "nhom": "dat_banh",
+    "mac_dinh": "Báo quầy chuẩn bị",
+    "nhieu_dong": true
+  },
+  "goi_ban_chip_nv": {
+    "ten": "Gọi món tại bàn: Gọi nhân viên",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gọi nhân viên",
+    "nhieu_dong": true
+  },
+  "goi_ban_chip_nuoc": {
+    "ten": "Gọi món tại bàn: Nước lọc, đá",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nước lọc, đá",
+    "nhieu_dong": true
+  },
+  "goi_ban_chip_dao": {
+    "ten": "Gọi món tại bàn: Dao nĩa, khăn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dao nĩa, khăn",
+    "nhieu_dong": true
+  },
+  "goi_ban_chip_khac": {
+    "ten": "Gọi món tại bàn: Việc khác",
+    "nhom": "dat_banh",
+    "mac_dinh": "Việc khác",
+    "nhieu_dong": true
   }
 }

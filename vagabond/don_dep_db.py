@@ -293,6 +293,8 @@ def can_gon(da_xoa):
 
 import frappe
 
+from vagabond import ghi_moc
+
 
 def _moc(so_ngay):
 	from frappe.utils import add_days, nowdate
@@ -443,7 +445,7 @@ def gon_lich_su_may(dt, so_ngay=None, lo=None, tran=None):
 				so_dong += 1
 				byte += bot
 			tao, ten = str(ds[-1].creation), ds[-1].name
-			frappe.db.set_global(khoa_con_tro, "%s|%s" % (tao, ten))
+			ghi_moc.ghi(khoa_con_tro, "%s|%s" % (tao, ten))
 			frappe.db.commit()
 		except Exception:
 			frappe.db.rollback()

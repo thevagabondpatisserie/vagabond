@@ -147,9 +147,9 @@ async function scrCongThuc() {
     var body = '<div class="chips">' + tabs + '</div>' +
       '<input class="tin" id="ctTim" placeholder="Tìm theo tên hoặc mã món" value="' + h(ctD.tim) + '" ' +
       'style="text-align:left;font-size:14.5px;padding:0 13px;margin-bottom:9px;width:100%">' +
-      '<div style="margin-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + tts + '</div>' },
-        { ten: 'Hướng dẫn', html: '<div class="chips">' + hds + '</div>' },
-        { ten: 'Chặng', html: '<div class="chips">' + cgs + '</div>' }]) + '</div>' +
+      '<div style="margin-bottom:9px">' + locGon([{ ten: 'Trạng thái', tap: ctD.tt, html: '<div class="chips">' + tts + '</div>' },
+        { ten: 'Hướng dẫn', tap: ctD.hd, html: '<div class="chips">' + hds + '</div>' },
+        { ten: 'Chặng', tap: ctD.cg, html: '<div class="chips">' + cgs + '</div>' }]) + '</div>' +
       (ctD.boLocTab ? '<div style="font-size:12.5px;color:#0f766e;background:#ccfbf1;border-radius:8px;padding:7px 11px;margin-bottom:9px;line-height:1.5">🔎 Đang tìm cả tiệm, tạm bỏ lọc khu. ' +
         (Object.keys(ctD.theoTab || {}).map(function (k) { return (CT_TEN_TAB[k] || k) + ' ' + ctD.theoTab[k]; }).join(' · ') || 'không có kết quả') +
         '</div>' : '') +
@@ -208,13 +208,7 @@ async function scrCongThuc() {
         if (cho) clearTimeout(cho);
         cho = setTimeout(async function () {
           try { await ctTai(); } catch (e) { }
-          var giu = document.activeElement === ti;
-          var vt = ti.selectionStart;
           draw();
-          if (giu) {
-            var ti2 = document.getElementById('ctTim');
-            if (ti2) { ti2.focus(); try { ti2.setSelectionRange(vt, vt); } catch (e) { } }
-          }
         }, 420);
       };
     }
@@ -253,6 +247,12 @@ function ctHopGiaVon(g) {
     '</div>';
 }
 
+/* v1086: nguyên liệu đã ngừng dùng phải thấy ngay ở đúng dòng, không đợi tới lúc lưu mới báo. */
+function ctDongNgung(m, dangSua) {
+  return m.ngung ? '<div style="font-size:13px;color:#b3261e;margin-top:3px">Đã ngừng dùng' +
+    (dangSua ? '. Xoá dòng này rồi thêm món thay.' : '') + '</div>' : '';
+}
+
 async function scrCongThucXem(name) {
   frame('Công thức', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
@@ -274,7 +274,7 @@ async function scrCongThucXem(name) {
   html += '<div class="sec">Nguyên liệu</div><div class="lst">' + d.dong.map(function (m) {
     return '<div class="li"><div class="lt"><div class="l1">' + h(m.ten || m.ma) + '</div>' +
       '<div class="l2">' + h(m.ma) +
-      (m.note ? ' · <b style="color:#0b6bcb">' + h(m.note) + '</b>' : '') + '</div></div>' +
+      (m.note ? ' · <b style="color:#0b6bcb">' + h(m.note) + '</b>' : '') + '</div>' + ctDongNgung(m, false) + '</div>' +
       '<div style="text-align:right"><div class="amt">' + num(m.sl) + '</div>' +
       '<div class="l2">' + h(m.dvt || '') + '</div></div></div>';
   }).join('') + '</div>';
@@ -361,7 +361,7 @@ async function scrCongThucXem(name) {
     try { r = await api('vagabond.cong_thuc.dieu_chinh', { bom_cu: d.bom }); }
     catch (err) { busy(0); return toast(errMsg(err), 7000); }
     busy(0);
-    toast(r.ghi_chu, 5500);
+    toast(r.ghi_chu, 7000);
     var d2;
     try { busy(1); d2 = await api('vagabond.cong_thuc.chi_tiet', { name: r.bom_nhap }); }
     catch (e2) { busy(0); return go(function () { return scrCongThucXem(r.bom_nhap); }, true); }
@@ -410,14 +410,39 @@ async function scrCongThucDaXoa(name) {
 function ctNapSua(d) {
   ctE = {
     bom: d.bom, ma: d.ma, ten: d.ten, so_luong: d.so_luong, dvt: d.dvt, moi: 0,
-    dong: d.dong.map(function (m) { return { ma: m.ma, ten: m.ten || m.ma, sl: m.sl, dvt: m.dvt }; })
+    dong: d.dong.map(function (m) { return { ma: m.ma, ten: m.ten || m.ma, sl: m.sl, dvt: m.dvt, ngung: m.ngung }; })
   };
   go(scrCongThucSua, true);
+}
+
+/* v1073 bánh trong hộp theo mùa, số cho MỘT hộp, đọc từ Định mức mỗi lần mở màn sửa.
+   Giữ ngoài ctE để Bản soạn dở không cất lại số Định mức cũ. */
+var ctHop = { ma: '', ds: [] };
+/* Bánh trong hộp chưa có dòng trong công thức đang sửa. THUẦN. */
+function ctHopThieu(st) {
+  if (ctHop.ma !== st.ma) return [];
+  return ctHop.ds.filter(function (x) { return !st.dong.some(function (d) { return d.ma === x.ma; }); });
 }
 
 function scrCongThucSua() {
   var st = ctE;
   if (!st) return go(scrCongThuc, true);
+
+  /* Vẽ riêng khối nút, không vẽ lại cả màn: ô đang gõ giữ nguyên, bàn phím không giật. */
+  function veHop() {
+    var cho = document.getElementById('ctHopCho');
+    if (!cho || ctE !== st) return;
+    var thieu = ctHopThieu(st);
+    cho.innerHTML = thieu.length ? '<button class="btn gh" id="ctHop" style="margin-top:9px">+ Thêm bánh trong hộp</button>' +
+      '<div style="font-size:13px;color:#5f6673;margin:7px 4px 0">Điền sẵn ' + thieu.length +
+      ' loại bánh, số theo Định mức ở màn Kiểm bánh theo mùa. Bánh trừ ở kho nhập hộp.</div>' : '';
+    var nut = document.getElementById('ctHop');
+    if (nut) nut.onclick = function () {
+      if (!(st.so_luong > 0)) return toast('Chưa nhập mẻ ra được bao nhiêu.');
+      ctHopThieu(st).forEach(function (x) { st.dong.push({ ma: x.ma, ten: x.ten, sl: r3(x.sl * st.so_luong), dvt: x.dvt }); });
+      draw();
+    };
+  }
 
   function draw() {
     var body = '<div class="card" style="padding:13px 14px">' +
@@ -426,19 +451,20 @@ function scrCongThucSua() {
       (st.bom ? ' · sửa bản nháp ' + h(st.bom) : ' · công thức mới') + '</div>' +
       '<div class="qw" style="margin-top:11px"><div style="flex:1;min-width:0"><div class="lb">Một mẻ ra được</div>' +
       '<div class="qr"><div class="stp"><button data-fm>&minus;</button>' +
-      '<input type="number" inputmode="decimal" id="ctQ" value="' + st.so_luong + '"><button data-fp>+</button></div>' +
+      '<input type="text" data-oso="1" inputmode="decimal" id="ctQ" value="' + st.so_luong + '"><button data-fp>+</button></div>' +
       '<div class="uml">' + h(st.dvt || '') + '</div></div></div></div></div>' +
       '<div class="sec">Nguyên liệu</div>' +
       (st.dong.length ? st.dong.map(function (m, i) {
         return '<div class="ic1"><div class="ih"><div class="n">' + (i + 1) + '</div>' +
-          '<div class="in">' + h(m.ten) + '<div class="ig">' + h(m.ma) + '</div></div>' +
+          '<div class="in">' + h(m.ten) + '<div class="ig">' + h(m.ma) + '</div>' + ctDongNgung(m, true) + '</div>' +
           '<div class="del" data-x="' + i + '">&times;</div></div>' +
           '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng cho một mẻ</div>' +
           '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
-          '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + m.sl + '">' +
+          '<input type="text" data-oso="1" inputmode="decimal" data-q="' + i + '" value="' + m.sl + '">' +
           '<button data-p="' + i + '">+</button></div><div class="uml">' + h(m.dvt || '') + '</div></div></div></div></div>';
       }).join('') : '<div class="emp" style="padding:24px"><div class="e2">Chưa có dòng nguyên liệu nào</div></div>') +
-      '<button class="btn gh" id="ctThem">+ Thêm nguyên liệu</button>';
+      '<button class="btn gh" id="ctThem">+ Thêm nguyên liệu</button>' +
+      '<div id="ctHopCho"></div>';
 
     var b = frame(st.bom ? 'Sửa công thức' : 'Công thức mới', body, {
       footer: '<div class="row2"><button class="btn gh" id="ctLuu">💾 Lưu nháp</button>' +
@@ -457,6 +483,7 @@ function scrCongThucSua() {
       if (t.dataset && t.dataset.m != null) { var i = +t.dataset.m; st.dong[i].sl = Math.max(0, r3(st.dong[i].sl - 1)); return draw(); }
       if (t.dataset && t.dataset.p != null) { var j = +t.dataset.p; st.dong[j].sl = r3(st.dong[j].sl + 1); return draw(); }
     };
+    veHop();
     document.getElementById('ctThem').onclick = async function () {
       /* Luật lõi QT-32 (Codex #877): bao bì chỉ vào công thức bánh thành phẩm. Món đầu ra
          nằm trong nhóm nguyên liệu, bán thành phẩm (nhân, kem, cốt) thì không mở Bao bì. */
@@ -476,6 +503,8 @@ function scrCongThucSua() {
     };
     async function luu(ghiSo) {
       if (!st.dong.length) return toast('Công thức phải có ít nhất một dòng nguyên liệu.');
+      var ngung = st.dong.filter(function (x) { return x.ngung; });
+      if (ngung.length) return toast('Đã ngừng dùng: ' + ngung.map(function (x) { return x.ten; }).join(', ') + '. Xoá dòng đó rồi thêm món thay.', 7000);
       if (st.dong.some(function (x) { return !(x.sl > 0); })) return toast('Có nguyên liệu chưa nhập số lượng.');
       if (!(st.so_luong > 0)) return toast('Chưa nhập mẻ ra được bao nhiêu.');
       if (ghiSo && !await confirmSheet('Lưu và ghi sổ?',
@@ -510,5 +539,12 @@ function scrCongThucSua() {
     document.getElementById('ctLuu').onclick = function () { luu(false); };
     document.getElementById('ctLuuGhi').onclick = function () { luu(true); };
   }
+  /* Mỗi lần mở là một lượt đọc mới, chưa đọc xong thì chưa có nút: không điền theo số cũ (Codex PR 1053). */
+  var luot = ctHop = { ma: st.ma, ds: [] };
   draw();
+  api('vagabond.cong_thuc.banh_trong_hop', { ma_item: st.ma }).then(function (r) {
+    if (ctHop !== luot) return;
+    ctHop.ds = r || [];
+    veHop();
+  }).catch(function () { /* đọc hỏng thì không hiện nút, phần còn lại của màn vẫn dùng được */ });
 }

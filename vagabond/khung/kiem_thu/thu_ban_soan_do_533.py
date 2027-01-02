@@ -26,13 +26,13 @@ TAT_CA = "\n".join(CAC_PHAN.values())
 # Moi man lap phieu phai co ban nhap. Them man lap phieu moi thi them vao day
 # VA khai trong 48; bo mot man khoi day phai ghi ly do vao MIEN duoi.
 MAN_LAP_PHIEU = [
-	"scrBgSua", "scrTvSua", "scrStep1", "scrStep2", "scrStep3", "scrStep4",
+	"scrBgSua", "scrTvSua", "scrDonBaoGia", "scrStep1", "scrStep2", "scrStep3", "scrStep4",
 	"scrXkHuyNew", "scrXkCkNew", "scrRndNew", "scrDsNhapTay", "scrHdTao",
 	"scrHdSuaSoLieu", "scrHdGhiSo", "scrVdTao", "scrVdChiPhi", "scrKgTao",
 	"scrNccTao", "scrDeNghiChi", "scrHoSoTTTao", "scrHoanUngTao", "scrChiCongTyTao",
 	"scrBtLap", "scrNopQuyTao", "scrNopQuySua", "scrCongThucSua", "scrTraTruocTao",
 	"scrTiecXuat", "scrEvSua", "scrTqSua", "scrTqLenDon", "scrTqLapDot", "scrBntTao", "scrKPITuKhai",
-	"scrXkNbNew", "scrXkTraNew", "scrXkSiNew", "scrXkPvNew", "scrRecvDoc",
+	"scrXkNbNew", "scrXkTraNew", "scrXkPvNew", "scrRecvDoc",
 	"scrNhpDon", "scrMfgDeclare", "scrCntTruocErp",
 	"gvtManPhieu",  # v600 Codex #486: phiếu tính giá thử R&D, tên không theo mẫu scr*
 	"hoanMoForm", "hoanMoFormDu", "hoanMoFormHuy", "dhMo", "kmSheetCtkm",
@@ -42,6 +42,7 @@ MAN_LAP_PHIEU = [
 	"scrObPhieu",  # v699: phiếu onboard nhân viên mới
 	"scrDgtv",  # v702 Codex #636: phiếu đánh giá thử việc
 	"scrYc",  # v703: gửi yêu cầu nhân sự (lý do, giờ bổ sung công)
+	"scrPpTao",  # v1273: lập phiếu phạt nhân sự
 	"scrBdTao",  # v794 Codex #744: phiếu biến động nhân sự (nghỉ việc, đổi lương, chức vụ)
 	"scrDxmPhieu",  # v732: đề xuất món mới (tên, nhóm, giá, thành phần)
 	"scrBrfSoan",  # v949: brief thiết kế (yêu cầu, chữ bắt buộc, khổ, hạn)
@@ -58,8 +59,10 @@ MAN_LAP_PHIEU = [
 	"scrDxSua",  # v656: phiếu đề xuất công thức (bánh mới, điều chỉnh)
 	"scrSaoKeChoTraTruoc",  # v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê (21, trước 48)
 	"scrTbiSua", "scrTbiGhi",  # v838: khai, sửa máy; ghi Vệ sinh, Báo hỏng, Đã sửa (sổ Thiết bị và bảo trì)
+	"scrTbiHd",  # v1319: sửa hướng dẫn máy (bài, bước, ảnh)
 	"scrTsGiao", "scrTsThu",  # v889 Codex #846: Bàn giao tài sản, Thu về Kho
 	"scrHoanCoc",  # v851: yêu cầu hoàn cọc khách vào TK cá nhân Giám đốc (55, sau 48)
+	"scrVdCuoc",  # v1360 Codex #1421: ghi cuốc xe đặt ở app của hãng
 	"qmtHoSo",  # v890 Codex #850: hồ sơ trừ tiền Meta, ghi chú Marketing gõ trước khi Gửi duyệt (80, sau 48)
 ]
 # Man lap phieu nam o phan SAU 48, duoc duyet tung ten (v600 Codex #486).
@@ -110,6 +113,7 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	"scrYc": "87-cham-cong.js",
 	# v794 Codex #744: phiếu biến động nhân sự ở 94, ghép bằng dat() vào bdKhoiPhuc, màn tự ghép lúc dựng.
 	"scrBdTao": "94-nhan-su-them.js",
+	"scrPpTao": "94-nhan-su-them.js",
 	# v732: phiếu Đề xuất món mới ở 95, ghép bằng dat() vào dxmKhoiPhuc, màn tự ghép lúc dựng.
 	"scrDxmPhieu": "96-de-xuat-mon.js",
 	# v949: Brief thiết kế ở 75, ghép bằng dat() vào brfKhoiPhuc, màn tự ghép lúc dựng.

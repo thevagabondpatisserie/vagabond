@@ -44,12 +44,14 @@ import json
 import re
 from datetime import date, datetime, timedelta
 
+from vagabond.ten_goi import la_ten_nhom
+
 DT_KB = "Vagabond Kich Ban Zalo"
 DT_TIN = "Vagabond Tin Zalo Khach"
 
 # Trạng thái một dòng sổ tin.
 TT_CHO, TT_GUI, TT_LOI, TT_BO = "Chờ gửi", "Đã gửi", "Lỗi", "Bỏ qua"
-TT_TIN = (TT_CHO, TT_GUI, TT_LOI, TT_BO)
+TT_TIN = (TT_CHO, TT_GUI, TT_LOI, TT_BO, "Mô phỏng")
 
 # Ba kịch bản đợt 1. "ma" là khoá nội bộ, không hiện cho người dùng.
 # "km" = 1 là tin khuyến mãi (tag 3, có voucher): chỉ gửi khách đã đồng ý.
@@ -61,7 +63,7 @@ KICH_BAN = (
 	{
 		"ma": "sau_mua",
 		"ten": "Cảm ơn khi khách nhận đơn, báo điểm",
-		"giai_thich": "Gửi một lần cho mỗi đơn lúc khách nhận: bill tại quầy khi tính tiền xong, đơn giao khi Pancake chuyển Đã nhận. Mã đơn, điểm của đơn, tổng điểm, hạng. Đơn giao chỉ gửi khi số trên đơn chắc chắn là của người đặt: cùng số mà khác tên (khách chỉ cho số người được tặng) hay thiếu tên thì không gửi. Tin chăm sóc, không có ưu đãi.",
+		"giai_thich": "Gửi một lần cho mỗi đơn lúc khách nhận: bill tại quầy khi tính tiền xong, đơn giao khi đơn chuyển sang Đã nhận. Mã đơn, điểm của đơn, tổng điểm, hạng. Đơn giao chỉ gửi khi số trên đơn chắc chắn là của người đặt: cùng số mà khác tên (khách chỉ cho số người được tặng) hay thiếu tên thì không gửi. Tin chăm sóc, không có ưu đãi.",
 		"km": 0, "kieu": "", "mau": "659376", "so_ngay": 0, "nhac_lai": 0, "han": 14, "doi_chung": 0, "tran_tuan": 0,
 	},
 	# v652 (anh Việt 12/11/2026): báo hoàn điểm đơn web; tin chăm sóc, không voucher.
@@ -102,7 +104,7 @@ KICH_BAN = (
 	{
 		"ma": "nhac_sinh_nhat",
 		"ten": "Nhắc sinh nhật sắp tới",
-		"giai_thich": "Gửi trước sinh nhật khách số ngày đã đặt (mặc định 7 ngày) một lời nhắc, không kèm voucher, để khách đặt bánh sớm. Mỗi khách một tin mỗi năm, chạy riêng với tin chúc mừng sinh nhật kèm voucher. Chỉ khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo.",
+		"giai_thich": "Nhắc khách đặt bánh trước sinh nhật 14, 7, 3 ngày và đúng ngày (sửa được), không kèm voucher. Tự dừng khi khách đã đặt qua web, chat, điện thoại hay tại quầy, khi khách chọn ngừng nhắc, hoặc khi chưa có bánh nhận được cho dịp đó. Chỉ khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo. Bấm Mô phỏng để xem sẽ nhắc ai trước khi bật.",
 		"km": 0, "kieu": "", "mau": "", "so_ngay": 7, "nhac_lai": 0, "han": 0, "doi_chung": 0, "tran_tuan": 0,
 		"nhan_ngay": "GỬI TRƯỚC SINH NHẬT (NGÀY)", "goi_y_ngay": "Để 0 là gửi đúng ngày sinh nhật.",
 	},
@@ -168,6 +170,15 @@ KICH_BAN = (
 		"nhan_ngay": "GỬI KHÁCH CÓ TỪ (ĐIỂM)", "goi_y_ngay": "Đọc số điểm lúc gửi; khách đã dùng bớt điểm xuống dưới mức này thì không gửi.",
 		"nhan_nhac": "KHÔNG GỬI LẠI TRONG (NGÀY)",
 	},
+	# v1147 (anh Việt 28/12/2026): mời khách hạng có quà sinh nhật mà hồ sơ còn thiếu
+	# ngày sinh. Tin chăm sóc, không voucher, cùng luật nhận với Báo điểm: khách trong
+	# Danh sách không quảng cáo thì không gửi. Mỗi khách một tin, không gửi lại.
+	{
+		"ma": "them_ngay_sinh",
+		"ten": "Mời thêm ngày sinh nhận quà",
+		"giai_thich": "Mời khách từ hạng VOYAGER trở lên chưa có ngày sinh thêm ngày sinh vào hồ sơ thành viên để nhận quà sinh nhật theo hạng. Không kèm voucher. Mỗi khách một tin, không gửi lại; khách mới lên hạng mà thiếu ngày sinh thì tự được mời. Khách trong Danh sách không quảng cáo thì không gửi.",
+		"km": 0, "kieu": "", "mau": "", "so_ngay": 0, "nhac_lai": 0, "han": 0, "doi_chung": 0, "tran_tuan": 0,
+	},
 	# v928 (anh Việt 21/12/2026): mời đặt sớm hộp Tết Eau de Mùi. Tin chăm sóc, không
 	# voucher; chỉ khách đã đồng ý nhận tin Zalo, ngoài Danh sách không quảng cáo; mỗi
 	# khách một tin trong mùa Tết (MUA_TET), tự ngừng từ mùng 1. Ô "so_ngay" là số
@@ -205,6 +216,10 @@ DAT_SOM_MUA_TRONG = 365
 # v726: mức điểm mặc định của tin báo điểm khi ô cài đặt hỏng.
 NGUONG_BAO_DIEM = 50000
 # Lý do Bỏ qua của nhóm đối chứng bắt đầu bằng chữ này (báo cáo đếm theo nó).
+# v1147: hạng có quà sinh nhật, cũng là hạng được mời thêm ngày sinh. Khớp ô Hạng
+# khách của chương trình quà sinh nhật; đổi hạng ở chương trình thì đổi cả ở đây.
+HANG_QUA_SINH_NHAT = ("VOYAGER", "VAGABONDER", "AMBASSADOR", "FAMILY")
+
 LY_DO_DOI_CHUNG = "Nhóm đối chứng"
 
 # Dòng chờ quá ngần này giờ thì bỏ: tin cảm ơn tới trễ hai ngày là vô duyên,
@@ -544,7 +559,7 @@ def ten_goi(ten):
 	trống. Không được để Zalo hiện "Chúc mừng sinh nhật 0901234567".
 	"""
 	t = re.sub(r"\s+", " ", str(ten or "")).strip()
-	if not t or re.fullmatch(r"[\d\s+().-]+", t):
+	if not t or re.fullmatch(r"[\d\s+().-]+", t) or la_ten_nhom(t):
 		return "Quý khách"
 	if t.isupper():
 		t = " ".join(w.capitalize() for w in t.lower().split(" "))
@@ -916,9 +931,14 @@ def cau_bat_kich_ban(kb, c):
 		return ("Hệ thống sẽ gửi lời mời đặt sớm hộp Tết, tặng kèm khăn bandana, không kèm voucher, cho " + ai
 			+ ", mỗi khách một tin trong mùa Tết, khách mua gần nhất gửi trước, tự ngừng từ mùng 1 Tết") + duoi \
 			+ " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
+	if ma == "them_ngay_sinh":
+		return ("Hệ thống sẽ gửi lời mời thêm ngày sinh, không kèm voucher, cho mọi khách từ hạng VOYAGER trở lên chưa có ngày sinh, "
+			"kể cả khách cũ, mỗi khách một tin") + duoi + " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
 	if ma == "nhac_sinh_nhat":
-		return ("Hệ thống sẽ gửi lời nhắc, không kèm voucher, cho khách đã đồng ý nhận tin Zalo, trước sinh nhật %s ngày, mỗi khách một tin mỗi năm"
-			% so_dep(so_nguyen(c.get("so_ngay"), 7))) + duoi
+		from vagabond import nhac_sinh_nhat, nhac_sinh_nhat_thuan
+
+		return ("Hệ thống sẽ gửi lời nhắc THẬT, không kèm voucher, cho khách đã đồng ý nhận tin Zalo, trước sinh nhật %s ngày, mỗi mốc một tin mỗi năm, dừng khi khách đã đặt bánh"
+			% nhac_sinh_nhat_thuan.viet_moc(nhac_sinh_nhat.cac_moc(c))) + duoi
 	if ma in QUET_THEO_NGAY:
 		return "Máy sẽ quét mỗi ngày và gửi tin cho khách đang đủ điều kiện, kể cả khách cũ" + duoi
 	return "Máy sẽ gửi tin cho mỗi đơn khách nhận từ bây giờ" + duoi
@@ -1010,13 +1030,15 @@ def _gui_wa_uu_dai(kh, gt):
 
 
 # v772: kịch bản tin chăm sóc (không voucher) có mẫu WhatsApp dự phòng.
-CHAM_SOC_WA = ("sau_mua", "hoan_diem", "bao_diem", "nhac_diem")
+CHAM_SOC_WA = ("sau_mua", "hoan_diem", "bao_diem", "nhac_diem", "them_ngay_sinh", "nhac_sinh_nhat", "dat_som_tet")
 
 
 def _gui_wa_cham_soc(kh, ma_kb, gt):
 	"""Đường phụ WhatsApp cho tin chăm sóc (kenh_khach, một nguồn). Trả (được, lỗi)."""
 	from vagabond import kenh_khach
 
+	if ma_kb in kenh_khach.MOI_MUA_WA and not kh.get("dong_y"):
+		return False, "khách chưa đồng ý nhận tin"
 	return kenh_khach.gui_du_phong(_cfg(), kh["sdt84"], ma_kb, gt)
 
 
@@ -1050,11 +1072,14 @@ def _dam_bao():
 			"gio_tu": MAC_DINH["gio_tu"], "gio_den": MAC_DINH["gio_den"],
 			"han_ngay": kb.get("han") or MAC_DINH["han_ngay"], "doi_chung": kb.get("doi_chung") or 0,
 		}).insert(ignore_permissions=True)
+	from vagabond import nhac_sinh_nhat
+
+	nhac_sinh_nhat.dam_bao()
 
 
 COT_KB = ("ma", "ten", "bat", "bat_luc", "ma_mau", "so_ngay", "nhac_lai_ngay", "ctkm", "han_ngay", "ten_uu_dai", "doi_chung",
 	"dieu_kien", "tran_ngay", "gio_tu", "gio_den", "mau_trang_thai", "mau_ly_do", "mau_gia", "mau_tham_so",
-	"mau_kiem_luc", "quet_ngay", "ket_qua_luot")
+	"mau_kiem_luc", "quet_ngay", "ket_qua_luot", "cac_moc", "mo_phong")
 
 
 def _cau_hinh(ma):
@@ -1133,7 +1158,7 @@ def _voucher_con_dung(ma):
 	"""Mã riêng còn dùng được không. Trả (bản ghi, lý do không gửi)."""
 	if not ma:
 		return None, "Dòng tin không gắn mã."
-	v = frappe.db.get_value("Vagabond Voucher", ma, ["ma", "ctkm", "trang_thai", "han_dung", "danh_cho"], as_dict=True)
+	v = frappe.db.get_value("Vagabond Voucher", ma, ["ma", "ctkm", "trang_thai", "han_dung", "danh_cho", "gui_cho", "chi_nguoi_nhan"], as_dict=True)
 	if not v:
 		return None, "Không còn mã %s." % ma
 	if v.get("trang_thai") != "Chua dung":
@@ -1146,10 +1171,11 @@ def _voucher_con_dung(ma):
 
 def _ho_so(khach):
 	"""Thông tin khách cần để gửi: tên, số Zalo, đồng ý, điểm, hạng."""
+	from vagabond.gia_si_don import la_nhom_si as _la_si
 	from vagabond.lib import sdt84
 
-	cu = frappe.db.get_value("Customer", khach, ["customer_name", "mobile_no", "vgb_diem", "vgb_hang", "vgb_sinh_nhat"], as_dict=True) or {}
-	hs = frappe.db.get_value("Vagabond Ho So CRM", khach, ["sdt", "dy_zalo", "khong_quang_cao"], as_dict=True) or {}
+	cu = frappe.db.get_value("Customer", khach, ["customer_name", "mobile_no", "vgb_diem", "vgb_hang", "vgb_sinh_nhat", "customer_group"], as_dict=True) or {}
+	hs = frappe.db.get_value("Vagabond Ho So CRM", khach, ["sdt", "dy_zalo", "khong_quang_cao", "kenh_nhac_sn"], as_dict=True) or {}
 	return {
 		"ten": ten_goi(cu.get("customer_name") or khach),
 		"sdt84": sdt84(hs.get("sdt") or cu.get("mobile_no") or ""),
@@ -1157,7 +1183,9 @@ def _ho_so(khach):
 		"kqc": 1 if int(hs.get("khong_quang_cao") or 0) else 0,
 		"diem": cu.get("vgb_diem") or 0,
 		"hang": cu.get("vgb_hang") or "",
+		"si": 1 if _la_si(cu.get("customer_group")) else 0,
 		"sinh_nhat": cu.get("vgb_sinh_nhat"),
+		"kenh_nhac": hs.get("kenh_nhac_sn") or "",
 	}
 
 
@@ -1329,10 +1357,7 @@ def quet_gioi_thieu():
 
 
 def quet_sinh_nhat(hom_nay, ma="sinh_nhat"):
-	"""Khách đã đồng ý Zalo, sinh nhật đúng `so_ngay` ngày nữa -> dòng chờ.
-
-	v888: dùng chung cho tin nhắc sinh nhật (ma="nhac_sinh_nhat"): cùng điều kiện
-	khách, khoá riêng theo kịch bản và năm sinh nhật nên hai tin chạy độc lập."""
+	"""Khách đã đồng ý Zalo, sinh nhật đúng `so_ngay` ngày nữa -> dòng chờ (tin Chúc mừng kèm voucher)."""
 	c = _cau_hinh(ma) or {}
 	if not int(c.get("bat") or 0):
 		return 0
@@ -1353,8 +1378,10 @@ def quet_sinh_nhat(hom_nay, ma="sinh_nhat"):
 
 
 def quet_nhac_sinh_nhat(hom_nay):
-	"""v888: nhắc sinh nhật trước `so_ngay` ngày (mặc định 7), một tin mỗi năm."""
-	return quet_sinh_nhat(hom_nay, "nhac_sinh_nhat")
+	"""v888, v1220: nhắc sinh nhật theo các mốc, dừng khi khách đã đặt (nhac_sinh_nhat)."""
+	from vagabond import nhac_sinh_nhat
+
+	return nhac_sinh_nhat.quet(hom_nay)
 
 
 def quet_quay_lai(hom_nay, ma="quay_lai"):
@@ -1554,16 +1581,14 @@ def _gia_tri_hoan_diem(row, kh):
 
 
 def _gia_tri_nhac_sinh_nhat(row, kh):
-	"""v888: xem lại lúc gửi: rút đồng ý, vào Danh sách không quảng cáo, xoá ngày
-	sinh hay sinh nhật đã qua (dòng chờ kẹt quá ngày) thì không gửi."""
-	if kh.get("kqc"):
-		return None, "Khách trong Danh sách không quảng cáo."
-	if not kh.get("dong_y"):
-		return None, "Khách không còn đồng ý nhận tin Zalo."
-	if qua_sinh_nhat(kh.get("sinh_nhat"), str(row.khoa or "").rsplit(":", 1)[-1], _bay_gio().date()):
-		return None, "Khách đã qua sinh nhật hoặc không còn ngày sinh, không gửi lời nhắc muộn."
-	return {"ten_khach": kh["ten"], "hang": kh.get("hang") or "Thành viên", "tong_diem": so_dep(float(kh.get("diem") or 0)),
-		"ma_khach": row.khach}, ""
+	"""v888, v1220: xem lại ngay lúc gửi (đồng ý, kênh khách chọn, đã qua ngày, đã đặt bánh, bánh còn nhận)."""
+	from vagabond import nhac_sinh_nhat
+
+	return nhac_sinh_nhat.gia_tri(row, kh)
+
+
+# v1283: anh Việt chọn "chỉ bù 9 khách Tết" lúc 07:39 ngày 31/12/2026. Chỉ dòng lỗi có TRƯỚC mốc này được mời lại.
+MOC_BU_TET = "2026-12-31 07:40:00"
 
 
 def quet_dat_som_tet(hom_nay):
@@ -1587,9 +1612,11 @@ def quet_dat_som_tet(hom_nay):
 	if not con:
 		return 0
 	n_ngay = so_nguyen(c.get("so_ngay"), DAT_SOM_MUA_TRONG)
+	# v1271 (anh Việt 31/12/2026 chọn "chỉ bù 9 khách Tết"): khách không dùng Zalo bị lỗi TRƯỚC khi có đường
+	# WhatsApp, tới MOC_BU_TET, được mời lại đúng một lần. Lần sau dòng lỗi luôn có chữ WhatsApp nên lại chặn như thường.
 	# Dòng Chờ gửi quá 48 giờ (tác vụ dừng lâu, gui_hang_doi chưa kịp chuyển Bỏ qua)
 	# cũng không chặn khách, khớp với phép đếm dang_cho ở trên.
-	dk_mua, ts = "", [tu_mua, TT_BO, LY_DO_QUA_HAN, TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)]
+	dk_mua, ts = "", [tu_mua, MOC_BU_TET, TT_BO, LY_DO_QUA_HAN, TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)]
 	if n_ngay:
 		dk_mua = " and h.lan_cuoi >= %s"
 		ts.insert(0, hom_nay - timedelta(days=n_ngay))
@@ -1600,6 +1627,8 @@ def quet_dat_som_tet(hom_nay):
 		and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')""" + dk_mua + """
 		and h.name not in (select t.khach from `tabVagabond Tin Zalo Khach` t
 			where t.kich_ban = 'dat_som_tet' and t.khach is not null and t.creation >= %s
+			and not (t.trang_thai = 'Lỗi' and t.loi like '%%(mã -118)%%' and t.loi not like '%%WhatsApp%%'
+				and t.creation < %s)
 			and not (t.trang_thai = %s and t.loi = %s)
 			and not (t.trang_thai = %s and t.creation < %s))
 		order by h.lan_cuoi desc, h.name limit %s""", tuple(ts))
@@ -1627,12 +1656,58 @@ def _gia_tri_dat_som_tet(row, kh):
 		"ma_khach": row.khach}, ""
 
 
+def quet_them_ngay_sinh(hom_nay):
+	"""v1147: khách hạng có quà sinh nhật, chưa có ngày sinh, chưa từng nhận lời mời
+	-> dòng chờ. Mỗi lượt chỉ xếp đủ chỗ còn lại của trần ngày; dòng chờ đã quá hạn
+	không chiếm chỗ và không chặn khách (cùng luật quet_dat_som_tet)."""
+	c = _cau_hinh("them_ngay_sinh") or {}
+	if not int(c.get("bat") or 0):
+		return 0
+	han_cho = _bay_gio() - timedelta(hours=CHO_TOI_DA_GIO)
+	dang_cho = frappe.db.count(DT_TIN, {"kich_ban": "them_ngay_sinh", "trang_thai": TT_CHO, "creation": [">=", han_cho]})
+	con = max(0, so_nguyen(c.get("tran_ngay"), MAC_DINH["tran_ngay"]) - dang_cho)
+	if not con:
+		return 0
+	rows = frappe.db.sql("""select c.name from `tabCustomer` c
+		left join `tabVagabond Ho So CRM` h on h.name = c.name
+		where ifnull(c.disabled, 0) = 0 and c.vgb_sinh_nhat is null
+		and c.vgb_hang in (""" + ", ".join(["%s"] * len(HANG_QUA_SINH_NHAT)) + """)
+		and ifnull(h.khong_quang_cao, 0) = 0 and ifnull(h.la_gop, 0) = 0
+		and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')
+		and c.name not in (select t.khach from `tabVagabond Tin Zalo Khach` t
+			where t.kich_ban = 'them_ngay_sinh' and t.khach is not null
+			and not (t.trang_thai = %s and t.loi = %s)
+			and not (t.trang_thai = %s and t.creation < %s))
+		order by h.lan_cuoi desc, c.name limit %s""",
+		HANG_QUA_SINH_NHAT + (TT_BO, LY_DO_QUA_HAN, TT_CHO, han_cho, con + 50))
+	n = 0
+	for r in rows:
+		if n >= con:
+			break
+		if not r[0] or _la_khach_gop(r[0]):
+			continue
+		n += 1 if _ghi_cho("them_ngay_sinh", khoa_tin("them_ngay_sinh", r[0], moc=hom_nay), r[0]) else 0
+	return n
+
+
+def _gia_tri_them_ngay_sinh(row, kh):
+	"""v1147: xem lại lúc gửi: khách vừa thêm ngày sinh, vào Danh sách không quảng
+	cáo hay không còn ở hạng có quà thì không gửi."""
+	if kh.get("kqc"):
+		return None, "Khách trong Danh sách không quảng cáo."
+	if kh.get("sinh_nhat"):
+		return None, "Khách đã có ngày sinh trong hồ sơ."
+	if str(kh.get("hang") or "").strip().upper() not in HANG_QUA_SINH_NHAT:
+		return None, "Hạng của khách không có quà sinh nhật."
+	return {"ten_khach": kh["ten"], "hang": kh["hang"], "tong_diem": so_dep(float(kh.get("diem") or 0)), "ma_khach": row.khach}, ""
+
+
 # Kịch bản quét một lần mỗi ngày (theo ngày), theo thứ tự ưu tiên của KICH_BAN.
 QUET_THEO_NGAY = {
 	"nhac_diem": "quet_nhac_diem", "bao_diem": "quet_bao_diem",
 	"sinh_nhat": "quet_sinh_nhat", "nhac_sinh_nhat": "quet_nhac_sinh_nhat", "nhac_dip": "quet_nhac_dip", "don_thu_hai": "quet_don_thu_hai",
 	"quay_lai": "quet_quay_lai", "quay_lai_2": "quet_quay_lai_2", "nhac_han": "quet_nhac_han",
-	"dat_som_tet": "quet_dat_som_tet",
+	"them_ngay_sinh": "quet_them_ngay_sinh", "dat_som_tet": "quet_dat_som_tet",
 }
 
 
@@ -1660,7 +1735,7 @@ def _gia_tri_sau_mua(row, kh):
 
 COT_CTKM = ["name", "ten", "cach_ma", "bat", "cach_thuc", "kieu_giam", "gia_tri", "gia_dong", "giam_toi_da", "hd_toi_thieu", "sl_toi_thieu",
 	"tu_ngay", "den_ngay", "han_ma",
-	"doi_tuong", "hang_khach", "nhom_khach", "vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay"]
+	"doi_tuong", "hang_khach", "nhom_khach", "vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "qr_tu_luc", "hc_tu_ngay"]
 
 
 def _doc_ctkm(ten):
@@ -1709,11 +1784,11 @@ def ghi_doi_tuong(km):
 	return "Chỉ áp cho %s, khách khác được bỏ qua" % ai
 
 
-def _hop_doi_tuong(km, khach, sdt):
+def _hop_doi_tuong(km, khach, sdt, v=None):
 	"""Cùng một phép kiểm đối tượng với quầy (một nguồn: khuyen_mai)."""
 	from vagabond import khuyen_mai
 
-	return khuyen_mai._hop_doi_tuong(km, khach, sdt)
+	return khuyen_mai._hop_doi_tuong(km, khach, sdt, v)
 
 
 def _huy_voucher(ma, ly_do):
@@ -1743,6 +1818,17 @@ def _la_doi_chung(c, kb, row):
 	return False
 
 
+# v1287: khách sỉ đứng ngoài điểm, hạng, quà của khách lẻ. Vẫn nhận mã đền bù (kiểu co_san), tin hoàn điểm đã trừ và lời mời đặt Tết.
+TIN_KHACH_SI = ("hoan_diem", "dat_som_tet")
+
+
+def _cai_dich_danh(c):
+	"""Kịch bản phát mã gắn chương trình cài riêng cho nhóm hay tên khách thì khách sỉ được chọn vẫn nhận tin."""
+	from vagabond import khuyen_mai
+
+	return khuyen_mai.cai_dich_danh(_doc_ctkm(c.get("ctkm")))
+
+
 def _gui_mot(c, row):
 	"""Gửi một dòng chờ. Trả mã lỗi Zalo (0 là được, None là lỗi riêng dòng
 	đã ghi sổ không cần dừng lượt)."""
@@ -1751,6 +1837,9 @@ def _gui_mot(c, row):
 	kh = _ho_so(row.khach)
 	if not kh["sdt84"]:
 		_xong(row.name, TT_BO, "Khách chưa có số điện thoại.")
+		return None
+	if kh.get("si") and kb.get("kieu") != "co_san" and ma_kb not in TIN_KHACH_SI and not (kb["km"] and _cai_dich_danh(c)):
+		_xong(row.name, TT_BO, "Khách sỉ không nhận tin điểm, quà của khách lẻ.")
 		return None
 	ma_v = None
 	ma_huy = None  # chỉ huỷ mã do chính lượt này phát, không huỷ mã Ví quà đã có
@@ -1790,7 +1879,7 @@ def _gui_mot(c, row):
 			return None
 		# Codex PR 548 c02f2be: mã có sẵn cũng phải đúng đối tượng của chương
 		# trình, không thì quầy (khuyen_mai.tinh) từ chối mã đã hứa.
-		ok_dt, ly_dt = _hop_doi_tuong(km, row.khach, kh["sdt84"])
+		ok_dt, ly_dt = _hop_doi_tuong(km, row.khach, kh["sdt84"], v)
 		if not ok_dt:
 			_xong(row.name, TT_BO, "Khách không thuộc đối tượng của chương trình ưu đãi: %s." % ly_dt)
 			return None
@@ -1856,7 +1945,7 @@ def _gui_mot(c, row):
 		gt = {"ten_khach": kh["ten"], "ten_uu_dai": ten_ud, "dieu_kien": dk, "han_dung": ngay_vn(han), "ma_voucher": ma_v}
 	else:
 		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem, "bao_diem": _gia_tri_bao_diem,
-			"nhac_sinh_nhat": _gia_tri_nhac_sinh_nhat, "dat_som_tet": _gia_tri_dat_som_tet}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
+			"nhac_sinh_nhat": _gia_tri_nhac_sinh_nhat, "them_ngay_sinh": _gia_tri_them_ngay_sinh, "dat_som_tet": _gia_tri_dat_som_tet}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
 		if loi:
 			_xong(row.name, TT_BO, loi)
 			return None
@@ -1914,12 +2003,13 @@ def _gui_mot(c, row):
 def _bao_mau_loi(kb, c, cau):
 	"""Báo Marketing: tin của kịch bản bị Zalo từ chối vì dữ liệu không khớp
 	mẫu. Một lần mỗi ngày mỗi kịch bản; lỗi gửi báo không làm hỏng lượt."""
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nguoi_giu
 
 	try:
 		kenh_zalo.bao_hoac_ghi_loi("canh_bao", "ban_hang", "Tin Zalo cho khách đang dừng: " + cat(kb["ten"], 60),
 			["Mẫu %s: %s" % (c.get("ma_mau") or "", cau), "Tin để chờ, không mất. Báo kỹ thuật sửa, hoặc đổi mẫu đúng ở màn Tin Zalo tự động."],
-			khoa="zalo_mau_loi:%s:%s" % (kb["ma"], _bay_gio().date().isoformat()), ma_tin="mkt_zalo_mau_loi")
+			khoa="zalo_mau_loi:%s:%s" % (kb["ma"], _bay_gio().date().isoformat()), ma_tin="mkt_zalo_mau_loi",
+			nguoi_giu=nguoi_giu.nhom_marketing())
 		frappe.db.commit()
 	except Exception:
 		frappe.log_error(title="Vagabond: báo lỗi mẫu tin Zalo", message=frappe.get_traceback())
@@ -2027,7 +2117,11 @@ def chay_tu_dong():
 			continue
 		ham = globals()[QUET_THEO_NGAY[ma]]
 		c = _cau_hinh(ma) or {}
-		if not int(c.get("bat") or 0) or str(c.get("quet_ngay") or "") == str(luc.date()):
+		# v1220: nhắc sinh nhật có nấc Mô phỏng (tắt mà vẫn quét, không gửi), và quét từ giờ gửi vì phải xem bánh còn nhận trong ngày.
+		sn = ma == "nhac_sinh_nhat"
+		if not (int(c.get("bat") or 0) or (sn and int(c.get("mo_phong") or 0))) or str(c.get("quet_ngay") or "") == str(luc.date()):
+			continue
+		if sn and not trong_gio(luc, c.get("gio_tu"), c.get("gio_den")):
 			continue
 		try:
 			ham(luc.date())
@@ -2203,8 +2297,8 @@ def _so_bao_cao_tuan(luc):
 
 
 def bao_cao_tuan():
-	"""Nhịp thứ Hai 09:07: gửi nhóm Marketing (mã tin mkt_bao_cao_uu_dai)."""
-	from vagabond import kenh_zalo
+	"""Nhịp thứ Hai 09:07: gửi từng người Marketing (mã tin mkt_bao_cao_uu_dai)."""
+	from vagabond import kenh_zalo, nguoi_giu
 
 	luc = _bay_gio()
 	try:
@@ -2213,7 +2307,8 @@ def bao_cao_tuan():
 		frappe.log_error(title="Vagabond: báo cáo ưu đãi Zalo tuần", message=frappe.get_traceback())
 		return None
 	kenh_zalo.bao_hoac_ghi_loi("ban_tin", "ban_hang", "Báo cáo ưu đãi Zalo tuần %s" % ngay_vn(luc.date()),
-		khoa="bao_cao_uu_dai:%s" % luc.date().isoformat(), ma_tin="mkt_bao_cao_uu_dai", noi_dung=tin)
+		khoa="bao_cao_uu_dai:%s" % luc.date().isoformat(), ma_tin="mkt_bao_cao_uu_dai", noi_dung=tin,
+		nguoi_giu=nguoi_giu.nhom_marketing())
 	frappe.db.commit()
 	return tin
 
@@ -2221,7 +2316,7 @@ def bao_cao_tuan():
 # ================================================================ màn hình
 
 DUOC_SUA = ("bat", "ma_mau", "so_ngay", "nhac_lai_ngay", "ctkm", "han_ngay", "ten_uu_dai", "dieu_kien", "tran_ngay", "gio_tu", "gio_den",
-	"doi_chung")
+	"doi_chung", "cac_moc", "mo_phong")
 
 
 def _quyen(xem=True):
@@ -2243,6 +2338,11 @@ def _the(c, dem, hom_nay=None):
 		han, ly = ctkm_phat_duoc(km, hom_nay, c.get("han_ngay"))
 		if not han:
 			duoc, ly_do = False, ly
+	sn = None
+	if c["ma"] == "nhac_sinh_nhat":
+		from vagabond import nhac_sinh_nhat
+
+		sn = nhac_sinh_nhat.cho_the(c)
 	return {
 		"ma": c["ma"], "ten": kb.get("ten"), "giai_thich": kb.get("giai_thich"), "km": kb.get("km"),
 		"bat": int(c.get("bat") or 0), "san_sang": 1 if duoc else 0, "ly_do": ly_do,
@@ -2253,7 +2353,7 @@ def _the(c, dem, hom_nay=None):
 		# v645: chữ ô số ngày theo từng kịch bản (màn không tự đoán theo mã), mã
 		# có sẵn thì không chọn chương trình phát mã, và % nhóm đối chứng.
 		"kieu": kb.get("kieu") or "", "nhan_ngay": kb.get("nhan_ngay") or "", "goi_y_ngay": kb.get("goi_y_ngay") or "",
-		"nhan_nhac": kb.get("nhan_nhac") or "", "do_hieu_qua": 1 if kb.get("doi_chung") else 0,
+		"nhan_nhac": kb.get("nhan_nhac") or "", "do_hieu_qua": 1 if kb.get("doi_chung") or sn else 0,
 		"doi_chung": so_nguyen(c.get("doi_chung"), kb.get("doi_chung") or 0),
 		"han_ngay": c.get("han_ngay"), "ten_uu_dai": c.get("ten_uu_dai") or "", "dieu_kien": c.get("dieu_kien") or "",
 		"tran_ngay": c.get("tran_ngay"), "gio_tu": c.get("gio_tu"), "gio_den": c.get("gio_den"),
@@ -2261,15 +2361,24 @@ def _the(c, dem, hom_nay=None):
 		"can_ctkm": 1 if can_ctkm else 0, "muc_giam": mo_ta_muc_giam(km),
 		"cau_bat": cau_bat_kich_ban(kb, c),
 		"ten_ctkm": ((km or {}).get("ten") or (km or {}).get("name") or "") if km else "",
+		"sinh_nhat": sn,
 	}
 
 
 @frappe.whitelist()
 def ds_kich_ban():
 	"""Màn Tin Zalo tự động: ba thẻ kịch bản, số đếm, hạn mức Zalo."""
-	_quyen()
-	_dam_bao()
-	frappe.db.commit()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMZL", lambda: _quyen())
+	return _doc_kich_ban()
+
+
+def _doc_kich_ban():
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	hieu_luc = doc_chinh_sach_hieu_luc() is not None
+	if not hieu_luc:
+		_dam_bao()
+		frappe.db.commit()
 	luc = _bay_gio()
 	dau = luc.replace(hour=0, minute=0, second=0, microsecond=0)
 	dem = {}
@@ -2282,7 +2391,12 @@ def ds_kich_ban():
 		d["hom_nay"][r.trang_thai] = int(r.hn or 0)
 		d["ba_muoi"][r.trang_thai] = int(r.n or 0)
 		d["phi"] += float(r.phi or 0)
-	ds = [_the(_cau_hinh(k["ma"]), dem, luc.date()) for k in KICH_BAN]
+	ds = []
+	for k in KICH_BAN:
+		c = _cau_hinh(k["ma"])
+		if c is None and hieu_luc:
+			c = dict(MAC_DINH, ma=k["ma"], bat=0)
+		ds.append(_the(c, dem, luc.date()))
 	ctkm = []
 	for km in frappe.get_all("Vagabond CTKM", filters={"cach_ma": "Ma dung mot lan", "bat": 1}, fields=COT_CTKM,
 			order_by="modified desc", limit_page_length=200):
@@ -2321,7 +2435,16 @@ def luu_kich_ban(ma=None, dat=None):
 		if k not in dat:
 			continue
 		x = dat.get(k)
-		if k in ("bat",):
+		if k == "cac_moc":
+			if ma != "nhac_sinh_nhat":
+				continue
+			from vagabond import nhac_sinh_nhat_thuan as nsn
+
+			moc, loi = nsn.doc_moc(x)
+			if loi:
+				frappe.throw(loi)
+			v[k] = nsn.viet_moc(moc)
+		elif k in ("bat", "mo_phong"):
 			v[k] = 1 if str(x).lower() in ("1", "true") else 0
 		elif k in ("so_ngay", "nhac_lai_ngay", "han_ngay", "tran_ngay", "gio_tu", "gio_den"):
 			v[k] = so_nguyen(x, cu.get(k) or 0)
@@ -2344,6 +2467,10 @@ def luu_kich_ban(ma=None, dat=None):
 		v["gio_tu"], v["gio_den"] = gio_hop_le(v.get("gio_tu", cu.get("gio_tu")), v.get("gio_den", cu.get("gio_den")))
 	if v.get("bat") and not int(cu.get("bat") or 0):
 		v["bat_luc"] = _bay_gio()
+	if v.get("bat"):
+		v["mo_phong"] = 0
+	if ma == "nhac_sinh_nhat" and any(k in v and str(v[k]) != str(cu.get(k) or 0) for k in ("bat", "mo_phong", "cac_moc")):
+		v["quet_ngay"] = None  # đổi nấc hay đổi mốc thì quét lại trong ngày, khoá từng tin chống trùng
 	doi_mau = "ma_mau" in v and v["ma_mau"] != (cu.get("ma_mau") or "")
 	if doi_mau:
 		v.update(xoa_kiem_mau())
@@ -2352,7 +2479,7 @@ def luu_kich_ban(ma=None, dat=None):
 	if doi_mau:
 		kiem_mau(ma)
 		frappe.db.commit()
-	return ds_kich_ban()
+	return _doc_kich_ban()
 
 
 @frappe.whitelist()
@@ -2364,7 +2491,7 @@ def kiem_mau_zalo(ma=None):
 	_dam_bao()
 	kiem_mau(ma)
 	frappe.db.commit()
-	return ds_kich_ban()
+	return _doc_kich_ban()
 
 
 def dk_loc_tin(ma, ky, tu, den, hom_nay):
@@ -2390,11 +2517,15 @@ def ds_tin(ma=None, trang_thai="", bat_dau=0, tim="", ky="", tu="", den=""):
 	"""Các tin gần nhất của một kịch bản, mới nhất trước, mỗi trang 50.
 	Tìm chữ và lọc ngày làm ở máy chủ trước phân trang, ra cả dòng chưa tải
 	(Codex PR #517 vòng 2, 6); kèm số đếm từng trạng thái trong phạm vi lọc."""
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMZL", lambda: _quyen())
 	pham_vi = dk_loc_tin(ma, ky, tu, den, _bay_gio().date())
 	loc = list(pham_vi)
-	if trang_thai in TT_TIN:
-		loc.append(["trang_thai", "=", trang_thai])
+	from vagabond.bo_loc_luu import tri, tri_sach
+
+	tru, chon = tri(tri_sach(trang_thai, TT_TIN))
+	if chon:
+		loc.append(["trang_thai", "not in" if tru else "in", chon])
 	them = {}
 	dk = dk_tim_tin(tim, _khach_khop(tim))
 	if dk:
@@ -2415,6 +2546,10 @@ def ds_tin(ma=None, trang_thai="", bat_dau=0, tim="", ky="", tu="", den=""):
 	ds = [{"kich_ban": r.kich_ban, "khach": r.khach, "ten_khach": r.ten_khach or ten.get(r.khach) or r.khach,
 		"sdt": che_sdt(r.sdt), "hoa_don": r.hoa_don or "", "voucher": r.voucher or "", "trang_thai": r.trang_thai,
 		"loi": r.loi or "", "luc": str(r.luc_gui or r.creation)} for r in rows[:50]]
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	if doc_chinh_sach_hieu_luc() is not None:
+		for d, r in zip(ds, rows):
+			d['name'] = r.name
 	return {"ds": ds, "con_nua": 1 if len(rows) > 50 else 0, "dem": dem}
 
 
@@ -2423,7 +2558,7 @@ MAU_THU = {
 	"diem_tich": "9.000", "tong_diem": "25.400", "hang": "EXPLORER", "ten_uu_dai": "Giảm 10%",
 	"dieu_kien": "Dùng 1 lần cho 1 hoá đơn", "han_dung": "30/11/2026", "ma_voucher": "THUTHU",
 	"diem_het_han": "12.000", "ngay_het_han": "31/01/2027", "diem_hoan": "20.000", "ma_don": "DW-2611-00123",
-	"ma_khach": "KH-THU-0001",
+	"ma_khach": "KH-THU-0001", "ten_dip": "Sinh nhật", "ngay_sinh_nhat": "12/11/2026", "so_ngay_con": "14", "ngay_nhan": "12/11/2026", "goi_y_banh": "Bánh thử A, Bánh thử B",
 }
 
 

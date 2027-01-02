@@ -40,15 +40,16 @@ def _():
 	la("ngoài cửa sổ ngày bị loại", K.ung_vien_chon("grabfood", 5503254, "2026-11-18", "2026-11-22", gd), [])
 
 
-@ca("v673 không có khoản cùng số: được chọn khoản đúng mẫu đối tác để báo lệch; nguồn không mẫu (Shinhan) thì không")
+@ca("v673 không có khoản cùng số: được chọn khoản đúng mẫu đối tác để báo lệch; Shinhan (một đợt nhiều khoản) thì không")
 def _():
 	gd = [_g("BT-1", 5400000, GRAB % "NVHTN"), _g("BT-2", 5300000, GRAB % "NVHTN"), _g("BT-9", 999, "KHAC")]
 	la("Grab: hai khoản đúng mẫu", [g["name"] for g in K.ung_vien_chon(
 		"grabfood", 5503254, "2026-11-15", "2026-11-22", gd)], ["BT-1", "BT-2"])
-	la("Shinhan không mẫu nội dung, khác số: không có gì để chọn",
-		K.ung_vien_chon("shinhan_ngay", 5503254, "2026-11-15", "2026-11-22", gd), [])
+	sh = [_g("BT-9", 999, "Shinhan thanh toan cho MID 1000000001 ngay 16/11/2026")]
+	la("Shinhan một đợt nhiều khoản, khác số: không có gì để chọn",
+		K.ung_vien_chon("shinhan_ngay", 5503254, "2026-11-15", "2026-11-22", gd + sh), [])
 	la("Shinhan cùng số thì chọn được", [g["name"] for g in K.ung_vien_chon(
-		"shinhan_ngay", 999, "2026-11-15", "2026-11-22", gd)], ["BT-9"])
+		"shinhan_ngay", 999, "2026-11-15", "2026-11-22", sh)], ["BT-9"])
 
 
 @ca("v673 kết quả chọn: cùng số là Đã thấy, khác số là Lệch có số chênh; còn hợp lệ theo đủ luật ứng viên")
@@ -135,7 +136,7 @@ class Kho:
 			p(V, "_ghi_them", self.ghi_them)
 			p(V, "khoa_doi_chieu", self._khoa)
 			p(V, "_chan_cong_ty", lambda c: None)
-			p(V, "chi_tiet", lambda name: dict(trang_thai_tien=self.nguon[name]["trang_thai_tien"]))
+			p(V, "_doc_chi_tiet", lambda name: dict(trang_thai_tien=self.nguon[name]["trang_thai_tien"]))
 			p(T, "kiem_xac_nhan", lambda name: self.kiem_xn.append(name))
 			p(T, "la_giam_doc", lambda: "Giám đốc" in self.vai)
 			return ham(*a, **kw)

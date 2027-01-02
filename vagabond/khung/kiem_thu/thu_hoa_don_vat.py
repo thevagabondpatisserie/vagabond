@@ -256,7 +256,7 @@ def _():
 	# qua man nhap nao. Va duong tu xuat hoa don luc 23h30 doc thang truong
 	# da luu nen khong di qua cua nhap nao ca.
 	bh = _doc("ban_hang.py")
-	la("số lần gọi chốt chặn", bh.count("hoa_don_vat.thieu_ten_rieng("), 6)
+	la("số lần gọi chốt chặn", bh.count("hoa_don_vat.thieu_ten_rieng("), 7)
 	for ham in ("luu_xhd", "xhd_khach_luu"):
 		khuc = bh.split("def %s(" % ham)[1].split("\n@frappe.whitelist()")[0]
 		dung("%s có chặn tên cụt" % ham, "hoa_don_vat.thieu_ten_rieng(" in khuc)

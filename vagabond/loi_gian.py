@@ -23,10 +23,16 @@ TIEN_TO_GIAN = (
 	"hop_thu_khach: chưa lấy được tên khách",
 	"pancake_tin: chưa lấy được tin",
 	"pancake_tin: lỗi xử lý tin",
+	"doi_chieu_tin:",
 	"ban_hang: lech tong don Pancake",
 	"ban_hang tu ghi so",
 	"Don web: chua gui duoc su kien Meta",
 	"Vagabond: Pancake chan the don web",
+	"chi_phi_ai: có lượt gọi chưa ghi vào sổ",
+	"Zalo giám đốc: chưa",
+	"thong_bao: gui that bai",
+	"zalo_phat_hanh: khong doc duoc ban tin",
+	"van_don: đơn cũ không đọc được từ sổ đơn",
 )
 # Ô method của Error Log là Data 140 ký tự: so và ghi cùng một chuỗi đã cắt.
 DAI_TIEU_DE = 140

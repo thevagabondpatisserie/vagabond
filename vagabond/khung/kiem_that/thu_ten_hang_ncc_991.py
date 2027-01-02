@@ -14,7 +14,7 @@ import uuid
 import frappe
 from frappe.utils import add_days, flt, today
 
-from vagabond import doi_chieu_mua, gom_mua, ten_hang_ncc
+from vagabond import dac_diem_hang, doi_chieu_mua, gom_mua, gop_dong_mua, ten_hang_ncc
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_ma_cap_so import _nhom_hang
@@ -82,14 +82,19 @@ def _hai_nha():
 	don = _chot(w)
 	la("nhà của nhóm trước", [d.supplier for d in don], [w.a, w.b])
 	la("đơn A", _dong(don[0]), [(X, 4, 1000, 100000)])
-	la("đơn B rải lên hai dòng yêu cầu", _dong(don[1]), [(Y, 2, 500, 60000), (Y, 2, 500, 60000)])
+	# v1148: cùng món, hãng, giá, kho thì một dòng, phần của từng dòng yêu cầu nằm trong ô gộp.
+	la("đơn B một dòng cho hai dòng yêu cầu", _dong(don[1]), [(Y, 4, 500, 60000)])
+	la("phần từng dòng yêu cầu", sorted((t, sl) for t, _p, sl in gop_dong_mua.doc_o(don[1].items[0].get(gop_dong_mua.O_GOP))),
+		sorted([(w.yc.items[0].name, 1000.0), (w.yc.items[1].name, 1000.0)]))
 	dung("mô tả gửi nhà cung cấp có tên hàng", X in (don[0].items[0].description or ""))
 	mau = _luu(frappe.get_doc({"doctype": "Print Format", "name": "KT991 " + uuid.uuid4().hex[:8], "doc_type": "Purchase Order",
 		"standard": "No", "custom_format": 1, "print_format_type": "Jinja",
 		"html": "{% for row in doc.items %}<table><tr><td>{{ row.item_name }}</td></tr></table>{% endfor %}"}))
 	la("chèn vào mẫu in, lần hai không đổi", (ten_hang_ncc.them_vao_mau_in(mau.name), ten_hang_ncc.them_vao_mau_in(mau.name)), (1, 0))
 	html = frappe.db.get_value("Print Format", mau.name, "html")
-	dung("bản in thật có tên hàng", ("<b>%s</b>" % X) in frappe.render_template(html, {"doc": don[0]}))
+	# v1183: bản in ghi từng dòng Nhãn hiệu, Xuất xứ, Quy cách thay cho tên dài.
+	in_ra, dong_in = frappe.render_template(html, {"doc": don[0]}), dac_diem_hang.doc(don[0].items[0].get(dac_diem_hang.O))
+	dung("bản in thật có đủ dòng dưới tên món: " + in_ra, bool(dong_in) and all("%s:</span> %s" % x in in_ra for x in dong_in))
 	w.yc.reload()
 	la("yêu cầu mua đã đặt đủ", [flt(d.ordered_qty) for d in w.yc.items], [5000, 1000])
 	la("không còn chờ gom", gom_mua.dong_cho_gom([w.mon]), [])

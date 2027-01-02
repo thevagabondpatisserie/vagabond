@@ -72,11 +72,18 @@ def _():
         dung('Có thể bán 0 thì hết','còn 0' in g.kiem_va_giu([{'variation_id':'A','quantity':1}],'2026-10-15')[0][0])
 
 
-@ca('#476 giữ tồn: không ngày hoặc xa hơn 3 ngày tới (v675) không khoá và không cảnh báo giả')
+@ca('#476 giữ tồn: không có ngày nhận thì không khoá, không cảnh báo; v1096 xa hơn 3 ngày tới khi chưa mở ngày xa thì bánh đặt trước hết chỗ, món khác không cảnh báo giả')
 def _():
     with patch.object(g,'frappe',D()),patch.object(g,'hom_nay',lambda:date(2026,10,14)):
-        for ngay in ('',None,'2026-10-18','2026-10-20'):
+        for ngay in ('',None):
             la('không áp',g.kiem_va_giu([{'variation_id':'A','quantity':1}],ngay),([],None))
+    # Trước v1096 cửa này bỏ qua ngày xa, chỉ cửa ngoài chặn. Nay xét lại dưới khoá (Codex #1078).
+    for ngay in ('2026-10-18','2026-10-20'):
+        f,vet=moi([],ton=9,btp=9)
+        with patch.object(g,'frappe',f),patch.object(g,'hom_nay',lambda:date(2026,10,14)):
+            dung('bánh đặt trước: hết chỗ ngày xa','còn 0' in g.kiem_va_giu([{'variation_id':'A','quantity':1}],ngay)[0][0])
+            la('món không có trên bảng BTP: không áp',g.kiem_va_giu([{'variation_id':'NEN','quantity':1}],ngay),([],None))
+        dung('có khoá chung','tabSingles' in vet[0])
 
 
 @ca('v675, v677 giữ tồn ngày kia: theo BTP sẵn, trừ đơn web chưa đếm của cả ba ngày tới (cùng ăn vào BTP sẵn), không trừ đơn ngày khác')

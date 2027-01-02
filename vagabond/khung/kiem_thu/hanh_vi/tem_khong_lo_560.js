@@ -103,9 +103,9 @@ function moiTruong() {
   function hai(n) { return (n < 10 ? '0' : '') + n; }
   m.ctx.ymdOf = function (d) { return d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate()); };
   m.ctx.hmOf = function (d) { return hai(d.getHours()) + ':' + hai(d.getMinutes()) + ':00'; };
-  m.ctx.mfgBqText = function () { return 'BẢO QUẢN MÁT 0 - 5°C'; };
+  m.ctx.mfgBqText = function () { return 'BẢO QUẢN TỦ MÁT 2 - 4°C'; };
   m.ctx.S = { stack: [] };
-  var traLoi = { luc: '2026-10-03 08:00:00', bao_quan: 'BẢO QUẢN MÁT 8 - 12°C' };
+  var traLoi = { luc: '2026-10-03 08:00:00', bao_quan: 'BẢO QUẢN TỦ MÁT 8 - 12°C' };
   m.ctx.api = async function (mm, p) { m.ghi.api.push([mm, p]); return mm === 'vagabond.tem_lenh.xem_tem' ? traLoi : {}; };
   function hoi() { return m.ghi.api.filter(function (c) { return c[0] === 'vagabond.tem_lenh.xem_tem'; }).map(function (c) { return c[1]; }); }
   vm.runInContext("mfgL = { batch: '', lenh: 'WO-9', item: 'TP001', name: 'Bánh', qty: 1, meta: { custom_han_dung_gio: 4, custom_dieu_kien_bao_quan: 'Chill' } };", m.ctx);
@@ -115,7 +115,7 @@ function moiTruong() {
   await new Promise(function (r) { setTimeout(r, 0); });
   assert(m.ghi.body.indexOf('<b>NSX</b> 2026-10-03 08:00') >= 0, 'NSX theo gio lenh xong: ' + m.ghi.body);
   assert(m.ghi.body.indexOf('<b>HSD</b> 2026-10-03 12:00') >= 0, 'HSD = gio lenh xong + 4 gio: ' + m.ghi.body);
-  assert(m.ghi.body.indexOf('MÁT 8 - 12°C') >= 0 && m.ghi.body.indexOf('0 - 5°C') < 0, 'bao quan cung nguon trang in: ' + m.ghi.body);
+  assert(m.ghi.body.indexOf('TỦ MÁT 8 - 12°C') >= 0 && m.ghi.body.indexOf('2 - 4°C') < 0, 'bao quan cung nguon trang in: ' + m.ghi.body);
   assert.strictEqual(hoi().length, 1, 've lai khong hoi lan hai');
   // 5b. In truoc phan con lai cua lenh (pre): bao may chu truoc=1, link in cung truoc=1
   m.ghi.api = []; m.ghi.in = [];

@@ -27,6 +27,7 @@ function mdkGom(ds) {
 }
 
 async function scrMonDiKem() {
+  if (qvChan('MONDK', 'Marketing')) return;
   var tieuDe = 'Món đi kèm';
   if (MDK.phan === 'muc') return mdkMucGiu(tieuDe);
   if (MDK.phan === 'kq') return mdkKetQua(tieuDe);
@@ -34,9 +35,10 @@ async function scrMonDiKem() {
   /* Đổi chip, gõ tìm liên tiếp: lượt trả lời cũ đến muộn không được vẽ đè lượt mới. */
   var luot = MDK.luot = (MDK.luot || 0) + 1, dl;
   try { dl = await api(MDK_P + 'man_hinh', { trang_thai: MDK.tt, tim: MDK.tim }); }
-  catch (e) { if (luot !== MDK.luot) return; return frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div></div>'); }
+  catch (e) { if (luot !== MDK.luot) return; if (qvLoi(e, 'Món đi kèm')) return; return frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div></div>'); }
   if (luot !== MDK.luot) return;
   MDK.dl = dl;
+  if (qvHieuLuc() && !dl.sua_cai_dat && MDK.phan === 'cd') MDK.phan = 'cap';
   if (MDK.phan === 'cd') return mdkCaiDat(tieuDe, dl.cai_dat || {});
   return mdkVeCap(tieuDe, dl);
 }
@@ -47,24 +49,24 @@ function mdkVeCap(tieuDe, dl) {
   var nhom = mdkGom(dl.cap);
   var html = mdkPhan() +
     '<div style="font-size:13.5px;color:#667085;margin:10px 2px 6px">Web chỉ dùng cặp Đã duyệt. Món chưa có cặp duyệt thì web gợi ý theo nhóm, câu chung ở Cài đặt.</div>' +
-    '<div style="padding-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + MDK_TT.map(function (x) { return mdkChip('data-mdktt', x[0], x[1], MDK.tt === x[0], dem[x[0]] || 0); }).join('') + '</div>' }]) + '</div>' +
+    '<div style="padding-bottom:9px">' + locGon([{ ten: 'Trạng thái', tap: MDK.tt, html: '<div class="chips">' + MDK_TT.map(function (x) { return mdkChip('data-mdktt', x[0], x[1], MDK.tt === x[0], dem[x[0]] || 0); }).join('') + '</div>' }]) + '</div>' +
     '<input id="mdkTim" type="search" value="' + h(MDK.tim) + '" placeholder="Tìm món gốc, món gợi ý, câu lý do" style="width:100%;box-sizing:border-box;min-height:48px;border:1px solid #d0d5dd;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;margin-bottom:8px">' +
     (nhom.length ? nhom.map(function (g) {
       var tatCa = g.ds.every(function (c) { return MDK.chon[c.name]; });
       return '<div class="card" style="padding:8px 12px"><div style="display:flex;align-items:center;gap:8px;min-height:44px">' +
         '<b style="flex:1;min-width:0;font-size:15px;text-transform:capitalize">' + h(g.goc) + '</b>' +
-        '<button type="button" data-mdkchonnhom="' + h(g.goc) + '" style="min-height:44px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:#0B7C93;padding:0 6px">' + (tatCa ? 'Bỏ chọn' : 'Chọn cả món') + '</button></div>' +
+        (qvGhi(coQuyenMonDiKem()) ? '<button type="button" data-mdkchonnhom="' + h(g.goc) + '" style="min-height:44px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:#0B7C93;padding:0 6px">' + (tatCa ? 'Bỏ chọn' : 'Chọn cả món') + '</button>' : '') + '</div>' +
         g.ds.map(function (c) {
           return '<div style="display:flex;gap:10px;align-items:center;border-top:1px solid #f2f4f7;min-height:56px">' +
-            '<button type="button" role="checkbox" aria-checked="' + (MDK.chon[c.name] ? 'true' : 'false') + '" data-mdkchon="' + h(c.name) + '" aria-label="Chọn dòng ' + h(c.ten_goi_y || c.mon_goi_y) + '" style="flex:0 0 44px;width:44px;height:44px;border:0;background:none;padding:0;font-size:22px">' + (MDK.chon[c.name] ? '☑️' : '⬜') + '</button>' +
+            (qvGhi(coQuyenMonDiKem()) ? '<button type="button" role="checkbox" aria-checked="' + (MDK.chon[c.name] ? 'true' : 'false') + '" data-mdkchon="' + h(c.name) + '" aria-label="Chọn dòng ' + h(c.ten_goi_y || c.mon_goi_y) + '" style="flex:0 0 44px;width:44px;height:44px;border:0;background:none;padding:0;font-size:22px">' + (MDK.chon[c.name] ? '☑️' : '⬜') + '</button>' : '') +
             anhMon(c.anh_goi_y) +
-            '<button type="button" data-mdksua="' + h(c.name) + '" style="flex:1;min-width:0;min-height:52px;border:0;background:none;font:inherit;text-align:left;padding:6px 0">' +
+            '<button type="button" ' + (qvGhi(coQuyenMonDiKem()) ? 'data-mdksua="' + h(c.name) + '"' : 'disabled') + ' style="flex:1;min-width:0;min-height:52px;border:0;background:none;font:inherit;text-align:left;padding:6px 0">' +
             '<span style="display:block;font-size:15px;font-weight:700">' + h(c.ten_goi_y || c.mon_goi_y) + '</span>' +
             '<span style="display:block;font-size:13.5px;color:#0B7C93">' + h(c.ly_do_vn || 'Chưa có câu lý do') + '</span>' +
             (mdkGhim(c) ? '<span style="display:block;font-size:13px;color:#667085">' + mdkGhim(c) + '</span>' : '') + '</button></div>';
         }).join('') + '</div>';
     }).join('') : '<div class="emp"><div class="e1">🍰</div><div>Không có cặp nào ở mục này.</div></div>');
-  var chan = chon.length ? '<div style="display:flex;gap:8px">' +
+  var chan = !qvGhi(coQuyenMonDiKem()) ? '' : chon.length ? '<div style="display:flex;gap:8px">' +
     (MDK.tt !== 'Đã duyệt' ? '<button class="btn" data-mdkdoi="Đã duyệt" style="margin:0;flex:1.4">Duyệt ' + chon.length + ' dòng</button>' : '') +
     (MDK.tt !== 'Bỏ' ? '<button class="btn gh" data-mdkdoi="Bỏ" style="margin:0;flex:1">Bỏ ' + chon.length + ' dòng</button>' : '') +
     (MDK.tt !== 'Nháp' ? '<button class="btn gh" data-mdkdoi="Nháp" style="margin:0;flex:1">Về nháp</button>' : '') + '</div>'
@@ -102,6 +104,7 @@ function mdkVeCap(tieuDe, dl) {
 function mdkPhan() {
   return '<div role="tablist" style="display:flex;background:#eef0f5;border-radius:12px;padding:3px;gap:3px">' +
     [['cap', 'Cặp gợi ý'], ['muc', 'Mức giữ'], ['kq', 'Kết quả'], ['cd', 'Cài đặt']].map(function (x) {
+      if (x[0] === 'cd' && !qvGhi(coQuyenMonDiKem())) return '';
       var on = MDK.phan === x[0];
       return '<button role="tab" aria-selected="' + on + '" data-mdkphan="' + x[0] + '" style="flex:1;min-height:44px;border:0;border-radius:10px;font:inherit;font-size:14px;font-weight:' +
         (on ? 800 : 600) + ';background:' + (on ? '#fff' : 'transparent') + ';color:' + (on ? '#05323C' : '#667085') + '">' + x[1] + '</button>';
@@ -183,7 +186,7 @@ function mdkSua(c) {
 async function mdkMucGiu(tieuDe) {
   frame(tieuDe, mdkPhan() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc tồn bếp...</div></div>');
   var luot = MDK.luot = (MDK.luot || 0) + 1, dl;
-  try { dl = await api(MDK_P + 'duoi_muc_giu'); } catch (e) { dl = { loi: errMsg(e), mon: [] }; }
+  try { dl = await api(MDK_P + 'duoi_muc_giu'); } catch (e) { if (qvLoi(e, 'Món đi kèm')) return; dl = { loi: errMsg(e), mon: [] }; }
   if (luot !== MDK.luot) return;
   var html = mdkPhan() + '<div style="font-size:13.5px;color:#667085;margin:10px 2px">Bánh khô có Mức giữ tại bếp cho đơn web. Phiếu chuyển ra cửa hàng làm tồn bếp xuống dưới mức thì hệ thống cảnh báo, không chặn. Đặt mức ở dòng dưới cùng.</div>' +
     (dl.loi ? '<div class="emp"><div class="e1">⚠️</div><div>' + h(dl.loi) + '</div></div>' :
@@ -191,10 +194,10 @@ async function mdkMucGiu(tieuDe) {
         return '<div style="display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid #f2f4f7">' + anhMon(m.anh) + '<div style="flex:1;min-width:0"><b style="font-size:15px">' + h(m.ten) + '</b>' +
           '<div style="font-size:13.5px;color:#b42318">Tồn bếp ' + money(m.ton) + ', mức giữ ' + money(m.muc) + '</div></div></div>';
       }).join('') + '</div>' : '<div class="emp"><div class="e1">✅</div><div>' + (dl.co_muc ? 'Không món nào dưới mức giữ.' : 'Chưa món nào có mức giữ.') + '</div></div>')) +
-    '<div class="card" style="padding:10px 12px"><b style="font-size:15px">Đặt mức giữ cho một món</b>' +
+    (qvGhi(dl.sua_muc) ? '<div class="card" style="padding:10px 12px"><b style="font-size:15px">Đặt mức giữ cho một món</b>' +
     '<div id="mdkMucChon">' + mdkNutChon('data-mdkmucchon="1"', '', MDK.mucTen || '', '', MDK.mucTen ? (MDK.mucAnh || '') : undefined) + '</div>' +
-    '<input id="mdkMucSo" type="number" min="0" placeholder="Số giữ, 0 là bỏ giữ" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:8px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px">' +
-    '<button class="btn" id="mdkMucLuu" style="margin:10px 0 0">Lưu mức giữ</button></div>';
+    '<input id="mdkMucSo" type="text" data-oso="1" min="0" placeholder="Số giữ, 0 là bỏ giữ" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:8px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px">' +
+    '<button class="btn" id="mdkMucLuu" style="margin:10px 0 0">Lưu mức giữ</button></div>' : '');
   var b = frame(tieuDe, html);
   mdkNghePhan(b);
   var nc = document.getElementById('mdkMucChon');
@@ -216,7 +219,7 @@ async function mdkMucGiu(tieuDe) {
 async function mdkKetQua(tieuDe) {
   frame(tieuDe, mdkPhan() + '<div class="emp"><div class="e1">⏳</div><div>Đang tính...</div></div>');
   var luot = MDK.luot = (MDK.luot || 0) + 1, r;
-  try { r = await api(MDK_P + 'bao_cao_goi_y', { ngay: 30 }); } catch (e) { r = { loi: errMsg(e) }; }
+  try { r = await api(MDK_P + 'bao_cao_goi_y', { ngay: 30 }); } catch (e) { if (qvLoi(e, 'Món đi kèm')) return; r = { loi: errMsg(e) }; }
   if (luot !== MDK.luot) return;
   var o = function (so, chu) { return '<div style="flex:1;min-width:0;padding:6px"><b style="font-size:22px">' + so + '</b><div style="font-size:13px;color:#667085">' + chu + '</div></div>'; };
   var html = mdkPhan() + (r.loi ? '<div class="emp"><div class="e1">⚠️</div><div>' + h(r.loi) + '</div></div>' :
@@ -237,7 +240,7 @@ function mdkCaiDat(tieuDe, cd) {
   var o = function (id, chu, phu, gt, kieu) {
     return '<label style="display:block;margin-top:10px;font-size:15px;font-weight:700">' + chu + '<span style="display:block;font-size:13px;font-weight:500;color:#667085">' + phu + '</span>' +
       (kieu === 'vung' ? '<textarea id="' + id + '" rows="3" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1px solid #d0d5dd;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px">' + h(gt) + '</textarea>'
-        : '<input id="' + id + '" type="number" min="0" value="' + h(gt) + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px">') + '</label>';
+        : '<input id="' + id + '" type="text" data-oso="1" min="0" value="' + h(gt) + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px">') + '</label>';
   };
   var html = mdkPhan() + '<div class="card" style="padding:4px 12px">' +
     dong('bat_gio', 'Giỏ đặt trước', 'Khối Giao kèm cùng chuyến dưới nút Chọn thêm bánh.') +

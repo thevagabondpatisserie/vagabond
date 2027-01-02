@@ -34,8 +34,8 @@ function appMoi(may) {
     'function toast(s) { __tin.push(String(s)); }', 'function busy() {}', 'function dSkin() {}', 'function vgbCss() {}', 'function money(x) { return String(x); }', 'function anhMon() { return ""; }',
     'function errMsg(e) { return String((e && e.message) || e); }', 'function addDays(d) { return d; }', 'function confirmSheet(t, c) { __may.hoi.push(c); return Promise.resolve(true); }',
     'function api(m, a) { __may.goi.push([m, a || {}]); return __may.api(m, a || {}); }',
-    'function vgbGomNhom() {}', 'function scrHome() { frame("Nhà", "<div></div>"); }'].join('\n'), g);
-  ['01-khung-app.js', '63-don-dat-truoc.js', '97-hop-thu.js'].forEach(function (t) { vm.runInContext(doc(t), g); });
+    'function tinBat() { return false; }', 'function vgbGomNhom() {}', 'function isSales() { return true; }', 'function scrHome() { frame("Nhà", "<div></div>"); }'].join('\n'), g);
+  ['01-khung-app.js', '15-khuon-danh-sach.js', '12-van-don.js', '63-don-dat-truoc.js', '97-hop-thu.js'].forEach(function (t) { vm.runInContext(doc(t), g); });
   vm.runInContext('scrSoDonDatTruoc = async function () { __may.ds = (__may.ds || 0) + 1; frame("Quản lý đơn hàng đặt trước", "<div>ds</div>"); };', g);
   async function phat(loai, o) { var ev = domGia.suKien(loai, {}, o); (nghe[loai] || []).forEach(function (f) { f(ev); }); if (o['on' + loai]) o['on' + loai](ev); o.dispatchEvent(ev); await nghi(); }
   var app = { g: g, tl: tl, tin: tin, q: function (s) { return tl.querySelector(s); }, chu: function () { return tl.body.textContent; },
@@ -57,6 +57,8 @@ function mayChu(kho) {
   may.api = async function (m, a) {
     if (m === E + 'mo') return { don: sao(may.don[a.ma]), duoc_ghi: may.chi_xem ? 0 : 1 };
     if (m === E + 'doi_trang_thai') { may.don[a.ma].tt = a.tt; if (a.tt === 6) may.don[a.ma].khoa = 'Đơn đã huỷ.'; return sao(may.don[a.ma]); }
+    if (m === 'vagabond.huy_don.xem') return { ma: a.ma, ten: 'Khách Giả', khoa: '', ly_do_ds: [{ k: 'Khach doi y', ten: 'Khách đổi ý' }, { k: 'Khac', ten: 'Khác' }], ly_do: '', can_cu: '', trung: [], viec: [], da_nhan: 0, khac: '', tong_tra: 0, tin: null };
+    if (m === 'vagabond.huy_don.huy') { may.don[a.ma].tt = 6; may.don[a.ma].khoa = 'Đơn đã huỷ.'; return { ok: 1, ma: a.ma, loi_nhan: 'Đã huỷ.', tin: null, hoan: 0 }; }
     if (m === E + 'ghi_da_tra') return sao(may.don[a.ma]);
     if (m === E + 'lay_qr') return { link: 'https://x/tt/1', so_tien: 5, noi_dung: a.ma, anh: '' };
     if (m === 'vagabond.don_ve_erp.da_bao_bep') { Object.keys(may.don).forEach(function (k) { if (may.don[k].erp.so === a.so) may.don[k].erp.ycsx = 'du'; }); return {}; }
@@ -78,6 +80,38 @@ var P_WEB = { ten: 'Khách Web', sdt: '0900000001', nguoi_nhan_la_nguoi_dat: 1, 
   mon: [{ dong: 'a', ma: 'M1', ten: 'Bánh Giả', sl: 1, gia: 0, giam: 0, qua: 1, anh: '' }, { dong: 'b', ma: 'M1', ten: 'Bánh Giả', sl: 2, gia: 100000, giam: 20000, qua: 0, anh: '' }], thanh_toan: '', sales: '', the: [] };
 
 var CA = {
+  'v1128 khoản máy nối không có mã đơn: hiện số tiền, giờ; bấm Gỡ thì hỏi lại, đồng ý mới gỡ đúng khoản; đơn đã khoá vẫn gỡ được, người chỉ xem thì không có nút': async function () {
+    var may = mayChu({ VGB1: don('VGB1', { khoa: 'Đã giao.', noi: [{ gd: 'GD-1', tien: 200000, luc: '14:40 27/12' }] }) }), a = appMoi(may), api = may.api;
+    may.api = async function (m, x) { if (m === 'vagabond.noi_tien_don.go') { may.don[x.ma].noi = []; return Object.assign(sao(may.don[x.ma]), { loi_nhan: 'Đã gỡ.' }); } return api(m, x); };
+    await a.mo('VGB1');
+    bang('dòng tiền', [a.chu().indexOf('Máy đã nhận 200000 đ') >= 0, a.chu().indexOf('14:40 27/12') >= 0], [true, true]);
+    var goc = a.g.confirmSheet; a.g.confirmSheet = async function () { return false; };
+    await a.bam('[data-dde-go]'); bang('chưa đồng ý thì chưa gỡ', may.da('noi_tien_don.go'), []);
+    a.g.confirmSheet = goc; await a.bam('[data-dde-go]');
+    bang('gỡ đúng khoản', may.da('noi_tien_don.go'), [{ ma: 'VGB1', gd: 'GD-1' }]); bang('hết dòng', !!a.q('[data-dde-noi]'), false);
+    may.chi_xem = 1; may.don.VGB1.noi = [{ gd: 'GD-1', tien: 1, luc: 'x' }]; await a.mo('VGB1');
+    bang('chỉ xem', [!!a.q('[data-dde-noi]'), !!a.q('[data-dde-go]')], [true, false]);
+  },
+  'v1357 lịch sử thanh toán: từng khoản có ngày giờ, cách trả; từ hai khoản thì thu gọn; chưa rõ ngày thì ghi rõ': async function () {
+    var may = mayChu({ VGB1: don('VGB1', { noi: [{ gd: 'GD-1', tien: 200000, luc: '14:40 27/12' }], lan_tra: [{ cach: 'Chuyển khoản', tien: 200000, luc: '2026-12-27 14:40', gd: 'GD-1' },
+      { cach: 'Tiền mặt', tien: 50000, luc: '2027-01-02 09:05', tay: 1 }, { cach: 'Khoản khác', tien: 7000, luc: '' }] }) }), a = appMoi(may);
+    await a.mo('VGB1');
+    var c = a.q('[data-dde-lan]').textContent;
+    bang('nhiều khoản thì thu về một dòng đếm số', [a.q('[data-dde-lan]').tagName.toLowerCase(), a.q('[data-dde-lan]').getAttribute('open'), /3 khoản/.test(a.q('[data-dde-lan]').querySelector('summary').textContent)], ['details', null, true]);
+    bang('dòng', ['02/01/2027 09:05', 'Tiền mặt, Sales ghi', '50000', 'Chưa rõ ngày', '200000'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, true, true]);
+    may.don.VGB1.lan_tra = may.don.VGB1.lan_tra.slice(0, 1); await a.mo('VGB1'); bang('chỉ có khoản máy tự nối thì không lặp', !!a.q('[data-dde-lan]'), false);
+    may.don.VGB1.noi = []; await a.mo('VGB1'); bang('một khoản thì hiện thẳng', a.q('[data-dde-lan]').tagName.toLowerCase(), 'div');
+    may.don.VGB1.lan_tra = []; may.don.VGB1.noi = []; await a.mo('VGB1'); bang('chưa trả thì không có khối', !!a.q('[data-dde-lan]'), false);
+  },
+  'v1373 lịch sử phân công trong đơn: thu gọn một dòng đếm số, mở ra có giờ, việc, người bấm hay Hệ thống; đơn chưa có vận đơn thì không có khối': async function () {
+    var may = mayChu({ VGB1: don('VGB1', { lan_gan: [{ luc: '2027-01-02 08:00', cau: 'Lập vận đơn, khách hẹn tự lấy', ai: '' }, { luc: '2027-01-02 09:34', cau: 'Khách lấy tại <Quầy>', ai: 'Nhân viên A' }] }) }), a = appMoi(may);
+    await a.mo('VGB1');
+    var o = a.q('[data-vdlangan]'), c = o.textContent;
+    bang('thu gọn', [o.tagName.toLowerCase(), o.getAttribute('open'), /1 lần/.test(o.querySelector('summary').textContent)], ['details', null, true]);
+    bang('dòng', ['08:00 02/01', 'Hệ thống', '09:34 02/01', 'Khách lấy tại &lt;Quầy', 'Nhân viên A'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, true, true]);
+    may.don.VGB1.lan_gan.pop(); await a.mo('VGB1'); bang('mới lập', /Chưa phân công/.test(a.q('[data-vdlangan]').querySelector('summary').textContent), true);
+    may.don.VGB1.lan_gan = []; await a.mo('VGB1'); bang('không vận đơn', !!a.q('[data-vdlangan]'), false);
+  },
   'lên đơn ngoài chat: nháp tự lưu không kèm hội thoại, gõ số điện thoại thì nhận ra khách cũ, tạo xong hiện mã QR': async function () {
     var may = mayChu(), a = appMoi(may); may.khach = 'KH-1';
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();
@@ -85,7 +119,7 @@ var CA = {
     await a.go('ten', 'Khách Gọi'); await a.go('sdt', '0900000001'); await a.tua();
     var l = may.da('luu_nhap'); bang('nháp', [l.length, l[0].ht, JSON.parse(l[0].du_lieu).ten], [1, '', 'Khách Gọi']);
     bang('khách cũ, còn chữ', [a.chu().indexOf('Khách cũ') >= 0, a.q('[data-o="ten"]').value], [true, 'Khách Gọi']);
-    await a.bam('[data-lendon]'); bang('lên đơn', may.da('len_don'), [{ ma: 'NHAP-1', soat: 1 }]); bang('không có gì để nhắc thì không hỏi', may.hoi.length, 0);
+    await a.bam('[data-lendon]'); bang('lên đơn', may.da('len_don'), [{ ma: 'NHAP-1', soat: 1, tam: 0 }]); bang('không có gì để nhắc thì không hỏi', may.hoi.length, 0);
     bang('mã QR', [may.da('lay_qr').map(function (x) { return x.ma; }), !!a.q('#ddeCp')], [['VGB2701E0009'], true]);
     bang('không gửi vào chat', may.da('gui_qr').length, 0);
   },
@@ -96,7 +130,7 @@ var CA = {
     await a.bam('[data-lendon]');
     bang('Thôi', [may.da('len_don').length, may.hoi.length, may.hoi[0][1].indexOf('VGB1') >= 0, a.q('[data-o="ten"]').value, a.q('[data-lendon]').disabled], [1, 1, true, 'Khách Gọi', false]);
     dap = true; await a.bam('[data-lendon]');
-    bang('Vẫn tạo đơn', [may.da('len_don').slice(1), may.da('lay_qr').length], [[{ ma: 'NHAP-1', soat: 1 }, { ma: 'NHAP-1' }], 1]); a.g.confirmSheet = goc;
+    bang('Vẫn tạo đơn', [may.da('len_don').slice(1), may.da('lay_qr').length], [[{ ma: 'NHAP-1', soat: 1, tam: 0 }, { ma: 'NHAP-1', tam: 0 }], 1]); a.g.confirmSheet = goc;
   },
   'rời thẻ trước lúc tự lưu thì lưu ngay, mở lại còn đủ': async function () {
     var may = mayChu(), a = appMoi(may);
@@ -139,6 +173,44 @@ var CA = {
     await a.bam('[data-diania="0"]'); bang('không', await mon(), [['M1', 1]]);
     bang('giữ dòng cũ', sao(a.g.htkDatDiaNia(DN, [{ dong: 'x', ma: 'D', sl: 2 }], 6)).map(function (m) { return [m.dong || '', m.ma, m.sl]; }), [['x', 'D', 6], ['', 'N', 6]]);
   },
+  'v1161 quà tặng kèm đơn: máy chủ báo được tặng gì thì hiện món 0 đ, nháp không kèm dòng này; hết điều kiện thì mất dòng; lỡ thêm món tính tiền thì có nút bỏ đúng dòng đó': async function () {
+    var may = mayChu(), a = appMoi(may);
+    may.nhap = the();
+    /* Máy chủ giả: có HOP thì tặng, như chương trình ở màn Khuyến mãi. */
+    may.api = (function (cu) { return async function (m, x) {
+      var r = await cu(m, x);
+      if (/xem_tong$/.test(m)) r.qua_tang = JSON.parse(x.du_lieu).mon.some(function (y) { return y.ma === 'HOP'; }) ? [{ ma: 'KHAN', ten: 'Khăn Kho Giả', anh: '', sl: 1, con: 1130, da_giu: 0 }] : [];
+      if (/xem_tong$/.test(m) && may.doi) { r.qua_doi = may.doi; may.doi = null; }
+      return r;
+    }; })(may.api);
+    await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();
+    var them = async function (m) { a.g.htkSheetTim = function (x) { a.tim = x; }; await a.bam('[data-themmon]'); a.tim.chon(m); await a.tua(); };
+    var mon = async function () { var l = may.da('luu_nhap'); return JSON.parse(l[l.length - 1].du_lieu).mon.map(function (m) { return [m.ma, m.sl]; }); };
+    await them({ ma: 'M1', ten: 'Bánh Giả', gia: 100000 }); bang('món khác không có quà', !!a.q('[data-quatang]'), false);
+    await them({ ma: 'HOP', ten: 'Hộp Giả', gia: 500000 });
+    bang('dòng quà', ['Khăn Kho Giả', 'Quà tặng, 0 đ', 'Máy tự thêm khi lên đơn', 'Còn ' + a.g.money(1130) + ' lượt'].map(function (x) { return a.chu().indexOf(x) >= 0; }), [true, true, true, true]);
+    bang('không thêm dòng món, không có nút bỏ', [await mon(), !!a.q('[data-boqua]')], [[['M1', 1], ['HOP', 1]], false]);
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 });
+    bang('nhắc đang tính tiền', a.chu().indexOf('Đơn đang tính tiền Khăn Kho Giả') >= 0, true);
+    await a.bam('[data-boqua]'); await a.tua(); bang('bỏ đúng dòng khăn', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quatang]')], [[['M1', 1], ['HOP', 1]], false, true]);
+    await a.bam('[data-bot="1"]'); await a.tua(); bang('bỏ hộp thì mất dòng quà', [await mon(), !!a.q('[data-quatang]')], [[['M1', 1]], false]);
+    await them({ ma: 'HOP', ten: 'Hộp Giả', gia: 500000 });
+    may.doi = [{ ma: 'KHAN', ten: 'Khăn Kho Giả', sl: 1 }];
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 }); await a.tua();
+    bang('lỡ thêm tay thì máy đổi thành quà, chỉ còn dòng 0 đ', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quatang]')], [[['M1', 1], ['HOP', 1]], false, true]);
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 }); bang('thêm lần nữa là khách mua thêm', await mon(), [['M1', 1], ['HOP', 1], ['KHAN', 1]]);
+    var D = a.g.htkDoiMonQua, pp = { mon: [{ ma: 'KHAN', sl: 3 }, { ma: 'HOP', sl: 1 }] };
+    bang('bớt đúng số được tặng, chỉ một lần', [D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, undefined), pp], [1, 0, 0, { mon: [{ ma: 'KHAN', sl: 2 }, { ma: 'HOP', sl: 1 }], qua_da: ['KHAN'], qua_tay: [{ ma: 'KHAN', sl: 1 }] }]);
+    var GIA = [{ ma: 'KHAN', ten: 'K', gia: 60000 }], L = [{ ma: 'KHAN', sl: 1 }];
+    bang('hết lượt: khăn trở lại tính tiền, trả lời trùng không cộng thêm', [D(pp, [], L, GIA), D(pp, [], L, GIA), pp], [1, 0, { mon: [{ ma: 'KHAN', sl: 3 }, { ma: 'HOP', sl: 1 }], qua_da: [], qua_tay: [] }]);
+    pp = { mon: [], qua_da: ['KHAN'], qua_tay: [{ ma: 'KHAN', sl: 1 }] }; D(pp, [], L, GIA);
+    bang('đã hết dòng thì thêm lại dòng có tên, giá', pp.mon, [{ ma: 'KHAN', ten: 'K', gia: 60000, sl: 1 }]);
+    bang('mua 2 tặng 1 cùng món thì không nhắc bỏ món khách mua', a.g.htkQuaTangHtml([{ ma: 'HOP', ten: 'H', sl: 1, mua: 1 }], [{ ma: 'HOP', ten: 'H', sl: 2, gia: 5 }]).indexOf('data-boqua'), -1);
+    var H = a.g.htkQuaTangHtml, qua = { ma: 'KHAN', ten: 'Khăn', sl: 1, qua: 1, qua_may: 1, gia: 60000 };
+    bang('đơn đang sửa: chưa có trả lời thì hiện món trong đơn, không nhắc bỏ ra', [H(undefined, [qua]).indexOf('Đơn này đã được tặng.') >= 0, H(undefined, [qua]).indexOf('data-boqua')], [true, -1]);
+    bang('không giới hạn lượt thì không ghi số còn', H([{ ma: 'KHAN', ten: 'K', sl: 1, con: null }], []).indexOf('Còn'), -1);
+    bang('máy chủ báo không còn quà', H([], [qua]), '');
+  },
   'đơn vừa khoá: chỉ báo lý do, không hiện thẻ trống để lên nhầm đơn mới': async function () {
     var may = mayChu(), a = appMoi(may); may.khoa = 1;
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai('VGBW'); }); await nghi();
@@ -165,12 +237,34 @@ var CA = {
     o.value = '100000'; await a.bam('#ddeTraOk');
     bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.cach, x.so]; }), [['A', 'the', 100000]]);
   },
-  'chốt đơn, huỷ đơn: hỏi lý do, danh sách tải lại và bảng xem đơn theo trạng thái mới; bấm hai lần chỉ gửi một': async function () {
+  'v1162 đơn đang giao: còn mã QR và Ghi đã trả, không sửa, không huỷ; đã giao thì ẩn; người chỉ xem không có nút': async function () {
+    var may = mayChu({ D: don('D', { tt: 2, khoa: 'Đơn đang giao.', khoa_tra: '' }), X: don('X', { tt: 3, khoa: 'Đơn đã giao.', khoa_tra: 'Đơn đã giao.' }) }), a = appMoi(may);
+    async function nut(ma) { await a.mo(ma); return ['#ddeQr', '#ddeTra', '#ddeSua', '#ddeHuy'].map(function (x) { return !!a.q(x); }); }
+    bang('đang giao', await nut('D'), [true, true, false, false]); bang('đã giao', await nut('X'), [false, false, false, false]);
+    await a.mo('D'); await a.bam('#ddeTra'); a.q('[data-sddo="so"]').value = '50000'; await a.bam('#ddeTraOk');
+    bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.so]; }), [['D', 50000]]);
+    may.chi_xem = 1; bang('chỉ xem', await nut('D'), [false, false, false, false]);
+  },
+  'v1310 đổi cách trả ngay ở bảng xem đơn: đang chọn sẵn thì không gửi, chọn cách khác gửi đúng một lần; chưa đổi được thì nói lý do, không có nút': async function () {
+    var c = { ma: 'tien_mat', ten: 'Tiền mặt', khoa: '', ds: [{ k: 'chuyen_khoan', ten: 'Chuyển khoản QR', mo_ta: 'Gửi link' }, { k: 'tien_mat', ten: 'Tiền mặt', mo_ta: '' }] }, ly = 'Khách đang ở trang trả thẻ từ 09:30.';
+    var may = mayChu({ D: don('D', { tt: 2, khoa: 'Đơn đang giao.', khoa_tra: '', cach: c }), T: don('T', { khoa_tra: '', cach: Object.assign({}, c, { khoa: ly }) }), X: don('X', { khoa: 'Đơn đã giao.', khoa_tra: 'Đơn đã giao.', cach: Object.assign({}, c, { khoa: 'Đơn đã giao.' }) }), W: don('W', { cach: null }) });
+    var a = appMoi(may), hoi = [], tra = 'tien_mat', api = may.api;
+    a.g.hoiChon = async function (t, m, ds, dang) { hoi.push([ds.map(function (x) { return x.nhan; }), dang]); return tra; };
+    may.api = async function (m, x) { if (/doi_cach$/.test(m)) { may.don[x.ma].cach.ten = 'Chuyển khoản QR'; return sao(may.don[x.ma]); } return api(m, x); };
+    await a.mo('D'); await a.bam('#ddeCach'); bang('chọn lại cách cũ', [hoi, may.da('doi_cach')], [[[['Chuyển khoản QR', 'Tiền mặt'], 'tien_mat']], []]);
+    tra = null; await a.bam('#ddeCach'); bang('bấm Thôi', may.da('doi_cach'), []);
+    tra = 'chuyen_khoan'; a.bam('#ddeCach'); await a.bam('#ddeCach'); bang('gửi một lần', may.da('doi_cach'), [{ ma: 'D', cach: 'chuyen_khoan' }]);
+    await a.mo('T'); bang('đang trả thẻ', [!!a.q('#ddeCach'), a.chu().indexOf(ly) >= 0], [false, true]);
+    await a.mo('X'); bang('đã giao', [!!a.q('#ddeCach'), a.chu().indexOf('Cách trả') >= 0], [false, true]);
+    await a.mo('W'); bang('đơn không lên từ thẻ', a.chu().indexOf('Cách trả') >= 0, false);
+    may.chi_xem = 1; await a.mo('D'); bang('chỉ xem', !!a.q('#ddeCach'), false);
+  },
+  'chốt đơn, huỷ đơn: bảng Huỷ đơn hỏi lý do, danh sách tải lại; bấm hai lần chỉ gửi một': async function () {
     var may = mayChu({ A: don('A', { tt: 0, tt_ten: 'Mới' }) }), a = appMoi(may); await a.mo('A');
     var n = may.ds; a.bam('#ddeChot'); await a.bam('#ddeChot'); bang('một lần', [may.da('doi_trang_thai').length, may.ds, !!a.q('#ddeChot'), !!a.q('#ddeHuy')], [1, n + 1, false, true]);
-    await a.bam('#ddeHuy'); await a.bam('#ddeHuyOk'); bang('thiếu lý do', may.da('doi_trang_thai').length, 1);
-    a.q('[data-sddo="ld"]').value = 'Khách đổi ý'; await a.bam('#ddeHuyOk');
-    bang('huỷ xong', [may.da('doi_trang_thai')[1].ly_do, a.chu().indexOf('Đơn đã huỷ.') >= 0, !!a.q('#ddeSua')], ['Khách đổi ý', true, false]);
+    var m = may.ds; await a.bam('#ddeHuy'); await a.bam('[data-hd="ok"]'); bang('chưa chọn lý do thì chưa huỷ', may.da('huy_don.huy').length, 0);
+    await a.bam('[data-hdld="Khach doi y"]'); a.bam('[data-hd="ok"]'); await a.bam('[data-hd="ok"]');
+    bang('huỷ xong về danh sách mới', [may.da('huy_don.huy').map(function (x) { return x.ly_do; }), may.ds, !!a.q('#ddeSua'), !!a.q('[data-hd]')], [['Khách đổi ý'], m + 1, false, false]);
   }
 };
 (async function () {

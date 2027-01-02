@@ -217,9 +217,9 @@ ca('tóm tắt: ô lưu chữ thường (không phải mã) hiện nguyên chữ
 });
 
 ca('tóm tắt: nhịp Pancake báo lỗi thì dòng đó đỏ', function () {
-  la('đang chạy', tim(V.tomTat(MAU).dong, 'Nhịp kéo đơn Pancake').ghi, 'Kéo được lần cuối 04/10 09:55');
+  la('đang chạy', tim(V.tomTat(MAU).dong, 'Nhịp kéo đơn').ghi, 'Kéo được lần cuối 04/10 09:55');
   var d = Object.assign({}, MAU, { vgb_pancake_nhip: JSON.stringify({ loi: 'Timeout', ok_luc_nao: 'x' }) });
-  dung('có lỗi là đỏ', tim(V.tomTat(d).dong, 'Nhịp kéo đơn Pancake').loi === 1);
+  dung('có lỗi là đỏ', tim(V.tomTat(d).dong, 'Nhịp kéo đơn').loi === 1);
 });
 
 ca('tóm tắt: trang trống hoàn toàn vẫn vẽ đủ thẻ và dòng', function () {
@@ -754,7 +754,7 @@ ca('v648 Desk: hộp nhóm có ô Tìm tin, gõ không dấu lọc đúng tin, �
     var c = V.chuTimTin({ ma: m, ten: V.ZALO_TIN_GOP[m][1], giai_thich: V.ZALO_TIN_GOP[m][2] }, V.ZALO_TIN_GOP[m][0]);
     return c.indexOf('lech') >= 0 && c.indexOf('tien') >= 0;
   });
-  dung('gõ "lech tien" tìm ra tin tiền đối tác lệch', mong.indexOf('c3_kt') >= 0);
+  dung('gõ "lech tien" tìm ra việc kế toán buổi sáng (gộp lệch tiền đối tác)', mong.indexOf('v15_kt') >= 0);
   la('chỉ hiện đúng các tin có đủ hai chữ, gõ không dấu', hien(), mong);
   var bpCo = V.ZALO_BO_PHAN.filter(function (bp) { return mong.some(function (m) { return V.ZALO_TIN_GOP[m][0] === bp; }); });
   la('mục không còn tin nào thì ẩn cả mục', d.muc.filter(function (mu) { return V.ZALO_BO_PHAN.indexOf(mu.ten) >= 0 && !mu.an; }).map(function (mu) { return mu.ten; }), bpCo);

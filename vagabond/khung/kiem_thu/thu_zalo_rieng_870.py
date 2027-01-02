@@ -45,6 +45,7 @@ def _bo_phan():
 	la("Giám đốc (tên trên site) nhận việc giám đốc", zr.bo_phan_nhan("Giám đốc - TV"), ("Ban giám đốc",))
 	la("Phục vụ nhận việc cửa hàng", zr.bo_phan_nhan("Phục vụ - TV"), ("Bán hàng, cửa hàng",))
 	la("Giao hàng nhận việc cửa hàng", zr.bo_phan_nhan("Giao hàng - TV"), ("Bán hàng, cửa hàng",))
+	la("Quản lý cửa hàng nhận việc cửa hàng và Kho (30/12/2026)", zr.bo_phan_nhan("Quản lý cửa hàng - TV"), ("Bán hàng, cửa hàng", "Kho"))
 	la("chưa gắn", zr.bo_phan_nhan(""), ())
 	la("phòng lạ", zr.bo_phan_nhan("Phòng lạ"), ())
 	for pb, bp in zr.BO_PHAN_NHAN.items():
@@ -85,7 +86,8 @@ def _chon():
 	la("tin không mã thì không người nào", chat(None), [])
 	ma_kt = next(m for m, v in kz.TIN.items() if v[0] == "Hoá đơn, kế toán" and kz.GOP.get(m))
 	la("tin kế toán không tới ai trong ba người", chat(ma_kt), [])
-	for m in kz.CHI_KHI_TICH:
+	# v1382: nhật ký cuối ngày cũng chỉ-khi-tích (chặn nhóm để trống), nhưng người nối riêng vẫn nhận theo bộ phận.
+	for m in kz.CHI_KHI_TICH - set(kz.tin_gop.NHAT_KY):
 		la("tin chỉ-khi-tích %s chỉ tới giám đốc" % m, chat(m), ["u-gd"] if kz.GOP.get(m) in zr.tach_ds(bgd["tin_nhan"]) else [])
 
 

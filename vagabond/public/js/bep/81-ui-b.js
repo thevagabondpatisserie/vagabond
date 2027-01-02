@@ -44,6 +44,7 @@ var UIB_NET = {
   "arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
   "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>",
   "arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>",
+  "badge-check": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m16 9-5.5 5.5L8 12\"/>",
   "badge-plus": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"16\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>",
   "ban": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M4.929 4.929 19.07 19.071\"/>",
   "bandage": "<path d=\"M10 10.01h.01\"/><path d=\"M10 14.01h.01\"/><path d=\"M14 10.01h.01\"/><path d=\"M14 14.01h.01\"/><path d=\"M18 6v12\"/><path d=\"M6 6v12\"/><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/>",
@@ -154,9 +155,11 @@ var UIB_NET = {
   "mailbox": "<path d=\"M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4v8Z\"/><polyline points=\"15,9 18,9 18,11\"/><path d=\"M6.5 5C9 5 11 7 11 9.5V17a2 2 0 0 1-2 2\"/><line x1=\"6\" x2=\"7\" y1=\"10\" y2=\"10\"/>",
   "map": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>",
   "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>",
+  "maximize-2": "<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>",
   "medal": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"/><path d=\"M11 12 5.12 2.2\"/><path d=\"m13 12 5.88-9.8\"/><path d=\"M8 7h8\"/><circle cx=\"12\" cy=\"17\" r=\"5\"/><path d=\"M12 18v-2h-.5\"/>",
   "megaphone": "<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>",
   "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>",
+  "minimize-2": "<path d=\"m14 10 7-7\"/><path d=\"M20 10h-6V4\"/><path d=\"m3 21 7-7\"/><path d=\"M4 14h6v6\"/>",
   "minus": "<path d=\"M5 12h14\"/>",
   "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>",
   "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>",
@@ -197,7 +200,6 @@ var UIB_NET = {
   "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>",
   "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
   "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>",
-  "shirt": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>",
   "shopping-bag": "<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>",
   "shopping-basket": "<path d=\"m15 11-1 9\"/><path d=\"m19 11-4-7\"/><path d=\"M2 11h20\"/><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\"/><path d=\"M4.5 15.5h15\"/><path d=\"m5 11 4-7\"/><path d=\"m9 11 1 9\"/>",
   "shopping-cart": "<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>",
@@ -366,7 +368,7 @@ var UIB_EMOJI = {
   "👋": "hand",
   "👍": "thumbs-up",
   "👑": "crown",
-  "👔": "shirt",
+  "👔": "badge-check",
   "👤": "circle-user-round",
   "👥": "users",
   "👻": "ghost",
@@ -558,7 +560,11 @@ function uiBThayMot(el) {
   uiBGiuTen(el, chuCu);
 }
 
-function uiBQuet(goc) {
+function uiBQuet(goc) { uiBQuetPhan(goc); uiBCanhGiuaXong(); }
+/* v1077 (quầy 26/12 "bấm vào mất 5 tới 6 giây mới sổ menu"): bộ theo dõi từng gọi uiBQuet cho TỪNG phần tử thêm
+   vào, mỗi lần kết bằng một lượt đọc rồi ghi kiểu. Vẽ lại bảng 538 món là 538 lượt tính lại cả trang. Nay bộ
+   theo dõi gọi uiBQuetPhan cho mọi phần tử rồi canh giữa MỘT lần. Ca: kiem_thu/hanh_vi/quet_mot_luot_1077.js. */
+function uiBQuetPhan(goc) {
   if (!uiB() || !goc || !goc.querySelectorAll) return;
   try {
     if (goc.matches && goc.matches(UIB_O_ICON)) uiBThayMot(goc);
@@ -575,7 +581,6 @@ function uiBQuet(goc) {
     uiBQuetChu(goc);
     uiBChon(goc);
   } catch (e) { }
-  uiBCanhGiuaXong();
 }
 
 /* v691 (#614, anh Viet 24/11 "con nhieu emoji cu bi lan"): may quet chi phu o mot bieu tuong
@@ -1070,12 +1075,13 @@ function uiBTheoDoi() {
     for (var i = 0; i < ds.length; i++) {
       var them = ds[i].addedNodes;
       for (var j = 0; j < them.length; j++) {
-        if (them[j].nodeType === 1) uiBQuet(them[j]);
+        if (them[j].nodeType === 1) uiBQuetPhan(them[j]);
         /* Ma dat lai chu cua nut bang textContent: nut con mot nut chu moi. */
-        else if (them[j].nodeType === 3 && them[j].parentElement) uiBQuet(them[j].parentElement);
+        else if (them[j].nodeType === 3 && them[j].parentElement) uiBQuetPhan(them[j].parentElement);
       }
-      if (ds[i].type === 'characterData' && ds[i].target.parentElement) uiBQuet(ds[i].target.parentElement);
+      if (ds[i].type === 'characterData' && ds[i].target.parentElement) uiBQuetPhan(ds[i].target.parentElement);
     }
+    uiBCanhGiuaXong();
     uiBHenVuaSo();
   });
   /* Theo doi CA body (Codex UI04): bang truot, hop chon gan vao body, ngoai #vgb. */
@@ -1098,9 +1104,10 @@ var UIB_MAU = {
 var UIB_HOA = ['10c', '10d', '14b', '14f'];
 var UIB_NHOM = {
   DH: 'robin', SX: 'mari', NK: 'verm', XK: 'emer', KK: 'indi', BH: 'gold',
-  KHG: 'robin', GH: 'mari', BC: 'indi', TM: 'emer', KT: 'robin', TC: 'gold',
+  KHG: 'robin', MKT: 'verm', GH: 'mari', BC: 'indi', TM: 'emer', KT: 'robin', TC: 'gold',
   /* v900 ô App của Vagabond Atelier trên trang chủ. */
-  ATAPP: 'indi'
+  ATAPP: 'indi',
+  TN: 'emer'
 };
 var UIB_VONG = ['robin', 'mari', 'verm', 'emer', 'indi', 'gold'];
 
@@ -1159,7 +1166,7 @@ function uiBCss() {
     'doto-latin-800-normal.woff2) format("woff2");unicode-range:U+0020,U+0025,U+002B-002E,U+0030-0039,U+2212}';
 
   /* Các khung bo tròn có ô gõ KHÔNG viền bên trong: ô tìm chung, ô tìm Chat tư vấn khách, nút cộng trừ, ô tiền. */
-  var UIB_KHUNG_GO = ':is(.srch,.hk-tim,.stp,.otd .ow)';
+  var UIB_KHUNG_GO = ':is(.srch,.hk-tim,.stp,.otd .ow,.posx-tim)';
 
   var bien = 'html.ui-b{' +
     '--ui-paper:#F3EFE7;--ui-glass:rgba(255,255,255,.72);--ui-glass-solid:#FEFEFD;' +
@@ -1470,8 +1477,8 @@ function uiBCss() {
   /* Hop dung chung (Codex UI04, UI05): bieu tuong trong hop chon, o tim, nut dong, focus. */
   var hop =
     'html.ui-b .shic,html.ui-b .hcic{display:inline-flex;align-items:center;justify-content:center;width:24px;flex:none;color:var(--ui-ink)}' +
-    'html.ui-b input.uitim,html.ui-b input.uitim:focus{padding-left:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23596169\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'8\'/%3E%3Cpath d=\'m21 21-4.34-4.34\'/%3E%3C/svg%3E");' +
-    'background-repeat:no-repeat;background-position:14px center;background-size:20px 20px}' +
+    'html.ui-b input.uitim{--o-kinh:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23596169\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'8\'/%3E%3Cpath d=\'m21 21-4.34-4.34\'/%3E%3C/svg%3E")}' +
+    'html.ui-b input.uitim,html.ui-b input.uitim:focus{padding-left:44px;background-image:var(--o-kinh);background-repeat:no-repeat;background-position:14px center;background-size:20px 20px}' +
     'html.ui-b #tlDong{width:var(--ui-tap);height:var(--ui-tap);border-radius:var(--ui-r-999);font-size:20px;flex:none}' +
     'html.ui-b #tlSoTay{height:var(--ui-tap);border-radius:var(--ui-r-999);font-size:15px;padding:0 16px}' +
     'html.ui-b #tlGui{min-height:var(--ui-tap);border-radius:var(--ui-r-999);font-size:15px;padding:0 20px}' +
@@ -1620,7 +1627,7 @@ function uiBKhungDau(title, showBack, opt) {
   } else if (window.vgbNutChuong) {
     s += window.vgbNutChuong().replace('class="ic"', 'class="ic vhtrai"').replace('&#128276;', uiBSvg('bell', 20));
   }
-  s += '<b>' + h(title) + '</b><span class="vhgian"></span>';
+  s += '<b>' + h(title) + vgbDongPhu(opt) + '</b><span class="vhgian"></span>';
   if (showBack) s += '<button class="ic" id="vgbHome" aria-label="Trang chủ">' + uiBSvg('house', 20) + '</button>';
   s += '<button class="ic" id="vgbTai" aria-label="Tải lại màn này">' + uiBSvg('rotate-cw', 20) + '</button>';
   var coTl = 0;

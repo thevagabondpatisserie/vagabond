@@ -63,12 +63,12 @@ Từ khoá: chuyển nguyên liệu, xin nguyên liệu, chuyển kho nguyên li
 |---|---|---|
 | Bếp, quản lý sản xuất; kho tổng ghi sổ | Lập kế hoạch sản xuất (/lap-ke-hoach-san-xuat), hộp báo thiếu khi Hoàn tất | [[Xin chuyển nguyên liệu]], [[📦 Gửi phiếu xin kho tổng]] |
 
-Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp, nên kho tổng phải giao và ghi sổ trước.
+Kho tổng giao và ghi sổ xong bếp mới Hoàn tất được.
 
 **Các bước**
 1. 00:15 mỗi đêm máy tự gửi phiếu cho kế hoạch hôm nay. Muốn xin thêm: mở phiếu kế hoạch, chọn [[Pastry]] hoặc [[Baker]] nếu chỉ xin một bếp, bấm [[Xin chuyển nguyên liệu]], [[Gửi phiếu xin]].
 2. Hoàn tất mà kho bếp thiếu: bấm [[📦 Gửi phiếu xin kho tổng]] trên hộp báo.
-3. Zalo báo nhóm Kho. Kho giao bao nhiêu ghi bấy nhiêu ở Xuất điều chuyển, ghi sổ xong hàng vào kho bếp.
+3. Zalo báo nhóm Kho. Kho lập phiếu ở Xuất điều chuyển: món đã điền sẵn, sửa số rồi ghi sổ.
 4. Bếp bấm Hoàn tất lại lệnh.
 
 **Vì sao bị chặn**
@@ -79,8 +79,9 @@ Hoàn tất trừ nguyên liệu ở kho Nguyên liệu của bếp, nên kho t�
 | Bán thành phẩm chưa có công thức | Lên công thức cho món đó |
 
 **Lưu ý**
-- Máy tính theo bánh CHƯA làm, trừ hàng kho bếp đang có và phần đã xin, làm tròn lên. Bấm hai lần không ra hai phiếu.
-- Phiếu máy gửi hôm trước mà Kho chưa giao gì thì tự đóng, phần thiếu tính vào phiếu mới.
+- Máy tính theo bánh CHƯA làm, trừ hàng kho bếp có và phần đã xin. Bấm hai lần không ra hai phiếu.
+- Phiếu chỉ có món Kho tổng còn hàng. Món hết thì 06:00 tự vào Gom yêu cầu mua, cần gấp thì báo Thu mua.
+- Phần Kho chưa giao của phiếu máy hôm trước tính lại vào phiếu mới.
 - Hộp, túi và món làm ở quầy không nằm trong phiếu này.
 - Bếp này thiếu mà bếp kia còn: xem mục "Chuyển nguyên liệu giữa hai bếp".
 
@@ -202,6 +203,38 @@ Hoàn tất là lúc máy trừ nguyên liệu, nhập thành phẩm. Bút toán
 - Số cân phải là số cân thật: xem mục "Ghi số cân thật để tính được hao hụt".
 - Bị chặn: xem mục "Vì sao không hoàn tất được lệnh sản xuất".
 
+## Xin bếp làm bánh để chụp hình, quay phim
+Từ khoá: chụp hình bánh, chụp ảnh, quay phim, bánh marketing, bánh không bán, KHÔNG BÁN, xin bánh, hình quảng cáo, food styling, YCSX chụp hình
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing lập; Bếp làm; Quản lý kho ghi sổ | Phiếu yêu cầu sản xuất (/phieu-yeu-cau-san-xuat) | [[Chụp hình]] |
+
+Không nhờ Sales lên đơn, không nhắn Zalo. Marketing lập một phiếu, phần còn lại hệ thống lo.
+
+**Các bước**
+1. Marketing: mở Phiếu yêu cầu sản xuất, bấm nút +, chọn [[Chụp hình]] ở ô Làm bánh để.
+2. Chọn bếp, ngày và giờ cần, bấm [[Tiếp tục]], chọn món đúng size, số lượng. Góc chụp, kiểu trang trí ghi ở Ghi chú.
+3. Bấm [[Lưu và gửi]]. Bill bếp ra dải đen KHÔNG BÁN.
+4. Bếp: làm như phiếu thường, hoàn tất lệnh sản xuất, để bánh lại kho thành phẩm của bếp, không giao ra cửa hàng.
+5. Marketing nhận tin "Bánh chụp hình đã xong", tới bếp lấy bánh.
+6. Quản lý kho: mở Xuất dùng nội bộ, phiếu đã soạn sẵn, bấm [[Ghi sổ phiếu này]].
+
+**Vì sao chưa có phiếu xuất dùng**
+| Trong phiếu hiện | Cách gỡ |
+|---|---|
+| Phiếu được soạn sẵn khi bếp làm xong và bánh vào kho | Chờ bếp hoàn tất lệnh sản xuất |
+| Bánh đã có trong kho của bếp mà chưa có phiếu xuất dùng | Bấm [[Soạn phiếu xuất dùng]] |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Marketing 641x | Tài khoản kho xuất | Khi quản lý kho ghi sổ |
+
+**Lưu ý**
+- Phiếu nhiều món thì chờ đủ món mới soạn phiếu xuất dùng. Cần lấy trước món đã xong thì bấm [[Soạn phiếu xuất dùng]].
+- Huỷ yêu cầu thì phiếu xuất dùng chưa ghi sổ cũng bỏ theo.
+
 ## Bill bếp: Yêu cầu sản xuất tự in ra giấy
 Từ khoá: bill bếp, máy in bill, tự in, Xprinter, yêu cầu sản xuất, in lại, hết giấy, đơn gấp, phiếu huỷ, chương trình in
 
@@ -209,10 +242,10 @@ Từ khoá: bill bếp, máy in bill, tự in, Xprinter, yêu cầu sản xuất
 |---|---|---|
 | Bếp, quản lý sản xuất | Bill bếp (/bill-bep) | [[In lại]] |
 
-Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill, gửi từ đâu cũng in.
+Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill.
 
 **Các bước**
-1. Nghe kêu thì lấy bill. Đơn cần hôm nay có dải đen GẤP.
+1. Nghe kêu thì lấy bill. Dải đen GẤP: cần hôm nay. KHÔNG BÁN: bánh chụp hình.
 2. Đếm món với dòng cuối bill, làm xong món nào tích ô món đó.
 3. Bill có dải đen HUỶ: bỏ bill cũ cùng mã phiếu, không làm.
 4. Bill mất hay mờ: Trang chủ, [[Bill bếp]], bấm [[In lại]] ở đúng dòng.
@@ -245,12 +278,12 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 
 **Các bước**
 1. Trang chủ, bấm [[In giấy cho bếp]].
-2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp cân tủ ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
-3. Kế toán chạm món bếp đánh dấu (hoặc [[+ Món khác ngoài danh sách]]), chọn số tờ trống, bấm [[In phiếu cân mẻ: ...]].
-4. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục thành phẩm]], [[Danh mục nguyên liệu]].
-5. In thêm: bấm [[+ Bán thành phẩm]] hoặc [[+ Thành phẩm]], tối đa 30 món.
-6. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
-7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]] (dòng nguyên liệu để trống).
+2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
+3. Kế toán chạm món bếp đánh dấu hoặc [[Chọn tất cả]] (thiếu thì [[+ Món khác ngoài danh sách]]), bấm [[In phiếu cân mẻ: ...]]. Món chưa có công thức ở cuối; cần tờ trống thì chọn số tờ.
+4. Giấy ghi hằng ngày (chữ chìm theo loại): [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục thành phẩm]], [[Danh mục nguyên liệu]].
+5. Thêm: [[+ Bán thành phẩm]] hoặc [[+ Thành phẩm]], tối đa 30 món.
+6. Chọn số tờ mỗi món, bấm [[In N tờ]].
+7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]]. Món đang thử: [[Tờ thử món trống]].
 8. Xem "Tờ giấy Hướng dẫn chế biến".
 
 **Vì sao bị chặn**
@@ -261,8 +294,109 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 
 **Lưu ý**
 - Ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
-- Mỗi mẻ BTP một tờ, tên nguyên liệu chép đúng Danh mục.
-- Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Đơn vị, cách điền in sẵn trong ô, in đen trắng được.
+- Tên nguyên liệu chép đúng Danh mục.
+- Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Cách điền đã in sẵn trong ô.
+
+## Bán thành phẩm chỉ cân 3 lần
+Từ khoá: cân 3 lần, ngày nào cũng cân, số trung bình, đủ 3 lần, thôi in phiếu, không thấy phiếu cân, lần cân, tiến độ cân, cân lại, ô sao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, bếp phó, kế toán | In giấy cho bếp (/in-giay-cho-bep) | [[Tiến độ cân 3 lần]] |
+
+**Các bước**
+1. Mỗi bán thành phẩm cân ở 3 ngày khác nhau rồi thôi. Phiếu in sẵn Lần cân 1, 2 hay 3 trên 3.
+2. Cân xong ghi số gram vào ô ★ viền đậm, làm nhiều mẻ thì ghi thêm số mẻ. Chụp gửi nhóm Zalo của bếp, hệ thống tự đọc và đếm.
+3. Món đủ 3 lần thì không còn phiếu cân và không bị đòi giấy. Cứ làm theo công thức.
+4. Muốn biết món nào đủ: trang chủ, [[In giấy cho bếp]], bấm [[Tiến độ cân 3 lần]].
+5. Hệ thống chưa đọc được một tờ: chạm món, chọn Ghi một lần cân, chọn ngày trên giấy, gõ số gram một mẻ.
+6. Đổi công thức hay số đọc sai: chạm món, chọn Cân lại từ đầu. Phiếu in trở lại.
+
+**Lưu ý**
+- Bỏ trống ô ★ thì lần cân đó không tính.
+- Cân nhiều tờ trong một ngày vẫn là một lần, lấy tờ gửi sau.
+- Mousse, cheesecake đủ 3 lần thì thôi cân, vẫn chọn được để in tờ chỉ ghi số cái.
+- Món đã đủ thì số đã chốt, ảnh gửi thêm không cộng vào.
+- Số trung bình chỉ để xem. Công thức chỉ đổi khi người có quyền sửa và ghi sổ.
+- Hệ thống đọc cả ảnh chụp và tệp PDF gửi trong nhóm.
+
+## Món thử của R&D: ghi giấy rồi chụp
+Từ khoá: R&D, món thử, thử món, test món, thử công thức, tờ thử món, lần thử, mẫu thử, xuất kho thử món, Sonneto Lab
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, R&D | Giấy và nhóm Zalo của bếp | Chụp, gửi |
+
+Bếp không nhập gì trên máy. Khoảng 15 phút sau khi gửi ảnh, lần thử hiện ở R&D, Món đang thử; phiếu xuất kho nháp hiện ở Hàng dùng thử.
+
+**Các bước**
+1. Món thử lần đầu: in [[Tờ thử món trống]] ở In giấy cho bếp. Lần sau: mở món ở Món đang thử, bấm [[In tờ thử lần ...]], tờ có sẵn số lần trước.
+2. Cân tới đâu ghi vào cột Cân thật tới đó.
+3. Đánh dấu Lấy ở (Lab, Pastry hoặc Baker), các ô nếm thử, Bếp trưởng chốt.
+4. Chụp cả tờ, gửi nhóm Zalo của bếp.
+5. Không có tờ in: ghi sổ hay giấy trắng, đầu trang ghi chữ THỬ, rồi tên món, nguyên liệu, số cân.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Trình duyệt đang chặn cửa sổ in. Cho phép cửa sổ bật lên rồi bấm lại. | Cho phép cửa sổ bật lên |
+
+**Lưu ý**
+- Ô Cân thật trống là chưa ghi, hệ thống không lấy số lần trước thay vào.
+- Gửi lại cùng một tờ thì sửa số của lần đó, không lấy hàng hai lần.
+- Nhóm Zalo phải được chọn ở Cài đặt, Tin Zalo thì hệ thống mới đọc ảnh.
+
+## Xem các lần thử món và xuất kho hàng dùng thử
+Từ khoá: món đang thử, hàng dùng thử, tờ chờ xem lại, xác nhận số cân, phiếu xuất món thử, R&D, chờ ghi sổ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| R&D, kế toán giá thành | Món đang thử (/mon-dang-thu) | [[Xác nhận dòng này]] |
+| Quản lý kho | Hàng dùng thử (/hang-dung-thu) | [[Ghi sổ]] |
+
+**Các bước**
+1. Mở [[Món đang thử]], chọn món, chạm một lần thử: ảnh giấy nằm cạnh số đọc được.
+2. Dòng Chờ xác nhận: chạm vào, chọn nguyên liệu, sửa số, bấm [[Xác nhận dòng này]].
+3. Giấy chưa đánh dấu Lấy ở: bấm [[Chọn kho]].
+4. Quản lý kho mở [[Hàng dùng thử]], chọn phiếu Chờ ghi sổ, bấm [[Ghi sổ]].
+5. Có [[... tờ chờ xem lại]]: mở ra, bấm [[Chọn món cho tờ này]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Dòng này đã ghi sổ kho nên không sửa được nữa. | Nhờ quản lý kho điều chỉnh |
+| Đã có phiếu xuất ở kho ... | Bỏ phiếu nháp rồi đổi kho |
+| Giấy này vừa được đọc lại. ... | Mở lại lần thử |
+| Chỉ quản lý kho, kế toán giá thành và người soạn công thức được xác nhận tờ thử. | Nhờ một trong những người đó |
+
+**Lưu ý**
+- Số như 1.500 luôn chờ xác nhận vì có thể là 1,5.
+- Tiền hàng chỉ người xem được giá vốn mới thấy.
+
+## In thành bộ theo bánh
+Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp giấy theo bánh, in theo bếp, bếp pastry, bếp baker
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, kế toán | In giấy cho bếp (/in-giay-cho-bep) | [[Theo bánh]] |
+
+**Các bước**
+1. Trang chủ, [[In giấy cho bếp]], chọn ngày nhận, bấm [[Máy soạn phiếu ngày ...]].
+2. Chip [[Theo bánh]] mở sẵn. Chọn [[Bếp Pastry]], [[Bếp Baker]] hoặc [[Cả hai bếp]].
+3. Chạm bánh cần in hoặc [[Chọn tất cả]], bấm [[In bộ ...]] ở đáy màn.
+4. Kẹp các tờ cùng tên trên dải đen thành một bộ. Tờ 1/3, 2/3, 3/3 là đủ bộ.
+5. Cân bộ [[Dùng chung]] trước, rồi tới từng bánh.
+6. Ghi số cân thật, số mẻ; số cái ghi vào ô đúng size. Ô nào cũng in sẵn đơn vị.
+
+**Lưu ý**
+- Bộ Dùng chung gồm bán thành phẩm từ 2 bánh đã chọn trong lần in cùng dùng. Nên chọn hết bánh của bếp rồi in một lần.
+- Tờ ráp bánh in công thức cho 1 cái, số bánh cần làm ở góc phải đầu mục. Cột Cân lấy ra thật ghi tổng cho cả số bánh làm.
+- Cột Lấy ở đâu chỉ đúng mục, đúng tờ. Phần bếp khác làm thì ghi tên bếp đó và nằm ở xấp của bếp đó.
+- Bán thành phẩm đã đủ 3 lần cân không còn bảng cân trong bộ. Cột Lấy ở đâu ghi "đủ 3 lần cân, làm theo công thức".
+- Bán thành phẩm còn sẵn trong tủ thì gạch chéo cả mục.
+- Góc phải đầu mỗi tờ có ảnh món. Ảnh lấy từ hồ sơ món; thiếu hoặc sai ảnh thì đổi ảnh bìa ở thẻ Bánh.
+- Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất.
+- Bánh nằm sai bếp: sửa ô Bếp phụ trách trên món. Bánh chưa có công thức thì chưa in được bộ, tên hiện ở cuối danh sách.
 
 ## In phiếu cân mẻ thành phẩm
 Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh thành phẩm, ruột bánh, bánh khuôn, công thức bánh
@@ -283,6 +417,7 @@ Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh 
 - Tờ có dải đen THÀNH PHẨM và gờ đen bên trái là phiếu thành phẩm; tờ nền trắng là bán thành phẩm.
 - Tờ này chỉ ghi nguyên liệu. Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất, không ghi hai nơi.
 - Máy mở sẵn ruột bánh, bánh khuôn thành từng thứ cần cân. Đã làm sẵn trong tủ thì chỉ ghi số cái, không cân lại các dòng bên dưới.
+- Tên nguyên liệu trên giấy lấy từ danh mục Hàng hoá. Đổi tên món thì in lại là có tên mới.
 - Chỉ in công thức mặc định đang dùng. Bánh không thấy trong ô chọn là chưa có công thức hoặc đã ngưng.
 
 ## Ghi số cân thật để tính được hao hụt
@@ -302,6 +437,58 @@ Hao hụt chỉ đo được khi số nhập kho là số cân thật của mẻ
 **Lưu ý**
 - Tin thứ Hai nêu dấu hiệu cần kiểm số cân (mẻ đơn vị gram, ml có số nhập trùng đúng số của lệnh; mẻ đếm cái không xét), bánh giữ tồn bán ra không thấy phiếu hoàn tất lệnh và kho bếp lâu chưa kiểm kê. Đó là dấu hiệu, không phải kết luận bếp không cân. Xem mục "Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách" (chương Kế toán).
 - Hoàn tất lệnh trừ nguyên liệu đúng theo công thức, nên hao hụt nguyên liệu thật chỉ đo được bằng kiểm kê kho bếp.
+
+## Máy tự ghi sản xuất bánh mỗi đêm
+Từ khoá: máy tự ghi, tự hoàn tất lệnh, ghi sản xuất theo số bán, không bấm hoàn tất, Kiểm bánh, Bếp làm, chưa trừ kho
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, kế toán giá thành, Giám đốc | Sản xuất (/san-xuat), Dữ liệu hao hụt (/du-lieu-hao-hut) | [[Hoàn tất]] |
+
+23:35 mỗi đêm hệ thống ghi sản xuất cho bánh đã bán chưa có phiếu làm, từ ngày ở ô "Máy tự ghi sản xuất từ ngày" (Vagabond Settings). Ô trống là tắt.
+
+**Các bước**
+1. Sales ghi đúng ô Bếp làm và Huỷ ở Kiểm bánh.
+2. Đêm: hệ thống ghi lệnh theo số bán và phần dư ở Kiểm bánh, trừ nguyên liệu kho bếp, nhập bánh vào kho điểm bán, trừ kho cho hoá đơn. Kho bếp thiếu thì chuyển từ Kho tổng (nguyên chai, nguyên bao), Lab hoặc bếp kia sang.
+3. Bếp thấy tồn lệch: báo kế toán giá thành huỷ phiếu sai hoặc kiểm kê lại. Phiếu huỷ không ghi lại.
+4. Kế toán giá thành mở Dữ liệu hao hụt, xem "Máy chưa ghi đủ sản xuất đêm gần nhất".
+
+**Lý do máy chưa ghi**
+| Ghi chú | Cách xử lý |
+|---|---|
+| Chưa đủ nguyên liệu | Nhập hàng, hoặc khai Đơn vị mua là chai, bao cho món chưa khai |
+| Bánh còn tồn ở kho khác, thiếu phiếu chuyển kho | Lập phiếu điều chuyển sang kho điểm bán |
+| Đang có lệnh sản xuất mở | Bấm [[Hoàn tất]] lệnh đó, hoặc huỷ nếu tạo nhầm |
+| Chưa rõ làm trước hay sau lần đếm kho | [[Hoàn tất]] lệnh rồi đếm lại kho bếp |
+| Chưa có công thức đang dùng | Lập và ghi sổ công thức |
+
+**Lưu ý**
+- Bếp vẫn hoàn tất lệnh tay được.
+- Hoá đơn trước ngày bật và bánh huỷ không được ghi.
+- Đếm kho bếp trước hoặc sau khi làm bánh đều được, số đếm giữ nguyên.
+
+## Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
+Từ khoá: máy tự chuyển, nguyên liệu quầy, món nước, District 1, D1, chưa trừ kho, phiếu điều chuyển, túi sốt Lab
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, Lab, quản lý cửa hàng, kế toán | Điều chuyển kho, Hoá đơn chưa trừ kho | [[Trừ bù]] |
+
+23:35 mỗi đêm hệ thống xem hoá đơn món pha tại quầy District 1 còn chờ trừ nguyên liệu, chuyển phần thiếu về kho quầy rồi trừ kho cho hoá đơn.
+
+**Các bước**
+1. Giao hàng cho quầy: lập phiếu điều chuyển ngay trong ngày.
+2. Lab làm xong túi sốt, trái cây: hoàn tất lệnh trong ngày.
+3. Đêm: hệ thống lấy từ Kho tổng (nguyên chai, nguyên hộp), rồi Lab, rồi bếp. Món nào có thì chuyển món đó.
+4. Món các kho đều hết: hoá đơn nằm ở Hoá đơn chưa trừ kho, có hàng thì đêm sau hệ thống trừ tiếp.
+
+**Lưu ý**
+- Phiếu có dấu "Máy tự ghi mỗi đêm" là hàng quầy đã nhận và dùng: không giao thêm, không lập phiếu nữa.
+- Để hôm sau mới lập phiếu điều chuyển là trừ kho hai lần.
+- Món Kho tổng chưa khai Đơn vị mua thì hệ thống không tự chuyển.
+- Đếm kho quầy hay Kho tổng lúc nào cũng được, số đếm giữ nguyên.
+- Dừng riêng việc này: tích ô "Dừng tự chuyển nguyên liệu về quầy" ở Vagabond Settings, bếp vẫn chạy.
+- Báo "đã kiểm kê khớp sổ": kế toán xem hàng lấy ở kho nào rồi lập phiếu điều chuyển từ kho đó.
 
 ## Vì sao không hoàn tất được lệnh sản xuất
 Từ khoá: không hoàn tất được, lỗi hoàn tất, bị chặn, thiếu hàng, thiếu nguyên liệu, không đủ tồn, kho không đủ, thiếu lô, batch mandatory, lệnh treo, lỗi sản xuất
@@ -451,6 +638,8 @@ Tem ghi tên món, khối lượng tịnh, điều kiện bảo quản, chất g
 **Lưu ý**
 - Lệnh đã [[Hoàn tất]]: NSX là giờ lệnh được ghi xong (dù in lại lúc nào), HSD tính từ NSX. In trước khi Hoàn tất thì NSX là giờ bấm in; dán sau thì sửa tay cho đúng.
 - Đừng tự bật lại Có quản lý lô trên Desk: tắt lô là quyết định của giám đốc 30/09/2026.
+- Tem này cho mẻ của bếp. Tem dán hộp bánh do Sales, quầy in lúc nhận bánh, ở màn Nhận bánh.
+- Bảo quản trên tem có hình kèm chữ: tủ đông, tủ mát 2 - 4°C, nhiệt độ phòng.
 - Hạn dùng trên tem lấy từ số giờ hạn dùng hoặc Thời gian Sử dụng theo Ngày trên hồ sơ món.
 - In cả nhóm cần máy in tem đã nối QZ Tray; chưa nối thì máy báo "chỉ in được từng lệnh một".
 
@@ -500,6 +689,24 @@ Từ khoá: tạo công thức, lập công thức, thêm BOM, định mức m�
 **Lưu ý**
 - Ghi sổ xong, lệnh sản xuất và giá vốn tính theo bản này.
 
+## Công thức hộp bánh theo mùa
+Từ khoá: công thức hộp bánh, bánh trong hộp, bánh con, hộp Tết, hộp Trung thu, giá vốn hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp phó soạn; bếp trưởng, giám đốc ghi sổ | Công thức (/cong-thuc) | [[+ Thêm bánh trong hộp]] |
+
+**Các bước**
+1. Khai trước ở màn Kiểm bánh theo mùa, mục Định mức: trong hộp có bánh nào, mỗi loại mấy cái.
+2. Lập công thức hộp, bấm [[+ Thêm bánh trong hộp]]. Máy điền sẵn các bánh và số lượng cho cả mẻ.
+3. Bấm [[+ Thêm nguyên liệu]] để thêm hộp, túi.
+4. Làm bánh con và nhập kho trước, rồi mới hoàn tất lệnh đóng hộp. Máy trừ bánh con ở kho nhập hộp, không trừ lại bột, đường.
+
+**Lưu ý**
+- Không thấy nút: hộp chưa khai Định mức, hoặc công thức đã đủ bánh.
+- Máy báo "khai ở mục Định mức": bánh đó chưa thuộc hộp này, khai rồi thêm lại.
+- Giá vốn hộp gồm cả giá vốn bánh bên trong, nên bánh con cũng phải có công thức.
+
 ## Điều chỉnh công thức đang dùng
 Từ khoá: sửa công thức, điều chỉnh công thức, đổi định mức, đổi định lượng, phiên bản mới, cập nhật BOM, sửa BOM, bỏ bản nháp
 
@@ -507,11 +714,11 @@ Từ khoá: sửa công thức, điều chỉnh công thức, đổi định m�
 |---|---|---|
 | Bếp phó, quầy bar soạn; bếp trưởng, giám đốc ghi sổ | Công thức (/cong-thuc) | [[Điều chỉnh (ra phiên bản mới)]] |
 
-Công thức đã ghi sổ không sửa thẳng được. Ghi sổ bản mới xong, bản cũ tự thành Bản cũ, vẫn tra được.
+Công thức đã ghi sổ không sửa thẳng được. Ghi sổ bản mới xong, bản cũ tự thành Bản cũ, vẫn tra được. Các bánh dùng công thức này tự chuyển sang bản mới, giá vốn cập nhật sau ít phút.
 
 **Các bước**
 1. Mở công thức đang dùng, bấm [[Điều chỉnh (ra phiên bản mới)]].
-2. Máy chép ra bản nháp và mở màn sửa.
+2. Máy chép ra bản nháp và mở màn sửa. Nguyên liệu đã ngừng dùng được đổi sang món thay đã khai; dòng nào còn ghi "Đã ngừng dùng" thì xoá rồi thêm món thay.
 3. Sửa số lượng, bấm dấu × để bỏ dòng, [[+ Thêm nguyên liệu]] để thêm.
 4. Bấm [[Lưu nháp]] hoặc [[Lưu và ghi sổ]].
 5. Sửa tiếp bản nháp: mở nó, bấm [[Sửa nháp]]. Tạo nhầm: bấm [[Bỏ bản nháp này]].
@@ -1223,11 +1430,11 @@ Trước đây: số BTP đổi mà không biết ai đổi. Từ nay: dưới B
 - Sửa ô Bếp làm là máy trừ vỏ, nhật ký ghi tên người sửa và bảng Kiểm bánh nguồn.
 
 ## Tìm mã hàng trong ô chọn: gõ vài chữ đầu
-Từ khoá: tìm mã, ô chọn mã hàng, gõ không ra, tìm món, bảng nguyên liệu công thức, sai chính tả
+Từ khoá: tìm mã, ô chọn mã hàng, gõ không ra, tìm món, tìm theo hãng, tên hãng, thương hiệu, bảng nguyên liệu công thức, sai chính tả
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp, Kho, Kế toán, Thu mua | Ô chọn mã hàng trên Desk: công thức, phiếu kho, đơn mua, hoá đơn | Gõ vài chữ đầu của tên |
+| Bếp, Kho, Kế toán, Thu mua | Ô tìm món trên app; ô chọn mã hàng trên máy tính bàn: công thức, phiếu kho, đơn mua, hoá đơn | Gõ vài chữ đầu của tên hoặc tên hãng |
 
 Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng như trong tên, nên gõ "pitaschio s" không ra "Pistachio sponge". Từ nay: gõ vài chữ đầu của từng chữ, cách nhau dấu cách, không cần đúng thứ tự, không cần dấu.
 
@@ -1239,24 +1446,27 @@ Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng
 **Lưu ý**
 - Món có tên khớp nguyên chuỗi vẫn đứng đầu như trước.
 - Các chữ quen viết sai trước đây (pitaschio, creamux, daquoise...) vẫn tìm ra món đã đổi sang tên đúng.
-- Gõ một chữ thì ô chọn chạy y như cũ.
+- Gõ tên hãng cũng ra món, dù tên món không ghi hãng. Gõ Pauls ra Whipping cream, gõ "whipping pauls" cũng được.
+- Máy tự nhớ hãng từ mọi lần đã mua (hoá đơn mua, đơn mua) và từ ô Thương hiệu của mã hàng. Hàng mới mua thì khoảng 30 phút sau tải lại app là gõ ra.
+- Gõ hãng mà không ra: hoá đơn của hàng đó chưa được chọn mã hàng, hoặc tên trên hoá đơn không ghi hãng. Báo Kế toán ghi thêm hãng vào ô Thương hiệu.
 
-## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
+## Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Từ khoá: bao bì, đế bánh, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Bếp Pastry, Baker | Lệnh sản xuất, phiếu hoàn tất lệnh | Hoàn tất |
 | Kho, Sales | Phiếu điều chuyển Kho tổng 307 sang kho Sales | Ghi sổ |
 
-Trước đây: công thức bánh có hộp, túi thì khi Bếp hoàn tất lệnh máy trừ hộp, túi ở kho nguyên liệu của bếp, trong khi hộp, túi nằm ở kho Sales. Bếp phải xoá tay hai dòng đó. Từ nay: bánh nhập thẳng kho Sales (hay kho điểm bán) thì máy tự trừ hộp, túi ở chính kho nhận bánh.
+Bánh nhập thẳng kho Sales (hay kho điểm bán) thì máy xét từng món hộp, đế, túi: kho bếp còn đủ thì trừ ở bếp, không đủ thì trừ ở kho nhận bánh.
 
 **Các bước**
-1. Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh.
-2. Bếp hoàn tất lệnh như thường, KHÔNG xoá dòng hộp, túi.
-3. Phiếu hoàn tất hiện dòng "Bao bì trừ ở kho nhận bánh" kèm tên kho.
+1. Kho chuyển hộp, đế, túi về kho bếp hoặc kho Sales trước ngày làm bánh.
+2. Bếp hoàn tất lệnh như thường, KHÔNG xoá dòng hộp, đế, túi.
+3. Máy đổi kho trừ của dòng nào thì phiếu báo tên kho dòng đó.
 
 **Lưu ý**
 - Bánh nhập kho thành phẩm của bếp thì hộp, túi vẫn trừ ở kho bếp như cũ.
-- Kho Sales thiếu hộp, túi thì phiếu hoàn tất báo thiếu: Kho chuyển thêm rồi bấm Hoàn tất lại.
+- Ai xoá dòng hộp, đế, túi rồi ghi sổ thì kế toán kho nhận tin "Phiếu sản xuất thiếu bao bì so với công thức".
+- Cả hai kho đều thiếu thì phiếu hoàn tất báo thiếu: Kho chuyển thêm rồi bấm Hoàn tất lại.
 - Lệnh tạo trước bản này cũng được máy đổi lúc hoàn tất.

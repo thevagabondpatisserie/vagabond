@@ -125,7 +125,7 @@ def _():
 def _():
 	x = _doc("vagabond/trang/kiem-banh.html")
 	dung("tro ve phan he ban hang", 'href="/phan-he-ban-hang"' in x)
-	dung("chu tren nut noi ro noi den", "Phân hệ Bán hàng" in x)
+	dung("chu tren nut noi ro noi den", 'aria-label="Về Đơn hàng và Sales"' in x)
 	dung("khong con tro thang ve man goc", 'class="kb-back" href="/bep"' not in x)
 
 	# Duong /phan-he-ban-hang phai la duong CO THAT do bang duong sinh ra,
@@ -212,6 +212,13 @@ def _():
 def _():
 	# Do tren site 02/09/2026: 1.650 tren 2.384 dong cong thuc dang giu ten
 	# cu, thuoc 103 ma. Quet ca bang la cham vao 103 ma anh Viet chua xem.
+	from types import SimpleNamespace as D
+	from unittest import mock
+	with mock.patch.object(dong_bo_ten_bom, "_ten_danh_muc", lambda ma: {"A": "White crumble, crumble trắng", "B": ""}):
+		la("in dong cong thuc theo ten danh muc, danh muc trong thi giu ten tren dong",
+			dong_bo_ten_bom.ten_cac_dong([D(item_code="A", item_name="Crumble trắng"), D(item_code="B", item_name="Tên cũ B"),
+				D(item_code="C", item_name="Tên cũ C")]),
+			{"A": "White crumble, crumble trắng", "B": "Tên cũ B", "C": "Tên cũ C"})
 	la("danh sach dung mot ma nuoc", tuple(dong_bo_ten_bom.MA_DONG_BO), ("NVLT00231",))
 	m = _doc("vagabond/dong_bo_ten_bom.py")
 	i = m.find("def dong_bo(")

@@ -210,7 +210,7 @@ class _Doc:
 GHI = []
 
 
-@ca("v930 _ghi_hop_thu: có người giữ thì ghi đúng một dòng riêng mang nguoi_giu cùng nhóm; chuông sau commit cho người chưa nối")
+@ca("v930 _ghi_hop_thu: có người giữ thì ghi đúng một dòng riêng mang nguoi_giu cùng nhóm; người chưa nối có dòng chuông riêng và chuông sau commit")
 def _ghi():
 	f = kz.frappe
 	GHI.clear()
@@ -226,9 +226,13 @@ def _ghi():
 			patch("vagabond.lien_ket_app.doi_mot_link", lambda x: "https://app.vi-du.vn" + x), \
 			patch("vagabond.lien_ket_app.doi_tin", lambda x: x):
 		kz._ghi_hop_thu(dict(tin))
-	la("ghi nhóm và đúng kt2", sorted(g["chat_id"] for g in GHI), ["g-kt", "u-kt2"])
-	la("dòng riêng mang người giữ, dòng nhóm trống", sorted((g["chat_id"], g["nguoi_giu"]) for g in GHI),
+	gui = [g for g in GHI if g["trang_thai"] == kz.CHO_GUI]
+	la("gửi Zalo cho nhóm và đúng kt2", sorted(g["chat_id"] for g in gui), ["g-kt", "u-kt2"])
+	la("dòng riêng mang người giữ, dòng nhóm trống", sorted((g["chat_id"], g["nguoi_giu"]) for g in gui),
 		[("g-kt", ""), ("u-kt2", "kt2@vi-du.vn")])
+	# v1183: người giữ chưa nối Zalo có đúng một dòng chuông của riêng họ, dòng này không gửi đi đâu.
+	la("người chưa nối: một dòng chuông trong app", [(g["chat_id"], g["nguoi_giu"], g["trang_thai"]) for g in GHI if g not in gui],
+		[("", "chua-noi@vi-du.vn", kz.TRONG_APP)])
 	goi = []
 	with patch.object(ng, "bao_chuong", lambda u, td, lk, kh: goi.append((u, lk))):
 		for fn in sau:
@@ -278,7 +282,7 @@ def _js_mo():
 	la("vẫn đúng bước thì không báo", r[5], "")
 	la("không có bước thì không báo", r[6], "")
 	nguon = (GOI / "public/js/bep/19-ho-so-tt.js").read_text(encoding="utf-8")
-	dung("scrHoSoTT mở thẳng hồ sơ khi có HS_MO", "if (HS_MO) {" in nguon and "return go(function () { return scrHoSoTTView(moNgay.mo); });" in nguon)
+	dung("scrHoSoTT mở thẳng hồ sơ khi có HS_MO", "if (HS_MO) {" in nguon and "return go(function () { return scrHoSoTTView(moNgay.mo, hsCuaDoc); });" in nguon)
 	dung("đường màn có trong VGB_DUONG", "'ho-so-thanh-toan': 'APPTT'" in (GOI / "public/js/bep/02-trang-chu.js").read_text(encoding="utf-8"))
 	dung("hồ sơ gọi báo ở on_update", "bao_doi_buoc(self)" in (GOI / "vagabond/doctype/vagabond_ho_so_tt/vagabond_ho_so_tt.py").read_text(encoding="utf-8"))
 

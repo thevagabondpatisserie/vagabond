@@ -145,9 +145,9 @@ def _mi(ma):
 	return frappe.db.get_value(DT_HD, ma, truong, as_dict=True)
 
 
-def _pi_cua_mi(ten_mi):
+def _pi_cua_mi(ten_mi, cong_ty=None):
 	frappe = _frappe()
-	r = frappe.get_all(PI, filters={"custom_minvoice_id": ten_mi, "docstatus": ["<", 2]},
+	r = frappe.get_all(PI, filters={"custom_minvoice_id": ten_mi, "docstatus": ["<", 2], **({"company": cong_ty} if cong_ty is not None else {})},
 		fields=["name", "docstatus", "vgb_huy", "total", "grand_total", "bill_no", "posting_date",
 			"outstanding_amount"],
 		order_by="creation asc", limit_page_length=2)
@@ -164,7 +164,7 @@ def _goi_pi(r):
 		"outstanding_amount": float(r.get("outstanding_amount") or 0)}
 
 
-def thong_tin(ten_pi):
+def thong_tin(ten_pi, cong_ty=None):
 	"""Tờ hoá đơn mua này có dính hoá đơn điều chỉnh không.
 
 	Trả {} nếu không. Tờ điều chỉnh: {"la_dieu_chinh": 1, "goc": {...} hoặc None,
@@ -188,23 +188,23 @@ def thong_tin(ten_pi):
 			fields=["name", "so_hd", "ky_hieu", "trang_thai"], limit_page_length=0) if mst else []
 		ung = [u for u in ung if mst_goc(u.get("mst_doi_tac") or mst) == mst and u["name"] != mi["name"]]
 		g = chon_goc(goc, ung)
-		goc_pi = _goi_pi(_pi_cua_mi(g["name"])) if g else None
+		goc_pi = _goi_pi((_pi_cua_mi(g["name"], cong_ty=cong_ty) if cong_ty is not None else _pi_cua_mi(g["name"]))) if g else None
 		ra = {"la_dieu_chinh": 1, "so_goc": "%s/%s" % (goc["ky_hieu"], goc["so"]), "goc": goc_pi,
 			"tien": float(pi.get("total") or 0)}
 		if goc_pi:
-			ra["tien_sau"] = tien_sau_dieu_chinh(goc_pi["total"], cac_to_cua(goc_pi["name"]))
+			ra["tien_sau"] = tien_sau_dieu_chinh(goc_pi["total"], (cac_to_cua(goc_pi["name"], cong_ty=cong_ty) if cong_ty is not None else cac_to_cua(goc_pi["name"])))
 		loi = ly_do_chua_ghi_so(goc_pi)
 		if loi:
 			ra["loi"] = loi
 		return ra
-	cac = cac_to_cua(pi["name"], mi=mi)
+	cac = cac_to_cua(pi["name"], mi=mi, cong_ty=cong_ty) if cong_ty is not None else cac_to_cua(pi["name"], mi=mi)
 	if not cac:
 		return {}
 	return {"cac_to": cac, "tien_dieu_chinh": round(sum(t["total"] for t in cac if not t["huy"]), 2),
 		"tien_sau": tien_sau_dieu_chinh(pi.get("total"), cac)}
 
 
-def cac_to_cua(ten_goc, mi=None):
+def cac_to_cua(ten_goc, mi=None, cong_ty=None):
 	"""Các tờ hoá đơn mua điều chỉnh còn hiệu lực của một tờ gốc."""
 	frappe = _frappe()
 	if mi is None:
@@ -225,7 +225,7 @@ def cac_to_cua(ten_goc, mi=None):
 		g = doc_hd_goc(u.get("hd_goc"))
 		if not g or g["so"] != so or not khop_ky_hieu(g["ky_hieu"], mi.get("ky_hieu")):
 			continue
-		p = _goi_pi(_pi_cua_mi(u["name"]))
+		p = _goi_pi((_pi_cua_mi(u["name"], cong_ty=cong_ty) if cong_ty is not None else _pi_cua_mi(u["name"])))
 		if p:
 			ra.append(p)
 	return ra

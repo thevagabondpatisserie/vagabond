@@ -120,6 +120,24 @@ def cac_ngay_phai_do(ngay_cu, ngay_moi, ngay_ban):
 CO_MAY_GHI = "vgb_may_ghi_ngay_ban"
 
 
+def bill_quay(loc, tu, den, truong):
+	"""Hoá đơn của quầy bán trong [tu, den] theo NGÀY BÁN, mới trước. MỘT nguồn cho Hoá đơn hôm nay, Chốt ca, nộp quỹ.
+
+	Ngày hoá đơn đổi được cả về sau (ghi sổ bù) lẫn về trước (kế toán sửa bill nháp), nên đọc hai lượt, lượt nào
+	cũng có mốc để dùng chỉ mục: bill không lùi ngày có posting_date từ `tu`; bill lùi ngày thì được LẬP từ `tu`,
+	vì không lập được bill cho ngày chưa tới (Codex #1321)."""
+	import frappe
+
+	tu, den = _chuoi_ngay(tu), _chuoi_ngay(den)
+	khoang = ["between", [tu, den]]
+	truong = list(dict.fromkeys(list(truong) + ["creation", "posting_date", TRUONG]))
+	ds = frappe.get_all("Sales Invoice", filters=dict(loc, posting_date=[">=", tu]),
+		or_filters={"posting_date": khoang, TRUONG: khoang}, fields=truong, limit_page_length=0)
+	ds += frappe.get_all("Sales Invoice", filters=dict(loc, creation=[">=", tu], posting_date=["<", tu], **{TRUONG: khoang}),
+		fields=truong, limit_page_length=0)
+	return sorted((r for r in ds if tu <= ngay_dem(r) <= den), key=lambda r: str(r.get("creation") or ""), reverse=True)
+
+
 def chan_ghi_tay(doc, method=None):
 	"""Hook validate của Sales Invoice: chỉ máy được đặt ô ngày bán (Codex #438).
 

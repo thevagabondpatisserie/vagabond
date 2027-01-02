@@ -202,7 +202,7 @@ def _():
 	rieng = [{"ma": "TAT", "ten": "Mứt cũ", "cua": ["B"], "vi": nlk.TAT}]
 	goi = []
 
-	def gui(ds, viec, may=0):
+	def gui(ds, viec, may=0, chi_con_hang=0):
 		goi.append(([d["ma"] for d in ds], viec, may))
 		return {"phieu": ["MR-1"], "hong": [], "ghi_chu": "Đã gửi."}
 	pp = NS(name="PP-1", docstatus=0)

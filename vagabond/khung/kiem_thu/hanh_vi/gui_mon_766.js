@@ -53,6 +53,7 @@ var ctx = {
     return Promise.resolve({});
   }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
@@ -110,7 +111,7 @@ function dong(s, ma) { return s.querySelectorAll('.shi').filter(function (r) { r
   var tieuDe = s.querySelector('.shh').querySelector('b').textContent;
   var ta = s.querySelector('textarea');
   kq.xem_truoc_kenh = tieuDe === 'Xem trước: khách thấy trên Facebook';
-  kq.cau_kem_goi_dung = ta.value.indexOf('Dạ tiệm gửi chị 2 món ạ.') === 0 && ta.value.indexOf('tiệm lên đơn giúp chị') > 0;
+  kq.cau_kem_goi_dung = ta.value.indexOf('Dạ The Vagabond gửi chị 2 món ạ.') === 0 && ta.value.indexOf('The Vagabond lên đơn cho chị.') > 0 && !/tiệm/i.test(ta.value);
   kq.the_hai_nut = s.querySelectorAll('.hk-the').length === 2 && s.querySelectorAll('.nut').length === 4 &&
     s.querySelector('.hk-the').innerHTML.indexOf('Bánh Thử Ba') >= 0;
   kq.nut_gui_ghi_so = s.querySelector('[data-gui]').textContent === 'Gửi 2 món';

@@ -21,6 +21,7 @@ import json
 import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
+from vagabond import chat_rieng
 from vagabond import goi_y_sales_thuan as G
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
@@ -102,7 +103,7 @@ def doc_mot(ht):
 	if frappe.flags.get("vagabond_kiem_that"):
 		return ""
 	c = hop_thu.cd()
-	if not bat(c):
+	if not bat(c) or not hop_thu.tro_ly_doc(ht):
 		return ""
 	cg = cfg()
 	if not key(cg, "tro_ly_khoa"):
@@ -134,9 +135,19 @@ def doc_mot(ht):
 			"CHỈ theo lượt hiện tại; tin trước đó chỉ để nhớ nếu khách nói tiếp chuyện cũ.\n") % (
 			t.nhan_ngay(tin[bd].luc), t.GIO_IM_LUOT)
 	ds_mon = D._mon_cho_ai()
+	from vagabond import tra_banh
+
+	co_san = tra_banh.mon_cho_ai()
+	if co_san is not None:
+		them += tra_banh.khoi_ai(co_san)
+	from vagabond import skill_tra_loi as SK
+	from vagabond import tro_ly_tu_lieu as TL
+
+	# v1335: cùng skill với câu trợ lý soạn sẵn, cùng công tắc.
+	luat = t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM + (SK.cho_goi_y() if TL.bat(c) else "")
 	D._dem_dien()
 	try:
-		chu = hop_thu_tro_ly._goi(cg, t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC, viec="goi_y_sales")
+		chu = hop_thu_tro_ly._goi(cg, luat, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC, viec="goi_y_sales")
 	except hop_thu_tro_ly.AiTamDung as e:
 		# v872: AI tạm dừng (hết số dư, chạm trần): ghi lý do cho Sales, không thêm Error Log mỗi phút.
 		_ghi_loi(ht, e.ngan[:200])
@@ -187,7 +198,7 @@ def ghi(ht, luu):
 		cap.update({"loai_chat": luu["loai"], "loai_chat_luc": luu["luc"]})
 	frappe.db.set_value(hop_thu.DT_HT, ht, cap, update_modified=False)
 	frappe.db.commit()
-	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
+	hop_thu.bao_man(ht)
 	return True
 
 
@@ -205,7 +216,7 @@ def ghi_loai_tu_chu_de(ht, chu_de, luc):
 @frappe.whitelist(methods=["POST"])
 def doi_loai(ht=None, loai=None):
 	"""Sales chọn loại chat trên màn hội thoại. Chọn "" là trả về cho trợ lý tự xếp."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	loai = str(loai or "").strip()
 	if loai and loai not in G.LOAI_CHAT:
 		frappe.throw("Loại chat không hợp lệ.")
@@ -216,7 +227,8 @@ def doi_loai(ht=None, loai=None):
 		cap = {"loai_chat": loai, "loai_chat_tay": 1}
 	else:
 		gy = G.doc_luu(r[0][0])
-		cap = {"loai_chat": gy.get("loai") or "", "loai_chat_tay": 0}
+		# v1059: trợ lý đang tắt thì "Bỏ xếp loại" là bỏ thật, không quay về loại trợ lý đoán từ trước khi tắt.
+		cap = {"loai_chat": (gy.get("loai") or "") if bat(hop_thu.cd()) else "", "loai_chat_tay": 0}
 	frappe.db.set_value(hop_thu.DT_HT, ht, cap, update_modified=False)
 	frappe.db.commit()
 	return {"ok": 1, "loai": cap["loai_chat"], "tay": cap["loai_chat_tay"]}
@@ -245,10 +257,31 @@ def _tin_khach_cuoi(ht):
 
 
 def cho_hoi_thoai(h):
-	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột."""
+	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột.
+	v1149: khách xin huỷ đơn, gửi tài khoản nhận hoàn thì việc đó đứng đầu, máy thấy ngay không chờ trợ lý đọc."""
+	ra = _cho_hoi_thoai(h)
+	if not ra["bat"]:
+		return ra
+	from vagabond import huy_don
+
+	try:
+		may = huy_don.viec_goi_y(h["name"])
+	except Exception:
+		frappe.log_error(title="Gợi ý huỷ đơn", message=frappe.get_traceback())
+		may = []
+	from vagabond import tra_banh
+
+	# v1227 (anh Việt 30/12/2026): khách hỏi bánh có sẵn thì tra Kiểm bánh, mở Gửi món tick sẵn.
+	ten = G.doc_luu(h.get("goi_y")).get("ten_mon")
+	ra["viec"] = (may + tra_banh.them_viec(h["name"], h.get("loai_chat") or "", ra["viec"], ten))[:G.TRAN_VIEC]
+	return ra
+
+
+def _cho_hoi_thoai(h):
 	c = hop_thu.cd()
 	gy = G.doc_luu(h.get("goi_y"))
-	ra = {"bat": bat(c), "tu_dien": tu_dien_bat(c), "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
+	doc = not chat_rieng.la_rieng(h) and not hop_thu.SO.la(h.get("kenh"))  # chat riêng, chat Sonneto: trợ lý không đọc
+	ra = {"bat": bat(c) and doc, "tu_dien": tu_dien_bat(c) and doc, "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
 		"loai_ai": gy.get("loai") or "", "loai_ds": [{"ma": x, "giai_thich": G.GIAI_THICH_LOAI[x], "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
 		"mau": G.MAU_LOAI.get(h.get("loai_chat") or "", "xm"), "tom_tat": "", "viec": [], "luc": "", "dang_doc": 0, "ly_do": ""}
 	if not ra["bat"]:
@@ -283,7 +316,7 @@ def cho_tao_don(ht):
 	"""Phần tự điền cho thẻ Tạo đơn: các ô trợ lý trích được theo tin mốc. Đơn đã lên SAU tin
 	mốc thì không trả (không điền đơn cũ vào nháp mới)."""
 	c = hop_thu.cd()
-	ra = {"bat": tu_dien_bat(c), "kq": None}
+	ra = {"bat": tu_dien_bat(c) and hop_thu.tro_ly_doc(ht), "kq": None}
 	if not ra["bat"]:
 		return ra
 	gy = G.doc_luu(frappe.db.get_value(hop_thu.DT_HT, ht, "goi_y"))
@@ -292,7 +325,9 @@ def cho_tao_don(ht):
 	moc_don = _moc_don(ht)
 	if moc_don is not None and get_datetime(gy.get("luc")) <= moc_don:
 		return ra
-	ra["kq"] = {"tin": gy["tin"], "luc": gy.get("luc") or "", "dien": gy.get("dien") or {}, "goi_y_mon": gy.get("goi_y_mon") or [],
+	from vagabond import hop_thu_don as D
+
+	ra["kq"] = {"tin": gy["tin"], "luc": gy.get("luc") or "", "dien": D.ten_kem_goi(ht, gy.get("dien") or {}), "goi_y_mon": gy.get("goi_y_mon") or [],
 		"chua_khop": gy.get("chua_khop") or []}
 	return ra
 
@@ -300,7 +335,7 @@ def cho_tao_don(ht):
 @frappe.whitelist()
 def ai_cho(ht=None):
 	"""Thẻ Tạo đơn đang mở hỏi lại mỗi 15 giây: trợ lý đã đọc thêm tin khách chưa."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	if not frappe.db.exists(hop_thu.DT_HT, ht):
 		frappe.throw("Không tìm thấy hội thoại.")
 	return cho_tao_don(ht)
@@ -313,7 +348,7 @@ def don_truoc(ht=None):
 	trống, viền xanh để Sales kiểm; không lưu, không lên đơn."""
 	from vagabond import hop_thu_don as D
 
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	if not frappe.db.exists(hop_thu.DT_HT, ht):
 		frappe.throw("Không tìm thấy hội thoại.")
 	r = frappe.get_all(D.DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn"}, fields=["du_lieu", "ma_don"],
@@ -324,4 +359,4 @@ def don_truoc(ht=None):
 	if p.get("mon"):
 		D._them_gia(p)
 		p["mon"] = [x for x in p["mon"] if x.get("gia")]
-	return {"ma_don": r[0].ma_don or "", "dien": p}
+	return {"ma_don": r[0].ma_don or "", "dien": D.ten_kem_goi(ht, p)}

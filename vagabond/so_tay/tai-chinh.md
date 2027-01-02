@@ -199,11 +199,12 @@ Từ khoá: food cost, prime cost, giá vốn trên doanh thu, hao hụt, hao h�
 | Ô | Cách tính |
 |---|---|
 | Food cost | Giá vốn chia doanh thu thuần |
-| Prime cost | Giá vốn cộng chi phí nhân viên, chia doanh thu thuần |
+| Prime cost | Giá vốn cộng chi phí nhân viên, chia doanh thu thuần. Gồm cả lương trả qua đơn vị thuê ngoài, tính vào đúng tháng lương ghi trên hoá đơn |
 | Xuất huỷ | Giá trị xuất huỷ chia doanh thu thuần |
 | Hao hụt kiểm kê | Hàng thiếu khi kiểm kê chia nguyên liệu đã dùng |
 
 **Lưu ý**
+- Prime cost ghi chưa có: tháng đó chưa có hoá đơn lương. Hoá đơn thường về đầu tháng sau.
 - Kho có chip Bất thường: tỉ lệ quá cao, thường là lần đếm đầu sau khi dựng kho. Kiểm lại phiếu kiểm kê.
 - Số còn tạm tính tới khi bếp ghi đủ lệnh, cân thật, kiểm kê đều. Bấm [[Mở Dữ liệu hao hụt]] xem còn thiếu gì.
 
@@ -257,7 +258,7 @@ Từ khoá: tiền vào chưa gắn chứng từ, tiền ra chưa có chứng t�
 Hai tin 08:00 chỉ nhắc khoản từ 01/11/2026. Khoản cũ hơn không nhắc nữa, cần thì xem ở Đối chiếu ngân hàng. Tin gom theo nhóm việc, nhóm nhiều tiền đứng trước, mỗi nhóm ghi sẵn việc cần làm. Nhóm Chưa rõ nguồn, Chưa rõ nội dung đứng cuối, kể 5 khoản lớn nhất.
 
 **Các nhóm**
-- Tiền vào: Chuyển nội bộ giữa tài khoản công ty; Tiền đối tác về (Grab, ShopeeFood, OnePay, Xanh SM, beFood, Payoo, thẻ Shinhan); Khách chuyển cho đơn Pancake chưa có bill; Chưa rõ nguồn.
+- Tiền vào: Chuyển nội bộ giữa tài khoản công ty; Tiền đối tác về (Grab, ShopeeFood, OnePay, Xanh SM, beFood, Payoo, thẻ Shinhan); Khách chuyển cho đơn chưa có hoá đơn; Chưa rõ nguồn.
 - Tiền ra: Trả nhà cung cấp chưa nối phiếu chi; Trừ thẻ Visa (Meta, phần mềm, phí ngoại tệ); Nộp thuế, phí nhà nước; Chưa rõ nội dung.
 
 **Lưu ý**

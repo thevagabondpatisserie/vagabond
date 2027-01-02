@@ -112,7 +112,7 @@ function la(nhan, a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new
     await x.g.hoanMoFormDu({ name: 'HDB-3' });
     await nghi();
     var s = x.goi.filter(function (c) { return c[0] === 'sheet'; });
-    la('lựa chọn đầu và ô gõ tay', s[0][2].map(function (i) { return i.label; }), ['Khách trả ngay trên đơn này', 'Gõ số đơn Pancake cũ']);
+    la('lựa chọn đầu và ô gõ tay', s[0][2].map(function (i) { return i.label; }), ['Khách trả ngay trên đơn này', 'Gõ số đơn cũ']);
     var b = x.goi.filter(function (c) { return c[0] === 'baoTin'; });
     la('báo câu của máy chủ', [b.length, b[0][1]], [1, 'Tiền OnePay của đơn 99001 chưa có trong bảng kê OnePay']);
     la('chỉ hỏi máy chủ một lần', x.goi.filter(function (c) { return c[0] === 'api'; }).length, 1);

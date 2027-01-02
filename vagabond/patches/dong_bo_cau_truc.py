@@ -38,7 +38,6 @@ gi.
 """
 
 import frappe
-from frappe.utils import cint, flt
 
 
 def execute():
@@ -51,20 +50,9 @@ def execute():
 		# duoc phien ban moi, ma loi that thi chi la thieu vai truong.
 		frappe.log_error(frappe.get_traceback(), "patches: dong bo cau truc")
 
-	# Tra lai che do thue cho cac to bao gia bi cot "default" cua dot v228
-	# ghi de. Chi sua o che do, khong dung vao mot o tien nao, va lap lai
-	# duoc: chay lan thu hai thi khong con to nao thoa dieu kien.
-	try:
-		from vagabond import bao_gia
-
-		kq = bao_gia.sua_kieu_thue_bi_dat_mac_dinh()
-		if kq.get("sua"):
-			frappe.logger().info(
-				"dong_bo_cau_truc: tra lai cach tinh thue cho %d to bao gia"
-				% len(kq["sua"])
-			)
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: sua kieu thue bao gia")
+	# v1123: không gọi lại sửa thuế báo giá v228 hoặc chuyển phiếu một dòng
+	# tháng 8. Dữ liệu đã được người dùng sửa sau đó không còn là dữ liệu gốc
+	# của bản vá. Giữ hàm cũ để đối chiếu, không tự chữa lịch sử khi migrate.
 
 	# Danh muc 581 ngan hang theo tep chuyen tien lo cua MB Biz.
 	#
@@ -79,23 +67,14 @@ def execute():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "patches: nap danh muc ngan hang")
 
-	# Danh muc loai chung tu dinh kem, va chuyen phieu de nghi chi mot dong
-	# sang bang ke nhieu dong (anh Viet 19/08/2026).
-	#
-	# Chay lai duoc: chi tao dong danh muc con thieu, va chi chuyen phieu nao
-	# CHUA co dong nao trong bang ke.
+	# Danh mục loại chứng từ đính kèm: chỉ tạo dòng danh mục còn thiếu.
+	# Không chạy lại việc chuyển phiếu một dòng sang bảng kê của tháng 8.
 	try:
 		from vagabond import de_nghi_chi
 
 		de_nghi_chi.dung_danh_muc_chung_tu()
-		kq = de_nghi_chi.chuyen_phieu_mot_dong()
-		if kq.get("chuyen"):
-			frappe.logger().info(
-				"dong_bo_cau_truc: chuyen %d phieu de nghi chi sang bang ke"
-				% kq["chuyen"]
-			)
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: chuyen de nghi chi sang bang ke")
+		frappe.log_error(frappe.get_traceback(), "patches: dựng danh mục loại chứng từ")
 
 	# Bieu mau in do ma nguon giu. Xem vagabond/mau_in/__init__.py.
 	#
@@ -181,28 +160,13 @@ def execute():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "patches: quyen xuat Excel bao cao")
 
-	# Tach o "San xuat" cu thanh hai o: "San xuat" cua bep va "Tong nha in
-	# giao" cua nha in (anh Viet chot 21/08/2026). Chuyen so cua cac dong HOP
-	# sang o moi, dong banh le giu nguyen.
-	#
-	# Chay lai duoc: chi chuyen khi o moi dang bang 0.
-	try:
-		from vagabond import mua_vu
-
-		kq = mua_vu.chuyen_so_nha_in()
-		if kq.get("mua_da_doi"):
-			frappe.logger().info(
-				"dong_bo_cau_truc: chuyen so nha in cho %d mua vu" % kq["mua_da_doi"]
-			)
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: chuyen so nha in mua vu")
-
+	# Mở phần đầu mùa còn thiếu trước, rồi chuyển trong cùng lượt.
 	# Mo so nhap san luong theo ngay (anh Viet 22/08/2026). O "San xuat" cu
 	# vua la so go tay vua la tong cac dong bep nhap, va cai sau GHI DE cai
 	# truoc - go 1700 cho ca mua roi bep nhap 120 mot ngay la mat 1700.
 	#
 	# Tu ban nay tach lam hai o va o San xuat la tong. Ham duoi dua so cu vao
-	# o go tay moi. Chay lai duoc: chi dat khi o moi dang bang 0.
+	# o go tay moi. Chỉ điền khi chưa có giá trị, không dùng số 0 làm dấu.
 	try:
 		from vagabond import mua_vu
 
@@ -214,143 +178,28 @@ def execute():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "patches: mo so san luong ngay mua vu")
 
-	# Vai duoc phep ghi so hoa don mua co don gia khac phieu nhap
-	# (anh Viet 26/08/2026).
+	# Tach o "San xuat" cu thanh hai o: "San xuat" cua bep va "Tong nha in
+	# giao" cua nha in (anh Viet chot 21/08/2026). Chuyen so cua cac dong HOP
+	# sang o moi, dong banh le giu nguyen.
 	#
-	# Ca that: Uyen dat hat de luc nha cung cap con khuyen mai 161.000 mot
-	# tui, den luc ho xuat hoa don thi het chuong trinh nen ghi 280.000.
-	# Hang da ve kho, hoa don la that, ma ERPNext chan cung khong cho ghi so
-	# vi Buying Settings dang bat "maintain_same_rate" muc "Stop".
-	#
-	# Khong tat cai chan do: no van dang giu cho nhung ca go nham gia. Chi
-	# khai VAI DUOC VUOT, dung co ma ERPNext thiet ke san. Ke toan vuot
-	# duoc, thu mua thi khong - nguoi nhap gia khong tu duyet gia cua chinh
-	# minh.
-	#
-	# Chay lai duoc: chi dat khi o do con trong, khong de len lua chon sau
-	# nay cua anh Viet.
+	# Chỉ ô chưa có giá trị mới xét chuyển; 0 đã lưu phải giữ nguyên.
 	try:
-		if cint(frappe.db.get_single_value("Buying Settings", "maintain_same_rate")):
-			dang = (
-				frappe.db.get_single_value("Buying Settings", "role_to_override_stop_action") or ""
-			).strip()
-			if not dang:
-				from vagabond import doi_chieu_mua
+		from vagabond import mua_vu
 
-				vai = doi_chieu_mua.VAI_VUOT_GIA_MAC_DINH
-				if frappe.db.exists("Role", vai):
-					frappe.db.set_single_value("Buying Settings", "role_to_override_stop_action", vai)
-					frappe.clear_cache(doctype="Buying Settings")
-					frappe.logger().info(
-						"dong_bo_cau_truc: khai vai vuot lech gia mua = %s" % vai
-					)
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: vai vuot lech gia mua")
-
-	# Mo duong cho thu mua va thu kho o buoc nhap kho (anh Viet 26/08/2026).
-	#
-	# Uyen de xuat, anh Viet duyet: dat hang theo bang gia, giao toi moi biet
-	# ben ban dang khuyen mai hoac co hang tang kem, nen gia thuc nhan khac
-	# gia dat. Mua thit heo 3 kg thi ho giao 3,02 kg. ERPNext dang chan ca
-	# hai, ma ngay nao cung gap.
-	#
-	# Doi "Stop" thanh "Warn" chu khong tat han: van hien canh bao de nguoi
-	# ta biet minh vua doi gia. Con hang rao THAT nam o cho khac va manh hon
-	# nhieu - `mua_dich_vu.chan_lech_tong` khong cho ghi so khi tong tien
-	# phieu lech voi ban hoa don dien tu da gui co quan thue. Doc dau tep
-	# `vagabond/gia_khi_nhan.py`.
-	#
-	# Chay lai duoc: chi doi khi o do dang o dung gia tri chan cu, khong de
-	# len lua chon sau nay cua anh Viet.
-	try:
-		if (frappe.db.get_single_value("Buying Settings", "maintain_same_rate_action") or "") == "Stop":
-			frappe.db.set_single_value("Buying Settings", "maintain_same_rate_action", "Warn")
-			frappe.clear_cache(doctype="Buying Settings")
-			frappe.logger().info("dong_bo_cau_truc: lech gia mua chuyen tu Stop sang Warn")
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: noi chan lech gia mua")
-
-	# Nhan du toi 10 phan tram khong bi chan. Du cho can dong (3 kg thanh
-	# 3,02 kg la 0,7 phan tram) va cho khuyen mai mua muoi tang mot. Qua muoi
-	# phan tram van chan, vi luc do nhieu kha nang la go nham so.
-	try:
-		from vagabond import gia_khi_nhan
-
-		if not flt(frappe.db.get_single_value("Stock Settings", "over_delivery_receipt_allowance")):
-			frappe.db.set_single_value(
-				"Stock Settings", "over_delivery_receipt_allowance", gia_khi_nhan.NGUONG_NHAN_DU
-			)
-			frappe.clear_cache(doctype="Stock Settings")
+		kq = mua_vu.chuyen_so_nha_in()
+		if kq.get("mua_da_doi"):
 			frappe.logger().info(
-				"dong_bo_cau_truc: mo nguong nhan du %s phan tram" % gia_khi_nhan.NGUONG_NHAN_DU
+				"dong_bo_cau_truc: chuyen so nha in cho %d mua vu" % kq["mua_da_doi"]
 			)
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: nguong nhan du")
+		frappe.log_error(frappe.get_traceback(), "patches: chuyen so nha in mua vu")
 
-	# NGUONG VUOT HOA DON, day moi la nut that that su cua Uyen
-	# (anh Viet 28/08/2026).
-	#
-	# Uyen bao: "khi gia hoa don thuc te khac gia tren PO/PNK, ke toan
-	# khong the noi PNK vao Hoa don de hach toan", phai sua PO roi huy PNK
-	# roi tao PNK moi.
-	#
-	# Da soi ky: KHONG PHAI do `maintain_same_rate`, o do dang de "Warn"
-	# tu v318 nen chi nhac chu khong chan. Cai chan that la
-	# `Accounts Settings.over_billing_allowance` dang bang 0 va
-	# `role_allowed_to_over_bill` con trong. Voi hai o do, ERPNext chan
-	# MOI to hoa don co so tien nhinh hon phieu nhap du chi mot dong:
-	#
-	#     Cannot overbill for Item ... more than ...
-	#
-	# Vi the ke toan thay "sua gia thi khong luu duoc" ma khong hieu vi
-	# sao, boi cau bao nhac toi so tien chu khong nhac toi gia.
-	#
-	# Hai lop, co y de nhu vay:
-	#   - Nguong 10 phan tram: cho moi nguoi, du cho lech gia thuong ngay
-	#     (khuyen mai het han, can dong, phi giao hang gop vao).
-	#   - Vai vuot: ke toan vuot duoc moi muc, vi to hoa don la giay to
-	#     that da gui co quan thue, khong the bat no khop voi don dat hang.
-	#
-	# Van con hang rao: qua 10 phan tram thi thu mua bi chan, luc do nhieu
-	# kha nang la go nham so chu khong phai gia doi that.
-	#
-	# Chay lai duoc: chi dat khi o do con trong hoac bang 0.
+	# v1123: site mới nhận cài đặt tiệm một lần; site đã qua mốc giữ cả
+	# 0, trống, Stop và tắt. Dòng Singles có sẵn có thể là mặc định ERPNext.
 	try:
-		if not flt(frappe.db.get_single_value("Accounts Settings", "over_billing_allowance")):
-			frappe.db.set_single_value("Accounts Settings", "over_billing_allowance", 10)
-			frappe.clear_cache(doctype="Accounts Settings")
-			frappe.logger().info("dong_bo_cau_truc: mo nguong vuot hoa don 10 phan tram")
-		if not (frappe.db.get_single_value("Accounts Settings", "role_allowed_to_over_bill") or "").strip():
-			if frappe.db.exists("Role", "Accounts Manager"):
-				frappe.db.set_single_value(
-					"Accounts Settings", "role_allowed_to_over_bill", "Accounts Manager"
-				)
-				frappe.clear_cache(doctype="Accounts Settings")
-				frappe.logger().info("dong_bo_cau_truc: khai vai vuot hoa don = Accounts Manager")
+		gieo_cai_dat_con_thieu()
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: nguong vuot hoa don")
-
-	# Chenh lech gia giua phieu nhap va hoa don phai chay vao GIA TRI TON
-	# KHO, khong duoc bo lo (anh Viet 28/08/2026, Khoi 1 muc 4).
-	#
-	# ERPNext co san o "Set Landed Cost Based on Purchase Invoice Rate".
-	# Bat len thi khi hoa don ghi gia khac phieu nhap, may tu dieu chinh
-	# gia tri ton kho theo gia hoa don, phan da xuat dung thi day sang tai
-	# khoan dieu chinh cua cong ty. Tat thi ton kho giu mai gia tam tinh
-	# cua don dat hang, va gia von thang sau sai theo.
-	#
-	# Chay lai duoc: chi bat khi dang tat.
-	try:
-		if not cint(frappe.db.get_single_value(
-			"Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate"
-		)):
-			frappe.db.set_single_value(
-				"Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate", 1
-			)
-			frappe.clear_cache(doctype="Buying Settings")
-			frappe.logger().info("dong_bo_cau_truc: bat dieu chinh gia tri ton kho theo gia hoa don")
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: gia tri ton kho theo hoa don")
+		frappe.log_error(frappe.get_traceback(), "patches: gieo cài đặt tiệm")
 
 	# Dien buoc xu ly cho nhung to nhap luu TRUOC khi co tinh nang do
 	# (anh Viet 04/09/2026). Xem vagabond/buoc_hoa_don_mua.py.
@@ -419,3 +268,31 @@ def execute():
 			frappe.logger().info("dong_bo_cau_truc: đã dựng chương trình Quà chào mừng")
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "patches: dựng Quà chào mừng")
+
+
+def gieo_cai_dat_con_thieu():
+	"""Gieo cài đặt tiệm một lần, kể cả ERPNext đã lưu mặc định.
+
+	Mỗi ô có mốc riêng theo bản giới thiệu; site đã qua mốc giữ mọi giá trị.
+	Vai chưa có hoặc ghi lỗi thì chưa đánh dấu, không commit riêng.
+	"""
+	from vagabond import doi_chieu_mua, gia_khi_nhan, gieo_mot_lan
+
+	vai_gia = doi_chieu_mua.VAI_VUOT_GIA_MAC_DINH
+	cac_o = [
+		("Buying Settings", "role_to_override_stop_action", vai_gia, vai_gia, 316),
+		("Buying Settings", "maintain_same_rate_action", "Warn", None, 318),
+		("Stock Settings", "over_delivery_receipt_allowance", gia_khi_nhan.NGUONG_NHAN_DU, None, 318),
+		("Accounts Settings", "over_billing_allowance", 10, None, 338),
+		("Accounts Settings", "role_allowed_to_over_bill", "Accounts Manager", "Accounts Manager", 338),
+		("Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate", 1, None, 338),
+	]
+	for dt, o, gia_tri, vai, ban in cac_o:
+		khoa = "vgb_cai_dat_%s_v%s" % (o, ban)
+		if gieo_mot_lan.da_qua(khoa, ban):
+			continue
+		if vai and not frappe.db.exists("Role", vai):
+			continue
+		frappe.db.set_single_value(dt, o, gia_tri)
+		frappe.clear_cache(doctype=dt)
+		gieo_mot_lan.xong(khoa)

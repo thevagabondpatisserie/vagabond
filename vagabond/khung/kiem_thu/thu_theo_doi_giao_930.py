@@ -1,7 +1,7 @@
 """v930 Trang theo dõi giao hàng cho khách (anh Việt duyệt ảnh 21/12/2026).
 
 Link delivery.thevagabondpatisserie.com/<mã> gửi khách khi bánh rời tiệm. Ca kiểm
-giữ các điều anh đã chốt khi duyệt ảnh: ba bước "Tiệm đã xác nhận đơn, Đang vận
+giữ các điều anh đã chốt khi duyệt ảnh: ba bước "The Vagabond đã xác nhận đơn, Đang vận
 chuyển, Đã giao"; không nói còn mấy điểm giao trước; bản đồ chỉ khi đơn là điểm kế
 tiếp; không giá; không nút gọi; nút nhắn tiệm chỉ khi đã giao; hết hạn 24 giờ sau
 giao; không chữ "shipper", không gọi khách "anh/chị".
@@ -108,13 +108,13 @@ def _ke_tiep():
 def _chua_toi():
 	d = T.dung_trang(_vd(), MON, BAY, "Nguyễn Văn Minh", VT, ke_tiep=False)
 	la("tiêu đề", d["tieu_de"], "Bánh đang trên đường giao")
-	dung("giờ dự kiến và khung giờ", "Dự kiến tới <b>14:20 - 14:35</b>" in d["phu"] and "khung giờ 14h - 16h" in d["phu"])
+	dung("giờ dự kiến và khung giờ", "Dự kiến tới <b>14:20 - 14:35</b>" in d["phu"] and d["lich"] == {"ngay": "Thứ 3, 22/12", "gio": "14h - 16h"})
 	la("thẻ người giao", (d["the"]["loai"], d["the"]["ten"], d["the"]["nhan"], d["the"]["chu_cai"]),
 		("nguoi", "Nguyễn Văn Minh", "(Nhân viên giao hàng nội bộ)", "M"))
 	dung("không bản đồ dù có vị trí mới", "ban_do" not in d["the"])
 	c = _chu(d)
 	dung("không nói còn mấy điểm", not re.search(r"điểm giao|điểm nữa|tới lượt", c))
-	la("ba bước đúng tên anh đặt", [b["ten"] for b in d["buoc"]], ["Tiệm đã xác nhận đơn", "Đang vận chuyển", "Đã giao"])
+	la("ba bước đúng tên anh đặt", [b["ten"] for b in d["buoc"]], ["The Vagabond đã xác nhận đơn", "Đang vận chuyển", "Đã giao"])
 	la("bước đang", [b["kieu"] for b in d["buoc"]], ["xong", "dang", "cho"])
 	la("nhận bánh lúc", d["buoc"][1]["phu"], "Nhận bánh lúc 13:55")
 	la("không nút nhắn tiệm khi đang giao", (d["nhan_tiem"], d["chu_nhan_tiem"]), (0, ""))
@@ -142,7 +142,7 @@ def _hang_xe():
 	la("bước", [b["kieu"] for b in d["buoc"]], ["xong", "dang", "cho"])
 	d2 = T.dung_trang(_vd(kenh="GreenSM", roi_bep_luc=None, tracking_url=""), MON, BAY)
 	la("chưa có tài xế", (d2["tieu_de"], d2["the"], [b["kieu"] for b in d2["buoc"]]),
-		("Tiệm đang chuẩn bị bánh", None, ["xong", "cho", "cho"]))
+		("The Vagabond đang\u00a0chuẩn\u00a0bị\u00a0bánh", None, ["xong", "cho", "cho"]))
 
 
 @ca("v930 đã giao: ảnh giao hàng thành công, ba bước xong, nút nhắn tiệm với câu anh duyệt, thôi tự làm mới")
@@ -160,12 +160,13 @@ def _da_giao():
 	dung("không lộ đường tệp riêng tư", "/private/" not in _chu(d))
 
 
-@ca("v930 mục bánh như giỏ hàng web: tên, mã, ảnh, số lượng, lời chúc; KHÔNG giá; chữ khách thấy không có shipper, anh/chị")
+@ca("v930 mục bánh như giỏ hàng web: tên, mã, ảnh, số lượng, không ghi chú, mô tả; KHÔNG giá; chữ khách thấy không có shipper, anh/chị")
 def _mon():
 	d = T.dung_trang(_vd(), [dict(MON[0], gia=75000), MON[1]], BAY, "Nguyễn Văn Minh", VT, True)
-	la("món", [(m["ten"], m["phu"], m["so_luong"], m["ex"]) for m in d["mon"]],
-		[("Croissant Échiré", "Mã CRO-ECH", "4", ""), ("Croquembouche", "Mã CQB-30", "1", "Chúc mừng sinh nhật mẹ")])
-	dung("không giá", all(set(m) == {"ten", "phu", "anh", "so_luong", "ex"} for m in d["mon"]) and "75000" not in _chu(d))
+	la("món", [(m["ten"], m["phu"], m["so_luong"]) for m in d["mon"]],
+		[("Croissant Échiré", "Mã CRO-ECH", "4"), ("Croquembouche", "Mã CQB-30", "1")])
+	dung("không ghi chú món", "Chúc mừng" not in _chu(d))
+	dung("không giá", all(set(m) == {"ten", "phu", "anh", "so_luong"} for m in d["mon"]) and "75000" not in _chu(d))
 	for tt in ({}, {"trang_thai": "Đã giao", "giao_luc": BAY}, {"kenh": "Ahamove", "tracking_url": "https://x"}):
 		c = _chu(T.dung_trang(_vd(**tt), MON, BAY, "Nguyễn Văn Minh", VT, True)).lower()
 		dung("không shipper, không anh/chị " + str(tt), "shipper" not in c and "anh/chị" not in c)
@@ -175,17 +176,30 @@ def _mon():
 	dung("chữ nhét HTML bị thoát", "<script>" not in d2["phu"] and "&lt;script&gt;" in d2["phu"])
 
 
+@ca("v1271 chip ngày, giờ giao: khung giờ của đơn; giờ lẻ Pancake ghi kèm ngày thì KHÔNG hiện, ghi Trong ngày; đơn event hiện giờ của đơn; đã giao thì thôi")
+def _lich():
+	def g(**k):
+		return T.dung_trang(_vd(**k), [], BAY)["lich"]
+	la("khung", g(tag_gio="9h - 11h", gio_giao="02:00"), {"ngay": "Thứ 3, 22/12", "gio": "9h - 11h"})
+	la("giờ lẻ (04:00, 17:00), trống", [g(gio_giao=x)["gio"] for x in ("04:00", "17:00", "04:00:00", "", None)], ["Trong ngày"] * 5)
+	la("event", [g(gio_giao=x)["gio"] for x in ("2026-12-22 13:00", "2026-12-22 09:30:00", "2026-12-22 00:00")], ["13h", "9h30", "Trong ngày"])
+	la("đã giao", g(trang_thai="Đã giao", giao_luc=BAY), None)
+	for tt in ({"trang_thai": "Chờ giao", "roi_bep_luc": None}, {}, {"kenh": "BE"}):
+		d = T.dung_trang(_vd(gio_giao="04:00", gio_du_kien="", **tt), [], BAY)
+		dung("không chỗ nào ghi 04:00 " + str(tt), "04:00" not in _chu(d))
+
+
 @ca("v930 xưng hô: chưa rõ anh hay chị thì tin tự động gọi \"quý khách\"; mọi tin mặc định điền khi chưa rõ không còn \"anh/chị\"")
 def _xung():
-	la("đầu câu viết hoa", TT.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi quý khách nha.")
-	la("dấu cũ anh/chị cũng thành quý khách", TT.dien("Cảm ơn [anh/chị].", {}, "anh/chị"), "Cảm ơn quý khách.")
+	la("đầu câu viết hoa", TT.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi Quý khách nha.")
+	la("dấu cũ anh/chị cũng thành quý khách", TT.dien("Cảm ơn [anh/chị].", {}, "anh/chị"), "Cảm ơn Quý khách.")
 	la("đã rõ thì giữ", TT.dien("Cảm ơn [anh/chị].", {}, "chị"), "Cảm ơn chị.")
 	for m in TT.MAU:
 		c = TT.dien(m[7], TT.MAU_THU)
 		dung("tin %s không có anh/chị" % m[0], "anh/chị" not in c.lower())
 	ma = [m[0] for m in TT.MAU]
-	dung("có tin Bánh đã rời tiệm và Bánh sắp tới", "dang_giao" in ma and "sap_toi" in ma)
-	la("Bánh đã rời tiệm bắt buộc link", TT.mau("dang_giao")[5], ("[Link theo dõi]",))
+	dung("có tin Đã phân công giao và Bánh sắp tới", "dang_giao" in ma and "sap_toi" in ma)
+	la("Đã phân công giao bắt buộc link", TT.mau("dang_giao")[5], ("[Link theo dõi]",))
 	dung("Đã giao xong dùng được link", "[Link theo dõi]" in TT.mau("giao_xong")[6])
 	dung("chữ mẫu không gọi shipper", all("shipper" not in m[7].lower() for m in TT.MAU))
 

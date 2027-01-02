@@ -25,6 +25,8 @@
   "doi_ruot",
   "sec_lich",
   "lich",
+  "don_doc_luc",
+  "don_mua",
   "sec_web",
   "sot_web",
   "panettone_thu",
@@ -35,6 +37,17 @@
   "ngay_ngung_web",
   "seo_tieu_de",
   "seo_mo_ta",
+  "sec_qua",
+  "qua_ten",
+  "qua_ma_hang",
+  "cb_qua",
+  "qua_so_don",
+  "qua_truoc_ngay",
+  "sec_mp",
+  "mp_ma_hang",
+  "cb_mp",
+  "mp_tu_so",
+  "mp_ten",
   "sec_khac",
   "ma_loai_tru",
   "ghi_chu"
@@ -83,7 +96,7 @@
   {
    "fieldname": "dong_bo_luc",
    "fieldtype": "Datetime",
-   "label": "Dong bo Pancake luc",
+   "label": "Đồng bộ đơn lúc",
    "read_only": 1
   },
   {
@@ -223,6 +236,77 @@
    "description": "Đoạn mô tả Google và mạng xã hội hiện dưới tiêu đề của trang /in-season. Nên 120 tới 160 ký tự: bán gì, ở đâu, nhận đặt tới ngày nào. Để trống: máy tự ghép."
   },
   {
+   "fieldname": "sec_qua",
+   "fieldtype": "Section Break",
+   "label": "Quà cho đơn đầu tiên (cũ)",
+   "description": "Từ v1161 khai ở màn Khuyến mãi, bật Máy tự thêm vào đơn đặt. Các ô này chỉ để tra lại.",
+   "hidden": 1
+  },
+  {
+   "fieldname": "qua_ten",
+   "fieldtype": "Data",
+   "label": "Tên quà",
+   "description": "Ví dụ: khăn bandana. Gõ đúng chữ đang dùng trên web để web bỏ được câu đó khi hết quà. Để trống là không tặng.",
+   "hidden": 1
+  },
+  {
+   "fieldname": "qua_ma_hang",
+   "fieldtype": "Link",
+   "label": "Bánh được tặng quà",
+   "options": "Item",
+   "description": "Đơn có mã này thì được tính. Mã phải có trong bảng sản phẩm của mùa.",
+   "hidden": 1
+  },
+  {
+   "fieldname": "cb_qua",
+   "fieldtype": "Column Break",
+   "hidden": 1
+  },
+  {
+   "fieldname": "qua_so_don",
+   "fieldtype": "Int",
+   "label": "Số đơn được tặng",
+   "non_negative": 1,
+   "description": "Mỗi đơn một phần quà, không tính theo số hộp.",
+   "hidden": 1
+  },
+  {
+   "fieldname": "qua_truoc_ngay",
+   "fieldtype": "Date",
+   "label": "Đặt trước ngày",
+   "description": "Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng. Để trống là không hạn.",
+   "hidden": 1
+  },
+  {
+   "fieldname": "sec_mp",
+   "fieldtype": "Section Break",
+   "label": "Miễn phí giao theo số hộp",
+   "description": "Đơn web có từ số hộp này được miễn phí giao trong bán kính ở Cài đặt. Bánh thường vẫn theo mức tiền ở Cài đặt, tiền hộp không cộng vào mức đó. Để trống cả ba ô thì hộp tính theo mức tiền như bánh thường. Đơn đã đặt giữ phí cũ."
+  },
+  {
+   "fieldname": "mp_ma_hang",
+   "fieldtype": "Link",
+   "label": "Hộp được tính",
+   "options": "Item",
+   "description": "Mã phải có trong bảng sản phẩm của mùa."
+  },
+  {
+   "fieldname": "cb_mp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mp_tu_so",
+   "fieldtype": "Int",
+   "label": "Từ số hộp",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "mp_ten",
+   "fieldtype": "Data",
+   "label": "Tên hiện trên web",
+   "description": "Ví dụ: Hộp Tết Eau de Mùi. Web ghi: Hộp Tết Eau de Mùi: miễn phí giao nội thành từ 5 hộp."
+  },
+  {
    "fieldname": "sec_khac",
    "fieldtype": "Section Break",
    "label": "Khác"
@@ -237,11 +321,24 @@
    "fieldname": "ghi_chu",
    "fieldtype": "Small Text",
    "label": "Ghi chu"
+  },
+  {
+   "fieldname": "don_doc_luc",
+   "fieldtype": "Datetime",
+   "label": "Đọc đơn lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "don_mua",
+   "fieldtype": "Long Text",
+   "label": "Đơn gần đây của mùa",
+   "hidden": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2027-01-01 11:20:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu",

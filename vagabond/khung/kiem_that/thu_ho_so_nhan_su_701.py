@@ -384,5 +384,62 @@ def _doi_email():
 
 
 
+@ca("PR 1125 trên ERPNext thật: đã từng áp dụng quyền theo bộ phận, sửa lời mời sai email vẫn thu gói và tắt tài khoản mời nhầm; tài khoản có sẵn và tài khoản còn hồ sơ khác giữ nguyên")
+def _doi_email_da_ap_dung():
+	from vagabond import nguoi_dung as nd, quyen_hieu_luc as h
+	from vagabond.quyen_cap_ban_dau import TRUONG
+	goc = frappe.session.user
+	try:
+		frappe.set_user("Administrator")
+		bp = _bo_phan()
+		vai = "Sales User"
+		la("bench có vai của gói thử", bool(frappe.db.exists("Role", vai)) and vai in nd.GOI_THEO_KEY["sales"]["vai"], True)
+
+		def tk(ten):
+			u = frappe.get_doc({"doctype": "User", "email": "%s-%s@example.com" % (ten, uuid.uuid4().hex[:8]), "first_name": "KT1125",
+				"user_type": "System User", "enabled": 1, "send_welcome_email": 0}).insert(ignore_permissions=True)
+			nen._DA_TAO.append(("User", u.name))
+			return u.name
+
+		def goi_may(email):
+			nd._dat_vai(email, set(nd.GOI_THEO_KEY["sales"]["vai"]), nd.VAI_QUAN_LY)
+			nd._luu_goi(email, [nd.GOI_THEO_KEY["sales"]], tu_dong=True)
+
+		def doi(cu, cu_moi, moi):
+			d = frappe.new_doc(hs.DT)
+			d.name = "KT1125-" + uuid.uuid4().hex[:8]
+			d.bo_phan = bp
+			hs._chuyen_tai_khoan(d, cu, cu_moi, moi, {"bo_phan": bp})
+			frappe.clear_cache(user=cu)
+			return frappe.db.get_value("User", cu, "enabled"), vai in frappe.get_roles(cu)
+
+		with um.patch.object(h, "da_ngung_cap_bu", return_value=True), \
+				um.patch.object(nd, "goi_goi_y", return_value=("sales", "ten_bo_phan")):
+			nham, dung_tk = tk("nham"), tk("dung")
+			goi_may(nham)
+			frappe.db.set_value("User", dung_tk, TRUONG, 1, update_modified=False)
+			la("trước khi sửa: tài khoản nhầm có vai", vai in frappe.get_roles(nham), True)
+			la("mời nhầm: đã tắt, hết vai của gói", doi(nham, 1, dung_tk), (0, False))
+			frappe.clear_cache(user=dung_tk)
+			la("tài khoản đúng được xếp gói một lần", nd._goi_da_luu(dung_tk), ["sales"])
+
+			san = tk("san")
+			nd._dat_vai(san, {vai}, {vai})
+			la("tài khoản có sẵn, vai cấp tay: vẫn bật, giữ vai", doi(san, 0, tk("dung2")), (1, True))
+
+			nhieu = tk("nhieu")
+			goi_may(nhieu)
+			con = frappe.db.exists
+
+			def exists(dt, *a, **k):
+				if dt == hs.DT and a and isinstance(a[0], dict) and a[0].get("nguoi_dung") == nhieu:
+					return "HO-SO-KHAC"
+				return con(dt, *a, **k)
+			with um.patch.object(frappe.db, "exists", exists):
+				la("còn hồ sơ khác: vẫn bật", doi(nhieu, 1, tk("dung3"))[0], 1)
+	finally:
+		frappe.set_user(goc)
+
+
 # #793 P0 (loại 15): mọi ca của tệp này đọc, ghi Cài đặt nhân sự RIÊNG của ca, không chạm dòng thật.
 nen.cai_dat_rieng_cho_tep(__name__, ob.DT_CD)

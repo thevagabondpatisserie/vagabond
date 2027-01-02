@@ -269,7 +269,7 @@ function dbSheetXacNhan(r) {
   var coMail = !!String(r.email || '').trim();
   var ov = dbMoSheet(dbDauSheet(r, 'Xác nhận đặt bàn', true) +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Lời nhắn gửi khách (không bắt buộc)</div>' +
-    '<textarea class="nt" id="dbLoiNhan" rows="3" maxlength="500" placeholder="Ví dụ: Tiệm đã ghi chú bánh sinh nhật, sẽ chuẩn bị nến cho anh chị."></textarea>' +
+    '<textarea class="nt" id="dbLoiNhan" rows="3" maxlength="500" placeholder="Ví dụ: The Vagabond đã ghi chú bánh sinh nhật, sẽ chuẩn bị nến cho Quý khách."></textarea>' +
     '<div style="display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px">' + dbCongTac('dbGuiMail', coMail, !coMail) +
     '<span>' + dbCauEmail(r, 'xac_nhan') + '</span></div>' +
     '<div style="font-size:13px;color:#475467;line-height:1.55;margin-bottom:12px">Máy cũng nhắn nhóm Zalo Bán hàng: bàn đã xác nhận, ngày giờ, tên, số điện thoại, số khách, người xác nhận.</div>' +

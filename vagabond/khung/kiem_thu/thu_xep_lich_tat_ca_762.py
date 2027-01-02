@@ -135,7 +135,7 @@ def _ghi_tat_ca():
 				raise PermissionError("ngoài phạm vi")
 			lam.append(ma)
 		with patch.object(cc, "_kiem_quan_ly", lambda chuc=None: None), patch.object(cc, "quan_ly_cua", lambda *a, **k: pv), patch.object(cc, "_cd", lambda: cd), \
-				patch.object(cc, "dong_lich", dong), patch.object(cc, "_xep_them", lambda n, ca_, nv, d: mot(nv)), patch.object(cc, "_nhan_mot", lambda ma, p: mot(ma)), \
+				patch.object(cc, "dong_lich", dong), patch.object(cc, "_xep_them", lambda n, ca_, nv, d, bo_ban=False: mot(nv)), patch.object(cc, "_nhan_mot", lambda ma, p, nhan_het=False: mot(ma)), patch.object(cc, "_dk_cho", lambda ds: [dict(r, ma=r.name) for r in ds]), \
 				patch.object(cc.frappe, "PermissionError", PermissionError, create=True), patch.object(cc.frappe, "clear_messages", lambda: None, create=True), \
 				patch.object(cc.frappe.db, "sql", lambda q, ts=None, *a, **k: mot(ts[2])):
 			kq = getattr(cc, ham)("2026-12-01", diem, "", 1)
@@ -144,7 +144,7 @@ def _ghi_tat_ca():
 	tat = (True, set(), set())
 	la("gửi: đủ ba bộ phận, chỉ điểm một", chay("gui_lich", tat), (["in", ["BP1", "BP2", "BP3"]], ["L1", "L3"], {"so": 2}))
 	la("chép: đủ ba bộ phận, chỉ điểm một", chay("chep_tuan_truoc", tat), (["in", ["BP1", "BP2", "BP3"]], ["E1", "E3"], {"da": 2, "bo": 0}))
-	la("nhận hết: đủ ba bộ phận, chỉ điểm một", chay("xep_nhan_het", tat), (["in", ["BP1", "BP2", "BP3"]], ["L1", "L3"], {"da": 2, "bo": 0}))
+	la("nhận hết: đủ ba bộ phận, chỉ điểm một", chay("xep_nhan_het", tat), (["in", ["BP1", "BP2", "BP3"]], ["L1", "L3"], {"da": 2, "bo": 0, "chon": 0}))
 	for ham in ("gui_lich", "chep_tuan_truoc", "xep_nhan_het"):
 		la(ham + ": phụ trách Bếp chỉ làm cho Bếp", chay(ham, (False, {"BP2"}, set()))[:1], (["in", ["BP2"]],))
 		for ten, pv, diem in (("thiếu điểm", tat, ""), ("điểm lạ", tat, "d9"), ("phụ trách điểm hai làm ở điểm một", (False, set(), {"d2"}), "d1")):
@@ -155,7 +155,7 @@ def _ghi_tat_ca():
 				loi = True
 			dung("%s: %s phải bị chặn" % (ham, ten), loi)
 	la("chép: người ngoài phạm vi bỏ qua, người sau vẫn chép", chay("chep_tuan_truoc", tat, hong=("E1",))[1:], (["E3"], {"da": 1, "bo": 1}))
-	la("nhận hết: dòng ngoài phạm vi bỏ qua", chay("xep_nhan_het", tat, hong=("L1",))[1:], (["L3"], {"da": 1, "bo": 1}))
+	la("nhận hết: dòng ngoài phạm vi bỏ qua", chay("xep_nhan_het", tat, hong=("L1",))[1:], (["L3"], {"da": 1, "bo": 1, "chon": 0}))
 
 
 @ca("#762 Gửi lịch, Chép tuần trước, Nhận hết không có bộ phận và không có cờ Tất cả thì chặn; xep_them kiểm ca riêng trước khi ghi; xuất Excel không đổi")

@@ -2,10 +2,13 @@
      Khach mo tu tin Sales gui trong Chat tu van khach hoac Zalo.
      v751 (anh Viet 08/12/2026): ve lai theo nhan dien trang dat banh (nen den,
      xanh Robin egg, phong Vagabond Sans va Qualy Text), them nut mo thang app
-     ngan hang dien san so tien va noi dung (pt_ck.link_app, cung trang dat banh). -->
+     ngan hang dien san so tien va noi dung (pt_ck.link_app, cung trang dat banh).
+     v1082 (anh Viet 26/12/2026): dung logo that cua tiem (khong ve lai chu), tieu de "Thông tin thanh toán
+     đơn hàng", link ngan /thanh-toan-don/<ma don>-<ma>, luoi logo ngan hang; app khong nhan san so tien
+     (TPBank, Timo...) thi huong dan luu anh ma QR roi chon anh trong app, moi thu tu dien. -->
 <style>
   @font-face{font-family:"Vagabond Sans";src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}
-  @font-face{font-family:"Qualy Text";src:url("/assets/vagabond/mau_in/Qualy.otf") format("opentype");font-display:swap}
+  @font-face{font-family:"Qualy Text";src:url("/assets/vagabond/web_order/phong/qualy-dau-ro.otf") format("opentype");font-display:swap}
   :root{
     --bg:#000; --card:#0B0B0B; --paper:#fff; --fog:rgba(255,255,255,.66);
     --fog-2:rgba(255,255,255,.52); --line:rgba(255,255,255,.16); --line-2:rgba(255,255,255,.08);
@@ -20,48 +23,123 @@
   #tt{background:var(--bg);color:var(--paper);font-family:var(--qualy);min-height:100vh;
       padding:28px 20px 64px;font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
   #tt .box{max-width:460px;margin:0 auto}
-  #tt .brand{font-family:var(--vsans);font-size:22px;letter-spacing:.06em;text-transform:uppercase;
-      color:var(--cyan);text-align:center;line-height:1}
-  #tt .brand small{display:block;font-family:var(--sans);font-size:13px;letter-spacing:.24em;color:var(--fog-2);margin-top:8px}
-  #tt .chao{font-size:20px;text-align:center;margin:30px 0 4px}
-  #tt .don{text-align:center;color:var(--fog-2);font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-  #tt .tien{text-align:center;font-family:var(--vsans);font-size:48px;line-height:1;color:var(--cyan);margin:22px 0 6px;
-      text-shadow:0 0 28px rgba(79,219,242,.35)}
-  #tt .tien small{font-size:22px;margin-left:4px}
-  #tt .nho{text-align:center;color:var(--fog-2);font-family:var(--sans);font-size:13px}
-  #tt .the{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:22px}
-  #tt .qr-k{background:#fff;border-radius:14px;padding:14px;max-width:280px;margin:0 auto}
-  #tt .qr{display:block;width:100%}
-  #tt .qr-chu{text-align:center;font-family:var(--sans);font-size:13px;color:var(--fog);margin-top:12px}
-  #tt .tieu{font-family:var(--sans);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--fog-2);margin-bottom:10px}
-  #tt .app{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  #tt .app a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:1px solid var(--line);
-      border-radius:14px;color:var(--paper);text-decoration:none;background:#050505}
-  #tt .app a:active{border-color:var(--cyan)}
-  #tt .app .lg{flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:#fff center/cover no-repeat;
-      color:var(--ink-on-cyan);font-family:var(--sans);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
-  #tt .app b{display:block;font-family:var(--sans);font-size:14px;font-weight:600;line-height:1.25}
-  #tt .app small{display:block;font-family:var(--sans);font-size:13px;color:var(--fog-2);line-height:1.25}
-  #tt .them{display:block;width:100%;margin-top:10px;min-height:44px;border:0;background:none;color:var(--cyan);
-      font-family:var(--sans);font-size:13px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  #tt .logo{display:block;width:172px;height:auto;margin:0 auto}
+  #tt h1{font-family:var(--qualy);font-weight:400;font-size:24px;line-height:1.3;text-align:center;margin:22px 0 6px;color:var(--paper);letter-spacing:0;text-transform:none;text-wrap:balance}
+  #tt .don{text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px}
+  #tt .don b{color:var(--paper);font-weight:600}
+  /* Anh Việt 27/12/2026: số tiền là thứ to nhất trên trang, đồng hồ chỉ nằm trong một khung nhỏ. */
+  #tt .tien{text-align:center;font-family:var(--vsans);font-size:76px;line-height:1;color:var(--cyan);margin:6px 0 16px;white-space:nowrap}
+  #tt .tien.dai{font-size:62px}
+  #tt .tien small{font-size:.42em;margin-left:6px}
+  #tt .han{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--fog)}
+  #tt .dh{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:10px;border:1px solid var(--line);background:#101010}
+  #tt .dh i{min-width:30px;padding:5px 4px;border-radius:6px;background:linear-gradient(#262626 49%,#0a0a0a 49%,#0a0a0a 51%,#1d1d1d 51%);color:var(--paper);
+      font-family:var(--sans);font-style:normal;font-size:15px;font-weight:600;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
+  #tt .dh u{text-decoration:none;color:var(--fog-2)}
+  #tt .nho{text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px}
+  #tt .the{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+  #tt .tieu{font-family:var(--sans);font-size:16px;font-weight:600;color:var(--paper);margin-bottom:4px}
+  #tt .phu{font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--fog);margin-bottom:14px}
+  #tt .qr-k{background:#fff;border-radius:14px;padding:10px;max-width:260px;margin:0 auto}
+  #tt .qr{display:block;width:100%;-webkit-touch-callout:default;user-select:auto}
+  #tt .app{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 2px;margin:0 -10px}
+  #tt .app a{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:84px;padding:4px 0;color:var(--paper);
+      text-decoration:none;border-radius:12px}
+  #tt .app a:active{background:rgba(255,255,255,.08)}
+  #tt .app .lg{width:52px;height:52px;border-radius:14px;background:#fff center/cover no-repeat;color:var(--ink-on-cyan);
+      font-family:var(--sans);font-style:normal;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  #tt .app b{display:block;letter-spacing:-.4px;font-family:var(--sans);font-size:13px;font-weight:400;line-height:1.25;text-align:center;overflow-wrap:break-word}
+  #tt .them,#tt .nut{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;min-height:48px;padding:0 16px;border-radius:999px;
+      border:1px solid var(--cyan-dim);background:none;color:var(--cyan);font-family:var(--sans);font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+  #tt .nut.chinh{background:var(--cyan);color:var(--ink-on-cyan);border-color:var(--cyan)}
+  #tt .mon{display:flex;align-items:center;gap:12px;padding:8px 0;font-family:var(--sans);font-size:15px;line-height:1.35}
+  #tt .mon img,#tt .mon i{flex:0 0 48px;width:48px;height:48px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.08)}
+  #tt .mon span{flex:1;min-width:0}
+  #tt .mon em{font-style:normal;color:var(--fog)}
   #tt .r{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line-2);
-      font-family:var(--sans);font-size:14px}
+      font-family:var(--sans);font-size:15px}
   #tt .r:last-child{border-bottom:0}
-  #tt .r span{color:var(--fog-2);flex:0 0 auto}
-  #tt .r b{font-weight:500;text-align:right;word-break:break-all}
-  #tt .r b.ma{color:var(--cyan);letter-spacing:.04em}
-  #tt .cp{display:flex;gap:10px;margin-top:14px}
-  #tt .cp button{flex:1;min-height:48px;border-radius:999px;border:1px solid var(--cyan-dim);background:none;color:var(--cyan);
-      font-family:var(--sans);font-size:13px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-  #tt .cp button.chinh{background:var(--cyan);color:var(--ink-on-cyan);border-color:var(--cyan)}
-  #tt .luu{margin-top:18px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--amber);
-      font-family:var(--sans);font-size:13px;color:var(--fog);line-height:1.6}
-  #tt .xong{text-align:center;padding:44px 10px}
-  #tt .xong .tick{width:72px;height:72px;margin:0 auto;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);
+  #tt .r span{display:block;color:var(--fog);font-size:13px;line-height:1.4}
+  #tt .r b{display:block;font-weight:600;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+  #tt .r b.ma{color:var(--cyan)}
+  @media (hover:hover) and (min-width:760px){#tt .cho-dt{display:none}}
+  #tt .r button{flex:0 0 auto;min-width:64px;padding:0 14px;min-height:44px;border-radius:999px;border:1px solid var(--cyan-dim);background:none;color:var(--cyan);
+      font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer}
+  #tt .r div{flex:1;min-width:0}
+  #tt .xong{text-align:center;padding:34px 10px}
+  #tt .xong .tick{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);
       font-size:38px;line-height:72px}
-  #tt .loi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;padding:60px 10px}
-  #tt .tel{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:26px;color:var(--cyan);
-      font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+  /* Một link cho cả đơn: thanh bước giống biên nhận đơn web (bien-nhan.css .bn6-buoc). */
+  #tt .buoc{list-style:none;display:flex;margin:22px 0 4px}
+  #tt .buoc li{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;font-family:var(--sans);font-size:13px;line-height:1.3;color:var(--fog-2);text-align:center}
+  #tt .buoc i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:var(--bg);position:relative;z-index:1}
+  #tt .buoc li+li::before{content:"";position:absolute;top:8px;left:calc(-50% + 9px);right:calc(50% + 9px);height:2px;background:rgba(255,255,255,.2)}
+  #tt .buoc li.roi{color:var(--paper)}#tt .buoc li.roi i,#tt .buoc li.roi::before,#tt .buoc li.dang::before{background:var(--cyan)!important}
+  #tt .buoc li.roi i{border-color:var(--cyan)}
+  #tt .buoc li.dang{color:#FDB738}#tt .buoc li.dang i{border-color:#FDB738;box-shadow:0 0 0 5px rgba(253,183,56,.22)}
+  #tt .lon{text-align:center;font-family:var(--vsans);font-weight:400;font-size:42px;line-height:1.02;color:var(--cyan);text-transform:uppercase;margin:28px 0 8px;text-wrap:balance}
+  #tt .cau{white-space:pre-line;text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;line-height:1.5}
+  #tt .cau b{color:var(--paper);font-weight:600}
+  /* Bản đồ nền tối như trang theo dõi giao hàng, nằm giữa dòng tài xế và nút của mẫu anh Việt chốt 27/12/2026. */
+  #tt .ban-do{display:block;width:100%;height:240px;border:0;border-radius:12px;margin-top:16px;background:#efefef;filter:invert(.92) hue-rotate(180deg) saturate(.6)}
+  #tt .xe{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:16px;line-height:1.4}
+  #tt .xe u{flex:0 0 48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);font-weight:600;font-size:20px;line-height:48px;text-align:center;text-decoration:none}
+  #tt .xe span{display:block;color:var(--fog);font-size:14px}
+  #tt .anh-giao{display:block;width:calc(100% + 36px);max-width:none;margin:-18px -18px 14px;height:260px;object-fit:cover;border-radius:17px 17px 0 0}
+  #tt .tong{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;font-family:var(--sans);font-size:15px}
+  #tt .tong b{font-size:18px;font-weight:600}
+  #tt .da-tra{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(79,219,242,.16);color:var(--cyan);font-size:13px;font-weight:600}
+  /* Thẻ Thành viên, công tắc Dùng điểm: chép nguyên từ web_vue/banh/banh.css (thẻ cùng tên ở trang đặt bánh), ca thu_diem_don_1117 đối chiếu từng dòng. */
+  html body .tv-the{border-radius:20px;border:1px solid rgba(79,219,242,.45);background:linear-gradient(135deg,rgba(79,219,242,.14),rgba(79,219,242,.04));padding:16px;margin:4px 0 18px;color:var(--ink,#e9e4da)}
+  html body .tv-dau{display:flex;gap:14px;align-items:flex-start}
+  html body .tv-dia{flex:none;width:48px;height:48px;border-radius:50%;background:var(--cyan,#4FDBF2);color:var(--ink-on-cyan,#1A1A1A);display:flex;align-items:center;justify-content:center;font:700 14px var(--sans)}
+  html body .tv-tieu{display:block;font-size:16px;line-height:1.35;color:#fff;font-weight:600}
+  #tt .ten-qua{display:block;width:172px;height:99px;margin:0 0 16px;background:var(--cyan,#4FDBF2);-webkit-mask:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg") left center/contain no-repeat;mask:url("/assets/vagabond/web_order/hoa-tiet/ten-petit-cadeau.svg") left center/contain no-repeat}
+  html body .tv-phu{display:block;font-size:13px;line-height:1.5;color:var(--fog,#b9b3a8);margin-top:4px}
+  html body .tv-nut{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:14px;border-radius:999px;border:1px solid var(--cyan,#4FDBF2);background:transparent;color:var(--cyan,#4FDBF2);font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+  html body .tv-nut:disabled{opacity:.55}
+  html body .tv-xac .tv-tieu{color:var(--cyan,#4FDBF2);font-size:14px;letter-spacing:.08em}
+  html body .tv-cong-tac{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:14px;padding:10px 0;background:none;border:0;border-top:1px solid rgba(79,219,242,.25);color:inherit;text-align:left;cursor:pointer}
+  html body .tv-ct-chu{flex:1}
+  html body .tv-ct-chu b{display:block;font-size:15px;color:#fff;font-weight:600}
+  html body .tv-ct-chu small{display:block;font-size:13px;color:var(--fog,#b9b3a8);margin-top:2px}
+  html body .tv-cong-tac .ct{flex:none;width:48px;height:28px;border-radius:999px;background:#3a3a3a;position:relative;transition:background .2s}
+  html body .tv-cong-tac .ct i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+  html body .tv-cong-tac[aria-checked="true"] .ct{background:var(--cyan,#4FDBF2)}
+  html body .tv-cong-tac[aria-checked="true"] .ct i{left:23px}
+  /* "#tt *" ở đầu trang xoá lề của mọi thẻ: đặt lại đúng khoảng cách của các dòng trên. */
+  #tt .tv-the{margin:18px 0 0;padding:16px;font-family:var(--sans)}
+  #tt .tv-phu{margin-top:4px}#tt .tv-ct-chu small{margin-top:2px}
+  #tt .tv-nut{margin-top:14px;padding:0 16px}
+  #tt .tv-cong-tac{margin-top:14px;padding:12px 0 0;font-family:var(--sans)}
+  #tt a.tv-nut{text-decoration:none;text-align:center}
+  /* Hai dòng chọn cách trả: chép nguyên từ mục Thanh toán của trang đặt bánh (banh.css .pt-*), ca thu_mot_link_1085 đối chiếu từng dòng. */
+.chon1 .tron,.pt-dong .tron{flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);margin-top:1px;position:relative}
+.chon1.on .tron,.pt-dong.on .tron{border-color:var(--cyan)}
+.chon1.on .tron::after,.pt-dong.on .tron::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--cyan)}
+.pt-dong{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:18px;padding:12px 14px;min-height:64px}
+.pt-dong.on{border-color:var(--cyan);background:rgba(79,219,242,.08)}
+.pt-ic{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--fog)}
+.pt-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pt-dong.on .pt-ic{background:var(--cyan);border-color:var(--cyan);color:var(--ink-on-cyan,#1A1A1A)}
+.pt-chu{flex:1;min-width:0}
+.pt-chu b{display:block;font-size:15px;font-weight:600}
+.pt-chu small{display:block;font-size:13px;color:var(--fog);margin-top:3px;line-height:1.45}
+.pt-logo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.pt-logo img{height:26px;width:auto;background:#fff;border-radius:7px;padding:3px 6px}
+.pt-logo em{font-style:normal;font-size:13px;color:var(--fog)}
+  #tt .pt-dong{margin-top:10px;padding:12px 14px;background:none;color:var(--paper);font-family:var(--sans);cursor:pointer}
+  #tt .pt-dong.on{background:rgba(79,219,242,.08)}
+  #tt .pt-chu small{margin-top:3px}#tt .pt-logo{margin-top:8px}#tt .pt-logo img{padding:3px 6px}#tt .pt-dong .tron{margin-top:1px}
+  #tt button:disabled{opacity:.5}
+  #tt .loi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;padding:60px 10px}
+  #tt .cuoi{text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;margin-top:24px}
+  #tt .man{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:8;display:flex;align-items:flex-end;justify-content:center}
+  #tt .bang{width:100%;max-width:500px;max-height:92vh;overflow:auto;background:#141414;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+  #tt .bang .qr-k{max-width:200px;margin:14px auto}
+  #tt .bang ol{list-style:none;font-family:var(--sans);font-size:15px;line-height:1.5}
+  #tt .bang li{display:flex;gap:10px;margin-top:10px}
+  #tt .bang li i{flex:0 0 26px;height:26px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);font-style:normal;font-size:14px;font-weight:600;text-align:center;line-height:26px}
   #tt .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--cyan);color:var(--ink-on-cyan);
       padding:12px 22px;border-radius:999px;font-family:var(--sans);font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
   #tt .toast.on{opacity:1}
@@ -69,15 +147,15 @@
 
 <div id="tt">
   <div class="box">
-    <div class="brand">The Vagabond<small>Pâtisserie</small></div>
+    <img class="logo" src="/assets/vagabond/web_order/logo-trang.png" width="172" height="71" alt="The Vagabond Pâtisserie">
     <div id="than"><div class="loi">Đang tải…</div></div>
-    <a class="tel" href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">Cần hỗ trợ · Nhắn Zalo</a>
   </div>
+  <div id="ttBang"></div>
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="/assets/vagabond/js/vendor/qrcode.js"></script>
-<script src="/assets/vagabond/js/qr_chuyen_khoan.js"></script>
+<script src="/assets/vagabond/js/vendor/qrcode.js?v=79ec86f82856"></script>
+<script src="/assets/vagabond/js/qr_chuyen_khoan.js?v=d8fa08b7d482"></script>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
@@ -93,19 +171,20 @@
   }
   function chep(t, nhan) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).then(function () { toast('Đã chép ' + nhan); });
+      navigator.clipboard.writeText(t).then(function () { toast('Đã sao chép ' + nhan); });
       return;
     }
     var i = document.createElement('textarea');
     i.value = t; document.body.appendChild(i); i.select();
-    try { document.execCommand('copy'); toast('Đã chép ' + nhan); } catch (e) {}
+    try { document.execCommand('copy'); toast('Đã sao chép ' + nhan); } catch (e) {}
     i.remove();
   }
   window.ttChep = chep;
   /* Logo app dùng chung tệp với trang đặt bánh (web_vue/banh/logo-nh/); app khác hiện chữ viết tắt.
      v794: danh sách phải trùng CO_LOGO trong web_vue/trang/ngan-hang.js (ca thu_logo_ngan_hang_794 chặn). */
   var LOGO = { mb: 1, vcb: 1, tcb: 1, bidv: 1, icb: 1, acb: 1, tpb: 1, ocb: 1, vpb: 1, 'vib-2': 1, shb: 1, lpb: 1, seab: 1, scb: 1,
-    hdb: 1, vba: 1, nab: 1, abb: 1, eib: 1, pvcb: 1, wvn: 1, klb: 1, bvb: 1, vab: 1, ncb: 1, 'acb-biz': 1, pbvn: 1, sgicb: 1 };
+    hdb: 1, vba: 1, nab: 1, abb: 1, eib: 1, pvcb: 1, wvn: 1, klb: 1, bvb: 1, vab: 1, ncb: 1, 'acb-biz': 1, pbvn: 1, sgicb: 1, shbvn: 1, timo: 1,
+    cake: 1, coopbank: 1, mbv: 1, cimb: 1 };
   /* Chỉ nhận đường dẫn mở app của vietqr do máy chủ dựng. */
   function linkApp(u) { return /^https:\/\/dl\.vietqr\.io\/pay\?/.test(String(u || '')) ? u : ''; }
   function nutApp(a, nd) {
@@ -113,91 +192,326 @@
     if (!link) return '';
     var lg = LOGO[a.ma] ? '<i class="lg" style="background-image:url(/assets/vagabond/web_vue/banh/logo-nh/' + esc(a.ma) + '.webp)"></i>'
       : '<i class="lg">' + esc(String(a.ten || '').slice(0, 2)) + '</i>';
-    return '<a href="' + esc(link) + '" rel="noopener" data-dien="' + (Number(a.tu_dien) ? 1 : 0) + '" data-nd="' + esc(nd) + '">' + lg +
-      '<span><b>' + esc(a.ten) + '</b><small>' + (Number(a.tu_dien) ? 'Điền sẵn số tiền' : 'Mở app, dán nội dung') + '</small></span></a>';
+    return '<a href="' + esc(link) + '" rel="noopener" data-dien="' + (Number(a.tu_dien) ? 1 : 0) + '" data-nd="' + esc(nd) + '">' + lg + '<b>' + esc(a.ten) + '</b></a>';
   }
 
-  var ma = new URLSearchParams(location.search).get('m') || '';
+  /* Mã nằm ở cuối đường dẫn ngắn /thanh-toan-don/<mã>; link cũ khách đã nhận là /tt?m=<mã>. */
+  function maLink() {
+    var m = /^\/(?:don-hang|thanh-toan-don)\/([^\/?#]+)/.exec(location.pathname || '');
+    return m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('m') || '';
+  }
+  var ma = maLink();
   var LY_DO = {
-    thieu_ma: 'Đường dẫn thiếu mã. Anh chị bấm lại đúng đường dẫn trong tin nhắn giúp em.',
-    khong_thay: 'Không tìm thấy yêu cầu thanh toán này. Có thể đường dẫn đã cũ.'
+    thieu_ma: 'Đường dẫn thiếu mã. Quý khách vui lòng mở lại đường dẫn trong tin nhắn của The Vagabond.',
+    khong_thay: 'Không tìm thấy thông tin thanh toán này. Quý khách vui lòng nhắn lại trong khung chat để nhận đường dẫn mới.'
   };
+  function hoi() {
+    return fetch('/api/method/vagabond.thanh_toan.xem?m=' + encodeURIComponent(ma), { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); }).then(function (j) { return (j && j.message) || {}; });
+  }
+  function ngayVn(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
 
-  fetch('/api/method/vagabond.thanh_toan.xem?m=' + encodeURIComponent(ma), {
-    headers: { Accept: 'application/json' }
-  })
-    .then(function (r) { return r.json(); })
-    .then(function (j) {
-      var d = (j && j.message) || {};
-      if (!d.ok) {
-        $('#than').innerHTML = '<div class="loi">' + esc(LY_DO[d.ly_do] || 'Không mở được yêu cầu thanh toán.') + '</div>';
-        return;
-      }
-      if (d.tinh_trang === 'Da thanh toan') {
-        $('#than').innerHTML =
-          '<div class="xong"><div class="tick">✓</div>' +
-          '<div class="chao">Đã nhận được thanh toán</div>' +
-          '<div class="don">Đơn ' + esc(d.ma_don) + ' · ' + vnd(d.so_tien) + '</div>' +
-          '<div class="nho" style="margin-top:12px">Cảm ơn anh chị. Bếp chuẩn bị và giao đúng khung giờ đã hẹn.</div></div>';
-        return;
-      }
-      if (d.tinh_trang === 'Da huy') {
-        $('#than').innerHTML = '<div class="loi">Yêu cầu thanh toán này đã được huỷ. Anh chị nhắn lại giúp em nhé.</div>';
-        return;
-      }
-
-      var nh = d.ngan_hang || {};
-      var h = '';
-      h += '<div class="chao">' + (d.ten_khach ? esc(d.ten_khach) + ' ơi,' : 'Anh chị ơi,') + '</div>';
-      h += '<div class="don">Đơn ' + esc(d.ma_don) + '</div>';
-      h += '<div class="tien">' + (Number(d.so_tien) || 0).toLocaleString('vi-VN') + '<small>đ</small></div>';
-      h += '<div class="nho">Số tiền cần chuyển</div>';
-
-      var app = (d.app || []).filter(function (a) { return linkApp(a.link); });
-      var dien = app.filter(function (a) { return Number(a.tu_dien); });
-      if (app.length) {
-        h += '<div class="the"><div class="tieu">Mở app ngân hàng của anh chị</div><div class="app" id="ttApp">' +
-          (dien.length ? dien : app).map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('') + '</div>';
-        if (dien.length && dien.length < app.length) h += '<button class="them" id="ttThem">Ngân hàng khác</button>';
-        h += '</div>';
-      }
-
-      var qr = typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({qr_text:d.qr_text}) : {loi:'Chưa tạo được mã QR. Vui lòng tải lại trang hoặc chuyển tay.'};
-      h += '<div class="the">';
-      h += qr.anh ? '<div class="qr-k"><img class="qr" src="' + esc(qr.anh) + '" alt="Mã QR chuyển khoản"></div>' +
-        '<div class="qr-chu">Hoặc quét mã QR bằng app ngân hàng, số tiền và nội dung tự điền sẵn.</div>' : '<div role="alert" class="nho">' + esc(qr.loi) + '</div>';
-      h += '</div>';
-
-      h += '<div class="the">';
-      if (nh.ten) h += '<div class="r"><span>Ngân hàng</span><b>' + esc(nh.ten) + '</b></div>';
-      if (nh.stk) h += '<div class="r"><span>Số tài khoản</span><b>' + esc(nh.stk) + '</b></div>';
-      if (nh.chu_tk) h += '<div class="r"><span>Chủ tài khoản</span><b>' + esc(nh.chu_tk) + '</b></div>';
-      h += '<div class="r"><span>Nội dung</span><b class="ma">' + esc(d.noi_dung_ck) + '</b></div>';
-      h += '<div class="r"><span>Tiền bánh</span><b>' + vnd(d.tien_hang) + '</b></div>';
-      if (d.phi_giao) h += '<div class="r"><span>Phí giao</span><b>' + vnd(d.phi_giao) + '</b></div>';
-      if (d.da_tra) h += '<div class="r"><span>Đã trả trước</span><b>-' + vnd(d.da_tra) + '</b></div>';
-      h += '<div class="cp"><button id="ttStk">Chép số TK</button><button class="chinh" id="ttNd">Chép nội dung</button></div>';
-      h += '</div>';
-      h += '<div class="luu">Chuyển tay thì giữ nguyên nội dung <b>' + esc(d.noi_dung_ck) + '</b> để tiệm nhận tiền ngay cho đơn của anh chị.</div>';
-      $('#than').innerHTML = h;
-
-      /* Codex #688: mỗi nút một biến riêng. Dùng chung một biến thì hàm bấm của
-         Ngân hàng khác đọc phải phần tử gán sau cùng (#ttApp) và xoá mất danh sách. */
-      var nutStk = $('#ttStk'), nutNd = $('#ttNd'), nutThem = $('#ttThem'), dsApp = $('#ttApp');
-      if (nutStk) nutStk.onclick = function () { chep(nh.stk || '', 'số tài khoản'); };
-      if (nutNd) nutNd.onclick = function () { chep(d.noi_dung_ck || '', 'nội dung'); };
-      if (nutThem && dsApp) nutThem.onclick = function () {
-        dsApp.innerHTML = app.map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('');
-        nutThem.remove();
-      };
-      /* App không tự điền nội dung: chép sẵn nội dung trước khi mở app để khách dán. */
-      if (dsApp) dsApp.addEventListener('click', function (e) {
-        var a = e.target && e.target.closest ? e.target.closest('a') : null;
-        if (a && a.getAttribute('data-dien') !== '1') chep(a.getAttribute('data-nd') || '', 'nội dung');
-      });
-    })
-    .catch(function () {
-      $('#than').innerHTML = '<div class="loi">Không kết nối được. Anh chị thử lại giúp em.</div>';
+  function thanhBuoc(d) {
+    var b = (d.hanh || {}).buoc || [];
+    return b.length ? '<ol class="buoc">' + b.map(function (x) { return '<li class="' + esc(x.kieu) + '"><i></i>' + esc(x.ten) + '</li>'; }).join('') + '</ol>' : '';
+  }
+  /* Anh Việt 27/12/2026: đang chờ thanh toán thì đếm ngược hạn 24 giờ của link. Đếm theo số giây còn lại máy chủ báo,
+     không theo giờ trên máy khách (có thể sai). Hết giờ thì hỏi lại máy chủ rồi vẽ đúng trạng thái. */
+  var luotDem = 0;
+  function chuGio(s) {
+    return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (n) { return '<i>' + (n < 10 ? '0' : '') + n + '</i>'; }).join('<u>:</u>');
+  }
+  function khungGio(k) {
+    var s = k.con_giay;
+    return typeof s === 'number' && s > 0 ? '<div class="han"><span>' + esc(k.tieu) + ' trong</span> <span class="dh" id="ttGio">' + chuGio(s) + '</span></div>' : '';
+  }
+  function demNguoc(k) {
+    var luot = ++luotDem, s = k.con_giay;
+    if (typeof s !== 'number' || s <= 0) return;
+    var het = hanDem = Date.now() + s * 1000;
+    (function nhip() {
+      if (luot !== luotDem) return;
+      var con = Math.max(0, Math.ceil((het - Date.now()) / 1000)), o = $('#ttGio');
+      if (!o) return;
+      o.innerHTML = chuGio(con);
+      if (con) { setTimeout(nhip, 1000); return; }
+      hoi().then(function (d) { if (luot === luotDem && d.ok) { $('#ttBang').innerHTML = ''; dau = vet(d); ve(d); } }).catch(function () { });
+    })();
+  }
+  /* Đã trả tiền (hoặc đơn không phải trả trước): cùng link này thành trang trạng thái đơn. */
+  function linkBanDo(b) { return 'https://maps.google.com/maps?q=' + Number(b.lat) + ',' + Number(b.lng) + '&z=15&output=embed'; }
+  /* Chỉ vị trí xe đổi thì dời bản đồ, không vẽ lại cả trang: khách đang đọc không bị giật. */
+  function doiViTri(d) {
+    var t = k_(d).the || {}, o = $('#ttBanDo'), p = $('#ttXePhu'), moi = t.ban_do && linkBanDo(t.ban_do);
+    if (!moi || !o || !p) return;
+    if (o.getAttribute('src') !== moi) o.setAttribute('src', moi);
+    p.textContent = t.phu;
+  }
+  function veHanh(d) {
+    tat = !!k_(d).xong && !Number(k_(d).con_tra);
+    var k = d.hanh, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
+    var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
+      '<div class="lon">' + esc(k.tieu) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
+    [k.the].forEach(function (t) {
+      if (!t) return;
+      h += '<div class="the">' + (t.anh ? '<img class="anh-giao" src="' + esc(t.anh) + '" alt="Hình ảnh giao hàng">' : '') +
+        '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span id="ttXePhu">' + esc(t.phu) + '</span>' : '') + '</div></div>' +
+        (t.ban_do ? '<iframe class="ban-do" id="ttBanDo" loading="lazy" referrerpolicy="no-referrer" title="Vị trí tài xế trên bản đồ" src="' + linkBanDo(t.ban_do) + '"></iframe>' : '') +
+        (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
     });
+    h += theDiem(d) + theQua(d);
+    if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
+    h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' + mon.map(dongMon).join('') +
+      (Number(k.an_gia) ? '' : '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div>') + '</div>' +
+      '<div class="the">' + dongTk(don.tai_quay ? 'Nhận tại cửa hàng' : 'Giao tới', don.noi_nhan) + dongTk('Thời gian', [don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' +
+      '<div class="cuoi">Quý khách vui lòng lưu link này<br>để theo dõi đơn hàng</div>';
+    $('#than').innerHTML = h;
+    hetHan = !!Number(k.het_han);
+    luotDem++;
+    noiDiem(d);
+    var nutTra = $('#ttTra');
+    if (nutTra) nutTra.onclick = function () { veTra(d); };
+  }
+  function veXong(d) {
+    if (d.hanh) { veHanh(d); return; }
+    $('#than').innerHTML = '<div class="xong"><div class="tick">✓</div><h1>Đã thanh toán thành công</h1>' +
+      '<div class="don">Đơn <b>' + esc(d.ma_don) + '</b> · ' + vnd(d.so_tien) + '</div>' +
+      '<div class="nho" style="margin-top:14px">Trân trọng cảm ơn Quý khách.</div></div>';
+  }
+  function dongMon(m) {
+    var sl = Number(m.sl) || 0, anh = /^\/(files|assets)\//.test(String(m.anh || '')) ? m.anh : '';
+    return '<div class="mon">' + (anh ? '<img src="' + esc(anh) + '" alt="">' : '<i></i>') + '<span>' + esc(m.ten) + '</span><em>x' + sl + '</em></div>';
+  }
+  function dongTk(nhan, gt, id, lop) {
+    return gt ? '<div class="r"><div><span>' + nhan + '</span><b' + (lop ? ' class="' + lop + '"' : '') + '>' + esc(gt) + '</b></div>' +
+      (id ? '<button id="' + id + '">Sao chép</button>' : '') + '</div>' : '';
+  }
+
+  /* Khách tự dùng điểm thành viên (anh Việt 27/12/2026). Cùng thẻ Thành viên với trang đặt bánh; đăng nhập ở đúng trang
+     The Vagabond Club (/thanh-vien?don=<mã link>), xong quay về đây. Chưa đăng nhập thì không hiện số dư, vì link có thể đã
+     chuyển cho người khác. Số điểm, số tiền do máy chủ tính. */
+  function soDiem(n) { return (Number(n) || 0).toLocaleString('vi-VN'); }
+  function theDiem(d) {
+    var x = d.diem; if (!x) return '';
+    var khung = function (tieu, phu, than) {
+      return '<div class="tv-the" role="group" aria-label="Thành viên The Vagabond Club"><div class="tv-dau"><span class="tv-dia" aria-hidden="true">★</span><div><b class="tv-tieu">' + tieu + '</b><small class="tv-phu">' + phu + '</small></div></div>' + than + '</div>';
+    };
+    if (x.tt === 'can_xac_thuc') return khung('Dùng điểm thành viên', 'Đăng nhập The Vagabond Club<br>để dùng điểm giảm giá cho đơn này.',
+      '<a class="tv-nut" id="ttDiemMo" href="/thanh-vien?don=' + encodeURIComponent(ma) + '">Đăng nhập</a>');
+    var co = x.tt === 'da_dung';
+    if (co && !Number(x.bo)) return khung('Đã dùng ' + soDiem(x.diem) + ' điểm', 'Giảm giá ' + vnd(x.tien) + '.', '');
+    return khung('Điểm thành viên', co ? 'Đã dùng ' + soDiem(x.diem) + ' điểm cho đơn này.' : 'Quý khách có ' + soDiem(x.so_du) + ' điểm.',
+      '<button type="button" role="switch" class="tv-cong-tac" id="ttDiem" aria-checked="' + co + '"><span class="tv-ct-chu"><b>Dùng ' + soDiem(x.diem) + ' điểm cho đơn này</b>' +
+      '<small>Giảm giá ' + vnd(x.tien) + '.<br>Dùng tối đa một nửa tiền bánh.</small></span><span class="ct" aria-hidden="true"><i></i></span></button>');
+  }
+  /* v1218 Le Petit Cadeau: đơn đã trả đủ có phần quà chờ người nhận. Người nhận bánh cũng mở được link này. */
+  function theQua(d) {
+    var q = d.qua_qr;
+    if (!q || !/^https:\/\//.test(q.link || '')) return '';
+    var c = q.chu || {}; /* chữ Marketing sửa ở trình biên tập, nhóm Biên nhận sau khi đặt */
+    return '<div class="tv-the" role="group" aria-label="' + esc(c.qua) + '"><span class="ten-qua" role="img" aria-label="Le Petit Cadeau"></span><small class="tv-phu">' + esc(c.qua) +
+      '</small><b class="tv-tieu">' + esc(q.qua) + '</b><small class="tv-phu">' + esc(String(c.han || '').trim() + ' ' + q.han) + '</small><a class="tv-nut" href="' + esc(q.link) + '">' + esc(c.nhan) + '</a></div>';
+  }
+  function goiDiem(ham, than) { return goi('vagabond.diem_don.' + ham, Object.assign({ m: ma }, than)).then(function (j) { return j.message || {}; }).catch(function () { return {}; }); }
+  function goi(ham, than) {
+    var f = new URLSearchParams(than);
+    var dau = { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, tk = window.csrf_token || (window.frappe && window.frappe.csrf_token);
+    if (tk) dau['X-Frappe-CSRF-Token'] = tk;
+    return fetch('/api/method/' + ham, { method: 'POST', credentials: 'same-origin', headers: dau, body: f.toString() })
+      .then(function (r) { return r.json(); }).then(function (j) { return j || {}; });
+  }
+  function veMoi(d) { dau = vet(d); ve(d); }
+  function doiDiem(ham, than, nut) {
+    nut.disabled = true;
+    goiDiem(ham, than).then(function (r) {
+      if (r.trang && r.trang.ok) veMoi(r.trang); else nut.disabled = false;
+      if (!r.ok) toast(r.cau || 'Chưa thực hiện được. Quý khách vui lòng thử lại.');
+      else toast(ham === 'dung' ? 'Đã dùng điểm, số tiền đã được cập nhật' : 'Đã trả lại điểm cho Quý khách');
+    });
+  }
+  function noiDiem(d) {
+    var n = $('#ttDiem');
+    if (n) n.onclick = function () { if (d.diem.tt === 'da_dung') doiDiem('bo', {}, n); else doiDiem('dung', { diem: d.diem.diem }, n); };
+  }
+
+  function ve(d) {
+    if (!d.ok) { $('#than').innerHTML = '<div class="loi">' + esc(LY_DO[d.ly_do] || 'Chưa mở được thông tin thanh toán. Quý khách vui lòng tải lại trang.') + '</div>'; return; }
+    if ((d.hanh || {}).man === 'hanh' || d.tinh_trang === 'Da thanh toan') { veXong(d); if (d.hanh) theoDoi(); return; }
+    if (d.tinh_trang === 'Da huy') {
+      $('#than').innerHTML = '<div class="loi">Đường dẫn này đã được thay bằng đường dẫn mới hơn. Quý khách vui lòng mở tin nhắn gần nhất của The Vagabond.</div>';
+      return;
+    }
+    veTra(d);
+    theoDoi();
+  }
+  /* Trang thanh toán chung (anh Việt 27/12/2026): khách chọn chuyển khoản hay thẻ, đơn tự ghi theo kênh đã trả.
+     Số thẻ chỉ điền ở trang của OnePay, trang này không có ô nào nhận số thẻ. */
+  var cachTra = '';
+  function linkThe(d) { var x = (k_(d).tra_the || {}).link || ''; return /^https:\/\//.test(x) ? x : ''; }
+  /* v1258 (anh Việt 30/12/2026): khách chọn loại thẻ TẠI ĐÂY, cổng OnePay chỉ mở đúng loại đó, không hiện mã VietQR riêng của OnePay. */
+  var LA_THE = { the: 'card', atm: 'atm' };
+  var HINH_NH = '<path d="M3 21h18M5 18V10M9.5 18V10M14.5 18V10M19 18V10M12 3l8.5 4.5h-17z"/>', HINH_THE = '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/>';
+  function logoTra(ds) { return ds.map(function (x) { return '<img src="/assets/vagabond/web_vue/banh/logo-tt/' + x[0] + '.svg" alt="' + x[1] + '">'; }).join(''); }
+  function dongCach(cach, ten, phu, hinh, logo) {
+    var on = cachTra === cach;
+    return '<button type="button" role="radio" class="pt-dong' + (on ? ' on' : '') + '" id="ttCach_' + cach + '" aria-checked="' + on + '"><span class="pt-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + hinh + '</svg></span>' +
+      '<span class="pt-chu"><b>' + ten + '</b><small>' + phu + '</small><span class="pt-logo">' + logo + '</span></span><span class="tron" aria-hidden="true"></span></button>';
+  }
+  function chonCach(qrCo) {
+    return '<div role="radiogroup" aria-label="Cách thanh toán" style="margin-top:18px">' +
+      (qrCo ? dongCach('chuyen_khoan', 'Chuyển khoản', 'Mở ứng dụng ngân hàng<br>hoặc quét mã QR.', HINH_NH, logoTra([['vietqr', 'VietQR']]) + '<em>40+ ngân hàng</em>') : '') +
+      dongCach('the', 'Thẻ quốc tế', 'Thẻ tín dụng, thẻ ghi nợ<br>phát hành trong và ngoài nước.', HINH_THE,
+        logoTra([['visa', 'Visa'], ['mastercard', 'Mastercard'], ['jcb', 'JCB'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['samsungpay', 'Samsung Pay']])) +
+      dongCach('atm', 'Thẻ ATM nội địa', 'Thẻ của ngân hàng tại Việt Nam,<br>có biểu tượng Napas.', HINH_THE, logoTra([['napas', 'Napas']])) + '</div>';
+  }
+  function traThe(d, nut) {
+    var link = linkThe(d), x = /\/tra-the\/([A-Za-z0-9]+)\?k=([0-9a-f]{16})$/.exec(link), chu = nut.textContent;
+    if (!x) { location.href = link; return; }
+    nut.disabled = true; nut.textContent = 'Đang chuyển sang OnePay';
+    goi('vagabond.onepay.tao_gd', { ma: x[1], k: x[2], the: LA_THE[cachTra] || 'card' }).catch(function () { return {}; }).then(function (j) {
+      var u = (j.message || {}).url, cau = '';
+      if (/^https:\/\//.test(u || '')) { location.href = u; return; }
+      try { cau = JSON.parse(JSON.parse(j._server_messages)[0]).message; } catch (e) { }
+      nut.disabled = false; nut.textContent = chu;
+      $('#ttLoiThe').textContent = cau || 'Chưa tạo được giao dịch thẻ. Quý khách vui lòng thử lại hoặc chọn chuyển khoản.';
+      hoi().then(function (m) { if (m.ok && vet(m) !== dau && k_(m).da_tra) veMoi(m); }).catch(function () { });
+    });
+  }
+  function veTra(d) {
+    var the = linkThe(d), qrCo = !!d.noi_dung_ck;
+    if (!the) cachTra = 'chuyen_khoan';
+    else if (!qrCo) cachTra = LA_THE[cachTra] ? cachTra : 'the';
+    else if (!cachTra) cachTra = d.cach === 'the' ? 'the' : 'chuyen_khoan';
+    var nh = d.ngan_hang || {}, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
+    var app = (d.app || []).filter(function (a) { return linkApp(a.link); });
+    var dien = app.filter(function (a) { return Number(a.tu_dien); });
+    var tien = Number(d.so_tien) || 0;
+    var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d);
+    h += '<div class="nho" style="margin-top:26px">Số tiền cần thanh toán</div><div class="tien' + (tien >= 1e7 ? ' dai' : '') + '">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div>' +
+      (k_(d).man === 'tra' ? khungGio(k_(d)) : '') + theDiem(d) + (the ? chonCach(qrCo) : '');
+
+    var traBangThe = !!LA_THE[cachTra];
+    if (traBangThe) {
+      h += '<div class="the"><div class="tieu">' + (cachTra === 'atm' ? 'Thanh toán bằng thẻ ATM nội địa' : 'Thanh toán bằng thẻ quốc tế') + '</div><div class="phu">Quý khách điền thông tin thẻ<br>trên trang bảo mật của OnePay.</div>' +
+        '<button type="button" class="nut chinh" id="ttThe" style="margin-top:0">Thanh toán ' + vnd(tien) + '</button><div class="nho" id="ttLoiThe" role="status" style="margin-top:10px"></div></div>';
+    }
+    if (!traBangThe && app.length) {
+      h += '<div class="the cho-dt"><div class="tieu">Chọn ngân hàng của Quý khách</div><div class="phu">Ứng dụng ngân hàng sẽ mở với số tiền<br>và nội dung chuyển khoản điền sẵn.</div>' +
+        '<div class="app" id="ttApp">' + (dien.length ? dien : app).map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('') + '</div>';
+      if (dien.length && dien.length < app.length) h += '<button class="them" id="ttThem">Ngân hàng khác</button>';
+      h += '</div>';
+    }
+
+    var qr = traBangThe ? {} : typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({ qr_text: d.qr_text }) : { loi: 'Chưa tạo được mã QR. Quý khách vui lòng tải lại trang hoặc chuyển khoản theo thông tin bên dưới.' };
+    if (!traBangThe) h += '<div class="the"><div class="tieu" style="text-align:center">Mã QR chuyển khoản</div>' +
+      (qr.anh ? '<div class="phu" style="text-align:center">Quét mã bằng ứng dụng ngân hàng,<br>số tiền và nội dung được điền sẵn.</div>' +
+        '<div class="qr-k"><img class="qr" src="' + esc(qr.anh) + '" alt="Mã QR chuyển khoản đơn ' + esc(d.ma_don) + '"></div>' +
+        '<div class="nho" style="margin-top:12px">Nhấn giữ mã QR để lưu ảnh về máy</div>'
+        : '<div role="alert" class="nho">' + esc(qr.loi) + '</div>') + '</div>';
+
+    if (!traBangThe) h += '<div class="the"><div class="tieu">Thông tin chuyển khoản</div><div class="phu">Quý khách vui lòng giữ nguyên nội dung<br>để thanh toán được ghi nhận chính xác.</div>' +
+      dongTk('Ngân hàng', nh.ten) + dongTk('Số tài khoản', nh.stk, 'ttStk') + dongTk('Chủ tài khoản', nh.chu_tk) +
+      dongTk('Số tiền', vnd(tien), 'ttTien') + dongTk('Nội dung', d.noi_dung_ck, 'ttNd', 'ma') + '</div>';
+
+    var giam = d.diem && d.diem.tt === 'da_dung' ? d.diem.tien : 0;
+    if (mon.length || d.tien_hang) {
+      h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' +
+        (don.ngay ? '<div class="phu" style="margin-bottom:6px">' + (don.tai_quay ? 'Nhận tại cửa hàng ' : 'Giao tận nơi ') + esc([don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' : '') +
+        mon.map(dongMon).join('') + dongTk('Tiền bánh', d.tien_hang || giam ? vnd(d.tien_hang + giam) : '') + dongTk('Điểm thành viên', giam ? '-' + vnd(giam) : '') + dongTk('Phí giao', d.phi_giao ? vnd(d.phi_giao) : '') +
+        dongTk('Đã trả trước', d.da_tra ? vnd(d.da_tra) : '') + '</div>';
+    }
+    h += '<div class="cuoi">Nếu cần trợ giúp,<br>vui lòng nhắn lại cho The Vagabond</div>';
+    $('#than').innerHTML = h;
+    hetHan = false;
+    demNguoc(k_(d));
+    noiDiem(d);
+    ['chuyen_khoan', 'the', 'atm'].forEach(function (c) {
+      var n = $('#ttCach_' + c);
+      if (n) n.onclick = function () { 
+        if (cachTra === c) return;
+        /* Vẽ lại từ dữ liệu cũ: đồng hồ chạy tiếp, không quay về số giây lúc mở trang. */
+        if (typeof k_(d).con_giay === 'number') k_(d).con_giay = Math.max(1, Math.ceil((hanDem - Date.now()) / 1000));
+        cachTra = c; veTra(d);
+      };
+    });
+    var nutThe = $('#ttThe');
+    if (nutThe) nutThe.onclick = function () { traThe(d, nutThe); };
+
+    /* Codex #688: mỗi nút một biến riêng. Dùng chung một biến thì hàm bấm của
+       Ngân hàng khác đọc phải phần tử gán sau cùng (#ttApp) và xoá mất danh sách. */
+    var nutStk = $('#ttStk'), nutNd = $('#ttNd'), nutTien = $('#ttTien'), nutThem = $('#ttThem'), dsApp = $('#ttApp');
+    if (nutStk) nutStk.onclick = function () { chep(nh.stk || '', 'số tài khoản'); };
+    if (nutNd) nutNd.onclick = function () { chep(d.noi_dung_ck || '', 'nội dung'); };
+    if (nutTien) nutTien.onclick = function () { chep(String(tien), 'số tiền'); };
+    if (nutThem && dsApp) nutThem.onclick = function () {
+      dsApp.innerHTML = app.map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('');
+      nutThem.remove();
+    };
+    /* App ngoài năm app điền sẵn chỉ mở được app: chỉ khách cách đưa ảnh mã QR vào app để vẫn tự điền. */
+    if (dsApp) dsApp.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (!a || a.getAttribute('data-dien') === '1' || !qr.anh) return;
+      e.preventDefault();
+      moHuongDan(app.filter(function (x) { return x.link === a.getAttribute('href'); })[0]);
+    });
+    function moHuongDan(a) {
+      if (!a) return;
+      var b = $('#ttBang'), anh = ($('#than .qr') || {}).src || qr.anh;
+      b.innerHTML = '<div class="man"><div class="bang" role="dialog" aria-label="Chuyển khoản bằng ' + esc(a.ten) + '"><div class="tieu">Chuyển khoản bằng ' + esc(a.ten) + '</div>' +
+        '<div class="phu" style="margin-bottom:0">Ứng dụng này chưa hỗ trợ điền sẵn số tiền. Quý khách vui lòng dùng ảnh mã QR để thông tin được điền tự động.</div>' +
+        '<div class="qr-k"><img class="qr" src="' + esc(anh) + '" alt="Mã QR chuyển khoản"></div>' +
+        '<ol><li><i>1</i><span>Nhấn giữ mã QR ở trên và chọn Lưu ảnh, hoặc chụp màn hình.</span></li><li><i>2</i><span>Mở ' + esc(a.ten) + ', chọn quét mã QR và chọn ảnh vừa lưu trong thư viện.</span></li></ol>' +
+        '<a class="nut chinh" id="ttMoApp" href="' + esc(linkApp(a.link)) + '" rel="noopener">Mở ứng dụng ' + esc(a.ten) + '</a><button class="nut" id="ttDong">Đóng</button></div></div>';
+      $('#ttMoApp').onclick = function () { chep(d.noi_dung_ck || '', 'nội dung'); };
+      $('#ttDong').onclick = dong;
+      b.querySelector('.man').onclick = function (e) { if (e.target === this) dong(); };
+      function dong() { b.innerHTML = ''; }
+    }
+    if (qr.anh) thanhPng(qr.anh);
+  }
+  /* Ảnh mã QR đổi sang PNG để khách nhấn giữ lưu được vào thư viện ảnh (iPhone không lưu ảnh SVG thành ảnh chụp). */
+  function thanhPng(svg) {
+    if (typeof Image === 'undefined') return;
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = 900;
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 900); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 900, 900);
+        var e = $('#than .qr'); if (e) e.src = c.toDataURL('image/png');
+      } catch (e) { }
+    };
+    im.src = svg;
+  }
+  /* Khách chuyển xong quay lại trang: trang tự báo tiệm đã nhận, không phải tải lại. */
+  /* Một link: đang ở trang trạng thái thì hỏi lại, đổi gì vẽ lại đúng chỗ đó (tài xế vừa nhận, vừa giao xong). */
+  var dangTheo = 0, lan = 0, tat = false, dau = '', hetHan = false, hanDem = 0;
+  /* So hai lần đọc: bỏ số giây còn lại, không thì lần nào cũng khác và trang vẽ lại liên tục. */
+  function vet(d) { return JSON.stringify(d, function (ten, gt) { return ten === 'con_giay' ? undefined : gt && gt.ban_do ? Object.assign({}, gt, { ban_do: 1, phu: '' }) : gt; }); }
+  function k_(d) { return (d || {}).hanh || {}; }
+  function theoDoi() {
+    if (dangTheo) return;
+    dangTheo = 1;
+    function xem() {
+      if (document.hidden) return;
+      hoi().then(function (d) {
+        if (!d.ok) return;
+        /* Khách đang mở trang mà đơn vừa sửa hay link vừa gửi lại: số tiền, mã QR và hạn phải theo lần gửi mới. */
+        var moi = vet(d), giay = k_(d).con_giay, hanMoi = k_(d).man === 'tra' && typeof giay === 'number' && giay > 0 && Math.abs(Date.now() + giay * 1000 - hanDem) > 120000;
+        if (moi === dau && !hanMoi && !(hetHan && k_(d).man === 'tra')) { doiViTri(d); return; }
+        dau = moi;
+        $('#ttBang').innerHTML = '';
+        ve(d);
+        if (!d.hanh || tat) clearInterval(n);
+      }).catch(function () { });
+    }
+    var n = setInterval(function () { if (++lan > 90) { clearInterval(n); return; } xem(); }, 20000);
+    if (document.addEventListener) document.addEventListener('visibilitychange', xem);
+  }
+
+  /* Khách bấm Quay lại từ trang OnePay: trình duyệt trả nguyên trang cũ, nút trả thẻ còn khoá. */
+  if (window.addEventListener) window.addEventListener('pageshow', function (e) { if (e.persisted) hoi().then(function (d) { if (d.ok) veMoi(d); }).catch(function () { }); });
+  hoi().then(function (d) { dau = vet(d); ve(d); }).catch(function () {
+    $('#than').innerHTML = '<div class="loi">Chưa kết nối được. Quý khách vui lòng kiểm tra kết nối mạng và tải lại trang.</div>';
+  });
 })();
 </script>

@@ -1,0 +1,1120 @@
+{
+  "man": {
+    "scrHomNay": {
+      "api": [
+        "vagabond.co_hoi.bo_qua",
+        "vagabond.co_hoi.dat_che_do",
+        "vagabond.co_hoi.dung_khan",
+        "vagabond.co_hoi.hom_nay",
+        "vagabond.co_hoi.xu_ly"
+      ],
+      "dong": [],
+      "qua_ham": []
+    },
+    "scrCrmGoi": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.crm.dat_khong_quang_cao",
+        "vagabond.crm.ds_goi_cua_toi",
+        "vagabond.crm.ghi_dong_y",
+        "vagabond.crm.ghi_ket_qua",
+        "vagabond.crm.ghi_lien_he",
+        "vagabond.crm.ho_so_crm",
+        "vagabond.crm.ho_so_goi",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khach_hang.dat_hang",
+        "vagabond.khach_hang.ds_hang",
+        "vagabond.khach_hang.ds_khach",
+        "vagabond.khach_hang.ho_so",
+        "vagabond.khach_hang.luu_ho_so",
+        "vagabond.khach_hang.so_diem",
+        "vagabond.khung.cong_cu_ds.xuat_excel"
+      ],
+      "dong": [
+        [
+          "crmGanHoSo",
+          "api(cua ? cua.ham : 'vagabond.crm.ho_so_crm', cua ? cua.tham : { khach: khach })"
+        ],
+        [
+          "crmGanHoSo",
+          "api(cua ? cua.ham : 'vagabond.crm.ho_so_crm', Object.assign({}, cua ? cua.tham : {khach:khach}, {lh_bat_dau:(d.lien_he || []).length}))"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "qua_ham": [
+        [
+          "scrCrmHoSo",
+          "crmGanHoSo(khach, ten, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "khCtVe",
+          "crmGanHoSo(khMa, d.customer_name || khMa)"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em })"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/login', { usr: usr, pwd: pwd })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma })"
+        ]
+      ]
+    },
+    "scrCrmNhom": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.chon_mon.nguon",
+        "vagabond.crm.an_bo_loc",
+        "vagabond.crm.bo_loc_cho_chien_dich",
+        "vagabond.crm.chot_chien_dich",
+        "vagabond.crm.dat_khong_quang_cao",
+        "vagabond.crm.doc_chien_dich",
+        "vagabond.crm.ds_ctkm_ma",
+        "vagabond.crm.ds_khach_loc",
+        "vagabond.crm.ds_sales",
+        "vagabond.crm.duyet_kich_ban",
+        "vagabond.crm.ghi_dong_y",
+        "vagabond.crm.ghi_lien_he",
+        "vagabond.crm.hieu_qua_chien_dich",
+        "vagabond.crm.ho_so_crm",
+        "vagabond.crm.ho_so_nhom",
+        "vagabond.crm.ket_thuc_chien_dich",
+        "vagabond.crm.luu_bo_loc",
+        "vagabond.crm.luu_chien_dich",
+        "vagabond.crm.nhom_khach",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khach_hang.dat_hang",
+        "vagabond.khach_hang.ds_hang",
+        "vagabond.khach_hang.ds_khach",
+        "vagabond.khach_hang.ho_so",
+        "vagabond.khach_hang.luu_ho_so",
+        "vagabond.khach_hang.so_diem",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.zalo_oa.gui_chien_dich_oa",
+        "vagabond.zalo_oa.gui_thu_oa"
+      ],
+      "dong": [
+        [
+          "crmCdGoi",
+          "api(method, { name: crmCd.name })"
+        ],
+        [
+          "crmGanHoSo",
+          "api(cua ? cua.ham : 'vagabond.crm.ho_so_crm', cua ? cua.tham : { khach: khach })"
+        ],
+        [
+          "crmGanHoSo",
+          "api(cua ? cua.ham : 'vagabond.crm.ho_so_crm', Object.assign({}, cua ? cua.tham : {khach:khach}, {lh_bat_dau:(d.lien_he || []).length}))"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "qua_ham": [
+        [
+          "crmCdBam",
+          "crmCdGoi('vagabond.crm.duyet_kich_ban', 'Đã duyệt kịch bản gọi')"
+        ],
+        [
+          "crmCdBam",
+          "crmCdGoi('vagabond.crm.chot_chien_dich', 'Đã chốt danh sách, Sales đã thấy khách của mình')"
+        ],
+        [
+          "scrCrmHoSo",
+          "crmGanHoSo(khach, ten, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "khCtVe",
+          "crmGanHoSo(khMa, d.customer_name || khMa)"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em })"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/login', { usr: usr, pwd: pwd })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma })"
+        ]
+      ]
+    },
+    "scrCrmDongY": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.crm.dat_khong_quang_cao",
+        "vagabond.crm.ghi_dong_y",
+        "vagabond.crm.ghi_lien_he",
+        "vagabond.crm.ho_so_crm",
+        "vagabond.crm.ho_so_dong_y",
+        "vagabond.crm.so_dong_y",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khach_hang.dat_hang",
+        "vagabond.khach_hang.ds_hang",
+        "vagabond.khach_hang.ds_khach",
+        "vagabond.khach_hang.ho_so",
+        "vagabond.khach_hang.luu_ho_so",
+        "vagabond.khach_hang.so_diem",
+        "vagabond.khung.cong_cu_ds.xuat_excel"
+      ],
+      "dong": [
+        [
+          "crmGanHoSo",
+          "api(cua ? cua.ham : 'vagabond.crm.ho_so_crm', cua ? cua.tham : { khach: khach })"
+        ],
+        [
+          "crmGanHoSo",
+          "api(cua ? cua.ham : 'vagabond.crm.ho_so_crm', Object.assign({}, cua ? cua.tham : {khach:khach}, {lh_bat_dau:(d.lien_he || []).length}))"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "qua_ham": [
+        [
+          "scrCrmHoSo",
+          "crmGanHoSo(khach, ten, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "khCtVe",
+          "crmGanHoSo(khMa, d.customer_name || khMa)"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em })"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/login', { usr: usr, pwd: pwd })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma })"
+        ]
+      ]
+    },
+    "scrCrmCdDs": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.chon_mon.nguon",
+        "vagabond.crm.bo_loc_cho_chien_dich",
+        "vagabond.crm.chot_chien_dich",
+        "vagabond.crm.doc_chien_dich",
+        "vagabond.crm.ds_chien_dich",
+        "vagabond.crm.ds_chien_dich_hieu_qua",
+        "vagabond.crm.ds_ctkm_ma",
+        "vagabond.crm.ds_sales",
+        "vagabond.crm.duyet_kich_ban",
+        "vagabond.crm.hieu_qua_chien_dich",
+        "vagabond.crm.ket_thuc_chien_dich",
+        "vagabond.crm.luu_chien_dich",
+        "vagabond.crm.nhom_khach",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.zalo_oa.gui_chien_dich_oa",
+        "vagabond.zalo_oa.gui_thu_oa"
+      ],
+      "dong": [
+        [
+          "crmCdGoi",
+          "api(method, { name: crmCd.name })"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "qua_ham": [
+        [
+          "crmCdBam",
+          "crmCdGoi('vagabond.crm.duyet_kich_ban', 'Đã duyệt kịch bản gọi')"
+        ],
+        [
+          "crmCdBam",
+          "crmCdGoi('vagabond.crm.chot_chien_dich', 'Đã chốt danh sách, Sales đã thấy khách của mình')"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em })"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/login', { usr: usr, pwd: pwd })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma })"
+        ]
+      ]
+    },
+    "scrCrmHqDs": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.crm.ds_chien_dich",
+        "vagabond.crm.ds_chien_dich_hieu_qua",
+        "vagabond.crm.hieu_qua_chien_dich",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khung.cong_cu_ds.xuat_excel"
+      ],
+      "dong": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "qua_ham": [
+        [
+          "scrLogin",
+          "lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em })"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/login', { usr: usr, pwd: pwd })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma })"
+        ]
+      ]
+    },
+    "scrCrmZalo": {
+      "api": [
+        "frappe.client.get_list",
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.crm.dat_khong_quang_cao",
+        "vagabond.crm.ghi_dong_y",
+        "vagabond.crm.ghi_lien_he",
+        "vagabond.crm.ho_so_crm",
+        "vagabond.crm.ho_so_tin",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.den_bu.cap_ma",
+        "vagabond.den_bu.xem_don",
+        "vagabond.don_dau_web.doc_cai_dat",
+        "vagabond.don_dau_web.luu_cai_dat",
+        "vagabond.khach_hang.dat_hang",
+        "vagabond.khach_hang.ds_hang",
+        "vagabond.khach_hang.ds_khach",
+        "vagabond.khach_hang.ho_so",
+        "vagabond.khach_hang.luu_ho_so",
+        "vagabond.khach_hang.so_diem",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.khuyen_mai.bao_cao",
+        "vagabond.khuyen_mai.bat_tat_combo",
+        "vagabond.khuyen_mai.bat_tat_ctkm",
+        "vagabond.khuyen_mai.danh_muc",
+        "vagabond.khuyen_mai.ds_combo",
+        "vagabond.khuyen_mai.ds_ctkm",
+        "vagabond.khuyen_mai.ds_lo",
+        "vagabond.khuyen_mai.ds_ma_cua_lo",
+        "vagabond.khuyen_mai.gui_lai_lo",
+        "vagabond.khuyen_mai.luu_combo",
+        "vagabond.khuyen_mai.luu_ctkm",
+        "vagabond.khuyen_mai.xem_ctkm",
+        "vagabond.khuyen_mai.xuat_lo",
+        "vagabond.qua_qr.so_lieu",
+        "vagabond.zalo_kich_ban.ds_kich_ban",
+        "vagabond.zalo_kich_ban.ds_tin",
+        "vagabond.zalo_kich_ban.gui_thu",
+        "vagabond.zalo_kich_ban.kiem_mau_zalo",
+        "vagabond.zalo_kich_ban.luu_kich_ban"
+      ],
+      "dong": [
+        [
+          "crmGanHoSo",
+          "api(cua ? cua.ham : 'vagabond.crm.ho_so_crm', cua ? cua.tham : { khach: khach })"
+        ],
+        [
+          "crmGanHoSo",
+          "api(cua ? cua.ham : 'vagabond.crm.ho_so_crm', Object.assign({}, cua ? cua.tham : {khach:khach}, {lh_bat_dau:(d.lien_he || []).length}))"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ],
+        [
+          "kmChonAnhWeb",
+          "fetch(tuy.duong || '/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "qua_ham": [
+        [
+          "scrCrmHoSo",
+          "crmGanHoSo(khach, ten, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "crmGanHoSo",
+          "crmGanHoSo(khach, tenKhach, cua)"
+        ],
+        [
+          "khCtVe",
+          "crmGanHoSo(khMa, d.customer_name || khMa)"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em })"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/login', { usr: usr, pwd: pwd })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma })"
+        ]
+      ]
+    },
+    "scrMauZalo": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.mau_zalo.doc_ban",
+        "vagabond.mau_zalo.ds",
+        "vagabond.mau_zalo.gui_duyet",
+        "vagabond.mau_zalo.gui_thu",
+        "vagabond.mau_zalo.hoi_lai",
+        "vagabond.mau_zalo.luu_ban",
+        "vagabond.mau_zalo.mo_ban",
+        "vagabond.mau_zalo.xem",
+        "vagabond.mau_zalo.xoa_ban"
+      ],
+      "dong": [
+        [
+          "kmChonAnhWeb",
+          "fetch(tuy.duong || '/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "qua_ham": [
+        [
+          "scrLogin",
+          "lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em })"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/login', { usr: usr, pwd: pwd })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma })"
+        ]
+      ]
+    },
+    "scrQcMeta": {
+      "api": [
+        "upload_file",
+        "vagabond.meta_tru_the.danh_sach",
+        "vagabond.meta_tru_the.danh_sach_qc",
+        "vagabond.meta_tru_the.doc_lai",
+        "vagabond.meta_tru_the.duyet",
+        "vagabond.meta_tru_the.duyet_may_soat_du",
+        "vagabond.meta_tru_the.gan_bien_lai",
+        "vagabond.meta_tru_the.lap_ca_loat",
+        "vagabond.meta_tru_the.lap_ho_so",
+        "vagabond.meta_tru_the.tai_bien_lai",
+        "vagabond.meta_tru_the.tai_bien_lai_qc",
+        "vagabond.meta_tru_the.tra_lai",
+        "vagabond.meta_tru_the.xem",
+        "vagabond.meta_tru_the.xem_qc",
+        "vagabond.quang_cao_meta.chi_tiet_ngay",
+        "vagabond.quang_cao_meta.doc_lai_ngay",
+        "vagabond.quang_cao_meta.tong_quan",
+        "vagabond.quang_cao_meta_gio.ap_dung",
+        "vagabond.quang_cao_meta_gio.danh_dau",
+        "vagabond.quang_cao_meta_gio.tong_hop"
+      ],
+      "dong": [
+        [
+          "qmtUpTep",
+          "fetch('/api/method/upload_file', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ]
+      ],
+      "qua_ham": []
+    },
+    "scrGrabLai": {
+      "api": [
+        "vagabond.grab_lai.lai_grab",
+        "vagabond.grab_qc.ds_nhap",
+        "vagabond.grab_qc.lap_nhap"
+      ],
+      "dong": [],
+      "qua_ham": []
+    },
+    "scrGga": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.giam_gia_app.chi_tiet",
+        "vagabond.giam_gia_app.da_cai",
+        "vagabond.giam_gia_app.danh_sach",
+        "vagabond.giam_gia_app.de_xuat",
+        "vagabond.giam_gia_app.dung_som",
+        "vagabond.giam_gia_app.duyet",
+        "vagabond.giam_gia_app.gui",
+        "vagabond.giam_gia_app.huy",
+        "vagabond.giam_gia_app.tra_lai",
+        "vagabond.khung.cong_cu_ds.xuat_excel"
+      ],
+      "dong": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ],
+        [
+          "ggaLam",
+          "api(GGA_P + ham, Object.assign({ ma: d.name, ban_luu: d.ban_luu }, them))"
+        ]
+      ],
+      "qua_ham": [
+        [
+          "scrLogin",
+          "lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em })"
+        ],
+        [
+          "scrLogin",
+          "lgPost('/api/method/login', { usr: usr, pwd: pwd })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.gui_ma', { sdt: LG_SDT, kenh: k || 'zalo' })"
+        ],
+        [
+          "scrLoginMa",
+          "lgPost('/api/method/vagabond.dang_nhap_nv.dang_nhap', { sdt: LG_SDT, ma: ma })"
+        ],
+        [
+          "ggaXemVe",
+          "ggaLam(d, 'duyet', {}, 'Đã duyệt, Marketing sẽ cài trên ' + d.kenh + '.')"
+        ],
+        [
+          "ggaXemVe",
+          "ggaHoi(d, 'tra_lai', 'Trả lại đợt giảm giá', 'Cần sửa gì', 'Đã trả lại.')"
+        ],
+        [
+          "ggaXemVe",
+          "ggaHoi(d, 'huy', 'Huỷ đợt giảm giá', 'Vì sao huỷ', 'Đã huỷ đợt.')"
+        ],
+        [
+          "ggaXemVe",
+          "ggaHoi(d, 'dung_som', 'Dừng sớm đợt giảm giá', 'Vì sao dừng (nhớ tắt khuyến mãi trên ' + d.kenh + ')', 'Đã ghi dừng sớm. Nhớ tắt khuyến mãi trên ' + d.kenh + '.')"
+        ],
+        [
+          "ggaXemVe",
+          "ggaLam(d, 'da_cai', {}, 'Đã ghi. Hết đợt, số bán tự hiện ở đây.')"
+        ],
+        [
+          "ggaHoi",
+          "ggaLam(d, ham, { ly_do: ly }, xong)"
+        ]
+      ]
+    },
+    "scrMonDiKem": {
+      "api": [
+        "vagabond.chon_mon.nguon",
+        "vagabond.goi_y_mua.bao_cao_goi_y",
+        "vagabond.goi_y_mua.danh_muc",
+        "vagabond.goi_y_mua.dat_muc_giu",
+        "vagabond.goi_y_mua.doi_nhieu",
+        "vagabond.goi_y_mua.duoi_muc_giu",
+        "vagabond.goi_y_mua.luu_cai_dat",
+        "vagabond.goi_y_mua.luu_cap",
+        "vagabond.goi_y_mua.man_hinh"
+      ],
+      "dong": [],
+      "qua_ham": []
+    }
+  },
+  "api": {
+    "frappe.client.get_list": {
+      "loai": "doc_chung",
+      "ly_do": "Lối chuyển sang KM, bộ chọn tài liệu khi soạn khuyến mãi; giữ DocPerm, không gate toàn frappe.client."
+    },
+    "frappe.core.doctype.user.user.reset_password": {
+      "loai": "ha_tang",
+      "ly_do": "Đăng nhập/xác thực hoặc tải lên tệp mới, dùng chung toàn app. Giữ cửa hạ tầng, không gắn quyền đọc một ô."
+    },
+    "login": {
+      "loai": "ha_tang",
+      "ly_do": "Đăng nhập/xác thực hoặc tải lên tệp mới, dùng chung toàn app. Giữ cửa hạ tầng, không gắn quyền đọc một ô."
+    },
+    "upload_file": {
+      "loai": "ha_tang",
+      "ly_do": "Đăng nhập/xác thực hoặc tải lên tệp mới, dùng chung toàn app. Giữ cửa hạ tầng, không gắn quyền đọc một ô."
+    },
+    "vagabond.chon_mon.nguon": {
+      "loai": "doc_chung",
+      "ly_do": "Bộ chọn món dùng Chiến dịch, Món đi kèm, Quầy và soạn đơn; giữ quyền chọn món, không gate lõi."
+    },
+    "vagabond.co_hoi.bo_qua": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.co_hoi.dat_che_do": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.co_hoi.dung_khan": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.co_hoi.hom_nay": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.co_hoi.xu_ly": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.an_bo_loc": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.bo_loc_cho_chien_dich": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.chot_chien_dich": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.dat_khong_quang_cao": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.doc_chien_dich": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ds_chien_dich": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ds_chien_dich_hieu_qua": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ds_ctkm_ma": {
+      "loai": "cua",
+      "ly_do": "Bộ chọn chỉ dùng soạn Chiến dịch tại 58-crm.js, không có màn khác dùng. Gắn CRMCD; chưa hiệu lực giữ cửa CRM_LAP cũ."
+    },
+    "vagabond.crm.ds_goi_cua_toi": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ds_khach_loc": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ds_sales": {
+      "loai": "cua",
+      "ly_do": "Bộ chọn chỉ dùng soạn Chiến dịch tại 58-crm.js, không có màn khác dùng. Gắn CRMCD; chưa hiệu lực giữ cửa CRM_LAP cũ."
+    },
+    "vagabond.crm.duyet_kich_ban": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.ghi_dong_y": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.ghi_ket_qua": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.ghi_lien_he": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.hieu_qua_chien_dich": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ho_so_crm": {
+      "loai": "doc_chung",
+      "ly_do": "Đường cũ khi chưa hiệu lực; khi hiệu lực dùng ho_so_goi/nhom/dong_y/tin kiểm quan hệ."
+    },
+    "vagabond.crm.ho_so_dong_y": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ho_so_goi": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ho_so_nhom": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ho_so_tin": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.ket_thuc_chien_dich": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.luu_bo_loc": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.luu_chien_dich": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.crm.nhom_khach": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.crm.so_dong_y": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.dang_nhap_nv.dang_nhap": {
+      "loai": "ha_tang",
+      "ly_do": "Đăng nhập/xác thực hoặc tải lên tệp mới, dùng chung toàn app. Giữ cửa hạ tầng, không gắn quyền đọc một ô."
+    },
+    "vagabond.dang_nhap_nv.gui_ma": {
+      "loai": "ha_tang",
+      "ly_do": "Đăng nhập/xác thực hoặc tải lên tệp mới, dùng chung toàn app. Giữ cửa hạ tầng, không gắn quyền đọc một ô."
+    },
+    "vagabond.den_bu.cap_ma": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.den_bu.xem_don": {
+      "loai": "doc_chung",
+      "ly_do": "Sheet đền bù khi sang KM, cũng dùng Đơn hàng; giữ cửa riêng của phiếu đền bù."
+    },
+    "vagabond.don_dau_web.doc_cai_dat": {
+      "loai": "doc_chung",
+      "ly_do": "Cấu hình KM dùng cả ưu đãi web; không phải cửa CRMZL."
+    },
+    "vagabond.don_dau_web.luu_cai_dat": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.giam_gia_app.chi_tiet": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.giam_gia_app.da_cai": {
+      "loai": "thao_tac",
+      "ly_do": "Duyệt, trả, huỷ, dừng hoặc xác nhận đã cài Giảm giá qua ggaLam/ggaHoi; giữ cửa ghi cũ."
+    },
+    "vagabond.giam_gia_app.danh_sach": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.giam_gia_app.de_xuat": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.giam_gia_app.dung_som": {
+      "loai": "thao_tac",
+      "ly_do": "Duyệt, trả, huỷ, dừng hoặc xác nhận đã cài Giảm giá qua ggaLam/ggaHoi; giữ cửa ghi cũ."
+    },
+    "vagabond.giam_gia_app.duyet": {
+      "loai": "thao_tac",
+      "ly_do": "Duyệt, trả, huỷ, dừng hoặc xác nhận đã cài Giảm giá qua ggaLam/ggaHoi; giữ cửa ghi cũ."
+    },
+    "vagabond.giam_gia_app.gui": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.giam_gia_app.huy": {
+      "loai": "thao_tac",
+      "ly_do": "Duyệt, trả, huỷ, dừng hoặc xác nhận đã cài Giảm giá qua ggaLam/ggaHoi; giữ cửa ghi cũ."
+    },
+    "vagabond.giam_gia_app.tra_lai": {
+      "loai": "thao_tac",
+      "ly_do": "Duyệt, trả, huỷ, dừng hoặc xác nhận đã cài Giảm giá qua ggaLam/ggaHoi; giữ cửa ghi cũ."
+    },
+    "vagabond.goi_y_mua.bao_cao_goi_y": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.goi_y_mua.danh_muc": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.goi_y_mua.dat_muc_giu": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.goi_y_mua.doi_nhieu": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.goi_y_mua.duoi_muc_giu": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.goi_y_mua.luu_cai_dat": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.goi_y_mua.luu_cap": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.goi_y_mua.man_hinh": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.grab_lai.lai_grab": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.grab_qc.ds_nhap": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.grab_qc.lap_nhap": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khach_hang.dat_hang": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khach_hang.ds_hang": {
+      "loai": "doc_chung",
+      "ly_do": "Màn KH/Quầy dùng chung; CRM active dùng hồ sơ hẹp, lối hồ sơ đầy đủ vẫn kiểm quyền KH cũ."
+    },
+    "vagabond.khach_hang.ds_khach": {
+      "loai": "doc_chung",
+      "ly_do": "Màn KH/Quầy dùng chung; CRM active dùng hồ sơ hẹp, lối hồ sơ đầy đủ vẫn kiểm quyền KH cũ."
+    },
+    "vagabond.khach_hang.ho_so": {
+      "loai": "doc_chung",
+      "ly_do": "Màn KH/Quầy dùng chung; CRM active dùng hồ sơ hẹp, lối hồ sơ đầy đủ vẫn kiểm quyền KH cũ."
+    },
+    "vagabond.khach_hang.luu_ho_so": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khach_hang.so_diem": {
+      "loai": "doc_chung",
+      "ly_do": "Màn KH/Quầy dùng chung; CRM active dùng hồ sơ hẹp, lối hồ sơ đầy đủ vẫn kiểm quyền KH cũ."
+    },
+    "vagabond.khung.cong_cu_ds.xuat_excel": {
+      "loai": "doc_chung",
+      "ly_do": "Dispatcher dùng mọi danh sách. MAN_XUAT không khai CRM/Meta; adapter của màn có xuất tự kiểm quyền, không gắn một ô lên dispatcher."
+    },
+    "vagabond.khuyen_mai.bao_cao": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
+    },
+    "vagabond.khuyen_mai.bat_tat_combo": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khuyen_mai.bat_tat_ctkm": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khuyen_mai.danh_muc": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
+    },
+    "vagabond.khuyen_mai.ds_combo": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
+    },
+    "vagabond.khuyen_mai.ds_ctkm": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
+    },
+    "vagabond.khuyen_mai.ds_lo": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
+    },
+    "vagabond.khuyen_mai.ds_ma_cua_lo": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
+    },
+    "vagabond.khuyen_mai.gui_lai_lo": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khuyen_mai.luu_combo": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khuyen_mai.luu_ctkm": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khuyen_mai.xem_ctkm": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
+    },
+    "vagabond.khuyen_mai.xuat_lo": {
+      "loai": "thao_tac",
+      "ly_do": "Tạo lô mã voucher mới và gửi email CSV, không phải tải danh sách cũ; dùng cửa sửa Khuyến mãi."
+    },
+    "vagabond.mau_zalo.doc_ban": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.mau_zalo.ds": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.mau_zalo.gui_duyet": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.mau_zalo.gui_thu": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.mau_zalo.hoi_lai": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.mau_zalo.luu_ban": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.mau_zalo.mo_ban": {
+      "loai": "doc_chung",
+      "ly_do": "Đường mở bản có thể tạo nháp; active chỉ đọc gọi doc_ban, giữ quyền lập của mo_ban."
+    },
+    "vagabond.mau_zalo.xem": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.mau_zalo.xoa_ban": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.meta_tru_the.danh_sach": {
+      "loai": "cua",
+      "ly_do": "Cửa QCMETA cố định; API cũ chỉ giữ lối kế toán/Việc cần làm hoặc QCMETA hợp lệ."
+    },
+    "vagabond.meta_tru_the.danh_sach_qc": {
+      "loai": "cua",
+      "ly_do": "Cửa QCMETA cố định; API cũ chỉ giữ lối kế toán/Việc cần làm hoặc QCMETA hợp lệ."
+    },
+    "vagabond.meta_tru_the.doc_lai": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.meta_tru_the.duyet": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.meta_tru_the.duyet_may_soat_du": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.meta_tru_the.gan_bien_lai": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.meta_tru_the.lap_ca_loat": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.meta_tru_the.lap_ho_so": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.meta_tru_the.tai_bien_lai": {
+      "loai": "cua",
+      "ly_do": "Cửa QCMETA cố định; API cũ chỉ giữ lối kế toán/Việc cần làm hoặc QCMETA hợp lệ."
+    },
+    "vagabond.meta_tru_the.tai_bien_lai_qc": {
+      "loai": "cua",
+      "ly_do": "Cửa QCMETA cố định; API cũ chỉ giữ lối kế toán/Việc cần làm hoặc QCMETA hợp lệ."
+    },
+    "vagabond.meta_tru_the.tra_lai": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.meta_tru_the.xem": {
+      "loai": "cua",
+      "ly_do": "Cửa QCMETA cố định; API cũ chỉ giữ lối kế toán/Việc cần làm hoặc QCMETA hợp lệ."
+    },
+    "vagabond.meta_tru_the.xem_qc": {
+      "loai": "cua",
+      "ly_do": "Cửa QCMETA cố định; API cũ chỉ giữ lối kế toán/Việc cần làm hoặc QCMETA hợp lệ."
+    },
+    "vagabond.qua_qr.so_lieu": {
+      "loai": "doc_chung",
+      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
+    },
+    "vagabond.quang_cao_meta.chi_tiet_ngay": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.quang_cao_meta.doc_lai_ngay": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.quang_cao_meta.tong_quan": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.quang_cao_meta_gio.ap_dung": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.quang_cao_meta_gio.danh_dau": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.quang_cao_meta_gio.tong_hop": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.zalo_kich_ban.ds_kich_ban": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.zalo_kich_ban.ds_tin": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.zalo_kich_ban.gui_thu": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.zalo_kich_ban.kiem_mau_zalo": {
+      "loai": "thao_tac",
+      "ly_do": "Nút kiểm lại mẫu hỏi nhà cung cấp và ghi trạng thái, commit; giữ cửa thao tác Zalo."
+    },
+    "vagabond.zalo_kich_ban.luu_kich_ban": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.zalo_oa.gui_chien_dich_oa": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.zalo_oa.gui_thu_oa": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    }
+  },
+  "ranh_gioi": {
+    "scrHoiThoai": "HOMNAY mở sang HTK bằng nút Mở chat; không phải đọc nội dung cơ hội.",
+    "frame/go/render/vgbGo": "Hạ tầng điều hướng, không mở toàn bộ router thành màn con."
+  },
+  "goi_dong": {
+    "crmGanHoSo": "Chọn giữa ho_so_crm cũ và bốn tên cửa cố định ho_so_goi/nhom/dong_y/tin nằm trong đối số cua.ham; tên đó cũng nằm trong danh sách API của từng màn.",
+    "crmCdGoi": "Dispatcher thao tác chot_chien_dich, duyet_kich_ban, ket_thuc_chien_dich. Các tên đầy đủ ở nơi gọi cũng được quét.",
+    "ggaLam": "Dispatcher thao tác Giảm giá: duyet, da_cai và ggaHoi chuyển tra_lai/huy/dung_som. Quét cả đối số ở nơi gọi để không bỏ sót API ghép tiền tố.",
+    "lgPost": "Hộp đăng nhập chung khi hết phiên: gửi mã, xác minh, đặt lại mật khẩu hoặc login. Không đọc nghiệp vụ các ô; giữ xác thực Frappe.",
+    "qmtUpTep": "POST upload_file đính biên lai mới; thao tác ghi giữ cửa cũ, API đọc PDF là tai_bien_lai hoặc tai_bien_lai_qc đã khai.",
+    "kmChonAnhWeb": "POST upload_file khi sửa Khuyến mãi, chọn hình đầu tin của Mẫu tin Zalo, cùng bộ chọn ảnh KM/web. Không phải đọc nội dung CRMZL.",
+    "refreshCsrf": "GET lại HTML đường app để làm mới CSRF của upload; không trả hồ sơ Meta hoặc tệp đính kèm."
+  }
+}

@@ -21,10 +21,14 @@ def nap(tep, ten, g):
         # v678: phép thuần pt_ck (hai phương thức chuyển khoản). _kiem_tk_ck đọc
         # bảng sao kê thật; ca thu_shinhan_o2o_678 chạy hàm thật, ca cũ nạp lẻ thì
         # cho qua để giữ đúng điều mình đang kiểm.
-        from vagabond import pt_ck as _pt_ck
+        from vagabond import chiem_sao_ke as _csk, luat_thanh_toan as _ltt, pt_ck as _pt_ck
+        g.setdefault('luat_thanh_toan', _ltt)
         g.setdefault('pt_ck', _pt_ck)
+        g.setdefault('chiem_sao_ke', _csk)
         g.setdefault('_kiem_tk_ck', lambda si, pt, gd: None)
-        for phu in ('_can_ck','_gan_can_ck'):
+        # v1271: khoản gắn tay cho bill khác có ca riêng (thu_bill_cu_hom_nay_1271); ca nạp lẻ coi như không có.
+        g.setdefault('_bo_khoan_gan_noi_khac', lambda si, kq: (kq, ''))
+        for phu in ('_can_ck','_gan_can_ck') + (('_bill_cua_ngay',) if ten in ('pos_ds_bill','pos_chot_ca') else ()):
             if phu not in g:
                 nap(tep, phu, g)
     return g[ten]
@@ -80,8 +84,8 @@ def gui_lai():
 def treo():
     loc=[]
     def doc(dt,**kw):loc.append(kw['filters']);return []
-    g=dict(frappe=NS(db=NS(get_all=doc)),getdate=lambda x:x,add_days=lambda d,n:'2026-09-11' if n==-1 else '2026-08-29',nowdate=lambda:'2026-09-12')
-    nap('ban_hang.py','_loc_don_treo',g);nap('ban_hang.py','_quet_don_treo',g)()
+    g=dict(frappe=NS(db=NS(get_all=doc)),getdate=lambda x:x,add_days=lambda d,n:'2026-09-11' if n==-1 else '2026-08-29',nowdate=lambda:'2026-09-12',cint=int,_quay_tu_ghi_so=lambda:set(),_gan_can_ck=lambda ds:None,ghi_so_dieu_kien=NS(HANG_TANG='Hàng tặng'))
+    nap('ban_hang.py','_loc_nhap',g);nap('ban_hang.py','_loc_don_treo',g);nap('ban_hang.py','_quet_don_treo',g)()
     la('chặn trên ngày hôm qua',loc[0]['posting_date'],['between',['2026-08-29','2026-09-11']])
 
 @ca('#290 B1 đồng bộ lại giữ lý do, loại, dấu duyệt người đã nhập')
@@ -90,7 +94,7 @@ def dong_bo_giu_tang():
     d.save=lambda:None;d.set=lambda k,v:d.__setitem__(k,v);d.append=lambda *a:None
     def doc(dt,loc,*a,**kw):return None if loc.get('docstatus')==2 else D(name='SI',docstatus=0)
     f=NS(db=NS(get_value=doc,exists=lambda *a:True),get_doc=lambda *a:d)
-    g=dict(frappe=f,flt=lambda x:float(x or 0),cint=lambda x:int(x or 0),_dong_hang=lambda *a:([{'item_code':'BANH','qty':1,'rate':100}],[]),_lech_pancake=lambda *a:0,giu_khach_cua_don=lambda *a:True,_giam_tu_diem=lambda *a:0,_giam_rieng=lambda *a:0,_doan_thanh_toan=lambda *a:('Tiền mặt',''),_dien_dong_thanh_toan=lambda *a:None,_dien_the_pancake=lambda *a:None,nghi_cong_no=lambda *a:0,_pt_don_web=lambda *a:('',''),XHD_MAC_DINH='Khách lẻ',TRUONG_XHD=('vgb_xhd_ten','vgb_xhd_mst','vgb_xhd_dia_chi','vgb_xhd_email'))
+    g=dict(frappe=f,flt=lambda x:float(x or 0),cint=lambda x:int(x or 0),_dong_hang=lambda *a:([{'item_code':'BANH','qty':1,'rate':100}],[]),_lech_pancake=lambda *a:0,giu_khach_cua_don=lambda *a:True,_giam_tu_diem=lambda *a:0,_giam_rieng=lambda *a:0,_doan_thanh_toan=lambda *a:('Tiền mặt',''),_dien_dong_thanh_toan=lambda *a:None, _bu_dong_thanh_toan=lambda *a: None,_dien_the_pancake=lambda *a:None,nghi_cong_no=lambda *a:0,_pt_don_web=lambda *a:('',''),XHD_MAC_DINH='Khách lẻ',TRUONG_XHD=('vgb_xhd_ten','vgb_xhd_mst','vgb_xhd_dia_chi','vgb_xhd_email'))
     # v595: nhịp đồng bộ gọi luật người mua thật; nạp đúng hàm từ nguồn, không thay bằng hàm giả.
     nap('ban_hang.py','nguoi_mua_con_trong',g);nap('ban_hang.py','gop_nguoi_mua_dong_bo',g)
     nap('ban_hang.py','giu_ten_dong',g)  # v619: nhịp đồng bộ giữ tên dòng món cũ.

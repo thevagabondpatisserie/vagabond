@@ -1,0 +1,29 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Quyen Kiem Nhiem",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 10:00:00.000000",
+ "field_order": [
+  "bo_phan",
+  "cap"
+ ],
+ "fields": [
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "label": "Bộ phận",
+   "options": "Department",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cap",
+   "fieldtype": "Select",
+   "label": "Cấp quản lý",
+   "options": "nhan_vien\nql_bo_phan\nql_diem\nql_nhan_su",
+   "reqd": 1
+  }
+ ],
+ "permissions": [],
+ "istable": 1
+}

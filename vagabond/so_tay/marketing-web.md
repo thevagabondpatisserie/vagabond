@@ -10,8 +10,8 @@ Từ khoá: đưa lên web, bánh trên web, ảnh bánh web, mô tả bánh, �
 Bánh mới phải được đưa lên web rồi Marketing thêm ảnh thì khách mới thấy.
 
 **Các bước**
-1. Danh mục sản phẩm: mở món, bấm [[Đưa lên web]]. Máy tạo mã, đồng bộ Pancake.
-2. Nhóm Marketing nhận tin Zalo Bánh mới chờ ảnh trên web.
+1. Danh mục sản phẩm: mở món, bấm [[Đưa lên web]]. Máy tạo thẻ bánh trên web từ danh mục của ERP.
+2. Từng người Marketing nhận thông báo Bánh mới chờ ảnh trên web.
 3. Marketing mở trình biên tập web, tab Bánh: thêm ảnh, mô tả, bật hiện, rồi Lưu bánh.
 4. Bánh nhiều ảnh trùng: bỏ ảnh trùng rồi Lưu bánh.
 
@@ -58,12 +58,38 @@ Từ khoá: banner, ảnh quảng cáo, banner sinh nhật, đầu trang, giỏ 
 | Máy báo | Cách gỡ |
 |---|---|
 | Tải ảnh máy tính trước khi bật hiện trên web. | Tải ảnh, hoặc tắt Hiện trên web để lưu trước |
-| Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong hoặc Trang thành viên. | Bấm một chỗ |
+| Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong, Trang thành viên hoặc Màn hình quầy. | Bấm một chỗ |
 
 **Lưu ý**
 - Thay ảnh: bấm Sửa ở banner đó, tải ảnh mới, lưu. Tắt công tắc Hiện trên web là gỡ ngay.
 - Không có ảnh điện thoại thì điện thoại dùng ảnh máy tính, chữ nhỏ khó đọc.
 - Qua ngày kết thúc web tự gỡ. Nội dung quà sinh nhật: việc này do giám đốc quyết.
+
+## Đặt hình quảng cáo trên màn hình quầy
+Từ khoá: màn hình khách, màn hình phụ, quảng cáo ở quầy, hộp bánh Tết, món mới, banner quầy, ảnh vuông
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập website (/bien-tap-web), thẻ Banner | nút + Thêm banner |
+
+Màn hình phụ ở quầy tự chạy bánh theo mùa đang bán, món mới lập trong 60 ngày, ưu đãi đang chạy. Không khai gì vẫn có hình. Muốn chạy hình tự thiết kế thì thêm banner.
+
+**Các bước**
+1. Mở Biên tập website, chọn thẻ Banner, bấm nút + Thêm banner.
+2. Đặt tên, chọn chỗ đặt Màn hình quầy.
+3. Tải ảnh vuông 1600 x 1600. Chữ nằm sẵn trong ảnh.
+4. Chọn ngày hiện nếu cần, bấm nút Lưu banner. Màn quầy đổi trong khoảng 10 phút.
+
+**Vì sao chưa thấy món mới**
+| Trường hợp | Cách gỡ |
+|---|---|
+| Món chưa có ảnh hoặc chưa có giá | Thêm ảnh món, nhờ Sales đặt giá |
+| Bánh ổ mới | Bật Đang hiện ở thẻ Bánh |
+| Món lập quá 60 ngày | Thêm banner Màn hình quầy |
+
+**Lưu ý**
+- Banner của Marketing chạy đầu vòng, mỗi hình 8 giây.
+- Ưu đãi chỉ lên màn quầy khi có ảnh.
 
 ## Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
 Từ khoá: thông báo, banner Giáng sinh, thẻ ảnh bánh, đặt bánh ngay, dưới logo, thay ảnh, vệt sáng
@@ -159,7 +185,7 @@ Từ khoá: tất cả mục, thanh mục, menu trang đặt bánh, đổi mục
 
 **Trước đây:** các mục nằm trên vành nghiêng, phải vuốt ngang để đổi mục, nhiều khách thấy rối.
 **Từ nay (v722):** dưới dòng ngày có thanh ghi mục đang xem kèm số thứ tự, ví dụ "Đang xem · 03 / 08, Đặt bánh của mùa". Bấm tên mục hoặc nút [[Mục]] là mở bảng chọn phủ cả màn. Bảng chia hai nhóm:
-- Giao hàng: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Đặc biệt tuần này, Thiết kế riêng, Giao bánh tại tiệm;
+- Giao hàng: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Đặc biệt tuần này, Thiết kế riêng, Giao bánh tại The Vagabond;
 - Trải nghiệm: Vé sự kiện, Ưu đãi, Tuyển dụng.
 
 Mục đang xem có màu xanh. Chân bảng có Đặt bàn, Khách sỉ, Thành viên và nút Zalo. Thanh dính đầu màn khi cuộn xuống nên đổi mục lúc nào cũng được. Đặt bánh của mùa chỉ hiện khi có hàng mùa vụ, Đặc biệt tuần này chỉ hiện khi có đợt cuối tuần.
@@ -176,7 +202,7 @@ Từ khoá: kính lúp, tìm món, tìm bánh, chia sẻ bánh, gửi link bánh
 
 **Tìm món**
 1. Bấm kính lúp trên thanh Đang xem, gõ tên hoặc vị bánh, không dấu cũng được.
-2. Kết quả chia theo mục, có ảnh, giá và tình trạng. Bấm món là mở đúng bánh. Món ở mục Giao bánh tại tiệm thì trang cuộn tới món, bấm + để thêm.
+2. Kết quả chia theo mục, có ảnh, giá và tình trạng. Bấm món là mở đúng bánh. Món ở mục Giao bánh tại The Vagabond thì trang cuộn tới món, bấm + để thêm.
 
 **Chia sẻ**
 1. Mở bánh, bấm nút Chia sẻ cạnh nút Đóng, chọn nơi gửi. Máy không có bảng chia sẻ thì link được chép sẵn.
@@ -199,7 +225,7 @@ Từ khoá: link bánh có sẵn hôm nay, gửi link mục, chia sẻ mục, sh
 - Bánh ổ hôm nay: /banh-co-san-hom-nay
 - Đặt bánh ổ trước: /dat-truoc
 - Đặt bánh của mùa: /in-season
-- Giao bánh tại tiệm: /in-store
+- Giao bánh tại The Vagabond: /in-store
 - Thiết kế riêng: /thiet-ke-rieng
 - Vé sự kiện: /ve-su-kien
 - Ưu đãi: /uu-dai
@@ -238,6 +264,29 @@ Từ khoá: khách sỉ, bánh sỉ, trang sỉ, thử bánh, đăng ký thử b
 **Lưu ý**
 - Trang không hứa mẫu miễn phí, số mẫu hay thời gian trả lời.
 - Đăng ký trước v770 không có chip nhu cầu.
+
+## Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Từ khoá: bánh sỉ, đặt sỉ, ngày muốn nhận, phường giao, địa chỉ giao sỉ, gửi đơn, chân trang bánh sỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quán đã duyệt, Sales trả lời quán | Trang web /banh-si, thẻ Đặt hàng | [[Gửi đơn]] |
+
+**Trước đây:** quán chọn ngày ở hàng nút riêng, gõ cả địa chỉ vào một ô.
+**Từ nay (v1188):** hàng ngày, ô phường và chân trang dùng chung với trang đặt bánh.
+**Từ nay (v1248):** trên máy tính, trang dàn hết bề ngang như trang đặt bánh. Màn Đặt hàng có bốn mục: A Ngày muốn nhận, B Chọn bánh (thẻ ảnh bốn cột), C Nơi giao, D Tóm tắt đơn. Điện thoại vẫn một cột, mỗi món một dòng.
+
+**Các bước**
+1. Chạm ngày muốn nhận, có 14 ngày từ ngày sớm nhất. Ngày xa hơn thì chọn ở ô Ngày khác.
+2. Bấm dấu cộng hoặc gõ số để chọn bánh. Món có giá theo số lượng: đủ số thì mức giá đang áp dụng sáng lên.
+3. Gõ tên phường ở ô [[Phường giao]], chọn phường, rồi gõ số nhà, tên đường ở ô Địa chỉ chi tiết.
+4. Bấm [[Gửi đơn]].
+
+**Lưu ý**
+- Phường đi theo đơn sang vận đơn, lần sau tự điền lại.
+- Quán đã lưu địa chỉ một dòng từ trước: không sửa thì đơn gửi đúng dòng cũ.
+- Chữ, liên kết ở chân trang sửa ở Biên tập web, dùng chung với trang đặt bánh.
+
 ## Nhận bảng giá sỉ tự động qua Zalo
 Từ khoá: nhận bảng giá, bảng giá sỉ quán mới, gửi bảng giá tự động, tin Zalo bảng giá, trang bảng giá sỉ, tải bảng giá PDF
 
@@ -308,7 +357,7 @@ Từ khoá: kế hoạch marketing, lịch dịp, lễ, Tết, Trung thu, Valent
 Chọn dịp là có sẵn danh sách việc lùi ngày từ Ngày chính, khỏi nhớ trong đầu.
 
 **Các bước**
-1. Mở Khách hàng & Marketing, chọn Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Danh sách dịp]].
+1. Mở Marketing, chọn Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Danh sách dịp]].
 2. Ở dịp cần làm bấm [[Lập kế hoạch]]. Mẫu việc, tên và Ngày chính điền sẵn.
 3. Có chi tiền thì điền Ngân sách; để trống là chạy được ngay.
 4. Chọn Người phụ trách, xem danh sách việc sẽ tạo, bấm [[Tạo kế hoạch]].
@@ -341,6 +390,29 @@ Từ khoá: lịch tháng, lịch quý, ngày trống, chưa lên bài, lịch �
 **Lưu ý**
 - Ngày trống tính theo bài có giờ hẹn hoặc đã đăng. Bài nháp chưa hẹn giờ không nằm trên lịch.
 - Xem riêng từng thương hiệu: bấm [[The Vagabond]] hoặc [[Sonneto]].
+
+## Bánh mùa còn bán: biết nên đăng món nào
+Từ khoá: bánh nào còn, còn bao nhiêu bánh, nên đăng bài gì, panettone, khúc cây, hộp Tết, bánh thừa, ngưng đăng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, người soạn kế hoạch | Kế hoạch marketing (/ke-hoach-marketing) | [[Soạn bài nháp]] |
+
+Khối này chỉ hiện khi có mùa đang bán và món đã có số bếp làm hoặc đang có khách mua. Món ghi Chưa biết còn bao nhiêu thì đợi Sales đếm.
+
+| Nhãn | Nghĩa |
+|---|---|
+| Nên đăng bài | Đang dự kiến thừa khi hết mùa |
+| Đang bán đều | Đăng được, không gấp |
+| Chờ đếm lại, khoan đăng | Số đếm đã cũ hoặc đang lệch, đợi Sales đếm |
+| Nên ngưng đăng | Hết bánh, web đang tắt, hoặc còn chưa đủ bán một ngày |
+
+**Các bước**
+1. Xem nhãn và số còn bán của từng món.
+2. Bấm [[Soạn bài nháp]]: bài nháp mở sẵn tên món và ngày nhận đặt. Sửa, xin duyệt như mọi bài.
+
+**Lưu ý**
+- Số đi theo lần đếm bánh gần nhất của Sales. Không ghi số còn lại vào bài.
 
 ## Làm việc và ghi khoản chi trong kế hoạch marketing
 Từ khoá: việc marketing, tới hạn, trễ, đánh dấu xong, viết brief, viết bài, khoản chi, duyệt ngân sách, trả lại
@@ -376,7 +448,7 @@ Từ khoá: tìm khách sỉ, quán cà phê, chào bánh, hẹn gọi lại, li
 |---|---|---|
 | Marketing, Sales, quản lý, giám đốc | Tìm khách sỉ (/tim-khach-si) | [[＋ Thêm quán]], [[Ghi lần liên hệ]] |
 
-Sổ chung các quán tiệm đang chào bánh: ai phụ trách, quán nói gì, hôm nào gọi lại. Mở ở Khách hàng & Marketing > Khách sỉ mới.
+Sổ chung các quán tiệm đang chào bánh: ai phụ trách, quán nói gì, hôm nào gọi lại. Mở ở Khách hàng > Khách sỉ mới.
 
 **Thêm quán**
 1. Bấm [[＋ Thêm quán]], ghi tên, chọn kiểu quán, khu vực, số điện thoại nếu có.
@@ -405,7 +477,7 @@ Từ khoá: giảm giá, khuyến mãi, food app, grabfood, shopeefood, lãi cò
 |---|---|---|
 | Marketing lập, giám đốc duyệt | Giảm giá Food App (/giam-gia-food-app) | [[Lập đợt giảm]], [[Gửi giám đốc duyệt]], [[Đã cài đúng]] |
 
-Mở ở Khách hàng & Marketing > Food App. Món hiện ra khi sàn đã gửi báo cáo và Kế toán đã nối đơn với hoá đơn trong 28 ngày qua.
+Mở ở Marketing > Food App. Món hiện ra khi sàn đã gửi báo cáo và Kế toán đã nối đơn với hoá đơn trong 28 ngày qua.
 
 **Đọc đề xuất**
 1. Chọn sàn và cửa hàng.
@@ -452,16 +524,17 @@ Từ khoá: brief, thiết kế, designer, giao việc, bao bì, hộp bánh, vi
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[＋ Brief mới]] |
+| Marketing, quản lý, giám đốc; Thu mua với Bao bì, In ấn | Brief thiết kế (/brief-thiet-ke) | [[＋ Brief mới]] |
 
 Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm, một hạn. Chữ gõ dở tự lưu trên máy.
 
 **Các bước**
-1. Mở Khách hàng & Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
+1. Mở Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
 2. Chọn loại: Mạng xã hội, Bao bì, Video hoặc In ấn. Khổ ảnh, khổ video tự điền theo nơi đăng.
-3. Điền Tên việc, Để làm gì. Chưa nghĩ ra chữ lên hình thì bấm [[✨ Gợi ý chữ]], chọn một trong ba bộ rồi bấm [[Dùng chữ này]]; vẫn sửa được. Ảnh không cần chữ thì bấm [[Không có chữ]]. Thêm ảnh mẫu.
-4. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
-5. Cần đổi yêu cầu, hạn hay người làm: mở brief, bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
+3. Điền Tên việc, Để làm gì. Chưa nghĩ ra chữ lên hình thì bấm [[✨ Gợi ý chữ]], chọn một bộ rồi bấm [[Dùng chữ này]]. Ảnh không cần chữ thì bấm [[Không có chữ]]. Thêm ảnh mẫu.
+4. Bao bì, In ấn: chọn In cho ai. Có sẵn file in thì bấm [[Đã có file in]] rồi đính kèm.
+5. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
+6. Cần đổi yêu cầu, hạn hay người làm: mở brief, bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -472,17 +545,60 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 **Lưu ý**
 - AI chỉ dùng điều ghi trong brief. Có giá, hạn đặt, ngày bán thì ghi vào Để làm gì để chữ có đủ; đọc lại trước khi gửi.
 - Danh sách mở sẵn chip [[Đang mở]]; chip [[Quá hạn]] là brief trễ. Dòng Đang ở cho biết brief chờ ai.
-- 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận tin Zalo riêng.
+- 08:20 mỗi sáng, người đang giữ brief tới hạn hoặc quá hạn nhận thông báo app.
 - Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
 
+## Giao brief quay video, reel
+Từ khoá: quay video, reel, TikTok, kịch bản, nhạc, giọng đọc, voice over, link Instagram, góc quay, từng cảnh, Pastry Monk Ted
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Quay video]] |
+
+**Các bước**
+1. Mở Marketing, chọn Brief thiết kế, bấm [[Quay video]]. Chọn kênh: The Vagabond hoặc Pastry Monk Ted.
+2. Điền Tên việc, Để làm gì. Khổ dọc 9:16 và 30 giây điền sẵn.
+3. Bấm [[＋ Dán link]], dán link video tham khảo, chọn điều cần học: Nhạc, Góc quay, Cách dựng, Ý tưởng, Chữ trên hình. Ghi vài chữ về video đó.
+4. Nhạc: ghi tên bài hoặc link, đoạn dùng, cách dùng. Để trống thì dùng nhạc trong video có chọn Nhạc. Chọn Giọng đọc.
+5. Ghi nơi quay, người trong hình, bánh và đồ cần chuẩn bị.
+6. Bấm [[✨ AI soạn cảnh]] để có sẵn hình, góc máy, lời đọc và số giây. Bấm vào từng cảnh để sửa, hoặc [[＋ Thêm cảnh]]. Muốn người quay tự nghĩ thì để trống.
+7. Chọn hạn, người quay, bấm [[Gửi người quay]].
+
+**Lưu ý**
+- Thiếu nhạc hay nơi quay vẫn gửi được, brief chỉ nhắc điều còn thiếu.
+- AI không xem được video trong link. Lời đọc, câu trích dẫn phải đọc lại trước khi gửi.
+- Tài khoản kinh doanh dùng nhạc đang nổi có thể bị tắt tiếng. An toàn hơn là nhạc trong Meta Sound Collection.
+- Cần bếp làm bánh để quay thì lập Phiếu yêu cầu sản xuất, ô Làm bánh để chọn Chụp hình.
+- Sửa brief sau khi giao không làm mất góc quay và dấu đã quay. Cảnh đổi hình thì phải quay lại.
+
+## Nhận brief quay video, ghi góc quay
+Từ khoá: người quay, quay video, góc quay, cảnh, đã quay, chép lời đọc, nộp video
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người quay | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
+
+**Các bước**
+1. Bấm thông báo để mở brief, xem link tham khảo bằng [[Mở video]], bấm [[Nhận việc]].
+2. Có góc hay hơn thì bấm [[Ghi góc quay]] ở cảnh đó. Có cảnh mới thì bấm [[＋ Thêm cảnh của bạn]].
+3. Bấm [[Gửi góc quay]] để người giao xem trước. Không phải chờ trả lời.
+4. Lúc quay, xong cảnh nào bấm [[Đánh dấu đã quay]]. Cần thu giọng thì bấm [[Chép lời đọc]].
+5. Dựng xong bấm [[＋ Chọn video]], chọn video MP4 hoặc MOV, chờ tải xong rồi bấm Nộp bản 1. Mất mạng giữa chừng thì bấm [[Tải tiếp]].
+
+**Lưu ý**
+- Mỗi video tối đa 50 MB, mỗi lần nộp tối đa 3 video. Nặng hơn thì xuất lại 1080p, hoặc bấm [[Dán link]] Drive và mở quyền xem cho người có link.
+- Giữ màn hình mở tới khi tải xong. Luôn giữ bản gốc: app tự xoá video sau khi duyệt 7 ngày.
+- Bị trả lại: bấm mốc giây ở góp ý (▶ 0:12) để xem đúng chỗ cần sửa. Sửa xong bấm [[Đánh dấu đã sửa]] rồi nộp bản sau.
+- Đã duyệt mà còn bản nét hơn để đăng: mở lại brief, ở khung Video gốc để đăng bấm [[＋ Chọn video]] rồi Nộp video gốc để đăng. App giữ 7 ngày từ lúc nộp.
+
 ## Nhận brief, nộp bản thiết kế
-Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2
+Từ khoá: designer, nhận việc, nộp bản, tải ảnh, link Drive, Canva, sửa bản, bản 2, ảnh gốc, tệp gốc, đã duyệt, nộp thêm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Designer | Brief thiết kế (/brief-thiet-ke) | [[Nhận việc]] |
 
-Brief mới hiện ở Việc cần làm và tin Zalo riêng, bấm link là mở đúng brief. Designer chỉ thấy brief của mình. Ô Brief thiết kế hiện từ khi được giao brief đầu tiên.
+Brief mới hiện ở Việc cần làm và thông báo app, bấm vào là mở đúng brief. Tin về brief không gửi qua Zalo nữa, nên nhớ bật thông báo trên điện thoại. Designer chỉ thấy brief của mình. Ô Brief thiết kế hiện từ khi được giao brief đầu tiên.
 
 **Các bước**
 1. Mở brief, đọc yêu cầu, bấm [[Nhận việc]].
@@ -490,11 +606,36 @@ Brief mới hiện ở Việc cần làm và tin Zalo riêng, bấm link là m�
 3. Bấm Nộp bản 1. Brief chuyển sang Chờ duyệt.
 4. Bị trả lại: xem từng góp ý đánh số trên ảnh, sửa xong góp ý nào bấm [[Đánh dấu đã sửa]].
 5. Chọn tệp mới, bấm Nộp bản 2. Bản cũ vẫn giữ để so.
+6. Đã duyệt mà còn ảnh gốc đúng cỡ để đăng: mở lại brief, ở khung Ảnh gốc để đăng bấm [[＋ Chọn tệp]], rồi bấm Nộp ảnh gốc để đăng. Không phải duyệt lại. Khung này chỉ có ở brief mạng xã hội và video.
 
 **Lưu ý**
 - Tệp gửi nguyên gốc, không nén, không cắt.
 - Link phải mở quyền xem cho người có link.
 - Designer gửi tệp qua đường khác thì Marketing nộp hộ bằng [[Nộp bản giúp designer]].
+- Ảnh gốc phải đúng mẫu đã duyệt. Muốn đổi mẫu thì nhờ người giao lập brief mới. Nộp nhầm tệp thì bấm Bỏ ở đúng tệp đó.
+
+## Xem, góp ý và duyệt video
+Từ khoá: duyệt video, xem video, góp ý theo giây, tải video, video tự xoá, reel
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Góp ý ở giây đang dừng]] |
+
+**Các bước**
+1. Bấm thông báo để mở brief, bấm phát video của bản mới nhất.
+2. Dừng ở chỗ cần sửa, bấm [[Góp ý ở giây đang dừng]]. Mốc giây tự điền, chỉ ghi cần sửa gì.
+3. Bấm Trả lại (kèm số góp ý) để người quay sửa, hoặc [[Duyệt]]. Marketing duyệt trước, giám đốc duyệt cuối.
+4. Bản sau: bấm mốc giây ở góp ý cũ (▶ 0:12) để mở lại đúng chỗ đó ở bản cũ mà so.
+5. Cần đăng thì bấm [[Tải về]] trước ngày app tự xoá, ngày này ghi dưới video.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Máy này không phát được video | Bấm [[Tải về]], hoặc nhờ người quay xuất lại MP4 (H.264) |
+| Video này đã tự xoá cho nhẹ app | Hỏi người quay bản gốc |
+
+**Lưu ý**
+- Video tự xoá 7 ngày sau khi duyệt hoặc huỷ, 30 ngày nếu brief bỏ dở. Bản cũ xoá sớm hơn, khi bản sửa đã nộp và có thêm một bản sau nữa. Bản đang chờ duyệt không bao giờ tự xoá.
 
 ## Góp ý và duyệt bản thiết kế
 Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duyệt bao bì, duyệt video, tạo bài đăng
@@ -503,14 +644,15 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bản nộp nào cũng được đưa giám đốc xem trong chat với trợ lý; giám đốc trả lời ở đó thì brief tự đổi trạng thái và Designer, người giao nhận thông báo app. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
 2. Chạm vào đúng chỗ cần sửa trên ảnh, ghi góp ý. Góp ý không gắn chỗ nào: [[＋ Góp ý chung]].
-3. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
-4. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
-5. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh.
+3. Video: xem mục Xem, góp ý và duyệt video.
+4. Bấm Trả lại (kèm số góp ý) để Designer sửa, hoặc [[Duyệt]].
+5. Bản sau: số xanh là góp ý đã sửa, số đỏ là chưa sửa.
+6. Brief mạng xã hội đã duyệt: bấm [[Tạo bài đăng]], bài nháp mở sẵn kèm ảnh. Có ảnh gốc thì bài lấy ảnh gốc. Bài tối đa 20 ảnh.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -518,12 +660,142 @@ Mạng xã hội, In ấn: Marketing duyệt là xong. Bao bì, Video: Marketing
 | Người làm không tự duyệt bản của mình | Nhờ người khác trong Marketing hoặc giám đốc duyệt |
 | Brief vừa đổi ở máy khác, đã nạp bản mới | Xem lại rồi bấm tiếp |
 
+**Lưu ý**
+- Nhật ký brief ghi Đã đưa giám đốc xem bản mấy, giám đốc duyệt hay trả lại.
+- Bản mạng xã hội Marketing đã duyệt mà chưa tạo bài đăng thì giám đốc vẫn trả lại được. Phần này chạy từ khi quản trị bật tài khoản trợ lý; chưa bật thì giám đốc nhận thông báo app như cũ.
+
+## Gửi nhà in và ghi báo giá in
+Từ khoá: nhà in, gửi nhà in, link gửi nhà in, xin báo giá in, báo giá in, file in, chất liệu, quy cách, ghi báo giá
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Designer, Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Gửi nhà in]], [[Ghi báo giá]] |
+
+Brief Bao bì, In ấn duyệt mẫu xong thì xin báo giá ngay trên brief đó.
+
+**Các bước**
+1. Mở brief, bấm [[Gửi nhà in]]. Kiểm chất liệu, số lượng, quy cách rồi bấm [[Tạo link và chép]].
+2. Trên điện thoại bấm [[Chia sẻ link]] rồi chọn Zalo; hoặc mở Zalo, dán vào khung chat với nhà in. Một link gửi được nhiều nhà in.
+3. Nhà in mở link: xem quy cách, tải file in, điền giá, bấm Gửi báo giá. Giá vào thẳng brief, Thu mua nhận tin.
+4. Nhà in gửi báo giá qua Zalo thì bấm [[Ghi báo giá]], chọn ảnh hoặc PDF. Hệ thống đọc và điền giúp; so lại rồi bấm [[Gửi Thu mua duyệt]].
+
+**Lưu ý**
+- Link mở được 30 ngày. Nhà in không thấy giá cũ, đơn khách, báo giá của nhà khác. Gửi nhầm thì bấm [[Tắt link]].
+- Nhà in gửi trùng: bấm [[Bỏ báo giá]] ở dòng đó.
+- Tổng tiền là số phải trả, đã gồm thuế.
+
+## Đổi file, kích thước khi đang xin báo giá in
+Từ khoá: đổi file in, sửa kích thước, sai kích thước, sửa brief in, làm lại brief, thay file nhà in
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Designer, Marketing, Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Đổi file, kích thước]] |
+
+Mẫu đã duyệt mà cần sửa thì không đóng brief, không tạo lại.
+
+**Các bước**
+1. Mở brief, bấm [[Đổi file, kích thước]], ghi cần đổi gì.
+2. Đổi kích thước, chất liệu: người giao brief bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
+3. Designer nộp file mới, mẫu được duyệt lại rồi xin báo giá tiếp.
+4. Nhắn nhà in mở lại đúng link cũ để xem file mới và gửi giá.
+
+**Lưu ý**
+- Báo giá theo mẫu cũ thôi dùng, kể cả giá đã duyệt.
+- Trong lúc sửa, link báo đang cập nhật file, nhà in không tải được file cũ.
+- Đã có đơn mua thì huỷ đơn trước. Đã đặt in thì bấm [[In lại mẫu này]].
+
+## Đặt in: hệ thống soát báo giá giúp Thu mua
+Từ khoá: soát giá in, giá in cao, giá bất thường, giá cũ, lịch sử mua, thương lượng giá in, trả giá nhà in, hàng gần giống
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Chép lời thương lượng]], [[So giá]] |
+
+Báo giá chờ duyệt nào hệ thống cũng soát sẵn, điểm đáng nói nhất nằm ngay trong tin Zalo.
+
+**Các bước**
+1. Dòng tóm tắt nằm ngay dưới báo giá; bấm dòng điểm cần hỏi để đọc đủ: cao hơn lần trước, nhà khác rẻ hơn, số lượng lệch, chưa gồm phí, giao trễ.
+2. Có dòng Đề nghị thì bấm [[Chép lời thương lượng]], dán vào Zalo gửi nhà in.
+3. Mẫu chưa có giá cũ: mở Hàng gần giống đã mua ở cuối khối. Đúng mặt hàng nào thì bấm [[So giá]] ở dòng đó để hệ thống soát lại.
+4. Xong thì [[Duyệt giá]] hoặc [[Chưa đồng ý]]. Hệ thống chỉ nhắc, không chặn duyệt.
+
+**Lưu ý**
+- Đơn giá đều đã gồm thuế, lấy từ việc in đã duyệt giá và đơn mua đã xác nhận.
+- Lần trước in nhiều hơn hẳn thì hệ thống không lấy giá đó làm mức đề nghị.
+
+## Đặt in: duyệt giá, in lại
+Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi, tem, thiệp, giá lần trước, in cho khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt giá]], [[Chưa đồng ý]] |
+| Designer | Brief thiết kế (/brief-thiet-ke) | [[Đã đặt in]], [[In lại mẫu này]] |
+
+**Các bước**
+1. Thu mua mở brief từ tin Zalo hoặc Việc cần làm. Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm.
+2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại. Kế toán không duyệt giá in, chỉ thanh toán khi có hoá đơn.
+3. Designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
+4. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Giá chưa được duyệt nên chưa đặt in được | Chờ Thu mua hoặc giám đốc duyệt |
+| Đã có đơn mua theo giá này | Huỷ đơn mua đó trước rồi mới đổi giá |
+
+**Lưu ý**
+- In cho đơn khách: đơn của khách phải có dòng tiền in thì hoá đơn xuất cho khách mới có khoản này.
+- Tìm file, giá cũ: chọn loại Bao bì hoặc In ấn, trạng thái [[Đã đặt in]].
+
+## Đặt in: đơn mua, hàng in để tặng
+Từ khoá: đơn mua in, soạn đơn mua, in để tặng, hàng tặng, 6418, hoá đơn nhà in, tạo mã bao bì
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Brief thiết kế (/brief-thiet-ke) | [[Soạn đơn mua]], [[Xác nhận đơn mua]] |
+| Kế toán | Đối chiếu hoá đơn mua | Khung Đặt in ở đầu màn |
+
+**Các bước**
+1. Duyệt giá xong thì đơn mua soạn sẵn hiện ngay: nhà in, số lượng, giá, ngày giao đã điền. Xem lại rồi bấm [[Xác nhận đơn mua]]. Đóng nhầm hay giá vừa đổi thì mở lại brief, bấm [[Soạn đơn mua]].
+2. Chưa có mặt hàng thì chọn ở dòng Có phải là, bấm [[Chọn mã]], hoặc [[Chưa có mã, tạo mã mới]].
+3. Báo giá nhiều món thì bấm [[Thêm mặt hàng]] hoặc [[Đọc từng dòng báo giá]].
+4. Tờ rơi, decal, thiệp đi kèm hộp bánh: chọn In để tặng lúc giao việc thì đơn điền sẵn mã In ấn để tặng. Việc cũ chưa chọn thì bấm [[Đồ tặng kèm hộp bánh, không nhập kho]] trên đơn.
+5. Lịch, túi, ly để tặng riêng: chọn Tiệm dùng, đơn mua có mã hàng, Kho nhập kho. Khi tặng khách thì lập đơn, chọn Hàng tặng.
+
+**Lưu ý**
+- Đồ tặng kèm hộp bánh ghi thẳng chi phí 6418, không nhập kho, lúc tặng không xuất hoá đơn. Hoá đơn nhà in về, Kế toán gắn mã In ấn để tặng cho dòng hàng rồi ghi sổ.
+- Lịch, túi, ly tặng riêng theo cách của bánh tặng: có xuất hoá đơn, giá vốn vào 64181. Lên đơn không thấy món thì nhờ Kế toán bật bán cho mã đó.
+- Đơn mua và màn đối chiếu hoá đơn mua đều ghi in cho ai, mục đích gì.
+- Thuế suất theo đơn gần nhất với nhà in đó, khác thì đổi.
+- Hoá đơn nhà in về hiện trên brief, khớp hay lệch giá đã duyệt. Trả tiền vẫn ở Hồ sơ thanh toán.
+
+## Tin việc Marketing báo qua app, không vào nhóm Zalo
+Từ khoá: thông báo Marketing, nhóm Zalo Marketing, chuông app, tin bài đăng, tin brief, bật thông báo, không thấy tin
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Trang chủ, chuông góc trên | Bấm vào thông báo |
+
+Nhóm Zalo Sales & Marketing không còn nhận tin máy. Tới lượt ai thì người đó nhận thông báo trên điện thoại, hoặc Zalo riêng nếu đã nối Zalo với app. Riêng tin brief thiết kế chỉ báo qua app.
+
+| Tin | Ai nhận |
+|---|---|
+| Brief thiết kế, kế hoạch, quán sỉ tới hẹn, giảm giá Food App | Đúng người tới lượt |
+| Giám đốc duyệt hoặc trả lại bài đăng | Người gửi bài |
+| Kế toán trả lại đề xuất món mới | Người đề xuất |
+| Bài chờ duyệt, đến giờ đăng tay, bài chưa tự lên, bánh chờ ảnh, món mới đã có mã, tin Zalo cho khách bị dừng, báo cáo ưu đãi và gợi ý quảng cáo Thứ Hai, quảng cáo Meta bị lỗi | Mọi người có quyền Marketing |
+
+**Các bước**
+1. Bật thông báo của app trên điện thoại.
+2. Có thông báo thì chạm vào để mở đúng màn.
+3. Lỡ tắt thông báo thì bấm chuông ở trang chủ để xem lại, tin giữ 14 ngày.
+
 ## Soạn và duyệt bài đăng mạng xã hội
 Từ khoá: bài đăng, mạng xã hội, Facebook, Instagram, Threads, Zalo OA, Story, lịch đăng, AI soạn chữ, giờ vàng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing | Bài đăng mạng xã hội (phân hệ Khách hàng & Marketing) | [[＋ Bài mới]] |
+| Marketing | Bài đăng mạng xã hội (phân hệ Marketing) | [[＋ Bài mới]] |
 
 Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI chỉ soạn chữ.
 
@@ -538,7 +810,6 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Threads dài 519/500 ký tự | Rút gọn chữ Threads tới 500 ký tự |
 | Instagram nhận tối đa 10 ảnh một bài | Bớt ảnh hoặc tắt Instagram |
 | Giờ hẹn đã qua | Chọn giờ mới hoặc Ngay khi duyệt |
 | Zalo OA chưa có tiêu đề bài viết | Gõ tiêu đề ở thẻ Zalo OA |
@@ -549,7 +820,7 @@ Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI ch
 - Ô đỏ khi chọn giờ: kênh đó có bài trong 2 giờ. Ô mờ: đã có bài đúng giờ, không chọn được.
 - Facebook xếp lưới theo ảnh số 1 (lưới trên màn là dự kiến).
 
-- Story không có chữ kèm, không có sticker.
+- Story không có chữ kèm. Cần sticker: xem mục Đăng tay story để gắn sticker.
 - Người không có quyền duyệt bấm [[Gửi Marketing duyệt]].
 
 ## Đăng tay bài đã duyệt và ghi Đã đăng
@@ -559,7 +830,7 @@ Từ khoá: đăng tay, chép và mở app, đã đăng, chờ đăng tay, đế
 |---|---|---|
 | Marketing | Bài đăng mạng xã hội | [[📋 Chép và mở app]] |
 
-Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA. Bài hẹn giờ thì tới giờ nhóm Zalo Marketing nhận tin Đến giờ đăng tay bài đăng.
+Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA. Bài hẹn giờ thì tới giờ từng người Marketing nhận thông báo Đến giờ đăng tay bài đăng.
 
 **Các bước**
 1. Mở bài có chữ Chờ đăng tay (trên lịch, hoặc chạm dòng "kênh chờ đăng tay" đầu màn).
@@ -571,6 +842,60 @@ Kênh chưa nối thì đăng tay. Kênh đã nối thì xem mục Hệ thống 
 - Chỉ bấm Đã đăng khi bài đã hiện trên kênh. Đủ kênh thì bài chuyển Đã đăng.
 - Muốn sửa bài đã duyệt mà chưa kênh nào lên: bấm [[Trả về nháp để sửa]], rồi duyệt lại.
 - Huỷ bài (biểu tượng thùng rác trên đầu màn) chỉ được khi chưa kênh nào lên.
+
+## Đăng tay story để gắn sticker
+Từ khoá: story, sticker, link story, nhạc story, bình chọn, đăng tay story, chép link
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Đăng tay để gắn sticker]] |
+
+Sticker link, nhạc, bình chọn chỉ gắn được trong app Instagram, Facebook trên điện thoại. Story nào cần sticker thì bật Đăng tay: hệ thống không tự đăng, tới giờ hẹn nhắn Marketing.
+
+**Các bước**
+1. Mở story, bật [[Đăng tay để gắn sticker]].
+2. Chạm Link cần gắn. Story đã ghi món có trang trên web thì hệ thống điền sẵn link; chưa có thì dán vào.
+3. Chọn Lúc đăng, bấm Duyệt. Các kênh chuyển sang Chờ đăng tay khi tới giờ.
+4. Bấm link trong tin nhắc: mở thẳng đúng story. Bấm [[📋 Chép và mở app]]: hình sang app, link đã chép sẵn.
+5. Trong app: thêm sticker Link rồi dán, chọn nhạc, đăng. Quay lại bấm [[Đã đăng]].
+
+**Lưu ý**
+- Tắt Đăng tay thì story tự đăng như cũ. Story đã duyệt muốn đổi thì bấm Trả về nháp để sửa trước.
+- Cần chép lại link: bấm [[📋 Chép link]] ngay trên story.
+
+## Kho story: tìm story đã đăng và Dùng lại
+Từ khoá: kho story, story cũ, dùng lại, xào lại, đăng lại story, hạn dùng, món trong hình
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, Bản thảo, chủ đề Story, thẻ Đã đăng | [[🔁 Dùng lại]] |
+
+Story mất khỏi kênh sau 24 giờ nhưng hình vẫn nằm lại trong app. Muốn đăng lại thì bấm một nút, khỏi tìm tệp.
+
+**Các bước**
+1. Mở Bài đăng mạng xã hội, chạm Bản thảo, chọn chủ đề Story, chạm thẻ Đã đăng.
+2. Tìm theo tên hay món, hoặc lọc: Hạn dùng, Món, Đăng gần nhất.
+3. Bấm [[🔁 Dùng lại]]: hệ thống tạo bản nháp mới, chép sẵn hình, tên, món, hạn dùng, kênh.
+4. Xem lại hình, chọn Lúc đăng, rồi duyệt như thường.
+
+**Lưu ý**
+- Chỉ story đăng từ màn này mới có trong kho. Story đăng thẳng bằng điện thoại không tự vào; tải hình lên màn này rồi bật Đăng tay để hình nằm lại.
+- Bấm Dùng lại hai lần chỉ ra một bản nháp. Bỏ hình ở bản nháp thì story cũ còn nguyên hình.
+- Cùng một hình đăng nhiều lần thì hiện một dòng, ghi đã đăng mấy lần.
+- Hình hết hạn vẫn dùng lại được, hệ thống chỉ hỏi lại và nhắc ở bảng Kiểm.
+
+## Ghi món và hạn dùng cho story
+Từ khoá: món trong hình, hạn dùng lại, chưa kiểm hạn, hết hạn, story hết hạn, không gắn món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội, bài kiểu Story | [[Hạn dùng lại]] |
+
+Ghi một lần để sau này lọc được story theo món và biết hình nào còn dùng được.
+
+**Các bước**
+1. Mở story (nháp hay đã đăng đều được), chạm dòng Món, chọn món trong hình. Hình không gian, lời chúc thì chọn Không gắn món.
+2. Chạm Hạn dùng lại: Dùng quanh năm khi hình không ghi ngày, giá, ưu đãi; Dùng tới ngày khi hình có ghi.
 
 ## Hệ thống tự đăng Facebook, Instagram, Threads, Zalo OA
 Từ khoá: tự đăng, đăng tự động, kết nối kênh, thử lại, đang đăng, token Meta, Facebook, Instagram, Threads, Zalo OA, bài viết OA
@@ -584,7 +909,7 @@ Trước đây mọi kênh đăng tay. Từ nay kênh đã nối thì hệ thố
 **Các bước**
 1. Soạn, duyệt bài như cũ. Bảng Kiểm ghi kênh nào hệ thống tự đăng, kênh nào đăng tay.
 2. Tới giờ, kênh hiện Hệ thống đang đăng, xong thì Đã đăng kèm Xem bài. Màn tự cập nhật.
-3. Kênh lỗi: chữ đỏ ghi lý do, kênh chuyển Chờ đăng tay. Bấm nút Thử lại (mở kênh kiểm trước, chưa có bài mới bấm) hoặc đăng tay như cũ. Nhóm Zalo Marketing nhận tin Bài chưa tự lên.
+3. Kênh lỗi: chữ đỏ ghi lý do, kênh chuyển Chờ đăng tay. Bấm nút Thử lại (mở kênh kiểm trước, chưa có bài mới bấm) hoặc đăng tay như cũ. Từng người Marketing nhận thông báo Bài chưa tự lên.
 4. Xem kênh nào đang nối: bấm biểu tượng bánh răng góc trên màn lịch, mục Kết nối kênh.
 
 **Lưu ý**
@@ -602,7 +927,7 @@ Từ khoá: Zalo OA, Media is being processed, mã -214, bài chưa tự lên, �
 Zalo cần thời gian xử lý ảnh của Bài viết OA (Zalo trả câu "Media is being processed"). Đây không phải Zalo từ chối bài.
 
 **Các bước**
-1. Hệ thống chờ Zalo xử lý ảnh tới 5 phút, xong thì kênh Zalo OA ghi Đã đăng, không nhắn nhóm Marketing.
+1. Hệ thống chờ Zalo xử lý ảnh tới 5 phút, xong thì kênh Zalo OA ghi Đã đăng, không báo Marketing.
 2. Hết 5 phút mà Zalo vẫn đang xử lý: hệ thống đọc danh sách bài trên trang OA, thấy bài vừa lên thì vẫn ghi Đã đăng.
 3. Không thấy bài: chữ đỏ ghi "Zalo OA vẫn đang xử lý ảnh". Mở trang Zalo OA kiểm, đã có bài thì bấm [[Đã đăng]], chưa có thì bấm Thử lại.
 
@@ -719,16 +1044,16 @@ Từ khoá: CTA, chân bài, footer, lời mời đặt bánh, đặt trước 4
 |---|---|---|
 | Marketing | Bài đăng, thẻ Chân bài (CTA) dưới Nội dung gốc | [[Thêm]] |
 
-Trước đây CTA phải gõ tay vào cuối chữ từng kênh. Từ nay tích một câu là hệ thống thêm vào cuối chữ mọi kênh, bỏ tích là gỡ ra.
+Trước đây CTA phải gõ tay vào cuối chữ từng kênh. Từ nay tích một câu là hệ thống thêm vào cuối chữ các kênh trừ Threads, bỏ tích là gỡ ra.
 
 **Các bước**
 1. Chọn Chủ đề cho bài: các câu chân bài mẫu của chủ đề hiện sẵn.
-2. Tích câu cần dùng. Chữ của Facebook, Instagram, Threads, Zalo OA có ngay câu đó ở cuối.
+2. Tích câu cần dùng. Chữ của Facebook, Instagram, Zalo OA có ngay câu đó ở cuối.
 3. Cần câu khác: gõ vào ô Thêm câu chân bài khác rồi bấm [[Thêm]]. Muốn bài sau dùng lại thì bấm Lưu thành mẫu của chủ đề.
 
 **Lưu ý**
 - AI soạn chữ cũng tự gắn chân bài đã tích, không viết lặp lời mời đặt bánh.
-- Threads chỉ 500 ký tự: chân bài dài thì bảng Kiểm báo đỏ, bỏ bớt câu cho kênh đó.
+- Threads không gắn chân bài: xem mục Bài Threads viết riêng, gọn trong một bài.
 
 ## Chữ đậm, nghiêng và biểu tượng trong chữ đăng
 Từ khoá: chữ đậm, chữ nghiêng, YayText, ký tự đặc biệt, biểu tượng, emoji
@@ -808,6 +1133,81 @@ Trước đây chưa ưng chữ AI thì chỉ có nút Soạn lại (thay hết 
 - Mỗi lần sửa hay gợi ý câu mở tính một lượt AI.
 - Giọng The Vagabond và Sonneto lưu riêng; chỉ Marketing và giám đốc sửa được.
 
+## Bài Threads viết riêng, gọn trong một bài
+Từ khoá: Threads, viết riêng Threads, 500 ký tự, một ý, không chân bài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng, xem trước Threads | [[Duyệt]] |
+
+AI viết Threads riêng: một ý, giọng trò chuyện, dưới 500 ký tự, không địa chỉ, không chân bài. Không còn chép bài Facebook sang rồi cắt khúc.
+
+**Các bước**
+1. Bấm AI soạn chữ như cũ, đọc chữ Threads ở phần xem trước.
+2. Muốn bài dài thì ghi vào ô Muốn AI viết thế nào, hoặc tự gõ thêm.
+
+**Lưu ý**
+- Người soạn tự viết dài hơn 500 ký tự thì hệ thống vẫn tách thành chuỗi bài nối tiếp.
+- Bản 1240.
+
+## Xem số của từng bài đăng, bài nào ra đơn
+Từ khoá: lượt xem, tương tác, đơn web từ bài đăng, đo bài đăng, hiệu quả bài đăng, link đo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Bài đăng mạng xã hội, mở một bài đã đăng | Không cần bấm |
+
+Mỗi sáng hệ thống đọc lượt xem, tương tác của bài đăng trong 30 ngày và đếm đơn web đến từ đúng bài đó.
+
+**Các bước**
+1. Mở bài đã đăng, xem dòng chữ đậm dưới tên từng kênh.
+
+**Lưu ý**
+- Link trang đặt bánh trong bài Facebook, Threads, Google được hệ thống gắn dấu riêng lúc đăng, không cần làm gì thêm. Link trong bài Instagram và Zalo OA không bấm được nên không đếm đơn.
+- Bài đăng tay ngoài app thì không có lượt xem.
+- Dòng màu nâu nói kênh nào chưa cấp quyền đọc số và ai gỡ.
+- Bản 1240.
+
+## Tuần này nên đăng gì
+Từ khoá: đề xuất bài đăng, tuần này đăng gì, bánh mùa chưa có bài, ý tưởng bài đăng, lịch tuần
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]], [[Mở bài]] |
+
+Sáng thứ Hai hệ thống chọn tối đa ba bánh mùa còn bán mà lâu chưa có bài, kèm lý do và giờ đăng gợi ý.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]], xem khối Tuần này nên đăng ở đầu màn.
+2. Bấm [[Viết bài]]: ra bài nháp có sẵn ý chính, kênh, giờ hẹn. Soạn chữ, gắn ảnh rồi duyệt như mọi bài.
+
+**Lưu ý**
+- Cả phòng chung một bài nháp: người sau thấy nút [[Mở bài]].
+- Không tự đăng gì. Không có bánh mùa đang bán thì khối này chỉ còn câu về kênh.
+- Chưa đủ 5 bài có số ở mỗi kênh thì hệ thống nói thẳng là chưa kết luận được kênh nào hơn.
+- Bản 1240.
+
+## Gợi ý bài từ câu khách hỏi trong chat
+Từ khoá: khách hỏi gì, câu hỏi lặp lại, hỏi nhiều mà ít mua, ý tưởng bài đăng, Sales báo Marketing, chat tư vấn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, quản lý, giám đốc | Kế hoạch marketing (/ke-hoach-marketing), mục Ý tưởng | [[Viết bài]], [[Mở bài]] |
+
+Sáng thứ Hai hệ thống đếm câu khách hỏi trong chat 7 ngày qua, chọn tối đa hai món nhiều người hỏi mà ít đơn và ba câu hỏi lặp lại nhiều nhất. Sales không phải báo lại.
+
+**Các bước**
+1. Mở Kế hoạch marketing, bấm [[💡 Ý tưởng]], xem khối Khách đang hỏi trong chat, ngay dưới khối Tuần này nên đăng.
+2. Bấm [[Viết bài]]: ra bài nháp có sẵn ý chính, kênh, giờ hẹn. Soạn chữ, gắn ảnh rồi duyệt như mọi bài.
+
+**Lưu ý**
+- Chỉ có số cuộc chat, không có câu chat hay tên khách. Dưới 5 cuộc chat thì không nêu. Các chat đã nối cùng một hồ sơ khách tính là một.
+- Chỉ nêu món đang bán. Món vừa có bài trong 10 ngày thì nhường món khác, câu hỏi đã viết bài từ gợi ý thì nghỉ 4 tuần.
+- Đã lên đơn là đơn có đúng món đó, lên từ chat. Đơn web và mua ở quầy không thấy được ở đây, nên đừng đọc thành tỷ lệ khách bỏ đi.
+- Câu có thể là nút bấm sẵn của quảng cáo thì ghi riêng là chưa tính. Không đọc nhóm chat, chat riêng của nhân viên và chat khiếu nại.
+- Chưa tuần nào đủ câu hỏi thì khối này không hiện. Không tự đăng gì.
+- Bản 1376.
+
 ## Bài Threads dài tự tách thành chuỗi bài nối tiếp
 Từ khoá: Threads, quá dài, 500 ký tự, chuỗi bài, bài nối tiếp, 1/3, trả lời
 
@@ -824,7 +1224,7 @@ Trước đây chữ Threads quá 500 ký tự bị chặn đỏ, phải rút g�
 
 **Lưu ý**
 - Tối đa 4.000 ký tự và 10 phần. Quá thì bảng Kiểm chặn đỏ.
-- Phần đầu đã lên mà phần sau chưa lên: kênh vẫn Đã đăng kèm ghi chú vàng ghi phần nào chưa lên, nhóm Zalo Marketing nhận tin Bài mới lên một phần. Mở Threads, trả lời bài vừa lên bằng phần còn thiếu.
+- Phần đầu đã lên mà phần sau chưa lên: kênh vẫn Đã đăng kèm ghi chú vàng ghi phần nào chưa lên, từng người Marketing nhận thông báo Bài mới lên một phần. Mở Threads, trả lời bài vừa lên bằng phần còn thiếu.
 - Token Threads cần thêm quyền threads_manage_replies (quản trị hệ thống tạo lại token ở Cài đặt lõi và API). Chưa có quyền thì chỉ phần đầu tự lên.
 
 ## Đăng bài kênh Sonneto trên cùng màn Bài đăng
@@ -876,7 +1276,7 @@ Từ khoá: Google Merchant, Google Mua sắm, Google Shopping, sản phẩm tr�
 |---|---|---|
 | Marketing | Biên tập web, mục Đặc biệt tuần này; Mùa vụ | [[Xuất bản]] |
 
-Trước đây bánh của tiệm không hiện trong mục sản phẩm của Google. Từ nay bánh của đợt Đặc biệt tuần này đang hiện trên trang đặt bánh và bánh của mùa vụ đang chạy tự lên Google Merchant Center: hiện miễn phí trên Google Tìm kiếm, Google Mua sắm, Google Maps và Google Business Profile của tiệm, kèm giá, ảnh, tình trạng còn hàng. Mỗi bánh có trang riêng thevagabondpatisserie.com/mon/<mã hàng>, bấm nút trên trang để sang trang đặt bánh.
+Bánh của đợt Đặc biệt tuần này đang hiện trên trang đặt bánh và bánh của mùa vụ đang chạy tự lên Google Merchant Center: hiện miễn phí trên Google Tìm kiếm, Google Mua sắm, Google Maps và Google Business Profile của tiệm, kèm giá, ảnh, tình trạng còn hàng. Mỗi bánh có trang riêng thevagabondpatisserie.com/mon/<mã hàng>, bấm nút trên trang để sang trang đặt bánh.
 
 **Các bước**
 1. Không cần thao tác thêm: mở đợt Đặc biệt tuần này hoặc chạy mùa vụ như bình thường. Google đọc lại danh sách mỗi ngày.
@@ -887,6 +1287,7 @@ Trước đây bánh của tiệm không hiện trong mục sản phẩm của G
 - Đợt Đặc biệt chưa tới giờ mở đơn thì Google ghi "Đặt trước" kèm giờ mở; đã chốt đơn thì ghi hết hàng. Bánh theo mùa hết suất thì ghi hết hàng.
 - Danh sách chỉ có bánh nổi bật và theo mùa, không đưa cả thực đơn lên Google.
 - Trang từng bánh tự có trong sơ đồ trang /sitemap.xml cho Google Tìm kiếm.
+- Mỗi thẻ Bánh nên có đủ 5 ảnh, cạnh từ 1200 điểm ảnh: Google chấm điểm theo số ảnh và độ nét.
 - Không có đợt Đặc biệt và không có mùa vụ đang chạy thì danh sách trống, Google tạm không hiện bánh nào.
 
 ## Gửi giám đốc duyệt bài đăng
@@ -902,7 +1303,7 @@ Marketing vẫn tự duyệt được. Khi muốn giám đốc xem trước, b�
 1. Marketing: soạn xong bấm [[👔 Gửi giám đốc duyệt]]. Bản thảo chưa có ảnh, chưa có giờ vẫn gửi được.
 2. Giám đốc: mở Việc cần làm, chạm bài. Sửa chữ trực tiếp nếu cần.
 3. Giám đốc chọn: ✓ Đồng ý nội dung (bài về Nháp để Marketing thêm ảnh, giờ), Duyệt (bài đủ điều kiện thì đăng hoặc hẹn giờ luôn), hoặc ↩ Trả lại kèm góp ý.
-4. Nhóm Zalo Marketing nhận tin Giám đốc duyệt hoặc trả lại bài đăng. Bài bị trả lại hiện góp ý ở đầu bài và trong Việc cần làm của Marketing.
+4. Người gửi bài nhận thông báo Giám đốc duyệt hoặc trả lại bài đăng. Bài bị trả lại hiện góp ý ở đầu bài và trong Việc cần làm của Marketing.
 
 **Lưu ý**
 - Marketing tự duyệt bài đang chờ giám đốc thì bài thôi chờ, không có tin báo.
@@ -923,7 +1324,7 @@ Chữ các kênh soạn theo ô Nội dung gốc. Sửa ô gốc sau đó thì c
 
 **Người gửi bài thấy gì**
 - Đầu bài có dải "✏️ Giám đốc đã sửa bài khi duyệt": ai sửa, phần nào, lúc nào; chạm "Xem nội dung gốc lúc gửi duyệt" để so. Dải còn sau khi duyệt, mất khi gửi duyệt lượt mới.
-- Tin Zalo nhóm Marketing về kết quả giám đốc duyệt có thêm dòng "Giám đốc đã sửa ...".
+- Thông báo cho người gửi bài về kết quả giám đốc duyệt có thêm dòng "Giám đốc đã sửa ...".
 
 ## Dải chip trạng thái đầu màn Bài đăng
 Từ khoá: chưa hẹn giờ, chờ duyệt, chờ đăng tay, đã hẹn giờ, đã đăng, nháp, lọc bài, đếm bài
@@ -948,7 +1349,7 @@ Từ khoá: mã đơn đầu, thẻ QR túi Grab, đơn thứ hai, giờ vắng,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, quản lý | Bán hàng, Chương trình khuyến mãi - combo | ô Bật |
+| Marketing, quản lý | Đơn hàng và Sales, Chương trình khuyến mãi - combo | ô Bật |
 
 Máy đã lập sẵn bốn chương trình cho đơn đặt qua tab Tại quầy, đều đang TẮT và mức giảm 0: Đơn giao đầu tiên đặt thẳng trên web (mã GIAOLANDAU), Thẻ QR trong túi Grab (mã dùng một lần), Đơn thứ hai trong 14 ngày (ví quà), Giờ vắng 14h tới 17h cho đồ uống.
 
@@ -1038,7 +1439,7 @@ Từ khoá: gợi ý mua thêm, giao kèm cùng chuyến, uống kèm, ăn kèm,
 
 **Trước đây:** giỏ hàng chỉ có bánh khách chọn, không gợi ý món giao kèm.
 
-**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối UỐNG KÈM CHO HỢP (giỏ có bánh) hoặc ĂN KÈM CHO HỢP (giỏ chỉ có đồ uống), lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
+**Từ nay:** giỏ đặt trước có khối GIAO KÈM CÙNG CHUYẾN ngay dưới nút Chọn thêm bánh: bánh khô còn hàng ở bếp trung tâm và viennoiserie bếp làm theo đơn. Khung Đặt giao của tab Tại quầy có khối DÙNG CHUNG NÂNG VỊ: giỏ có bánh thì gợi ý đồ uống, giỏ chỉ có đồ uống thì gợi ý bánh, lấy đúng món của cửa hàng đang chọn. Khách bấm + là thêm ngay một cái. Giao tận nơi chưa đủ mốc miễn phí giao thì có dòng "Thêm ... nữa được miễn phí giao" kèm vạch tiến độ.
 
 **Bạn cần làm**
 1. Marketing duyệt các cặp món ở màn Món đi kèm (mục dưới). Web chỉ dùng cặp Đã duyệt; món chưa có cặp thì gợi ý theo nhóm với câu chung.
@@ -1053,7 +1454,7 @@ Từ khoá: món đi kèm, duyệt gợi ý, ghim món, mức giữ tại bếp,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, giám đốc, bếp | Món đi kèm (phân hệ Khách hàng & Marketing, mục Web đặt bánh) | [[Duyệt ... dòng]] |
+| Marketing, giám đốc, bếp | Món đi kèm (phân hệ Marketing, mục Web đặt bánh) | [[Duyệt ... dòng]] |
 
 **Trước đây:** không có chỗ chọn món gợi ý mua thêm, bếp không có mức giữ bánh khô.
 
@@ -1182,7 +1583,7 @@ Từ khoá: lãi grab, grabfood, shopeefood, shopee food, food app, giá vốn g
 |---|---|---|
 | Giám đốc, Marketing, kế toán | Lãi và quảng cáo Food App (/lai-food-app) | Thanh Sàn, cửa hàng, khoảng ngày, ô lọc trạng thái |
 
-Nút ở nhóm Khách hàng & Marketing. Máy tự tính từ báo cáo hằng ngày GrabFood, ShopeeFood gửi về hộp thư đối soát: nối đơn với hoá đơn bán, lấy giá vốn đã trừ kho, mỗi giờ tính lại 45 ngày. Màn chỉ xem.
+Nút ở nhóm Marketing. Máy tự tính từ báo cáo hằng ngày GrabFood, ShopeeFood gửi về hộp thư đối soát: nối đơn với hoá đơn bán, lấy giá vốn đã trừ kho, mỗi giờ tính lại 45 ngày. Màn chỉ xem.
 
 **Các bước**
 1. Bấm GrabFood hoặc ShopeeFood ở thanh trên cùng, chọn cửa hàng, chọn 7, 30 hay 45 ngày.
@@ -1217,7 +1618,7 @@ Từ khoá: hôm nay, cơ hội, khách chưa chốt, đơn bỏ dở, chat im, 
 | Sales, quản lý cửa hàng, Marketing | Hôm nay (/co-hoi-hom-nay) | [[Mở chat]], [[Đã xử lý]], [[Bỏ qua]] |
 | Giám đốc | Hôm nay, phần Quy tắc | [[Mô phỏng]], [[Tắt]], Dừng khẩn |
 
-Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form khách mở rồi hết hạn, đơn web bị từ chối. Khách mua ở kênh nào cũng tự đóng. Chỉ mô phỏng: máy KHÔNG gửi gì cho khách.
+Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form khách mở rồi hết hạn, đơn web bị từ chối. Khách mua ở kênh nào cũng tự đóng. Chat mà tiệm đã báo nhận tiền, đã lên đơn, hoặc quá giờ kênh cho nhắn (Facebook, Instagram 24 giờ, TikTok 48 giờ, Zalo 7 ngày) cũng tự đóng. Chỉ mô phỏng: máy KHÔNG gửi gì cho khách.
 
 **Các bước**
 1. Giám đốc mở Hôm nay, ở phần Quy tắc bấm [[Mô phỏng]] cho từng quy tắc muốn chạy. Máy chỉ xét chuyện từ lúc bật.
@@ -1233,7 +1634,8 @@ Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form kh
 
 **Lưu ý**
 - Lý do chỉ ghi khi có mã lỗi rõ; không có thì Chưa rõ. Giá trị ước tính chỉ có ở đơn web, không phải doanh thu.
-- Khách nhắn sau cùng là lượt Sales trả lời ở Chat tư vấn khách, không vào đây.
+- Khách nhắn sau cùng là lượt Sales trả lời ở Madeleine, không vào đây.
+- Đơn web đã huỷ không tính là bị từ chối.
 
 ## Gửi đơn thật về Meta để quảng cáo học đúng
 Từ khoá: đơn thật, chiến dịch học sai, Conversions API, CAPI, Purchase, lượt mua, đơn chat, đơn quầy, Sales đặt hộ
@@ -1365,7 +1767,7 @@ Từ v681 (giám đốc chốt 21/11/2026: mọi nội dung trên web chính s�
 **Bạn cần làm:** Marketing chụp ảnh mẫu cờ có lời chúc và ảnh thiệp nhỏ, tải vào hai ô Mẫu cờ cắm lời chúc và Thiệp nhỏ miễn phí rồi bấm Lưu.
 
 ## Link trang đặt bánh không còn chữ banh#
-Từ khoá: đường dẫn, link chia sẻ, link tuyển dụng, link ưu đãi, QR bàn, banh#, thevagabondpatisserie.com/tuyen-dung
+Từ khoá: đường dẫn, địa chỉ web, link cũ, link chia sẻ, link tuyển dụng, link ưu đãi, QR bàn, banh#, thevagabondpatisserie.com/tuyen-dung
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1379,9 +1781,10 @@ Từ v692 (giám đốc yêu cầu 24/11/2026).
 - Mỗi trang con có link gọn: /dat-truoc, /in-season, /in-store, /dac-biet-tuan-nay, /uu-dai, /uu-dai/<mã ưu đãi>, /tuyen-dung, /tuyen-dung/<mã vị trí>, /ve-su-kien, /thiet-ke-rieng, /banh/<tên bánh>, /gio-hang.
 - Link cũ đã gửi khách, đã đăng bài, đã in (kể cả QR bàn cũ) vẫn mở đúng trang: thanh địa chỉ tự đổi sang link gọn, giữ nguyên phần ?utm_ và ?ban=.
 - QR bàn tạo mới in link gọn /in-store?diem=..&ban=..&k=...
-- Google đọc từng trang con theo link gọn (sơ đồ trang có /, /dat-truoc, /uu-dai, /tuyen-dung).
 
 **Bạn cần làm:** từ nay khi chia sẻ link, mở đúng trang trên thevagabondpatisserie.com rồi sao chép thanh địa chỉ. Không cần in lại QR bàn cũ. Link trong bài đăng cũ không cần sửa.
+
+**Từ v1196** (giám đốc yêu cầu 29/12/2026): máy chủ chuyển /banh và /banh# về link gọn ngay khi mở. Nút trên web, chân bài, câu mẫu, email đều dùng link gọn. Marketing sửa phần giới thiệu trên Facebook, Instagram, Zalo OA nếu còn ghi /banh.
 
 ## Nội dung và ảnh hộp, túi, thiệp của bánh mùa Giáng sinh
 Từ khoá: mô tả panettone, mô tả bûche, nguyên liệu chính, dị ứng, bảo quản, ảnh hộp, ảnh túi, ảnh thiệp, nâu champagne, xanh turquoise, thẻ bánh mùa vụ, in season
@@ -1431,6 +1834,47 @@ Chọn đồ nào đã gồm trong giá của từng bánh. Khách thấy ở m�
 - Bỏ hết đồ kèm thì trang bánh không hiện mục Kèm theo mỗi bánh.
 - Tên, dòng phụ, ảnh của từng đồ kèm sửa ở thẻ Trang và chữ, nhóm Ảnh trên trang; danh sách đồ kèm cố định, muốn thêm loại đồ kèm mới thì cần sửa phần mềm.
 
+## Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
+Từ khoá: thẻ vị, vị bánh, hộp Tết, Eau de Mùi, hình từng vị, nhiều ảnh, vuốt ảnh, xuống dòng mô tả, nguyên liệu chính
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Trình biên tập web, thẻ Bánh, bánh có nhãn Mùa vụ | [[Lưu bánh]] |
+
+Mỗi vị trong hộp là một thẻ có hình, thay cho danh sách chữ Nguyên liệu chính trên trang của hộp.
+
+**Các bước**
+1. Mở trình biên tập web, thẻ Bánh, chọn hộp.
+2. Tới mục Thẻ vị bánh có hình. Bấm nút Thêm thẻ vị, hoặc sửa thẻ đang có.
+3. Mỗi thẻ điền Tên bánh, Số bánh và gram, Vỏ và nhân, rồi tải Hình bánh. Ô Vỏ và nhân xuống dòng thế nào thì web hiện đúng thế.
+4. Đổi thứ tự bằng hai nút mũi tên, bỏ thẻ bằng nút Bỏ thẻ.
+5. Bấm [[Lưu bánh]]. Khách thấy ngay.
+
+**Lưu ý**
+- Thẻ nào cũng cần tên và hình. Bỏ hết thẻ thì trang hiện lại danh sách chữ ở ô Tầng hương vị.
+- Hình đẹp nhất là tệp PNG hoặc WebP nền trong suốt, có bánh nguyên và bánh cắt đôi.
+- Ô Mô tả gõ xuống dòng thế nào thì trang hiện đúng như vậy.
+- Hộp có từ hai ảnh thì trang có dải ảnh nhỏ, khách vuốt để xem. Thứ tự theo thứ tự ảnh trong thẻ Bánh, tối đa 5 ảnh.
+
+## Ảnh món trong app tự theo ảnh bìa trên web
+Từ khoá: sai ảnh, ảnh bánh sai, đổi ảnh bánh, ảnh trong app, ảnh hồ sơ món, ảnh bìa, Hannari
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Trình biên tập web, thẻ Bánh | [[Lưu bánh]] |
+
+Đổi ảnh bìa của bánh trên web thì ảnh món trong app (phiếu yêu cầu sản xuất, chọn món, chat, đơn hàng) đổi theo cho mọi size của bánh đó.
+
+**Các bước**
+1. Mở trình biên tập web, thẻ Bánh, chọn bánh.
+2. Bấm [[Tải ảnh]] nếu chưa có ảnh đúng, rồi đưa ảnh đó lên vị trí đầu tiên. Tấm đầu tiên là ảnh bìa.
+3. Bấm [[Lưu bánh]]. Web đổi ngay, app thấy ảnh mới khi mở lại màn.
+
+**Lưu ý**
+- Lưu mà không đổi ảnh bìa thì ảnh món trong app giữ nguyên.
+- Thêm size mới vào bánh đã có trên web: món chưa có ảnh tự nhận ảnh bìa.
+- Máy báo "ảnh món trong app chưa đổi theo" thì bấm [[Lưu bánh]] lần nữa, máy tự thử lại. Không cần bỏ ảnh, bánh vẫn hiện trên web.
+
 ## Ảnh bánh trên web tự thu nhỏ khi tải lên
 Từ khoá: ảnh nặng, ảnh hiện chậm, thu nhỏ ảnh, tải lại ảnh, ảnh máy ảnh
 
@@ -1478,7 +1922,7 @@ Từ v705 (giám đốc chốt 01/12/2026, khách đặt Bûche chỉ chọn đ�
 **Các bước**
 1. Mở Biên tập web, chọn mục Nội dung bánh, tìm đúng mã bánh (mỗi size một mã).
 2. Ô **Dĩa, nĩa tặng mỗi chiếc** ghi số từ 0 tới 20. Ghi 0 là bánh đó không tặng.
-3. Bấm Lưu, rồi Xuất bản. Trang đặt bánh và đơn về Pancake dùng số đã xuất bản.
+3. Bấm Lưu, rồi Xuất bản. Trang đặt bánh và đơn hàng dùng số đã xuất bản.
 
 **Lưu ý**
 - Để trống là theo luật mặc định: bánh 12, 16cm 10 bộ; 18, 20cm 15 bộ; Bûche 10; Panettone 0; bánh một cỡ khác 1.
@@ -1537,6 +1981,29 @@ Từ v709 (giám đốc chốt 02/12/2026).
 **Lưu ý**
 - Để trống: tiêu đề là tên bánh, link theo mã. Tám bánh Giáng sinh 2026 đã có sẵn câu mô tả.
 - Đặt link mới thì link theo mã cũ tự chuyển sang link mới. Hai bánh không được trùng link; màn sẽ báo.
+
+## Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
+Từ khoá: /mon, Google, hộp Tết, Eau de Mùi, thẻ vị, bộ ảnh, lịch nhận, miễn phí giao, Biên tập web
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách | Trang từng bánh /mon/<bánh> | Đặt bánh trên trang của The Vagabond |
+| Marketing | Biên tập web, thẻ Bánh, mở một bánh mùa vụ | nút Lưu bánh |
+
+Từ v1341 (giám đốc yêu cầu 01/01/2027).
+
+**Trước đây**
+- Trang Google dẫn khách tới chỉ có một ảnh, các vị là một dòng chữ, không có ngày nhận bánh.
+
+**Từ nay**
+- Trang có bộ ảnh vuốt được, mô tả, thẻ vị có hình, dị ứng, bảo quản: lấy từ thẻ Bánh, giống trang đặt bánh.
+- Lịch nhận, hạn nhận đặt và mức miễn phí giao theo số hộp lấy từ Mùa vụ.
+- Tên bánh theo ô Nhóm trên web của Mùa vụ. Bánh nhiều size thì mỗi size giữ tên riêng.
+- Tiêu đề Google, đường link và nút đặt bánh giữ nguyên.
+
+**Lưu ý**
+- Sửa ở thẻ Bánh hay Mùa vụ một lần là đổi cả hai trang, sau khoảng 10 phút.
+- Thẻ Bánh chưa có ảnh, mô tả hay thẻ vị thì trang không hiện phần đó.
 
 ## Trang bánh theo mùa: in sẵn nội dung cho Google, Bing và trợ lý AI
 Từ khoá: SEO, GEO, Google, Bing, ChatGPT, trợ lý AI, in sẵn, in-season, Giáng sinh, Panettone, Bûche, tốc độ trang, Cài đặt Vagabond
@@ -1672,7 +2139,7 @@ Từ khoá: trang từng bánh, /mon, nút đặt bánh, Gửi món, Panettone, 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách, Sales | Trang từng bánh /mon/<bánh>; Chat tư vấn khách | Đặt bánh trên trang của The Vagabond, [[Gửi món]] |
+| Khách, Sales | Trang từng bánh /mon/<bánh>; Madeleine | Đặt bánh trên trang của The Vagabond, [[Gửi món]] |
 | Marketing | Biên tập web, nhóm Chi tiết bánh | Lưu |
 
 Từ v784 (giám đốc báo 11/12/2026).

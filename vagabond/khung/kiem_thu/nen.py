@@ -236,6 +236,12 @@ def gia_lap():
 	sys.modules["frappe.utils.xlsxutils"] = xl
 	sys.modules["frappe.model"] = md
 	sys.modules["frappe.model.document"] = dc
+	# v1096: ca viết trước 27/12/2026 mô tả web nhận trong ba ngày tới. Bản giả coi như chưa mở
+	# ngày xa; ca về ngày xa tự truyền cài đặt (thu_dat_xa_web_1096 chốt cả mặc định thật).
+	from vagabond import dat_xa_web
+	if not hasattr(dat_xa_web, "MAC_DINH_THAT"):
+		dat_xa_web.MAC_DINH_THAT = dict(dat_xa_web.MAC_DINH)
+		dat_xa_web.MAC_DINH = dict(dat_xa_web.MAC_DINH, den="")
 	return fr
 
 

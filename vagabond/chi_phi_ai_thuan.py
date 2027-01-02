@@ -43,16 +43,35 @@ HE_SO_GHI_CACHE_1H = 2.0
 TEN_VIEC = {
 	"tra_loi_khach": "Trợ lý trả lời khách",
 	"goi_y_sales": "Gợi ý cho Sales",
+	"tra_loi_danh_gia": "Tự soạn trả lời đánh giá Google",
+	"soan_danh_gia": "Bấm soạn lại đánh giá Google",
+	"tra_loi_binh_luan": "Tự soạn trả lời bình luận mạng xã hội",
+	"soan_binh_luan": "Bấm soạn lại bình luận mạng xã hội",
 	"dien_don": "Điền đơn từ chat",
 	"soan_bai": "AI soạn bài đăng",
 	"chu_len_hinh": "AI gợi ý chữ lên hình",
+	"kich_ban_video": "AI soạn cảnh quay video",
 	"ho_so_ung_vien": "Đọc hồ sơ ứng viên",
 	"tro_ly_huong_dan": "Trợ lý hướng dẫn",
 	"bo_de": "Bộ đề thử trợ lý",
 	"doc_so_cong_thuc": "Đọc sổ công thức",
+	"doc_bao_gia_mua": "Đọc báo giá nhà cung cấp",
 	"doc_tem_may": "Đọc tem máy",
+	"doc_anh_xe": "Đọc hoá đơn, đồng hồ, giấy tờ xe",
+	"doc_phieu_giao": "Đọc phiếu giao hàng",
+	"doc_phieu_dem": "Đọc phiếu đếm bánh",
+	"doc_anh_quay": "Đọc đơn app, bill thẻ ở quầy",
+	"doc_cuoc_xe": "Đọc màn hình cuốc xe",
+	"dem_khay_banh": "Đếm bánh từ ảnh khay",
+	"doc_giay_bep": "Đọc giấy bếp điền số bánh",
+	"doc_giay_thu": "Đọc giấy thử món của R&D",
+	"doc_can_me": "Đọc số cân trên phiếu cân mẻ",
+	"doc_bill_ttnb": "Đọc bill thanh toán nội bộ",
 	"atelier_tim_web": "Atelier tìm nhà cung cấp trên mạng",
 	"atelier_app_ai": "App AI của Vagabond Atelier",
+	"zalo_giam_doc": "Đọc và soạn trả lời Zalo của giám đốc",
+	"bang_tin_viet_gon": "Rút việc cần làm từ thông báo nội bộ",
+	"thu_giam_doc": "Tóm tắt thư của giám đốc",
 	"khac": "Việc khác",
 }
 # v923 (anh Việt 20/12/2026 "đã bao nhiêu lần sửa rồi mà vẫn nuốt hết tiền"): bỏ miễn trần cho
@@ -61,7 +80,7 @@ TEN_VIEC = {
 UU_TIEN = frozenset()
 # v923: việc TỰ CHẠY theo tin khách hay hồ sơ mới (không ai bấm). Các việc này dừng ở MUC_TU_DONG
 # phần trăm của trần, phần còn lại để dành cho việc người bấm (soạn bài, đọc tem, Điền từ chat...).
-TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien"])
+TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia", "tra_loi_binh_luan", "zalo_giam_doc", "thu_giam_doc"])
 MUC_TU_DONG = 80
 # Báo trước khi tới mức này (phần trăm của trần).
 MUC_BAO = 80

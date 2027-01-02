@@ -39,9 +39,9 @@ TRAN_GIAY = 40
 _RO = {"read_only": 1, "no_copy": 1}
 TRUONG_MOI = {
 	SO: [
-		dict(_RO, fieldname="vgb_pc_id", label="Mã đơn Pancake (máy)", fieldtype="Data", insert_after="vgb_cht_loi_chuc",
+		dict(_RO, fieldname="vgb_pc_id", label="Mã đơn (máy)", fieldtype="Data", insert_after="vgb_cht_loi_chuc",
 			search_index=1, hidden=1),
-		dict(_RO, fieldname="vgb_pc_ma", label="Mã đơn Pancake", fieldtype="Data", insert_after="vgb_pc_id",
+		dict(_RO, fieldname="vgb_pc_ma", label="Mã đơn", fieldtype="Data", insert_after="vgb_pc_id",
 			in_standard_filter=1),
 		dict(_RO, fieldname="vgb_pc_nguon", label="Nguồn đơn", fieldtype="Data", insert_after="vgb_pc_ma",
 			in_standard_filter=1),
@@ -198,7 +198,7 @@ def _noi_dung(o):
 
 	rows, thieu = ban_hang._dong_hang(o)
 	if thieu:
-		raise LoiDuLieu("Món chưa có mã trong ERP: %s. Sửa mã sản phẩm trên Pancake hoặc nhờ tạo mã." % ", ".join(thieu)[:200])
+		raise LoiDuLieu("Món chưa có mã trong ERP: %s. Sửa mã sản phẩm trong sổ đơn hoặc nhờ tạo mã." % ", ".join(thieu)[:200])
 	if not rows:
 		raise LoiDuLieu("Đơn chưa có món nào.")
 	ngay = van_don._ngay_tu_iso(o.get("estimate_delivery_date"))
@@ -220,7 +220,7 @@ def _nguon(o, pid):
 
 
 def _ghi(o, cu, tt):
-	from vagabond import ban_hang, nhap_khach
+	from vagabond import ban_hang, nhap_khach, tich_diem_ban
 	from vagabond.don_chat_erp import _kho_mac_dinh
 	from vagabond.hoa_don_thue_vnd import nap_mau_thue
 	from vagabond.thu_tien import nang_quyen_lap_phieu
@@ -251,11 +251,15 @@ def _ghi(o, cu, tt):
 			dong.append(dict(x, delivery_date=n["ngay"], **({"warehouse": kho} if kho else {})))
 		if t.mang_dau(dau_cu, dong):
 			mat_mon = 1
+		# Sales sửa số điện thoại thì đơn sang khách khác: phiếu nháp phải bỏ người liên hệ, địa chỉ của khách cũ,
+		# không thì ERPNext từ chối lưu và phiếu đặt đứng ở nội dung cũ mãi.
+		tich_diem_ban.doi_khach_tren_don(so, nhap_khach.khach_cho_don(n["sdt"], n["ten"], "Pancake") or ban_hang._khach_le())
 		so.update({"company": cty, "order_type": "Sales", "currency": "VND", "conversion_rate": 1, "ignore_pricing_rule": 1,
-			"customer": nhap_khach.khach_cho_don(n["sdt"], n["ten"], "Pancake") or ban_hang._khach_le(),
 			"transaction_date": str(min(getdate(nowdate()), getdate(n["ngay"]))), "delivery_date": n["ngay"],
 			"vgb_pc_id": pid, "vgb_pc_ma": ma, "vgb_pc_nguon": _nguon(o, pid), "vgb_pc_gio": n["gio"], "vgb_pc_ky": ky,
 			"vgb_pc_doi": mat_mon, "apply_discount_on": "Grand Total", "discount_amount": n["giam"]})
+		# Phiếu nháp lập hôm trước còn lịch thanh toán theo ngày cũ, ERPNext từ chối khi ngày lập đổi: để ERPNext lập lại.
+		so.set("payment_schedule", [])
 		so.set("items", [])
 		for x in dong:
 			so.append("items", x)
@@ -302,6 +306,19 @@ def mon_bep_lam(ds_ma):
 	return {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", ds_ma], "is_stock_item": 1},
 		fields=["name", "item_name", "image", "default_bom"], limit_page_length=0, ignore_permissions=True)
 		if i.default_bom or str(i.name).startswith(TIEN_TO_THEM_TAY)}
+
+
+def gc_cua(mon, ghi, khac=""):
+	"""Ghi chú của một đơn đã tách phần (ghi_chu_don.ghep), dùng cho bảng xem đơn và bảng Kiểm hộp. mon: [{ma, ten, sl}], không bị đổi."""
+	from vagabond import ghi_chu_don
+	from vagabond.so_don_thuan import la_do_kem
+
+	mon = [{k: m.get(k) for k in ("ma", "ten", "sl")} for m in mon or []]
+	bep = mon_bep_lam([m["ma"] for m in mon])
+	for m in mon:
+		if la_do_kem(m["ma"], bep):
+			m["kem"] = 1
+	return ghi_chu_don.ghep(mon, ghi, khac)
 
 
 def _dong_can(ngay, ma=None):
@@ -423,7 +440,7 @@ def gan_vao_dong(rows):
 	so_ds = sorted({r["so"] for r in rows if r.get("so")})
 	if not (pids or so_ds):
 		return dang_bat
-	truong = ["name", "vgb_pc_id", "vgb_pc_doi", "docstatus"]
+	truong = ["name", "vgb_pc_id", "vgb_pc_doi", "docstatus", "grand_total"]
 	phieu = {}
 	if pids:
 		for s in frappe.get_all(SO, filters={"vgb_pc_id": ["in", pids]}, fields=truong, order_by="creation asc", limit_page_length=0):
@@ -453,6 +470,9 @@ def gan_vao_dong(rows):
 		k = t.tinh_trang_ycsx(ds, cint(s.vgb_pc_doi), s.docstatus == 2)
 		r.update({"so": s.name, "ycsx": k, "ycsx_ten": t.YC_NHAN.get(k, ""),
 			"ycsx_phieu": sorted({p for m in ds for p in t.cac_phieu(m)})})
+		# Tiền của đơn gốc là lúc khách gửi; phiếu đặt theo lần đổi món, giảm giá mới nhất.
+		if r.get("tien") is not None and s.docstatus < 2:
+			r["tien"] = flt(s.grand_total)
 	return dang_bat
 
 

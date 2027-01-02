@@ -363,7 +363,7 @@ async function scrTcTiLe() {
   var html = tcThanhThang(kq.thang);
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
     o('Food cost', kq.food_cost, 'Giá vốn ' + tcGon(kq.gia_von) + ' / doanh thu thuần') +
-    o('Prime cost', kq.prime_cost, 'Thêm chi phí nhân viên ' + tcGon(kq.nhan_vien)) +
+    o('Prime cost', kq.prime_cost, kq.nhan_vien ? 'Thêm chi phí nhân viên ' + tcGon(kq.nhan_vien) : 'Tháng này chưa có hoá đơn lương') +
     o('Xuất huỷ', hh.ti_le_huy, 'Huỷ ' + tcGon(hh.huy) + ' / doanh thu thuần') +
     o('Hao hụt kiểm kê', hh.ti_le_kiem_ke, 'Thiếu ' + tcGon(hh.thieu) + ' / nguyên liệu dùng ' + tcGon(hh.da_dung)) + '</div>';
   html += '<div class="card" style="padding:0"><div style="padding:11px 13px 4px;font-weight:700">Theo kho</div>' +
@@ -407,7 +407,7 @@ async function scrTcCaiDat() {
         '<label style="font-size:12.5px;color:#475467">Số dư cuối ngày</label>' +
         '<input class="tin" id="tcNgayChot" type="date" max="' + h(kq.hom_nay) + '" value="' + h(kq.hom_nay) + '" style="width:100%;height:44px;box-sizing:border-box">' +
         '<label style="font-size:12.5px;color:#475467;display:block;margin-top:8px">Số dư (đồng)</label>' +
-        '<input class="tin" id="tcSoDu" inputmode="numeric" placeholder="Ví dụ 1.628.400.000" style="width:100%;height:44px;box-sizing:border-box">' +
+        '<input class="tin" id="tcSoDu" data-oso="tien" inputmode="numeric" placeholder="Ví dụ 1.628.400.000" style="width:100%;height:44px;box-sizing:border-box">' +
         '<label style="font-size:12.5px;color:#475467;display:block;margin-top:8px">Ghi chú (không bắt buộc)</label>' +
         '<input class="tin" id="tcGhiChu" placeholder="Ví dụ: theo sao kê MB cuối ngày" style="width:100%;height:44px;box-sizing:border-box">' +
         '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn gh" data-tchuy="1" style="flex:1;margin:0;min-height:44px">Thôi</button>' +

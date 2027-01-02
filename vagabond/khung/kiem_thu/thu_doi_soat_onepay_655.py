@@ -165,7 +165,7 @@ class KhoNoiLai:
 			st.enter_context(patch.object(V.frappe, "get_all", self.get_all, create=True))
 			st.enter_context(patch.object(V.frappe.db, "get_value", self.get_value, create=True))
 			st.enter_context(patch.object(V.frappe.db, "get_default", lambda k: self.mac_dinh.get(k), create=True))
-			st.enter_context(patch.object(V.frappe.db, "set_default", lambda k, v: self.mac_dinh.__setitem__(k, v), create=True))
+			st.enter_context(patch.object(V.ghi_moc, "ghi", lambda k, v, cha: self.mac_dinh.__setitem__(k, v)))
 			self.gio += 1
 			st.enter_context(patch.object(V.frappe.utils, "now_datetime", lambda: "2026-11-13 %02d:00:00" % self.gio, create=True))
 			st.enter_context(patch.object(V.frappe.utils, "add_days", add_days, create=True))

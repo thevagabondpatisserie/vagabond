@@ -1,0 +1,64 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Quyen Ngoai Le",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 10:00:00.000000",
+ "field_order": [
+  "ma_o",
+  "cach",
+  "ly_do",
+  "nguoi_cap",
+  "luc_cap",
+  "may_soan",
+  "cho_xem"
+ ],
+ "fields": [
+  {
+   "fieldname": "ma_o",
+   "fieldtype": "Data",
+   "label": "Ô",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cach",
+   "fieldtype": "Select",
+   "label": "Thêm hoặc bớt",
+   "options": "Thêm\nBớt",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do",
+   "reqd": 1
+  },
+  {
+   "fieldname": "nguoi_cap",
+   "fieldtype": "Link",
+   "label": "Người cấp",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_cap",
+   "fieldtype": "Datetime",
+   "label": "Lúc cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "may_soan",
+   "fieldtype": "Check",
+   "label": "Máy soạn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cho_xem",
+   "fieldtype": "Check",
+   "label": "Chờ xem",
+   "read_only": 1
+  }
+ ],
+ "permissions": [],
+ "istable": 1
+}

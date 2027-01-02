@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-30 18:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -165,6 +165,13 @@
    "fieldname": "loai_nv",
    "fieldtype": "Data",
    "label": "Loại nhân viên",
+   "read_only": 1
+  },
+  {
+   "description": "Số ngày nghỉ mỗi tuần theo tháng bắt đầu áp dụng. Đổi ở Bảng chấm công, chip Tháng.",
+   "fieldname": "nghi_tuan",
+   "fieldtype": "Small Text",
+   "label": "Ngày nghỉ mỗi tuần",
    "read_only": 1
   },
   {
@@ -497,6 +504,7 @@
   "chi_nhanh",
   "chuc_vu",
   "loai_nv",
+  "nghi_tuan",
   "tv_ipos",
   "tv_ipos_xong",
   "phep_ipos",

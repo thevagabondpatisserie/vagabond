@@ -73,7 +73,7 @@ LUU = []
 
 def _chay(**k):
 	import json
-	moc = (fr.db.get_value, getattr(fr, "new_doc", None), cn._hd_da_gom, cn._sinh_ma_cn, cn.xem_phieu, cn._kiem_quyen_ban)
+	moc = (fr.db.get_value, getattr(fr, "new_doc", None), cn._hd_da_gom, cn._sinh_ma_cn, cn._doc_xem_phieu, cn._kiem_quyen_ban)
 	pj = getattr(fr, "parse_json", None)
 	fr.parse_json = json.loads
 
@@ -96,13 +96,13 @@ def _chay(**k):
 	fr.new_doc = lambda dt: PhieuGia()
 	cn._hd_da_gom = lambda: set()
 	cn._sinh_ma_cn = lambda: "DNTT-26-10-00001"
-	cn.xem_phieu = lambda name: {"name": name}
+	cn._doc_xem_phieu = lambda name: {"name": name}
 	cn._kiem_quyen_ban = lambda: None
 	del LUU[:]
 	try:
 		return cn.tao_phieu(**k)
 	finally:
-		fr.db.get_value, fr.new_doc, cn._hd_da_gom, cn._sinh_ma_cn, cn.xem_phieu, cn._kiem_quyen_ban = moc
+		fr.db.get_value, fr.new_doc, cn._hd_da_gom, cn._sinh_ma_cn, cn._doc_xem_phieu, cn._kiem_quyen_ban = moc
 		if pj is None:
 			del fr.parse_json
 		else:

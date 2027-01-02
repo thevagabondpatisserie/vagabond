@@ -85,11 +85,12 @@ def dung():
 				if not frappe.db.exists("Role", perm["role"]):
 					frappe.get_doc({"doctype": "Role", "role_name": perm["role"]}).insert()
 			frappe.get_doc(dict(row, doctype="DocType")).insert()
-	# Năm tài chính.
-	if not frappe.db.exists("Fiscal Year", {"year_start_date": ["<=", today()], "year_end_date": [">=", today()]}):
-		nam = today()[:4]
-		frappe.get_doc({"doctype": "Fiscal Year", "year": nam, "year_start_date": nam + "-01-01",
-			"year_end_date": nam + "-12-31"}).insert(ignore_permissions=True)
+	# Năm tài chính: năm trước, năm nay, năm sau. Site thật luôn có hai năm liền nhau; thiếu thì ca ghi sổ lùi ngày
+	# trong tháng 1, hay lượt chạy vắt qua 0:00 ngày 01/01, đỏ hàng loạt (01/01/2027: 368 ca).
+	for nam in range(int(today()[:4]) - 1, int(today()[:4]) + 2):
+		if not frappe.db.exists("Fiscal Year", {"year_start_date": ["<=", "%d-06-30" % nam], "year_end_date": [">=", "%d-06-30" % nam]}):
+			frappe.get_doc({"doctype": "Fiscal Year", "year": str(nam), "year_start_date": "%d-01-01" % nam,
+				"year_end_date": "%d-12-31" % nam}).insert(ignore_permissions=True)
 	# 2. Tài khoản cho cả SI/PKT lịch sử và đường VAT mới, chỉ trên bench thử.
 	_tai_khoan("131", "Phải thu khách hàng", "Current Assets", "Receivable", "Asset")
 	_tai_khoan("5111", "Doanh thu bán hàng", "Income", "Income Account", "Income")
@@ -165,6 +166,8 @@ def dung():
 		{"fieldname": "custom_nguon", "fieldtype": "Data", "label": "Nguon", "insert_after": "customer"},
 		{"fieldname": "custom_pancake_id", "fieldtype": "Data", "label": "Pancake ID", "insert_after": "customer"},
 		{"fieldname": "custom_pancake_display_id", "fieldtype": "Data", "label": "Pancake display", "insert_after": "customer"},
+		# Site có ô này (khai tay trên Desk): huỷ tờ nháp thì mã đơn chuyển sang đây (chung_tu.danh_dau_huy).
+		{"fieldname": "vgb_ma_pancake_huy", "fieldtype": "Data", "label": "Mã Pancake đã huỷ", "insert_after": "customer"},
 		{"fieldname": "vgb_ma_tham_chieu", "fieldtype": "Data", "label": "Mã tham chiếu đối soát", "insert_after": "customer"},
 		{"fieldname": "vgb_quay", "fieldtype": "Data", "label": "Quay", "insert_after": "customer"},
 		# Số bàn của bill quầy: site thật có (Custom Field Data "Số bàn (quầy)",
@@ -208,7 +211,10 @@ def dung():
 		# màn Sales đọc ba ô này, bench thiếu thì cửa toi, gui_ma trả 500.
 		{"fieldname": "vgb_si_web", "fieldtype": "Check", "label": "Đặt sỉ trên web", "insert_after": "customer_name"},
 		{"fieldname": "vgb_si_cuoi_ky", "fieldtype": "Check", "label": "Trả cuối kỳ 15 ngày", "insert_after": "customer_name"},
-		{"fieldname": "vgb_si_sdt", "fieldtype": "Data", "label": "Số Zalo đặt sỉ", "insert_after": "customer_name"}])
+		{"fieldname": "vgb_si_sdt", "fieldtype": "Data", "label": "Số Zalo đặt sỉ", "insert_after": "customer_name"},
+		# v1099: người đặt hàng sỉ (bảng con), giấy phép kinh doanh; màn Giá khách sỉ và đăng nhập đọc hai ô này.
+		{"fieldname": "vgb_si_nguoi", "fieldtype": "Table", "options": "Vagabond Nguoi Dat Si", "label": "Người đặt hàng sỉ", "insert_after": "customer_name"},
+		{"fieldname": "vgb_si_gpkd", "fieldtype": "Attach", "label": "Giấy phép kinh doanh", "insert_after": "customer_name"}])
 	_truong("Supplier", [{"fieldname": "custom_ma_ncc", "fieldtype": "Data", "label": "Mã NCC", "insert_after": "supplier_name"}, {"fieldname": "email_cc", "fieldtype": "Small Text", "label": "Email phụ cần CC", "insert_after": "email_id"}])
 	_truong("Purchase Invoice", [
 		{"fieldname": "custom_minvoice_id", "fieldtype": "Data", "label": "MInvoice id", "insert_after": "supplier"},
@@ -245,6 +251,8 @@ def dung():
 		{"fieldname": "vgb_huy_luc", "fieldtype": "Datetime", "label": "Huỷ lúc", "read_only": 1, "insert_after": "vgb_huy"},
 		{"fieldname": "vgb_huy_boi", "fieldtype": "Data", "label": "Người huỷ", "read_only": 1, "insert_after": "vgb_huy"},
 	])
+	# v1186: lý do xuất huỷ, ô Data khai tay trên Desk của site; thiếu thì bảng hàng huỷ và tỉ lệ huỷ nổ Unknown column.
+	_truong("Stock Entry", [{"fieldname": "vgb_ly_do_huy", "fieldtype": "Data", "label": "Lý do huỷ", "insert_after": "remarks"}])
 	# #476: phần huỷ mềm PE đã có trên site (bản schema đọc-only), nhưng
 	# bench tích hợp chạy trước staging nên phải có cùng các ô này từ đầu.
 	# Dùng nguồn schema chung, không sửa bộ lọc nghiệp vụ để che thiếu cột.
@@ -267,6 +275,11 @@ def dung():
 	# Ô tạo tay trên Desk ngày trước, gom_mua.dong_cho_gom và don_mua_cho đọc bằng SQL.
 	_truong("Material Request", [
 		{"fieldname": "bo_phan_yeu_cau", "fieldtype": "Data", "label": "Bộ phận yêu cầu", "insert_after": "schedule_date"},
+	])
+	# v1183: hai ô khai trên Món, site có từ trước; thiếu thì nhãn hiệu, quy cách trên đơn mua luôn trống mà không ai thấy.
+	_truong("Item", [
+		{"fieldname": "custom_thuong_hieu", "fieldtype": "Data", "label": "Thương hiệu", "insert_after": "item_name"},
+		{"fieldname": "custom_quy_cach", "fieldtype": "Data", "label": "Quy cách", "insert_after": "custom_thuong_hieu"},
 	])
 	# v991: tên hàng nhà cung cấp trên đơn mua, phiếu nhập (một mã nhiều hãng).
 	from vagabond.ten_hang_ncc import TRUONG_MOI as _o_hang
@@ -324,6 +337,12 @@ def dung():
 	if kho_tk:
 		frappe.db.set_value("Company", CTY, "default_inventory_account", kho_tk)
 		frappe.db.set_value("Company", CTY, "enable_perpetual_inventory", 1)
+	# v1047: chạy thật bản vá chỉ mục mã Pancake rồi cho Frappe đồng bộ lại bảng (ca kiểm cấm DDL trong ca).
+	from vagabond.patches import v1047_chi_muc_ma_pancake, v1053_chi_muc_hoa_don
+
+	v1047_chi_muc_ma_pancake.execute()
+	v1053_chi_muc_hoa_don.execute()
+	frappe.db.updatedb("Sales Invoice")
 	if not frappe.db.has_index("tabPurchase Invoice Item", "vgb_pr_docstatus_227"):
 		frappe.db.add_index("Purchase Invoice Item", ["pr_detail", "docstatus"], index_name="vgb_pr_docstatus_227")
 	# Account loại Bank chưa đủ: đường hoàn tiền và đối chiếu sao kê đọc

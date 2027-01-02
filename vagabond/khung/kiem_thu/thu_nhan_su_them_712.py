@@ -343,8 +343,8 @@ def _gom():
 	t2 = bc.tinh_trang_gom(cd2, {"email_phong_nhan_su": "nhansu@example.com", "muc_ho_so": "{}"}, 2, ("Đã khai bậc", "g"))
 	la("đã khai", (t2["chung"], t2["ho_so"], t2["ca"], t2["cham"], t2["quyen"], t2["hh"]), (("Đã khai", "g"), ("Đã chỉnh", "g"),
 		("Đã khai 1 ca, 2 mẫu lịch", "g"), ("Nhắc quên chấm: bật", "g"), ("Đã gán 1 tài khoản", "g"), ("Đã khai bậc", "g")))
-	la("v752 nhóm Công việc", (t["viec"], bc.nhan_cong_viec({"cai_dat": {"chan_ra": 1}, "quy_tac": [{"hoat_dong": 1}, {"hoat_dong": 0}]})),
-		(("Chưa khai", "x"), ("1 cấu hình, có chặn Ra ca", "g")))
+	la("v752 nhóm Công việc", (t["viec"], bc.nhan_cong_viec({"quy_tac": [{"hoat_dong": 1, "chan_ra": 1}, {"hoat_dong": 0}], "he_thong": {"a": {"che_do": 2}, "b": {"che_do": 1}}})),
+		(("Chưa khai", "x"), ("1 việc tự thêm, 2 việc khoá Ra ca", "g")))
 	la("v898 nhóm Pâtisserie University", (t["dt"], bc.nhan_dao_tao({"dung": 12, "bo": 1}), bc.nhan_dao_tao({"dung": 12, "cho_duyet": 3})),
 		(("Chưa có câu hỏi", "x"), ("12 câu đang dùng", "g"), ("3 câu chờ duyệt", "y")))
 
@@ -357,15 +357,15 @@ def _hanh_vi():
 	la("11 nhóm đúng thứ tự máy chủ trả nhãn", tuple(k["nhom"]), bc.NHOM_CD)
 	la("dòng nào cũng có tên, giải thích, hàm mở", k["thieu_chu"], 0)
 	la("không có dòng hoa hồng chưa làm", k["co_hoa_hong_moi"], False)
-	la("không gõ gì: đủ 12 nhóm (v898 thêm Pâtisserie University)", k["tat_ca"], 12)
+	la("không gõ gì: đủ 13 nhóm (v898 thêm Pâtisserie University, v1329 thêm Phiếu phạt)", k["tat_ca"], 13)
 	la("gõ không dấu", k["tim_khong_dau"], ["cham:1"])
 	la("gõ có dấu", k["tim_co_dau"], ["cham:1"])
-	la("gõ tên nhóm: giữ cả nhóm", k["tim_ten_nhom"], ["quyen:1"])
+	la("gõ tên nhóm: giữ cả nhóm", k["tim_ten_nhom"], ["quyen:2"])
 	la("chữ đ", k["tim_d"], ["diem:1"])
 	la("không khớp", k["tim_rong"], [])
 	la("lọc cần xem, ổn, tất cả", (k["loc_can"], k["loc_on"], k["loc_het"]), (["A", "B"], ["C"], 3))
 	la("thử việc: thu gọn còn hai dòng, mở thì đủ 60", (k["tv_gon"], k["tv_mo"]), (2, 60))
-	la("Codex #649: chip tình trạng đếm đúng mã máy chủ (8 đã khai, 2 thiếu đỏ, nhóm không có nhãn là chưa khai)", k["dem"], {"da": 7, "thieu": 2, "chua": 3})  # v898: nhóm Pâtisserie University không có nhãn trong dữ liệu ca nên là chưa khai
+	la("Codex #649: chip tình trạng đếm đúng mã máy chủ (8 đã khai, 2 thiếu đỏ, nhóm không có nhãn là chưa khai)", k["dem"], {"da": 7, "thieu": 2, "chua": 4})  # v898: nhóm Pâtisserie University không có nhãn trong dữ liệu ca nên là chưa khai
 	cua = "api:vagabond.bao_cao_ns.xuat_excel:"
 	la("xuất được: lần bấm thứ hai bị bỏ, tải đúng tệp, báo số dòng", k["xuat_duoc"][:4], ["bao:Đang tạo tệp Excel...",
 		cua + 'bao_cao:{"thang":"2026-12","diem":"","loc":"can"}', "tai:bao-cao-nhan-su-2026-12.xlsx:QUJD", "bao:Đã tải bao-cao-nhan-su-2026-12.xlsx (4 dòng)."])

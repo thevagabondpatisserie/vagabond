@@ -45,7 +45,7 @@ LOAI_MOI = {
 	"v21": ("Việc cần làm", "Marketing tới lượt bạn"),
 	"c1": ("Cảnh báo khẩn", "Cuối ngày chưa chốt sổ, hoá đơn"),
 	"c2": ("Cảnh báo khẩn", "Tiền mặt lệch"),
-	"c3": ("Cảnh báo khẩn", "Tiền đối tác lệch, thư giả danh"),
+	"c3": ("Cảnh báo khẩn", "Thư giả danh đối tác, phí cao hơn hợp đồng"),
 	"c4": ("Cảnh báo khẩn", "Sales cần kiểm đơn ngay"),
 	"c5": ("Cảnh báo khẩn", "Hàng nhận thiếu, kho xuất thiếu"),
 	"c6": ("Cảnh báo khẩn", "Kênh gửi cho khách, quảng cáo đang dừng"),
@@ -67,7 +67,7 @@ LOAI_CUA_MA = {
 	"kt_app_da_chi": "v1", "kt_de_nghi_chi_da_chi": "v1",
 	# v930: hồ sơ thanh toán trên app (tin_ho_so_tt.py).
 	"kt_hstt_cho_kiem": "v1", "kt_hstt_da_duyet": "v1", "bgd_hstt_cho_duyet": "v1", "tm_hstt_tra_lai": "v14",
-	"tm_hstt_thu_loi": "v14", "tm_ncc_doi_chieu": "v14", "tm_hstt_da_chi": "b2",
+	"tm_hstt_thu_loi": "v14", "tm_ncc_doi_chieu": "v14", "tm_ncc_don_mua": "v14", "tm_hstt_da_chi": "b2",
 	"kt_hoan_tien": "v2", "bh_hoan_tien_xong": "v2", "kt_hoan_coc_xong": "v2",
 	"kt_cong_thuc_cho": "v3", "kt_mon_moi_cho": "v3", "bh_mon_moi": "v3", "bep_cong_thuc_tra_lai": "v3",
 	"bep_mon_moi": "v3", "mkt_mon_moi": "v3",
@@ -76,32 +76,40 @@ LOAI_CUA_MA = {
 	"bh_si_gia_hd": "v5", "bh_si_hd_het_han": "v5",
 	"bh_dat_ban": "v6", "bh_dat_ban_xac_nhan": "v6", "bh_dat_ban_huy": "v6", "bh_dat_ban_sap_toi": "v6", "bh_tiec": "v6",
 	"bh_ahamove_huy": "v7", "bh_weborder_moi": "v7", "bh_weborder_tx_huy": "v7",
-	"bh_goi_mon_tai_ban": "v8", "bh_ban_da_chuyen_khoan": "v8", "bh_khach_can_tro_giup": "v8", "bh_tang_cho_ql": "v8",
-	"bh_banh_thieu_ngay_mai": "v9", "bep_ycsx_moi": "v9", "bep_ycsx_huy": "v9", "bep_ycsx_ngay_mai": "v9",
+	"bh_goi_mon_tai_ban": "v8", "bh_ban_da_chuyen_khoan": "v8", "bh_khach_can_tro_giup": "v8", "bh_tang_cho_ql": "v8", "bh_tang_can_khai": "v8",
+	"bh_banh_thieu_ngay_mai": "v9", "bh_menu_dat_truoc": "v9", "bep_ycsx_moi": "v9", "bep_ycsx_huy": "v9", "bep_ycsx_ngay_mai": "v9",
 	"bep_thieu_nvl_ngay_mai": "v9",
 	"bep_ke_hoach_sx": "v10", "bep_lenh_chua_xong": "v10", "bep_chua_chot_ke_hoach": "v10", "bep_chua_ghi_nhan": "v10",
 	"bep_kiem_ke_sang": "v11", "kho_ycdc_treo": "v11", "kho_chuyen_nvl_may_soan": "v11", "kho_chuyen_nvl_chua_soan": "v11",
-	"kho_bao_tri_sang": "v11", "kho_lo_sap_het_han": "v11", "kho_ton_duoi_muc": "v11", "kho_ton_am": "v11",
+	"kho_bao_tri_sang": "v11", "kho_xe_giao": "v11", "kho_lo_sap_het_han": "v11", "kho_ton_duoi_muc": "v11", "kho_ton_am": "v11",
+	"kho_kiem_ke_sang": "v11",
 	"kho_nhap_cho_kiem": "v12", "kho_chuyen_chua_nhan": "v12", "kho_ycdc_moi": "v12", "kho_huy_cho_ghi_so": "v12",
 	"bgd_kiem_ke_qua_han": "v13", "kho_kiem_ke_cho_duyet": "v13", "kho_kiem_ke_qua_han": "v13",
-	"tm_yeu_cau_mua": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
+	"tm_yeu_cau_mua": "v14", "tm_gia_in": "v14", "tm_don_mua_tre_hen": "v14", "tm_gom_mua": "v14",
 	"tm_du_chi": "v14",
+	# v1053: giao dư, hoá đơn lệch hàng đã nhận.
+	"tm_hang_da_nhap": "v14", "tm_hang_giao_du": "v14", "tm_lech_phieu_giao": "v14", "kho_tra_hang_du": "v12",
+	# v1182: hoá đơn mua đã ghi sổ mà hết hiệu lực.
+	"kt_hd_mua_thay_the": "v15",
 	# v930: hàng đã đặt chưa về (don_mua_cho.py).
 	"tm_bo_phan_hoi_hang": "v14", "bep_hang_cho_ve": "v14", "bh_hang_cho_ve": "v14",
 	"hd_dau_vao": "v15", "kt_diem_het_han": "v15", "kt_tien_chua_gan": "v15", "kt_tien_ra_chua_gan": "v15",
-	"kt_nop_nh_chua_khop": "v15", "kt_ds_chua_thay_tien": "v15", "kt_ds_don_thieu_erp": "v15", "kt_ds_bill_lech": "v15",
+	"kt_nop_nh_chua_khop": "v15", "kt_ds_thieu_thu": "v15", "kt_ds_lech_tien": "v15", "kt_ds_chua_thay_tien": "v15", "kt_ds_don_thieu_erp": "v15", "kt_ds_bill_lech": "v15",
 	"kt_tra_truoc_erp": "v16", "kt_tra_truoc_kiem": "v16", "kt_hop_dong_dc": "v16", "kt_the_onepay": "v16",
-	"kt_ds_thieu_thu": "v16", "bh_don_web_treo": "v16",
+	"bh_don_web_treo": "v16",
 	# #780 (gộp đợt #782): quầy cà thẻ cho hoá đơn trong phiếu đòi nợ, cùng loại với kt_the_onepay.
 	"kt_tnq_phieu": "v16",
+	# v1183: phiếu sản xuất thiếu dòng hộp, đế, túi (bao_bi_sx.py).
+	"kt_sx_thieu_bao_bi": "v16",
 	# v890: giá hợp đồng sỉ thấp hơn mức sàn chờ Kế toán duyệt.
 	"kt_gia_hd_si_cho": "v16",
-	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17",
+	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17", "bgd_tang_cho_duyet": "v17",
 	"ns_ung_vien_moi": "v18", "ns_ung_vien_qua_han": "v18", "bgd_ung_vien_qua_han": "v18",
-	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19", "ns_diem_lech": "v19",
+	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19", "ns_diem_lech": "v19", "ns_don_cho_duyet": "v20",
 	"ns_khoa_ky": "v20", "ns_gui_luong": "v20", "ns_bien_dong": "v20", "ns_ho_so_qua_han": "v20",
 	"mkt_banh_cho_anh": "v21", "mkt_bai_cho_duyet": "v21", "mkt_bai_dang_den_gio": "v21", "mkt_bai_gd_duyet": "v21",
 	# v949: brief thiết kế (brief_thiet_ke.py).
+	"mkt_banh_chup_xong": "v21",
 	"mkt_brief": "v21", "bgd_brief_cho_duyet": "v17",
 	# v954: kế hoạch marketing (ke_hoach_marketing.py).
 	"mkt_ke_hoach": "v21", "bgd_ke_hoach_cho_duyet": "v17",
@@ -112,19 +120,20 @@ LOAI_CUA_MA = {
 	# Cảnh báo khẩn
 	"hd_ket_ghi_so": "c1", "hd_don_chua_ghi_so": "c1", "hd_hddt_sot": "c1", "hd_giu_ngay_cu": "c1", "hd_trung": "c1",
 	"bgd_ket_lech": "c2",
-	"kt_ds_thu_gia_danh": "c3", "kt_ds_lech_tien": "c3", "kt_ds_phi_cao": "c3",
+	"kt_ds_thu_gia_danh": "c3", "kt_ds_phi_cao": "c3",
 	"bh_ton_web_loi": "c4", "bh_thong_tin_hd_sai": "c4", "bh_pancake_lech_tong": "c4", "bh_ahamove_phi": "c4",
 	"bep_hang_tra_thieu": "c5", "kho_nhan_thieu_ton": "c5",
 	"mkt_zalo_mau_loi": "c6", "mkt_meta_loi": "c6",
 	"kho_bao_tri": "c7", "bh_bao_tri": "c7", "bep_bao_tri": "c7", "bgd_bao_tri_qua_han": "c7",
 	# Bản tin
 	"bgd_bao_cao_ngay": "b1", "bgd_tien_cuoi_ngay": "b1",
+	"kt_don_hom_truoc": "b2",
 	"kt_xuat_huy_gia_von": "b2", "kt_kiem_ke_lech": "b2", "bep_lenh_sx_xuat_nvl": "b2", "tm_don_mua_moi": "b2",
 	"kho_da_nhap": "b2", "kho_da_chuyen": "b2", "kho_da_nhan_chuyen": "b2", "kho_da_huy": "b2", "kho_xuat_noi_bo": "b2",
 	"kho_giao_si": "b2", "kho_kiem_ke_da_ghi_so": "b2",
 	"bh_banh_co_san": "b3", "bep_san_luong_ngay": "b3", "kho_ton_quay_cuoi_ngay": "b3",
 	"bh_don_web_da_tra": "b4", "bh_don_web_moi": "b4",
-	"bgd_tien_tuan": "b5", "bgd_lai_lo_thang": "b5", "kt_du_lieu_hao_hut": "b5", "bep_du_lieu_hao_hut": "b5",
+	"bgd_tien_tuan": "b5", "bgd_diem_sang_tuan": "b5", "bgd_lai_lo_thang": "b5", "kt_du_lieu_hao_hut": "b5", "bep_du_lieu_hao_hut": "b5",
 	"kho_hang_nam_im": "b5", "mkt_bao_cao_uu_dai": "b5", "mkt_meta_goi_y": "b5",
 	"ht_phat_hanh": "b6",
 	# Lỗi kỹ thuật
@@ -140,7 +149,7 @@ TEN_RIENG = {
 	"v3_mkt": "Đề xuất món của Marketing: đã có mã hoặc bị trả lại",
 	"v4_bep": "Đơn thiết kế riêng đã cọc, đơn event cho bếp",
 	"v5_bep": "Đơn sỉ web cần làm",
-	"v9_bh": "Bánh khách đặt ngày mai còn thiếu",
+	"v9_bh": "Bánh khách đặt: ngày mai còn thiếu, menu đặt trước chờ duyệt",
 	"v11_bep": "Kiểm kê sáng của bếp",
 	"v13_bgd": "Kiểm kê chờ duyệt quá 3 ngày, lên giám đốc",
 	"c7_bgd": "Máy quá hạn vệ sinh quá 3 ngày, lên giám đốc",
@@ -150,14 +159,14 @@ TEN_RIENG = {
 	"v14_bep": "Hàng bếp xin đã đặt mà trễ hẹn",
 	"v14_bh": "Hàng cửa hàng xin đã đặt mà trễ hẹn",
 	"v18_bgd": "Ứng viên quá 3 ngày chưa ai gọi, lên giám đốc",
-	"v16_bh": "Đơn web treo chưa vào Pancake",
+	"v16_bh": "Đơn web treo chưa vào Đơn hàng Madeleine",
 	"b2_kt": "Nhật ký kho cuối ngày, kèm giá vốn và chênh lệch (22:00)",
 	"b2_bep": "Nhật ký bếp cuối ngày: lệnh đã xuất nguyên liệu (22:00)",
 	"b2_tm": "Nhật ký thu mua cuối ngày: đơn mua vừa đặt, hồ sơ đã chuyển tiền (22:00)",
 	"b3_bh": "Bánh có sẵn hôm nay",
 	"b3_bep": "Sản lượng cuối ngày từng bếp (21:00)",
 	"b3_kho": "Tồn bánh cuối ngày từng chi nhánh (23:00)",
-	"b5_bgd": "Bản tin tiền tuần, lãi lỗ tháng",
+	"b5_bgd": "Bản tin tiền tuần, điểm sáng tuần, lãi lỗ tháng",
 	"b5_kt": "Dữ liệu tính hao hụt (Thứ Hai)",
 	"b5_bep": "Dữ liệu sản xuất cần ghi đủ (Thứ Hai)",
 	"b5_kho": "Hàng nằm im 30 ngày (Thứ Hai)",
@@ -251,17 +260,20 @@ def them_khi_tich_ca_loai(tin_nhan, gop, tin_gop):
 # Mã nguồn -> các giờ gom trong ngày (HH:MM). Nơi phát của tin sáng phải chạy TRƯỚC giờ gom
 # (hooks.py đã dời), tin tới sau giờ gom cuối thì vào lượt gom hôm sau.
 GIO_GOM = {}
-for _ma in ("kho_lo_sap_het_han", "kho_ton_duoi_muc", "kho_ton_am", "kho_ycdc_treo", "bep_kiem_ke_sang"):
+for _ma in ("kho_lo_sap_het_han", "kho_ton_duoi_muc", "kho_ton_am", "kho_ycdc_treo", "bep_kiem_ke_sang", "kho_kiem_ke_sang"):
 	GIO_GOM[_ma] = ("06:00",)
-for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "kt_ds_chua_thay_tien",
-		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han"):
+for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "kt_ds_thieu_thu", "kt_ds_lech_tien", "kt_ds_chua_thay_tien",
+		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han", "kt_hd_mua_thay_the"):
 	GIO_GOM[_ma] = ("09:00",)
+# v1071 (anh Việt 26/12/2026): phiếu nhập chờ đếm và hàng chuyển tới chưa nhận chung một tin, 2 lần mỗi ngày.
+for _ma in ("kho_nhap_cho_kiem", "kho_chuyen_chua_nhan"):
+	GIO_GOM[_ma] = ("10:00", "16:00")
 # V14: yêu cầu mua lẻ không báo từng phiếu, gom 09:00 và 15:00.
 GIO_GOM["tm_yeu_cau_mua"] = ("09:00", "15:00")
 # B2: nhật ký kho cuối ngày thay các tin "đã xong" từng phiếu.
 for _ma in ("kho_da_nhap", "kho_da_chuyen", "kho_da_nhan_chuyen", "kho_da_huy", "kho_xuat_noi_bo", "kho_giao_si",
 		"kho_kiem_ke_da_ghi_so", "kt_xuat_huy_gia_von", "kt_kiem_ke_lech", "bep_lenh_sx_xuat_nvl", "tm_don_mua_moi",
-		"tm_hstt_da_chi"):
+		"tm_hstt_da_chi", "kt_don_hom_truoc"):
 	GIO_GOM[_ma] = ("22:00",)
 # Luật 2 "tới lượt ai, người đó nhận": bước cuối "đã chi" của phiếu chi, đề nghị chi không
 # còn việc cho ai, nên vào nhật ký cuối ngày của kế toán thay vì một tin mỗi phiếu.
@@ -275,10 +287,76 @@ del _ma
 # Tiêu đề riêng của tin gộp cho mã nguồn mà tên dòng gom không hợp (tin "đã xong" nằm
 # trong dòng gom việc cần làm): mã nguồn -> tiêu đề. Tách thành tin gộp riêng.
 TIEU_DE_GOM = {
+	"kt_don_hom_truoc": "Đơn hôm trước máy đã tự ghi sổ (22:00)",
 	"kt_app_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
 	"kt_de_nghi_chi_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
 	"tm_hstt_da_chi": "Hồ sơ thanh toán của bạn đã chuyển tiền trong ngày (22:00)",
 }
+
+# v1071 (anh Việt chọn 26/12/2026 "Rút 6 loại, giữ đơn web"). Tin không còn báo nhóm Zalo nào:
+RUT_KHOI_NHOM = ("bh_ban_da_chuyen_khoan", "bh_dat_ban_xac_nhan", "bh_dat_ban_huy")
+# Tin chỉ nhóm Kế toán nhận (nhóm đang nhận cả loại c1_kt):
+CHI_KE_TOAN = ("hd_ket_ghi_so", "hd_don_chua_ghi_so")
+# Không nhóm nào nhận thì tin vẫn vào chuông trong app cho đúng bộ phận:
+CHUONG_RIENG = "Chuông riêng"     # v1183: dòng chuông chỉ của một người (ô nguoi_giu)
+# v1382 (anh Việt 01/01/2027 "tắt hết mấy cái tin này đi chứ nó nhiều tin rối quá"): nhật ký cuối ngày
+# 22:00 (loại b2) thôi gửi nhóm Zalo, chỉ còn ở chuông. Nhóm nào muốn nhận lại thì tự tích.
+NHAT_KY = tuple(m for m, loai in LOAI_CUA_MA.items() if loai == "b2")
+# tm_hstt_da_chi gửi đích danh người lập hồ sơ (chuông riêng của họ), không đưa lên chuông cả bộ phận.
+VAN_VAO_CHUONG = frozenset(RUT_KHOI_NHOM + ("bep_ycsx_moi",) + tuple(m for m in NHAT_KY if m != "tm_hstt_da_chi"))
+
+
+def can_dong_trong_app(ma_tin, nhan):
+	"""THUẦN: tin này cần một dòng sổ chỉ cho chuông không (không nhóm Zalo nào nhận)."""
+	return ma_tin in VAN_VAO_CHUONG and not any(not n.get("rieng") for n in nhan or [])
+
+
+def bo_tin(tin_nhan, bo, tin_gop):
+	"""THUẦN: chuỗi Tin nhận mới sau khi bỏ các mã nguồn `bo`; None nếu không đổi.
+
+	Mã gom có chứa mã bị bỏ được tách thành các mã nguồn còn lại. Bỏ xong mà trống thì KHÔNG
+	đổi: chon_nhom coi ô trống là nhận tất cả."""
+	cu = [m.strip() for m in str(tin_nhan or "").replace(";", ",").split(",") if m.strip()]
+	ra = []
+	for m in cu:
+		con = tin_gop[m][4] if m in tin_gop and set(tin_gop[m][4]) & set(bo) else [m]
+		ra += [x for x in con if x not in bo and x not in ra]
+	return ", ".join(ra) if ra and ra != cu else None
+
+
+def rut_khoi_cac_nhom(rows, tin_gop):
+	"""THUẦN: {tên dòng: Tin nhận mới} cho các nhóm phải đổi.
+
+	Kẹt ghi sổ chỉ rút khi còn ít nhất một nhóm Kế toán ĐANG BẬT, có mã chat, nhận cả loại
+	c1_kt; không thì để nguyên, không để cảnh báo tiền rơi mất."""
+	co_kt = lambda r: "c1_kt" in [m.strip() for m in str(r.get("tin_nhan") or "").replace(";", ",").split(",")]
+	con_kt = any(co_kt(r) and int(r.get("bat") or 0) and str(r.get("chat_id") or "").strip() for r in rows or [])
+	ra = {}
+	for r in rows or []:
+		bo = RUT_KHOI_NHOM + (CHI_KE_TOAN if con_kt and not co_kt(r) else ())
+		moi = bo_tin(r.get("tin_nhan"), bo, tin_gop)
+		if moi:
+			ra[r["name"]] = moi
+	return ra
+
+
+def rut_nhat_ky(rows, tin_gop):
+	"""THUẦN, v1382: {tên dòng: {ô: giá trị}} cho các nhóm đang tích nhật ký cuối ngày.
+
+	Nhóm còn tin khác thì bỏ tích phần nhật ký. Nhóm CHỈ nhận nhật ký thì tắt nhóm, không để trống
+	ô Tin nhận (trống là nhận tất cả). Nhóm để trống sẵn không đổi: kenh_zalo.CHI_KHI_TICH đã chặn."""
+	ra = {}
+	for r in rows or []:
+		co = [m.strip() for m in str(r.get("tin_nhan") or "").replace(";", ",").split(",") if m.strip()]
+		if not any(set(tin_gop[m][4] if m in tin_gop else [m]) & set(NHAT_KY) for m in co):
+			continue
+		moi = bo_tin(r.get("tin_nhan"), NHAT_KY, tin_gop)
+		if moi:
+			ra[r["name"]] = {"tin_nhan": moi}
+		elif int(r.get("bat") or 0):
+			ra[r["name"]] = {"bat": 0}
+	return ra
+
 
 # Loại gom gửi NGUYÊN VĂN từng tin nối nhau (bản tin dài có sẵn mẫu riêng); loại khác
 # gửi mỗi tin một dòng (dòng đầu và đường mở).

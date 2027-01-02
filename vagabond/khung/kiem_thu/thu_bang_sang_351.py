@@ -541,7 +541,7 @@ def _dang_ky():
 	from vagabond import duong_app
 
 	la("cửa ngõ", sorted(thu_cua_ngo.CUA_NGO.get("phan_tich.py") or []),
-		["bang_sang", "bo_qua", "bo_qua_viec", "cap_nhat_viec", "dem_trang_chu", "giao", "hien_lai", "nguoi_de_giao", "tinh_lai", "viec"])
+		["bang_sang", "bo_qua", "bo_qua_viec", "cap_nhat_viec", "chuyen", "dem_trang_chu", "giao", "hien_lai", "nguoi_de_giao", "tinh_lai", "viec"])
 	dung("nhịp 7 giờ", '"0 7 * * *": ["vagabond.phan_tich.dung_bang_sang_tu_dong"]' in _doc("vagabond", "hooks.py"))
 	dung("trường Task được dựng lúc migrate", "_dung_nhom(phan_tich.TRUONG_MOI" in _doc("vagabond", "truong_tu_them.py"))
 	dung("lối vào Desk dựng lúc migrate", "phan_tich.dung_sidebar()" in _doc("vagabond", "truong_tu_them.py"))
@@ -638,7 +638,7 @@ def _f4_chua_dong_bo():
 	c = pt.chat_luong({"cu": 300, "nhap": (0, 300)}, {}, [], {"co_so": 1, "dong_bo_luc": ""},
 		D(2026, 9, 22), datetime.datetime(2026, 9, 21, 7))
 	la("có cảnh báo", [x["ma"] for x in c], ["pancake"])
-	dung("câu nói chưa đồng bộ lần nào", "chưa đồng bộ đơn Pancake lần nào" in c[0]["cau"])
+	dung("câu nói chưa đồng bộ lần nào", "chưa đồng bộ đơn lần nào" in c[0]["cau"])
 
 
 # ------------------------------------------------ Codex #353 vòng 2 (SHA b2d66e6)

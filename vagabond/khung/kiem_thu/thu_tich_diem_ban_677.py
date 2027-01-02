@@ -183,7 +183,7 @@ def _gan_quay():
 	with _quay(si, tao="CUST-MOI") as (bh, nk, khoa):
 		r = t.gan_quay(si.name, sdt="0912 345 678", ten="Chị Lan")
 	la("số mới: tìm hoặc tạo khách theo số", (r, nk.goi, si.customer),
-		({"ok": 1, "khach": "CUST-MOI", "ten": "Chị Lan"}, [("0912 345 678", "Chị Lan", "Quầy gắn bill tạm tính")], "CUST-MOI"))
+		({"ok": 1, "khach": "CUST-MOI", "ten": "Chị Lan", "tra_diem": 0}, [("0912 345 678", "Chị Lan", "Quầy gắn bill tạm tính")], "CUST-MOI"))
 	for x in (dict(docstatus=1), dict(vgb_huy=1), dict(vgb_tam_tinh=0)):
 		si2 = _hd(customer=KHACH_LE, **x)
 		with _quay(si2):
@@ -256,3 +256,16 @@ def _ud_cung_chu_cong_no():
 		la("không đổi", si.customer, KHACH_LE)
 		m.luu_khach_no(si.name, KHACH)
 		la("cùng chủ được", si.customer, KHACH)
+
+
+@ca("v1326 đổi khách trên phiếu nháp: bỏ sạch người liên hệ, địa chỉ hoá đơn, địa chỉ giao của khách cũ; giữ nguyên khách thì không đụng")
+def _doi_khach_sach():
+	o = ("contact_person", "contact_mobile", "customer_address", "shipping_address_name", "shipping_address")
+
+	class Phieu(types.SimpleNamespace):
+		get = lambda s, k, d=None: getattr(s, k, d)
+
+	for khach, mong in (("KH-B", [None] * 5), ("KH-A", ["cũ"] * 5)):
+		x = Phieu(customer="KH-A", **{k: "cũ" for k in o})
+		t.doi_khach_tren_don(x, khach)
+		la("đổi sang " + khach, (x.customer, [getattr(x, k) for k in o]), (khach, mong))

@@ -41,11 +41,11 @@ LINK = "https://g.page/r/thu-q3/review"
 
 @ca("v757 chữ mặc định: mười tin đều lưu được, không tin nào gọi khách là \"mình\", tin có link bắt buộc ô link")
 def _mac_dinh():
-	la("đủ mười ba tin (v761 thêm tin Gửi form đặt bánh, v930 thêm Bánh đã rời tiệm, Bánh sắp tới)", len(T.MAU), 13)
+	la("đủ mười lăm tin (v761 thêm tin Gửi form đặt bánh, v930 thêm tin phân công giao kèm link, Bánh sắp tới, v1149 Hỏi trước khi giao, v1156 Báo đơn đã huỷ)", len(T.MAU), 15)
 	for m in T.MAU:
 		la("chữ mặc định lưu được: " + m[1], T.kiem_chu(m[0], m[7]), [])
 		dung("không gọi mình: " + m[1], "mình" not in m[7].lower())
-	la("tin Sales bấm không có công tắc", sorted(m[0] for m in T.MAU if m[3] == "sales"), ["danh_gia", "form", "qr", "the"])
+	la("tin Sales bấm không có công tắc", sorted(m[0] for m in T.MAU if m[3] == "sales"), ["danh_gia", "form", "huy_don", "qr", "the"])
 	la("bật sẵn: câu hẹn và hai tin theo dõi giao hàng v930 (anh duyệt 21/12), tin khác tắt", [m[0] for m in T.MAU if m[4]], ["hen", "dang_giao", "sap_toi"])
 
 
@@ -53,9 +53,9 @@ def _mac_dinh():
 def _dien():
 	chu = T.dien(T.mau("xac_nhan")[7], {"[Mã đơn]": "CHT2612D0042", "[Danh sách món]": "- 2 x Bánh Thử", "[Cách nhận]": "Nhận tại Cửa hàng Ba",
 		"[Giờ nhận]": "14:00-16:00", "[Ngày nhận]": "24/12", "[Địa chỉ]": "", "[Tổng tiền]": "780.000", "[Thanh toán]": ""}, "chị")
-	la("xác nhận đơn tại quầy", chu, "Dạ tiệm xác nhận đơn CHT2612D0042 của chị ạ:\n- 2 x Bánh Thử\nNhận tại Cửa hàng Ba lúc 14:00-16:00 ngày 24/12\n"
-		"Tổng: 780.000 đ.\nChị kiểm giúp tiệm, cần đổi gì cứ nhắn tiệm nha.")
-	la("không rõ gọi quý khách (anh Việt 21/12), đầu tin viết hoa", T.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi quý khách nha.")
+	la("xác nhận đơn tại quầy", chu, "The Vagabond xin xác nhận đơn hàng CHT2612D0042 của chị:\n- 2 x Bánh Thử\nNhận tại Cửa hàng Ba lúc 14:00-16:00 ngày 24/12\n"
+		"Tổng tiền: 780.000 đ\nVui lòng kiểm tra thông tin và phản hồi nếu cần điều chỉnh.")
+	la("không rõ gọi quý khách (anh Việt 21/12), đầu tin viết hoa", T.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi Quý khách nha.")
 	la("ô lạ bỏ", T.dien("Mã [Mã lạ] nè", {}), "Mã nè")
 
 
@@ -186,7 +186,7 @@ def _gui_su_kien():
 		la("lần một gửi", td.gui_su_kien("giao_xong", "HT-1", {"[Mã đơn]": "CHT2612D0001"}, "td:gg:VD-1"), "gui")
 		la("lần hai cùng khoá", td.gui_su_kien("giao_xong", "HT-1", {"[Mã đơn]": "CHT2612D0001"}, "td:gg:VD-1"), "da_co")
 	la("kênh nhận một tin", len(goi), 1)
-	dung("chữ đã điền, gọi chị", goi and goi[0].startswith("Dạ bánh đơn CHT2612D0001 đã giao tới chị rồi ạ."))
+	dung("chữ đã điền, gọi chị", goi and goi[0].startswith("Đơn hàng CHT2612D0001 đã được giao thành công. Trân trọng cảm ơn chị"))
 	dung("không còn ngoặc vuông", goi and "[" not in goi[0])
 	la("dòng gửi mang khoá sự kiện, nguồn Hệ thống", [(x["khoa_gui"], x["nguon"]) for x in _tin(k)], [("td:gg:VD-1", "Hệ thống")])
 
@@ -240,8 +240,9 @@ def _van_don():
 	la("ba việc nền", [(v["ma"], v["ht"], v["khoa"]) for v in x],
 		[("goi_xe", "HT-1", "td:gx:VD-1:AHA-123"), ("goi_xe", "HT-1", "td:gx:VD-4:AHA-4"), ("san_sang", "HT-1", "td:ss:VD-2")])
 	lk = x[0]["gia_tri"]["[Link theo dõi]"]
-	dung("link là trang theo dõi của tiệm: " + lk, re.fullmatch(r"https://delivery\.thevagabondpatisserie\.com/[2-9a-z]{10}", lk))
-	la("mã ghi vào Vận đơn, gọi lại bằng bản Vận đơn cũ (chưa có mã) không tạo mã mới đè link đã gửi", k.bang["Van Don"]["VD-1"].get("ma_theo_doi"), lk.rsplit("/", 1)[1])
+	# v1085: tên miền giao hàng, đuôi là mã của đơn (một link cho cả đơn); mã theo dõi riêng vẫn nằm trên Vận đơn.
+	dung("link là trang của đơn: " + lk, re.fullmatch(r"https://delivery\.thevagabondpatisserie\.com/CHT2612D0003-[2-9a-z]{8}", lk))
+	dung("Vận đơn có mã theo dõi", re.fullmatch(r"[2-9a-z]{10}", k.bang["Van Don"]["VD-1"].get("ma_theo_doi") or ""))
 	la("ô link hãng khi tạo mã lỗi, hãng, cửa hàng", (x[1]["gia_tri"]["[Link theo dõi]"], x[0]["gia_tri"]["[Hãng xe]"], x[2]["gia_tri"]["[Cửa hàng]"]),
 		("https://ahamove.com/s/thu", "Ahamove", "Cửa hàng Ba"))
 	dung("xếp sau commit, không trùng việc", all(v.get("enqueue_after_commit") and v.get("deduplicate") for v in x))
@@ -280,7 +281,7 @@ def _cau_hen():
 	with MoiTd(k) as hk, um.patch.object(hk, "_gui_kenh", lambda h, c: goi.append(c) or "mid"):
 		tl._gui_cau_hen("HT-1", hk.cd(), BAY_GIO)
 		tl._gui_cau_hen("HT-1", hk.cd(), BAY_GIO)
-	la("câu cũ đã sửa, một lần mỗi ngày", goi, ["Dạ tiệm nghỉ rồi, mai em trả lời quý khách nha."])
+	la("câu cũ đã sửa, một lần mỗi ngày", goi, ["Dạ tiệm nghỉ rồi, mai em trả lời Quý khách nha."])
 	k = _kho(cau_hen=t.CAU_HEN_MAC_DINH)
 	with MoiTd(k) as hk:
 		x = td.cai(hk.cd())["tin"]["hen"]
@@ -331,7 +332,7 @@ def _moi_danh_gia():
 	la("khoá dg:", [x["khoa_gui"] for x in _tin(k) if x.get("chieu") != "Vào"], ["dg:k1"])
 
 
-@ca("v757 màn Cài đặt trợ lý và ô soạn chạy thật trong node: mục Tin tự động, công tắc, sheet Sửa chữ (lời trả muộn không đè), link đánh giá, gói Lưu cài đặt, sáu chip soạn, nút Mời đánh giá khoá có lý do, chip Gọi khách")
+@ca("v757 màn Cài đặt trợ lý và ô soạn chạy thật trong node: mục Tin tự động, công tắc, sheet Sửa chữ (lời trả muộn không đè), link đánh giá, gói Lưu cài đặt, một hàng nút soạn, Mời đánh giá khoá có lý do, Gọi khách ở Việc khác")
 def _man_node():
 	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "tin_tu_dong_757.js")
 	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
@@ -348,10 +349,10 @@ def _man_node():
 	la("gói lưu: công tắc", ((luu.get("tin") or {}).get("xac_nhan") or {}).get("bat"), 1)
 	la("gói lưu: link", [x["url"] for x in luu.get("link") or []], ["https://g.page/r/mot/review", "https://g.page/r/cu/review"])
 	la("gói lưu: không còn ô cau_hen, giữ sổ tay", (luu.get("co_cau_hen"), luu.get("so_tay")), (False, "Sổ tay đang gõ"))
-	la("ô soạn", k.get("soan"), {"so_chip": 7, "goi": "Gọi: Chị", "khoa_bao": "Khách có tin khiếu nại.", "goi_api": 0, "sheet": 0})
-	la("gợi ý mời (v761: nhãn ngắn, viền xanh báo khách khen)", k.get("goi_y"), {"lop": "chip goi", "chu": "Đánh giá"})
+	la("ô soạn", k.get("soan"), {"so_chip": 6, "goi": "Gọi khách là: Chị", "phu": "Khách có tin khiếu nại.", "khoa_bao": "Khách có tin khiếu nại.", "goi_api": 0, "sheet": 0})
+	la("khách vừa khen: nút mời tự hiện", k.get("goi_y"), {"lop": "chip goi hk-khen", "chu": "Khách vừa khen: mời đánh giá Google"})
 	la("mời", k.get("moi"), {"cua_hang": "Q3", "co_khoa": True, "mac_dinh": "Q3", "toast": "Đã gửi lời mời đánh giá."})
-	la("chip Gọi khách", k.get("xung"), {"ds": ["Anh", "Chị", "Để máy đoán"], "chip": "Gọi: Anh", "toast": "Từ giờ gọi khách là anh."})
+	la("Gọi khách", k.get("xung"), {"ds": ["Anh", "Chị", "Để máy đoán"], "chip": "Gọi khách là: Anh", "toast": "Từ giờ gọi khách là anh."})
 
 
 @ca("v757 mời đánh giá: Vận đơn của đơn chat giao không được trong 7 ngày cũng khoá nút, dù khách chưa nhắn phàn nàn")

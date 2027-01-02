@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc, tinh_o
 """#317: biên mua vặt và đường duyệt đúng theo loại nghiệp vụ."""
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import de_nghi_chi as dc
@@ -72,7 +73,7 @@ def _duyet_cua_that():
 		def save(self, **kw):
 			self['da_luu'] = True
 	for hinh, chan in ((dc.HT_NCC, True), ('Hoàn tiền nhân viên', False)):
-		d = Phieu(name='TTNB-THU', trang_thai=dc.TT_CHO_DUYET, nguoi_tao='nguoi-lap',
+		d = Phieu(name='TTNB-THU', flags=SimpleNamespace(), trang_thai=dc.TT_CHO_DUYET, nguoi_tao='nguoi-lap',
 			loai_nghiep_vu=dc.NV_HOAN_UNG, hinh_thuc=hinh, phuong_thuc=dc.PT_CHUYEN_KHOAN,
 			cac_khoan=[{'so_tien': 2000000}])
 		def bao(cau):
@@ -217,7 +218,7 @@ def _dau_vet_mot_lan():
 		__getattr__ = dict.get
 		__setattr__ = dict.__setitem__
 		def save(self, **kw): pass
-	p = D(name='HOAN', nguoi_tao='nhan-vien', trang_thai=dc.TT_CHO_DUYET,
+	p = D(name='HOAN', flags=SimpleNamespace(), nguoi_tao='nhan-vien', trang_thai=dc.TT_CHO_DUYET,
 		loai_nghiep_vu=dc.NV_HOAN_UNG, thuoc_tam_ung='UNG', yeu_cau_phat_sinh='YCPS-MOI', cac_khoan=[{'so_tien': 100}])
 	p.add_comment = Mock()
 	with patch.object(dc.frappe, 'get_doc', return_value=p), \
@@ -272,13 +273,14 @@ def _tep_cu_ke_toan():
 	cu = D(cac_khoan=[{'tep':['/files/cu.jpg']}])
 	def doc(dt, *args, **kw):
 		if dt == dc.DT: return D(quy_tac_317=1, trang_thai=dc.TT_CHO_KE_TOAN)
-		return D(name='FILE', owner='nv', attached_to_name='', attached_to_doctype='')
+	def get_all(dt, *args, pluck=None, **kw):
+		return [] if pluck else [D(name='FILE', owner='nv', attached_to_name='', attached_to_doctype='')]
 	with patch.object(dc, '_kem_dm', side_effect=lambda d: dict(d)), \
 		patch.object(dc, '_vai', return_value=[]), \
 		patch.object(dc.frappe, 'session', SimpleNamespace(user='ke-toan')), \
 		patch.object(dc.frappe.db, 'get_value', side_effect=doc), \
 		patch.object(dc.frappe, 'get_doc', return_value=cu), \
-		patch.object(dc.frappe, 'get_all', return_value=[]):
+		patch.object(dc.frappe, 'get_all', get_all):
 		la('biên nhận cũ vẫn tính', dc._phieu_kiem_317(p)['_so_tep_phieu'], 1)
 		p.cac_khoan = [{'tep':['/files/moi.jpg']}]
 		with TestCase().assertRaisesRegex(Exception, 'người tải'):
@@ -316,14 +318,13 @@ def _o_ke_toan_508():
 	js = open(os.path.join(goc, 'public/js/bep/02-trang-chu.js'), encoding='utf-8').read()
 	# v565: bang VGB_NHOM tach nhieu dong de them truong `nhom`, nen khong con
 	# doc duoc trong MOT dong. Doc ca khoi keys cua phan he Ke toan.
-	kt = re.search(r"k: 'KT',.*?keys: \[(.*?)\]", js, re.S)
-	dung('có nhóm Kế toán', bool(kt))
-	dung('DSTTNB nằm trong nhóm Kế toán', bool(kt) and "'DSTTNB'" in kt.group(1))
+	kt = next(n for n in bo_cuc() if n['k']=='KT')
+	dung('DSTTNB nằm trong nhóm Kế toán', 'DSTTNB' in kt['keys'])
 	dung('có ô trên lưới', "vgbODong('DSTTNB'" in js and 'Danh sách thanh toán nội bộ' in js)
 	# Codex #345: o chi duoc gan khi coQuyenKeToan(), khong thi nhom Ke toan
 	# hien voi ca thu ngan chi vi mot o nay.
 	i = js.index("VGB_HUB.DSTTNB = {")
-	dung('ô chỉ gán khi có quyền kế toán', 'if (coQuyenKeToan()) {' in js[i - 200:i])
+	dung('ô chỉ gán khi có quyền kế toán', 'DSTTNB' in tinh_o(['Accounts User']) and 'DSTTNB' not in tinh_o(['Sales User']))
 	dung('dẫn về đúng màn scrTTNB', "if (k === 'DSTTNB') return go(scrTTNB);" in js)
 	dung('có đường dẫn', "'danh-sach-thanh-toan-noi-bo': 'DSTTNB'" in js)
 	# O cu ben Dat hang van con, nguoi lap phieu khong mat loi vao.

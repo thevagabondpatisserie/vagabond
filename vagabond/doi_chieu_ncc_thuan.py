@@ -125,13 +125,15 @@ def chip(tt, tong_luu, tong_nay):
 
 def loc(ds, trang_thai="", nhom="", tu_khoa=""):
 	"""(dòng còn lại, số đếm từng chip). Số đếm tính sau nhóm và ô tìm, trước chip trạng thái."""
+	from vagabond.bo_loc_thuan import khop_loc
+
 	tim = str(tu_khoa or "").strip().casefold()
 	qua = [r for r in ds if (not nhom or r["nhom"] == nhom) and (not tim or tim in " ".join(str(r.get(k) or "") for k in ("ten", "ma", "ncc", "mst")).casefold())]
 	dem = {"tat_ca": len(qua)}
 	for k, _t in CHIP:
 		dem[k] = sum(1 for r in qua if r["chip"] == k)
 	thu_tu = {"lech": 0, "doi": 1, "chua_gui": 2, "cho": 3, "xong": 4}
-	ra = [r for r in qua if not trang_thai or r["chip"] == trang_thai]
+	ra = [r for r in qua if khop_loc(trang_thai, r["chip"])]
 	ra.sort(key=lambda r: (thu_tu[r["chip"]], -abs(r["tong"].get("VND", {}).get("cuoi", 0)), r["ten"]))
 	return ra, dem
 
@@ -187,3 +189,9 @@ def ngay_vn(v):
 def la_trang(host, duong, mien):
 	"""Trang nhà cung cấp CHỈ có ở "/" của tên miền supplier, không đường nào khác mở được."""
 	return str(host or "").split(":")[0].strip().lower() == mien and str(duong or "").strip("/ ") == ""
+
+
+def khoa_mst(mst):
+	"""10 số đầu của mã số thuế (chi nhánh 13 số cùng một pháp nhân), 12 số thì là cá nhân, giữ đủ. Sai dạng thì ""."""
+	so = "".join(x for x in str(mst or "") if x.isdigit())
+	return so if len(so) == 12 else so[:10] if len(so) in (10, 13) else ""

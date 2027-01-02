@@ -6,7 +6,7 @@ của các PR đổi giao diện. Danh mục sót màn thì một màn chưa chu
 qua cổng, nên bộ ca này chốt ba điều:
 
   1. các phép đọc mã (tách hàm, định tuyến, emoji, khoảng lẻ) đúng trên mẫu nhỏ;
-  2. bảng nhóm đọc bằng biểu thức chính quy TRÙNG bảng thật do node chạy ra
+  2. bảng nhóm thống kê TRÙNG danh bạ trang chủ dùng khi ghép app
      (thu_gom_nhom_565 đã nói vì sao biểu thức chính quy dễ sai chỗ này);
   3. trên mã thật: mọi hàm màn đều có trong danh mục, mọi nhóm trang chủ đều
      có PR nhận. Thêm nhóm mới mà quên xếp PR thì đỏ ngay.
@@ -103,7 +103,7 @@ def _():
 	la("vai của màu", dict(tong["mau_vai"]["#c2361f"]), {"chữ": 1})
 
 
-@ca("thống kê UI: bảng nhóm đọc bằng biểu thức chính quy trùng bảng thật của node")
+@ca("thống kê UI: bảng nhóm thống kê trùng danh bạ trang chủ")
 def _():
 	m = _cong_cu()
 	that = thu_gom_nhom_565._bang_nhom()["nhom"]

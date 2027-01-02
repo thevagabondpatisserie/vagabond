@@ -84,8 +84,15 @@ def cfg_o(ten):
 
 def key(doc, field):
 	"""Doc truong Password ra dang chu."""
-	val = doc.get_password(field, raise_exception=False)
-	return (val or "").strip()
+	val = (doc.get_password(field, raise_exception=False) or "").strip()
+	if not val and field == "pancake_api_key":
+		from vagabond import cua_don
+
+		# v1350: đơn đã nằm hết ở ERP. Nhiều chỗ còn kiểm "có khoá Pancake không" trước khi gọi cửa đơn; khoá để trống thì
+		# trả chữ giữ chỗ cho qua, vì cửa đơn không ra mạng nữa.
+		if not cua_don.doc_pancake():
+			return "khong-dung"
+	return val
 
 
 # Khoa API cua Pancake, Goong, SePay deu di trong DUONG DAN chu khong phai
@@ -184,9 +191,12 @@ def cache_set(k, val, ttl):
 # roi doi bo the og khi ten mien bat dau bang "app.". Trang order giu nguyen.
 # ---------------------------------------------------------------------------
 
-OG_APP_ANH = "/files/og-vagabond-app.jpg"
+# Anh Việt 30/12/2026: "Dare to Know" chỉ cho link nội bộ này, 31/12: mỗi loại việc một hình (hinh_link_app.py).
+# Link gửi người ngoài: xem_truoc_link.py.
+
+OG_APP_ANH = "/assets/vagabond/images/xem_truoc/app/%s.png"
 OG_APP_TITLE = "The Vagabond Pâtisserie"
-OG_APP_MOTA = "Ứng dụng vận hành nội bộ: bếp, kho, vận đơn, mua hàng."
+OG_APP_MOTA = "Trang nội bộ cho nhân viên The Vagabond. Đăng nhập để mở."
 
 
 def og_theo_ten_mien(context=None):
@@ -194,25 +204,38 @@ def og_theo_ten_mien(context=None):
 	if context is None:
 		return context
 	try:
-		host = (frappe.local.request.host or "").split(":")[0].lower()
+		req = frappe.local.request
+		host = (req.host or "").split(":")[0].lower()
 	except Exception:
 		return context
-	if not host.startswith("app."):
+	from vagabond import hinh_link_app, xem_truoc_link
+
+	# 01/01/2027 anh Việt: "link nào mà nhỏ nhặt quá thì dùng cái thumbnail dare to know mới": thêm tên miền erp và hai trang tự viết <head>.
+	noi_bo = host.startswith(("app.", "erp.")) or "/" + str(req.path or "").strip("/") in hinh_link_app.NOI_BO
+	if not noi_bo or xem_truoc_link.la_trang_404(context):
 		return context
 
-	anh = "https://" + host + OG_APP_ANH
+	try:
+		hinh, tua = hinh_link_app.the_app(req.path, getattr(req, "args", None))
+	except Exception:
+		hinh, tua = hinh_link_app.CHUNG, ""
+	tua = tua or OG_APP_TITLE
+	anh = "https://" + host + OG_APP_ANH % hinh
 	tags = context.get("metatags") or {}
 	tags["og:image"] = anh
 	tags["og:image:width"] = "1200"
 	tags["og:image:height"] = "630"
 	tags["twitter:image"] = anh
 	tags["twitter:card"] = "summary_large_image"
-	tags["og:title"] = OG_APP_TITLE
-	tags["title"] = OG_APP_TITLE
+	tags["og:title"] = tua
+	tags["twitter:title"] = tua
+	tags["title"] = tua
 	tags["og:description"] = OG_APP_MOTA
+	tags["twitter:description"] = OG_APP_MOTA
 	tags["description"] = OG_APP_MOTA
 	context["metatags"] = tags
+	context["vgb_xem_truoc"] = xem_truoc_link.danh_dau(xem_truoc_link.doan(tags))  # trang www tự viết <head>; trang khách thì ngu_canh đè lại
 	context["meta_image"] = anh
-	context["meta_title"] = OG_APP_TITLE
+	context["meta_title"] = tua
 	context["meta_description"] = OG_APP_MOTA
 	return context

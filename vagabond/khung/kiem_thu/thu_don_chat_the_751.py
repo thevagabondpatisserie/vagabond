@@ -76,7 +76,7 @@ def _don(kho, ten, **p):
 		"ma_don": "CHT2612D0008", "phieu_dat": "SAL-ORD-8"}
 
 
-@ca("v751 Gửi link thẻ đơn ERP: gửi khách link /tra-the của đúng phiếu đặt, không xin mã QR, không gọi Pancake, câu không có số tài khoản; lưu link vào đơn, hội thoại sang Thanh toán")
+@ca("v751 Gửi link thẻ đơn ERP: gửi khách link trang của đúng đơn, không xin mã QR, không gọi Pancake, câu không có số tài khoản; lưu link vào đơn, hội thoại sang Thanh toán")
 def _gui_the():
 	from vagabond import hop_thu_don as hd
 
@@ -91,7 +91,12 @@ def _gui_the():
 			um.patch("vagabond.lib.cfg", lambda: Doi(), create=True), \
 			_mo_dun_gia("thanh_toan", chuan_bi_yeu_cau=lambda *a: pancake.append(a), link_yeu_cau=lambda *a: pancake.append(a)):
 		r = hd.gui_qr("DHT-8", "qr:DHT-8:k1")
-	la("kết quả", (r.get("the"), r.get("link"), r.get("so_tien"), r.get("lech")), (1, link, 875000, 300000))
+	# v1085: khách nhận link trang của đơn, trên đó có nút sang /tra-the.
+	import re
+
+	link = r.get("link") or ""
+	dung("link trang của đơn: " + link, re.fullmatch(r"https://order\.thevagabondpatisserie\.com/don-hang/CHT2612D0008-[2-9a-z]{8}", link))
+	la("kết quả", (r.get("the"), r.get("so_tien"), r.get("lech")), (1, 875000, 300000))
 	la("không xin QR, không Pancake", (qr, pancake), ([], []))
 	dung("câu có mã đơn và link", gui and "CHT2612D0008" in gui[0] and link in gui[0])
 	dung("câu không có số tài khoản", gui and not t.so_tai_khoan_trong(gui[0]))

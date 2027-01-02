@@ -5,6 +5,9 @@ Anh Việt 23/12/2026 thấy hàng chờ duyệt dài toàn "chấm ngoài vị 
 lần, lỡ tắt là mọi lượt sau đều chờ duyệt mà app không có chỗ bật lại. Dữ liệu giả.
 """
 
+from types import SimpleNamespace
+from unittest.mock import patch
+
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import cham_cong as cc
 from vagabond import tu_duyet_cham as td
@@ -39,7 +42,7 @@ def _cach():
 	la("các mốc", [cc.cach_chu(x) for x in (104.4, 994, 996, 1240, 12345)], ["104 m", "994 m", "1,0 km", "1,2 km", "12,3 km"])
 
 
-@ca("v978 mục đồng ý đang tắt: chỉ kể mục mà cài đặt đang cần; chưa trả lời lời đồng ý thì rỗng; người không đồng ý vẫn chấm được và vẫn chờ xác nhận")
+@ca("v978 mục đồng ý đang tắt: chỉ kể mục mà cài đặt đang cần; chưa trả lời lời đồng ý thì rỗng; đơn cũ giữ câu lý do cũ")
 def _tat():
 	cd = {"chup_anh": 1, "kiem": "wifi_dinh_vi", "chi_thiet_bi": 1}
 	la("đủ ba", cc.dong_y_tat(DY, cd), [])
@@ -47,7 +50,54 @@ def _tat():
 	la("cài đặt không cần ảnh, thiết bị", cc.dong_y_tat({"anh": 0, "vi_tri": 0, "thiet_bi": 0}, {"chup_anh": 0, "kiem": "wifi", "chi_thiet_bi": 0}), ["vi_tri"])
 	la("chưa hỏi", (cc.dong_y_tat(None, cd), cc.dong_y_tat({}, cd)), ([], []))
 	k = _k(ip="", dy={"anh": 1, "vi_tri": 0, "thiet_bi": 0})
-	la("vẫn chấm được, lý do giữ câu cũ", (k["chan"], k["cho_duyet"], k["ly_do_duyet"]), ("", 1, "không đồng ý ghi mạng, không đồng ý đăng ký thiết bị"))
+	la("điều kiện của lượt cũ giữ câu cũ", (k["chan"], k["cho_duyet"], k["ly_do_duyet"]), ("", 1, "không đồng ý ghi mạng, không đồng ý đăng ký thiết bị"))
+
+
+@ca("v1101 hộp nhắc lúc vào app: ai tắt mục ghi vị trí vẫn được nhắc mục đó; bấm Đồng ý chỉ bật đúng mục đã bấm, không tắt hay bật thay mục khác")
+def _nhac_moi_lan():
+	cd = {"chup_anh": 1, "kiem": "wifi", "chi_thiet_bi": 1}
+	tat = {"phien_ban": "x", "luc": "cũ", "anh": 0, "vi_tri": 0, "thiet_bi": 0}
+	la("đang tắt vị trí", cc.nhac_dong_y(dict(DY, vi_tri=0), cd), {"hoi_vi_tri": 0, "dong_y_tat": ["vi_tri"]})
+	la("đủ", cc.nhac_dong_y(DY, cd), {"hoi_vi_tri": 1, "dong_y_tat": []})
+	la("chưa đọc lời đồng ý", cc.nhac_dong_y(None, cd), {"hoi_vi_tri": 1, "dong_y_tat": []})
+	la("chỉ bật mục đã bấm", cc.them_dong_y(tat, ["vi_tri"], "mới"), {"phien_ban": "x", "luc": "mới", "anh": 0, "vi_tri": 1, "thiet_bi": 0})
+	la("không tắt mục đang bật", cc.them_dong_y(DY, ["anh"], "mới"), dict(DY, luc="mới"))
+	la("bản gốc giữ nguyên", tat["vi_tri"], 0)
+
+
+@ca("v1101 chưa đồng ý đủ thì KHÔNG ghi Vào ca, Ra ca: máy chủ chặn trước mọi lần ghi, câu nói đúng mục còn tắt và chỗ bật; đủ rồi thì đi tiếp")
+def _chan_cham():
+	class Chan(Exception):
+		pass
+
+	class DiTiep(Exception):
+		pass
+
+	def nem(m, *a, **k):
+		raise Chan(m)
+
+	def di_tiep(*a, **k):
+		raise DiTiep()
+	cd = {"chup_anh": 1, "kiem": "wifi", "chi_thiet_bi": 1}
+	hs = SimpleNamespace(nhan_vien="NV-GIA", ho_ten="Người Giả", bo_phan="BP")
+
+	def bam(dy, vua=()):
+		with patch.object(cc.frappe, "throw", nem), patch.object(cc.frappe, "get_all", lambda *a, **k: list(vua)), \
+				patch.object(cc, "dong_lich", lambda *a: []), patch.object(cc, "bien_nhan_lap", lambda v, bg: "lap"), \
+				patch.object(cc, "chon_ca_cham", di_tiep):
+			try:
+				return cc._cham(hs, dy, cd, "t" * 30, None, None, None, "Máy", bay_gio="2026-12-28 06:00:00")
+			except (Chan, DiTiep) as e:
+				return str(e) or "đi tiếp"
+	for k, chu in (("anh", "chụp ảnh khuôn mặt"), ("vi_tri", "ghi vị trí và địa chỉ mạng"), ("thiet_bi", "đăng ký thiết bị")):
+		cau = bam(dict(DY, **{k: 0}))
+		dung("chặn khi tắt " + k, chu in cau and "Xem lại lựa chọn" in cau)
+	la("đủ thì đi tiếp", bam(DY), "đi tiếp")
+	la("bấm lặp trong 60 giây vẫn trả lượt vừa ghi", bam(dict(DY, vi_tri=0), [{"name": "x"}]), "lap")
+	k = _k(ip="", dy={"anh": 1, "vi_tri": 0, "thiet_bi": 0}, chi_thiet_bi=1)
+	cach = [x["cach"] for x in k["dk"] if "chưa đồng ý" in x.get("cach", "")]
+	dung("chỉ dẫn từng điều kiện không còn hứa chờ quản lý xác nhận", len(cach) == 3 and all("bật lại mới chấm được" in x for x in cach))
+	la("không thiếu thì không có câu chặn", cc.cau_thieu_dong_y([]), "")
 
 
 LD = "không đúng Wifi công ty, điện thoại không lấy được định vị"

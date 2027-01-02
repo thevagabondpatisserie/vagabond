@@ -26,8 +26,8 @@ DU['vagabond.sua_don.xem_sua'] = { message: { thay_doi: ['Classic Panettone 680g
   tong_cu: 1589000, tong_moi: 2369000, da_tra: 1589000, cau: 'Khách còn phải trả thêm 780.000 đ. Bấm Gửi QR để gửi khách mã phần còn thiếu.', loi: [] } };
 
 async function moSua(t) {
-  await GOC_TD.mo(t); await t.waitForSelector('[data-xemdl]');
-  await t.click('[data-xemdl="0"]'); await t.waitForSelector('[data-suadon]');
+  await GOC_TD.mo(t); await t.waitForSelector('[data-xemdon]');
+  await t.click('[data-xemdon]'); await t.waitForSelector('[data-suadon]');
 }
 
 module.exports = [

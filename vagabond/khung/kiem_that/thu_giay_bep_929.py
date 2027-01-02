@@ -65,11 +65,21 @@ def _in_giay():
 	dung("danh mục BTP có mã thử", ">%s<" % ma in h)
 	h = giay_bep.tep_in("danh_muc_nvl")["html"]
 	dung("danh mục nguyên liệu có nguyên liệu trong công thức mặc định", all(">%s<" % m in h for m in nvl))
+	# v1092: mã theo hãng đã gom thì tờ in chỉ còn mã chung, kể cả khi mã chung chưa nằm trong công thức nào.
+	chung = _mon_thu("KT929-CHUNG-" + tag)
+	frappe.db.set_value("Item", chung, "item_name", "Bột chung thử " + tag, update_modified=False)
+	for m in nvl[:2]:
+		frappe.db.set_value("Item", m, "vgb_ma_chung", chung, update_modified=False)
+	h = giay_bep.tep_in("danh_muc_nvl")["html"]
+	la("hai mã theo hãng gom về một dòng mã chung", (h.count(">%s<" % chung), [m for m in nvl if ">%s<" % m in h]), (1, [nvl[2]]))
+	for m in nvl[:2]:
+		frappe.db.set_value("Item", m, "vgb_ma_chung", None, update_modified=False)
 	r = giay_bep.tep_in("can_me_in_san", ma=json.dumps([ma]), so_to=2)
 	la("2 tờ", (r["so_to"], r["html"].count('<div class="trang">')), (2, 2))
 	dung("hai bột trùng tên gọn in tên đủ", ">%s<" % ten[0] in r["html"] and ">%s<" % ten[1] in r["html"])
 	# Mã thử theo đơn vị kho của bench (không phải Gram) thì số in kèm đơn vị: "300 cái".
 	dung("số công thức đúng", '<td class="cu">300' in r["html"] and '<td class="cu">100' in r["html"])
+	la("v1048 mỗi tờ có số mẻ ra của công thức trong ô ★", r["html"].count("Công thức một mẻ: <b>400 gram</b>"), 2)
 	if co_note:
 		dung("ghi chú dòng công thức in sẵn", "chỉ lấy lòng trắng" in r["html"])
 	for loai in ("so_lenh", "so_kho", "xuat_event", "can_me"):
@@ -174,6 +184,7 @@ def _ycsx():
 	t = giay_bep.tom_tat_ycsx(ngay)
 	la("tóm tắt: 2 phiếu đã gửi, 2 món, 1 BTP chắc làm, 1 món chưa công thức, 1 tờ trống",
 		(t["so_phieu"], t["so_mon"], t["chac"], t["nho"], t["khong"], t["trong"]), (2, 3, 1, 0, 1, 1))
+	la("tóm tắt có tên món chưa công thức", t["khong_mon"], [{"ten": "Bánh thử chưa công thức " + tag, "anh": ""}])
 	h = giay_bep.tep_ycsx(ngay, "danh_sach")["html"]
 	dung("danh sách có BTP thử", ">%s<" % btp in h)
 	dung("cần 8 x 0,15 kg = 1.200 g (quy về đơn vị kho) + 1.000 g đặt thẳng BTP (Codex #919), không cộng phiếu nháp",
@@ -200,6 +211,28 @@ def _ycsx():
 	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
 		frappe.db.set_value("Item", mon, "custom_bep_phu_trach", "Bếp Pastry", update_modified=False)
 		dung("món khai Bếp Pastry vào tờ Bếp Pastry", "<div>Bếp Pastry</div>" in giay_bep.tep_ycsx(ngay, "so_lenh")["html"])
+	# v1095 bộ theo bánh: bánh và bán thành phẩm đặt thẳng đều có dòng; lượng khớp Sổ kho máy soạn.
+	la("danh sách bộ theo bánh", sorted((x["ma"], x["cac_ma"]) for x in t["bo"]), sorted([(btp, [btp]), (mon, [mon])]))
+	bo = giay_bep.soan_bo(*giay_bep._du_lieu_bo(giay_bep._ycsx(ngay)))
+	la("hai nơi cùng dùng thì một mục Dùng chung, đủ 2.200 g như Sổ kho", [(k["ma"], round(k["can"], 3), len(k["cho"])) for x in bo for k in x["khoi"]], [(btp, 2200.0, 2)])
+	frappe.db.set_value("Item", mon, "image", "/files/anh-gia-929.jpg", update_modified=False)
+	la("ảnh món ở góc mỗi tờ của bánh và phiếu thành phẩm", [h["html"].count('src="/files/anh-gia-929.jpg"') for h in (
+		giay_bep.tep_bo_banh(ngay, json.dumps([mon])), giay_bep.tep_can_me_chon(json.dumps([btp, mon]), 1))],
+		[giay_bep.tep_bo_banh(ngay, json.dumps([mon]))["so_to"], 1])
+	rb = giay_bep.tep_bo_banh(ngay, json.dumps([mon]))
+	dung("chỉ in bánh: cần 1.200 g, dòng ráp ghi theo Kg", "Hôm nay cần: 1.200 gram (3 mẻ)" in rb["html"] and "0,15 kg" in rb["html"])
+	dung("tờ ráp chỉ in cho 1 cái, không in lượng nhân sẵn 1,2 kg (anh Việt 27/12/2026)", "Phiếu yêu cầu: 8 cái" in rb["html"] and "1,2 kg" not in rb["html"])
+	la("số tờ khớp giấy", rb["so_to"], rb["html"].count('<div class="to">'))
+	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
+		frappe.db.set_value("Item", btp, "custom_bep_phu_trach", "Bếp Baker", update_modified=False)
+		hb = giay_bep.tep_bo_banh(ngay, json.dumps([mon]), "Bếp Baker")["html"]
+		dung("phần Bếp Baker của bánh Bếp Pastry nằm ở xấp Baker", btp in hb and "PHẦN BẾP BAKER LÀM CHO BÁNH" in hb and "Ráp bánh" not in hb)
+	for sai in ((ngay, "[]"), (ngay, json.dumps([mon_trong])), ("2096-01-01", json.dumps([mon])), (ngay, json.dumps([mon]), "Bếp không có")):
+		try:
+			giay_bep.tep_bo_banh(*sai)
+			dung("in bộ %s phải bị chặn" % (sai,), False)
+		except frappe.ValidationError:
+			pass
 	r3 = giay_bep.tep_can_me_chon(json.dumps([btp, mon]), 1)
 	la("in chung BTP, thành phẩm, tờ trống", (r3["so_to"], r3["html"].count('<div class="trang tp">')), (3, 1))
 	la("in món chọn + 2 tờ trống", (r2["so_to"], r2["html"].count('<div class="trang">'), r2["html"].count("page-break-before:always")), (3, 1, 2))
@@ -241,6 +274,13 @@ def _to_huong_dan():
 	la("món chưa có hướng dẫn", ds[ma]["trang_thai"], "")
 	r = giay_bep.tep_in("huong_dan", json.dumps([ma]))
 	dung("tờ in mang mã, số công thức", ma in r["html"] and b.name in r["html"] and r["so_to"] == 1)
+
+	ten_moi = "Nguyên liệu đổi tên " + tag
+	frappe.db.set_value("Item", a, "item_name", ten_moi, update_modified=False)
+	frappe.clear_document_cache("BOM", b.name)
+	dung("đổi tên món thì tờ hướng dẫn in tên mới", ten_moi in giay_bep.tep_in("huong_dan", json.dumps([ma]))["html"])
+	la("phiếu cân mẻ cũng lấy tên mới", giay_bep._dong_cua(frappe.get_doc("BOM", b.name))[0]["ten"], ten_moi)
+	dung("tên lưu trong công thức giữ nguyên", frappe.db.get_value("BOM Item", {"parent": b.name, "item_code": a}, "item_name") != ten_moi)
 
 	n = hd.nap_cong_thuc(ma, 1600, "Gram")
 	la("mẻ 1600 trên công thức 400 là 4 lần", [x["so_luong"] for x in n["dong"]], [1200.0, 400.0])

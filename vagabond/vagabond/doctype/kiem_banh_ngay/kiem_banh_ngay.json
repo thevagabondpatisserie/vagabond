@@ -12,7 +12,9 @@
   "chot_luc",
   "sec_bang",
   "dong",
-  "ghi_chu"
+  "ghi_chu",
+  "don_trong_ngay",
+  "don_mua"
  ],
  "fields": [
   {
@@ -38,7 +40,7 @@
   {
    "fieldname": "dong_bo_luc",
    "fieldtype": "Datetime",
-   "label": "Dong bo Pancake luc",
+   "label": "Đồng bộ đơn lúc",
    "read_only": 1
   },
   {
@@ -62,10 +64,30 @@
    "fieldname": "ghi_chu",
    "fieldtype": "Small Text",
    "label": "Ghi chu"
+  },
+  {
+   "fieldname": "don_trong_ngay",
+   "fieldtype": "Long Text",
+   "label": "Đơn đã chốt trong ngày (máy ghi)",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Mã đơn, mã món, số lượng, trạng thái. Để biết bánh nào còn trong tủ.",
+   "hidden": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "don_mua",
+   "fieldtype": "Long Text",
+   "label": "Bánh mùa giao trong ngày (máy ghi)",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Mã món, số lượng, mã đơn. Chỉ để xem ở Kiểm bánh, không trừ vào Bán được.",
+   "hidden": 1,
+   "ignore_xss_filter": 1
   }
  ],
  "links": [],
- "modified": "2026-08-08 18:00:00.000000",
+ "modified": "2027-01-01 11:20:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Kiem Banh Ngay",

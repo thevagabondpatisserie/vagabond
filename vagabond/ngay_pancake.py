@@ -172,6 +172,19 @@ def unix_tu_iso(s):
 	return int((goc - timedelta(minutes=lech)).replace(tzinfo=timezone.utc).timestamp())
 
 
+def gio_tu_iso(s):
+	"""Giờ HH:MM THEO GIỜ VIỆT NAM của một giá trị giờ Pancake. THUẦN. Nửa đêm là đơn chỉ có ngày nên trả rỗng.
+
+	31/12/2026: van_don.py cắt thẳng phần giờ nên đơn 11 giờ trưa ghi 04:00, đơn chỉ có ngày ghi 17:00."""
+	from zoneinfo import ZoneInfo
+
+	g = unix_tu_iso(s)
+	if g is None:
+		return ""
+	gio = datetime.fromtimestamp(g, tz=ZoneInfo(MUI_VN)).strftime("%H:%M")
+	return "" if gio == "00:00" else gio
+
+
 def ngay_giao(don, truong=TRUONG_NGAY_GIAO):
 	"""Ngày giao của một đơn Pancake, theo giờ Việt Nam. Rỗng là không biết.
 

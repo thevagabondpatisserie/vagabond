@@ -276,7 +276,7 @@ def _trung():
 
 @ca("v703 cửa máy chủ: mọi hàm whitelist kiểm quyền hoặc chỉ đọc của chính người đăng nhập; chấm công khoá theo người rồi mới đọc lịch; duyệt khoá dòng rồi đọc trạng thái")
 def _cua():
-	for tep, mien in (("cham_cong.py", {"cua_toi", "lich_toi", "dong_y", "cham", "anh_dang_ky", "dong_nghiep", "xem_anh", "dang_ky_xem", "dang_ky_gui"}), ("yeu_cau_ns.py", {"gui", "xu_ly"})):
+	for tep, mien in (("cham_cong.py", {"cua_toi", "lich_toi", "dong_y", "dong_y_them", "cham", "anh_dang_ky", "dong_nghiep", "xem_anh", "dang_ky_xem", "dang_ky_gui"}), ("yeu_cau_ns.py", {"gui", "xu_ly"})):
 		cay = ast.parse((GOC / "vagabond" / tep).read_text(encoding="utf-8"))
 		for f in cay.body:
 			if not isinstance(f, ast.FunctionDef) or not any("whitelist" in ast.unparse(d) for d in f.decorator_list):

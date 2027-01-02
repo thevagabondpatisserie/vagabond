@@ -39,7 +39,7 @@ function layBien(src, ten) {
 }
 
 var MA = ['h', 'money', 'today', 'anhMon'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
-  layHam(POS, 'posChipNut') + '\n' + layHam(SALES, 'nguonBH') + '\n' + layHam(SALES, 'ptTheoNguon') + '\n' +
+  layHam(POS, 'posChipNut') + '\n' + layHam(SALES, 'nguonBH') + '\n' + layHam(SALES, 'ptCuaSan') + '\n' + layHam(SALES, 'ptTheoNguon') + '\n' +
   layBien(BILL, 'POS_NHOM_NUOC') + layBien(BILL, 'IN_MAU_MD') +
   ['posLaNuoc', 'posMonNuoc', 'inKho', 'inMau', 'posInPhieuMon'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
   layHam(IN, 'inThemLenhIn') + '\n' + GMB + '\n' + doc('77-chuong-mau.js');
@@ -160,7 +160,7 @@ function bamTrong(goc, chon) { var el = goc.querySelector(chon); if (!el) throw 
     dung('nút đổi chữ', chu(dai).indexOf('Bật chuông') >= 0);
   });
 
-  await ca('v639 bàn cần trợ giúp: dải đỏ ghi "1 bàn cần trợ giúp", chuông kêu; thẻ đỏ đứng trước đơn, có bill tạm tính; Đã tới bàn gọi đúng cửa; Mở bill mở phiếu', async function () {
+  await ca('v639 bàn cần trợ giúp: dải ghi "1 bàn cần trợ giúp", chuông kêu; thẻ đứng trước đơn, có bill tạm tính; Đã tới bàn gọi đúng cửa; Mở bill mở phiếu', async function () {
     var m = moApp({ troGiup: [{ ma: 'GNV-261105-0001', ban: 5, diem: 'TCV', ten_diem: 'District 1', ly_do: 'Xin tính tiền', chi_tiet: '', phut: 1,
       bill: 'TCVABCDE', tam_tinh: 335000, hoa_don: 'ACC-SINV-0099' },
       { ma: 'GNV-261105-0002', ban: 9, diem: 'TCV', ten_diem: 'District 1', ly_do: 'Việc khác', chi_tiet: 'xin thêm ghế em bé', phut: 0, bill: '', tam_tinh: 0, hoa_don: '' }] });
@@ -174,7 +174,7 @@ function bamTrong(goc, chon) { var el = goc.querySelector(chon); if (!el) throw 
     var sh = sheetCuoi(m);
     var the = sh.querySelectorAll('[data-gmbtg]');
     bang('hai thẻ trợ giúp', the.length, 2);
-    dung('thẻ trợ giúp đứng trước thẻ đơn', chu(sh).indexOf('CẦN TRỢ GIÚP') < chu(sh).indexOf('Nhận đơn và in phiếu'));
+    dung('thẻ trợ giúp đứng trước thẻ đơn', chu(sh).indexOf('Cần trợ giúp') < chu(sh).indexOf('Nhận đơn và in phiếu'));
     dung('thẻ xin tính tiền có bill', chu(the[0]).indexOf('Bill tạm tính TCVABCDE · 335.000 đ') >= 0 && the[0].querySelector('[data-gmbbill]'));
     dung('thẻ việc khác có chữ khách nhắn, không nút bill', chu(the[1]).indexOf('xin thêm ghế em bé') >= 0 && !the[1].querySelector('[data-gmbbill]'));
     bamTrong(sh, '[data-gmbxong="GNV-261105-0001"]');
@@ -189,6 +189,27 @@ function bamTrong(goc, chon) { var el = goc.querySelector(chon); if (!el) throw 
     bamTrong(m2.tai.getElementById('gmbDai'), '[data-gmbmo]');
     bamTrong(sheetCuoi(m2), '[data-gmbbill]');
     bang('mở phiếu tạm tính của bàn', m2.di, ['bill:ACC-SINV-0099']);
+  });
+
+  await ca('v1370 một bàn nhờ hai việc: một thẻ, mỗi việc một chip màu riêng, Đã tới bàn xong cả hai; việc thứ hai lỗi thì chỉ bỏ việc đã xong; chờ lâu chỉ đỏ chữ số phút', async function () {
+    var tg = [{ ma: 'GNV-1', ban: 'A1', ly_do: 'Xin thêm nước lọc, đá', chi_tiet: '', phut: 7 }, { ma: 'GNV-2', ban: 'A1', ly_do: 'Việc khác', chi_tiet: 'ghế em bé', phut: 1 },
+      { ma: 'GNV-3', ban: '9', ly_do: 'Gọi nhân viên tới bàn', chi_tiet: '', phut: 0 }];
+    var m = moApp({ cho: [], troGiup: tg });
+    manQuay(m); m.g.gmbBatDau('TCV');
+    await choDen(function () { return chu(m.tai.getElementById('gmbDai')).indexOf('2 bàn cần trợ giúp') >= 0; });
+    bang('dải: ba chip', m.tai.getElementById('gmbDai').querySelectorAll('[data-gmbchip]').length, 3);
+    bamTrong(m.tai.getElementById('gmbDai'), '[data-gmbmo]');
+    var the = sheetCuoi(m).querySelectorAll('[data-gmbtg]');
+    bang('hai thẻ cho ba lời gọi', the.length, 2);
+    bang('thẻ A1 hai chip', the[0].querySelectorAll('[data-gmbchip]').length, 2);
+    dung('ghi phút chờ lâu nhất và lời nhắn', chu(the[0]).indexOf('chờ 7 phút') >= 0 && chu(the[0]).indexOf('ghế em bé') >= 0);
+    dung('chữ đỏ chỉ ở thẻ chờ lâu, không nền đỏ', the[0].innerHTML.indexOf('#B3261E') >= 0 && the[1].innerHTML.indexOf('#B3261E') < 0 && !/#fee2e2|#fef2f2|#fca5a5/i.test(sheetCuoi(m).innerHTML));
+    var mau = {}; Object.keys(m.g.GMB_LOAI).forEach(function (k) { mau[m.g.GMB_LOAI[k][0]] = 1; });
+    bang('mỗi loại một màu', Object.keys(mau).length, Object.keys(m.g.GMB_LOAI).length);
+    bang('nút Đã tới bàn mang cả hai lời', the[0].querySelector('[data-gmbxong]').getAttribute('data-gmbxong'), 'GNV-1,GNV-2');
+    bamTrong(sheetCuoi(m), '[data-gmbxong]');
+    await choDen(function () { return sheetCuoi(m).querySelectorAll('[data-gmbtg]').length === 1; });
+    bang('xong từng lời', m.goi.filter(function (x) { return x.duong === 'vagabond.goi_mon_ban.xong_tro_giup'; }).map(function (x) { return x.ts.ma; }), ['GNV-1', 'GNV-2']);
   });
 
   await ca('Không có đơn: dải trống, không dải nổi, tên tab giữ nguyên; bỏ chọn quầy thì nhịp dừng, không gọi máy chủ', async function () {
@@ -440,7 +461,7 @@ function bamTrong(goc, chon) { var el = goc.querySelector(chon); if (!el) throw 
     await choDen(function () { return chu(m.tai.getElementById('gmbDai')).indexOf('tài xế đã huỷ') >= 0; });
     var dai = m.tai.getElementById('gmbDai');
     dung('dải có chữ', chu(dai).indexOf('1 đơn giao tài xế đã huỷ, tìm tài xế mới') >= 0);
-    dung('dải đỏ', dai.innerHTML.indexOf('#fef2f2') >= 0);
+    dung('việc nào cũng một nền, không tô đỏ (anh Việt 01/01/2027)', !!dai.querySelector('[data-gmbnen]') && !/#fef2f2|#fca5a5|#fee2e2|#991b1b/i.test(dai.innerHTML));
     bang('chuông kêu', m.keu.length, 1);
     m.g.GMB_LUC = 0; await m.g.gmbHoi();
     bang('cùng số không kêu thêm trong 1 phút', m.keu.length, 1);

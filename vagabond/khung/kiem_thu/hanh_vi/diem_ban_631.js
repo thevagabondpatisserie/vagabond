@@ -30,8 +30,8 @@ function layHam(src, ten) {
 }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KM = doc('13-khuyen-mai.js'), KHO = doc('03-kho-chung-tu.js'), CD = doc('17-cai-dat.js');
 var HAM = ['h', 'money', 'vgbChuan', 'vgbKhop', 'anhMon'].map(function (t) { return layHam(NEN, t); })
-  .concat(['posChipNut', 'posDiemCuaToi', 'posDsDiemChon', 'posGiaMon', 'posDiemTheoQuay', 'posDiemVua', 'scrPosChonQuay', 'posDongBoQuay', 'posGiaVuaDoi', 'posDocGiaChung', 'posSuaGiaVuaDoi'].map(function (t) { return layHam(POS, t); }))
-  .concat([layHam(KM, 'kmHangChip'), layHam(KM, 'posGiaTang'), layHam(KM, 'posNoiKm'), layHam(KHO, 'errMsg'), "var POS_MA_PHI_GIAO = 'DVBH00001';"])
+  .concat(['posChipNut', 'posDiemCuaToi', 'posDiemDuocVao', 'posDsDiemChon', 'posGiaMon', 'posDiemTheoQuay', 'posDiemVua', 'scrPosChonQuay', 'posDongBoQuay', 'posGiaVuaDoi', 'posDocGiaChung', 'posSuaGiaVuaDoi'].map(function (t) { return layHam(POS, t); }))
+  .concat([layHam(KM, 'kmHangChip'), layHam(KM, 'posGiaTang'), layHam(POS, 'posDongCong'), layHam(KM, 'posThemMonTang'), layHam(KM, 'posNoiKm'), layHam(KHO, 'errMsg'), "var POS_MA_PHI_GIAO = 'DVBH00001';"])
   .concat(['dbTenNguoi', 'dbChipNguoi', 'scrDiemBanSua', 'dbDoc', 'dbLuu', 'dbChipNguon', 'dbBamNguon', 'dbChuNguon'].map(function (t) { return layHam(CD, t); }))
   .concat(['var dbDs = null, dbSuaDuoc = 0, dbMo = null, dbMoi = 0, dbNguonCoSan = [], dbKhoTang = [], dbGoiY = {}, dbNguoiDung = [], dsItemsCache = null, posSua = null;'])
   .join('\n') + '\n' + doc('65-bang-gia-diem.js');
@@ -337,7 +337,8 @@ function goiTen(m, t) { return m.goi.filter(function (x) { return x.duong === 'v
     dung('vào màn quầy có đồng bộ, sau khi có điểm', iDb > vao.indexOf('if (!posQuay) return go(scrPosChonQuay, true);') && vao.indexOf('if (!posQuay) return go(scrPosChonQuay, true);') > 0);
     dung('đồng bộ trước khi cộng tổng', iDb < vao.indexOf('var tong = posDon.mon.reduce('));
     var them = layHam(POS, 'posThemMon');
-    dung('bảng món đồng bộ trước khi vẽ giá', them.indexOf('posDongBoQuay();') > 0 && them.indexOf('posDongBoQuay();') < them.indexOf('posGiaMon(x, posQuay)'));
+    dung('bảng món đồng bộ trước khi vẽ giá', them.indexOf('posDongBoQuay();') > 0 && them.indexOf('posDongBoQuay();') < them.indexOf('posNguonMon()')
+      && layHam(POS, 'posNguonMon').indexOf('posGiaMon(x, posQuay)') > 0);
     [[layHam(POS, 'posLuuDon'), 'Thu tiền'], [layHam(POS10, 'posInTamTinh'), 'Tạm tính']].forEach(function (x) {
       var f = x[0], iGoi = f.indexOf("'vagabond.ban_hang.tao_don_tay'"), iBat = f.indexOf('if (await posGiaVuaDoi(e)) return;', iGoi);
       dung(x[1] + ': lỗi lưu đi qua posGiaVuaDoi ngay trong catch của lần gọi', iGoi > 0 && iBat > iGoi && f.slice(iGoi, iBat).indexOf('catch (e)') > 0);

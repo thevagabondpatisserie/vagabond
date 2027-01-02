@@ -490,6 +490,29 @@ def ma_sepay_cua(code):
 	return re.sub(r"[^0-9A-Za-z]", "", str(code or ""))[:32]
 
 
+def gio_gd(v):
+	"""Giờ ngân hàng ghi trên giao dịch ("2027-01-03 09:15:00"). THUẦN. None khi không có giờ hay sai dạng: ô này
+	chỉ để máy so giờ, không được làm hỏng việc ghi sao kê."""
+	import datetime
+
+	try:
+		g = datetime.datetime.strptime(str(v or "").strip()[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S")
+	except ValueError:
+		return None
+	return g if g.time() != datetime.time(0, 0) else None
+
+
+def _bu_gio(ma_gd, v):
+	"""Dòng do nhịp kéo lập trước chỉ có ngày: webhook tới sau thì điền giờ thật."""
+	gio = gio_gd(v)
+	if not gio or not frappe.db.has_column(BT, "vgb_gio_gd"):
+		return
+	ten = frappe.db.get_value(BT, {"transaction_id": ma_gd, "docstatus": 1}, "name")
+	if ten and not frappe.db.get_value(BT, ten, "vgb_gio_gd"):
+		frappe.db.set_value(BT, ten, "vgb_gio_gd", gio, update_modified=False)
+		frappe.db.commit()
+
+
 def _bu_ma_sepay(ma_gd, code):
 	ma = ma_sepay_cua(code)
 	if not ma or not frappe.db.has_column(BT, "vgb_ma_sepay"):
@@ -550,6 +573,11 @@ def _webhook():
 		# hop deu la binh thuong, khong phai loi. Dong do nhip keo lap thi
 		# chua co ma don tai khoan ao: bu vao (chi khi o con trong).
 		_bu_ma_sepay(ma, goi.get("code"))
+		_bu_gio(ma, goi.get("transactionDate"))
+		# v1197: nhịp kéo lấy về trước thì quầy chưa được báo; mỗi dòng tiền vẫn chỉ báo một lần.
+		from vagabond import bao_tien_quay
+
+		bao_tien_quay.khi_gui_lai(ma)
 		return {"success": True, "message": "Giao dich %s da co trong so." % ma}
 
 	so_tk = _so_tk_chuan(goi.get("accountNumber"))
@@ -576,6 +604,7 @@ def _webhook():
 		"reference_number": goi.get("referenceCode") or "",
 		"transaction_id": ma,
 		"vgb_ma_sepay": ma_sepay_cua(goi.get("code")),
+		"vgb_gio_gd": gio_gd(goi.get("transactionDate")),
 	})
 	bt.insert(ignore_permissions=True)
 	bt.submit()
@@ -602,6 +631,10 @@ def _webhook():
 		tu_chot_ck.khi_co_giao_dich(bt.name)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "sepay: goi tu chot bill loi")
+	# v1197: tiền của bill quầy thì điện thoại người đứng quầy báo. Hàm này tự nuốt lỗi.
+	from vagabond import bao_tien_quay
+
+	bao_tien_quay.khi_co_giao_dich(bt.name)
 	return {"success": True, "message": "Da ghi %s." % bt.name}
 
 
@@ -733,6 +766,7 @@ def nap_bu(so_tk="", tu_ngay="", den_ngay="", so_trang=40, that=0):
 				"reference_number": t.get("reference_number") or "",
 				"transaction_id": TIEN_TO + str(tid),
 				"vgb_ma_sepay": ma_sepay_cua(t.get("code")),
+				"vgb_gio_gd": gio_gd(t.get("transaction_date")),
 			})
 			bt.insert(ignore_permissions=True)
 			bt.submit()

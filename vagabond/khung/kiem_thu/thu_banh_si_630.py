@@ -386,7 +386,7 @@ def _giao_cong_no():
 	la("người nhận gọn", dn.vgb_nguoi_nhan, "chị Lan")
 	la("hoá đơn công nợ", (si.vgb_pt_thanh_toan, str(si.due_date), si.posting_date, si.update_stock, si.docstatus),
 		("Công nợ", "2026-11-20", "2026-11-05", 0, 1))
-	la("một đơn một hoá đơn", (si.custom_pancake_id, si.vgb_quay, si.custom_nguon), ("BSI-BSI26110001", "SALES", "Khách sỉ"))
+	la("một đơn một hoá đơn", (si.custom_pancake_id, si.vgb_quay, si.custom_nguon), ("BSI-BSI26110001", "", "Khách sỉ"))
 	la("bỏ mẫu điều khoản, lịch trả máy dựng lại theo hạn", (si.payment_terms_template, si.payment_schedule), (None, []))
 	la("không tự cấn, không ứng trước", (si.allocate_advances_automatically, si.advances, vet["cap"]), (0, [], None))
 	la("người mua theo MST", si.vgb_xhd_mst, "0312345678")
@@ -547,8 +547,8 @@ def _guest_mo_dun_khac():
 @ca("v630 bánh sỉ quyền chạy thật: Guest bị chặn ở mọi hàm màn app; Sales không ghi sổ phiếu thu; bếp xem đơn không thấy tiền")
 def _quyen_that():
 	_, ds = _ham_whitelist()
-	nv = {"ds_dang_ky": {}, "tim_khach": {}, "duyet": {"name": "x"}, "tu_choi": {"name": "x", "ly_do": "khong hop"}, "ds_khach": {},
-		"luu_khach": {"khach": "x"}, "bang_gia": {"khach": "x"}, "tim_mon": {}, "luu_gia": {"khach": "x", "ma": "y", "gia": 1},
+	nv = {"ds_dang_ky": {}, "them_quan": {"du_lieu": "{}", "ma_lan_gui": "x"}, "tim_khach": {}, "duyet": {"name": "x"}, "tu_choi": {"name": "x", "ly_do": "khong hop"}, "ds_khach": {},
+		"luu_khach": {"khach": "x"}, "luu_gpkd": {"khach": "x", "ds_url": "[]"}, "luu_nguoi_dat": {"khach": "x", "ds": "[]"}, "bang_gia": {"khach": "x"}, "tim_mon": {}, "luu_gia": {"khach": "x", "ma": "y", "gia": 1},
 		"bo_gia": {"khach": "x", "ma": "y"}, "ngung_ban": {"khach": "x", "ma": "y"}, "ban_lai": {"khach": "x", "ma": "y"}, "ds_don": {}, "xem_don": {"name": "x"}, "kiem_tien_ve": {"name": "x"},
 		"ghi_so_phieu": {"name": "x", "phieu": "y"}, "giao_hang": {"name": "x", "kho": "y"}, "huy_don": {"name": "x", "ly_do": "khach doi y"},
 		"xep_lich": {"name": "x", "ngay": "2026-12-21"}, "xep_ngay_lam": {"name": "x", "ngay": "2026-12-20"}}
@@ -579,7 +579,7 @@ def _otp_than():
 		xac_thuc=lambda s, m: {"ok": 1, "token": "tok"} if m == "123456" else {"ok": 0, "ly_do": "ma_khong_dung"},
 		PHIEN_SONG_NGAY=30)
 	from vagabond import lib
-	ps = [mock.patch.object(bs, "_dn", lambda: dn), mock.patch.object(lib, "cfg", lambda: {"zns_template_otp": "123"}),
+	ps = [mock.patch.object(bs, "_dn", lambda: dn), mock.patch.object(_fr.db, "table_exists", lambda *a: False, create=True), mock.patch.object(lib, "cfg", lambda: {"zns_template_otp": "123"}),
 		mock.patch.object(_fr, "local", types.SimpleNamespace(cookie_manager=types.SimpleNamespace(
 			set_cookie=lambda k, v, **kw: cookie.append((k, v, kw.get("httponly"), kw.get("samesite")))), response_headers={}))]
 	for p in ps:

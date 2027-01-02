@@ -1,0 +1,116 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 16:00:00.000000",
+ "description": "Mỗi cuộc chat Zalo của giám đốc một dòng, nội dung đã mã hoá. Hệ thống ghi. Không vai nào mở được trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "chu",
+  "trang_thai",
+  "muc",
+  "la_nhom",
+  "khong_doc",
+  "da_bao",
+  "tin_cuoi",
+  "luc",
+  "cho_tu",
+  "gui_luc",
+  "lan_loi",
+  "kin"
+ ],
+ "fields": [
+  {
+   "fieldname": "chu",
+   "fieldtype": "Link",
+   "label": "Chủ số Zalo",
+   "options": "User",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Data",
+   "label": "Trạng thái",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "muc",
+   "fieldtype": "Data",
+   "label": "Mức",
+   "read_only": 1
+  },
+  {
+   "fieldname": "la_nhom",
+   "fieldtype": "Check",
+   "label": "Nhóm chat",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khong_doc",
+   "fieldtype": "Check",
+   "label": "Không đọc cuộc này",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_bao",
+   "fieldtype": "Check",
+   "label": "Đã báo điện thoại",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tin_cuoi",
+   "fieldtype": "Data",
+   "label": "Dấu tin cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc nhắn cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cho_tu",
+   "fieldtype": "Datetime",
+   "label": "Chờ từ lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Bấm gửi lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lan_loi",
+   "fieldtype": "Int",
+   "label": "Số lần soạn hỏng",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kin",
+   "fieldtype": "Long Text",
+   "label": "Nội dung đã mã hoá",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-29 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Zalo Giam Doc Tin",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "autoname": "prompt",
+ "in_create": 1
+}

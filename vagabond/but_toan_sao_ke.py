@@ -245,7 +245,7 @@ def _quyen(viec):
 	bt._kiem(bt.QUYEN_LAP, viec)
 
 
-def _tk_ngan_hang():
+def _tk_ngan_hang(cong_ty=None, chi_doc=False):
 	"""{tài khoản sổ cái: {"bank_account", "nhan", "dong_bo"}} của tài khoản công ty.
 
 	Chỉ tài khoản đang đồng bộ sao kê (cùng nguồn với mọi cửa gắn tiền:
@@ -254,10 +254,10 @@ def _tk_ngan_hang():
 	from vagabond import doi_soat_sepay as dss
 	from vagabond import sao_ke_cho
 
-	nhan, chip, _ = dss.nhan_tai_khoan()
+	nhan, chip, _ = dss.nhan_tai_khoan(cong_ty=cong_ty, chi_doc=True) if chi_doc else dss.nhan_tai_khoan()
 	gon = {t["ma"]: t["nhan"] for t in chip}
 	ra = {}
-	rows = sao_ke_cho.bank_account_cong_ty()
+	rows = sao_ke_cho.bank_account_cong_ty(cong_ty=cong_ty, chi_doc=True) if chi_doc else sao_ke_cho.bank_account_cong_ty()
 	# Lõi chỉ đối chiếu chứng từ trên tài khoản sổ cái LOẠI Bank; tài khoản khai loại khác thì
 	# coi như không đồng bộ, không mời gắn rồi để lõi từ chối bằng một câu tiếng Anh.
 	la_bank = set(frappe.get_all("Account", filters={"name": ["in", sorted({r["account"] for r in rows if r.get("account")}) or [""]],
@@ -275,7 +275,7 @@ def _tk_ngan_hang():
 	return ra
 
 
-def _lien_ket(ds_je):
+def _lien_ket(ds_je, cong_ty=None, chi_doc=False):
 	"""Các phần đối chiếu đang có của những bút toán này, kèm tài khoản sổ cái của dòng sao kê."""
 	ds = sorted({x for x in ds_je or [] if x})
 	if not ds:
@@ -287,8 +287,9 @@ def _lien_ket(ds_je):
 		join `tabBank Transaction` b on b.name = p.parent
 		left join `tabBank Account` a on a.name = b.bank_account
 		where p.parenttype = 'Bank Transaction' and p.payment_document = 'Journal Entry'
-			and p.payment_entry in %(ds)s and b.docstatus = 1
-		order by b.date, p.parent""", {"ds": tuple(ds)}, as_dict=True)
+			and p.payment_entry in %(ds)s and b.docstatus = 1""" +
+		(" and a.company=%(ct)s" if cong_ty is not None else "") + """
+		order by b.date, p.parent""", {"ds": tuple(ds), **({"ct": cong_ty} if cong_ty is not None else {})}, as_dict=True)
 
 
 def _giu_bo(d):
@@ -301,11 +302,11 @@ def _giu_bo(d):
 		return True
 
 
-def _phia(d, tk_nh=None, lien_ket=None):
-	tk_nh = _tk_ngan_hang() if tk_nh is None else tk_nh
+def _phia(d, tk_nh=None, lien_ket=None, cong_ty=None, chi_doc=False):
+	tk_nh = (_tk_ngan_hang(cong_ty=cong_ty, chi_doc=True) if chi_doc else _tk_ngan_hang()) if tk_nh is None else tk_nh
 	dong = [{"tk": x.account, "no": x.debit_in_account_currency, "co": x.credit_in_account_currency}
 		for x in d.accounts]
-	lk = _lien_ket([d.name]) if lien_ket is None else lien_ket
+	lk = (_lien_ket([d.name], cong_ty=cong_ty) if chi_doc else _lien_ket([d.name])) if lien_ket is None else lien_ket
 	return gop_da_gan(phia_ngan_hang(dong, tk_nh), lk, tu_moc(d.posting_date))
 
 
@@ -347,33 +348,36 @@ def _goi_y(d, p):
 	return {"name": g["name"], "ngay": g["ngay"], "tien": g["tien"], "mo_ta": g["mo_ta"]} if g else None
 
 
-def tinh(d):
+def tinh(d, cong_ty=None, chi_doc=False):
 	"""Khối "Sao kê ngân hàng" của màn một bút toán. Chỉ bút toán đã ghi sổ mới có."""
 	if d.docstatus != 1:
 		return None
 	from vagabond import but_toan as bt
 
-	phia = _phia(d)
+	phia = _phia(d, cong_ty=cong_ty, chi_doc=True) if chi_doc else _phia(d)
 	if not phia:
 		return None
 	giu_bo = _giu_bo(d)
-	duoc = 1 if (bt.QUYEN_LAP & set(frappe.get_roles())) and not giu_bo else 0
+	duoc = 1 if not chi_doc and (bt.QUYEN_LAP & set(frappe.get_roles())) and not giu_bo else 0
 	for p in phia:
 		p["gan"] = [{"name": x["name"], "ngay": str(x.get("ngay") or ""), "tien": flt(x.get("tien")),
-			"mo_ta": (x.get("mo_ta") or "").strip(), "bo_duoc": 1 if duoc and x.get("loai") != "Voucher Created" else 0}
+			"mo_ta": "" if chi_doc else (x.get("mo_ta") or "").strip(), "bo_duoc": 1 if duoc and x.get("loai") != "Voucher Created" else 0}
 			for x in p["gan"]]
 		p["gan_duoc"] = 1 if duoc and p["trang_thai"] in (CHUA, MOT_PHAN) and p["chieu"] != HON_HOP else 0
 		p["goi_y"] = _goi_y(d, p) if p["gan_duoc"] else None
+	if chi_doc:
+		for p in phia:
+			p["bank_account"] = []
 	return {"phia": phia, "tom_tat": tom_tat(phia),
 		"ghi_chu": "Bút toán cấp quỹ tạm ứng: sao kê gắn và bỏ ở màn Tạm ứng." if giu_bo else ""}
 
 
-def tom_tat_ds(rows):
+def tom_tat_ds(rows, cong_ty=None, chi_doc=False):
 	"""{mã bút toán: "chua" | "du"} cho màn danh sách. Hai truy vấn cho cả danh sách.
 
 	rows: [{"name", "posting_date", "docstatus"}]. Chỉ bút toán đã ghi sổ, từ mốc nhắc."""
 	ten = [r["name"] for r in rows or [] if cint(r.get("docstatus")) == 1 and tu_moc(r.get("posting_date"))]
-	tk_nh = _tk_ngan_hang()
+	tk_nh = _tk_ngan_hang(cong_ty=cong_ty, chi_doc=True) if chi_doc else _tk_ngan_hang()
 	dong_bo = sorted(tk for tk, o in tk_nh.items() if o.get("dong_bo"))
 	if not ten or not dong_bo:
 		return {}
@@ -387,7 +391,7 @@ def tom_tat_ds(rows):
 	if not theo:
 		return {}
 	lk = {}
-	for x in _lien_ket(list(theo)):
+	for x in (_lien_ket(list(theo), cong_ty=cong_ty) if chi_doc else _lien_ket(list(theo))):
 		lk.setdefault(x["je"], []).append(x)
 	ra = {}
 	for ma, dong in theo.items():
@@ -417,6 +421,8 @@ def ung_vien(ma, tk, so_ngay=45, tu_khoa="", tai_khoan="", thu_tu="goi_y", bat_d
 	from vagabond import bo_sao_ke_db as bs
 	from vagabond import doi_soat_sepay as dss
 
+	from vagabond.but_toan import _kiem_cua_doc_chung
+	_kiem_cua_doc_chung()
 	_quyen("gắn sao kê cho bút toán")
 	d = _doc_je(ma)
 	p = _phia_cua(d, tk)

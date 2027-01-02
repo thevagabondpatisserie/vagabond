@@ -41,11 +41,29 @@ def so_tem(n):
 
 
 def chu_bao_quan(bq):
-	return {
-		"Freeze": "BẢO QUẢN ĐÔNG -18°C",
-		"Chill": "BẢO QUẢN MÁT 0 - 5°C",
-		"Room Temp": "NƠI KHÔ RÁO, THOÁNG MÁT",
-	}.get(bq or "", "")
+	from vagabond.an_toan_mon import chu_tem_bao_quan
+
+	return chu_tem_bao_quan(None, bq)
+
+
+# Icon cách bảo quản, nét đen dày để máy in nhiệt 203 điểm vẫn rõ ở cỡ 3mm. ISO không có bộ
+# riêng cho tủ mát, tủ đông; nhiệt kế và ô che mưa theo ký hiệu giới hạn nhiệt độ, giữ khô
+# của ISO 780, bông tuyết là cách ghi quen dùng cho hàng đông.
+_NHIET_KE = '<path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0z"/><path d="M12 9v8" stroke-width="3"/><path d="M18 5h4M18 11h4"/>'
+HINH_BAO_QUAN = {
+	"dong": '<path d="M12 1v22M2.5 6.5l19 11M21.5 6.5l-19 11M9 3l3 3 3-3M9 21l3-3 3 3M2.6 10.6l4-1-1.1-4M21.4 13.4l-4 1 1.1 4M21.4 10.6l-4-1 1.1-4M2.6 13.4l4 1-1.1 4"/>',
+	"mat": _NHIET_KE,
+	"mat_8_12": _NHIET_KE,
+	"phong": '<path d="M2 12L12 3l10 9M5 10v11h14V10M10 21v-6h4v6"/>',
+	"hop_kin": '<path d="M2 14a10 9 0 0 1 20 0zM12 14v6a2.5 2.5 0 0 0 5 0M6 1v2M12 0v3M18 1v2"/>',
+}
+
+
+def hinh_bao_quan(ma):
+	"""Icon SVG của một cách bảo quản, rỗng khi không có. THUẦN."""
+	net = HINH_BAO_QUAN.get(ma or "")
+	return ('<svg class="ic" width="2.8mm" height="2.8mm" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" '
+		'stroke-linecap="round" stroke-linejoin="round">%s</svg>' % net) if net else ""
 
 
 def han_dung(nsx, han_gio=0, han_ngay=0):
@@ -116,9 +134,39 @@ def ma_vach_svg(chuoi):
 		'preserveAspectRatio="none">%s</svg>') % (round(tong * 0.15, 2), tong, "".join(vach))
 
 
+_EAN_L = ("0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011")
+_EAN_NHOM = ("LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL")
+
+
+def ean13_vach(ma):
+	"""95 ô đen trắng của mã EAN-13, rỗng khi mã không đủ 13 số hay sai số kiểm tra. THUẦN."""
+	ma = str(ma or "").strip()
+	if len(ma) != 13 or not (ma.isascii() and ma.isdigit()):
+		return ""
+	so = [int(c) for c in ma]
+	if (10 - sum(n * (3 if i % 2 else 1) for i, n in enumerate(so[:12])) % 10) % 10 != so[12]:
+		return ""
+	dao = str.maketrans("01", "10")
+	trai = ""
+	for n, kieu in zip(so[1:7], _EAN_NHOM[so[0]]):
+		trai += _EAN_L[n] if kieu == "L" else _EAN_L[n].translate(dao)[::-1]
+	return "101" + trai + "01010" + "".join(_EAN_L[n].translate(dao) for n in so[7:]) + "101"
+
+
+def ean13_svg(ma):
+	"""Mã vạch EAN-13 dạng SVG; bề ngang do nơi in đặt (113 ô, gồm 9 ô trắng mỗi bên). THUẦN."""
+	o = ean13_vach(ma)
+	if not o:
+		return ""
+	vach = "".join('<rect x="%d" y="0" width="1" height="10"/>' % (i + 9) for i, c in enumerate(o) if c == "1")
+	return '<svg class="ean" viewBox="0 0 113 10" preserveAspectRatio="none" shape-rendering="crispEdges">%s</svg>' % vach
+
+
 def du_lieu_tem(mon, bay_gio, lenh="", n=1):
 	"""Gom mọi chữ in trên tem. `mon` là dict hồ sơ Món."""
 	hsd = han_dung(bay_gio, mon.get("custom_han_dung_gio"), mon.get("shelf_life_in_days"))
+	from vagabond.an_toan_mon import ma_bao_quan
+
 	co_gio = bool(float(mon.get("custom_han_dung_gio") or 0) > 0)
 	return {
 		"ten": mon.get("item_name") or mon.get("name") or "",
@@ -128,6 +176,7 @@ def du_lieu_tem(mon, bay_gio, lenh="", n=1):
 		# an_toan_mon (Bếp chọn ở Hướng dẫn chế biến); chưa chọn thì ô cũ.
 		"di_ung": mon.get("_di_ung_tem") or mon.get("custom_chat_gay_di_ung") or "",
 		"bao_quan": mon.get("_bao_quan_tem") or chu_bao_quan(mon.get("custom_dieu_kien_bao_quan")),
+		"bq_hinh": hinh_bao_quan(mon.get("_bao_quan_ma") or ma_bao_quan(None, mon.get("custom_dieu_kien_bao_quan"))),
 		"nsx_gio": bay_gio.strftime("%H:%M"),
 		"nsx_ngay": bay_gio.strftime("%d/%m/%Y"),
 		"hsd_gio": hsd.strftime("%H:%M") if (hsd and co_gio) else "",
@@ -150,6 +199,7 @@ html, body { margin: 0; padding: 0; background: #fff; }
 .sub { display: flex; align-items: center; gap: 1.4mm; margin-top: .6mm; overflow: hidden; }
 .kl { font-size: 6.4pt; white-space: nowrap; }
 .bq { font-size: 6.4pt; font-weight: 700; border: .3mm solid #000; border-radius: .8mm; padding: .2mm 1.2mm; white-space: nowrap; }
+.bq .ic { width: 2.8mm; height: 2.8mm; vertical-align: -.6mm; }
 .alg { font-size: 5.2pt; line-height: 1.1; margin-top: .4mm; max-height: 2.4mm; overflow: hidden; }
 .bxs { display: flex; flex-direction: column; gap: .6mm; margin-top: .6mm; }
 .bx { border: .45mm solid #000; border-radius: 1.4mm; display: flex; align-items: stretch; overflow: hidden; }
@@ -157,7 +207,8 @@ html, body { margin: 0; padding: 0; background: #fff; }
 .bx .v { flex: 1; display: flex; align-items: center; justify-content: center; padding: .2mm 1.2mm; font-size: 8pt; font-weight: 700; }
 .warn { font-size: 5pt; line-height: 1.1; margin-top: .4mm; text-align: center; white-space: nowrap; overflow: hidden; }
 .bc { margin-top: auto; text-align: center; }
-.b39s { display: block; margin: .2mm auto 0; max-width: 58mm; height: 5mm; }
+/* Không đặt margin lên SVG: in ngầm (html2canvas) dời hình thêm một lần, mã vạch bị cắt bên phải. */
+.b39s { display: inline-block; vertical-align: top; max-width: 58mm; height: 5mm; }
 .ngay { font-size: 7pt; font-weight: 700; margin-top: .3mm; }
 .ft { display: flex; justify-content: space-between; font-size: 5.6pt; opacity: .85; margin-top: .3mm; }
 """
@@ -172,7 +223,7 @@ def html_tem(d):
 	if d["klt"]:
 		sub += '<span class="kl">KL tịnh %s</span>' % e(d["klt"])
 	if d["bao_quan"]:
-		sub += '<span class="bq">%s</span>' % e(d["bao_quan"])
+		sub += '<span class="bq">%s%s</span>' % ((d["bq_hinh"] + " ") if d.get("bq_hinh") else "", e(d["bao_quan"]))
 	alg = '<div class="alg"><b>Dị ứng:</b> %s</div>' % e(d["di_ung"]) if d["di_ung"] else ""
 	vach = ma_vach_svg(d["ma"])
 	mot = []
@@ -231,8 +282,10 @@ def an_toan_tem(ma):
 	tt = d["tt"]
 	if tt.get("bao_quan"):
 		ra["_bao_quan_tem"] = at.chu_tem_bao_quan(tt)
-	if tt.get("moc") and not d["di_ung"]["chua_gan"]:
-		ra["_di_ung_tem"] = at.chu_di_ung(d["di_ung"]["co"], tt.get("vet"), vet_khac=at.vet_khac(tt)) or "Không có"
+		ra["_bao_quan_ma"] = at.ma_bao_quan(tt)
+	co = at.co_cho_khach(tt, d["di_ung"])
+	if tt.get("moc") and co is not None:
+		ra["_di_ung_tem"] = at.chu_di_ung(co, tt.get("vet"), vet_khac=at.vet_khac(tt)) or "Không có"
 	return ra
 
 

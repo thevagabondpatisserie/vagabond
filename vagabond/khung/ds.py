@@ -191,6 +191,12 @@ def dung(b, tham=None, day_du=0):
 	"""
 	tham = dict(tham or {})
 	_cong_quyen(b)
+	return _doc_bang(b, tham, day_du)
+
+
+def _doc_bang(b, tham=None, day_du=0):
+	"""Lõi đọc không whitelist; bộ chọn và đường ghi giữ cửa vai của dung."""
+	tham = dict(tham or {})
 	dk, khoa_tim, dang, tu_ngay, den_ngay = _dieu_kien(b, tham)
 
 	# limit_page_length=0 la co y: phai doc HET tap khop dieu kien thi dem
@@ -405,11 +411,20 @@ def chay(ma, day_du=0, **tham):
 	loc, dem, cong, cat, cung khong phai viet mot man hinh moi.
 	"""
 	tham.pop("cmd", None)
-	return dung(lay_bang(ma), tham, day_du=day_du)
+	b = lay_bang(ma)
+	if b["ma"] in NGUON_BANG and b["ma"].startswith("DM"):
+		from vagabond.quyen_vao import kiem_doc_o
+		kiem_doc_o("DM:" + b["ma"], lambda: _cong_quyen(b))
+		return _doc_bang(b, tham, day_du=day_du)
+	return dung(b, tham, day_du=day_du)
 
 
 @frappe.whitelist()
 def danh_ba():
+	return danh_ba_theo_vai(set(frappe.get_roles()))
+
+
+def danh_ba_theo_vai(vai):
 	"""Cac man da co trong khung, kem ten - de app dung menu khong phai go tay."""
 	ra = []
 	for ma in sorted(NGUON_BANG):
@@ -417,6 +432,6 @@ def danh_ba():
 			b = lay_bang(ma)
 		except Exception:
 			continue
-		if b["quyen"] & set(frappe.get_roles()):
+		if b["quyen"] & set(vai):
 			ra.append({"ma": b["ma"], "ten": b["ten"]})
 	return ra

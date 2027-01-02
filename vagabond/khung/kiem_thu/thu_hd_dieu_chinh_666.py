@@ -277,6 +277,7 @@ def _gia_lap_dc(dieu_chinh, total=9200000):
 		raise ValueError(m)
 
 	bo.enter_context(patch.object(dc, "frappe", SimpleNamespace(
+		get_roles=lambda: ["Accounts User"],
 		get_all=lambda *a, **k: [], parse_json=lambda s: __import__("json").loads(s), throw=throw,
 		get_doc=lambda dt, n: SimpleNamespace(docstatus=0, update_stock=0, supplier="GOURMET"),
 		db=SimpleNamespace(get_single_value=lambda *a: 0, get_value=get_value))))
@@ -360,6 +361,7 @@ def _sua_dvt(dong, dvt, quy_doi, bang=None):
 		bo.enter_context(patch.object(dc, "_lam_duoc", lambda: True))
 		bo.enter_context(patch.object(dc.dvt_mua, "he_so_cua_mon", lambda m, d: get_value("UOM Conversion Detail", {"uom": d})))
 		bo.enter_context(patch.object(dc, "frappe", SimpleNamespace(
+		get_roles=lambda: ["Accounts User"],
 			throw=throw, get_doc=lambda dt, n: doc, parse_json=lambda s: __import__("json").loads(s),
 			db=SimpleNamespace(get_value=get_value, commit=lambda: None))))
 		kq = dc.sua_don_vi("HDM-GOC", ["1"], dvt, quy_doi=quy_doi)

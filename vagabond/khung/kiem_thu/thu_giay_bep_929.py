@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 # -*- coding: utf-8 -*-
 """v929 In giấy cho bếp (anh Việt 21/12/2026).
 
@@ -129,20 +130,35 @@ def _danh_muc_nvl():
 	dung("có trong LOAI_MAU", "danh_muc_nvl" in g.LOAI_MAU)
 
 
-@ca("v929 phiếu cân mẻ in sẵn: mỗi món đủ số tờ, có ô Bếp, Nhập kho nào, luật mỗi mẻ một tờ, số công thức đúng")
+@ca("v1092 danh mục nguyên liệu chỉ in mã chung: mã theo hãng đã gom không thành dòng riêng")
+def _danh_muc_ma_chung():
+	ds = [{"ma": "NVLT90011", "ten": "Bơ thử, Hãng X"}, {"ma": "NVLT90010", "ten": "Bơ thử"},
+		{"ma": "NVLT90012", "ten": "Bơ thử, Hãng Y"}, {"ma": "NVLT90021", "ten": "Kem thử, Hãng X"}, {"ma": "NVLT90031", "ten": "Mứt thử, Hãng X"},
+		{"ma": "NVLT90040", "ten": "Muối thử"}]
+	ve = {"NVLT90011": "NVLT90010", "NVLT90012": "NVLT90010", "NVLT90021": "NVLT90020", "NVLT90031": "NVLT90030"}
+	ra = g.gom_ma_chung(ds, ve, {"NVLT90010": "Bơ thử", "NVLT90020": "Kem thử"})
+	la("ba mã bơ còn một dòng mã chung; kem chỉ có mã hãng thì hiện mã chung; mã chung đang ngừng thì giữ mã hãng",
+		sorted((d["ma"], d["ten"]) for d in ra),
+		[("NVLT90010", "Bơ thử"), ("NVLT90020", "Kem thử"), ("NVLT90031", "Mứt thử, Hãng X"), ("NVLT90040", "Muối thử")])
+	h = g.html_danh_muc_nvl(ra, "27/12/2026")
+	dung("tờ in đếm 4 nguyên liệu, không còn mã theo hãng", "4 nguyên liệu" in h and "NVLT90011" not in h and "NVLT90012" not in h)
+	la("không có mã gom thì giữ nguyên", g.gom_ma_chung(ds[:2], {}, {}), ds[:2])
+
+
+@ca("v929 phiếu cân mẻ in sẵn: mỗi món đủ số tờ, có ô Bếp, Nhập kho nào, luật 3 lần cân, số công thức đúng")
 def _in_san():
 	h = g.html_can_me_in_san(BTP, 3)
 	la("2 món x 3 tờ", h.count('<div class="trang">'), 6)
 	la("ô Nhập kho nào mỗi tờ", h.count('<td class="n">Nhập kho nào</td>'), 6)
 	la("ô Bếp mỗi tờ", h.count('<td class="n">Bếp</td>'), 6)
-	dung("luật mỗi mẻ một tờ", "Mỗi mẻ BTP làm là một tờ" in h)
-	dung("bỏ ô Lần cân", "Lần cân" not in h)
+	la("luật 3 lần cân ở mọi tờ, hết câu mỗi mẻ một tờ", (h.count("Mỗi món chỉ cân 3 lần"), "Mỗi mẻ BTP làm là một tờ" in h), (6, False))
+	la("đầu tờ ghi đang cân lần mấy", [h.count("<b>Lần cân %d trên 3</b>" % i) for i in (1, 2, 3)], [2, 2, 2])
 	dung("số công thức", ">400 gram<" in h and ">1.584,5 gram<" in h and ">0,23 quả<" in h)
 	dung("dòng BTP ghi mã", "Almond sponge <small>(mã BTPB90002)</small>" in h)
 	dung("tên nguyên liệu gọn", ">Bột mì số 8<" in h)
 	dung("thoát tên", "&lt;Mứt&gt;" in h and "<Mứt>" not in h)
 	la("mã in to đủ", h.count('<span class="mato">BTPB90001</span>'), 3)
-	la("kẹp số tờ trên 7", g.html_can_me_in_san(BTP[:1], 9).count('<div class="trang">'), 7)
+	la("không in quá 3 tờ cân một món", g.html_can_me_in_san(BTP[:1], 9).count('<div class="trang">'), 3)
 	la("số tờ 0 thành 1", g.html_can_me_in_san(BTP[:1], 0).count('<div class="trang">'), 1)
 	la("gọi in một lần", h.count("window.print()"), 1)
 
@@ -160,6 +176,24 @@ def _in_san_ro():
 	dung("hai bột mì in tên đủ", ">Bột mì số 8, Bao 25 kg, Hãng X<" in h and ">Bột mì số 8, Bao 1 kg, Hãng Y<" in h)
 	dung("ghi chú in sẵn, thoát chữ", '<small class="note">chỉ lấy &lt;lòng trắng&gt;</small>' in h)
 	la("ghi chú trắng không in", h.count('class="note"'), 1)
+
+
+@ca("v1048 phiếu cân mẻ in sẵn: ô ★ có số mẻ ra của công thức để so với cân thật; thiếu số, khác gram, phiếu trống thì giữ ô cũ")
+def _me_cong_thuc_1048():
+	def _in(**them):
+		return g.html_can_me_in_san([dict(BTP[0], **them)], 1)
+	h = _in(me=1220.5, dvt="Gram")
+	hang = h[h.index("★ Cân phần dùng được"):]
+	hang = hang[:hang.index("</tr>")]
+	dung("số công thức nằm đúng ô ★", "Công thức một mẻ: <b>1.220,5 gram</b>" in hang)
+	dung("nhiều mẻ thì ghi tổng", "Làm nhiều mẻ thì ghi tổng" in hang)
+	dung("bỏ số ví dụ để không lẫn", "vd 3.450" not in hang)
+	dung("nhắc ghi số cân thật", "ghi số cân thật bên dưới" in hang)
+	la("chỉ in một lần, không thêm dòng", (h.count("Công thức một mẻ: <b>"), h.count("★ Cân phần dùng được")), (1, 1))
+	for ten, them in (("không có số", {}), ("số 0", {"me": 0, "dvt": "Gram"}), ("số trống", {"me": None}), ("đếm cái", {"me": 6, "dvt": "PCS"})):
+		h = _in(**them)
+		dung(ten + ": giữ ô cũ", "Công thức một mẻ: <b>" not in h and "vd 3.450" in h)
+	dung("phiếu trống không đổi", "Công thức một mẻ: <b>" not in g.html_can_me_trong(1))
 
 
 @ca("v929 bốn mẫu tĩnh có ô vàng bắt buộc và gọi in đúng một lần")
@@ -272,6 +306,10 @@ def _ycsx_ton_942():
 		dung("2 món + %d tờ trống: đủ hai tờ in sẵn" % so_trong, "Kem thử" in ht2 and "Cốt thử" in ht2)
 		la("2 món + %d tờ trống: gọi in một lần" % so_trong, ht2.count("window.print"), 1)
 		dung("2 món + %d tờ trống: tờ trống có ô mẻ ra" % so_trong, ht2.count("MỘT MẺ RA ĐƯỢC") >= n * mot)
+	# Nút Chọn tất cả (27/12/2026): ngày nhiều món vẫn in được một lần.
+	dung("trần một lần in chứa đủ 120 bán thành phẩm và 50 bánh", g.TOI_DA_CHON >= 200)
+	nhieu = [dict(btp[0], ma="BTPB9%04d" % i) for i in range(170)]
+	la("170 món ra 170 tờ", g.html_can_me_chon(nhieu, 0).count('<div class="trang">'), 170)
 	chi_trong = g.html_can_me_chon([], 10)
 	la("không chọn món, chỉ tờ trống", chi_trong.count("MỘT MẺ RA ĐƯỢC"), 10 * mot)
 
@@ -314,7 +352,7 @@ def _o():
 		m = f.read()
 	dung("có trong danh mục màn", ("INGIAY", "In giấy cho bếp", None) in MAN)
 	dung("có nhánh mở màn", "if (k === 'INGIAY') return go(scrInGiay);" in m)
-	dung("nằm trong nhóm Việc bếp hôm nay", "keys: ['KIT', 'Manufacture', 'MFG', 'INGIAY'" in m)
+	dung("nằm trong nhóm Việc bếp hôm nay", 'INGIAY' in next(n for n in bo_cuc() if n['k']=='SX')['nhom'][0]['keys'])
 	dung("có địa chỉ riêng", "'in-giay-cho-bep': 'INGIAY'" in m)
 
 
@@ -338,7 +376,7 @@ def _den_trang_975():
 	la("đủ các size bếp dùng (anh Việt 22/12: 12, 14, 16...)", g.CAC_SIZE, ("12", "14", "16", "18", "20"))
 	for ten in ("cân mẻ trống", "cân mẻ in sẵn"):
 		h = to[ten]
-		la(ten + ": ô ★ phần dùng được", h.count("★ Cân phần dùng được = MỘT MẺ RA ĐƯỢC"), 1)
+		la(ten + ": ô ★ phần dùng được", h.count("★ Cân phần dùng được"), 1)
 		dung(ten + ": dặn chỉ sử dụng đơn vị gram, không ghi số cái", "Chỉ sử dụng đơn vị gram, không ghi số cái" in h and "<b>đơn vị gram</b> cho phần dùng được" in h)
 		dung(ten + ": đơn vị viết đủ chữ gram, không còn chữ g đứng riêng", '<td class="dv">g</td>' not in h and "(g)" not in h and '<td class="dv">gram</td>' in h)
 		dung(ten + ": dặn phần bỏ đi không có ghi 0", "Không có thì ghi 0" in h)

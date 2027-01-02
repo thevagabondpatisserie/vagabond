@@ -125,7 +125,7 @@ def _bao_phi():
 		for p in chung:
 			p.stop()
 	src = (GOC / "vagabond/don_hang.py").read_text()
-	dung("cửa tạo đơn gắn cờ bán kính ngay trước quyết phí", src.index("mien_phi_km.gan_co(bao_phi, mien_phi_km.doc())") < src.index("don_web.quyet_phi_giao(tien_banh - giam"))
+	dung("cửa tạo đơn gắn cờ bán kính ngay trước quyết phí", src.index("mien_phi_km.gan_co(bao_phi, mien_phi_km.doc())") < src.index("don_web.quyet_phi_giao(tien_xet"))
 	j = json.loads((GOC / "vagabond/vagabond/doctype/vagabond_settings/vagabond_settings.json").read_text())
 	o = [f for f in j["fields"] if f["fieldname"] == "mien_phi_giao_km"]
 	dung("ô cài đặt có nhãn có dấu, kiểu số, mặc định 7", len(o) == 1 and o[0]["fieldtype"] == "Float" and o[0]["default"] == "7" and "bán kính" in o[0]["label"])

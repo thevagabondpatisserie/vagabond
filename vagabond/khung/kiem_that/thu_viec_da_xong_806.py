@@ -31,7 +31,7 @@ def _cv_dem():
 		"doi_tuong": "ca", "gia_tri": ["dem-kt"], "cach": "chung", "diem": [], "lap": "ngay", "thu": [], "ngay": "", "tu": "", "den": "",
 		"chan_ra": 1, "cho_muon": 1, "phat_muon": 0, "tien_muon": 0, "phat_khong": 0, "tien_khong": 0, "chi_khi_vao": 0, "nhac_phut": 0,
 		"hoat_dong": 1, "tu_ngay": "", "tu_luc": ""}
-	return cv.lay_cai_dat({"cai_dat": {"chan_ra": 1, "bao_khong": 0}, "quy_tac": [q], "mau": []})
+	return cv.lay_cai_dat({"cai_dat": {"bao_khong": 0}, "quy_tac": [q], "mau": []})
 
 
 def _ho(hs):
@@ -94,7 +94,7 @@ def _da_xong():
 		la("Đã hoàn thành: hai việc, mới nhất trước", [d["ten"] for d in kq["dong"]], ["Đóng lò kiểm thử", "Tắt đèn kiểm thử"])
 		d0, d1 = kq["dong"]
 		la("Đóng lò: A bấm 02:20 sau nửa đêm, ca đêm ngày ca", (d0["nguoi_xong"], d0["xong"]["luc"], d0["ten_ca"], d0["ngay"]),
-			(a_ho.ho_ten, "02:20 ngày %s (sau nửa đêm)" % frappe.utils.getdate(mai).strftime("%d/%m"), "Đêm Kiểm Thử", nay))
+			(a_ho.ho_ten, "02:20 ngày %s (sau nửa đêm)" % frappe.utils.getdate(mai).strftime("%d/%m" if mai[:4] == nay[:4] else "%d/%m/%Y"), "Đêm Kiểm Thử", nay))
 		la("Tắt đèn: B bấm, đã chấm lại 8", (d1["nguoi_xong"], d1["diem_so"], d1["cham_lai"]), (b_ho.ho_ten, 8, 1))
 		la("đếm", (kq["dem"]["da_xong"], kq["dem"]["khong"], kq["dem"][""]), (2, 1, 3))
 		ct = cv.chi_tiet(v["v-den"].name)

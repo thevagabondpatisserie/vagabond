@@ -312,6 +312,22 @@ from frappe.utils import cint, flt, get_datetime, now_datetime
 
 from vagabond import lo_het_han
 
+
+def lui_diem_luu(diem=None):
+	"""Lùi giao dịch (về `diem`, hoặc lùi hẳn) và bỏ luôn bộ nhớ tạm "sau phiếu này còn dòng sổ kho nào" của
+	ERPNext. Bộ nhớ đó giữ theo SỐ PHIẾU trong cả lượt chạy; lùi xong thì số phiếu được cấp lại cho phiếu
+	khác, đọc nhầm là phiếu ghi lùi tính sai tồn hiện tại (bench #1167)."""
+	if diem:
+		frappe.db.rollback(save_point=diem)
+	else:
+		frappe.db.rollback()
+	quen_phieu_da_lui()
+
+
+def quen_phieu_da_lui():
+	if getattr(frappe.local, "future_sle", None):
+		frappe.local.future_sle = {}
+
 # Các khoá của khung, phải bỏ đi khi nhân một dòng ra làm hai, nếu không
 # bản sao mang tên của bản gốc và Frappe ghi đè lên nhau.
 KHOA_BO = (
@@ -617,7 +633,9 @@ def _ton_khong_lo(ma, kho, luc=None):
 
 	Phiếu ghi theo giờ hiện tại: tồn trong Bin. Phiếu ghi lùi ngày: số dư
 	thấp nhất từ thời điểm ghi tới nay (cùng luật `ton_kha_dung_theo_so`
-	của đường theo lô), chặn trên bằng tồn hiện tại.
+	của đường theo lô), chặn trên bằng tồn hiện tại. v1170: sau đó có phiếu kiểm kê
+	đặt lại số tồn thì chỉ xét tới phiếu đó, vì lấy thêm trước lúc đếm không đổi số
+	đếm (ERPNext cũng chỉ dồn số dư tới phiếu kiểm kê kế tiếp).
 	"""
 	hien = flt(frappe.db.get_value("Bin", {"item_code": ma, "warehouse": kho}, "actual_qty"))
 	if not luc:
@@ -626,11 +644,21 @@ def _ton_khong_lo(ma, kho, luc=None):
 
 	tai = flt(get_stock_balance(ma, kho, luc["posting_date"], luc["posting_time"]))
 	moc = "%s %s" % (luc["posting_date"], luc["posting_time"])
-	sau = [flt(x) for x in frappe.get_all("Stock Ledger Entry",
+	sau, dem_lai = toi_lan_dem(frappe.get_all("Stock Ledger Entry",
 		filters={"item_code": ma, "warehouse": kho, "is_cancelled": 0, "posting_datetime": [">", moc]},
-		pluck="actual_qty", order_by="posting_datetime asc, creation asc", limit_page_length=0)]
+		fields=["actual_qty", "voucher_type"], order_by="posting_datetime asc, creation asc", limit_page_length=0))
 	kha = ton_kha_dung_theo_so({"_": tai}, {"_": sau}).get("_", 0.0)
-	return max(min(kha, hien), 0.0)
+	return max(kha if dem_lai else min(kha, hien), 0.0)
+
+
+def toi_lan_dem(dong_sau):
+	"""THUẦN: các biến động sau thời điểm ghi, dừng ở phiếu kiểm kê đầu tiên. Trả ([số], có kiểm kê không)."""
+	ra = []
+	for d in dong_sau or []:
+		if d.get("voucher_type") == "Stock Reconciliation":
+			return ra, True
+		ra.append(flt(d.get("actual_qty")))
+	return ra, False
 
 
 def _dong_khong_lo_can_xet(d):

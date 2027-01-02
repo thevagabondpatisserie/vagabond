@@ -17,22 +17,59 @@
   "kenh",
   "shipper",
   "diem_pickup",
+  "cach_nhan",
   "chuyen",
   "sec_tien",
   "tien_thu_ho",
   "phi_giao",
   "cb2",
   "booking_id",
+  "khoa_cuoc",
   "tracking_url",
+  "tai_xe",
+  "tai_xe_luc",
+  "cuoc_ngoai",
+  "ma_giam_gia",
+  "cuoc_tong",
+  "cuoc_giam",
+  "cuoc_da_ghi",
+  "cuoc_km",
+  "anh_cuoc",
   "ma_theo_doi",
   "roi_bep_luc",
+  "sec_xac_nhan",
+  "xn_tt",
+  "xn_hoi_luc",
+  "xn_luc",
+  "xn_noi_dung",
+  "cb_xac_nhan",
+  "xn_ten",
+  "xn_sdt",
+  "xn_so_lan",
+  "xn_dau",
+  "xn_loi",
+  "xn_kenh",
+  "sdt_dat",
+  "tg_tt",
+  "tg_luc",
+  "tg_loi",
   "sec_giao",
+  "anh_kiem_hop",
+  "kiem_hop_luc",
+  "kiem_hop_boi",
+  "ban_chup",
+  "co_in_luc",
+  "co_in_boi",
+  "co_in_dau",
   "anh_giao",
   "giao_luc",
   "nguoi_trao",
   "ly_do_loi",
+  "giao_lai",
   "ghi_chu",
   "pancake_id",
+  "don_si",
+  "don_event",
   "loi_don_erp",
   "da_bao_pancake",
   "da_doi_soat",
@@ -82,7 +119,7 @@
    "fieldname": "ma_don",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "So don (Pancake/Fabi)"
+   "label": "Số đơn"
   },
   {
    "fieldname": "hoa_don",
@@ -115,7 +152,8 @@
    "fieldtype": "Date",
    "in_standard_filter": 1,
    "label": "Ngay giao",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "gio_giao",
@@ -153,6 +191,14 @@
    "label": "Diem khach tu lay"
   },
   {
+   "description": "Theo đơn gốc: khách hẹn tự lấy hay giao tận nơi. Máy ghi theo đơn, không sửa tay.",
+   "fieldname": "cach_nhan",
+   "fieldtype": "Select",
+   "label": "Cách khách nhận",
+   "options": "\nTự lấy\nGiao tận nơi",
+   "read_only": 1
+  },
+  {
    "fieldname": "chuyen",
    "fieldtype": "Data",
    "in_standard_filter": 1,
@@ -181,13 +227,91 @@
    "fieldname": "booking_id",
    "fieldtype": "Data",
    "label": "Ma van don ben app (Ahamove/GreenSM/BE)",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "khoa_cuoc",
+   "fieldtype": "Data",
+   "label": "Ma cuoc de so",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "Ma van don ben app bo dau gach, may tu dien de do ma trung."
   },
   {
    "fieldname": "tracking_url",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Link theo doi",
    "read_only": 1
+  },
+  {
+   "fieldname": "tai_xe",
+   "fieldtype": "Small Text",
+   "label": "Tài xế hãng xe (máy đọc)",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "tai_xe_luc",
+   "fieldtype": "Datetime",
+   "label": "Hỏi hãng xe lúc",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "cuoc_ngoai",
+   "fieldtype": "Data",
+   "label": "Cuoc dat o app cua hang",
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Cac don di chung mot cuoc mang chung gia tri nay."
+  },
+  {
+   "fieldname": "ma_giam_gia",
+   "fieldtype": "Data",
+   "label": "Ma giam gia cua cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_tong",
+   "fieldtype": "Currency",
+   "label": "Cuoc thuc tra ca cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_giam",
+   "fieldtype": "Currency",
+   "label": "Giam gia ca cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_da_ghi",
+   "fieldtype": "Check",
+   "label": "Da ghi cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_km",
+   "fieldtype": "Float",
+   "label": "Km chang cua don nay",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "anh_cuoc",
+   "fieldtype": "Small Text",
+   "label": "Anh man hinh cuoc xe",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "description": "Mã trong link delivery.thevagabondpatisserie.com/<mã> gửi khách theo dõi đơn (v930).",
@@ -207,9 +331,176 @@
    "read_only": 1
   },
   {
+   "fieldname": "sec_xac_nhan",
+   "fieldtype": "Section Break",
+   "label": "Xác nhận trước khi giao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "xn_tt",
+   "fieldtype": "Select",
+   "label": "Khách trả lời",
+   "options": "\nĐã hỏi\nNhận đúng giờ\nXin đổi\nNgười khác nhận\nĐã sắp xếp\nChưa nhắn được",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_hoi_luc",
+   "fieldtype": "Datetime",
+   "label": "Máy hỏi lúc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_luc",
+   "fieldtype": "Datetime",
+   "label": "Khách trả lời lúc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_noi_dung",
+   "fieldtype": "Small Text",
+   "label": "Khách muốn đổi",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cb_xac_nhan",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "xn_ten",
+   "fieldtype": "Data",
+   "label": "Người nhận hộ",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại người nhận hộ",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_so_lan",
+   "fieldtype": "Int",
+   "label": "Số lần đã hỏi",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_dau",
+   "fieldtype": "Data",
+   "label": "Dấu ngày, giờ, địa chỉ lúc hỏi",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_loi",
+   "fieldtype": "Small Text",
+   "label": "Lý do chưa nhắn được",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_kenh",
+   "fieldtype": "Data",
+   "label": "Kênh khách nhận tin hỏi",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sdt_dat",
+   "fieldtype": "Data",
+   "label": "Số điện thoại người đặt theo đơn gốc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tg_tt",
+   "fieldtype": "Select",
+   "label": "Tin Zalo dự phòng khi khung chat không gửi được",
+   "options": "\nDang gui\nDa gui\nLoi\nBo qua\nChua ro",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tg_luc",
+   "fieldtype": "Datetime",
+   "label": "Gửi tin Zalo dự phòng lúc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tg_loi",
+   "fieldtype": "Small Text",
+   "label": "Lý do của tin Zalo dự phòng",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "sec_giao",
    "fieldtype": "Section Break",
    "label": "Ket qua giao"
+  },
+  {
+   "fieldname": "anh_kiem_hop",
+   "fieldtype": "Attach",
+   "label": "Ảnh kiểm hộp trước khi rời tiệm (tự xoá sau 30 ngày)",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kiem_hop_luc",
+   "fieldtype": "Datetime",
+   "label": "Kiểm hộp lúc",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kiem_hop_boi",
+   "fieldtype": "Link",
+   "label": "Người kiểm hộp",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Hệ thống tự ghi lúc phân công, in phiếu, kiểm hộp để nhắc khi đơn đổi sau đó.",
+   "fieldname": "ban_chup",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Bản chụp đơn",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Hệ thống ghi khi Sales bấm in cờ bánh của đơn.",
+   "fieldname": "co_in_luc",
+   "fieldtype": "Datetime",
+   "label": "In cờ bánh lúc",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "co_in_boi",
+   "fieldtype": "Link",
+   "label": "Người in cờ bánh",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Dấu của lời chúc lúc in, để nhắc in lại khi lời chúc đổi.",
+   "fieldname": "co_in_dau",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Dấu lời chúc đã in",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "anh_giao",
@@ -235,6 +526,14 @@
    "label": "Ly do giao loi"
   },
   {
+   "fieldname": "giao_lai",
+   "label": "Số lần hẹn giao lại",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Tự tăng khi Sales bấm Hẹn giao lại. Khách nhận tin đang giao của lượt mới."
+  },
+  {
    "fieldname": "ghi_chu",
    "fieldtype": "Text",
    "label": "Ghi chu"
@@ -243,7 +542,28 @@
    "fieldname": "pancake_id",
    "fieldtype": "Data",
    "hidden": 1,
-   "label": "Pancake ID"
+   "label": "Mã nội bộ của đơn",
+   "search_index": 1
+  },
+  {
+   "fieldname": "don_si",
+   "fieldtype": "Link",
+   "label": "Đơn sỉ web",
+   "options": "Sales Order",
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "description": "Máy điền khi đơn sỉ đã chốt ngày giao và đủ điều kiện tiền. Mỗi đơn sỉ một vận đơn."
+  },
+  {
+   "fieldname": "don_event",
+   "fieldtype": "Link",
+   "label": "Đơn event",
+   "options": "Hop Dong Ban Hang",
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1,
+   "description": "Máy điền khi Sales phân công giao đơn event ở màn Đơn hàng. Mỗi đơn event một vận đơn."
   },
   {
    "fieldname": "loi_don_erp",
@@ -255,7 +575,7 @@
   {
    "fieldname": "da_bao_pancake",
    "fieldtype": "Check",
-   "label": "Da day trang thai sang Pancake",
+   "label": "Đã ghi trạng thái về sổ đơn",
    "read_only": 1
   },
   {
@@ -269,7 +589,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Khung gio giao (the Pancake)"
+   "label": "Khung giờ giao"
   },
   {
    "fieldname": "buoi",
@@ -286,9 +606,8 @@
   },
   {
    "fieldname": "diem_lay",
-   "fieldtype": "Select",
-   "label": "Diem lay banh",
-   "options": "\nBếp\nTiệm"
+   "fieldtype": "Data",
+   "label": "Diem lay hang (ma diem ban)"
   },
   {
    "fieldname": "sec_tuyen",
@@ -337,12 +656,12 @@
   {
    "fieldname": "sec_the",
    "fieldtype": "Section Break",
-   "label": "The va ghi chu tu Pancake"
+   "label": "Thẻ và ghi chú của đơn"
   },
   {
    "fieldname": "the_don",
    "fieldtype": "Small Text",
-   "label": "The don (Pancake)"
+   "label": "Thẻ đơn"
   },
   {
    "fieldname": "goi_truoc",
@@ -483,7 +802,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-22 20:00:00.000000",
+ "modified": "2027-01-01 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

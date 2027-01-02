@@ -36,6 +36,7 @@ SO_NGAY_NGHI = 3
 NHIP_NGAY = 1
 NHOM_NVL = ("Nguyên vật liệu Thô", "Nguyên vật liệu Sonneto")
 EPS = 0.0001
+BO_PHAN_KE_HOACH = "Hệ thống, kế hoạch sản xuất"
 
 
 # ================================================================== THUẦN
@@ -133,14 +134,14 @@ def _nhom():
 	return sorted(ra)
 
 
-def _xuat(kho, cac_ma, hom_nay):
+def _xuat(kho, cac_ma, hom_nay, so_ngay=SO_NGAY_DO):
 	ra = {}
 	for r in frappe.db.sql("""select item_code as ma, posting_date as ngay, -sum(actual_qty) as sl
 			from `tabStock Ledger Entry`
 			where is_cancelled = 0 and actual_qty < 0 and voucher_type = 'Stock Entry'
 				and warehouse = %(kho)s and item_code in %(ma)s and posting_date >= %(tu)s and posting_date < %(nay)s
 			group by item_code, posting_date""", {"kho": kho, "ma": tuple(cac_ma), "nay": hom_nay,
-			"tu": add_days(hom_nay, -SO_NGAY_DO)}, as_dict=True):
+			"tu": add_days(hom_nay, -so_ngay)}, as_dict=True):
 		ra.setdefault(r.ma, {})[str(r.ngay)] = flt(r.sl)
 	return ra
 
@@ -157,30 +158,35 @@ def _cho_giao(cac_ma, hom_nay):
 
 
 def _bep_dang_xin(kho, cac_ma):
-	"""Phiếu xin chuyển kho đã gửi mà Kho tổng chưa giao. ERPNext ghi ordered_qty theo đơn vị kho."""
-	return {r.ma: flt(r.sl) for r in frappe.db.sql("""select mri.item_code as ma,
-			sum(mri.stock_qty - mri.ordered_qty) as sl
-		from `tabMaterial Request Item` mri join `tabMaterial Request` mr on mr.name = mri.parent
-		where mr.docstatus = 1 and mr.material_request_type = 'Material Transfer'
-			and mr.status in ('Pending', 'Partially Ordered') and mr.transaction_date >= %(tu)s
-			and coalesce(nullif(mri.from_warehouse, ''), mr.set_from_warehouse) = %(kho)s
-			and mri.item_code in %(ma)s and mri.stock_qty > mri.ordered_qty
-		group by mri.item_code""", {"kho": kho, "ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_GAN)}, as_dict=True)}
+	"""Phiếu xin chuyển kho đã gửi mà Kho tổng chưa giao, theo đơn vị kho. Dòng xin nhầm đơn vị thì không
+	tính vào số cần mua: màn phiếu xin nhắc người lập sửa."""
+	from vagabond import phieu_xin
+
+	return phieu_xin.tong_theo_mon(phieu_xin.bo_dong_nghi_nham(
+		phieu_xin.dong_con(kho_xuat=kho, cac_ma=cac_ma, tu_ngay=add_days(nowdate(), -SO_NGAY_GAN))))
 
 
-def _don_nhap(kho, cac_ma):
-	"""Lượng nằm trong đơn mua NHÁP về kho này. Chốt đơn mà chưa xác nhận được (thiếu giá, thiếu ngày)
-	thì đơn nằm nháp, dòng xin đã rời Gom: không đếm ở đây là sáng sau soạn trùng.
+def dong_don_nhap(cac_ma, bo_qua_don=None, kho=None):
+	"""Từng dòng đơn mua NHÁP còn hiệu lực: [{ma, sl (đơn vị kho), hen}]. Chốt đơn mà chưa xác nhận được (thiếu giá,
+	thiếu ngày) thì đơn nằm nháp, dòng xin đã rời Gom: không đếm ở đây là lần sau đặt trùng.
 
-	Dòng còn hiện ở Gom chỉ mang phần CHƯA nằm trong đơn nháp nên không đếm hai lần. Bỏ đơn nháp quá lâu không ai xác nhận."""
+	Dòng còn hiện ở Gom chỉ mang phần CHƯA nằm trong đơn nháp nên không đếm hai lần. Bỏ đơn nháp quá lâu không ai xác nhận.
+	bo_qua_don: đơn đang được hỏi, không tính chính nó. kho None là mọi kho."""
 	from vagabond.gom_mua import SO_NGAY_DA_DUYET
 
-	ra = {}
-	for r in frappe.db.sql("""select poi.item_code as ma, poi.qty * poi.conversion_factor as sl
+	if not cac_ma:
+		return []
+	dk = " and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s" if kho else ""
+	return frappe.db.sql("""select poi.item_code as ma, poi.qty * poi.conversion_factor as sl, coalesce(poi.schedule_date, po.schedule_date) as hen
 			from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
-			where po.docstatus = 0 and coalesce(po.vgb_huy, 0) = 0 and po.creation >= %(tu)s and poi.item_code in %(ma)s
-				and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s""", {"kho": kho, "ma": tuple(cac_ma),
-			"tu": add_days(nowdate(), -SO_NGAY_DA_DUYET)}, as_dict=True):
+			where po.docstatus = 0 and coalesce(po.vgb_huy, 0) = 0 and po.name != %(bo)s and po.creation >= %(tu)s and poi.item_code in %(ma)s""" + dk,
+		{"kho": kho, "ma": tuple(cac_ma), "bo": bo_qua_don or "", "tu": add_days(nowdate(), -SO_NGAY_DA_DUYET)}, as_dict=True)
+
+
+def _don_nhap(kho, cac_ma, bo_qua_don=None):
+	"""{mã: lượng nằm trong đơn mua nháp về kho này}."""
+	ra = {}
+	for r in dong_don_nhap(cac_ma, bo_qua_don, kho):
 		ra[r.ma] = ra.get(r.ma, 0) + flt(r.sl)
 	return ra
 
@@ -194,26 +200,57 @@ def _vua_tu_choi(cac_ma):
 		{"ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_NGHI)})}
 
 
-def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
+def gop_so(mon, kho, hom_nay, cho_gom, thieu=None, bin_=None, so_ngay=SO_NGAY_DO):
+	"""{mã: tồn, giá trị, đang chờ về, bếp đang xin, lượng xuất từng ngày, các lần giao} của một kho, mã theo hãng cộng
+	về mã chung. Một nguồn cho lượt soạn mỗi sáng và số nên đặt ở mọi chỗ đặt hàng (nen_dat_deu.py)."""
+	from vagabond import duyet_ycmh
+	from vagabond.hang_duoc_mua import ma_chung_cua
+
+	ma = sorted(mon)
+	if bin_ is None:
+		bin_ = {b.item_code: b for b in frappe.get_all("Bin", filters={"warehouse": kho, "item_code": ["in", ma]},
+			fields=["item_code", "actual_qty", "stock_value"], limit_page_length=0)}
+	xuat, giao, xin = _xuat(kho, ma, hom_nay, so_ngay), _cho_giao(ma, hom_nay), _bep_dang_xin(kho, ma)
+	bc = duyet_ycmh.boi_canh_hang(ma, kho=kho, ve_dung_kho=1)
+	# Mã theo hãng đã gom thì mọi con số về mã chung; khác đơn vị kho thì không cộng được, để riêng.
+	ve = {c: d for c, d in ma_chung_cua(ma).items() if d in mon and mon[c].stock_uom == mon[d].stock_uom}
+	gop = {}
+	for m in ma:
+		g = gop.setdefault(ve.get(m, m), {"ton": 0.0, "tien": 0.0, "cho_ve": 0.0, "xin": 0.0, "thieu": 0.0, "xuat": {}, "giao": [], "cac_ma": []})
+		g["cac_ma"].append(m)
+		b, c = bin_.get(m) or {}, bc.get(m) or {}
+		g["ton"] += max(flt(b.get("actual_qty")), 0)
+		g["tien"] += max(flt(b.get("stock_value")), 0)
+		# Đang chờ về KHO NÀY gồm đơn mua chưa giao, đơn mua nháp và yêu cầu mua chưa lên đơn: không xin trùng.
+		g["cho_ve"] += flt(c.get("cho_ve")) + cho_gom.get(m, 0)
+		g["xin"] += xin.get(m, 0)
+		g["thieu"] += flt((thieu or {}).get(m))
+		g["giao"] += giao.get(m, [])
+		for n, s in xuat.get(m, {}).items():
+			g["xuat"][n] = g["xuat"].get(n, 0) + s
+	return gop
+
+
+def tinh(du_phong=3, du_dung=7, tran=0, kho=None, thieu=None):
 	"""Tồn tối thiểu và hàng cần mua của Kho tổng.
 
+	thieu: {mã: số theo đơn vị kho} nguyên liệu kế hoạch sản xuất thiếu mà Kho tổng cũng không có
+	(kho_san_xuat.thieu_ca_kho_tong). Trừ phần đang chờ về; còn lại phải mua ngay, dù món ít dùng
+	không có tồn tối thiểu. Dòng như vậy mang `ke_hoach` = 1.
 	Trả {mua, hoan, gia_tri, du_kien, tran}: mua, hoan là danh sách món kèm số gói mua."""
-	from vagabond import duyet_ycmh, gia_mua, gom_mua
-	from vagabond.hang_duoc_mua import ma_chung_cua
+	from vagabond import gia_mua, gom_mua
 	from vagabond.kho_san_xuat import KHO_GOC
 
 	kho, hom_nay = kho or KHO_GOC, getdate(nowdate())
 	rong = {"mua": [], "hoan": [], "gia_tri": 0, "du_kien": 0, "tran": flt(tran)}
 	mon = {i.name: i for i in frappe.get_all("Item", filters={"item_group": ["in", _nhom()], "is_stock_item": 1},
-		fields=["name", "item_name", "stock_uom", "purchase_uom", "disabled", "is_purchase_item", "vgb_hang_can", "shelf_life_in_days"],
+		fields=["name", "item_name", "stock_uom", "purchase_uom", "disabled", "is_purchase_item", "vgb_hang_can", "shelf_life_in_days", "end_of_life"],
 		limit_page_length=0)}
 	if not mon:
 		return rong
 	ma = sorted(mon)
 	bin_ = {b.item_code: b for b in frappe.get_all("Bin", filters={"warehouse": kho, "item_code": ["in", ma]},
 		fields=["item_code", "actual_qty", "stock_value", "valuation_rate"], limit_page_length=0)}
-	xuat, giao, xin = _xuat(kho, ma, hom_nay), _cho_giao(ma, hom_nay), _bep_dang_xin(kho, ma)
-	bc = duyet_ycmh.boi_canh_hang(ma, kho=kho, ve_dung_kho=1)
 	gia = gia_mua.gia_kho(ma)
 	# Chỉ tính yêu cầu mua còn hiện ở Gom yêu cầu mua. Phiếu cũ đã duyệt mà đơn mua lập tay không
 	# nối phiếu thì treo mãi: đếm cả chúng là món nào cũng tưởng đang chờ mua.
@@ -222,21 +259,7 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 	for d in dang_gom:
 		if (d.get("kho") or kho) == kho:
 			cho_gom[d["ma"]] = cho_gom.get(d["ma"], 0) + flt(d["xin"])
-	# Mã theo hãng đã gom thì mọi con số về mã chung; khác đơn vị kho thì không cộng được, để riêng.
-	ve = {c: d for c, d in ma_chung_cua(ma).items() if d in mon and mon[c].stock_uom == mon[d].stock_uom}
-	gop = {}
-	for m in ma:
-		g = gop.setdefault(ve.get(m, m), {"ton": 0.0, "tien": 0.0, "cho_ve": 0.0, "xin": 0.0, "xuat": {}, "giao": [], "cac_ma": []})
-		g["cac_ma"].append(m)
-		b, c = bin_.get(m) or {}, bc.get(m) or {}
-		g["ton"] += max(flt(b.get("actual_qty")), 0)
-		g["tien"] += max(flt(b.get("stock_value")), 0)
-		# Đang chờ về KHO NÀY gồm đơn mua chưa giao, đơn mua nháp và yêu cầu mua chưa lên đơn: không xin trùng.
-		g["cho_ve"] += flt(c.get("cho_ve")) + cho_gom.get(m, 0)
-		g["xin"] += xin.get(m, 0)
-		g["giao"] += giao.get(m, [])
-		for n, s in xuat.get(m, {}).items():
-			g["xuat"][n] = g["xuat"].get(n, 0) + s
+	gop = gop_so(mon, kho, hom_nay, cho_gom, thieu, bin_)
 	he_so = {(r.parent, r.uom): flt(r.conversion_factor) for r in frappe.get_all("UOM Conversion Detail",
 		filters={"parent": ["in", ma], "parenttype": "Item"}, fields=["parent", "uom", "conversion_factor"], limit_page_length=0)}
 	nghi = _vua_tu_choi(ma)
@@ -248,9 +271,12 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 		co = g["ton"] + g["cho_ve"] - g["xin"]
 		gia_ton = g["tien"] / g["ton"] if g["ton"] > EPS else don_gia
 		nen += max(co - dung * cho, 0) * gia_ton
-		if i.disabled or not i.is_purchase_item or m in nghi:
+		# Mã hết hạn dùng: ERPNext chặn cả phiếu vì một dòng, các món khác mất theo.
+		if i.disabled or not i.is_purchase_item or m in nghi or (i.end_of_life and getdate(i.end_of_life) <= hom_nay):
 			continue
 		toi_thieu, sl = can_mua(co, dung, cho, *theo_han(du_phong, du_dung, i.shelf_life_in_days))
+		phai_co = max(g["thieu"] - g["cho_ve"], 0)
+		sl = max(sl, phai_co)
 		if sl <= EPS:
 			continue
 		dvt, hs = i.stock_uom, 1.0
@@ -258,7 +284,8 @@ def tinh(du_phong=3, du_dung=7, tran=0, kho=None):
 			dvt, hs = i.purchase_uom, he_so[(m, i.purchase_uom)]
 		goi = chan_goi(sl, hs)
 		can.append({"ma": m, "ten": i.item_name or m, "dvt_kho": i.stock_uom, "ton": round(g["ton"], 3), "cho_ve": round(g["cho_ve"], 3),
-			"dung": round(dung, 3), "cho": cho, "toi_thieu": toi_thieu, "con_ngay": round(max(co, 0) / dung, 1),
+			"dung": round(dung, 3), "cho": cho, "toi_thieu": toi_thieu, "ke_hoach": 1 if phai_co > EPS else 0,
+			"con_ngay": 0 if phai_co > EPS else round(max(co, 0) / dung, 1),
 			"sl": goi, "dvt": dvt, "he_so": hs, "tien": round(goi * hs * don_gia)})
 	mua, hoan, du_kien = chia_tran(can, nen, tran)
 	return {"mua": mua, "hoan": hoan, "gia_tri": round(sum(g["tien"] for g in gop.values())), "du_kien": du_kien, "tran": flt(tran)}
@@ -269,6 +296,7 @@ def don_phieu_cu(chi=None):
 
 	Chỉ phiếu mang dấu Máy soạn, chưa dòng nào có người duyệt hay lên đơn (kể cả đơn nháp).
 	`chi`: chỉ xét các phiếu này (ca kiểm truyền vào để không đụng phiếu thật)."""
+	from vagabond.gop_dong_mua import con_don
 	from vagabond.viec_tu_dong import loc_may_soan
 
 	bo = []
@@ -278,7 +306,7 @@ def don_phieu_cu(chi=None):
 		d = frappe.get_doc("Material Request", ten, for_update=True)
 		if d.docstatus != 1 or any((r.get("nguoi_duyet_dong") or "").strip() or flt(r.ordered_qty) for r in d.items):
 			continue
-		if frappe.db.exists("Purchase Order Item", {"material_request": ten, "docstatus": ["<", 2]}):
+		if frappe.db.exists("Purchase Order Item", {"material_request": ten, "docstatus": ["<", 2]}) or con_don(ten):
 			continue
 		d.flags.ignore_permissions = True
 		d.cancel()
@@ -286,7 +314,7 @@ def don_phieu_cu(chi=None):
 	return bo
 
 
-def lap_phieu(mua, kho=None):
+def lap_phieu(mua, kho=None, bo_phan="Hệ thống, tồn tối thiểu"):
 	"""Một phiếu yêu cầu mua ĐÃ GỬI cho Kho tổng: vào thẳng Gom yêu cầu mua, Thu mua chốt.
 
 	Không ghi sổ kho, không ghi tiền. Đơn mua chỉ sinh ra khi Thu mua bấm Chốt đơn."""
@@ -302,7 +330,7 @@ def lap_phieu(mua, kho=None):
 	mr.transaction_date = ngay
 	mr.set_warehouse = kho
 	if frappe.get_meta("Material Request").has_field("bo_phan_yeu_cau"):
-		mr.bo_phan_yeu_cau = "Hệ thống, tồn tối thiểu"
+		mr.bo_phan_yeu_cau = bo_phan
 	for m in mua:
 		can = add_days(ngay, max(int(flt(m["con_ngay"])), 1))
 		mr.append("items", {"item_code": m["ma"], "qty": m["sl"], "uom": m["dvt"], "stock_uom": m["dvt_kho"],

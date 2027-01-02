@@ -180,9 +180,9 @@ function dgVe(kq) {
         return posChipNut('data-dgth="' + h(t) + '"', h(t), (s.thoi_han_hd || kq.thoi_han_chon[0]) === t, false, '#0d9488').replace('style="', 'style="min-height:44px;');
       }).join('');
       nhanh = nhanO('Ngày bắt đầu hợp đồng chính thức', 'Mặc định ngày ngay sau ngày hết thử việc.') + o('dg_ngay_ct', s.ngay_chinh_thuc, ' type="date"') +
-        nhanO('Lương chính thức', 'Đồng một tháng. Điền sẵn từ phiếu onboard, sửa nếu đổi.') + o('dg_luong', obTienO(s.luong_chinh_thuc), ' inputmode="numeric" placeholder="Ví dụ 7.000.000"') +
+        nhanO('Lương chính thức', 'Đồng một tháng. Điền sẵn từ phiếu onboard, sửa nếu đổi.') + o('dg_luong', obTienO(s.luong_chinh_thuc), ' data-oso="tien" inputmode="numeric" placeholder="Ví dụ 7.000.000"') +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>' + nhanO('Tên phụ cấp') + o('dg_ten_pc', s.ten_phu_cap, ' maxlength="140" placeholder="Xe máy cá nhân"') + '</div>' +
-        '<div>' + nhanO('Phụ cấp') + o('dg_pc', obTienO(s.phu_cap), ' inputmode="numeric" placeholder="0"') + '</div></div>' +
+        '<div>' + nhanO('Phụ cấp') + o('dg_pc', obTienO(s.phu_cap), ' data-oso="tien" inputmode="numeric" placeholder="0"') + '</div></div>' +
         nhanO('Thời hạn hợp đồng đề nghị', 'Phòng Nhân sự làm hợp đồng theo mục này. Chưa rõ thì để Theo Phòng Nhân sự.') + kmHangChip(chipTh);
     } else if (s.ket_qua === 'Không đạt') {
       nhanh = nhanO('Ngày làm việc cuối', 'Mặc định ngày hết thử việc.') + o('dg_ngay_cuoi', s.ngay_lam_cuoi || s.het_thu_viec, ' type="date"');

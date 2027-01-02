@@ -23,7 +23,7 @@ import {GoiTaiBan, GoiTaiBanNoi} from '../../../public/web_vue/banh/goi-tai-ban.
 import {KenhNoi} from '../../../public/web_vue/banh/noi-dung.js';
 import {gomSize, tachSize, khopTim, chipNhom, LY_DO_GOI} from '../../../public/web_vue/banh/kho-goi-ban.js';
 import {AnhMon} from '../../../public/web_vue/banh/thanh-phan.js';
-import {t, tMon} from '../../../public/web_vue/kho/chu.js';
+import {t, boSo, tMon} from '../../../public/web_vue/kho/chu.js';
 import * as T from '../../../public/web_vue/kho/thuan.js';
 
 let dat = 0, hong = 0;
@@ -116,8 +116,8 @@ async function moTrang(o = {}) {
     components: {AnhMon, GoiTaiBan, GoiTaiBanNoi, KhoiNoiDung: Rong, TieuDeMuc: Rong},
     setup: () => {
       const quayHien = computed(() => dungQuayHien(kho.S, kho.goiBan.G, t));
-      return {S: kho.S, kho, t, tMon, tab: computed(() => 'store'), quayHien, nhacQr: computed(() => kho.goiBan.G.daKiem && !!quayHien.value), tenQuayHaiDong,
-        gbDauHien: computed(() => !!kho.goiBan.cheDo.value && kho.goiBan.cheDo.value !== 'giao'),
+      return {S: kho.S, kho, t, boSo, tMon, tab: computed(() => 'store'), quayHien, nhacQr: computed(() => kho.goiBan.G.daKiem && !!quayHien.value), tenQuayHaiDong,
+        laO2O: computed(() => !!(kho.goiBan.G.ban && kho.goiBan.G.ban.ok)),
         nhacQrHien: computed(() => kho.goiBan.G.daKiem && !!quayHien.value && !kho.goiBan.cheDo.value),
         tienTom: n => T.tienVN(n), mxh: (k, d) => d, zaloTiem: () => 'https://zalo.me/thevagabondsaigon'};
     }
@@ -186,6 +186,20 @@ await ca('Máy chủ báo tổng đổi: không xoá giỏ, hiện câu, giữ s
   la('giỏ còn', G.gio.length, 1);
   la('câu', G.web.loi, 'Tổng tiền vừa cập nhật. Quý khách xem lại rồi bấm gửi.');
   la('số giảm mới', G.web.gia.giam, 10000);
+});
+
+await ca('v1121 (Codex PR 1099) khách xin hoá đơn mà gõ 000: coi như không có mã, chỉ đòi tên và địa chỉ, không báo sai độ dài', async () => {
+  const {goc, vet, kho} = await moTrang();
+  const G = kho.goiBan.G, soDon = () => vet.filter(x => x[1] === 'vagabond.don_quay.tao_don').length;
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115'));
+  Object.assign(G.web, {ten: 'Lan', sdt: '0909123456', tuLay: true, dongY: true, vat: true, mst: '000', cty: 'Trường Mẫu'});
+  kho.goiBan.traMstWeb();
+  la('không báo sai lúc gõ', [G.web.mstBao, G.web.mstLoai, G.web.mst], ['', '', '000']);
+  await kho.goiBan.datWeb(); await cho();
+  la('đòi địa chỉ', [G.web.loi, soDon()], ['Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.', 0]);
+  G.web.dcCty = '1 Đường Giả';
+  await kho.goiBan.xemGiaWeb(true); await kho.goiBan.datWeb(); await cho();
+  la('đơn đi', soDon(), 1);
 });
 
 /* ---------- v670 (Minh Vũ 17/11, anh Việt đồng ý): nhóm món như O2O và combo cho đơn giao ---------- */

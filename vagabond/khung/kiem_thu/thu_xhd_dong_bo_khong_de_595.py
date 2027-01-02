@@ -36,6 +36,7 @@ TEN_NAP = (
 	"_upsert_hoa_don",
 	# v619: _upsert_hoa_don gọi giu_ten_dong khi thêm lại bảng món.
 	"giu_ten_dong",
+	"to_nhap_da_huy_cua_don",
 )
 MAC_DINH = "Bán cho người tiêu dùng"
 
@@ -81,10 +82,11 @@ def _dong_bo(d, don, tra_mst=None, portal=None, nguon=None):
 	g = dict(frappe=f, re=re, unicodedata=unicodedata, flt=lambda x: float(x or 0), cint=lambda x: int(x or 0),
 		hoa_don_vat=NS(sach_dia_chi_xhd=lambda s: (s or "").strip(), thieu_ten_rieng=lambda t: False,
 			# v727: ban_hang._chuan_mst gọi một nguồn hoa_don_vat.chuan_mst (thật, thuần).
-			chuan_mst=__import__("vagabond.hoa_don_vat", fromlist=["chuan_mst"]).chuan_mst),
+			chuan_mst=__import__("vagabond.hoa_don_vat", fromlist=["chuan_mst"]).chuan_mst,
+			nguoi_mua_cua_don=__import__("vagabond.hoa_don_vat", fromlist=["nguoi_mua_cua_don"]).nguoi_mua_cua_don),
 		_dong_hang=lambda *a: ([{"item_code": "BANH", "qty": 1, "rate": 100}], []), _lech_pancake=lambda *a: 0,
 		giu_khach_cua_don=lambda *a: True, _giam_tu_diem=lambda *a: 0, _giam_rieng=lambda *a: 0, _doan_thanh_toan=lambda *a: ("", ""),
-		_dien_dong_thanh_toan=lambda *a: None, _dien_the_pancake=lambda *a: None, nghi_cong_no=lambda *a: 0,
+		_dien_dong_thanh_toan=lambda *a: None, _bu_dong_thanh_toan=lambda *a: None, _dien_the_pancake=lambda *a: None, nghi_cong_no=lambda *a: 0,
 		# v638: đơn web trả online; tờ của ca này không phải đơn web.
 		_pt_don_web=lambda *a: ("", ""))
 	g["_yeu_cau_xhd_dung_don"] = lambda ma: (portal or [None])[0]

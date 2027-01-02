@@ -31,17 +31,21 @@ NHOM_VAO = (
 		"Máy soạn sẵn bút toán: kế toán mở Sao kê chưa có chứng từ, kiểm rồi bấm Duyệt và ghi sổ.",
 		re.compile(r"GRAB|SHOPEE|AIRPAY|ONEPAY|\bGSM\b|XANH\s*SM|GREEN\s*SM|BEFOOD|BE\s*GROUP|PAYOO|"
 			r"SHINHAN\s*THANH\s*TOAN\s*CHO\s*MID", re.I)),
-	("pancake", "Khách chuyển cho đơn Pancake chưa có bill",
-		"Sales tạo bill hoặc gắn ở Đối soát chuyển khoản.",
+	("pancake", "Khách chuyển cho đơn chưa có hoá đơn",
+		"Đơn đặt trước: chờ tới ngày giao. Đơn đã giao: Sales bấm Đã giao, máy tự lập hoá đơn trong 30 phút.",
 		re.compile(r"S\d+O\d+T", re.I)),
 )
 NHOM_RA = (
+	# v1230: MB trừ cả lô chi một dòng, nội dung chỉ mang mã lô (cùng khuôn mã với lo_chi.ma_lo_trong).
+	("lo_chi", "Lô chi MB đã trừ tiền",
+		"Kế toán mở Sao kê chưa có chứng từ, bấm Duyệt: máy ghi nhận các hồ sơ của lô đã đủ duyệt và uỷ nhiệm chi.",
+		re.compile(r"LC[\s.\-_/]{0,2}\d{6}[\s.\-_/]{0,2}\d{3}(?!\d)", re.I)),
 	("meta_the", "Quảng cáo Meta trừ thẻ Visa MB",
-		"Máy gom vào bút toán Meta sau cuối tháng; kế toán ghi sổ ở Đối soát chi phí Meta.",
-		re.compile(r"RETAIL\s*VISA.*(FACEBK|FACEBOOK)", re.I)),
+		"Máy soạn sẵn bút toán cả tháng; kế toán mở Đối soát chi phí Meta, kiểm rồi bấm Ghi sổ bút toán.",
+		re.compile(r"RETAIL.*(FACEBK|FACEBOOK)", re.I)),
 	("the", "Trừ thẻ Visa (Meta, phần mềm, phí ngoại tệ)",
-		"Kế toán lập phiếu chi, hoặc lập bút toán theo sao kê thẻ rồi bấm Gắn sao kê.",
-		re.compile(r"RETAIL\s*VISA|VISADN|MASTERCARD|\bPOS\b", re.I)),
+		"Kế toán mở Sao kê chưa có chứng từ: khoản máy soạn sẵn thì bấm Duyệt, khoản còn lại lập bút toán rồi bấm Gắn sao kê.",
+		re.compile(r"RETAIL\s*VISA|VISADN|MASTERCARD|\bPOS\b|POS\s*RETAIL", re.I)),
 	("thue", "Nộp thuế, phí nhà nước",
 		"Kế toán lập phiếu chi nộp thuế.",
 		re.compile(r"\bMTC\s*:|\bCQT\s*:|NOP\s*THUE|THUE\s*CO\s*SO|NSNN", re.I)),
@@ -207,25 +211,67 @@ def gom(ds, bang, khac, toi_da_le=TOI_DA_KHOAN_LE):
 	return ra
 
 
-def soan_vao(ds, gio=24, moc=MOC_NHAC):
+# v1230 (anh Việt 30/12/2026): khoản chưa tới lúc làm thì tin không bắt kế toán làm.
+SO_NGAY_DON_DAT = 14
+
+
+def chua_toi_luc(nhom, ngay, hom_nay):
+	"""Khoản này đến nay chưa ai làm được gì. THUẦN.
+
+	Meta trừ thẻ: bút toán cả tháng chỉ lập sau khi hết tháng của khoản đó. Đơn Pancake: bill tự tạo
+	vào ngày giao, khách hay chuyển trước, nên chỉ nhắc khi quá SO_NGAY_DON_DAT ngày."""
+	from datetime import date
+
+	n, h = str(ngay or "")[:10], str(hom_nay or "")[:10]
+	if len(n) < 10 or len(h) < 10:
+		return False
+	if nhom == "meta_the":
+		return n[:7] >= h[:7]
+	if nhom == "pancake":
+		return (date(*map(int, h.split("-"))) - date(*map(int, n.split("-")))).days <= SO_NGAY_DON_DAT
+	return False
+
+
+def tach_toi_luc(ds, bang, hom_nay):
+	"""(khoản phải làm, câu về khoản chưa tới lúc hay ""). THUẦN."""
+	lam, cho = [], {}
+	for g in ds or []:
+		k = nhom_cua(g.get("mo_ta"), bang)
+		if chua_toi_luc(k, g.get("ngay"), hom_nay):
+			cho.setdefault(k, []).append(g)
+		else:
+			lam.append(g)
+	ten = {k: t for k, t, _v, _m in bang}
+	return lam, ("Chưa tới lúc, hôm nay không cần làm: " + "; ".join("%s %d khoản, %s" % (ten[k], len(gs),
+		tien(sum(_f(g.get("tien")) for g in gs))) for k, gs in cho.items()) + ".") if cho else ""
+
+
+def soan_vao(ds, gio=24, moc=MOC_NHAC, hom_nay=""):
 	"""(tiêu đề, các dòng) tin tiền vào chưa gắn chứng từ; rỗng thì None."""
 	ds = [g for g in ds or [] if _f(g.get("tien")) > 0]
+	ds, cho = tach_toi_luc(ds, NHOM_VAO, hom_nay)
 	if not ds:
 		return None
 	dong = ["%d khoản, tổng %s, vào tài khoản chính từ %s, quá %d giờ chưa gắn chứng từ" % (
 		len(ds), tien(sum(_f(g.get("tien")) for g in ds)), ngay_dm(moc) + "/" + moc[:4], gio)]
-	dong += gom(ds, NHOM_VAO, KHAC_VAO)
+	dong += gom(ds, NHOM_VAO, KHAC_VAO) + ([cho] if cho else [])
 	return "Tiền vào tài khoản công ty chưa gắn chứng từ", dong
 
 
-def soan_ra(ds, gio=24, moc=MOC_NHAC):
+def soan_ra(ds, gio=24, moc=MOC_NHAC, hom_nay=""):
 	"""(tiêu đề, các dòng) tin tiền ra chưa có chứng từ; rỗng thì None."""
 	ds = [g for g in ds or [] if _f(g.get("tien")) > 0]
+	ds, cho = tach_toi_luc(ds, NHOM_RA, hom_nay)
 	if not ds:
 		return None
 	dong = ["%d khoản, tổng %s, ra khỏi tài khoản công ty từ %s, quá %d giờ chưa có chứng từ" % (
 		len(ds), tien(sum(_f(g.get("tien")) for g in ds)), ngay_dm(moc) + "/" + moc[:4], gio)]
-	dong += gom(ds, NHOM_RA, KHAC_RA)
+	# Khoản máy đã soạn thì chỉ còn một lần bấm: gom một dòng, không liệt kê lại từng nhóm.
+	san = [g for g in ds if g.get("may_soan")]
+	if san:
+		dong.append("Máy đã soạn sẵn %d khoản, %s. Kế toán mở Sao kê chưa có chứng từ, bấm Duyệt %d khoản máy soạn sẵn." % (
+			len(san), tien(sum(_f(g.get("tien")) for g in san)), len(san)))
+	dong += gom([g for g in ds if not g.get("may_soan")], NHOM_RA, KHAC_RA) + ([cho] if cho else [])
 	return "Tiền ra khỏi tài khoản công ty chưa có chứng từ", dong
 
 
@@ -282,7 +328,7 @@ def dong_man(g, chieu, tien_con, nhan_tk=None, tk_cho=None, bang_va=None, no_the
 		"mo_ta": re.sub(r"\s+", " ", str(g.get("mo_ta") or "")).strip(), "nhom": k, "ten_nhom": ten[k][0], "viec": ten[k][1],
 		"nhan_ngan_hang": nh[0], "tk": nh[1], "bank_account": g.get("tk") or "",
 		"but_toan_duoc": 1 if k in NHOM_BUT_TOAN and nh[1] else 0,
-		"doi_tac": "", "hinh_thuc": "", "may_soan": 0, "soan": [],
+		"doi_tac": "", "hinh_thuc": "", "may_soan": 0, "soan": [], "cach": "", "may_viec": "",
 		"nguon_tien": nguon_tien(g.get("mo_ta"), bang_va) if chieu == "vao" else ""}
 	# v925: khoản tiền ra đúng số Đến hạn của một kỳ sao kê thẻ là ngân hàng tự trừ nợ thẻ.
 	# no_the: {"ky": [...] (ky_tra_no_khop), "tk_the", "nhan_the", "je": [{"ma","tien","ngay"}]
@@ -354,7 +400,9 @@ def loc_man(ds, chieu="", nhom="", so_ngay=0, tu_khoa="", hom_nay=""):
 			dem_nhom[k] = {"ma": k, "ten": d["ten_nhom"], "so": 0}
 			thu_tu.append(k)
 		dem_nhom[k]["so"] += 1
-	rows = [d for d in theo_chieu if not nhom or d["nhom"] == nhom]
+	from vagabond.bo_loc_luu import khop_loc
+
+	rows = [d for d in theo_chieu if khop_loc(nhom, d["nhom"])]
 	rows.sort(key=lambda d: (-_f(d.get("tien")), str(d.get("name"))))
 	return {"rows": rows, "dem_chieu": dem_chieu,
 		"dem_nhom": sorted((dem_nhom[k] for k in thu_tu), key=lambda x: (x["ma"] == "khac", -x["so"], x["ten"])),

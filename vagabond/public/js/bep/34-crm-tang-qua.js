@@ -103,8 +103,7 @@ var TQ_MAU_TT_DOT = { 'Dang chay': '#15803d', 'Nhap': '#b45309', 'Da dong': '#64
 var tqLocTtDot = '';
 /* THUẦN: lọc đợt theo trạng thái; khoá '' giữ nguyên danh sách. Đợt thiếu trạng thái tính là Nháp như máy chủ. */
 function tqLocDot(ds, k) {
-  if (!k) return (ds || []).slice();
-  return (ds || []).filter(function (x) { return (x.trang_thai_dot || 'Nhap') === k; });
+  return (ds || []).filter(function (x) { return locKhop(k, x.trang_thai_dot || 'Nhap'); });
 }
 function tqChipTtDot(d) {
   var k = d.trang_thai_dot || 'Nhap';
@@ -124,7 +123,7 @@ async function scrTqDot() {
   }
   var dsGoc = kq.ds || [];
   var ds = tqLocDot(dsGoc, tqLocTtDot);
-  var chipTt = dsGoc.length ? '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' +
+  var chipTt = dsGoc.length ? '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Trạng thái', tap: tqLocTtDot, html: '<div class="chips">' +
     (kq.chip_tt || []).map(function (t) {
       return posChipNut('data-tqtt="' + h(t.k) + '"', h(t.ten) + ' <b>' + (t.so || 0) + '</b>', tqLocTtDot === t.k, false, TQ_MAU_TT_DOT[t.k]);
     }).join('') + '</div>' }]) + '</div>' : '';
@@ -262,7 +261,7 @@ function tqVeDs(kq) {
       '<div class="e3">Thử bỏ bớt bộ lọc, hoặc bấm chip Tất cả</div></div>';
 
   var b = frame(tq.ten_dot || 'Danh sách tặng quà',
-    '<div class="tqds" style="padding:10px 12px 0">' + locGon([{ ten: 'Trạng thái', html: chip }, { ten: 'Nhóm khách', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim + '<div style="padding-top:4px">' + than + '</div>',
+    '<div class="tqds" style="padding:10px 12px 0">' + locGon([{ ten: 'Trạng thái', tap: tq.loc === 'tat_ca' ? '' : tq.loc || '', html: chip }, { ten: 'Nhóm khách', tap: tq.nhom || '', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim + '<div style="padding-top:4px">' + than + '</div>',
     {
       fab: 1, onFab: function () { tq.form = null; go(scrTqSua); },
       /* Nut cong o goc phai mo tung phieu mot, nut nay them ca chuc nguoi
@@ -280,7 +279,8 @@ function tqVeDs(kq) {
       clearTimeout(hen);
       var v = o.value;
       /* Doi 400ms roi moi hoi may chu: go mot ten dai la muoi lan goi. */
-      hen = setTimeout(function () { tq.tim = v; scrTqDs(); }, 400);
+      tq.tim = v;
+      hen = setTimeout(scrTqDs, 400);
     };
   }
 
@@ -376,7 +376,7 @@ function tqNutDong(x) {
   if (tq.monMoi) return tqNutMonMoi(x);
   var conTang = !+x.huy && x.tt_tang !== 'Da tang';
   var len = conTang && !x.don_pancake && x.don_trang_thai !== 'Dang gui'
-    ? '<div class="tqnut"><button class="btn" data-tqlen="' + ma + '">🚚 Lên đơn Pancake</button></div>' : '';
+    ? '<div class="tqnut"><button class="btn" data-tqlen="' + ma + '">🚚 Lên đơn tặng</button></div>' : '';
   return len + '<div class="tqnut">' +
     '<button class="btn gh" data-tqsc="' + ma + '">📋 Sao chép đơn tặng</button>' +
     (conTang ? '<button class="btn gh" data-tqhuy="' + ma + '" data-ten="' + h(x.ten_khach || '') + '"' +
@@ -392,7 +392,7 @@ function tqNutMonMoi(x) {
   if (+x.huy) return '';
   var nhan = x.tt_lien_he === 'Chua lien he' ? '💬 Nhắn Zalo' : '💬 Nhắn lại Zalo';
   var nhac = x.tt_lien_he === 'Khach xac nhan' && !x.don_pancake
-    ? '<div data-tqban style="font-size:13px;color:#374151;margin-top:6px">Khách muốn mua: lên đơn bán ở Chat tư vấn khách, thẻ Tạo đơn.</div>' : '';
+    ? '<div data-tqban style="font-size:13px;color:#374151;margin-top:6px">Khách muốn mua: lên đơn bán ở Madeleine, thẻ Tạo đơn.</div>' : '';
   return '<div class="tqnut"><button class="btn" data-tqzl="' + ma + '">' + nhan + '</button></div>' + nhac;
 }
 
@@ -565,7 +565,7 @@ function tqVeForm(dm, p) {
 
   var mon = (p.mon || []).map(function (m, i) {
     return '<div class="tqmon">' + anhMon(m.anh) + '<span class="m1">' + h(m.ten_mon || m.mon || '') + '</span>' +
-      '<input class="vxq" data-sl="' + i + '" type="number" min="1" value="' + (m.so_luong || 1) + '">' +
+      '<input class="vxq" data-sl="' + i + '" type="text" data-oso="1" min="1" value="' + (m.so_luong || 1) + '">' +
       '<button class="vxx" data-xoamon="' + i + '">&times;</button></div>';
   }).join('');
 
@@ -662,17 +662,17 @@ function tqKhoiDon(p, moi) {
   var dau = '<div class="vxl" style="margin-top:18px">7. ĐƠN TẶNG</div>';
   if (tq.monMoi && !p.don_pancake) {
     return '<div class="vxl" style="margin-top:18px">7. ĐƠN</div>' +
-      '<div class="tqwarn" data-tqban>Đợt Món mới: khách mua, không phải quà tặng. Lên đơn bán ở Chat tư vấn khách, thẻ Tạo đơn.</div>';
+      '<div class="tqwarn" data-tqban>Đợt Món mới: khách mua, không phải quà tặng. Lên đơn bán ở Madeleine, thẻ Tạo đơn.</div>';
   }
   if (moi) return dau + '<div class="tqwarn">Lưu phiếu trước, rồi mở lại để lên đơn tặng.</div>';
   if (p.don_pancake) {
-    return dau + '<div class="tqok">Đã lên đơn ' + h(p.don_pancake) + ' trên Pancake' +
+    return dau + '<div class="tqok">Đã lên đơn ' + h(p.don_pancake) + ' trong ERP' +
       (p.don_luc ? ' lúc ' + h(String(p.don_luc).slice(11, 16)) + ' ngày ' + h(dmy(p.don_luc).slice(0, 5)) : '') +
       (p.ten_don_boi ? ', người lên đơn: ' + h(p.ten_don_boi) : '') +
       '. Bảng kiểm bánh đếm đơn này như đơn bán. Đơn về app thì hệ thống tự gắn Hàng tặng và gửi giám đốc duyệt.</div>';
   }
   if (p.don_trang_thai === 'Dang gui') {
-    return dau + '<div class="tqwarn">Lần gửi trước chưa rõ kết quả. Bấm nút dưới: hệ thống tìm đơn trên Pancake trước, không tạo đơn thứ hai.</div>' +
+    return dau + '<div class="tqwarn">Lần gửi trước chưa rõ kết quả. Bấm nút dưới: hệ thống tìm đơn trong sổ đơn trước, không tạo đơn thứ hai.</div>' +
       '<button class="vxb" id="tqLenDon" style="margin-top:8px">Kiểm lại và lên đơn tặng</button>';
   }
   var thieu = p.thieu_len_don || [];
@@ -691,13 +691,13 @@ async function tqLenDon(dm, p) {
      nhận đơn với dữ liệu của lần gửi đó; máy chủ tìm lại đơn, tìm không thấy thì gửi lại đúng bản đã lưu. */
   if (p.don_trang_thai === 'Dang gui') {
     var okKiem = await hoiCo('Kiểm lại đơn tặng',
-      'Hệ thống tìm đơn của phiếu này trên Pancake trước. Tìm không thấy mới gửi lại, theo đúng thông tin đã lưu lần trước.\n\n' +
+      'Hệ thống tìm đơn của phiếu này trong sổ đơn trước. Tìm không thấy mới gửi lại, theo đúng thông tin đã lưu lần trước.\n\n' +
       'Thay đổi chưa lưu trên màn này không được lưu trong lượt này.', 'Kiểm lại và lên đơn tặng');
     if (!okKiem) return;
     return tqGuiLenDon(p);
   }
   var ok = await hoiCo('Lên đơn tặng',
-    'Tạo đơn trên Pancake cho ' + (p.ten_khach || '') + '?\n\n' +
+    'Tạo đơn tặng cho ' + (p.ten_khach || '') + '?\n\n' +
     'Giao ' + (p.ngay_giao ? dmy(p.ngay_giao) : '') + ', ' + (p.khung_gio || '') +
     (p.nhan_tai_quay ? ', nhận tại quầy' : '') + '.\n\n' +
     'Phiếu được lưu lại trước khi lên đơn. Một phiếu chỉ lên một đơn.', 'Lên đơn tặng');
@@ -761,7 +761,7 @@ function tqMuc(so, ten) {
 function tqVeLenDon(dm, p) {
   var mon = (p.mon || []).map(function (m, i) {
     return '<div class="tqmon">' + anhMon(m.anh) + '<span class="m1">' + h(m.ten_mon || m.mon || '') + '</span>' +
-      '<input class="vxq" data-sl="' + i + '" type="number" min="1" value="' + (m.so_luong || 1) + '">' +
+      '<input class="vxq" data-sl="' + i + '" type="text" data-oso="1" min="1" value="' + (m.so_luong || 1) + '">' +
       '<button class="vxx" data-xoamon="' + i + '" aria-label="Bỏ món">&times;</button></div>';
   }).join('');
   var lc = p.loi_chuc_in || p.loi_chuc || '';
@@ -771,7 +771,7 @@ function tqVeLenDon(dm, p) {
     (p.sao_tu ? '<div class="tqok" style="margin-top:0">Chép từ phiếu ' + h(p.sao_tu) +
       ': quà, ngày giờ và lời chúc giữ nguyên. Chọn người nhận, địa chỉ rồi lên đơn.</div>' : '') +
     (daDon ? '<div class="tqok" style="margin-top:0">Phiếu đã lên đơn ' + h(p.don_pancake) +
-      ' trên Pancake. Cần đổi thì sửa thẳng trên đơn ở Pancake.</div>' : '') +
+      ' trong ERP. Cần đổi thì mở đơn ở màn Đơn hàng Madeleine.</div>' : '') +
 
     tqMuc(1, 'QUÀ TẶNG') +
     '<div id="tqDsMon">' + (mon || '<div class="vxl" style="margin:0 0 6px">Chưa chọn món nào</div>') + '</div>' +
@@ -818,7 +818,7 @@ function tqVeLenDon(dm, p) {
     '</div>';
 
   var nut = daDon ? '<button class="btn gh" id="tqVeDs">Về danh sách</button>'
-    : '<button class="btn" id="tqLenDonNgay">🚚 Lên đơn Pancake</button>' +
+    : '<button class="btn" id="tqLenDonNgay">🚚 Lên đơn tặng</button>' +
       '<button class="btn gh" id="tqLuuNhap" style="margin-top:9px">Lưu, lên đơn sau</button>';
 
   var b = frame('Lên đơn tặng', than, { footer: nut });
@@ -847,10 +847,10 @@ function tqThieuLenDon(p) {
 async function tqLenDonMan(p) {
   var t = tqThieuLenDon(p);
   if (t.length) return toast('Chưa lên đơn được, còn thiếu: ' + t.join(', ') + '.', 5600);
-  var ok = await hoiCo('Lên đơn Pancake',
-    'Tạo đơn tặng trên Pancake cho ' + (p.ten_khach || '') + '?\n\n' +
+  var ok = await hoiCo('Lên đơn tặng',
+    'Tạo đơn tặng cho ' + (p.ten_khach || '') + '?\n\n' +
     'Giao ' + dmy(p.ngay_giao) + ', ' + (p.khung_gio || '') + (p.nhan_tai_quay ? ', nhận tại quầy' : '') + '.\n\n' +
-    'Phiếu được lưu trước rồi mới lên đơn. Một phiếu chỉ lên một đơn.', 'Lên đơn Pancake');
+    'Phiếu được lưu trước rồi mới lên đơn. Một phiếu chỉ lên một đơn.', 'Lên đơn tặng');
   if (!ok) return;
   if (!(await tqLuu(p, 0, 1))) return;
   return tqGuiLenDon(p);
@@ -858,7 +858,7 @@ async function tqLenDonMan(p) {
 
 async function tqLuuNhapMan(p) {
   if (!(await tqLuu(p, 0, 1))) return;
-  toast('Đã lưu phiếu. Lên đơn sau bằng nút Lên đơn Pancake trên danh sách.', 4200);
+  toast('Đã lưu phiếu. Lên đơn sau bằng nút Lên đơn tặng trên danh sách.', 4200);
   tq.cheDo = '';
   reset(scrTqDs);
 }
@@ -890,7 +890,7 @@ async function tqSaoChep(ma) {
 async function tqHuyTang(ma, ten, don) {
   var ly = await hoiChu('Huỷ tặng',
     'Huỷ phiếu tặng quà cho <b>' + h(ten || ma) + '</b>.' +
-    (don ? ' Đơn <b>' + h(don) + '</b> trên Pancake cũng được huỷ theo.' : '') +
+    (don ? ' Đơn <b>' + h(don) + '</b> cũng được huỷ theo.' : '') +
     ' Ghi lý do huỷ:', '', { nut: 'Huỷ tặng', goi_y: 'Khách đi nước ngoài, khách từ chối quà...' });
   if (ly == null) return;
   busy(1);
@@ -1288,7 +1288,7 @@ function tqVeThemLoat(kq) {
   var ds = kq.ds || [];
   var soChon = Object.keys(tqb.chon).length;
 
-  var chipHang = '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Hạng khách', html: '<div class="chips">' +
+  var chipHang = '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Hạng khách', tap: tqb.hang || '', html: '<div class="chips">' +
     '<span class="chip' + (tqb.hang ? '' : ' on') + '" data-hg="">Mọi hạng</span>' +
     (kq.hang || []).map(function (x) {
       return '<span class="chip' + (tqb.hang === x ? ' on' : '') + '" data-hg="' + h(x) + '">' +
@@ -1331,7 +1331,8 @@ function tqVeThemLoat(kq) {
     o.oninput = function () {
       clearTimeout(hen);
       var v = o.value;
-      hen = setTimeout(function () { tqb.tim = v; scrTqThemLoat(); }, 400);
+      tqb.tim = v;
+      hen = setTimeout(scrTqThemLoat, 400);
     };
   }
 

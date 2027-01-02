@@ -57,7 +57,7 @@ def _vong_doi():
 		url = op.tao_gd(ma, k)["url"]
 	finally:
 		frappe.set_user(truoc)
-	dung("chuyển sang cổng OnePay", url.startswith("https://mtf.onepay.vn/paygate/vpcpay.op?"))
+	dung("chuyển sang cổng OnePay, chỉ nhận thẻ (v1258)", url.startswith("https://mtf.onepay.vn/paygate/vpcpay.op?") and "vpc_CardList=INTERNATIONAL" in url)
 	nk = op.doc_nhat_ky(frappe.db.get_value("Sales Order", so.name, "vgb_onepay_gd"))
 	la("một giao dịch chờ trên phiếu đặt, đúng số", [(g["trang_thai"], flt(g["so_tien"])) for g in nk], [("cho", tong)])
 	gd = nk[0]["ma"]

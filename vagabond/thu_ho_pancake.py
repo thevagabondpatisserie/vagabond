@@ -126,7 +126,7 @@ def _doc_don(pid):
 		o = _doc_don_pancake(c, k, pid)
 	except Exception as e:
 		frappe.log_error(title="thu_ho_pancake: đọc đơn %s" % pid, message=str(e).replace(k or "\0", "***"))
-		frappe.throw("Chưa đọc được đơn %s trên Pancake. Chờ một phút rồi bấm Tải lại." % pid)
+		frappe.throw("Chưa đọc được đơn %s trong sổ đơn. Chờ một phút rồi bấm Tải lại." % pid)
 	if str((o or {}).get("id") or "").upper() != pid:
 		frappe.throw("Không tìm thấy đơn %s." % pid)
 	return o
@@ -177,7 +177,7 @@ def dong_man(khoang, ma=""):
 			ds = _keo_don(c, k, *_khoang(khoang))
 	except Exception as e:
 		frappe.log_error(title="thu_ho_pancake: danh sách", message=str(e).replace(k or "\0", "***"))
-		return [], ("Không tìm thấy đơn %s trên Pancake." % ma) if ma else "Pancake chưa trả dữ liệu, màn chỉ có đơn web. Bấm Tải lại sau một phút."
+		return [], ("Không tìm thấy đơn %s trong sổ đơn." % ma) if ma else "Sổ đơn chưa trả dữ liệu, màn chỉ có đơn web. Bấm Tải lại sau một phút."
 	theo = {str(o.get("id")).upper(): o for o in ds if o.get("id")}
 	if not theo:
 		return [], ""

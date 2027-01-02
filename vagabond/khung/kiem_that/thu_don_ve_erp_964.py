@@ -115,6 +115,54 @@ def _vong_doi():
 		la("huỷ đơn còn nháp: giữ dấu vết", frappe.db.get_value("Sales Order", ten, "docstatus"), 2)
 
 
+@ca("v1134 đơn còn nháp sửa vào hôm sau: phiếu đặt nhận số mới, hạn thanh toán lập lại, vẫn một phiếu, xác nhận thì ghi sổ được")
+def _sua_hom_sau():
+	ma, pid = _mon(None), "THU1134-" + frappe.generate_hash(length=10)
+	qua = str(add_days(today(), -1))
+	with _Canh(ma):
+		_lam(_don(pid, ma))
+		so = _phieu(pid)
+		frappe.db.set_value("Sales Order", so.name, "transaction_date", qua)
+		frappe.db.sql("update `tabPayment Schedule` set due_date=%s where parent=%s and parenttype='Sales Order'", (qua, so.name))
+		dung("phiếu hôm qua có lịch thanh toán", len(_phieu(pid).payment_schedule) == 1)
+		_lam(_don(pid, ma, sl=5))
+		moi = _phieu(pid)
+		la("cùng phiếu, nhận số mới, hạn không còn ở hôm qua", (moi.name, flt(moi.items[0].qty), str(moi.transaction_date),
+			[str(r.due_date) >= today() for r in moi.payment_schedule], frappe.db.count("Sales Order", {"vgb_pc_id": pid})),
+			(so.name, 5.0, today(), [True], 1))
+		la("lịch thanh toán đúng tổng phiếu", sum(flt(r.payment_amount) for r in moi.payment_schedule), flt(moi.rounded_total) or flt(moi.grand_total))
+		_lam(_don(pid, ma, sl=5, tt=1))
+		la("xác nhận thì ghi sổ", _phieu(pid).docstatus, 1)
+
+
+@ca("v1326 đơn còn nháp đổi số điện thoại sang khách khác: phiếu đặt nhận khách mới, bỏ người liên hệ của khách cũ, nhận món mới, vẫn một phiếu")
+def _doi_khach():
+	ma, pid = _mon(None), "THU1326-" + frappe.generate_hash(length=10)
+
+	def co_lien_he():
+		kh = _khach()
+		d = frappe.get_doc({"doctype": "Contact", "first_name": "Kiểm 1326 " + frappe.generate_hash(length=6), "is_primary_contact": 1,
+			"links": [{"link_doctype": "Customer", "link_name": kh}]})
+		d.flags.ignore_permissions = True
+		d.insert(ignore_permissions=True)
+		return kh, d.name
+
+	(cu, lh_cu), (moi, lh_moi) = co_lien_he(), co_lien_he()
+	with _Canh(ma):
+		with patch("vagabond.nhap_khach.khach_cho_don", lambda *a: cu):
+			_lam(_don(pid, ma))
+		so = _phieu(pid)
+		la("phiếu đầu mang người liên hệ của khách cũ", (so.customer, so.contact_person, so.docstatus), (cu, lh_cu, 0))
+		o = dict(_don(pid, ma, sl=3), bill_phone_number="0900001326")
+		with patch("vagabond.nhap_khach.khach_cho_don", lambda *a: moi):
+			_lam(o)
+			s2 = _phieu(pid)
+			la("cùng phiếu, khách mới, liên hệ mới, món mới", (s2.name, s2.customer, s2.contact_person, flt(s2.items[0].qty),
+				frappe.db.count("Sales Order", {"vgb_pc_id": pid})), (so.name, moi, lh_moi, 3.0, 1))
+			_lam(dict(o, status=1))
+		la("xác nhận thì ghi sổ được", _phieu(pid).docstatus, 1)
+
+
 def _chia_theo_so(ma, ngay, a, b, dau):
 	"""Codex #948: đơn a cần 5, đơn b cần 4, danh sách gợi ý có cả hai."""
 	ds = {_phieu(a).name: [ma], _phieu(b).name: [ma]}
@@ -195,6 +243,9 @@ def _noi_ycsx():
 		rows = [{"pancake_id": a, "tt": "cho_giao"}, {"pancake_id": b, "tt": "cho_giao"}, {"pancake_id": "KHONG-CO", "tt": "cho_giao"}]
 		D.gan_vao_dong(rows)
 		la("màn", [(r.get("so"), r.get("ycsx")) for r in rows], [(moi.name, "doi"), (_phieu(b).name, "chua"), (None, None)])
+		rows = [{"pancake_id": a, "tt": "cho_giao", "tien": 1}, {"pancake_id": b, "tt": "cho_giao", "tien": None}, {"pancake_id": "KHONG-CO", "tien": 7}]
+		D.gan_vao_dong(rows)
+		la("tiền trên màn theo phiếu đặt mới nhất, nguồn không ghi tiền thì để trống", [r["tien"] for r in rows], [flt(moi.grand_total), None, 7])
 		la("gợi ý chỉ còn phần thêm", D.goi_y_cho(ngay, set())[0][0]["can"], 3 + 4)
 		khong_nem("đã báo bếp", lambda: D.da_bao_bep(moi.name))
 		la("chốt lại", dau(a), (mr.name, 5.0))

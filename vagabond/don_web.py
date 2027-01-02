@@ -66,7 +66,7 @@ TRANG_THAI_CON_HIEU_LUC = ("Dang gui", "Da nhan", "Cho doi soat", "Da ghi so")
 PHUT_CHONG_TRUNG = 15
 NGUONG_MIEN_PHI_MAC_DINH = 1000000
 PHUT_BAO_SALES = 30
-URL_TRANG = "https://order.thevagabondpatisserie.com/banh"
+URL_TRANG = "https://thevagabondpatisserie.com/"
 
 RE_NONCE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 RE_TOKEN = re.compile(r"^[A-Za-z0-9_-]{43}$")
@@ -184,7 +184,7 @@ def tinh_tien_banh(hang, gia):
 	return tong, thieu
 
 
-def quyet_phi_giao(tien_banh, nguong, tu_lay, bao_phi):
+def quyet_phi_giao(tien_banh, nguong, tu_lay, bao_phi, du_hop=False):
 	"""Phí khách trả và phí tiệm chịu cho một đơn. THUẦN.
 
 	Bốn trạng thái, đúng như đã chốt ở mục 4 của #367:
@@ -195,6 +195,7 @@ def quyet_phi_giao(tien_banh, nguong, tu_lay, bao_phi):
 
 	Ngưỡng trống hoặc 0 là tắt miễn phí. Đủ ngưỡng mà Ahamove lỗi thì khách
 	vẫn trả 0 (điều đó chắc chắn), chỉ phần tiệm chịu là chưa rõ.
+	du_hop: đơn đủ số hộp theo mùa được miễn phí giao (mien_phi_km.xet_hop), cùng luật bán kính.
 	"""
 	try:
 		nguong = int(float(nguong or 0))
@@ -213,7 +214,7 @@ def quyet_phi_giao(tien_banh, nguong, tu_lay, bao_phi):
 			phi = None
 	# v675: đủ ngưỡng tiền nhưng ngoài bán kính miễn phí thì trả phí như đơn thường.
 	# Cờ ngoai_km_mien_phi do cửa tạo đơn gắn vào báo phí (mien_phi_km.gan_co).
-	if nguong > 0 and tien_banh >= nguong and not (bao_phi or {}).get("ngoai_km_mien_phi"):
+	if (du_hop or (nguong > 0 and tien_banh >= nguong)) and not (bao_phi or {}).get("ngoai_km_mien_phi"):
 		return {"phi_khach": 0, "phi_ahamove": phi, "tiem_chiu": phi or 0, "mien_phi": True, "trang_thai": "mien_phi"}
 	if phi:
 		return {"phi_khach": phi, "phi_ahamove": phi, "tiem_chiu": 0, "mien_phi": False, "trang_thai": "chinh_xac"}
@@ -326,11 +327,11 @@ def tom_tat_bien_nhan(ban_ghi, snapshot):
 			("Quầy %s nhận đơn ngay khi tiền về và báo giờ xong. Quầy hết món thì The Vagabond hoàn tiền cho quý khách."
 				% ((snap.get("weborder") or {}).get("ten_diem") or "")).replace("Quầy  ", "Quầy ")
 			if snap.get("weborder") and tt != "Da huy" else
-			"Tiệm đã nhận yêu cầu, Sales sẽ gọi xác nhận trong ít phút. Không cần đặt lại."
+			"The Vagabond đã nhận yêu cầu, Sales sẽ gọi xác nhận trong ít phút. Không cần đặt lại."
 			if cho else (
-				"Đơn này đã được huỷ. Anh chị cần đặt lại thì nhắn tiệm qua Zalo hoặc Messenger bên dưới."
+				"Đơn này đã được huỷ. Nếu cần đặt lại, Quý khách vui lòng nhắn The Vagabond qua Zalo hoặc Messenger bên dưới."
 				if tt == "Da huy" else
-				"Tiệm đã nhận đơn. Sales sẽ gọi xác nhận trong ít phút."
+				"The Vagabond đã nhận đơn. Sales sẽ gọi xác nhận trong ít phút."
 			)
 		),
 		"ten": viet_tat_ten((snap.get("nguoi_dat") or {}).get("ho_ten")),
@@ -486,11 +487,11 @@ def soan_tin_sales(ban_ghi, url=""):
 	"""Tin cho nhóm Sales (Zalo từ v597) khi một đơn web quá 30 phút chưa ghép được."""
 	b = ban_ghi or {}
 	dong = [
-		"ĐƠN WEB CHƯA VÀO PANCAKE: %s" % (b.get("name") or ""),
+		"ĐƠN WEB CHƯA VÀO SỔ ĐƠN: %s" % (b.get("name") or ""),
 		"Khách %s, điện thoại %s." % (b.get("ho_ten") or "không tên", b.get("dien_thoai") or "không có"),
 		# v613: tin đơn hàng không hiện tiền (anh Việt 27/10/2026).
 		"Nhận %s." % (" ".join(x for x in khung_gio(b.get("ngay_nhan")) if x) or "chưa rõ"),
-		"Máy chưa tìm thấy đơn này bên Pancake sau %d phút. Sales gọi khách xác nhận, tạo đơn tay nếu cần, rồi điền mã đơn Pancake vào bản ghi." % PHUT_BAO_SALES,
+		"Máy chưa tìm thấy đơn này trong sổ đơn sau %d phút. Sales gọi khách xác nhận, tạo đơn tay nếu cần, rồi điền mã đơn vào bản ghi." % PHUT_BAO_SALES,
 	]
 	if url:
 		dong.append(url)
@@ -665,6 +666,8 @@ def cau_hinh_web():
 		"mien_phi_tu": nguong_mien_phi(),
 		# v675: miễn phí giao chỉ trong bán kính này (km), 0 là không giới hạn.
 		"mien_phi_km": mien_phi_km.doc(),
+		# 28/12/2026: mức riêng theo số hộp của mùa đang bán (hộp Tết từ 5 hộp).
+		"mien_phi_hop": mien_phi_km.hop_dang_ap(),
 		"lien_he": lien_he(),
 		"phap_nhan": PHAP_NHAN,
 		"chinh_sach": noi_dung_web.chinh_sach_dang_hien(),
@@ -772,7 +775,8 @@ def luu_hoa_don_cong_ty(ban_ghi):
 		return
 	snap = json.loads(ban_ghi.snapshot or "{}")
 	hd = snap.get("hoa_don") or None
-	if not hd or not _chu_so(hd.get("tax_code")):
+	# v1121: đơn vị không có mã số thuế thì chỉ cần tên.
+	if not hd or not (_chu_so(hd.get("tax_code")) or (hd.get("name") or "").strip()):
 		return
 	ma_don = str(ban_ghi.pancake_display_id)
 	ten = frappe.db.get_value("Vagabond Hoa Don", {"ma_don": ma_don}, "name")
@@ -1011,12 +1015,22 @@ def bien_nhan_theo_token(token):
 		return None
 	ds = frappe.get_all(DOCTYPE, filters={"token_hash": bam(token)},
 		fields=["name", "trang_thai", "tien_banh", "trang_thai_phi", "snapshot", "thanh_toan",
-			"event_id_gui_don", "creation", "fbp", "fbc", "dien_thoai"],
+			"event_id_gui_don", "creation", "fbp", "fbc", "dien_thoai", "pancake_id"],
 		limit_page_length=1, ignore_permissions=True)
 	if not ds:
 		return None
 	b = ds[0]
 	snap = json.loads(b.get("snapshot") or "{}")
+	# v1357: khách đổi cửa hàng lấy bánh thì biên nhận ghi nơi mới; đọc hỏng thì giữ ảnh chụp, không mất biên nhận.
+	try:
+		from vagabond import don_erp
+
+		snap = don_erp.diem_lay_moi(b.get("pancake_id"), snap)
+	except Exception:
+		try:
+			frappe.log_error(frappe.get_traceback(), "Biên nhận: đọc cửa hàng lấy bánh")
+		except Exception:
+			pass
 	tt = tom_tat_bien_nhan(b, snap)
 	# v638: khối thanh toán đầy đủ (ô thu online, mã QR, khoá trang thẻ). Đọc
 	# riêng: ô mới chưa dựng (trước migrate) hay cấu hình hỏng không được làm
@@ -1034,7 +1048,7 @@ def bien_nhan_theo_token(token):
 			pass
 	# v684: ảnh món cho thẻ ĐƠN HÀNG; đọc hỏng thì chỉ mất ảnh, không mất biên nhận.
 	try:
-		tt["anh"] = anh_mon_bien_nhan([x.get("ma") for x in tt.get("dong") or [] if x.get("loai") == "banh"])
+		tt["anh"] = anh_mon_bien_nhan(bien_nhan_web.ma_can_anh(tt.get("dong")))
 	except Exception:
 		tt["anh"] = {}
 	return {
@@ -1229,6 +1243,9 @@ def _doi_soat_mot(r, dons, gan):
 		d.save(ignore_permissions=True)
 		gan.update([d.pancake_id, d.pancake_display_id])
 		frappe.db.commit()
+		from vagabond import tk_rieng
+
+		tk_rieng.cap_don_web(d)
 		return
 	if can_bao_sales(r, now_datetime()):
 		_bao_sales(r)
@@ -1255,7 +1272,7 @@ def _bao_cau_hinh_thieu(tieu_de, noi_dung):
 def _bao_thieu_webhook(r):
 	"""Báo chưa có nhóm Zalo nhận tin đơn web (giãn 6 giờ)."""
 	return _bao_cau_hinh_thieu(TIEU_DE_THIEU_WEBHOOK,
-		"Chua co nhom Zalo nao nhan chu de Don web, nen don web qua %d phut chua vao Pancake "
+		"Chua co nhom Zalo nao nhan chu de Don web, nen don web qua %d phut chua vao so don "
 		"khong bao duoc nhom Sales (vi du ban ghi %s). Vao Cai dat loi > Thong bao, gan nhom Sales "
 		"nhan chu de Don web; nhip 5 phut sau se bao cac ban ghi con treo." % (PHUT_BAO_SALES, (r or {}).get("name") or ""))
 
@@ -1294,7 +1311,7 @@ def kiem_ban_ghi(doc):
 				frappe.throw("Ô %s do máy ghi lúc khách gửi đơn, không sửa tay được. Ghi ghi chú vào ô Lý do." % doc.meta.get_label(o))
 	if not chuyen_hop_le(cu.trang_thai, doc.trang_thai, doc.pancake_display_id, may):
 		frappe.throw(
-			"Không chuyển được từ %s sang %s. Đơn chờ đối soát: điền Mã đơn Pancake rồi chọn Đã nhận; "
+			"Không chuyển được từ %s sang %s. Đơn chờ đối soát: điền Mã đơn rồi chọn Đã nhận; "
 			"đơn không làm nữa: chọn Đã huỷ." % (NHAN_TRANG_THAI.get(cu.trang_thai), NHAN_TRANG_THAI.get(doc.trang_thai)))
 
 

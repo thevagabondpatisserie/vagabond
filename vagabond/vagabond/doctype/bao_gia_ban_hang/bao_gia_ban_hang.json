@@ -13,6 +13,7 @@
   "ten_mau",
   "song_ngu",
   "ngay_bao_gia",
+  "ngay_giao",
   "hieu_luc_ngay",
   "hieu_luc_den",
   "cb1",
@@ -36,8 +37,10 @@
   "phi_giao",
   "cb3",
   "thue_pt",
+  "thue_goc",
   "kieu_thue",
   "thue_phi_giao_pt",
+  "thue_phi_goc",
   "thue_tien",
   "gia_da_gom_vat",
   "tong_cong",
@@ -117,6 +120,12 @@
    "fieldname": "ngay_bao_gia",
    "fieldtype": "Date",
    "label": "Ngay bao gia"
+  },
+  {
+   "fieldname": "ngay_giao",
+   "fieldtype": "Date",
+   "label": "Ngày giao bánh",
+   "description": "Máy tính thuế GTGT theo ngày này: 8% đến hết hạn giảm thuế, sau đó 10%."
   },
   {
    "fieldname": "hieu_luc_ngay",
@@ -241,6 +250,14 @@
    "default": "8"
   },
   {
+   "fieldname": "thue_goc",
+   "label": "Mức thuế trước khi đổi theo ngày",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "read_only": 1,
+   "default": "0"
+  },
+  {
    "fieldname": "kieu_thue",
    "fieldtype": "Select",
    "label": "Cách tính thuế",
@@ -251,6 +268,14 @@
    "fieldname": "thue_phi_giao_pt",
    "fieldtype": "Percent",
    "label": "VAT phí giao %",
+   "default": "0"
+  },
+  {
+   "fieldname": "thue_phi_goc",
+   "label": "Mức thuế phí giao trước khi đổi theo ngày",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "read_only": 1,
    "default": "0"
   },
   {
@@ -435,7 +460,7 @@
   }
  ],
  "links": [],
- "modified": "2026-08-19 12:20:00.000000",
+ "modified": "2026-12-25 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Bao Gia Ban Hang",

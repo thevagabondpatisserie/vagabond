@@ -47,6 +47,7 @@ Ngoại lệ được giữ tên người: tên người lập, người duyệt
 - Chữ gửi khách không ghi "anh/chị" chung chung. Biết tên thì gọi theo tên; không có tên thì dùng "Quý khách".
 - Không dùng chữ "shipper". Người của tiệm là "nhân viên giao hàng", người của hãng là "tài xế".
 - `cong_cu/chot_chan.py` (C12) báo đỏ khi dòng mới có "anh chị" hay "shipper" trong chữ hiện ra. Tên chức vụ Shipper trên site thì ghi "gói Shipper", "chức vụ Shipper".
+- Chữ trên trang khách viết trang trọng, kiểu hành chính (anh Việt 27/12/2026): dùng "The Vagabond" thay "tiệm", "Quý khách vui lòng...", "Trân trọng cảm ơn Quý khách". Không viết "giúp tiệm", "ngay", "nha", "nhé", "là xong", "ngon miệng". Câu ngắn xuống dòng ở cụm có nghĩa, không cắt đôi từ ghép. Áp cả cho chữ mặc định của tin máy gửi khách trong chat (anh chọn đổi cả 13 tin 27/12/2026). Anh nhắc lại 31/12/2026: "tất cả không dùng chữ tiệm mà dùng The Vagabond", áp cho mọi trang, thư, tin khách đọc; chỉ giữ tên loại hình "tiệm bánh ngọt" trong mô tả trên Google. Máy chặn: `thu_chu_the_vagabond_1283`.
 - Tin việc nội bộ gửi đúng người; đường dẫn trong tin mở thẳng đúng phiếu, không mở màn chung.
 
 ### B2. Thứ tự chọn chữ
@@ -77,6 +78,8 @@ Cùng một việc mà mỗi màn gọi một kiểu thì người dùng nghĩ l
 | Huỷ chứng từ | Huỷ phiếu đã ghi sổ (ERPNext Cancel) | Xoá |
 | Xoá | Chỉ cho phiếu nháp hoặc một dòng chưa lưu | Huỷ |
 | Hàng có vấn đề | Hàng nhận về móp, thiếu, sai, đóng chung (anh Việt 24/12/2026: "Hàng hoá có vấn đề gì không?") | Vướng |
+| Chép size và giá của món này | Nút chép size, giá của món đang bán xuống phiếu đang lập (anh Việt 31/12/2026 hỏi "Lấy có nghĩa là sao?") | Lấy |
+| Phân công giao hàng | Nút chọn nhân viên giao hàng cho một đơn (anh Việt 27/12/2026: chữ Phân công một mình chưa rõ nghĩa) | Phân công |
 
 MISA dùng cặp **Ghi sổ / Bỏ ghi**, Odoo dùng **Vào sổ**. App mình đã dùng **Ghi sổ** ở hơn 100 chỗ, giữ nguyên.
 
@@ -133,6 +136,8 @@ Cột "Odoo" là chữ trong bản dịch tiếng Việt chính thức của Odo
 | Settings | Cài đặt | Thiết lập | **Cài đặt** |
 | Attachment | Tệp đính kèm | Tệp đính kèm | **Ảnh chứng từ** (khi là ảnh), **Tệp đính kèm** |
 
+Tên nguyên liệu, bán thành phẩm dịch theo một chữ cho cả hệ (anh Việt 27/12/2026): **raspberry là "phúc bồn tử"**, không dùng "mâm xôi"; **blackberry là "mâm xôi đen"**. Trái cây đông lạnh nguyên trái ghi IQF, trái cây nghiền nhuyễn ghi Puree (anh Việt 27/12/2026). Tên mã nguyên vật liệu (NVLT) ghi song ngữ theo khuôn 'tên Việt, tên Anh', không kèm hãng, đơn vị (anh Việt 27/12/2026). Tên mã mới hay sửa tên phải theo bảng này.
+
 Chữ tiếng Anh đã thành tên riêng thì giữ: Pancake, Ahamove, OnePay, m-invoice, Zalo, Desk.
 
 Không dùng tiếng lóng nội bộ trên app: "bên Next" ghi thành "trên Desk"; "Bank Account" ghi thành "tài khoản ngân hàng".
@@ -154,7 +159,7 @@ Khuôn ba vế, tối đa hai câu:
 
 Giữ như AGENTS 2b.14: tiền có dấu chấm nghìn và chữ đ (120.000 đ), ngày dd/mm, giờ HH:MM, khối lượng qua hàm chung. Không dấu gạch dài.
 
-Số trong Ô GÕ cũng phải có dấu chấm hàng nghìn như chữ bên cạnh (24.000), dấu phẩy là số lẻ (7,5), máy tự chấm khi gõ (anh Việt 23/12/2026). Ô tiền khai `class="tien"`; ô số lượng khai `data-sl="1"`, vẽ bằng `slChuoi()`, đọc bằng `slDoc()`.
+Số trong Ô GÕ cũng phải có dấu chấm hàng nghìn như chữ bên cạnh (24.000), dấu phẩy là số lẻ (7,5), máy tự chấm khi gõ (anh Việt 23/12/2026). Từ v1087 (anh Việt 27/12/2026: "số thì luôn luôn phải có dấu ngăn cách ở mọi ô điền") việc này nằm ở lõi app: ô có số lẻ khai `data-oso="1"`, ô tiền và số đếm khai `data-oso="tien"`, màn đọc và gán `value` như số thường. Dãy chữ số không phải con số (điện thoại, mã, số tài khoản, mã số thuế, năm) khai `data-khong-ngan="lý do"`. Ô cũ khai `class="tien"` hoặc `data-sl` vẫn chạy. Ca `thu_o_so_1085` chặn ô số chưa khai. Hỏi một con số thì dùng ô số một dòng, gõ ngay trên dòng món nếu được, không mở hộp văn bản nhiều dòng (28/12/2026, ca `thu_hoi_so_1136`).
 
 ---
 

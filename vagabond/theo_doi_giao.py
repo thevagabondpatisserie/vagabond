@@ -26,6 +26,8 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import flt, get_datetime, now_datetime
 
+from vagabond import hoi_truoc_giao_thuan as H
+from vagabond import link_chuyen
 from vagabond import theo_doi_giao_thuan as T
 
 DT = "Van Don"
@@ -33,7 +35,7 @@ KHOA_VI_TRI = "vgb_vi_tri_giao"
 GIAY_GIU_VI_TRI = 30 * 60
 TRUONG = ["name", "trang_thai", "kenh", "ma_don", "ngay_giao", "gio_giao", "gio_du_kien", "dia_chi",
 	"lat", "lng", "roi_bep_luc", "giao_luc", "anh_giao", "tracking_url", "creation", "shipper",
-	"ma_theo_doi", "thu_tu"]
+	"ma_theo_doi", "thu_tu", "tag_gio", "booking_id", "la_dieu_chuyen", "diem_pickup", "don_si", "don_event", "cach_nhan"] + list(H.O_DOC)
 
 
 # ---------------------------------------------------------------- mã và link
@@ -61,7 +63,11 @@ def link_cua(doc):
 	"""Link gửi khách. Đơn khách tự lấy, điều chuyển nội bộ thì không có link."""
 	if doc.get("la_dieu_chuyen") or doc.get("diem_pickup") or doc.get("kenh") == "Khách tự lấy":
 		return ""
-	return T.link(ma_cua(doc))
+	ma = ma_cua(doc)
+	# v1085 (anh Việt 27/12/2026): đơn lên từ chat chỉ dùng MỘT link cho mọi việc.
+	from vagabond import trang_don
+
+	return trang_don.link_giao_cua(doc) or T.link(ma)
 
 
 def _kiem_quyen():
@@ -94,6 +100,9 @@ def _bat_dau(doc, toi, luc):
 		return 0
 	if not doc.shipper:
 		doc.shipper = toi
+		from vagabond.van_don import chup_gan
+
+		chup_gan(doc)
 	doc.trang_thai = "Đang giao"
 	doc.roi_bep_luc = luc
 	doc.flags.ignore_permissions = True
@@ -217,7 +226,12 @@ def du_lieu(ma):
 			ke_tiep = T.la_diem_ke_tiep(vd.name, _dang_cho(vd.shipper))
 			if ke_tiep:
 				vi_tri = _vi_tri(vd.shipper)
-	return T.dung_trang(dict(vd), [dict(m) for m in mon], now_datetime(), ten, vi_tri, ke_tiep)
+	elif vd.trang_thai == "Đang giao" and vd.tracking_url:
+		vi_tri = link_chuyen.vi_tri(vd.tracking_url)
+	d = T.dung_trang(dict(vd), [dict(m) for m in mon], now_datetime(), ten, vi_tri, ke_tiep)
+	if not d.get("het_han"):
+		d["xn"] = H.khoi_trang(vd, now_datetime())
+	return d
 
 
 @frappe.whitelist(allow_guest=True)
@@ -237,7 +251,8 @@ def _doc_mau():
 def dung_html(d, ma):
 	"""Ghép dữ liệu vào mẫu trang. JSON nhúng chặn "</" để không thoát khỏi thẻ script."""
 	js = json.dumps(d, ensure_ascii=False, default=str).replace("</", "<\\/")
-	return _doc_mau().replace("__DU_LIEU__", js).replace("__MA__", ma)
+	from vagabond import xem_truoc_link
+	return xem_truoc_link.chen(_doc_mau(), "giao_hang").replace("__DU_LIEU__", js).replace("__MA__", ma)
 
 
 def _anh_giao(ma):

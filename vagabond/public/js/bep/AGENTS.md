@@ -51,6 +51,15 @@ trình biên tập web) chuyển sang Vue 3, mã ở `vagabond/public/web_vue/`:
 - Bản Vue chạy song song ở `/web_moi/...` tới đêm tráo; trang cũ vẫn là trang
   khách dùng cho tới khi anh Việt duyệt tráo.
 
+## Ô đang gõ không được bị thay (v1048, anh Việt 25/12/2026)
+
+Màn vẽ lại lúc người dùng đang gõ mà thay ô bằng ô mới rồi `focus()` lại thì gõ telex trên
+điện thoại đứt chữ, bàn phím giật. `frame()` đã tự giữ ô đang gõ; ô phải có `id` hoặc một
+thuộc tính `data-` riêng. Khối con tự vẽ thì dùng `vgbVeGiuO(khối, html)` thay cho
+`khối.innerHTML = html`, hoặc chỉ vẽ lại phần danh sách. Không tự `focus()` và
+`setSelectionRange()` sau khi vẽ. Canh bằng `thu_o_go_giu_1048.py` và
+`cong_cu/ui_b/kich_ban_1048_go_telex.cjs`.
+
 ---
 
 ## 2b. Nguyên tắc thiết kế màn hình app, bắt buộc (anh Việt duyệt 03/09/2026)
@@ -83,6 +92,26 @@ chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc c
    cho màn theo dõi việc nhiều bước, không gắn cho đủ. Ngoại lệ bỏ ba bộ
    lọc chỉ cho sheet chọn dưới 8 lựa chọn; ghi lý do trong bàn giao. Tránh
    lặp cùng ý ở chip, tiêu đề và dòng phụ.
+   Đang lọc thì đầu hàng có nút Bỏ lọc (dấu X) tắt hết một lần, và ô tìm có
+   chữ thì có dấu X ở cuối ô (anh Việt chốt 28/12/2026, v1163). Hàng chip tự
+   vẽ nút này, màn không tự vẽ thêm. Màn giữ nhiều biến lọc thì khai
+   `bo: 'tên'` rồi tự nghe `[data-tên]`. Ô tìm chỉ nghe phím Enter phải khai
+   `data-tim-enter="1"`; ô tra cứu mà chữ gợi ý không có chữ Tìm phải khai
+   `data-otim="1"`. Chip đứng riêng dùng để MỞ RỘNG danh sách (Xem cả bản cũ)
+   khai `data-mo-rong="1"` để nút không coi là đang lọc. Bộ lọc nằm NGOÀI hàng
+   chip (ô số tiền, khoảng số, ô bước bấm để lọc) khai `data-oloc` và màn khai
+   `boHien` khi nó đang lọc. Ca kiểm `thu_bo_loc_1163.py` canh.
+   Kiểu Pancake (anh Việt chọn 28/12/2026, v1168): chip đang lọc có dấu X riêng
+   và chip Đã lưu do hàng chip tự vẽ. Bộ lọc mới từ ba lựa chọn trở lên phải
+   cho chọn nhiều, loại trừ: khai `nhieu: 1` trong dsCongCu, hoặc
+   `tap: <giá trị đang chọn>` cho hàng chip tự vẽ trong locGon. Giá trị là
+   'a|b' hoặc '!a|b', so bằng `locKhop(v, x)`, không so `===`; mục là một
+   điều kiện (trễ hạn, đang mở) thì `locQua(v, hàm)`. Máy chủ dùng
+   `vagabond/bo_loc_thuan.py`: `khop_loc`, `qua`, `dieu_kien` (get_all),
+   `dk_sql` (SQL viết tay, giữ dòng để trống khi loại trừ). Bộ lọc dùng làm
+   THAO TÁC (điểm để trừ kho) thì không cho, ghi lý do vào `_BO_QUA` của ca.
+   Chip mở ô chọn ngày khai `data-khong-luu="1"`. Hai màn dùng chung thuộc tính
+   chip thì khai `ma`. Ca kiểm `thu_loc_nhieu_1168.py` canh.
 4. **Chỗ nào có tên món thì có ảnh món** qua `anhMon(url)`; chưa có ảnh thì
    ô 🍰 giữ hàng. Ảnh thật từ danh mục, không ô chữ cái thay ảnh. Khách và
    nhà cung cấp có logo thì hiện logo, không thì biểu tượng nhóm. Ảnh cùng
@@ -112,6 +141,15 @@ chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc c
     cả trang; chừa vùng an toàn đáy máy; chữ tối thiểu 13 điểm.
 14. **Số liệu và ngôn ngữ:** tiền có dấu chấm nghìn và chữ đ, khối lượng qua
     `kl()`, ngày dd/mm, giờ HH:MM, tiếng Việt có dấu, không dấu gạch dài.
+    Số trong MỌI ô điền cũng có dấu ngăn cách (anh Việt 23/12 và 27/12/2026):
+    ô mới khai `data-oso="1"` (có số lẻ) hoặc `data-oso="tien"` (số nguyên),
+    ô không nhận số âm khai thêm `min="0"`,
+    lõi `osoGan` (`00-nen.js`) lo phần hiện, `o.value` vẫn là số thường.
+    KHÔNG dùng `type="number"`, không tự chấm trong màn. Điện thoại, mã, số
+    tài khoản khai `data-khong-ngan="lý do"`. Ca `thu_o_so_1085` canh.
+    Bộ gõ tiếng Việt đang soạn (compositionstart tới compositionend) thì
+    KHÔNG mã nào được ghi vào ô: số bị nhân lên thành dãy (v1111). Lõi giữ
+    sự kiện `input` của ô số tới khi soạn xong rồi phát một lượt cho màn.
 15. **Có ca kiểm giữ nguyên tắc.** Số ô `<select` trong từng tệp `bep/` chỉ
     được GIẢM so với mốc ghi trong `thu_nguyen_tac_man_hinh.py`; tệp mới
     không được có ô nào. Nguyên tắc không có ca kiểm thì ba tuần sau lại bị bỏ.

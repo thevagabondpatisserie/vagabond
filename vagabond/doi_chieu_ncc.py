@@ -17,6 +17,8 @@ from frappe.utils import cint, getdate, now_datetime, nowdate
 
 from vagabond import doi_chieu_ncc_thuan as t
 
+from vagabond.bo_loc_luu import tri_sach
+
 DT = "Vagabond Doi Chieu NCC"
 DT_CONG = "Vagabond Cong NCC"
 MOI_TRANG = 30
@@ -84,16 +86,10 @@ def cong(ncc, cong_ty):
 	return r[0]
 
 
-def ma_link(c):
-	"""Mã trong link, suy ra từ khoá bí mật của site nên không phải lưu. Đổi lan_link là link cũ chết."""
-	from vagabond.dang_nhap import _bam
-	return "%s-%s" % (c.name, _bam("cong-ncc:%s:%s" % (c.name, cint(c.lan_link)))[:40])
-
-
 def link(c, bb=""):
-	"""Mã nằm sau dấu #, trình duyệt không gửi phần này lên máy chủ nên không lọt vào nhật ký."""
+	"""Link KHÔNG mang quyền: người mở phải đăng nhập bằng email và mã. Phần sau dấu # chỉ nhắc trang mở đúng công ty, đúng kỳ."""
 	from vagabond.ten_mien import MIEN_NCC
-	return "https://%s/#%s%s" % (MIEN_NCC, ma_link(c), "." + bb if bb else "")
+	return "https://%s/#%s%s" % (MIEN_NCC, c.name, "." + bb if bb else "")
 
 
 def _ky(ky):
@@ -177,12 +173,12 @@ def _dong(ncc, khoi, bb, hn):
 		"so_tep": len(_doc_tep(bb)), "so_lan_gui": cint(bb.get("so_lan_gui"))}
 
 
-def _tat_ca(co, ky, x):
+def _tat_ca(co, ky, x, chi_doc=False):
 	"""Mọi nhà cung cấp có số trong kỳ hoặc đã từng gửi đối chiếu kỳ này."""
 	hn = getdate(nowdate())
 	so = doc_so(co.name, x[0], x[1])
 	bb = {r.ncc: r for r in frappe.get_all(DT, filters={"cong_ty": co.name, "ky": ky}, fields=["*"], limit_page_length=0)}
-	ncc = frappe.get_list("Supplier", filters={"name": ["in", list(set(so) | set(bb)) or [""]]},
+	ncc = (frappe.get_all if chi_doc else frappe.get_list)("Supplier", filters={"name": ["in", list(set(so) | set(bb)) or [""]]},
 		fields=["name", "supplier_name", "supplier_group", "tax_id", "custom_ma_ncc"], limit_page_length=0)
 	return [_dong(n, so.get(n.name) or [], bb.get(n.name), hn) for n in ncc]
 
@@ -190,11 +186,14 @@ def _tat_ca(co, ky, x):
 @frappe.whitelist()
 def danh_sach(cong_ty=None, ky=None, trang_thai="", nhom="", tu_khoa="", trang=0):
 	"""Danh sách nhà cung cấp của kỳ, trạng thái đối chiếu và số còn nợ cuối kỳ."""
-	cty, co = _cong_ty(cong_ty)
-	if trang_thai and trang_thai not in dict(t.CHIP):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.cong_no_ncc import _chi_doc_cnpt
+	chi_doc = kiem_doc_o("CNPT", lambda: True) is None and _chi_doc_cnpt()
+	cty, co = _cong_ty_doc(cong_ty, chi_doc)
+	if trang_thai and tri_sach(trang_thai, dict(t.CHIP)) != trang_thai:
 		frappe.throw("Chọn lại trạng thái đối chiếu.")
 	k, x = _ky(ky)
-	ds = _tat_ca(co, k, x) if co else []
+	ds = _tat_ca(co, k, x, chi_doc=True) if chi_doc else _tat_ca(co, k, x) if co else []
 	ra, dem = t.loc(ds, trang_thai, nhom, tu_khoa)
 	tong = {}
 	for r in ra:
@@ -204,7 +203,7 @@ def danh_sach(cong_ty=None, ky=None, trang_thai="", nhom="", tu_khoa="", trang=0
 	hn = getdate(nowdate())
 	return {"dong": ra[dau:dau + MOI_TRANG], "so": len(ra), "con_nua": dau + MOI_TRANG < len(ra), "dem": dem, "tong": tong,
 		"cong_ty": co.name if co else "", "cac_cong_ty": [c.name for c in cty], "cac_nhom": sorted({r["nhom"] for r in ds}),
-		"ky": k, "ten_ky": x[2], "den": str(x[1]), "het_ky": int(t.het_ky(x[1], hn)), "cac_ky": t.cac_ky(hn)[0], "cho_duyet": _so_cho_duyet(co)}
+		"ky": k, "ten_ky": x[2], "den": str(x[1]), "het_ky": int(t.het_ky(x[1], hn)), "cac_ky": t.cac_ky(hn)[0], "cho_duyet": 0 if chi_doc else _so_cho_duyet(co)}
 
 
 def _so_cho_duyet(co):
@@ -224,30 +223,40 @@ def _email_mac_dinh(ncc, da_luu=""):
 @frappe.whitelist()
 def chi_tiet(cong_ty=None, ky=None, ncc=None, ma=None):
 	"""Một nhà cung cấp: từng chứng từ trong kỳ, đã gửi gì, họ trả lời gì. ma: mở thẳng từ tin Zalo."""
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.cong_no_ncc import _chi_doc_cnpt
+	chi_doc = kiem_doc_o("CNPT", lambda: True) is None and _chi_doc_cnpt()
 	if ma:
 		r = frappe.db.get_value(DT, ma, ["cong_ty", "ky", "ncc"], as_dict=True)
 		if not r:
 			frappe.throw("Không thấy lần đối chiếu này. Mở Công nợ phải trả, thẻ Đối chiếu công nợ để tìm.")
 		cong_ty, ky, ncc = r.cong_ty, r.ky, r.ncc
-	_cty, co = _cong_ty(cong_ty)
+	_cty, co = _cong_ty_doc(cong_ty, chi_doc)
 	k, x = _ky(ky)
 	if not co:
 		frappe.throw("Tài khoản không được xem công ty này.")
-	n = _ncc_duoc_xem(ncc)
+	n = None if chi_doc else _ncc_doc(ncc, False)
 	bb = frappe.db.get_value(DT, {"cong_ty": co.name, "ky": k, "ncc": ncc}, "*", as_dict=True)
 	khoi = doc_so(co.name, x[0], x[1], ncc).get(ncc) or []
+	if chi_doc:
+		if not (bb or khoi):
+			frappe.throw("Nhà cung cấp không thuộc đối chiếu của kỳ đang xem.", frappe.PermissionError)
+		n = _ncc_doc(ncc, True)
 	c = frappe.db.get_value(DT_CONG, {"ncc": ncc, "cong_ty": co.name}, ["name", "email", "lan_cuoi"], as_dict=True) or {}
 	hn = getdate(nowdate())
 	ra = _dong(n, khoi, bb, hn)
 	ra.update({"cong_ty": co.name, "ky": k, "ten_ky": x[2], "tu": str(x[0]), "den": str(x[1]), "het_ky": int(t.het_ky(x[1], hn)), "khoi": khoi,
 		"email": _email_mac_dinh(ncc, c.get("email")), "han_moi": str(t.han_tra_loi(x[1], hn)), "co_link": int(bool(c))})
 	from vagabond import xac_minh_ncc
-	ra["xm"] = xac_minh_ncc.cua_mot(c.get("name"))
+	ra["xm"] = {} if chi_doc else xac_minh_ncc.cua_mot(c.get("name"))
 	if bb:
 		ra.update({"nguoi_gui": frappe.utils.get_fullname(bb.nguoi_gui) if bb.nguoi_gui else "", "phan_hoi": bb.phan_hoi or "", "ten_nguoi": bb.ten_nguoi or "",
 			"chuc_vu": bb.chuc_vu or "", "ghi_chu": bb.ghi_chu or "", "tong_luu": _tong_luu(bb) if bb.trang_thai == t.XONG else None,
 			"tep": [{"ma": f["ma"], "ten": f["ten"], "luc": f["luc"]} for f in _doc_tep(bb)],
 			"xn": {"kenh": bb.xn_kenh or "", "noi": bb.xn_noi or "", "ip": bb.xn_ip or "", "may": bb.xn_may or ""}})
+	if chi_doc:
+		ra["co_link"] = 0
+		ra["xn"] = {}
 	return ra
 
 
@@ -269,10 +278,10 @@ def _thu(bb, ten, khoi, duong):
 		than += k.cap([("Còn lại đến %s" % den, k.h(t.tien(0)))])
 	if not het:
 		than += k.doan("Kỳ chưa kết thúc nên đây là số tạm tính đến hôm nay. Nút xác nhận mở sau ngày %s, số trên trang tự cập nhật." % den)
-	than += k.doan("Quý công ty mở trang dưới đây để xem từng hoá đơn, từng lần thanh toán rồi bấm xác nhận. Trang không cần tài khoản hay mật khẩu, chỉ cần mã gửi về email hoặc Zalo khi xác nhận.")
+	than += k.doan("Quý công ty mở trang dưới đây để xem từng hoá đơn, từng lần thanh toán rồi bấm xác nhận. Trang không cần mật khẩu: nhập email này, nhận mã 6 số rồi nhập mã để vào.")
 	nut = k.nut(duong, "Xem và xác nhận công nợ")
 	than += nut + k.doan("Số liệu có chênh lệch, quý công ty bấm Báo chênh lệch trên trang và gửi kèm bảng kê chi tiết.")
-	than += k.doan("Xin phản hồi trước ngày <b>%s</b>. Link này dành riêng cho quý công ty, xin không chuyển cho bên khác." % t.ngay_vn(bb.han))
+	than += k.doan("Xin phản hồi trước ngày <b>%s</b>. Mã đăng nhập dành riêng cho quý công ty, xin không đọc cho ai." % t.ngay_vn(bb.han))
 	than += k.doan("Trân trọng,<br><b>BỘ PHẬN THU MUA</b><br>THE VAGABOND PÂTISSERIE")
 	return tieu, k.khung(tieu, than, chan="ncc", nhan="Đối chiếu công nợ", banner="doi_chieu_cong_no")
 
@@ -394,42 +403,53 @@ def gui_loat(cong_ty=None, ky=None, nhom="", tu_khoa="", sau=""):
 
 @frappe.whitelist(methods=["POST"])
 def doi_link(cong_ty=None, ncc=None):
-	"""Link lọt ra ngoài: đổi link, link cũ hết hiệu lực ngay. Phải gửi link mới cho nhà cung cấp."""
+	"""Đăng xuất nhà cung cấp khỏi mọi máy: mọi phiên đang mở hết hiệu lực ngay, muốn vào phải nhận mã mới."""
 	_cty, co = _cong_ty(cong_ty)
 	if not co:
 		frappe.throw("Chọn công ty.")
 	_ncc_duoc_xem(ncc)
 	if not frappe.db.exists(DT_CONG, {"ncc": ncc, "cong_ty": co.name}):
-		frappe.throw("Nhà cung cấp này chưa có link.")
+		frappe.throw("Nhà cung cấp này chưa từng vào Cổng nhà cung cấp.")
 	c = cong(ncc, co.name)
 	cd = frappe.get_doc(DT_CONG, c.name, for_update=True)
 	cd.lan_link = cint(cd.lan_link) + 1
 	luu(cd)
-	cd.add_comment("Comment", "Đổi link, link cũ hết hiệu lực.")
+	cd.add_comment("Comment", "Đăng xuất nhà cung cấp khỏi mọi máy.")
 	return {"ok": 1}
 
 
 @frappe.whitelist()
 def tai_tep(ma=None, tep=None):
 	"""Tệp nhà cung cấp gửi. Kiểm quyền theo màn, vì Thu mua không có quyền trên doctype này."""
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.cong_no_ncc import _chi_doc_cnpt
+	chi_doc = kiem_doc_o("CNPT", lambda: True) is None and _chi_doc_cnpt()
 	bb = frappe.db.get_value(DT, ma or "", ["cong_ty", "ncc", "tep"], as_dict=True)
 	if bb:
-		_cty, co = _cong_ty(bb.cong_ty)
-		_ncc_duoc_xem(bb.ncc)
+		_cty, co = _cong_ty_doc(bb.cong_ty, chi_doc)
+		_ncc_doc(bb.ncc, chi_doc)
 	f = next((f for f in _doc_tep(bb) if f["ma"] == tep), None) if bb and co else None
 	if not f:
 		frappe.throw("Không thấy tệp này.")
-	_tra_tep(f["ten"], frappe.get_doc("File", f["ma"]).get_content())
+	file = frappe.get_doc("File", f["ma"])
+	if chi_doc and (file.attached_to_doctype != DT or file.attached_to_name != ma):
+		frappe.throw("Tệp không thuộc biên bản đang xem.", frappe.PermissionError)
+	_tra_tep(f["ten"], file.get_content())
 
 
 @frappe.whitelist()
 def tai_bien_ban(cong_ty=None, ky=None, ncc=None):
 	"""Biên bản PDF của kỳ, để in hay gửi tay."""
-	_cty, co = _cong_ty(cong_ty)
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.cong_no_ncc import _chi_doc_cnpt
+	chi_doc = kiem_doc_o("CNPT", lambda: True) is None and _chi_doc_cnpt()
+	_cty, co = _cong_ty_doc(cong_ty, chi_doc)
 	if not co:
 		frappe.throw("Chọn công ty.")
 	k, x = _ky(ky)
-	_ncc_duoc_xem(ncc)
+	if chi_doc and not frappe.db.exists(DT, {"cong_ty": co.name, "ky": k, "ncc": ncc}) and not doc_so(co.name, x[0], x[1], ncc).get(ncc):
+		frappe.throw("Nhà cung cấp không thuộc đối chiếu của kỳ đang xem.", frappe.PermissionError)
+	_ncc_doc(ncc, chi_doc)
 	bb = frappe.db.get_value(DT, {"cong_ty": co.name, "ky": k, "ncc": ncc}, "*", as_dict=True) or frappe._dict(
 		cong_ty=co.name, ky=k, ncc=ncc, tu_ngay=x[0], den_ngay=x[1])
 	_tra_tep(*bien_ban_pdf(bb))
@@ -460,40 +480,20 @@ def _dong_bang_chung(bb):
 	from vagabond import xac_minh_ncc as x
 	noi = str(bb.get("xn_noi") or "")
 	che = x.che_email(noi) if "@" in noi else x.che_sdt(noi[1:])
-	return "<p>Xác nhận bằng mã một lần gửi tới %s.</p>" % che if che else ""
+	return "Mã xác nhận một lần gửi tới %s." % che if che else ""
 
 
 def html_bien_ban(bb, khoi, ncc, cty, hom_nay):
-	"""Một tờ A4: hai bên, số tổng, từng chứng từ, ô ký. Không chạm hệ."""
-	from vagabond.hop_dong_pdf import khung_style
+	"""Biên bản đối chiếu theo khuôn chung (`giay_noi_bo.doi_chieu`, v1329): hai bên, từng chứng từ, số dư, ô ký. Không chạm hệ."""
+	from vagabond import giay_noi_bo, mau_chuan, mau_giay
 	from vagabond.thu_khung import h
 	xong = bb.get("trang_thai") == t.XONG
-	p = ["<html><head><meta charset='utf-8'><style>@page{margin:14mm 12mm}%s body{margin:0;font-size:12px;color:#1a1a1a}h1{font-size:18px;text-align:center;margin:14px 0 4px}"
-		"table{width:100%%;border-collapse:collapse;margin:8px 0 14px}td,th{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1ede5}"
-		".s{text-align:right;white-space:nowrap}.d td{font-weight:bold}tr{page-break-inside:avoid}.k td{border:0;text-align:center;height:110px;width:50%%}</style></head><body>" % khung_style()]
-	p.append("<h1>BIÊN BẢN ĐỐI CHIẾU VÀ XÁC NHẬN CÔNG NỢ</h1><p style='text-align:center;margin:0 0 12px'>Từ %s đến hết %s</p>" % (t.ngay_vn(bb.tu_ngay), t.ngay_vn(bb.den_ngay)))
-	for nhan, x, ten in (("Bên mua", cty, cty.get("company_name")), ("Bên bán", ncc, ncc.get("supplier_name"))):
-		p.append("<p style='margin:3px 0'><b>%s:</b> %s%s</p>" % (nhan, h(ten or ""), ", mã số thuế %s" % h(x.get("tax_id")) if x.get("tax_id") else ""))
-	if not xong and not t.het_ky(bb.den_ngay, hom_nay):
-		p.append("<p><b>Số tạm tính đến %s, kỳ chưa kết thúc.</b></p>" % t.ngay_vn(hom_nay))
-	for o in khoi:
-		tt = o["tien_te"]
-		p.append("<table>" + "".join("<tr%s><td>%s</td><td class='s'>%s</td></tr>" % (" class='d'" if c == "cuoi" else "", chu, t.tien(o[c], tt)) for c, chu in (
-			("dau", "Số dư đầu kỳ (bên mua còn phải trả)"), ("phat_sinh", "Phát sinh trong kỳ"), ("thanh_toan", "Đã thanh toán"),
-			("dieu_chinh", "Điều chỉnh, cấn trừ"), ("cuoi", "Số dư còn lại đến %s" % t.ngay_vn(bb.den_ngay)))) + "</table>")
-		if o["dong"]:
-			p.append("<table><tr><th>Ngày</th><th>Nội dung</th><th class='s'>Phát sinh</th><th class='s'>Thanh toán</th><th class='s'>Điều chỉnh</th></tr>")
-			for d in o["dong"]:
-				p.append("<tr><td>%s</td><td>%s%s<br><span style='color:#666'>%s</span></td>%s</tr>" % (t.ngay_vn(d["ngay_goc"] or d["ngay"]), h(d["loai"]),
-					" số %s" % h(d["so_hd"]) if d["so_hd"] else "", h(d["ma"]), "".join("<td class='s'>%s</td>" % (t.tien(d[c], tt) if d[c] else "") for c in ("phat_sinh", "thanh_toan", "dieu_chinh"))))
-			p.append("</table>")
-	if not khoi:
-		p.append("<p>Không có công nợ hay phát sinh trong kỳ.</p>")
+	tam = "" if xong or t.het_ky(bb.den_ngay, hom_nay) else "Số tính đến %s, kỳ chưa kết thúc." % t.ngay_vn(hom_nay)
+	xn = ""
 	if xong:
-		p.append("<p>Bên bán đã xác nhận trên trang đối chiếu công nợ lúc %s %s, người xác nhận: %s%s.</p>" % (str(bb.tra_loi_luc)[11:16], t.ngay_vn(bb.tra_loi_luc),
-			h(bb.ten_nguoi or ""), ", " + h(bb.chuc_vu) if bb.chuc_vu else "") + _dong_bang_chung(bb))
-	p.append("<table class='k'><tr><td><b>ĐẠI DIỆN BÊN MUA</b><br>(ký, đóng dấu)</td><td><b>ĐẠI DIỆN BÊN BÁN</b><br>(ký, đóng dấu)</td></tr></table></body></html>")
-	return "".join(p)
+		xn = "Bên bán đã xác nhận trên trang đối chiếu công nợ lúc %s %s, người xác nhận: %s%s. %s" % (str(bb.tra_loi_luc)[11:16], t.ngay_vn(bb.tra_loi_luc),
+			h(bb.ten_nguoi or ""), ", " + h(bb.chuc_vu) if bb.chuc_vu else "", _dong_bang_chung(bb))
+	return mau_chuan.khung_trang(giay_noi_bo.doi_chieu(bb, khoi, ncc, cty, t.ngay_vn, t.tien, tam, xn, logo=mau_giay.logo_uri()), "Đối chiếu công nợ %s" % (bb.get("ky") or ""), le="15mm")
 
 
 # ------------------------------------------------------------- báo Thu mua
@@ -506,3 +506,19 @@ def bao_thu_mua(bb, tieu, dong, khoa, giu=False):
 	u = bb.nguoi_gui if giu is False else giu
 	kenh_zalo.bao("viec", "cong_no", "%s: %s" % (tieu, ten), dong, link="%s/cong-no-phai-tra?mo=%s" % (link_app(), bb.name), khoa=khoa, nguoi="Thu mua",
 		nguon=bb.name, ma_tin="tm_ncc_doi_chieu", nguoi_giu=[[u]] if u else None)
+
+
+def _cong_ty_doc(cong_ty, chi_doc):
+	if not chi_doc:
+		return _cong_ty(cong_ty)
+	from vagabond.cong_no_ncc import _cong_ty_doc_cnpt
+	return _cong_ty_doc_cnpt(cong_ty)
+
+
+def _ncc_doc(ncc, chi_doc):
+	if not chi_doc:
+		return _ncc_duoc_xem(ncc)
+	n = frappe.db.get_value("Supplier", ncc or "", ["name", "supplier_name", "supplier_group", "tax_id", "custom_ma_ncc"], as_dict=True)
+	if not n:
+		frappe.throw("Không thấy nhà cung cấp này.", frappe.PermissionError)
+	return n

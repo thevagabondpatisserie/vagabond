@@ -25,7 +25,11 @@ def dung():
 	# cho khong ai vao duoc.
 	from vagabond import vai_cua_hang
 
+	from vagabond.quyen_hieu_luc import khoi_tao_dau
+	khoi_tao_dau()
 	vai_cua_hang.dung()
+	from vagabond import quyen_cap_ban_dau
+	_dung_nhom(quyen_cap_ban_dau.TRUONG_MOI, "quyen_cap_ban_dau")
 	from vagabond import bo_sao_ke_db
 	_dung_nhom(bo_sao_ke_db.TRUONG_MOI, "bo_sao_ke_db")
 	from vagabond import bo_sao_ke_cap
@@ -43,6 +47,12 @@ def dung():
 	# kho. Dựng SAU hach_toan_kho vì ô mới chèn sau ô Lý do chưa trừ kho.
 	from vagabond import tru_kho_bu
 	_dung_nhom(tru_kho_bu.TRUONG_MOI, "tru_kho_bu")
+	# v1134: ngày bật máy tự ghi sản xuất, dấu phiếu máy ghi. SAU tru_kho_bu (chèn sau ô của nó).
+	from vagabond import may_ghi_sx
+	_dung_nhom(may_ghi_sx.TRUONG_MOI, "may_ghi_sx")
+	# v1266: tách doanh thu, phải thu theo kênh. SAU may_ghi_sx (chèn sau ô của nó).
+	from vagabond import hach_toan_ban
+	_dung_nhom(hach_toan_ban.TRUONG_MOI, "hach_toan_ban")
 	from vagabond import can_tru_san
 	_dung_nhom(can_tru_san.TRUONG_MOI, "can_tru_san")
 	from vagabond import tam_ung_app
@@ -63,15 +73,33 @@ def dung():
 	# v991: tên hàng nhà cung cấp (hãng, quy cách) trên dòng đơn mua và phiếu nhập.
 	from vagabond import ten_hang_ncc
 	_dung_nhom(ten_hang_ncc.TRUONG_MOI, "ten_hang_ncc")
+	# v1183: nhãn hiệu, xuất xứ, quy cách. SAU ten_hang_ncc (chèn sau ô của nó).
+	from vagabond import dac_diem_hang
+	dac_diem_hang.dung()
+	# v1148: hai phiếu xin cùng món cùng kho chung một dòng đơn mua.
+	from vagabond import gop_dong_mua
+	_dung_nhom(gop_dong_mua.TRUONG_MOI, "gop_dong_mua")
 	# v992: ô Vì sao cần mã riêng trên Món (chặn tạo mã trùng).
 	from vagabond import ma_trung
 	_dung_nhom(ma_trung.TRUONG_MOI, "ma_trung")
 	# v1013: thông tin mua bao bì trên Món, lời dặn trên dòng đơn mua, vướng trên phiếu nhập.
 	from vagabond import bao_bi
 	_dung_nhom(bao_bi.TRUONG_MOI, "bao_bi")
+	# 30/12/2026: số nên đặt, lý do đặt vượt trên đơn mua; hộp đang đựng bánh trên phiếu đếm. SAU bao_bi.
+	from vagabond import nen_dat
+	_dung_nhom(nen_dat.TRUONG_MOI, "nen_dat")
 	# v1021: ô Đã gom vào mã trên Món (ẩn mã theo hãng khi xin mua).
 	from vagabond import hang_duoc_mua
 	_dung_nhom(hang_duoc_mua.TRUONG_MOI, "hang_duoc_mua")
+	# v1053: đơn mua phần giao dư, dấu máy tự nối hoá đơn, số đọc từ phiếu giao hàng.
+	from vagabond import chon_phieu_nhap, lech_phieu_giao, nhan_du, phieu_xin
+	_dung_nhom(nhan_du.TRUONG_MOI, "nhan_du")
+	_dung_nhom(phieu_xin.TRUONG_MOI, "phieu_xin")
+	_dung_nhom(chon_phieu_nhap.TRUONG_MOI, "chon_phieu_nhap")
+	_dung_nhom(lech_phieu_giao.TRUONG_MOI, "lech_phieu_giao")
+	# v1182: dấu hoá đơn mua đã bị thay thế. SAU lech_phieu_giao (chèn sau ô của nó).
+	from vagabond import hd_thay_the
+	_dung_nhom(hd_thay_the.TRUONG_MOI, "hd_thay_the")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o
@@ -262,6 +290,15 @@ def dung():
 	from vagabond import thue_ban_ra
 
 	_dung_nhom(thue_ban_ra.TRUONG_MOI, "thue_ban_ra")
+	# v1056: ô chọn thuế suất trên đơn mua, phiếu nhập kho.
+	from vagabond import thue_don_mua
+	_dung_nhom(thue_don_mua.TRUONG_MOI, "thue_don_mua")
+	# v1294: số tháng bảo hành theo báo giá.
+	from vagabond import bao_gia_mua
+	_dung_nhom(bao_gia_mua.TRUONG_MOI, "bao_gia_mua")
+	# v1056: tên hồ sơ của tệp đính kèm, một quy ước cho cả app.
+	from vagabond import ten_ho_so
+	_dung_nhom(ten_ho_so.TRUONG_MOI, "ten_ho_so")
 	from vagabond import hang_tang_so_cai
 	_dung_nhom(hang_tang_so_cai.TRUONG_MOI, "hang_tang_so_cai")
 	from vagabond import hang_tang
@@ -325,6 +362,14 @@ def dung():
 	from vagabond import thu_ho_quay
 
 	_dung_nhom(thu_ho_quay.TRUONG_MOI, "thu_ho_quay")
+	# v1141: tin Zalo đang giao cho đơn web (neo sau ô cuối của nhóm thu_ho_quay).
+	from vagabond import tin_giao_web
+
+	_dung_nhom(tin_giao_web.TRUONG_MOI, "tin_giao_web")
+	# Mã mẫu hỏi khách trước khi giao neo sau mã mẫu của tin_giao_web nên đứng sau nhóm đó.
+	from vagabond import hoi_truoc_giao_thuan
+
+	_dung_nhom(hoi_truoc_giao_thuan.TRUONG_MOI, "hoi_truoc_giao_thuan")
 	# v664: ô Google Analytics ID ngay dưới ô Meta Pixel ID trong Cài đặt.
 	from vagabond import do_luong_ga
 
@@ -363,11 +408,17 @@ def dung():
 	from vagabond import don_chat_erp
 
 	_dung_nhom(don_chat_erp.TRUONG_MOI, "don_chat_erp")
+	from vagabond import noi_tien_don
+
+	_dung_nhom(noi_tien_don.TRUONG_MOI, "noi_tien_don")
 	# v964 mọi đơn thành đơn đặt trước ERP: mã Pancake trên phiếu đặt (neo sau nhóm đơn chat),
 	# dấu Đã lên YCSX trên dòng món, danh sách đơn trên phiếu yêu cầu.
 	from vagabond import don_ve_erp
 
 	_dung_nhom(don_ve_erp.TRUONG_MOI, "don_ve_erp")
+	# v1271: lúc gửi phiếu Yêu cầu sản xuất. SAU don_ve_erp (chèn sau ô của nó).
+	from vagabond import giay_nop
+	_dung_nhom(giay_nop.TRUONG_MOI, "giay_nop")
 	# Nhet phuong thuc thanh toan moi cua ma nguon vao cau hinh DA LUU tren
 	# site. Khong co buoc nay thi them mot dong vao MAC_DINH chi co tac dung
 	# tren site trong - xem `pt_thanh_toan.bo_sung_mac_dinh`.
@@ -428,6 +479,10 @@ def dung():
 	from vagabond import xuat_noi_bo
 
 	_dung_nhom(xuat_noi_bo.TRUONG_MOI, "xuat_noi_bo")
+	# v1073: mục đích làm bánh trên Phiếu yêu cầu sản xuất (chụp hình thì không bán).
+	from vagabond import banh_chup_hinh
+
+	_dung_nhom(banh_chup_hinh.TRUONG_MOI, "banh_chup_hinh")
 	# v674: số tháng phân bổ trên phiếu xuất CCDC (chèn sau ô mục đích ở trên),
 	# ô khoản 242 trên dòng bút toán, khoá bút toán máy lập theo tháng, ô Cài
 	# đặt đọc chi phí quảng cáo Meta.
@@ -453,6 +508,15 @@ def dung():
 	from vagabond import co_hoi
 
 	_dung_nhom(co_hoi.TRUONG_MOI, "co_hoi")
+	# v1127: ô hệ thống ghi lượt đọc đánh giá Google, đứng SAU nhóm cơ hội bán hàng.
+	from vagabond import danh_gia_google
+
+	_dung_nhom(danh_gia_google.TRUONG_MOI, "danh_gia_google")
+	# v1250: đề xuất bài của tuần, rồi trạng thái đọc bình luận mạng xã hội, đứng SAU nhóm đánh giá Google.
+	from vagabond import binh_luan, de_xuat_tuan
+
+	_dung_nhom(de_xuat_tuan.TRUONG_MOI, "de_xuat_tuan")
+	_dung_nhom(binh_luan.TRUONG_MOI, "binh_luan")
 	# O ly do tra va anh hang loi tren phieu nhap mua tra lai.
 	from vagabond import tra_ncc
 
@@ -472,6 +536,9 @@ def dung():
 	from vagabond import lan_nhan
 
 	_dung_nhom(lan_nhan.TRUONG_MOI, "lan_nhan")
+	# v1172: mã lần gửi cho mọi cửa lập phiếu kho (chong_gui_hai.py).
+	from vagabond import chong_gui_hai
+	_dung_nhom(chong_gui_hai.TRUONG_MOI, "chong_gui_hai")
 	from vagabond import coc_app
 	_dung_nhom(coc_app.TRUONG_MOI, "coc_app")
 	# O chua cau hinh tai khoan nhan chuyen khoan theo diem ban. Doc dau
@@ -495,6 +562,12 @@ def dung():
 	from vagabond import kiem_ke
 
 	_dung_nhom(kiem_ke.TRUONG_MOI, "kiem_ke")
+	from vagabond import hach_toan_kiem_ke
+
+	_dung_nhom(hach_toan_kiem_ke.TRUONG_MOI, "hach_toan_kiem_ke")
+	from vagabond import viec_he_thong
+
+	_dung_nhom(viec_he_thong.TRUONG_MOI, "viec_he_thong")
 	# Viec giao tu man Viec hom nay (#351): o can cu, khoa chong trung tren Task.
 	from vagabond import phan_tich
 
@@ -522,6 +595,10 @@ def dung():
 	from vagabond import ke_hoach_mua
 
 	_dung_nhom(ke_hoach_mua.TRUONG_MOI, "ke_hoach_mua")
+	# v1329: ô chữ ký của tài khoản từng tạo tay trên Desk (07/2026), nay mã nguồn khai.
+	from vagabond import chu_ky_nguoi
+
+	_dung_nhom(chu_ky_nguoi.TRUONG_MOI, "chu_ky_nguoi")
 	# Duong duyet phieu chi: tach buoc duyet ra khoi buoc ghi so.
 	try:
 		duyet_chi.dung_workflow()

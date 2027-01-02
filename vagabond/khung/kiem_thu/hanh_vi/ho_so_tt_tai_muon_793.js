@@ -72,6 +72,7 @@ function napApp() {
     'function vgbTraBenTheoMa(loai, ma) { return api("tra_ben", { loai: loai, ma: ma }); }',
   ].join('\n'), g);
   vm.runInContext(KHUNG, g, { filename: '01-khung-app.js' });
+  require('./nap_quyen_vao_that.cjs')(g);
   vm.runInContext(HS, g, { filename: '19-ho-so-tt.js' });
   /* Thay hàm vẽ bằng bản ghi lại (xem đầu tệp). */
   g.__ve = ve;
@@ -101,9 +102,9 @@ function loiGoi(a, m) { return a.cho.filter(function (x) { return x.m === m; });
     vm.runInContext('hsLoai = ' + JSON.stringify(loai) + ';', a.g);
     await moTuKeToan(a, a.g.scrHoSoTT);
     la(loai + ': đang tải hồ sơ', tieuDe(a), 'Hồ sơ thanh toán');
-    la(loai + ': lời gọi mang đúng loại', loiGoi(a, 'vagabond.ho_so_tt.danh_sach')[0].ts.loai, loai);
+    la(loai + ': lời gọi mang đúng loại', loiGoi(a, 'vagabond.ho_so_tt.danh_sach_apptt')[0].ts.loai, loai);
     bamTrangChu(a); await nghi();
-    loiGoi(a, 'vagabond.ho_so_tt.danh_sach')[0].tra({ ma: 'cu', rows: [] }); await nghi();
+    loiGoi(a, 'vagabond.ho_so_tt.danh_sach_apptt')[0].tra({ ma: 'cu', rows: [] }); await nghi();
     la(loai + ': lời đáp muộn không đè trang chủ', chot(a), TRANG_CHU);
     la(loai + ': không vẽ kết quả cũ', a.ve, []);
   }
@@ -112,7 +113,7 @@ function loiGoi(a, m) { return a.cho.filter(function (x) { return x.m === m; });
   var b = napApp();
   await moTuKeToan(b, b.g.scrHoSoTT);
   bamTrangChu(b); await nghi();
-  loiGoi(b, 'vagabond.ho_so_tt.danh_sach')[0].loi(new Error('Hết giờ chờ')); await nghi();
+  loiGoi(b, 'vagabond.ho_so_tt.danh_sach_apptt')[0].loi(new Error('Hết giờ chờ')); await nghi();
   la('lỗi trả muộn không đè trang chủ', chot(b), TRANG_CHU);
 
   /* 3. Đổi lọc nhanh, lời đáp về theo thứ tự đảo: chỉ lượt mới nhất được vẽ. */
@@ -120,7 +121,7 @@ function loiGoi(a, m) { return a.cho.filter(function (x) { return x.m === m; });
   await moTuKeToan(c, c.g.scrHoSoTT);
   vm.runInContext('hsLoai = "Tra truoc";', c.g); c.g.go(c.g.scrHoSoTT, true); await nghi();
   vm.runInContext('hsLoai = "NCC";', c.g); c.g.go(c.g.scrHoSoTT, true); await nghi();
-  var ds = loiGoi(c, 'vagabond.ho_so_tt.danh_sach');
+  var ds = loiGoi(c, 'vagabond.ho_so_tt.danh_sach_apptt');
   la('ba lượt đọc theo ba bộ lọc', ds.map(function (x) { return x.ts.loai || ''; }), ['', 'Tra truoc', 'NCC']);
   ds[2].tra({ ma: 'NCC', rows: [] }); await nghi();
   ds[0].tra({ ma: 'tat-ca', rows: [] }); await nghi();
@@ -132,12 +133,12 @@ function loiGoi(a, m) { return a.cho.filter(function (x) { return x.m === m; });
   var d = napApp();
   await moTuKeToan(d, d.g.scrHoSoTT);
   d.g.go(d.g.scrManBa); await nghi();
-  loiGoi(d, 'vagabond.ho_so_tt.danh_sach')[0].tra({ ma: 'cu', rows: [] }); await nghi();
+  loiGoi(d, 'vagabond.ho_so_tt.danh_sach_apptt')[0].tra({ ma: 'cu', rows: [] }); await nghi();
   la('màn thứ ba giữ nguyên', chot(d), { td: 'Màn thứ ba', quay_lai: true, trang_chu: true });
 
   /* 5. Quay lại cùng màn: lượt cũ về muộn bị bỏ, lượt của lần quay lại được vẽ. */
   d.g.back(); await nghi();
-  var ds5 = loiGoi(d, 'vagabond.ho_so_tt.danh_sach');
+  var ds5 = loiGoi(d, 'vagabond.ho_so_tt.danh_sach_apptt');
   la('quay lại hỏi máy chủ lần nữa', ds5.length, 2);
   ds5[1].tra({ ma: 'moi', rows: [] }); await nghi();
   la('vẽ lượt của lần quay lại', d.ve, ['ds:moi']);

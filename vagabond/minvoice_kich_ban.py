@@ -22,7 +22,9 @@ TEN_NAP = "VGB - Nap thong tin xuat hoa don tu Pancake"
 MOC_V446 = "# VGB-227: kiểm đúng đơn và người nhận"
 MOC_V449 = "# VGB-227 v449: kiểm đúng đơn và người nhận, phân loại phản hồi M-Invoice"
 MOC = "# VGB-225 v454: nạp đúng nguồn Pancake"
-# v1020: chỉ kịch bản phát hành đổi; kịch bản nạp giữ nguyên bản v454.
+# v1122: đơn mã VGB nằm ở sổ đơn ERP, kịch bản nạp không đi hỏi Pancake nữa.
+MOC_NAP = MOC + "; v1122: đơn mã VGB không hỏi Pancake"
+# v1020: chỉ kịch bản phát hành đổi; kịch bản nạp khi đó giữ nguyên bản v454.
 MOC_PHAT_HANH = MOC + "; v1020: ghi ký hiệu của đúng tờ đã gửi"
 MOC_V447 = "# VGB-227 v447: kiểm đúng đơn và người nhận, phân loại phản hồi M-Invoice"
 
@@ -31,6 +33,7 @@ MOC_V447 = "# VGB-227 v447: kiểm đúng đơn và người nhận, phân loạ
 # nhánh 39a47f8): nạp chưa có kiểm hết kết quả phân trang; phát hành giống hiện tại.
 BAM_BAN_CU = {
 	"nap": {
+		"f100ad9ecd2f3e1cb0d167b3d100ba8b6cc0c2a5b733ed14f27e5dd37ab4c3ea": "v454",
 		"ba7e29e233595f72d87dbabb8f1ace0bbf1cef52e86e6e5be82e67b49d6bc290": "v449",
 		"986a3b5d4471e6140dea1cdeb66d2f9ca099f1f1fb2d58dafb69abc61babbed6": "v447_39a47f8",
 		# v448 (fa79821, đã deploy site 08/09 10:42): đối chiếu display_id mà Pancake không trả.
@@ -182,6 +185,10 @@ def sua_nap(ma):
 	# Phiếu cũ thiếu nguồn vẫn đi qua kiểm ID nghiêm ngặt như trước.
 	ma = thay_mot(ma, "    can_xhd = ghi_de or not si.get('vgb_xhd_mst')", """    if str(si.get('custom_nguon') or '').strip() not in ('', 'Pancake'):
         continue
+    # v1122: đơn mã VGB nằm trong ERP. Người mua và phương thức trả đã theo đơn lúc lập hoá đơn (ban_hang),
+    # còn ô ghi chú in của đơn này là lời chúc trên thiệp, không phải thông tin xuất hoá đơn.
+    if str(si.get('custom_pancake_id') or si.get('custom_pancake_display_id') or '').strip().upper().startswith('VGB'):
+        continue
     can_xhd = ghi_de or not si.get('vgb_xhd_mst')""")
 	ma = thay_mot(ma, "    si = frappe.get_doc('Sales Invoice', row['name'])", "    si = frappe.get_doc('Sales Invoice', row['name'], for_update=True)")
 	ma = thay_mot(ma, """        r = frappe.make_get_request(url, params={'api_key': key, 'page_size': 1, 'search': so_dh})
@@ -199,7 +206,7 @@ def sua_nap(ma):
             si.db_set('vgb_xhd_mst', mst[:20], update_modified=False)""")
 	# Không ghép email mới vào bộ người mua cũ; không tự lấy email ở ghi chú chung.
 	ma = thay_mot(ma, "            if mail:\n                si.db_set('vgb_xhd_email', mail[:140], update_modified=False)", "            si.db_set('vgb_xhd_email', mail[:140] if (ten or mst) else '', update_modified=False)")
-	return MOC + "\n" + ma
+	return MOC_NAP + "\n" + ma
 
 
 DOAN_GUI_GOC = """        try:

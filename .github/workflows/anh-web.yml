@@ -17,6 +17,12 @@ on:
       - 'vagabond/public/js/bep/77-chuong-mau.js'
       - 'vagabond/public/js/bep/09-tinh-tien-quay.js'
       - 'cong_cu/do_cuon_chuong_664.cjs'
+      - 'cong_cu/kiem_o_tich_kiem_banh.cjs'
+      - 'vagabond/trang/kiem-banh.html'
+      - 'vagabond/trang/kiem-banh.js'
+      - 'cong_cu/kiem_dem_banh_dung_mon.cjs'
+      - 'vagabond/trang/btp.html'
+      - 'vagabond/trang/btp.js'
       - 'cong_cu/tuyen_dung_mau.json'
       - 'vagabond/tuyen_dung.py'
       - 'vagabond/tuyen_dung_form.py'
@@ -146,3 +152,7 @@ jobs:
           node cong_cu/kiem_anh_menu_dom.cjs
           # v664 (Codex #575): bảng Chọn chuông và âm báo, bảng mã QR cuộn được trên điện thoại nằm ngang, mọi nút chạm tới.
           node cong_cu/do_cuon_chuong_664.cjs
+          # v1128 (Codex #1101): ô tích màn duyệt menu đặt trước, đo trên Chromium với CSS ô tích của khung Frappe.
+          node cong_cu/kiem_o_tich_kiem_banh.cjs
+          # v1249: bấm đếm một món thì ra đúng món đó; đang gõ thì số không mất, món không chạy.
+          node cong_cu/kiem_dem_banh_dung_mon.cjs

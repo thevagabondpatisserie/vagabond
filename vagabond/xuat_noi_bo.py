@@ -40,9 +40,10 @@ van dung nguyen.
 """
 
 import frappe
-from frappe.utils import cint, flt, nowdate
+from frappe.utils import cint, flt
 
 from vagabond import bo_phan, chung_tu, xuat_kho
+from vagabond.chong_gui_hai import mot_lan
 
 # Muc dich xuat dung noi bo. Moi muc: (ma, ten hien tren app, uu tien tai
 # khoan).
@@ -330,7 +331,34 @@ def khoi_dong():
 	}
 
 
+def dung_nhap(kho, m, bo_phan_chiu, ghi_chu, sach, ct, ten_md=None, tk=None, them=None):
+	"""Ghi một phiếu xuất dùng NHÁP. Một nguồn cho màn Xuất dùng nội bộ và banh_chup_hinh.
+
+	Không kiểm quyền, không commit: nơi gọi lo. m: một mục của MUC_DICH; sach: [{ma, sl, them}], `them` là
+	ô thêm của dòng; them: ô thêm của phiếu."""
+	viet_tat = frappe.db.get_value("Company", ct, "abbr") or ""
+	ma_tt = bo_phan.ten_that(bo_phan_chiu, viet_tat)
+	if not frappe.db.exists("Cost Center", ma_tt):
+		frappe.throw(
+			"Bộ phận %s chưa có trong hệ thống. Báo quản trị hệ thống để dựng lại "
+			"cây bộ phận." % bo_phan_chiu
+		)
+	doc = xuat_kho._phieu_moi("huy", ct)
+	doc.from_warehouse = kho
+	doc.vgb_muc_dich_xuat = m["ma"]
+	doc.update(them or {})
+	doc.remarks = ghi_chu_phieu(ten_md or m["ten"], bo_phan_chiu, ghi_chu)
+	tk = tk or _tk_theo_muc_dich(ct, m["ma"])
+	for d in sach:
+		doc.append("items", dict(d.get("them") or {}, item_code=d["ma"], qty=d["sl"], s_warehouse=kho,
+			expense_account=tk, cost_center=ma_tt))
+	doc.flags.ignore_permissions = True
+	doc.insert(ignore_permissions=True)
+	return doc
+
+
 @frappe.whitelist()
+@mot_lan("Stock Entry")
 def luu(kho=None, muc_dich=None, bo_phan_chiu=None, ghi_chu=None, dong=None, anh=None, cach_phan_bo=None, so_ky=None):
 	"""Tao phieu xuat dung noi bo o dang BAN NHAP, cho quan ly kho ghi so."""
 	xuat_kho._duoc_xuat()
@@ -345,47 +373,15 @@ def luu(kho=None, muc_dich=None, bo_phan_chiu=None, ghi_chu=None, dong=None, anh
 		_kiem_mon_ccdc(sach)
 	xuat_kho._chan_qua_ton(kho, sach)
 
-	ct = xuat_kho._cong_ty()
-	viet_tat = frappe.db.get_value("Company", ct, "abbr") or ""
-	ma_tt = bo_phan.ten_that(bo_phan_chiu, viet_tat)
-	if not frappe.db.exists("Cost Center", ma_tt):
-		frappe.throw(
-			"Bộ phận %s chưa có trong hệ thống. Báo quản trị hệ thống để dựng lại "
-			"cây bộ phận." % bo_phan_chiu
-		)
-
 	m = muc_dich_theo_ma(muc_dich)
-	doc = frappe.new_doc("Stock Entry")
-	doc.stock_entry_type = xuat_kho.LOAI["huy"]
-	doc.purpose = xuat_kho.LOAI["huy"]
-	doc.company = ct
-	doc.posting_date = nowdate()
-	doc.set_posting_time = 0
-	doc.from_warehouse = kho
-	doc.vgb_muc_dich_xuat = m["ma"]
+	ct, ten_md, tk, them = xuat_kho._cong_ty(), None, None, {}
 	if anh:
-		doc.vgb_anh_xuat = anh
-	ten_md = m["ten"]
+		them["vgb_anh_xuat"] = anh
 	if la_ccdc:
-		doc.vgb_so_ky_phan_bo = int(so_ky) if cach_phan_bo == PB_NHIEU_KY else 0
-		ten_md = "%s, %s" % (ten_md, ("phân bổ %d tháng" % int(so_ky)) if cach_phan_bo == PB_NHIEU_KY else "phân bổ một lần")
+		them["vgb_so_ky_phan_bo"] = int(so_ky) if cach_phan_bo == PB_NHIEU_KY else 0
+		ten_md = "%s, %s" % (m["ten"], ("phân bổ %d tháng" % int(so_ky)) if cach_phan_bo == PB_NHIEU_KY else "phân bổ một lần")
 		tk = _tk_ccdc(ct, cach_phan_bo, bo_phan_chiu)
-	else:
-		tk = _tk_theo_muc_dich(ct, m["ma"])
-	doc.remarks = ghi_chu_phieu(ten_md, bo_phan_chiu, ghi_chu)
-	for d in sach:
-		doc.append(
-			"items",
-			{
-				"item_code": d["ma"],
-				"qty": d["sl"],
-				"s_warehouse": kho,
-				"expense_account": tk,
-				"cost_center": ma_tt,
-			},
-		)
-	doc.flags.ignore_permissions = True
-	doc.insert(ignore_permissions=True)
+	doc = dung_nhap(kho, m, bo_phan_chiu, ghi_chu, sach, ct, ten_md, tk, them)
 	frappe.db.commit()
 	return {"ok": 1, "name": doc.name, "trang_thai": "Chờ ghi sổ"}
 
@@ -434,7 +430,7 @@ def ghi_so(name=None):
 
 
 @frappe.whitelist()
-def ds_phieu(gioi_han=40):
+def ds_phieu(gioi_han=40, muc_dich=None):
 	"""Danh sach phieu xuat dung noi bo gan day.
 
 	Loc bang `vgb_muc_dich_xuat` co gia tri: day chinh la thu phan biet no
@@ -444,18 +440,28 @@ def ds_phieu(gioi_han=40):
 	man do cung ghi vao chinh o nay. Khong tru thi danh sach cua man nay
 	keo luon phieu chot kho cua quay sang, dung cai loi ma man nay sinh ra
 	de chua voi Xuat huy.
+
+	muc_dich: chi lay mot muc dich, loc TRUOC khi cat so dong. Khi do phieu
+	cho ghi so duoc lay truoc, de phieu con viec khong bi phieu da xong day ra.
 	"""
 	xuat_kho._duoc_xuat()
+	loc = ["not in", ["", xuat_kho.MA_PHUC_VU_BAN]]
+	if muc_dich:
+		m = muc_dich_theo_ma(muc_dich)
+		if not m or m["ma"] == xuat_kho.MA_PHUC_VU_BAN:
+			frappe.throw("Không có mục đích xuất này.")
+		loc = m["ma"]
 	ds = frappe.get_all(
 		"Stock Entry",
 		filters={
 			"purpose": xuat_kho.LOAI["huy"],
 			"docstatus": ["<", 2],
 			"vgb_huy": 0,
-			"vgb_muc_dich_xuat": ["not in", ["", xuat_kho.MA_PHUC_VU_BAN]],
+			"vgb_muc_dich_xuat": loc,
 		},
 		fields=[
 			"name",
+			"creation",
 			"posting_date",
 			"docstatus",
 			"from_warehouse",
@@ -464,9 +470,11 @@ def ds_phieu(gioi_han=40):
 			"remarks",
 			"vgb_muc_dich_xuat",
 		],
-		order_by="creation desc",
+		order_by="docstatus asc, creation desc" if muc_dich else "creation desc",
 		limit_page_length=int(gioi_han or 40),
 	)
+	if muc_dich:
+		ds.sort(key=lambda d: str(d.creation), reverse=True)
 	ten = {}
 	for u in {d.owner for d in ds}:
 		ten[u] = frappe.db.get_value("User", u, "full_name") or u

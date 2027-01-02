@@ -26,6 +26,7 @@ bao trong mot ham, co the lam vo app ma khong bao gi.
 """
 
 import hashlib
+import json
 import os
 import re
 import sys
@@ -78,6 +79,10 @@ def ghep():
 		with open(os.path.join(GOC, "vagabond", "public", "js", ten), "rb") as f:
 			ra += f.read() + b";\n"
 	for d in cac_phan():
+		if os.path.basename(d) == '02-trang-chu.js':
+			from vagabond.danh_ba_o import DANH_BA, bo_cuc, o_chung
+			du_lieu = {'nhom': bo_cuc(), 'chung': o_chung(), 'ten': {o['ma']: o['ten'] for o in DANH_BA}}
+			ra += ('\nvar TC_DU_PHONG = ' + json.dumps(du_lieu, ensure_ascii=False) + ';\n').encode('utf-8')
 		with open(d, "rb") as f:
 			ra += f.read()
 	return ra

@@ -198,9 +198,9 @@ def _quet_lai():
 
 @ca("v654 màn Hoá đơn mua vào: nhãn XML, PDF theo tệp thật; thiếu thì có lý do")
 def _nhan():
-	f = [Doi(attached_to_name="HDM-1", file_name="XMLHD-1C26MYY-8882.xml", file_url="/private/files/a.xml", creation="2"),
-		Doi(attached_to_name="MI-1", file_name="HDDT-C26MYY-8882.pdf", file_url="/private/files/mi.pdf", creation="1"),
-		Doi(attached_to_name="MI-1", file_name="HDDT-C26MYY-8882-NCC.pdf", file_url="/private/files/ncc.pdf", creation="3")]
+	f = [Doi(attached_to_doctype="Purchase Invoice", attached_to_name="HDM-1", file_name="XMLHD-1C26MYY-8882.xml", file_url="/private/files/a.xml", creation="2"),
+		Doi(attached_to_doctype="MInvoice Invoice", attached_to_name="MI-1", file_name="HDDT-C26MYY-8882.pdf", file_url="/private/files/mi.pdf", creation="1"),
+		Doi(attached_to_doctype="MInvoice Invoice", attached_to_name="MI-1", file_name="HDDT-C26MYY-8882-NCC.pdf", file_url="/private/files/ncc.pdf", creation="3")]
 	dong = [Doi(hd_dien_tu="MI-2", ghi_chu="Có 2 hoá đơn M-Invoice cùng MST, số và ký hiệu: kế toán chọn tay tờ đúng.", trang_thai=h.TT_CHO)]
 
 	def ga(dt_, filters=None, **k):

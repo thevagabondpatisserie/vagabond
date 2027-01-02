@@ -38,7 +38,7 @@ LUC = datetime.datetime(2026, 12, 11, 13, 30)
 
 # ================================================================ phép thuần
 
-@ca("v787 mã của đơn Pancake: mã nội bộ cho đơn chat, mã hiển thị cho mã QR; trạng thái 6, 7 là huỷ")
+@ca("v787 mã của đơn: mã nội bộ cho đơn chat, mã hiển thị cho mã QR; trạng thái 6, 7 là huỷ")
 def _thuan():
 	la("đủ mã", H.ma_cua_don({"id": "P-77", "display_id": 90805, "system_id": "90805"}), ("P-77", {"90805"}))
 	la("thiếu id dùng system_id", H.ma_cua_don({"system_id": 90806})[0], "90806")
@@ -142,7 +142,7 @@ def _ap_huy():
 	kho = _kho()
 	kq = _chay(kho, H.ap_huy_pancake, HUY)
 	la("ghi đúng đơn chat, đúng mã QR", kq, {"don": ["DHT-1"], "qr": ["YC-1"]})
-	la("dấu huỷ", (kho.don[0]["huy_luc"], kho.don[0]["huy_ly_do"]), (LUC, "Pancake báo đơn đã huỷ"))
+	la("dấu huỷ", (kho.don[0]["huy_luc"], kho.don[0]["huy_ly_do"]), (LUC, "Sổ đơn báo đơn đã huỷ"))
 	la("mã QR", {y["name"]: y["tinh_trang"] for y in kho.yc}, {"YC-1": "Da huy", "YC-2": "Da thanh toan", "YC-3": "Cho thanh toan"})
 	dung("ghi chú mã QR nói rõ máy huỷ", "Máy huỷ mã QR chưa thu" in kho.yc[0]["ghi_chu"])
 	dung("đơn khác, đơn ERP không có dấu", kho.don[1]["huy_luc"] is None and kho.don[2]["huy_luc"] is None)
@@ -165,7 +165,7 @@ def _da_chuyen_truoc():
 	dung("nhật ký ghi mã đã thu", any("đã thu" in str(x) for x in kho.nhat_ky))
 
 
-@ca("v787 Pancake chưa báo huỷ (đơn đã nhận, thiếu id) thì không ghi gì: không lấy việc thiếu vận đơn làm căn cứ huỷ")
+@ca("v787 sổ đơn chưa báo huỷ (đơn đã nhận, thiếu id) thì không ghi gì: không lấy việc thiếu vận đơn làm căn cứ huỷ")
 def _khong_huy():
 	kho = _kho()
 	la("đã nhận", _chay(kho, H.ap_huy_pancake, dict(HUY, status=3)), {"don": [], "qr": []})
@@ -173,7 +173,7 @@ def _khong_huy():
 	la("không ghi", kho.ghi, [])
 
 
-@ca("v787 mã QR lưu theo mã đơn của đơn chat cũng bị huỷ khi Pancake trả mã hiển thị khác dạng")
+@ca("v787 mã QR lưu theo mã đơn của đơn chat cũng bị huỷ khi sổ đơn trả mã hiển thị khác dạng")
 def _ma_tu_don_chat():
 	kho = _kho()
 	kq = _chay(kho, H.ap_huy_pancake, {"id": "P-77", "status": 6})
@@ -242,7 +242,7 @@ def _loi_mot_don():
 
 # ================================================================ màn
 
-@ca("v787 Quản lý đơn hàng đặt trước: đơn chat tự lấy chuyển khoản không có Van Don, Pancake đã huỷ: Đã huỷ, không đếm vào Cần chuẩn bị")
+@ca("v787 Quản lý đơn hàng đặt trước: đơn chat tự lấy chuyển khoản không có Van Don, sổ đơn đã huỷ: Đã huỷ, không đếm vào Cần chuẩn bị")
 def _so_don():
 	from vagabond.khung.kiem_thu import thu_so_don_745 as S
 
@@ -254,7 +254,7 @@ def _so_don():
 			"sdt": "0900000009", "thanh_toan": "chuyen_khoan", "mon": [{"ma": "M9", "ten": "Bánh Mini Thử", "sl": 1}]})})
 	kq, _ = S._chay(b)
 	r = [x for x in kq["rows"] if x["ma"] == "90805"][0]
-	la("trước khi Pancake báo huỷ: chờ thanh toán, chữ không đọc như đã trả", (r["tt"], r["nhan_thu"]),
+	la("trước khi sổ đơn báo huỷ: chờ thanh toán, chữ không đọc như đã trả", (r["tt"], r["nhan_thu"]),
 		("cho_tt", "Chưa trả: chờ khách chuyển khoản, không thu khi giao"))
 	dung("đếm trong Cần chuẩn bị", any(m["ma"] == "M9" for m in T.tong_mon(kq["rows"])))
 	b["Vagabond Don Hop Thu"][-1]["huy_luc"] = "2026-12-11 13:30:00"
@@ -264,7 +264,7 @@ def _so_don():
 	dung("không đếm vào Cần chuẩn bị", not any(m["ma"] == "M9" for m in T.tong_mon(kq["rows"])))
 
 
-@ca("v787 Chat tư vấn khách: đơn Pancake có dấu huỷ ra chip Đã huỷ, không còn Chờ khách trả, nhịp kiểm tiền không tính đơn đó")
+@ca("v787 Chat tư vấn khách: đơn có dấu huỷ ra chip Đã huỷ, không còn Chờ khách trả, nhịp kiểm tiền không tính đơn đó")
 def _chat_chip():
 	from vagabond import hop_thu_don as hd
 	from vagabond import hop_thu_thuan as ht
@@ -280,19 +280,19 @@ def _chat_chip():
 	dung("mọi nơi đọc đơn đã lên xin cột huy_luc", "huy_luc" in hd.COT_DON)
 
 
-@ca("v787 Gửi QR: đơn chat có dấu huỷ bị chặn; Pancake báo huỷ ngay lúc xin mã thì không phát mã nào")
+@ca("v787 Gửi QR: đơn chat có dấu huỷ bị chặn; sổ đơn báo huỷ ngay lúc xin mã thì không phát mã nào")
 def _chan_qr():
 	from vagabond import hop_thu_don as hd, thanh_toan
 	from vagabond import hop_thu_khach as hop_thu
 
 	d = Doi(name="DHT-9", trang_thai="Đã lên đơn", ma_don="90805", du_lieu=json.dumps({"thanh_toan": "chuyen_khoan"}),
 		phieu_dat="", huy_luc="2026-12-11 13:30:00")
-	with um.patch.object(hop_thu, "_kiem", lambda: None), um.patch.object(frappe, "get_doc", lambda *a: d), \
+	with um.patch.object(hop_thu, "_kiem", lambda *a, **k: None), um.patch.object(frappe, "get_doc", lambda *a: d), \
 			um.patch.object(thanh_toan, "chuan_bi_yeu_cau", lambda *a: (_ for _ in ()).throw(AssertionError("không được xin mã"))):
 		nem("đơn chat đã huỷ", lambda: hd.gui_qr("DHT-9"), frappe.ValidationError)
 	xin = []
 	with um.patch.object(thanh_toan, "cfg", lambda: Doi(pancake_shop_id="1")), um.patch.object(thanh_toan, "key", lambda c, f: "k"), \
 			um.patch.object(thanh_toan, "_don_pancake", lambda c, k, m: dict(HUY)), \
-			um.patch.object(thanh_toan, "_xin_qr", lambda *a: xin.append(a) or ({}, "")):
-		nem("Pancake báo huỷ", lambda: thanh_toan.chuan_bi_yeu_cau("90805", "0900000009"), frappe.ValidationError)
+			um.patch.object(thanh_toan, "_qr_erp", lambda *a: xin.append(a) or ({}, "")):
+		nem("Sổ đơn báo huỷ", lambda: thanh_toan.chuan_bi_yeu_cau("90805", "0900000009"), frappe.ValidationError)
 	la("không xin mã mới", xin, [])

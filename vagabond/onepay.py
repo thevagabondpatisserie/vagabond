@@ -48,11 +48,15 @@ TRANG_QUET = 200
 # v637: mã đơn đặt trước (TKR...) cũng nhận trả thẻ, xem onepay_dat.py.
 # v638: mã đơn đặt bánh trên web (DW + năm tháng + 5 số), xem thanh_toan_web.py.
 # v670: WO + 11 số là đơn kênh WEBORDER (vagabond/ma_don.py), cùng đường trả thẻ với DW.
+# v1085: mã VGB...E... của sổ đơn ERP, xem the_so_don.py.
 # v778 mã đơn chat (VGB mới, CHT cũ) lấy đúng mẫu ở ma_don_chat, không chép tay.
-RE_MA_GD = re.compile(r"^(DNTT[0-9]{9}|CN[A-Z0-9]{6}|TKR[0-9]{8}|%s|DW[0-9]{9}|WO[0-9]{11})-([0-9]{1,3})$" % _mdc.MAU)
-# Loại thẻ cổng nhận (vpc_CardList): quốc tế hay ATM nội địa. Giá trị khác thì
-# không gửi, cổng hiện mọi loại thẻ như trước.
+RE_MA_GD = re.compile(r"^(DNTT[0-9]{9}|CN[A-Z0-9]{6}|TKR[0-9]{8}|%s|%s|DW[0-9]{9}|WO[0-9]{11})-([0-9]{1,3})$" % (_mdc.MAU, _mdc.MAU_SO_DON))
+# Loại thẻ cổng nhận (vpc_CardList): quốc tế hay ATM nội địa. v1258 (anh Việt 30/12/2026):
+# LÚC NÀO cũng gửi một trong hai. Để trống thì cổng hiện mọi cách trả, có cả mã VietQR của
+# OnePay: khách chuyển khoản vào đó thì tiệm mất phí, tiền về chậm và không hiện trên SePay.
+# Tài liệu OnePay chỉ ghi gửi MỘT giá trị, nên khách chọn loại thẻ trước khi sang cổng.
 CARD_LIST = ("INTERNATIONAL", "DOMESTIC")
+CARD_LIST_MAC_DINH = "INTERNATIONAL"
 
 # Mã kết quả hay gặp của OnePay -> câu cho khách. Mã lạ thì câu chung.
 CAU_MA = {
@@ -190,7 +194,8 @@ def tham_so_tra(c, ma, so_tien, thong_tin, url_ve, ip, link_lai, tieu_de="The Va
 	(cong, merchant, access_code, hash_code). THUẦN.
 
 	card_list (v638): "INTERNATIONAL" (thẻ quốc tế) hay "DOMESTIC" (ATM nội địa)
-	theo cách khách chọn ở bước đặt bánh; nằm trong chữ ký vì bắt đầu bằng vpc_."""
+	theo loại thẻ khách chọn; nằm trong chữ ký vì bắt đầu bằng vpc_. Thiếu hay lạ thì
+	thẻ quốc tế, không bao giờ để trống (v1258, xem CARD_LIST)."""
 	if not (c.get("cong") and c.get("merchant") and c.get("access_code") and c.get("hash_code")):
 		raise ValueError("Chưa khai đủ cổng, Merchant ID, Access Code, Hash code của OnePay.")
 	ts = {
@@ -208,10 +213,17 @@ def tham_so_tra(c, ma, so_tien, thong_tin, url_ve, ip, link_lai, tieu_de="The Va
 		"AgainLink": link_lai,
 		"Title": tieu_de,
 	}
-	if card_list in CARD_LIST:
-		ts["vpc_CardList"] = card_list
+	ts["vpc_CardList"] = card_list if card_list in CARD_LIST else CARD_LIST_MAC_DINH
 	ts["vpc_SecureHash"] = ky(ts, c["hash_code"])
 	return ts
+
+
+def card_list_cua(the, da_chon=None):
+	"""Loại thẻ khách bấm trên trang (card, atm: cùng mã với bước đặt bánh) -> vpc_CardList.
+	Trang không gửi loại thì theo cách đã chọn lúc đặt, không có nữa thì mặc định. THUẦN."""
+	from vagabond.thanh_toan_web_thuan import CARD_LIST as THEO_CACH
+
+	return THEO_CACH.get(str(the or "")) or THEO_CACH.get(str(da_chon or "")) or CARD_LIST_MAC_DINH
 
 
 def url_tra(c, ts):
@@ -488,12 +500,14 @@ def _tim_phieu(ma, k):
 
 def thong_tin_trang(ma, k):
 	"""Dữ liệu cho trang /tra-the. Không lộ gì khi khoá sai."""
-	from vagabond import onepay_dat, thanh_toan_web
+	from vagabond import onepay_dat, thanh_toan_web, the_so_don
 
 	if onepay_dat.la_ma_don(re.sub(r"[^A-Z0-9]", "", str(ma or "").upper())):
 		return onepay_dat.thong_tin_trang(ma, k)
 	if thanh_toan_web.la_ma_don(re.sub(r"[^A-Z0-9]", "", str(ma or "").upper())):
 		return thanh_toan_web.thong_tin_trang(ma, k)
+	if the_so_don.la_ma_don(re.sub(r"[^A-Z0-9]", "", str(ma or "").upper())):
+		return the_so_don.thong_tin_trang(ma, k)
 	ten = _tim_phieu(ma, k)
 	if not ten:
 		return None
@@ -507,15 +521,18 @@ def thong_tin_trang(ma, k):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=20, seconds=600)
-def tao_gd(ma, k):
+def tao_gd(ma, k, the=None):
 	"""Khách bấm "Thanh toán bằng thẻ": tạo một giao dịch mới cho SỐ CÒN PHẢI
-	TRẢ đọc ở máy chủ, trả địa chỉ OnePay để trình duyệt chuyển sang."""
-	from vagabond import onepay_dat, thanh_toan_web
+	TRẢ đọc ở máy chủ, trả địa chỉ OnePay để trình duyệt chuyển sang. the: loại
+	thẻ khách chọn, "card" (quốc tế) hay "atm" (nội địa)."""
+	from vagabond import onepay_dat, thanh_toan_web, the_so_don
 
 	if onepay_dat.la_ma_don(re.sub(r"[^A-Z0-9]", "", str(ma or "").upper())):
-		return onepay_dat.tao_gd(ma, k)
+		return onepay_dat.tao_gd(ma, k, the)
 	if thanh_toan_web.la_ma_don(re.sub(r"[^A-Z0-9]", "", str(ma or "").upper())):
-		return thanh_toan_web.tao_gd(ma, k)
+		return thanh_toan_web.tao_gd(ma, k, the)
+	if the_so_don.la_ma_don(re.sub(r"[^A-Z0-9]", "", str(ma or "").upper())):
+		return the_so_don.tao_gd(ma, k, the)
 	ten = _tim_phieu(ma, k)
 	if not ten:
 		frappe.throw("Không tìm thấy phiếu thanh toán.")
@@ -538,7 +555,8 @@ def tao_gd(ma, k):
 		frappe.throw("Phiếu này đã thử thanh toán thẻ quá nhiều lần. Quý khách liên hệ The Vagabond.")
 	ma_gd_moi = ma_gd(doc.ma_phieu, lan)
 	duong = link_phieu(doc.ma_phieu)
-	ts = tham_so_tra(c, ma_gd_moi, con, doc.ma_phieu, duong + "&ve=1", getattr(frappe.local, "request_ip", None), duong)
+	ts = tham_so_tra(c, ma_gd_moi, con, doc.ma_phieu, duong + "&ve=1", getattr(frappe.local, "request_ip", None), duong,
+		card_list=card_list_cua(the))
 	nk.append({"ma": ma_gd_moi, "so_tien": con, "tao_luc": str(frappe.utils.now_datetime())[:19], "trang_thai": "cho"})
 	frappe.db.set_value(CN, ten, "onepay_gd", json.dumps(nk, ensure_ascii=False), update_modified=False)
 	frappe.db.commit()
@@ -558,12 +576,14 @@ def ghi_nhan(tham_so, nguon, tin_cay=False):
 	ma_ngan = ma_phieu_cua_gd(kq["ma"])
 	if not ma_ngan:
 		return {"ok": 1, "ly_do": "gd_la", "kq": kq}
-	from vagabond import onepay_dat, thanh_toan_web
+	from vagabond import onepay_dat, thanh_toan_web, the_so_don
 
 	if onepay_dat.la_ma_don(ma_ngan):
 		return onepay_dat.ghi_nhan_the(ma_ngan, kq, nguon)
 	if thanh_toan_web.la_ma_don(ma_ngan):
 		return thanh_toan_web.ghi_nhan_the(ma_ngan, kq, nguon)
+	if the_so_don.la_ma_don(ma_ngan):
+		return the_so_don.ghi_nhan_the(ma_ngan, kq, nguon)
 	m = re.fullmatch(r"DNTT(\d{2})(\d{2})(\d{5})", ma_ngan)
 	ma_day = "DNTT-%s-%s-%s" % m.groups() if m else ma_ngan
 	ten = frappe.db.get_value(CN, {"ma_phieu": ma_day}, "name")
@@ -638,11 +658,12 @@ def quet():
 	# v637: hai nơi cất nhật ký giao dịch: phiếu công nợ và phiếu đặt (đơn đặt trước).
 	# Phiếu đặt đã huỷ vẫn hỏi (Codex #538): khách có thể đã trả thẻ ngay trước khi huỷ.
 	# v638: nơi thứ ba là đơn đặt bánh trên web; đơn đã huỷ cũng hỏi, cùng lý do.
-	from vagabond import onepay_dat, thanh_toan_web
+	from vagabond import onepay_dat, thanh_toan_web, the_so_don
 
 	for dt, o, loc in ((CN, "onepay_gd", {"trang_thai": ["!=", "Huy"]}),
 			(onepay_dat.SO, onepay_dat.TRUONG_NK, {"docstatus": ["in", [1, 2]]}),
-			(thanh_toan_web.DT, thanh_toan_web.O_NK, {})):
+			(thanh_toan_web.DT, thanh_toan_web.O_NK, {}),
+			(the_so_don.DT, the_so_don.O_NK, {})):
 		# Một loại đọc hỏng (vd ô nhật ký chưa có vì chưa migrate) không được
 		# chặn loại kia: tiền thẻ công nợ vẫn phải được tra cứu.
 		try:

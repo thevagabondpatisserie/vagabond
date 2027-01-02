@@ -182,6 +182,22 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     dung('thẻ câu ngay sau nút chấm', viTri(m, 'data-cccham') < viTri(m, 'data-ccthecau') && viTri(m, 'data-ccthecau') < viTri(m, 'data-ccdk'));
   });
 
+  await ca('v1171 Khách gửi lời khen: ngay dưới Pháp ngữ, năm sao vẽ tay khác nhau, chữ khách không thành thẻ HTML; không có câu thì không có thẻ', async function () {
+    var m = moMan(kqVao({ loi_khen: { cau: 'Bánh ngon <b>lắm</b>', cua_hang: '9 Phố Mẫu', thang: '12/2026' } }), [0]);
+    await m.g.scrCc(); await tick();
+    var the = q(m, '[data-cckhen]');
+    dung('có thẻ', the && chu(the).indexOf('KHÁCH GỬI LỜI KHEN') >= 0 && chu(the).indexOf('Khách đánh giá trên Google, 9 Phố Mẫu, tháng 12/2026') >= 0);
+    dung('chữ khách không thành thẻ', m.g.ccTheKhen({ loi_khen: { cau: 'Bánh ngon <b>lắm</b>' } }).indexOf('Bánh ngon &lt;b&gt;lắm&lt;/b&gt;') >= 0);
+    dung('ngay sau Pháp ngữ', viTri(m, 'data-ccthecau') < viTri(m, 'data-cckhen') && viTri(m, 'data-cckhen') < viTri(m, 'data-ccdk'));
+    var sao = {}; [0, 1, 2, 3, 4].forEach(function (i) { sao[m.g.ccSaoTay(i)] = 1; });
+    dung('năm ngôi khác nhau, vẽ lại vẫn thế', Object.keys(sao).length === 5 && m.g.ccSaoTay(2) === m.g.ccSaoTay(2) && !/NaN/.test(Object.keys(sao).join('')));
+    var ra = moMan(kqVao({ nut: { viec: 'ra', chu: 'Ra ca' }, loi_khen: { cau: 'Bánh ngon' } }));
+    await ra.g.scrCc(); await tick();
+    dung('lúc Ra ca cũng có', !!q(ra, '[data-cckhen]'));
+    var kh = moMan(kqVao({ loi_khen: null })); await kh.g.scrCc(); await tick();
+    dung('không có câu', !q(kh, '[data-cckhen]') && !!q(kh, '[data-ccthecau]'));
+  });
+
   await ca('nút Ra ca: thẻ việc của ca đứng trước thẻ câu, không có dòng Thở 3 nhịp', async function () {
     var m = moMan(kqVao({ nut: { viec: 'ra', chu: 'Ra ca' }, viec: { chan_bat: 1, xong: 1, tong: 2, ds: [{ ma: 'V1', ten: 'Lau tủ bánh', xong: 0, bat_buoc: 1 }] } }));
     await m.g.scrCc(); await tick();
@@ -212,7 +228,7 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     await m.g.scrCc(); await tick();
     bang('vẽ lại liền: giữ câu', q(m, '[data-cccau]').getAttribute('data-cccau'), a);
     var thatNow = Date.now;
-    m.g.Date = { now: function () { return thatNow() + 3 * 60000; } };
+    m.g.Date = { parse: Date.parse, now: function () { return thatNow() + 3 * 60000; } };
     await m.g.scrCc(); await tick();
     m.g.Date = Date;
     var b = q(m, '[data-cccau]').getAttribute('data-cccau');
@@ -296,20 +312,61 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     dung('ra ca', chu(m2.khung).indexOf('Chụp ảnh để chấm công ra ca.') >= 0);
   });
 
-  await ca('anh Việt chọn kiểu C 11/12: nút có biểu tượng SVG (vào: mũi tên đi vào, ra: mũi tên đi ra), chữ in hoa, không emoji', async function () {
-    var m = moMan(kqVao({}));
-    await m.g.scrCc(); await tick();
-    var nut = m.khung.querySelector('[data-cccham]');
-    var t = nut.innerHTML;
-    dung('có hình', /data-cchinhnut="1"/.test(t));
-    dung('vào: mũi tên đi vào', t.indexOf('M15 12H3') >= 0 && t.indexOf('M21 12H9') < 0);
-    dung('chữ in hoa', /text-transform:uppercase/.test(t));
-    dung('không emoji', !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(t));
-    dung('nền xanh có viền trắng', /linear-gradient\(160deg,#22c55e,#15803d\);box-shadow:0 0 0 6px #fff/.test(nut.getAttribute('style') || ''));
-    var m2 = moMan(kqVao({ nut: { viec: 'ra', chu: 'Ra ca' } }));
-    await m2.g.scrCc(); await tick();
-    var t2 = m2.khung.querySelector('[data-cccham]').innerHTML;
-    dung('ra: mũi tên đi ra', t2.indexOf('M21 12H9') >= 0 && t2.indexOf('M15 12H3') < 0);
+  /* v1235 (anh Việt 30/12/2026): nút tròn có mũi tên đổi thành cánh cửa. */
+  await ca('nút hình cửa: Vào ca nền xanh, cửa mở; Ra ca nền cam, cửa đóng; còn việc thì xám, cửa đóng', async function () {
+    var ten = kqVao({}).ho_ten, luc = kqVao({}).bay_gio, mau = G.ccCuaMau(ten, luc);
+    function net(t) { return (t.match(/ d="[^"]*"/g) || []).join(); }
+    function laCua(n, mo) { return net(n.innerHTML).indexOf(net(G.CC_CUA.ve(mau, mo, 7))) >= 0; }
+    async function nut(them) { var m = moMan(kqVao(them)); await m.g.scrCc(); await tick(); return m.khung.querySelector('[data-cccham]'); }
+    var v = await nut({}), r = await nut({ nut: { viec: 'ra', chu: 'Ra ca' } });
+    var x = await nut({ nut: { viec: 'ra', chu: 'Ra ca' }, viec: { ds: [], xong: 0, tong: 1, con_chan: 1, con_ten: ['Lau quầy'], chan_bat: 1 } });
+    bang('màu', [v, r, x].map(function (n) { return n.getAttribute('data-ccmau'); }), ['xanh', 'cam', 'xam']);
+    dung('vào: mở', laCua(v, 1) && !laCua(v, 0));
+    dung('ra: đóng', laCua(r, 0) && !laCua(r, 1));
+    dung('xám: đóng, ghi việc', laCua(x, 0) && chu(x).indexOf('Còn: Lau quầy') >= 0);
+    dung('chữ in hoa, không emoji', /text-transform:uppercase/.test(v.innerHTML) && !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(v.innerHTML));
+  });
+
+  await ca('máy xáo 10 mẫu cửa: đủ 10 mới lặp, hai ngày liền không trùng, mỗi người một thứ tự, cả ngày một cửa', async function () {
+    bang('10 mẫu', G.CC_CUA.ds.length, 10);
+    function ngay(i) { return new Date(Date.UTC(2026, 11, 28) + i * 864e5).toISOString().slice(0, 10); }
+    var thuTu = {};
+    for (var n = 0; n < 60; n++) {
+      var ten = 'Người Mẫu ' + n, truoc = '', dau = -1, dem = {}, chuoi = [];
+      for (var i = 0; i < 80; i++) {
+        var m = G.ccCuaMau(ten, ngay(i) + ' 05:52');
+        if (m !== G.ccCuaMau(ten, ngay(i) + ' 23:10')) throw new Error('đổi cửa giữa ngày');
+        if (m === truoc) throw new Error('hai ngày liền cùng cửa: ' + ten + ' ' + ngay(i));
+        truoc = m; chuoi.push(m);
+        var vong = Math.floor(Date.UTC(2026, 11, 28 + i) / 864e5 / 10);
+        if (vong !== dau) { if (dau >= 0 && i >= 20 && Object.keys(dem).length !== 10) throw new Error('vòng thiếu mẫu'); dau = vong; dem = {}; }
+        dem[m] = 1;
+      }
+      thuTu[chuoi.join()] = 1;
+    }
+    dung('thứ tự khác nhau', Object.keys(thuTu).length > 55);
+    dung('thiếu tên, thiếu giờ vẫn có cửa', G.CC_CUA.ds.indexOf(G.ccCuaMau('', '')) >= 0);
+  });
+
+  await ca('mọi mẫu cửa vẽ được khi mở, đóng, giữa chừng: không NaN, mở khác đóng', async function () {
+    G.CC_CUA.ds.forEach(function (m) {
+      var a = [0, .45, 1].map(function (mo) { return G.CC_CUA.ve(m, mo, 7); });
+      dung(m, a.every(function (t) { return !/NaN|undefined|Infinity/.test(t); }) && a[0] !== a[2] && a[1] !== a[0]);
+    });
+  });
+
+  await ca('chấm xong: Vào ca chạy tới cửa đóng, Ra ca tới cửa mở; máy đặt Giảm chuyển động thì bỏ qua', async function () {
+    for (var ra of [false, true]) {
+      var kq = kqVao(ra ? { nut: { viec: 'ra', chu: 'Ra ca' } } : {}), m = moMan(kq);
+      await m.g.scrCc(); await tick();
+      var o = m.khung.querySelector('[data-cccua]'), mau = m.g.ccCuaMau(kq.ho_ten, kq.bay_gio), dau = o.innerHTML;
+      m.g.matchMedia = function () { return { matches: true }; };
+      bang('giảm chuyển động', await m.g.ccCuaChay(ra, kq.ho_ten, kq.bay_gio), 0);
+      bang('cửa đứng yên', o.innerHTML, dau);
+      m.g.matchMedia = function () { return { matches: false }; };
+      bang('có chạy', await m.g.ccCuaChay(ra, kq.ho_ten, kq.bay_gio), 1);
+      bang('hình cuối', o.innerHTML, m.g.CC_CUA.ve(mau, ra ? 1 : 0, 7));
+    }
   });
 
   await ca('anh Việt 11/12 20:58: bộ câu Ra ca về nghỉ ngơi, thiền, có Quy Sơn Cảnh Sách; không trùng bộ Vào ca; không gạch dài', async function () {

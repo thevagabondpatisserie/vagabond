@@ -22,14 +22,14 @@ from vagabond import kenh_zalo as kz  # noqa: E402
 APP = "https://app.thevagabondpatisserie.com"
 
 
-def _tin(name, ma, noi_dung, luc, trang_thai="Đã gửi", luc_gui=None, loi=""):
+def _tin(name, ma, noi_dung, luc, trang_thai="Đã gửi", luc_gui=None, loi="", an_chuong=0, nhom="Nhóm thử", nguoi_giu=""):
 	"""luc là lúc tạo dòng sổ; luc_gui là lúc gửi thật (mặc định gửi ngay khi tạo)."""
 	return {"name": name, "ma_tin": ma, "noi_dung": noi_dung, "creation": luc, "trang_thai": trang_thai,
-		"luc_gui": luc_gui or luc, "loi": loi}
+		"luc_gui": luc_gui or luc, "loi": loi, "an_chuong": an_chuong, "nhom": nhom, "nguoi_giu": nguoi_giu}
 
 
 PHEP = {"in": lambda a, b: a in b, ">=": lambda a, b: a >= b, ">": lambda a, b: a > b,
-	"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, "like": lambda a, b: a.startswith(b.rstrip("%"))}
+	"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, "=": lambda a, b: str(a) == b, "!=": lambda a, b: str(a) != b, "like": lambda a, b: a.startswith(b.rstrip("%"))}
 
 
 def _loc(r, filters):
@@ -53,7 +53,7 @@ SO = [
 ]
 
 
-def _chay(ham, phong_ban, vai=(), da_xem="", viec=2, so=None, ts=None):
+def _chay(ham, phong_ban, vai=(), da_xem="", viec=2, so=None, ts=None, quyen=()):
 	"""Gọi một hàm mở ra ngoài của chuong.py với sổ tin giả. Trả (kết quả, mốc đã ghi)."""
 	ghi = {}
 	luu = {"vgb_chuong_xem": da_xem}
@@ -75,7 +75,10 @@ def _chay(ham, phong_ban, vai=(), da_xem="", viec=2, so=None, ts=None):
 			set_user_default=lambda k, v, user=None: ghi.update({k: v}) or luu.update({k: v})),
 	)
 	vcl = types.SimpleNamespace(dem=lambda: {"tong": viec})
-	with um.patch.object(ch, "frappe", fr), um.patch.object(ch, "_phong_ban", lambda u: phong_ban), \
+	from vagabond import cham_cong, tuyen_dung
+
+	with um.patch.object(ch, "frappe", fr), um.patch.object(cham_cong, "la_ke_toan_gd", lambda *a: "ke_toan" in quyen), \
+			um.patch.object(tuyen_dung, "co_quyen", lambda *a: "tuyen_dung" in quyen), um.patch.object(ch, "_phong_ban", lambda u: phong_ban), \
 			um.patch.object(ch, "now_datetime", lambda: "2026-10-28 09:00:00.000000"), \
 			um.patch.object(ch, "add_days", lambda d, n: "2026-10-14 09:00:00.000000"), \
 			um.patch.dict(sys.modules, {"vagabond.viec_can_lam": vcl}):
@@ -135,6 +138,11 @@ def _chi_tin_da_gui():
 	het = _tin("het", "kt_du_lieu_hao_hut", "G\nbot hết hạn mức", "2026-10-28 03:00:00.000001", "Lỗi", loi="Zalo báo lỗi 429: Quota exceeded")
 	la("v1005: tin rớt vì bot hết hạn mức vẫn hiện", [x["ten"] for x in _chay("thong_bao", "Kế toán - TV", so=so + [het])[0]["ds"]], ["gui", "gop", "het"])
 	la("v1005: và vẫn đếm vào số đỏ", _chay("dem", "Kế toán - TV", so=so + [het], viec=0)[0]["tin"], 3)
+	app = [_tin("app", "kt_du_lieu_hao_hut", "H\ntrong app", "2026-10-28 02:00:00.000001", "Trong app"),
+		_tin("rieng", "kt_du_lieu_hao_hut", "H\ntrong app", "2026-10-28 02:00:00.000002", an_chuong=1)]
+	la("v1071: dòng Trong app hiện, dòng Zalo riêng của cùng tin thì không",
+		[x["ten"] for x in _chay("thong_bao", "Kế toán - TV", so=so + app)[0]["ds"]], ["gui", "gop", "app"])
+	la("v1071: số đỏ cũng đếm một lần", _chay("dem", "Kế toán - TV", so=so + app, viec=0)[0]["tin"], 3)
 	la("màn chỉ có tin đã gửi", [x["ten"] for x in _chay("thong_bao", "Kế toán - TV", so=so)[0]["ds"]], ["gui", "gop"])
 	la("số đỏ chỉ đếm tin đã gửi", _chay("dem", "Kế toán - TV", so=so, viec=0)[0], {"viec": 0, "tin": 2, "tong": 2})
 
@@ -253,6 +261,8 @@ def _bang():
 	site = ["Bếp Baker - TV", "Bếp Pastry - TV", "Kế toán - TV", "Kho - TV", "Marketing - TV", "Pha chế - TV", "Sales - TV",
 		"Sonneto Lab - TV", "Thu mua - TV", "Thu ngân - TV", "Vận hành - TV"]
 	la("phòng ban site 28/10/2026 đều có tin", [p for p in site if not ch.bo_phan_cua(p)], [])
+	la("Quản lý cửa hàng thấy đúng tin bộ phận Vận hành cũ (30/12/2026)", (ch.bo_phan_cua("Quản lý cửa hàng - TV"), ch.bo_phan_cua("Quản lý cửa hàng")),
+		(("Bán hàng, cửa hàng", "Kho"),) * 2)
 	la("bộ phận có thật", sorted({b for v in ch.BO_PHAN_TIN.values() if v != ch.TAT_CA for b in v} - set(kz.BO_PHAN)), [])
 	dung("không ai ngoài giám đốc thấy tin Hệ thống", all("Hệ thống" not in v for v in ch.BO_PHAN_TIN.values() if v != ch.TAT_CA))
 	la("tin không có dòng Mở", ch.tach_tin("A\nB"), ("A", "B", ""))

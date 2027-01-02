@@ -68,7 +68,8 @@ class _Kho:
 			ds = [(ma, c) for ma, (b, c) in self.dong.items() if b == filters.get("bo_phan") and filters.get("chuc_danh") in (None, c)]
 			return [ma for ma, _c in ds] if pluck else [NS(bo_phan=filters["bo_phan"], chuc_danh=c) for _ma, c in ds]
 		if dt != "Employee":   # hồ sơ nhân sự: mỗi nhân viên một hồ sơ
-			return [NS(name="HS" + ma, nhan_vien=ma, nguoi_dung="", ho_ten="") for ma in filters["nhan_vien"][1] if ma]
+			# v1061: Frappe thật cho lọc in có chuỗi rỗng khớp cả ô trống, tức hồ sơ chưa nối nhân viên.
+			return [NS(name="HS" + (ma or "chua-noi"), nhan_vien=ma or None, nguoi_dung="", ho_ten="") for ma in filters["nhan_vien"][1]]
 		trong = filters.get("name", [None, list(self.nv)])[1]
 		ds = [(ma, e) for ma, e in self.nv.items() if ma in trong and filters.get("department", e[0]) == e[0] and filters.get("designation", e[1]) == e[1]]
 		return [ma for ma, _e in ds] if pluck else [NS(name=ma, designation=e[1]) for ma, e in ds]

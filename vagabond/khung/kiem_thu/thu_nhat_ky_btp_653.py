@@ -135,7 +135,6 @@ def _moi_cua():
 		cua.bang["KB-2026-08-16"] = BangLuu(ngay="2026-08-16", dong=[_tao_dong(ma_hang="BAWC00123", ten_banh="Kankin")])
 		with cua, BangBTP(cua.btp.dong, nguoi=nguoi) as b, _vao(
 				um.patch.object(btp, "_co_that", lambda *a: True), um.patch.object(btp, "_tra_anh_ten", lambda *a: ("Tên", "")),
-				um.patch.object(btp, "cfg", lambda: {}), um.patch.object(btp, "key", lambda *a: "k"),
 				um.patch.object(btp, "getdate", lambda *a: __import__("datetime").date(2026, 8, 15)),
 				um.patch.object(frappe, "cache", lambda: Doi(delete_value=lambda *a: None), create=True),
 				um.patch.object(frappe, "get_all", lambda *a, **k: [{"name": "KB-2026-08-15", "ngay": "2026-08-15", "tinh_trang": "Dang ban"}], create=True),
@@ -236,7 +235,7 @@ def _doctype():
 	nem("bản đã có không sửa được", x.validate)
 	nem("không xoá được", x.on_trash)
 	k = json.load(open(os.path.join(GOC, "vagabond", "doctype", "kiem_banh_dong", "kiem_banh_dong.json"), encoding="utf-8"))
-	la("hai ô ai sửa Bếp làm", [f["fieldname"] for f in k["fields"]][-2:], ["sx_nguoi", "sx_luc"])
+	la("hai ô ai sửa Bếp làm", [f["fieldname"] for f in k["fields"] if f["fieldname"].startswith("sx_") and f.get("read_only")], ["sx_nguoi", "sx_luc"])
 	dung("đẩy mốc modified", k["modified"] >= "2026-11-13")
 
 

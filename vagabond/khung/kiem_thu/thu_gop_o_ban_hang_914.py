@@ -39,22 +39,22 @@ def _chay(than):
 	i = nen.index("function h(s)")
 	ham_h = nen[i:nen.index("\n", i)]
 	nhom = thu_gom_nhom_565._bang_nhom()["nhom"]
-	ma = (ham_h + "\nvar VGB_HUB = {}; var VGB_O_RIENG = []; var VGB_NHOM = " + json.dumps(nhom) + ";\n" +
+	ma = (ham_h + "\nfunction tcCuaQuyen() {} function tcCo(k) { return !!VGB_HUB[k]; } var VGB_HUB = {}; var VGB_O_RIENG = []; var VGB_NHOM = " + json.dumps(nhom) + ";\n" +
 		s[a:b] + s[c:d] + "\nvar f = new Function(" + json.dumps(than) + ");\n")
 	ma += "process.stdout.write(JSON.stringify(f()));"
 	ra = subprocess.run(["node", "-e", ma], capture_output=True, check=True)
 	return json.loads(ra.stdout.decode("utf-8"))
 
 
-@ca("v914 gộp ô Bán hàng: bảng nhóm còn 22 ô (v930 thêm ô Đơn event thành 23), bỏ 4 ô đã thành thẻ, giữ 4 ô bạn")
+@ca("v914 gộp ô Bán hàng: bỏ 4 ô đã thành thẻ, giữ 4 ô bạn; từ v1217 bốn ô bạn nằm ở Đơn hàng và Sales hoặc Thu ngân POS")
 def _():
-	bh = [nh for nh in thu_gom_nhom_565._bang_nhom()["nhom"] if nh["k"] == "BH"][0]
-	# v930 (anh Việt chọn hướng A 21/12/2026): ô Đơn event trong nhóm Đơn khách.
-	la("số ô Bán hàng", len(bh["keys"]), 23)
+	hai = {nh["k"]: nh["keys"] for nh in thu_gom_nhom_565._bang_nhom()["nhom"] if nh["k"] in ("BH", "TN")}
+	co = set(hai["BH"]) | set(hai["TN"])
+	la("hai phân hệ gộp lại vẫn đủ 23 ô như trước khi tách", len(co), 23)
 	for k in GOP:
-		dung("%s không còn là ô của Bán hàng" % k, k not in bh["keys"])
+		dung("%s không còn là ô riêng" % k, k not in co)
 	for k in BAN:
-		dung("%s vẫn là ô của Bán hàng" % k, k in bh["keys"])
+		dung("%s vẫn là ô" % k, k in co)
 
 
 @ca("v914 thanh hai thẻ: đủ hai thẻ khi có quyền màn kia, rỗng khi không, thẻ đang đứng không bấm")
@@ -102,7 +102,8 @@ def _():
 	theo = dict((x["k"], x) for x in kq["db"])
 	for ban, gop in zip(BAN, GOP):
 		la("%s tìm ra dưới phân hệ của %s" % (gop, ban), theo.get(gop, {}).get("phanHe"), theo.get(ban, {}).get("phanHe"))
-	la("ô bạn ở Bán hàng", theo.get("BTM", {}).get("phanHe"), "Bán hàng")
+	la("ô bạn ở Bán hàng", theo.get("BTM", {}).get("phanHe"), "Đơn hàng và Sales")
+	la("Đơn giao của quầy ở Thu ngân POS", theo.get("DGQ", {}).get("phanHe"), "Thu ngân POS")
 
 
 @ca("v914 mọi màn của bốn cặp đặt thanh thẻ ở đầu thân màn")

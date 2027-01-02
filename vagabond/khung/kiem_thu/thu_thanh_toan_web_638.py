@@ -394,7 +394,7 @@ def _trang_cu():
 
 # ----------------------------------------------------------------- OnePay
 
-@ca("v638 OnePay: vpc_CardList theo cách khách chọn, nằm TRONG chữ ký; không truyền thì không có ô; giá trị lạ không gửi")
+@ca("v638 OnePay: vpc_CardList theo cách khách chọn, nằm TRONG chữ ký; không truyền hay giá trị lạ thì thẻ quốc tế, không bao giờ để trống (v1258)")
 def _card_list():
 	for loai in ("INTERNATIONAL", "DOMESTIC"):
 		ts = op.tham_so_tra(C, MA + "-1", 936000, MA, "https://x/ve", "1.2.3.4", "https://x", card_list=loai)
@@ -404,7 +404,7 @@ def _card_list():
 		sua = dict(ts, vpc_CardList="DOMESTIC" if loai == "INTERNATIONAL" else "INTERNATIONAL")
 		dung("đổi loại thẻ là chữ ký sai", not op.dung_chu_ky(sua, KHOA))
 	for kl in (None, "VISA", ""):
-		dung("không ô khi %r" % kl, "vpc_CardList" not in op.tham_so_tra(C, MA + "-1", 1, MA, "u", "", "l", card_list=kl))
+		la("không để trống khi %r" % kl, op.tham_so_tra(C, MA + "-1", 1, MA, "u", "", "l", card_list=kl)["vpc_CardList"], "INTERNATIONAL")
 
 
 @ca("v638 OnePay định tuyến mã DW: mã giao dịch DW...-lần qua RE_MA_GD; ghi_nhan, thong_tin_trang, tao_gd sang thanh_toan_web; mã khác giữ đường cũ")
@@ -415,7 +415,7 @@ def _dinh_tuyen():
 	vet = []
 	with patch.object(tw, "ghi_nhan_the", lambda m, kq, n: vet.append(("ghi", m, n)) or {"ok": 1, "ly_do": ""}), \
 			patch.object(tw, "thong_tin_trang", lambda m, k: vet.append(("trang", m)) or {"x": 1}), \
-			patch.object(tw, "tao_gd", lambda m, k: vet.append(("tao", m)) or {"url": "u"}), \
+			patch.object(tw, "tao_gd", lambda m, k, the=None: vet.append(("tao", m)) or {"url": "u"}), \
 			patch.object(op, "cau_hinh", return_value=dict(C)):
 		ts = {"vpc_MerchTxnRef": MA + "-1", "vpc_Amount": op.so_tien_vpc(936000), "vpc_TxnResponseCode": "0"}
 		ts["vpc_SecureHash"] = op.ky(ts, KHOA)

@@ -166,6 +166,8 @@ MAN = (
 	("QCMETA", "Quảng cáo Meta", None),
 	# v818 Hôm nay: cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py, 58-crm.js, #760 M01, M02).
 	("HOMNAY", "Hôm nay", "co-hoi-hom-nay"),
+	# v1127 Đánh giá Google (danh_gia_google.py, 58-crm.js); chuông app mở ?mo=<mã đánh giá>.
+	("DGGOOG", "Đánh giá Google", "danh-gia-google"),
 	# v829 #760 M06a, v834 gộp ShopeeFood (grab_lai.py, 80-chi-phi-meta.js): máy tính từ báo cáo sàn, chỉ xem.
 	("GRABLAI", "Lãi và quảng cáo Food App", "lai-food-app"),
 	# v958 Giảm giá Food App (giam_gia_app.py, 80-chi-phi-meta.js); tin Zalo mở ?mo=<mã đợt>.
@@ -279,11 +281,13 @@ MAN = (
 	# phai "xuat-khac", vi "khac" la cai ten da lam iPOS hong - phieu nao
 	# khong biet xep dau thi nem vao do, va cuoi thang khong doc duoc gi.
 	("XKNB", "Xuất dùng nội bộ", None),
+	# v1343 Phân hệ R&D (thu_mon.py, 53-gia-von-tam.js). Hàng dùng thử là màn Xuất dùng nội bộ lọc sẵn Mẫu thử.
+	("MTHU", "Món đang thử", None),
+	("HTHU", "Hàng dùng thử", None),
 	# v507 quen khai o day nen may sinh bang xoa mat slug; F5 tren man roi ve phan he.
 	("XKPV", "Xuất kho phục vụ bán hàng", None),
 	("XKD", "Xuất điều chuyển", None),
 	("XKTRA", "Xuất trả nhà cung cấp", None),
-	("XKSI", "Xuất bán sỉ", None),
 	("KK", "Kiểm kê", None),
 	("STOCK", "Tồn kho", None),
 	# Ton kho theo chang, them 28/08/2026. Khac man STOCK: man kia tra loi
@@ -297,6 +301,8 @@ MAN = (
 	# ma "bep" chinh la route cua Web Page chua ca app. Trung la app tu nuot
 	# chinh minh. Day la lan dau ca kiem trung route can duoc viec.
 	("KIT", "Bảng bếp hôm nay", None),
+	# v1073: tin Zalo Bánh chụp hình đã xong mở thẳng phiếu (?mo=).
+	("Manufacture", "Phiếu yêu cầu sản xuất", None),
 	("MFG", "Sản xuất", None),
 	("CTBOM", "Công thức", None),
 	("CTNHATKY", "Nhật ký sửa công thức", None),
@@ -341,7 +347,6 @@ MAN = (
 	("CDTB", "Thông báo", None),
 	("CDZR", "Nhận tin việc qua Zalo", None),
 	("CDZRDS", "Ai đã nhận tin Zalo", None),
-	("CDWEB", "Trang đặt bánh web", None),
 	("DSVN", "Đối soát nhà cung cấp", None),
 	("CDLOI", "Cài đặt lõi và API", None),
 	# v646: việc máy soạn sẵn cho từng bộ phận (viec_tu_dong.py, 69-tu-dong-hoa.js).
@@ -352,9 +357,9 @@ MAN = (
 	("OTP", "Mã OTP", None),
 	("TQV", "Tặng quà khách VIP", None),
 	# v729: Chat tư vấn khách đa kênh (hop_thu_khach.py, 97-hop-thu.js).
-	("HTK", "Chat tư vấn khách", "chat-tu-van-khach"),
+	("HTK", "Madeleine", "chat-tu-van-khach"),
 	# v745: mọi đơn theo ngày nhận và điểm bán (so_don.py, 63-don-dat-truoc.js, cuối tệp).
-	("QLDT", "Quản lý đơn hàng đặt trước", None),
+	("QLDT", "Đơn hàng Madeleine", "quan-ly-don-hang-dat-truoc"),
 
 	# --- Man chung
 	("VCL", "Việc cần làm", None),
@@ -438,16 +443,19 @@ TIEN_TO_PHAN_HE = "phan-he"
 # v661: phân hệ đổi TÊN HIỂN THỊ thì đường dẫn đã chạy phải giữ nguyên, không thì
 # link nhân viên đã lưu và link trong tin Zalo cũ mở ra trang chủ. Khai slug cũ ở
 # đây; phân hệ không có trong bảng này thì slug sinh từ tên như trước.
-SLUG_PHAN_HE_GIU = {"KHG": "khach-hang"}
+SLUG_PHAN_HE_GIU = {"KHG": "khach-hang", "BH": "ban-hang", "RD": "rd"}
 
 PHAN_HE = (
 	("DH", "Đặt hàng"),
 	("SX", "Sản xuất"),
+	("RD", "R&D"),
 	("NK", "Nhập kho"),
 	("XK", "Xuất kho"),
 	("KK", "Kiểm kê"),
-	("BH", "Bán hàng"),
-	("KHG", "Khách hàng & Marketing"),
+	("BH", "Đơn hàng và Sales"),
+	("TN", "Thu ngân POS"),
+	("KHG", "Khách hàng"),
+	("MKT", "Marketing"),
 	("GH", "Giao hàng"),
 	("BC", "Báo cáo"),
 	("TM", "Thu mua"),
@@ -492,7 +500,8 @@ SLUG_DA_CHAY = {
 }
 
 # Màn đã gộp vào màn khác: địa chỉ cũ vẫn mở được, trỏ về màn đang dùng.
-SLUG_DA_GOP = (("duyet-yeu-cau", "GOMMUA"),)
+# v1290 (anh Việt 31/12/2026): bỏ màn Xuất bán sỉ, đơn sỉ đi qua Đơn sỉ web.
+SLUG_DA_GOP = (("duyet-yeu-cau", "GOMMUA"), ("xuat-ban-si", "BSI"))
 
 # Web Page dang co tren site, KHONG duoc dat slug trung. Lay tu ban ghi that
 # ngay 23/08/2026, ke ca trang chua xuat ban, vi trang chua xuat ban van giu
@@ -535,13 +544,20 @@ def bang_duong():
 	return dict(_cap_duong())
 
 
+def ten_man(khoa):
+	"""Tên màn theo khoá, rỗng khi không có màn đó. THUẦN."""
+	return {**{"PH:" + m: t for m, t in PHAN_HE}, **{"DM:" + m: t for m, t in DANH_MUC}, **{k: t for k, t, _s in MAN}}.get(khoa) or ""
+
+
 # Giu ten cu de moi cho goi tu truoc khong phai sua.
 DUONG = bang_duong()
 
 
 def luat_dinh_tuyen():
-	"""Danh sách cho hook `website_route_rules`. THUẦN, không chạm Frappe."""
-	return [{"from_route": "/" + s, "to_route": TRANG_APP} for s in sorted(DUONG)]
+	"""Danh sách cho hook `website_route_rules`. THUẦN, không chạm Frappe.
+
+	v1057: mỗi màn thêm đường /bep/<màn>. Tin Zalo và thông báo của Nhân sự gửi link dạng đó mà site trả 404."""
+	return [{"from_route": dau + s, "to_route": TRANG_APP} for dau in ("/", "/bep/") for s in sorted(DUONG)]
 
 
 # ------------------------------------------------------------ sinh bảng JS

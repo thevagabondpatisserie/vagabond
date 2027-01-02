@@ -113,7 +113,7 @@ def _du_chip_loc():
 def _dong_tra_truoc_mo_dung_man():
 	s = _js("19-ho-so-tt.js")
 	dung("co danh dau dong phieu chi", "data-hspc" in s)
-	dung("dong phieu chi goi scrPayView", "scrPayView(nm)" in s)
+	dung("dong phieu chi goi scrPayView", "scrPayView(nm, hsCuaDoc)" in s)
 	dung("giau nut xuat excel o chip tra truoc", "hsLoai === 'Tra truoc' ? ''" in s)
 
 
@@ -382,14 +382,14 @@ def _cho_goi_neo_phieu():
 # ------------------------------------------------- Ô rỗng màn Duyệt phiếu chi
 
 
-@ca("viec can lam: tach o buoc khoi o mau, tre hen khong an mat buoc")
+@ca("viec can lam: khoan chi co o buoc rieng, khong gan tre hen (anh Viet 01/01/2027)")
 def _tach_buoc_khoi_mau():
 	s = _doc("viec_can_lam.py")
 	dung("co o buoc rieng", '"buoc": buoc,' in s)
-	dung("tt van uu tien tre hen de bay do va len dau",
-		'"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,' in s)
+	chi = s.split("def _viec_de_nghi_chi")[1].split("def _viec_hoan_tien")[0] + s.split("def _viec_ho_so_tt")[1].split("def _viec_nop_quy")[0]
+	dung("khoan chi khong con tre hen", '"tre_hen"' not in chi)
 	dung("khong con nhanh long ba tang cu",
-		'else ("cho_chi" if x["trang_thai"] == hs.TT_DA_DUYET' not in s.split("def _viec_tra_truoc")[0].split('"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,')[1])
+		'else ("cho_chi" if x["trang_thai"] == hs.TT_DA_DUYET' not in s.split("def _viec_tra_truoc")[0].split('"buoc": buoc,')[1])
 
 
 @ca("man Duyet phieu chi: dem ho so theo BUOC chu khong theo mau")
@@ -399,7 +399,7 @@ def _dem_theo_buoc():
 		"(x.buoc || x.tt) !== 'ban_nhap'" in s)
 	dung("khong con dem bang tt === cho_duyet",
 		"x.tt === 'cho_duyet'" not in s)
-	dung("dem rieng so qua han", "paySoTre" in s)
+	dung("khong dem rieng so qua han (v1361)", "paySoTre" not in s)
 
 
 @ca("man Duyet phieu chi: nhac ho so ca khi danh sach KHONG rong")
@@ -533,11 +533,11 @@ def _doi_chieu_khi_lech():
 # =================================================== Bộ thư mẫu gửi soi thật
 
 
-@ca("thu mau: dung duoc du 27 la khong can Frappe")
+@ca("thu mau: dung duoc du 28 la khong can Frappe")
 def _dung_du_thu_mau():
 	from vagabond import thu_khung as tk
 
-	la("du 27 mau (v977 them thu doi chieu cong no)", len(tk.MAU_THU), 27)
+	la("du 28 mau (v1064 them thu ma dang nhap Cong nha cung cap)", len(tk.MAU_THU), 28)
 	chan_co = set(c for _k, _t, c in tk.MAU_THU)
 	for c in ("khach", "ncc", "nhan_vien", "noi_bo"):
 		dung("co mau dung chan %s" % c, c in chan_co)

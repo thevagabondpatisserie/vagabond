@@ -593,7 +593,11 @@ def the_quay(r, bay_gio, ten_diem="", anh=None):
 	(Codex PR #541 vòng 2, AGENTS.md 2b.4: chỗ nào có tên món thì có ảnh món)."""
 	mon = _doc_mon(r)
 	anh = anh or {}
+	from vagabond.phieu_mon import _la_nuoc
+
 	return {
+		# v1272: combo có ly nước cũng phải ra phiếu pha chế (Codex PR #1322).
+		"pha": 1 if any(_la_nuoc(y["item_code"], y["nhom"]) for y in dong_phieu_pha(mon) if y["item_code"]) else 0,
 		"ma": r.get("name"), "ban": chuan_ban(r.get("ban")) or "", "diem": r.get("diem") or "", "ten_diem": ten_diem,
 		"so_mon": sum(int(d.get("sl") or 0) for d in mon), "tam_tinh": int(r.get("tam_tinh") or 0),
 		"phut": phut_cho(r.get("luc"), bay_gio),
@@ -631,7 +635,7 @@ def cho_khach(r, bay_gio, da_tra=False):
 	}
 
 
-def the_bill(hd, tong, ud=None):
+def the_bill(hd, tong, ud=None, giam_diem=0):
 	"""Hoá đơn của bàn gửi trang khách (Codex PR #545 vòng 6). Lượt khách gọi
 	được nhập vào phiếu tạm tính chung của bàn (_vao_phieu_tam), nên tổng cần
 	thanh toán phải lấy từ phiếu đó: gồm cả món máy khác cùng bàn gọi và món
@@ -653,6 +657,9 @@ def the_bill(hd, tong, ud=None):
 		t = the_ud(ud)
 		if t:
 			ra["ud"] = t
+	# v1114: phần giảm từ điểm tích lũy cũng đã trừ vào tong.
+	if cint(giam_diem) > 0:
+		ra["diem"] = cint(giam_diem)
 	return ra
 
 
@@ -727,6 +734,8 @@ def bam(token):
 
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, getdate, now_datetime  # noqa: E402
+
+from vagabond import cua_tinh_tien  # noqa: E402
 
 try:
 	from frappe.rate_limiter import rate_limit  # noqa: E402
@@ -950,7 +959,20 @@ def mo_ban(diem=None, ban=None, k=None):
 	mo = _gio_mo_cua(d, now_datetime())
 	return {"ok": 1, "diem": d["ma"], "ten": d.get("ten_ngan") or d["ten"], "ban": n,
 		"mo_cua": 1 if mo.get("dang_mo") else 0, "gio": mo.get("gio") or "",
-		"gioi_thieu": _co_gioi_thieu()}
+		"gioi_thieu": _co_gioi_thieu(), "wifi": _wifi(d["ma"]) if mo.get("dang_mo") else None}
+
+
+def _wifi(diem):
+	"""Tên và mật khẩu wifi của điểm cho khách đang ngồi tại bàn, None khi chưa nhập.
+	Một nguồn với dòng wifi trên hoá đơn: màn Mẫu in ấn (mau_in_quay.wifi). Chỉ trả
+	sau khi link QR của bàn đúng khoá và quầy đang mở. Đọc hỏng thì trang vẫn gọi món được."""
+	try:
+		from vagabond import mau_in_quay
+		w = mau_in_quay.wifi(diem)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "goi_mon_ban: đọc wifi của điểm lỗi")
+		return None
+	return {"ten": w["ten"], "mk": w.get("mk") or ""} if w and w.get("ten") else None
 
 
 def _co_gioi_thieu():
@@ -1124,7 +1146,11 @@ def _tong_bill(hd):
 			ud = frappe.db.get_value("Sales Invoice", hd, "vgb_ud_ban")
 		except Exception:
 			ud = None  # cột chưa dựng (trước migrate): không có ưu đãi
-		return the_bill(hd, (r or {}).get("grand_total"), ud)
+		try:
+			gd = frappe.db.get_value("Sales Invoice", hd, "vgb_giam_diem")
+		except Exception:
+			gd = 0
+		return the_bill(hd, (r or {}).get("grand_total"), ud, gd)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "goi_mon_ban: đọc tổng hoá đơn của bàn lỗi")
 		return the_bill(hd, None)
@@ -1336,6 +1362,9 @@ def _vao_phieu_tam(r):
 		if si.docstatus != 0 or not cint(si.get("vgb_tam_tinh")) or cint(si.get("vgb_huy")):
 			ten = ""
 	if ten:
+		from vagabond import diem_otp
+
+		truoc_diem = diem_otp.tien_truoc_diem(si)
 		for x in rows:
 			si.append("items", ban_hang._dung_dong_mon(x))
 		cu = (si.get("vgb_ghi_chu") or "").strip()
@@ -1345,6 +1374,8 @@ def _vao_phieu_tam(r):
 		from vagabond import uu_dai_ban
 
 		uu_dai_ban.tinh_lai(si)
+		# Đủ điều kiện ưu đãi lớn hơn thì phần điểm có thể vượt mức cho phép.
+		diem_otp.ha_diem_vua_muc(si, truoc_diem)
 		si.flags.ignore_permissions = True
 		si.save()
 		return si.name, 1
@@ -1380,6 +1411,7 @@ def nhan(ma=None):
 	r = _khoa(ma)
 	if not r:
 		frappe.throw("Không thấy đơn gọi món %s." % ma)
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(r["diem"]))
 	bay = now_datetime()
 	tt = trang_thai_that(r["trang_thai"], r["luc"], bay)
 	if tt == TT_HET_HAN and r["trang_thai"] == TT_CHO:
@@ -1413,6 +1445,10 @@ def nhan(ma=None):
 			raise
 		frappe.db.set_value(DT, ma, "hoa_don", ten)
 		_gan_gioi_thieu(ten, r.get("sdt_gioi_thieu"))
+		from vagabond import phieu_mon
+
+		# v1272: món của lượt này ra phiếu ngay bây giờ, lần in sau của bill không in lại.
+		phieu_mon.ghi_luot(ten, ma, _doc_mon(r))
 		frappe.db.commit()
 	finally:
 		_nha_khoa(khoa_ban)
@@ -1436,6 +1472,7 @@ def tu_choi(ma=None, ly_do=None):
 	r = _khoa(ma)
 	if not r:
 		frappe.throw("Không thấy đơn gọi món %s." % ma)
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(r["diem"]))
 	tt = trang_thai_that(r["trang_thai"], r["luc"], now_datetime())
 	if tt != TT_CHO:
 		frappe.throw("Đơn bàn %s %s, không từ chối nữa." % (r["ban"], CAU_DA_XU_LY.get(tt, tt.lower())))

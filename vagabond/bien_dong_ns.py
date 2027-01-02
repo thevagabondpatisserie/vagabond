@@ -463,9 +463,11 @@ def ds(tu=None, den=None):
 		con = tai_san_ban_giao.con_giu_theo_nv([x["nhan_vien"] for x in nghi])
 		for x in nghi:
 			x["tai_san"] = con.get(x["nhan_vien"]) or []
-	from vagabond import onboard as ob_m
+	from vagabond import onboard as ob_m, phieu_phat_ns, ttnb_thuong, de_nghi_chi
+	# v1273: phiếu phạt (chỉ ghi lỗi) nằm chung danh sách; phiếu thưởng lập ở Đề nghị chi như cũ.
+	dong += phieu_phat_ns.dong_man(vai, pv, tu, den)
 	kt = _cc().la_ke_toan_gd(vai)
-	return {"dong": dong, "ke_toan": 1 if kt else 0, "hom_nay": str(hn), "luong": 1 if _thay_luong(vai) else 0,
+	return {"thuong": 1 if de_nghi_chi._vai() & ttnb_thuong.vai_lap() else 0, "dong": dong, "ke_toan": 1 if kt else 0, "hom_nay": str(hn), "luong": 1 if _thay_luong(vai) else 0,
 		"ghi": 0 if chi_xem(vai, kt, ob_m.pns_thao_tac_duoc(vai)) else 1}
 
 
@@ -478,7 +480,7 @@ def nguoi_chon():
 		"chi_nhanh", "chuc_vu"], order_by="ho_ten asc", limit_page_length=0)
 	tt = {e.name: e.status for e in frappe.get_all("Employee", filters={"name": ["in", [r.nhan_vien for r in ds_hs] or [""]]},
 		fields=["name", "status"], limit_page_length=0)}
-	return {"nguoi": [{"ma": r.name, "ho_ten": r.ho_ten, "bo_phan": r.ten_bo_phan or r.bo_phan or "", "chi_nhanh": r.chi_nhanh or "",
+	return {"nguoi": [{"ma": r.name, "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten, "bo_phan": r.ten_bo_phan or r.bo_phan or "", "chi_nhanh": r.chi_nhanh or "",
 		"chuc_vu": r.chuc_vu or ""} for r in ds_hs if tt.get(r.nhan_vien) == "Active" and _trong(pv, r.bo_phan)]}
 
 
@@ -739,7 +741,7 @@ def viec(nguoi, vai):
 		return []
 	d = vtd.dong_viec("yeu_cau_ns", "bien_dong", "Biến động nhân sự chờ duyệt", "%d phiếu nghỉ việc, đổi lương, cấp quản lý" % len(ds_p),
 		min(r.ngay_hieu_luc for r in ds_p), False)
-	d["mo"] = "bien_dong"
+	d.update({"mo": "bien_dong", "tieu_de": "Phiếu biến động nhân sự"})
 	return [d]
 
 

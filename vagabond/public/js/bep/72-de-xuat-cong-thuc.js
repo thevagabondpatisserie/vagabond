@@ -61,7 +61,7 @@ async function scrDxDs() {
   if (lan !== DX.lanDs) return;
   DX.ds = kq.ds || [];
   var cc = { ma: 'dx', tim: { gt: DX.tim || '', goiY: 'Tìm mã phiếu hoặc tên bánh' },
-    chang: { ds: DX_TT.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
+    chang: { nhieu: 1, ds: DX_TT.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
       dem: Object.assign({ '': (kq.dem || {}).tat_ca || 0 }, kq.dem || {}), chon: DX.tt || '', tatCa: 'Tất cả' } };
   /* v880 (Khải 16/12, anh Việt chọn A): Bếp viết sổ như cũ, chụp trang sổ, máy đọc thành phiếu. */
   var body = '<button id="dxChup" style="display:flex;gap:14px;align-items:center;width:100%;min-height:84px;padding:14px 16px;border:0;border-radius:22px;' +
@@ -129,7 +129,7 @@ async function scrDxKyHieu() {
   if (lan !== DX.lanKh || !conMan()) return;
   var ds = kq.ds || [], dem = kq.dem || {};
   var cc = { ma: 'dxkh', tim: { gt: DX.khTim || '', goiY: 'Tìm chữ viết, tên nguyên liệu' },
-    chang: { ds: DX_KH_NGUON.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
+    chang: { nhieu: 1, ds: DX_KH_NGUON.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
       dem: Object.assign({ '': dem.tat_ca || 0 }, dem), chon: DX.khNguon || '', tatCa: 'Tất cả' } };
   var body = '<div class="mut" style="font-size:13px;line-height:1.5;margin-bottom:9px">Chữ Bếp viết tắt trên sổ và nguyên liệu nó chỉ. ' +
     'Máy đọc sổ dùng danh sách này. Bếp chọn mã cho một dòng sổ rồi gửi phiếu thì máy tự ghi vào đây; cùng một mã ở 2 phiếu thì lần sau máy tự điền.</div>' +
@@ -246,8 +246,10 @@ function dxDem(dl) {
   return { khop: khop, cho: cho };
 }
 
-function dxMoi() {
-  DX.f = { name: '', loai: 'Mới', ten_banh: '', trang_thai: 'Nháp', du_lieu: { sizes: [], dong: [] }, ma_tp: {}, gia: {}, thieu_gia: [],
+/* san: {ten_banh, sizes} điền sẵn khi mở từ việc mở bán món mới. */
+function dxMoi(san) {
+  san = san && san.ten_banh ? san : { ten_banh: '', sizes: [] };
+  DX.f = { name: '', loai: 'Mới', ten_banh: san.ten_banh, trang_thai: 'Nháp', du_lieu: { sizes: san.sizes, dong: [] }, ma_tp: {}, gia: {}, thieu_gia: [],
     quyen: { sua: 1, duyet: ctGhiSoDuoc() ? 1 : 0 } };
   DX.goiY = {};
   go(function () { return scrDxSua(''); });
@@ -266,6 +268,7 @@ async function dxDieuChinh(bom) {
   busy(1);
   try { var r = await api('vagabond.de_xuat_cong_thuc.tu_cong_thuc', { bom: bom }); busy(0); }
   catch (e) { busy(0); return toast(errMsg(e), 6000); }
+  if (r.ghi_chu) toast(r.ghi_chu, 7000);
   DX.f = { name: '', loai: 'Điều chỉnh', bom_goc: bom, ten_banh: r.ten_banh, trang_thai: 'Nháp', du_lieu: r.du_lieu, me: r.me, dvt_me: r.dvt,
     ly_do: '', ma_tp: {}, gia: {}, thieu_gia: [], quyen: { sua: 1, duyet: ctGhiSoDuoc() ? 1 : 0 } };
   DX.goiY = {};
@@ -306,7 +309,7 @@ function scrDxSua(name) {
     var v = (x.gram || {})[s];
     var may = !dc && (x.gram_may || []).indexOf(s) >= 0;
     return '<label style="display:block;flex:1;min-width:84px"><div class="lb" style="font-size:13px">' + (dc ? 'Số lượng' : 'Size ' + h(s)) +
-      ' (' + h(x.dvt || 'Gram') + ')</div><input class="nt" type="number" inputmode="decimal" data-dxg="' + h(x.id) + '|' + h(s) + '" value="' +
+      ' (' + h(x.dvt || 'Gram') + ')</div><input class="nt" type="text" data-oso="1" inputmode="decimal" data-dxg="' + h(x.id) + '|' + h(s) + '" value="' +
       (v == null ? '' : h(String(v))) + '"' + (sua ? '' : ' disabled') + ' style="height:44px;font-size:15px;width:100%">' +
       (may ? '<div data-dxmay="1" style="font-size:13px;color:#5f6b6d;margin-top:2px">máy tính theo khuôn</div>' : '') + '</label>';
   }
@@ -389,7 +392,7 @@ function scrDxSua(name) {
     var dvt = f.dvt_me || dcj.dvt || 'Gram';
     return '<label style="display:block;margin-top:9px"><div class="lb" style="font-size:13px">Một mẻ ra được (' + h(dvt) + ')</div>' +
       '<div class="l2" style="font-size:13px;line-height:1.45">Phần dùng được sau khi làm, đã trừ rìa cắt, phần bỏ, bay hơi. Sai thì cân lại và sửa.</div>' +
-      '<input class="nt" type="number" inputmode="decimal" id="dxMeDc" value="' + (me > 0 ? h(String(me)) : '') + '"' + (sua ? '' : ' disabled') +
+      '<input class="nt" type="text" data-oso="1" inputmode="decimal" id="dxMeDc" value="' + (me > 0 ? h(String(me)) : '') + '"' + (sua ? '' : ' disabled') +
       ' style="height:44px;font-size:15px;width:100%"></label>';
   }
 
@@ -585,9 +588,6 @@ function scrDxSua(name) {
         try { DX.goiY[tn] = await api('vagabond.de_xuat_cong_thuc.goi_y_ma', { ten: y.ten, bao_bi: 1 }); } catch (er) { DX.goiY[tn] = []; }
         if (!(DX.goiY[tn] || []).length || !conMan()) return;
         draw();
-        /* Vẽ lại để hiện mã gần giống: trả con trỏ về ô đang gõ. */
-        var o = document.querySelector('[data-dxten="' + tn + '"]');
-        if (o) { o.focus(); try { o.setSelectionRange(o.value.length, o.value.length); } catch (e2) { } }
       }, 700);
       return;
     }
@@ -929,7 +929,7 @@ function dxCon(x, sua) {
     '<label style="display:block;margin-top:6px"><div class="lb" style="font-size:13px">Một mẻ ra được (gram), bắt buộc</div>' +
     '<div class="l2" style="font-size:13px;line-height:1.45">Cân phần dùng được sau khi làm: đã trừ rìa cắt, phần bỏ, phần bay hơi khi nướng nấu.</div>' +
     /* v927 (anh Việt 21/12): mẻ máy cộng ở bản cũ (me_tu) hiện trống để Bếp cân lại. */
-    '<input class="nt" type="number" inputmode="decimal" data-dxme="' + h(x.id) + '" value="' + (c.me && !c.me_tu ? h(String(c.me)) : '') + '"' + (sua ? '' : ' disabled') +
+    '<input class="nt" type="text" data-oso="1" inputmode="decimal" data-dxme="' + h(x.id) + '" value="' + (c.me && !c.me_tu ? h(String(c.me)) : '') + '"' + (sua ? '' : ' disabled') +
     ' placeholder="Gram cân được" style="height:44px;font-size:15px;width:100%"></label>' +
     '<div data-dxmecanh="' + h(x.id) + '" style="font-size:13px;line-height:1.45;margin-top:4px">' + dxMeCanh(c) + '</div>' +
     (c.dong || []).map(function (y, i) {
@@ -940,7 +940,7 @@ function dxCon(x, sua) {
       return (y.xem_so ? '<div style="background:#fff7e0;border-radius:10px;padding:2px 10px 8px;margin-top:7px">' : '') +
         '<div style="display:flex;gap:8px;align-items:flex-end;margin-top:7px"><div style="flex:1;min-width:0;font-size:14px">' + h(y.ten || y.ma || '') +
         '<div class="l2">' + (y.ma ? h(y.ma) : 'thành phần mới trong phiếu') + soGhi + cot + '</div>' + xem + '</div>' +
-        '<input class="nt" type="number" inputmode="decimal" data-dxcsl="' + h(x.id) + '|' + i + '" value="' + (y.sl ? h(String(y.sl)) : '') + '" placeholder="' + h(y.dvt || 'Gram') + '"' +
+        '<input class="nt" type="text" data-oso="1" inputmode="decimal" data-dxcsl="' + h(x.id) + '|' + i + '" value="' + (y.sl ? h(String(y.sl)) : '') + '" placeholder="' + h(y.dvt || 'Gram') + '"' +
         (sua ? '' : ' disabled') + ' style="height:44px;width:96px;font-size:15px">' +
         (sua ? '<button class="btn gh" data-dxcbo="' + h(x.id) + '|' + i + '" style="width:44px;min-height:44px;flex:0 0 44px;color:#b3261e">&times;</button>' : '') + '</div>' + (y.xem_so ? '</div>' : '');
     }).join('') +

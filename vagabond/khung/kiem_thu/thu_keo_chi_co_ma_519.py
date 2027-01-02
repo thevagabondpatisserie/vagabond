@@ -182,7 +182,7 @@ def _chay_dong_bo(keo_kq, dung_kq=None):
 	import sys as _sys
 	import types as _types
 	goi = _types.ModuleType("vagabond")
-	goi.minvoice_dong_bo = SimpleNamespace(_keo=lambda so_ngay=None: keo_kq)
+	goi.minvoice_dong_bo = SimpleNamespace(_keo=lambda so_ngay=None: keo_kq, xu_hd_mua_thay_the=lambda: {})
 	cu = _sys.modules.get("vagabond")
 	_sys.modules["vagabond"] = goi
 	try:

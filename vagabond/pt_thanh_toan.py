@@ -617,12 +617,24 @@ def bo_sung_mac_dinh():
 	  3. Khai luon sang Mode of Payment ben Next, khong thi thu ngan chon
 	     vao la bi chan cung voi cau "Chua khai phuong thuc X ben Next".
 	"""
+	from vagabond import gieo_mot_lan
+
+	# Bản cuối thêm phương thức mặc định là v678. Thêm đợt mới phải dùng
+	# mốc mới và chỉ liệt kê các phương thức của đợt đó, không phục hồi mục cũ.
+	khoa = "vgb_pt_mac_dinh_v678"
+	if gieo_mot_lan.da_qua(khoa, 678):
+		return 0
 	tho = (cfg_o(TRUONG) or "").strip()
 	if not tho:
 		# Chua luu gi: `ds()` dang doc thang MAC_DINH nen da co du. Chi con
 		# viec khai sang Next.
 		try:
-			_mo_loi_next([_chuan(d, i) for i, d in enumerate(MAC_DINH)])
+			# Ô đã lưu trống cũng thuộc người dùng; chỉ site chưa có ô mới gieo.
+			co = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s",
+				("Vagabond Settings", TRUONG))
+			if not co:
+				_mo_loi_next([_chuan(d, i) for i, d in enumerate(MAC_DINH)])
+			gieo_mot_lan.xong(khoa)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "pt_thanh_toan: khai Next mac dinh")
 		return 0
@@ -637,10 +649,12 @@ def bo_sung_mac_dinh():
 	da_co = {str((d or {}).get("ten") or "").strip() for d in dang}
 	them = [d for d in MAC_DINH if d["ten"] not in da_co]
 	if not them:
+		gieo_mot_lan.xong(khoa)
 		return 0
 
 	sau = cint(max([cint((d or {}).get("thu_tu") or 0) for d in dang] or [0]))
-	ra = [_chuan(d, i) for i, d in enumerate(dang)]
+	# Không chuẩn hoá lại dòng đã lưu: số 0, ô trống và ô bổ sung phải còn nguyên.
+	ra = [dict(d) for d in dang]
 	theo_ten = {d["ten"]: d for d in ra}
 	for j, d in enumerate(them):
 		m = _chuan(d, 0)
@@ -662,6 +676,7 @@ def bo_sung_mac_dinh():
 	)
 	_ghi_vet("Bổ sung phương thức thanh toán mới của mã nguồn: %s"
 		% ", ".join(d["ten"] for d in them))
+	gieo_mot_lan.xong(khoa)
 	return len(them)
 
 
@@ -730,10 +745,16 @@ def khai_tk_shinhan():
 	đúng tài khoản sổ cái của Bank Account Shinhan công ty (số STK_SHINHAN).
 	Kế toán đã khai thì để nguyên. Không có Bank Account đó thì không làm gì:
 	màn tính tiền báo chưa khai tài khoản, không vẽ QR."""
+	from vagabond import gieo_mot_lan
+
+	khoa = "vgb_pt_tk_v678"
+	if gieo_mot_lan.da_qua(khoa, 678):
+		return 0
 	cty = _cty()
 	if not cty or not frappe.db.exists("Mode of Payment", TEN_CK_SHINHAN):
 		return 0
 	if frappe.db.exists("Mode of Payment Account", {"parent": TEN_CK_SHINHAN, "company": cty}):
+		gieo_mot_lan.xong(khoa)
 		return 0
 	b = frappe.db.get_value("Bank Account", {"bank_account_no": STK_SHINHAN, "company": cty,
 		"is_company_account": 1}, ["name", "account"], as_dict=True)
@@ -744,6 +765,7 @@ def khai_tk_shinhan():
 	mp.flags.ignore_permissions = True
 	mp.save(ignore_permissions=True)
 	_ghi_vet("Khai tài khoản %s cho phương thức %s" % (b["account"], TEN_CK_SHINHAN))
+	gieo_mot_lan.xong(khoa)
 	return 1
 
 

@@ -187,6 +187,12 @@ def tien_ra(phai, sp, goi_y=None):
 		return TIEN_CHUA, "Chưa thấy tiền ra trên sao kê.", []
 	if abs(chi - phai) <= lc.DUNG_SAI:
 		return TIEN_ROI, "Tiền đã ra đúng %s đ%s." % (lc.tien_vn(chi), " trong lô chi" if sp.get("gop") else ""), []
+	if sp.get("du"):
+		# Lô đủ tổng theo số lúc lập lô; hồ sơ sửa tiền sau đó thì vẫn lệch (Codex #1165).
+		if abs(sp["tren_lo"] - phai) <= lc.DUNG_SAI:
+			return TIEN_ROI, "Tiền của cả lô chi đã ra đủ, chuyển làm %d đợt." % sp["du"], []
+		return TIEN_LECH, "Lô chi đã chuyển %s đ cho hồ sơ này." % lc.tien_vn(sp["tren_lo"]), [
+			(XEM, "Lô chi đã chuyển %s đ, khác số phải trả hiện tại %s đ." % (lc.tien_vn(sp["tren_lo"]), lc.tien_vn(phai)))]
 	if sp.get("gop"):
 		return TIEN_LECH, "Lô chi đã trừ tiền nhưng tổng chưa khớp, Kế toán đang phải đối chiếu.", [
 			(XEM, "Lô chi chứa hồ sơ này đã trừ tiền nhưng tổng không khớp các lệnh.")]
@@ -195,6 +201,18 @@ def tien_ra(phai, sp, goi_y=None):
 			(CHAN, "Sao kê đã chi %s đ mang mã hồ sơ này, nhiều hơn số phải trả %s đ. Kiểm có chuyển hai lần không." % (
 				lc.tien_vn(chi), lc.tien_vn(phai)))]
 	return TIEN_MOT_PHAN, "Mới ra %s đ." % lc.tien_vn(chi), []
+
+
+def soat_mua(nhap, gia, cd):
+	"""Hoá đơn so phiếu nhập và so giá lần mua trước. THUẦN. Trả (ly, nhac). Một
+	nguồn cho hồ sơ thanh toán và đợt dự chi (`ra_du_chi`).
+
+	Món phiếu nhập chưa ghi giá đã so giá ở `kiem_nhap` rồi, không báo lần hai (theo
+	mã DÒNG hoá đơn: cùng món có thể có hai dòng, một dòng có giá)."""
+	da_so = {d["dong"] for d in nhap or [] if d.get("dong") and lc.nhap_chua_gia(d)}
+	ly, nhac = lc.kiem_nhap(nhap, cd)
+	a, b = so_gia_mua([d for d in gia or [] if d.get("dong") not in da_so], cd["lo_chi_lech_tran"])
+	return ly + a, nhac + b
 
 
 def xep(x, cd):
@@ -226,15 +244,11 @@ def xep(x, cd):
 	v = vuot_muc_thuong(so_tien, x.get("muc_da_tra"))
 	if v:
 		ly.append((XEM, v))
-	# Hoá đơn dịch vụ không qua phiếu nhập là bình thường, không nhắc giám đốc. Món
-	# phiếu nhập chưa ghi giá đã so giá ở đó rồi, không báo lần hai (theo mã DÒNG hoá
-	# đơn: cùng món có thể có hai dòng, một dòng có giá).
+	# Hoá đơn dịch vụ không qua phiếu nhập là bình thường, không nhắc giám đốc.
 	nhap = [d for d in x.get("nhap") or [] if d.get("co_nhap", 1)]
-	da_so = {d["dong"] for d in nhap if d.get("dong") and lc.nhap_chua_gia(d)}
-	gia = [d for d in x.get("gia") or [] if d.get("dong") not in da_so]
-	for a, b in (lc.kiem_nhap(nhap, cd), so_gia_mua(gia, cd["lo_chi_lech_tran"])):
-		ly += a
-		nhac += b
+	a, b = soat_mua(nhap, x.get("gia"), cd)
+	ly += a
+	nhac += b
 	if int(x.get("cho_hoa_don") or 0):
 		ly.append((XEM, "%d khoản chưa có hoá đơn mua, hoá đơn về sau." % int(x["cho_hoa_don"])))
 	for t in x.get("thieu_ct") or []:
@@ -458,6 +472,19 @@ def ds():
 	lc._chan(lc._hs().VAI_GD, "duyệt hồ sơ ở cấp giám đốc")
 	rows = ra_het()
 	return {"rows": rows, "tong": sum(flt(r["tien"]) for r in rows), "moi_luot": MOI_LUOT}
+
+
+@frappe.whitelist()
+def mot(name):
+	"""Kết quả rà của MỘT hồ sơ, hiện ngay trong màn chi tiết của hồ sơ đó. Chỉ đọc.
+
+	Cùng `_ra`, `_hang` với `ds` nên hai màn luôn nói một kết quả. Hồ sơ không còn chờ
+	giám đốc thì row là None."""
+	lc._chan(lc._hs().VAI_GD, "duyệt hồ sơ ở cấp giám đốc")
+	doc = frappe.get_doc(lc.DT_HS, name)
+	if doc.trang_thai != lc.HS_CHO_GD:
+		return {"row": None}
+	return {"row": _hang(doc, *_ra(doc, lc.cai_dat(), {}))}
 
 
 def ra_het():

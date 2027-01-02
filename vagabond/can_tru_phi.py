@@ -288,7 +288,9 @@ def _tk_cho(cong_ty, pt):
 	"""Tài khoản chờ tiền về của một hình thức thanh toán, chỉ khi dùng được làm
 	vế Có không đối tượng: không phải ngân hàng, tiền mặt, phải thu, phải trả."""
 	from vagabond import thu_tien
+	from vagabond.hach_toan_ban import PT_CHUNG
 
+	pt = PT_CHUNG.get(pt, pt)
 	tk = thu_tien.tk_tien_thu(cong_ty, pt)[0] if pt else None
 	if not tk:
 		return None

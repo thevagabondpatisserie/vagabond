@@ -273,7 +273,53 @@ def soan_tuan(tu, den, dt, dt_truoc, phan):
 		if db.get("chua_chot"):
 			s += "; còn %d nguồn chưa chốt số dư đầu" % int(_f(db.get("chua_chot")))
 		ra.append(s)
-	return "Tiền tuần %s - %s" % (ngay_dm(tu), ngay_dm(den)), ra
+	return "Tiền tuần %s - %s" % (ngay_dm(tu), ngay_dm(den)), ra + soan_huy(phan.get("huy"), phan.get("huy_truoc"), tu)
+
+
+def _gop_tien(ds, khoa):
+	ra = {}
+	for x in ds:
+		ra[khoa(x)] = ra.get(khoa(x), 0.0) + _f(x.get("tien"))
+	return sorted(ra.items(), key=lambda t: (-t[1], t[0]))
+
+
+def _neu_top(nhom, chu, loai, n=5):
+	"""Nêu n nhóm nhiều tiền nhất, phần còn lại gộp số nhóm và tiền: tin Zalo bị cắt ở 2.000 ký tự."""
+	con = nhom[n:]
+	return "; ".join([chu(k, t) for k, t in nhom[:n]] + (
+		["và %d %s khác %s" % (len(con), loai, tien(sum(t for _k, t in con)))] if con else []))
+
+
+def soan_huy(ds, truoc, tu):
+	"""THUẦN: bảng hàng huỷ của tuần (anh Việt chọn 29/12/2026, phiếu huỷ ghi sổ ngay không qua duyệt).
+
+	ds, truoc: các dòng của tai_chinh.dong_huy tuần này và tuần trước; None là đọc hỏng."""
+	from vagabond.tin_hao_hut import ten_kho_ngan
+	from vagabond.tin_kho import so
+
+	if ds is None:
+		return ["Hàng huỷ: chưa đọc được"]
+	if not ds:
+		return ["Hàng huỷ: không có phiếu nào"]
+	dau = "Hàng huỷ: %s, %d phiếu" % (tien(sum(_f(x.get("tien")) for x in ds)), len({x["phieu"] for x in ds}))
+	if truoc is not None:
+		dau += " (tuần trước %s)" % tien(sum(_f(x.get("tien")) for x in truoc))
+	ra = [dau]
+	cu = [x for x in ds if str(x.get("lap") or "")[:10] < str(tu)[:10]]
+	if cu:
+		ra.append("Trong đó phiếu lập từ các tuần trước, tuần này mới ghi sổ: %d phiếu, %s" % (
+			len({x["phieu"] for x in cu}), tien(sum(_f(x.get("tien")) for x in cu))))
+	ra.append("Huỷ theo kho: %s" % _neu_top(_gop_tien(ds, lambda x: x.get("kho")),
+		lambda k, t: "%s %s" % (rut(ten_kho_ngan(k), 30), tien(t)), "kho"))
+	ra.append("Huỷ theo lý do: %s" % _neu_top(_gop_tien(ds, lambda x: x.get("ly_do")),
+		lambda k, t: "%s %s" % (rut(k, 40), tien(t)), "lý do"))
+	sl = {}
+	for x in ds:
+		sl[x["ma"]] = sl.get(x["ma"], 0.0) + _f(x.get("sl"))
+	ten = {x["ma"]: x for x in ds}
+	ra.append("Huỷ nhiều tiền nhất: %s" % _neu_top(_gop_tien(ds, lambda x: x["ma"]), lambda m, t: "%s %s %s, %s" % (
+		rut(ten[m].get("ten") or m, 40), so(sl[m]), ten[m].get("dvt") or "", tien(t)), "món"))
+	return ra
 
 
 # --- Tin 5: lãi lỗ tháng
@@ -318,19 +364,14 @@ def soan_thang(thang, thang_truoc, ky, ky_truoc, hh=None):
 
 # --- Tin 6: kiểm kê sáng của bếp
 
-def ten_bep(kho):
-	"""THUẦN: "Pastry - Nguyên liệu - TV" -> "Pastry"; "Kho Lab - TV" -> "Lab"."""
-	t = str(kho or "").strip()
-	if t.startswith("Kho "):
-		t = t[4:]
-	return t.split(" - ")[0].strip()
-
-
 def soan_kiem_ke_sang(kho, dong, so_den_han=0):
 	"""THUẦN: (tiêu đề, các dòng) tin kiểm kê sáng; dong: lich_hom_nay()["dong"]. Rỗng -> None."""
 	if not dong:
 		return None
-	b = ten_bep(kho)
+	from vagabond import kiem_ke
+
+	b = kiem_ke.ten_noi_dem(kho)
+	b = b[:1].lower() + b[1:] if b.startswith("Bếp ") else b
 	n = len(dong)
 	ra = []
 	for d in dong:
@@ -338,8 +379,8 @@ def soan_kiem_ke_sang(kho, dong, so_den_han=0):
 		ra.append(rut(d.get("ten") or d.get("ma_hang"), 70) + (" (%s)" % dvt.lower() if dvt else ""))
 	if so_den_han and int(so_den_han) > n:
 		ra.append("Kho còn %d món quá hạn đếm, mỗi sáng máy chia tiếp %d món" % (int(so_den_han), MON_DEM_SANG))
-	ra.append("Mở app, vào Kiểm kê, bấm \"Đếm hôm nay\" của bếp %s: phiếu tự điền sẵn %d món, chỉ cần cân và ghi số" % (b, n))
-	return "Kiểm kê sáng nay, bếp %s (%d món, khoảng %d phút)" % (b, n, n), ra
+	ra.append("Mở app, vào Kiểm kê, bấm \"Đếm hôm nay\" của %s: phiếu tự điền sẵn %d món, chỉ cần cân và ghi số" % (b, n))
+	return "Kiểm kê sáng nay, %s (%d món, khoảng %d phút)" % (b, n, n), ra
 
 
 # ------------------------------------------------------------- chạm Frappe
@@ -402,7 +443,7 @@ def nhac_tien_ra():
 		# v718: phép đọc dời về sao_ke_cho, cùng nguồn với màn Sao kê chưa có chứng từ.
 		from vagabond import sao_ke_cho
 
-		kq = tcc.soan_ra([dict(g, tien=g["con"]) for g in sao_ke_cho.tien_ra(GIO_CHUA_GAN)], GIO_CHUA_GAN)
+		kq = tcc.soan_ra([dict(g, tien=g["con"]) for g in sao_ke_cho.danh_dau_may_soan(sao_ke_cho.tien_ra(GIO_CHUA_GAN), sao_ke_cho.RA)], GIO_CHUA_GAN, hom_nay=nowdate())
 		if not kq:
 			return
 		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", kq[0], kq[1], link=_link("/sao-ke-chua-co-chung-tu"),
@@ -476,7 +517,8 @@ def tin_tuan(hom_nay=None):
 		return tc._tra_truoc()[0]
 
 	phan = {"phai_thu": _phan(tc._phai_thu), "ncc": _phan(ncc), "cho_chi": _phan(tc._cho_chi),
-		"tra_truoc": _phan(tra_truoc), "du_bao": _phan(tc.du_bao_30_tinh)}
+		"tra_truoc": _phan(tra_truoc), "du_bao": _phan(tc.du_bao_30_tinh),
+		"huy": _phan(lambda: tc.dong_huy(tu, den)), "huy_truoc": _phan(lambda: tc.dong_huy(add_days(tu, -7), add_days(tu, -1)))}
 	return soan_tuan(tu, den, dt, dt_truoc, phan)
 
 
@@ -536,7 +578,7 @@ def gui_thang():
 
 
 def nhac_kiem_ke_sang():
-	"""Lịch 07:30: mỗi kho bếp một tin "việc cần làm" với các món máy chia hôm nay.
+	"""Lịch 07:30: mỗi kho một tin "việc cần làm" với các món máy chia hôm nay.
 
 	v646: tắt việc "Đếm hôm nay" trong Cài đặt tự động hoá thì không nhắn."""
 	from frappe.utils import nowdate
@@ -547,13 +589,16 @@ def nhac_kiem_ke_sang():
 		return
 
 	hom = nowdate()
-	for kho in kiem_ke.kho_bep():
+	for kho in kiem_ke.kho_dem_ngay():
 		try:
 			lich = kiem_ke.lich_kho(kho, MON_DEM_SANG)
 			kq = soan_kiem_ke_sang(kho, lich.get("dong"), lich.get("tong_den_han"))
 			if not kq:
 				continue
-			kenh_zalo.bao_hoac_ghi_loi("viec", "kho", kq[0], kq[1], link=_link("/kiem-ke"), han=HAN_DEM_SANG,
-				khoa="kiem-ke-sang:%s:%s" % (kho, hom), ma_tin="bep_kiem_ke_sang")
+			them = {"link": _link("/kiem-ke"), "han": HAN_DEM_SANG, "khoa": "kiem-ke-sang:%s:%s" % (kho, hom)}
+			if kiem_ke.la_kho_bep_dem(kho):
+				kenh_zalo.bao_hoac_ghi_loi("viec", "kho", kq[0], kq[1], ma_tin="bep_kiem_ke_sang", **them)
+			else:
+				kenh_zalo.bao_hoac_ghi_loi("viec", "kho", kq[0], kq[1], ma_tin="kho_kiem_ke_sang", **them)
 		except Exception:
 			_ghi_loi("kiểm kê sáng %s" % kho)

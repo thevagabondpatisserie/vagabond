@@ -200,6 +200,24 @@ function appMoi(DL, tuy) {
     bang('gui lai ban da luu', app.cuoi('luu').a.kem_theo, [{ ma: 'thiep_noel', size: '' }]);
   });
 
+  await ca('v1135 the vi co hinh: chi banh mua vu co, them, doi cho, bo the roi Luu gui dung thu tu', async function () {
+    var app = appMoi(DL); await nghi(); await app.the('banh');
+    await app.chon('very berry');
+    bang('banh thuong khong co muc nay', app.tim('[data-the-vi]').length, 0);
+    app = appMoi(DL);
+    app.banh[0].vi_hinh = [{ ten: 'Một', luong: '2 bánh', mo_ta: 'a', anh: '/files/1.png' }, { ten: 'Hai', luong: '', mo_ta: '', anh: '/files/2.png' }];
+    await nghi(); await app.the('banh'); await app.chon('classic panettone');
+    bang('hai the', app.tim('[data-vi]').length, 2);
+    var nut = function (i, nhan) { return app.mot('[data-vi="' + i + '"]').querySelectorAll('button').find(function (b) { return b.getAttribute('aria-label') === nhan; }); };
+    await app.bam(nut(0, 'Đưa thẻ 1 ra sau'));
+    await app.luu();
+    bang('doi cho', app.cuoi('luu').a.vi_hinh.map(function (v) { return v.ten; }), ['Hai', 'Một']);
+    app.goi.length = 0;
+    await app.bam(app.mot('[data-them-vi]'));
+    await app.bam(nut(0, 'Bỏ thẻ 1'));
+    bang('con hai the: mot cu, mot moi trong', app.tim('[data-vi]').length, 2);
+  });
+
   xongHet = true;
   console.log('Bo ca kiem HANH VI v697: Kem theo moi banh o the Banh');
   ket.loi.forEach(function (l) { console.log('  HONG  ' + l); });

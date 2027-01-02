@@ -85,7 +85,7 @@ def _hom_nay():
 	h = s.html_hom_nay(TON, ND, BAY)
 	t = _than(h)
 	la("đúng một H1, lấy tiêu đề Marketing đặt", re.findall(r"<h1[^>]*>(.*?)</h1>", t, re.S), ['<span data-vgb-tieu-de="today" data-khoi="td-today">Bánh sinh nhật\nhôm nay</span><em id="bigDate"></em>'])
-	dung("dòng trạng thái: tổng bánh, khung sớm nhất sau 4 tiếng, giờ cập nhật", "<b>18</b> bánh có sẵn · nhận từ <b>14h - 16h</b> · " in t and '<span id="synced">cập nhật 10:00</span>' in t)
+	dung("dòng trạng thái: tổng bánh, khung sớm nhất sau 4 tiếng, giờ cập nhật", '<span class="dtt-phan"><b>18</b> bánh có sẵn ·</span> <span class="dtt-phan">nhận từ <b>14h - 16h</b> ·</span> ' in t and '<span id="synced">cập nhật 10:00</span>' in t)
 	dung("ghi chú bếp", "Bếp cần khoảng <b>4</b> tiếng để chuẩn bị và đóng gói, nên hôm nay nhận được từ khung <b>14h - 16h</b> trở đi." in t)
 	la("thẻ bánh là link tới trang bánh", re.findall(r'<a class="card" href="([^"]*)"', t), ["/banh/candle", "/banh/banh-moi-thu"])
 	la("tên", re.findall(r'<div class="c-name[^"]*">(.*?)</div>', t), ["CANDLE", "Bánh Mới &lt;Thử&gt;"])
@@ -97,13 +97,13 @@ def _hom_nay():
 	dung("lưới hiện, câu hết bánh ẩn", '<div class="grid" id="grid-today">' in t and 'id="empty-today" style="display:none"' in t)
 	het = _than(s.html_hom_nay(dict(TON, banh={}), ND, datetime.datetime(2026, 12, 4, 21, 0)))
 	dung("hết bánh, hết khung giờ: câu báo hiện, lưới ẩn, có link sang đặt trước", 'id="grid-today" style="display:none"' in het and 'id="empty-today" style="display:block"' in het
-		and "Hôm nay đã hết bánh" in het and '<a class="btn" href="/dat-truoc">' in het and "hôm nay đã hết khung giờ nhận · " in het
+		and "Hôm nay đã hết bánh" in het and '<a class="btn" href="/dat-truoc">' in het and "hôm nay đã hết khung giờ nhận ·</span> " in het
 		and "Hôm nay đã hết khung giờ nhận. Quý khách vui lòng chọn ngày mai." in het)
 	m = _moi(h)
 	la("dữ liệu mồi: đúng tồn vừa in, giờ cập nhật, khối tiêu đề của màn", (m["ton"], m["gio_ton"], [k["id"] for k in m["khoi"]]), (TON, "10:00", ["td-today"]))
 	nd = dict(ND, nhan={"cau_co_san": "Còn {so} chiếc", "dat_banh_9360a53fc": "01 / Hôm nay"}, san_pham={"GIA139": {"ten": "Nến", "theo_mua": "Mới"}})
 	t2 = s.html_hom_nay(TON, nd, BAY)
-	dung("chữ Marketing sửa thắng: nhãn, câu trạng thái, tên bánh, nhãn theo mùa", "Còn <b>18</b> chiếc · " in t2 and "<span>01 / Hôm nay</span>" in t2
+	dung("chữ Marketing sửa thắng: nhãn, câu trạng thái, tên bánh, nhãn theo mùa", "Còn <b>18</b> chiếc ·</span> " in t2 and "<span>Hôm nay</span>" in t2 and "01 / Hôm nay</span>" not in t2
 		and '<div class="c-name">Nến</div>' in t2 and '<i class="tagline">Mới</i>' in t2)
 	la("mồi mang đúng các nhãn đã dùng và chữ của bánh trên màn", (_moi(t2)["nhan"], _moi(t2)["san_pham"]),
 		({"cau_co_san": "Còn {so} chiếc", "dat_banh_9360a53fc": "01 / Hôm nay"}, {"GIA139": {"ten": "Nến", "theo_mua": "Mới"}}))
@@ -120,9 +120,9 @@ def _dat_truoc():
 	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ['<span data-vgb-tieu-de="order">Đặt<br>bánh trước</span>'])
 	la("các ngày", re.findall(r'<button class="(day[^"]*)" type="button"><span>(.*?)</span><b>(.*?)</b>', t),
 		[("day", "Ngày mai", "05/12"), ("day on best", "Chủ nhật", "06/12"), ("day best", "Thứ 2", "07/12"), ("day best", "Thứ 4", "09/12"), ("day best", "Thứ 5", "10/12")])
-	la("14 khung giờ, ngày kia nhận mọi khung, đang chọn 13h - 15h", (len(re.findall(r'<button class="slot', t)), re.findall(r'<button class="slot on" type="button">(.*?)<', t),
-		t.count("disabled")), (14, ["13h - 15h"], 0))
-	dung("câu ngày nhận và thời gian đặt trước", "Nhận bánh <b>Chủ nhật 06/12</b>, khung <b>Vui lòng chọn khung giờ còn nhận</b>. Đặt trước từ 2 ngày là <b>tốt nhất</b>, bếp chủ động" in t)
+	la("14 khung giờ, ngày kia nhận mọi khung, chưa khung nào sáng vì khách chưa chọn (v1171)", (len(re.findall(r'<button class="slot', t)), re.findall(r'<button class="slot on" type="button">(.*?)<', t),
+		t.count("disabled")), (14, [], 0))
+	dung("câu ngày nhận và thời gian đặt trước", "Nhận bánh <b>Chủ nhật 06/12</b>. <b>Vui lòng chọn khung giờ còn nhận</b>. Đặt trước từ 2 ngày là <b>tốt nhất</b>, bếp chủ động" in t)
 	la("thẻ bánh", re.findall(r'<a class="card" href="([^"]*)"', t), ["/banh/candle", "/banh/kankin", "/banh/banh-me"])
 	la("giá từ cỡ nhỏ nhất còn nhận", re.findall(r'<div class="c-price"><b>(.*?)</b>', t), ["từ 650.000 đ", "từ 910.000 đ", "từ 990.000 đ"])
 	la("cỡ theo số của ngày kia: 16cm hết ngày đó thì ghi rõ và mờ", re.findall(r'<i class="(sz[^"]*)">(.*?)</i>', t),
@@ -171,9 +171,9 @@ def _mua_chi_tiet():
 	kieu = dict(x.split(":", 1) for x in re.search(r'<h1 id="sm-name" style="([^"]*)">', t).group(1).split(";"))
 	dung("ba luật CSS của thẻ h2 mà Vue dùng còn nguyên", ".s-head h2{margin:0;font-family:'Vagabond Sans',var(--sans);font-size:clamp(40px,11vw,88px);line-height:.94;letter-spacing:.02em;"
 		"text-transform:uppercase;font-weight:400;color:var(--cyan)}" in css and "html body .sheet .s-head h2{font-family:'Vagabond Sans',var(--sans);font-size:clamp(34px,4vw,54px);line-height:1.15;margin:0}" in css
-		and ".sheet.mua .s-head h2{color:var(--amber)}" in css)
+		and ".sheet.mua .s-head h2{color:var(--cyan)}" in css)
 	la("kiểu chữ tên bánh in sẵn là kết quả gộp của ba luật đó", kieu, {"margin": "0", "font-family": "'Vagabond Sans',var(--sans)", "font-size": "clamp(34px,4vw,54px)", "line-height": "1.15",
-		"letter-spacing": ".02em", "text-transform": "uppercase", "font-weight": "400", "color": "var(--amber)"})
+		"letter-spacing": ".02em", "text-transform": "uppercase", "font-weight": "400", "color": "var(--cyan)"})
 	dung("tên mùa phía sau không còn là H1", '<div class="h1" id="muaTen">Giáng sinh 2026</div>' in t)
 	dung("ảnh đầu của bộ ảnh, có tên bánh", '<img id="sm-img" src="/files/a1.jpg" alt="Classic Panettone">' in t)
 	dung("tình trạng", '<div class="avail">Giáng sinh 2026 · Còn hàng</div>' in t)
@@ -196,7 +196,7 @@ def _banh_si_va_duong():
 	t = _than(s.html_banh_si(ND))
 	# v769 (#704): H1 là dòng croissant Échiré; ba bước (3 li) đứng trước bốn lý do (4 li).
 	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ["Croissant bơ Échiré cho quán cà phê"])
-	dung("bốn lý do và form đăng ký (v722 phương án H, v769)", t.count("<li>") == 7 and '<form class="si-dk" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t
+	dung("bốn lý do và form đăng ký (v722 phương án H, v769)", t[:t.index('<footer')].count("<li>") == 7 and '<form class="si-dk" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t
 		and "Đăng ký thử bánh" in t and "Nhận bảng giá" in t and "Đã có tài khoản" in t and "Cần hỏi thêm?" in t and "tel:" not in t and "0931" not in t)
 	dung("không có giá", " đ<" not in t and "000" not in t.replace("0931 224 334", "").replace("0931224334", ""))
 	la("mồi báo đây là màn công khai của trang sỉ", _moi(s.html_banh_si(ND))["si"], 1)
@@ -262,7 +262,7 @@ def _khop_trang():
 	app = (WEB / "kho/chu.js").read_text() + kb + (WEB / "si/app.js").read_text()
 	dung("trang nhận dữ liệu mồi: nhãn, khối, cờ đã đủ; áp tồn với giờ máy chủ in; trang sỉ mở thẳng màn công khai",
 		"if (Array.isArray(moi.khoi)) ND.khoi = moi.khoi;" in app and "if (moi.du) ND.daTai = true;" in app
-		and "function apTonMoi(m, gio) {" in app and "napTon, apTonMoi, napMua" in app and "if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai'; }" in app)
+		and "function apTonMoi(m, gio) {" in app and "napTon, apTonMoi, napMua" in app and "if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai';" in app)
 
 
 def _seo(duong, nhan=None):
@@ -284,7 +284,7 @@ def _seo_trang():
 	la("title", {d: _seo(d)["title"] for d in ("/", "/banh", "/dat-truoc", "/uu-dai", "/tuyen-dung", "/in-store", "/in-season")}, {
 		"/": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn", "/banh": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn",
 		"/dat-truoc": "Đặt bánh trước · The Vagabond Pâtisserie", "/uu-dai": "Ưu đãi · The Vagabond Pâtisserie", "/tuyen-dung": "Tuyển dụng · The Vagabond Pâtisserie",
-		"/in-store": "Giao bánh tại tiệm · The Vagabond Pâtisserie", "/in-season": "Bánh mùa"})
+		"/in-store": "Giao bánh tại The Vagabond · The Vagabond Pâtisserie", "/in-season": "Bánh mùa"})
 	mt = {d: _seo(d)["description"] for d in ("/", "/dat-truoc", "/uu-dai", "/tuyen-dung")}
 	dung("bốn trang bốn mô tả khác nhau, đúng mô tả trong sổ nhãn", len(set(mt.values())) == 4 and mt["/uu-dai"] == noi_dung_web.NHAN["seo_mt_uu_dai"]["mac_dinh"])
 	la("H1 khi chưa in sẵn", {d: _seo(d)["h1"] for d in ("/", "/dat-truoc", "/uu-dai", "/tuyen-dung")}, {

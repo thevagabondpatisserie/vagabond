@@ -69,8 +69,19 @@ def anh_tuyet_doi(u, goc=GOC):
 	return u if u.startswith("https://") else ""
 
 
+def bo_anh(anh, anhs, goc=GOC):
+	"""THUẦN: bộ ảnh của một bánh gửi Google: ảnh chính đứng đầu, rồi các ảnh khác của bánh,
+	bỏ trùng và bỏ ảnh không dùng được. MỘT nguồn cho tệp Merchant và dữ liệu Product trên trang."""
+	ra = []
+	for u in [anh] + list(anhs or []):
+		u = anh_tuyet_doi(u, goc)
+		if u and u not in ra:
+			ra.append(u)
+	return ra[:anh_web.SO_ANH_TOI_DA]
+
+
 def mo_ta_mac_dinh(ten):
-	return "%s, bánh của %s, 9 Trần Cao Vân, Phường Sài Gòn, TP. Hồ Chí Minh. Đặt online, giao tận nơi hoặc nhận tại tiệm." % (ten, THUONG_HIEU)
+	return "%s, bánh của %s, 9 Trần Cao Vân, Phường Sài Gòn, TP. Hồ Chí Minh. Đặt online, giao tận nơi hoặc nhận tại The Vagabond." % (ten, THUONG_HIEU)
 
 
 def gop_mon(nhom, goc=GOC):
@@ -108,7 +119,10 @@ def gop_mon(nhom, goc=GOC):
 				# v708: khoá của thẻ trên trang /in-season/<khoá>, để trang đó chỉ Google về trang này.
 				"khoa_nhom": str(m.get("khoa_nhom") or ""),
 				# v784: tên thẻ của món Đặc biệt tuần trên trang đặt bánh, để nút Đặt bánh mở đúng món.
-				"khoa_banh": str(m.get("khoa_banh") or "")})
+				"khoa_banh": str(m.get("khoa_banh") or ""),
+				"anhs": bo_anh(anh, m.get("anhs"), goc),
+				"web": m.get("web") or {},
+				"vi": [{"ten": " ".join(x["ten"].split()), "chu": ". ".join(", ".join(" ".join(d.split()) for d in c.split("\n")).rstrip(". ") for c in (x.get("luong"), x.get("mo_ta")) if c)} for x in m.get("vi") or []]})
 	return dien_mo_ta(chon_trang_chinh(ra))
 
 
@@ -210,9 +224,40 @@ def tim_theo_duong(ds, doan):
 	doan = str(doan or "").strip()
 	if not doan:
 		return None
-	cung = [m for m in ds or [] if m.get("khoa_nhom") == doan]
+	from vagabond.mua_vu_web import khoa_con_dung
+
+	khoa = khoa_con_dung([m.get("khoa_nhom") for m in ds or []], doan)
+	cung = [m for m in ds or [] if khoa and m.get("khoa_nhom") == khoa]
 	m = tim(ds, doan) or (max(cung, key=lambda m: m["gia"]) if cung else None)
 	return trang_chinh(ds, m) if m else None
+
+
+def ten_tren_web(g):
+	"""THUẦN (01/01/2027): tên Marketing đặt ở ô Nhóm trên web của Mùa vụ, để trang /mon trùng tên với trang đặt
+	bánh. Thẻ gộp nhiều size thì trả "" (mỗi size giữ tên riêng), chưa đặt tên nhóm cũng vậy."""
+	g = g or {}
+	return str(g.get("ten") or "").strip() if g.get("gop") and len(g.get("sizes") or []) == 1 else ""
+
+
+def giu_cum(ten):
+	"""THUẦN: dấu cách trong ngoặc kép thành dấu cách dính, để tên như "Eau de Mùi" không bị cắt đôi khi xuống dòng."""
+	return re.sub(r'"[^"]*"', lambda x: x.group(0).replace(" ", "\u00a0"), str(ten or ""))
+
+
+def noi_dung_trang(d, g, m):
+	"""THUẦN (01/01/2027): phần trang /mon lấy chung nguồn với bảng chi tiết trên trang đặt bánh: bộ ảnh, mô tả, thẻ vị,
+	dị ứng, bảo quản, lịch nhận, mức miễn phí giao theo số hộp. Không đưa vào tệp gửi Google (mô tả ở thẻ Bánh
+	có câu ưu đãi, Google không nhận chữ khuyến mại trong mô tả sản phẩm)."""
+	if not g:
+		return {}
+	anhs = [u for u in g.get("anhs") or [] if u]
+	# Thẻ gộp nhiều size: ảnh của đúng size đang xem đứng đầu.
+	if anhs and len(g.get("sizes") or []) > 1 and m.get("anh"):
+		anhs = [m["anh"]] + [u for u in anhs if u != m["anh"]]
+	hop = d.get("mien_phi_hop")
+	return {"anhs": anhs[:5], "mo_ta": g.get("mo_ta") or "", "vi": g.get("vi_hinh") or [], "di_ung": g.get("di_ung") or "",
+		"bao_quan": g.get("bao_quan") or "", "loai": g.get("loai") or "", "luat": d.get("luat") or {}, "den_ngay": d.get("den_ngay") or "",
+		"hop": hop if hop and hop.get("ma") == m.get("ma") else None}
 
 
 def mon_theo_mua(d):
@@ -220,9 +265,11 @@ def mon_theo_mua(d):
 	kèm khoá thẻ của nó trên trang /in-season. Mô tả giữ như trước (ruột hộp, trống
 	thì câu mẫu): trang /mon/<mã> khách thấy không đổi."""
 	d = d or {}
-	khoa = {s.get("ma"): g.get("khoa") or "" for g in d.get("nhom") or [] for s in g.get("sizes") or []}
-	return [{"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
-		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA, "khoa_nhom": khoa.get(m.get("ma"), "")}
+	nhom = {s.get("ma"): g for g in d.get("nhom") or [] for s in g.get("sizes") or []}
+	return [{"ma": m.get("ma"), "ten": ten_tren_web(nhom.get(m.get("ma"))) or m.get("ten"), "web": noi_dung_trang(d, nhom.get(m.get("ma")), m), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
+		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA, "khoa_nhom": (nhom.get(m.get("ma")) or {}).get("khoa") or "",
+		# 28/12/2026: bộ ảnh và các vị trong hộp, cho dữ liệu Product của Google.
+		"anhs": (nhom.get(m.get("ma")) or {}).get("anhs") or [], "vi": (nhom.get(m.get("ma")) or {}).get("vi_hinh") or []}
 		for m in d.get("mon") or []]
 
 
@@ -359,6 +406,9 @@ def xml_tep(ds, goc=GOC):
 		dong.append("<description>%s</description>" % e(m["mo_ta"]))
 		dong.append("<link>%s</link>" % e(duong_cua(m, goc)))
 		dong.append("<g:image_link>%s</g:image_link>" % e(m["anh"]))
+		# 31/12/2026: Google chấm "Hình ảnh cho mỗi mặt hàng" theo số ảnh gửi kèm; trước đó tệp chỉ có một ảnh.
+		for u in (m.get("anhs") or [])[1:]:
+			dong.append("<g:additional_image_link>%s</g:additional_image_link>" % e(u))
 		dong.append("<g:availability>%s</g:availability>" % e(m["con"]))
 		if m["con"] == DAT_TRUOC:
 			dong.append("<g:availability_date>%s</g:availability_date>" % e(luc_gg(m["tu_luc"])))
@@ -389,18 +439,26 @@ def chu_gia(gia):
 	return "{:,}".format(int(gia)).replace(",", ".") + " ₫"
 
 
-def json_ld(m, goc=GOC):
-	"""THUẦN: dữ liệu có cấu trúc Product cho trang /mon/<mã> (Google đối chiếu với tệp)."""
+def product_ld(m, goc=GOC):
+	"""THUẦN: khối Product của một bánh, cho trang /mon/<mã> và trang /in-season/<bánh>: đủ bộ ảnh, giá,
+	tình trạng còn hàng, các vị trong hộp (Google đối chiếu với tệp)."""
 	offer = {"@type": "Offer", "price": str(m["gia"]), "priceCurrency": "VND",
 		"availability": "https://schema.org/" + {CON: "InStock", HET: "OutOfStock", DAT_TRUOC: "PreOrder"}[m["con"]],
 		"url": duong_cua(m, goc), "itemCondition": "https://schema.org/NewCondition"}
 	if m["con"] == DAT_TRUOC and m.get("tu_luc"):
 		offer["availabilityStarts"] = luc_gg(m["tu_luc"])
 	d = {"@context": "https://schema.org", "@type": "Product", "sku": m["ma"], "name": m["ten"],
-		"description": m["mo_ta"], "image": [m["anh"]], "brand": {"@type": "Brand", "name": THUONG_HIEU},
+		"description": m["mo_ta"], "image": m.get("anhs") or [m["anh"]], "brand": {"@type": "Brand", "name": THUONG_HIEU},
 		"offers": offer}
+	if m.get("vi"):
+		d["additionalProperty"] = [{"@type": "PropertyValue", "name": x["ten"], "value": x["chu"] or x["ten"]} for x in m["vi"]]
+	return d
+
+
+def json_ld(m, goc=GOC):
+	"""THUẦN: product_ld dạng chuỗi nhúng thẳng vào thẻ script của trang /mon."""
 	# Chặn "</script>" trong chữ Marketing gõ làm gãy thẻ script.
-	return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+	return json.dumps(product_ld(m, goc), ensure_ascii=False).replace("</", "<\\/")
 
 
 # 06/12/2026: trang cấp trên của trang một bánh, cho đường dẫn mục và liên kết nội bộ.
@@ -540,7 +598,8 @@ def _dac_biet():
 		x = the.get(m["khoa"])
 		if not x or not banh_web.hien_duoc(x):
 			continue
-		anh = (banh_web.doc_anh(x.anh) or [{}])[0].get("url") or m.get("anh")
+		anhs = [a["url"] for a in banh_web.doc_anh(x.anh)]
+		anh = m.get("anh") or (anhs or [""])[0]
 		con_mon = con_theo_suat(con, m.get("toi_da"), dat.get(m["khoa"]))
 		for ma in banh_web.tach_dong(x.ma_hang):
 			i = it.get(ma)
@@ -548,7 +607,7 @@ def _dac_biet():
 				continue
 			cm = _tach_ten_size(i.item_name)[1]
 			ra.append({"ma": ma, "ten": ("%s %dcm" % (x.ten, cm)) if cm else x.ten, "mo_ta": m.get("mo_ta") or x.mo_ta or "",
-				"anh": m.get("anh") or anh, "gia": i.standard_rate, "con": con_mon,
+				"anh": anh, "anhs": anhs, "gia": i.standard_rate, "con": con_mon,
 				"tu_luc": dot.get("mo_don") if con == DAT_TRUOC else "", "nguon": NGUON_DAC_BIET, "khoa_banh": m["khoa"]})
 	return ra
 

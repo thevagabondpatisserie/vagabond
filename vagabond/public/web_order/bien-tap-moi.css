@@ -3,7 +3,7 @@
    Mọi luật đặt dưới #bt-moi hoặc body.bt-che-do-moi để không đè lên bảng
    biên tập cũ ở thẻ Nâng cao (bảng cũ dùng luật theo tên thẻ, nền sáng). */
 @font-face{font-family:"Vagabond Sans";src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}
-@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/mau_in/Qualy.otf") format("opentype");font-display:swap}
+@font-face{font-family:"Qualy Text";src:url("/assets/vagabond/web_order/phong/qualy-dau-ro.otf") format("opentype");font-display:swap}
 body.bt-che-do-moi{--bt-nen:#000;--bt-the:#0c1112;--bt-the-2:#111819;--bt-vien:rgba(255,255,255,.16);--bt-vien-2:rgba(255,255,255,.08);
   --bt-chu:#fff;--bt-mo:rgba(255,255,255,.64);--bt-mo-2:rgba(255,255,255,.42);--bt-xanh:#8EEAF8;--bt-xanh-dam:#4FDBF2;--bt-xanh-chu:var(--ink-on-cyan,#1A1A1A);
   --bt-luc:#3ECF8E;--bt-cam:#DB7E2A;--bt-do:#F07167;--bt-font:'Qualy Text',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -251,3 +251,9 @@ body.bt-che-do-moi header a{color:#fff}
 .bt-blog-cap{margin:10px 0;padding:10px 12px;border-left:2px solid var(--bt-vien-2)}
 .bt-blog-nut{margin:16px 0 8px}
 .bt-tieu-de-form{margin:14px 0 4px;font-size:22px}
+/* 28/12/2026: thẻ vị bánh có hình ở thẻ Bánh. */
+.bt-vi{margin-top:18px}
+.bt-vi-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:10px 0}
+.bt-vi-the{border:1px solid var(--bt-vien-2);background:var(--bt-the);padding:12px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.bt-vi-the .bt-hang-anh{flex-wrap:wrap}.bt-vi-the input[type=file]{max-width:100%;min-width:0}
+.bt-vi-the .bt-nut.nho{min-height:44px}

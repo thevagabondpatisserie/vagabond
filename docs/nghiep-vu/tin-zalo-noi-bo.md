@@ -26,6 +26,24 @@ Tài liệu này dựng theo lời anh tóm tắt trong tin 13/12. Anh gửi l�
   Tin chỉ có vị trí, thời gian chờ và đường mở hồ sơ, không họ tên, số điện thoại, email.
 - Kế hoạch đầy đủ: /mnt/project-files/nhac-viec/ke-hoach-gom-tin-zalo-13-12-2026.md (thư mục dự án).
 
+## Tắt nhật ký cuối ngày ở nhóm Zalo (v1382, anh Việt 01/01/2027)
+
+- Nguyên văn: "Em hãy tắt hết mấy cái tin này đi chứ nó nhiều tin rối quá" (bản tin Nhật ký kho cuối ngày chia nhiều phần).
+- 13 mã nguồn của loại b2 (`tin_gop.NHAT_KY`) không tới nhóm nào, chỉ vào chuông app của bộ phận (`VAN_VAO_CHUONG`).
+  Nhóm để trống Tin nhận cũng không nhận (`kenh_zalo.CHI_KHI_TICH`). Nhóm tự tích lại thì nhận gộp 22:00 như cũ.
+- Bản vá `v1381_tat_nhat_ky_nhom`: bỏ tích; nhóm chỉ có nhật ký thì tắt nhóm (để trống là nhận tất cả); tin đang giữ chờ 22:00 chuyển sang chuông.
+- Người nối Zalo riêng không đổi. Ca chốt `thu_tat_nhat_ky_1381` (khung và bench).
+
+## Rút 6 loại tin khỏi nhóm (v1071, anh Việt chọn 26/12/2026 "Rút 6 loại, giữ đơn web")
+
+- Rút khỏi mọi nhóm: bàn đã chuyển khoản, đặt bàn đã xác nhận, đã huỷ (`tin_gop.RUT_KHOI_NHOM`). Kẹt ghi sổ, đơn chưa ghi sổ chỉ nhóm
+  Kế toán (nhóm tích `c1_kt`) nhận (`tin_gop.CHI_KE_TOAN`). Bản vá v1071 tách mã gom thành các mã nguồn còn lại, không mở rộng tin nhóm nào.
+- Yêu cầu sản xuất: nhóm chỉ nhận ngay khi tin tổng 20:30 không kịp nêu (`tin_kho.ycsx_bao_nhom`, `bao(..., vao_nhom=0)`).
+- Tin trong `tin_gop.VAN_VAO_CHUONG` không nhóm nào nhận thì sổ tin có một dòng trạng thái "Trong app": không gửi Zalo, chỉ chuông đọc.
+  Tin khác không nhóm nào tích thì vẫn im như trước.
+- Phiếu nhập chờ đếm và hàng chuyển tới chưa nhận gom 10:00, 16:00. Bánh có sẵn nhiều nhất 2 tin mỗi ngày (09:00, 15:00).
+- Đơn web mới vẫn báo từng đơn.
+
 ## Bốn nhóm tin
 
 | Nhóm | Dùng khi | Người nhận | Câu chữ | Dừng khi |
@@ -136,6 +154,7 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | bgd_ket_lech | Ban giám đốc | Két lệch tiền mặt khi chốt ca | Ngay khi chốt ca: tiền mặt lệch từ 50.000 đ, hoặc ca mở quá 24 giờ mới chốt. | Cảnh báo khẩn | Không | app /tien-hien-co | Không áp dụng |
 | bgd_kiem_quy_lech | Ban giám đốc | Kiểm quỹ lệch quá 2 triệu, chờ giám đốc duyệt | Ngay khi kế toán kiểm quỹ tiền mặt công ty mà lệch quá 2.000.000 đ: số máy, số đếm, lý do. | Việc cần làm | Không | app /quy-tien-mat-cong-ty | Chờ chuyển |
 | bgd_tien_tuan | Ban giám đốc | Bản tin tiền tuần (thứ Hai 08:00) | Thứ Hai 08:00: dòng tiền tuần trước, công nợ, phiếu chi chờ chuyển tiền, tiền khách gửi trước, dự báo 30 ngày. | Bản tin | Không | app /tong-quan-tai-chinh | Không áp dụng |
+| bgd_diem_sang_tuan | Ban giám đốc | Điểm sáng trong tuần (thứ Sáu 08:00) | Doanh thu bảy ngày, bánh tăng mạnh, lời khách khen, đơn đã giao, việc đội làm được. | Bản tin | Không | app /hom-nay-giam-doc | Không áp dụng |
 | bgd_lai_lo_thang | Ban giám đốc | Lãi lỗ tháng (ngày 05, 08:00) | Ngày 05 hằng tháng: doanh thu, giá vốn, chi phí, lãi ròng tháng trước, so với tháng liền trước. | Bản tin | Không | app /lai-lo-thang | Không áp dụng |
 | bgd_ds_tai_tay | Ban giám đốc | Tệp đối soát tải tay chờ giám đốc duyệt | Ngay khi có người tải tay tệp đối soát, hoặc thư đối tác không chữ ký số đang chờ duyệt. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
 | bgd_kiem_ke_qua_han | Ban giám đốc | Phiếu kiểm kê chờ duyệt quá lâu (bậc 2) | Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 48 giờ) mà quản lý kho chưa ghi sổ. | Việc cần làm | Không | Desk /app/phieu-kiem-ke (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
@@ -153,8 +172,10 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | kt_tra_truoc_kiem | Hoá đơn, kế toán | Phiếu trả trước chờ kiểm | Có phiếu trả trước nhà cung cấp chờ kế toán kiểm tra. | Việc cần làm | Không | app /ho-so-thanh-toan | Chờ chuyển |
 | kt_diem_het_han | Hoá đơn, kế toán | Điểm khách hết hạn: máy tự dừng vì chạm trần | 05:00 sáng, số khách tới hạn đốt điểm vượt mức an toàn nên máy chưa đốt. | Việc cần làm | Không | app /bep | Chờ chuyển |
 | kt_hop_dong_dc | Hoá đơn, kế toán | Hợp đồng vừa điều chỉnh | Sales vừa chốt một lần điều chỉnh hợp đồng so với bản gốc. | Bản tin | Không | app /hop-dong | Không áp dụng |
+| kt_don_hom_truoc | Hoá đơn, kế toán | Đơn hôm trước máy đã tự chuyển sang hôm nay để ghi sổ | Đơn Sales, bill quầy hôm trước nay đã đủ điều kiện: máy tự ghi sổ và xuất hoá đơn ngày mới. Chỉ để biết. | Bản tin | Không | app /don-con-treo | Không áp dụng |
 | kt_xuat_huy_gia_von | Hoá đơn, kế toán | Xuất huỷ đã ghi sổ, kèm giá vốn | Phiếu xuất huỷ vừa ghi sổ: kho, lý do, tên hàng và giá vốn đã trừ. | Bản tin | Không | Chưa dò được, đọc tay | Không áp dụng |
 | kt_kiem_ke_lech | Hoá đơn, kế toán | Kiểm kê đã ghi sổ, kèm giá trị chênh lệch | Kiểm kê vừa điều chỉnh tồn: tên hàng lệch và giá trị chênh lệch đã vào sổ. | Bản tin | Không | Desk /app/stock-reconciliation (đổi sang màn app nếu có bản đồ) | Không áp dụng |
+| kt_hd_mua_thay_the | Hoá đơn, kế toán | Hoá đơn mua đã ghi sổ mà hết hiệu lực | Hoá đơn nhà cung cấp đã thay hoặc huỷ, bên mình đã ghi sổ hay dùng chi tiền. | Việc cần làm | Không | app /doi-chieu-mua | Chờ chuyển |
 | kt_tien_chua_gan | Hoá đơn, kế toán | Tiền vào tài khoản công ty chưa gắn chứng từ (08:00) | 08:00 mỗi sáng: khoản tiền vào tài khoản chính công ty quá 24 giờ mà chưa thuộc đơn hay phiếu nào. | Việc cần làm | Không | app /sao-ke-chua-co-chung-tu | Chờ chuyển |
 | kt_tien_ra_chua_gan | Hoá đơn, kế toán | Tiền ra khỏi tài khoản công ty chưa có chứng từ (08:00) | 08:00 mỗi sáng: khoản tiền ra khỏi tài khoản chính công ty quá 24 giờ mà chưa thuộc phiếu chi, bút toán nào. | Việc cần làm | Không | app /sao-ke-chua-co-chung-tu | Chờ chuyển |
 | kt_nop_nh_chua_khop | Hoá đơn, kế toán | Tiền mặt đã nộp ngân hàng chưa thấy về (08:10) | 08:10 mỗi sáng: phiếu nộp tiền mặt vào ngân hàng quá 2 ngày mà SePay chưa báo tiền về tài khoản. | Việc cần làm | Không | app /quy-tien-mat-cong-ty | Chờ chuyển |
@@ -165,9 +186,9 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | kt_du_lieu_hao_hut | Hoá đơn, kế toán | Dữ liệu để tính hao hụt (thứ Hai 08:00) | Thứ Hai 08:00: bánh bán chưa có lệnh, lệnh không cân, kho bếp lâu chưa kiểm kê, giá lệch kho. | Bản tin | Không | app /du-lieu-hao-hut | Không áp dụng |
 | kt_the_onepay | Hoá đơn, kế toán | Khách trả thẻ OnePay cho phiếu đề nghị thanh toán | Khách quét mã trên phiếu và trả thẻ thành công; máy đã ghi sổ phiếu thu. Trả dư thì tin ghi số cần hoàn. | Bản tin | Không | Chưa dò được, đọc tay | Không áp dụng |
 | kt_ds_thu_gia_danh | Hoá đơn, kế toán | Thư đối soát giả danh đối tác bị chặn | Ngay khi hộp thư doisoat@ nhận thư tự xưng đối tác mà không có chữ ký số đúng tên miền: không nhận số liệu. | Cảnh báo khẩn | Không | Chưa dò được, đọc tay | Không áp dụng |
-| kt_ds_thieu_thu | Hoá đơn, kế toán | Thư đối soát chưa về (12:30, nhắc 18:30) | 12:30 mỗi ngày: thư đối tác dự kiến đã quá hạn mà chưa về; 18:30 nhắc lại nếu vẫn chưa về. | Việc cần làm | ds_thieu_thu | Chưa dò được, đọc tay | Chờ chuyển |
-| kt_ds_lech_tien | Hoá đơn, kế toán | Tiền về khác số đối tác báo chuyển | Ngay khi tiền về ngân hàng (SePay) khác số đối tác báo chuyển, từ ngưỡng khai trong Cài đặt. | Cảnh báo khẩn | Không | Chưa dò được, đọc tay | Không áp dụng |
-| kt_ds_chua_thay_tien | Hoá đơn, kế toán | Chưa thấy tiền đối tác chuyển về (08:30) | 08:30 mỗi sáng: đợt đối tác báo đã chuyển, quá ngày tiền về mà ngân hàng chưa thấy tiền. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
+| kt_ds_thieu_thu | Hoá đơn, kế toán | Báo cáo đối tác quá hạn chưa về (08:30) | 08:30 mỗi sáng: báo cáo quá 2 tới 3 ngày làm việc chưa về. Mỗi báo cáo nhắc một lần. | Việc cần làm | ds_thieu_thu | Chưa dò được, đọc tay | Chờ chuyển |
+| kt_ds_lech_tien | Hoá đơn, kế toán | Tiền về lệch số đối tác báo chuyển (08:30) | 08:30 mỗi sáng: tiền về lệch từ ngưỡng trong Cài đặt mà máy không tìm ra lý do. Mỗi đợt nhắc một lần. | Việc cần làm | Không | Chưa dò được, đọc tay | Không áp dụng |
+| kt_ds_chua_thay_tien | Hoá đơn, kế toán | Chưa thấy tiền đối tác chuyển về (08:30) | 08:30 mỗi sáng: đối tác báo đã chuyển quá 2 ngày làm việc mà chưa thấy tiền. Mỗi đợt nhắc một lần. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
 | kt_ds_phi_cao | Hoá đơn, kế toán | Đối tác thu phí cao hơn biểu phí hợp đồng | Ngay khi báo cáo Shinhan POS có giao dịch bị thu phí cao hơn biểu phí khai trong Cài đặt. | Cảnh báo khẩn | Không | Chưa dò được, đọc tay | Không áp dụng |
 | kt_ds_don_thieu_erp | Hoá đơn, kế toán | Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30) | 08:30 mỗi sáng: giao dịch bán trong báo cáo đối tác ngày hôm qua chưa nối được với đơn hay bill nào. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
 | kt_ds_bill_lech | Hoá đơn, kế toán | Bill thẻ, sàn không khớp báo cáo đối tác (08:30) | 08:30 mỗi sáng: bill chọn thẻ, sàn mà báo cáo đối tác không có, sai mã chuẩn chi hoặc lệch tiền. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
@@ -198,7 +219,7 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | bh_hoan_tien_xong | Bán hàng, cửa hàng | Đã hoàn tiền cho khách | Kế toán đã chuyển xong tiền hoàn, Sales báo khách. | Bản tin | Không | app /hoan-tien | Không áp dụng |
 | bh_banh_thieu_ngay_mai | Bán hàng, cửa hàng | Bánh khách đặt ngày mai còn thiếu | 17:00 và 21:00 (sửa được): món khách đặt ngày mai mà tồn và bếp đã lên chưa đủ. | Việc cần làm | Không | Desk /app/material-request/new (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | bh_mon_moi | Bán hàng, cửa hàng | Đề xuất món mới: đã có mã hoặc bị trả lại | Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app. | Bản tin | Không | app /de-xuat-mon-moi | Không áp dụng |
-| bh_banh_co_san | Bán hàng, cửa hàng | Bánh có sẵn hôm nay, kèm ảnh bánh | Bảng Kiểm bánh hôm nay đổi số bán được (cách 15 phút, 08:00 tới 21:30): ảnh từng bánh, số còn. | Bản tin | Không | app /kiem-banh | Không áp dụng |
+| bh_banh_co_san | Bán hàng, cửa hàng | Bánh có sẵn hôm nay, kèm ảnh bánh | Nhiều nhất 2 tin mỗi ngày, từ 09:00 và từ 15:00, khi số bán được đổi: ảnh từng bánh, số còn. | Bản tin | Không | app /kiem-banh | Không áp dụng |
 | bep_cong_thuc_tra_lai | Bếp | Kế toán trả lại phiếu đề xuất công thức | Kế toán trả phiếu đề xuất công thức về bếp kèm câu hỏi: tên bánh, câu kế toán hỏi. | Việc cần làm | Không | app /cong-thuc | Chờ chuyển |
 | bep_mon_moi | Bếp | Đề xuất món mới: đã có mã hoặc bị trả lại | Kế toán tạo mã cho món Bếp đề xuất, hoặc trả lại kèm lý do: tên món, mã, người đề xuất. | Việc cần làm | Không | app /de-xuat-mon-moi | Chờ chuyển |
 | bep_ke_hoach_sx | Bếp | Kế hoạch sản xuất hôm nay (05:00) | 05:00 sáng, kế hoạch sản xuất trong ngày đã sẵn, bếp đọc rồi chốt. | Việc cần làm | Không | app /lap-ke-hoach-san-xuat | Chờ chuyển |
@@ -206,7 +227,7 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | bep_si_don | Bếp | Đơn sỉ web cần làm | Đơn sỉ đã chắc chắn làm (khách trả cuối kỳ, hoặc trả trước đã xong): mã đơn, ngày giao, món và số lượng. | Bản tin | Không | Chưa dò được, đọc tay | Không áp dụng |
 | bep_lenh_sx_xuat_nvl | Bếp | Lệnh sản xuất đã xuất nguyên liệu | Phiếu sản xuất vừa ghi sổ: thành phẩm và nguyên liệu đã trừ kho. | Bản tin | Không | Desk /app/stock-entry (đổi sang màn app nếu có bản đồ) | Không áp dụng |
 | bep_hang_tra_thieu | Bếp | Hàng chuyển đi bị nhận thiếu, đã trả lại kho bếp | Cửa hàng khai nhận thiếu, máy đã lập phiếu trả phần thiếu về kho bếp; bếp kiểm lại, hỏng thì lập phiếu huỷ. | Cảnh báo khẩn | Không | Desk /app/stock-entry (đổi sang màn app nếu có bản đồ) | Không áp dụng |
-| bep_ycsx_moi | Bếp | Yêu cầu sản xuất mới | Bộ phận vừa gửi yêu cầu sản xuất cho bếp: món, số lượng, ngày cần; cần trong hôm nay thì ghi GẤP. | Việc cần làm | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
+| bep_ycsx_moi | Bếp | Yêu cầu sản xuất mới | Nhóm nhận ngay yêu cầu GẤP (cần hôm nay) hoặc gửi sau 20:30; yêu cầu khác xem ở chuông app và tin tổng 20:30. | Việc cần làm | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | bep_ycsx_huy | Bếp | Yêu cầu sản xuất bị huỷ | Yêu cầu sản xuất đã gửi bếp vừa bị huỷ, bếp bỏ khỏi kế hoạch. | Bản tin | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Không áp dụng |
 | bep_ycsx_ngay_mai | Bếp | Tổng yêu cầu sản xuất cho ngày mai (20:30) | 20:30 mỗi tối, một tin mỗi bếp: cộng món và số lượng của các yêu cầu cần ngày mai. | Việc cần làm | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | bep_thieu_nvl_ngay_mai | Bếp | Thiếu nguyên liệu cho yêu cầu ngày mai (20:45) | 20:45 mỗi tối, một tin mỗi bếp: nguyên liệu trong kho bếp không đủ làm theo công thức. | Việc cần làm | Không | Desk /app/material-request/new (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
@@ -219,14 +240,17 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | tm_yeu_cau_mua | Thu mua | Yêu cầu mua hàng mới | Bộ phận vừa lập yêu cầu mua: tên hàng, số lượng, ngày cần. | Việc cần làm | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | tm_don_mua_moi | Thu mua | Đơn mua hàng vừa đặt | Đơn mua vừa ghi sổ: nhà cung cấp, ngày hẹn về, tên hàng, tổng tiền. | Bản tin | Không | Desk /app/purchase-order (đổi sang màn app nếu có bản đồ) | Không áp dụng |
 | tm_don_mua_tre_hen | Thu mua | Đơn mua trễ hẹn chưa về đủ (08:00) | 08:00 mỗi sáng, đơn mua đã qua ngày hẹn mà hàng chưa về đủ. | Việc cần làm | Không | Desk /app/purchase-order (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
-| tm_hang_ve_chua_hoa_don | Thu mua | Hàng về quá 3 ngày chưa có hoá đơn (08:25) | 08:25 mỗi sáng, phiếu nhập đã ghi sổ quá 3 ngày mà chưa có hoá đơn mua. | Việc cần làm | Không | Desk /app/purchase-receipt (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | tm_gom_mua | Thu mua | Yêu cầu mua chờ gom thành đơn mua | 09:00 và 15:00 (sửa được): còn yêu cầu mua các bộ phận đã gửi mà thu mua chưa gom. | Việc cần làm | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | tm_du_chi | Thu mua | Dự chi công nợ đợt 10 và 20 đã soạn | Ngày 7 và 17 (giờ sửa được): máy soạn sẵn đợt trả nhà cung cấp, thu mua thương lượng rồi gửi duyệt. | Việc cần làm | Không | app /du-chi-cong-no | Chờ chuyển |
-| kho_nhap_cho_kiem | Kho | Phiếu nhập chờ kho đếm và ghi sổ | Có phiếu nhập còn nháp chờ kho đếm hàng rồi ghi sổ. | Việc cần làm | Không | Desk /app/purchase-receipt (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
+| tm_hang_giao_du | Thu mua | Nhà cung cấp giao dư, chờ duyệt | Kho nhận hàng dư quá mức cho phép: món, số dư. Chọn nhập kho phần dư hoặc trả lại. | Việc cần làm | Không | app /don-mua-hang | Chờ chuyển |
+| tm_hang_da_nhap | Thu mua | Hàng bạn đặt đã nhập kho | Ngay khi Kho ghi sổ phiếu nhập, báo riêng người đặt trong app: số nhận, phần còn thiếu, ảnh phiếu giao. | Bản tin | Không | app /don-mua-hang?mo=<đơn>, chỉ trong app, không vào Zalo | Không áp dụng |
+| tm_lech_phieu_giao | Thu mua | Hoá đơn mua lệch hàng đã nhận (08:50) | 08:50 mỗi sáng, chỉ món lệch: phiếu giao, kho nhận, hoá đơn. Mỗi hoá đơn báo một lần. | Việc cần làm | Không | app /doi-chieu-mua | Chờ chuyển |
+| kho_tra_hang_du | Kho | Trả nhà cung cấp phần giao dư | Thu mua không giữ phần giao dư: món, số lượng, lý do, Kho để riêng chờ giao trả. | Việc cần làm | Không | app /nhap-kho | Chờ chuyển |
+| kho_nhap_cho_kiem | Kho | Phiếu nhập chờ kho đếm và ghi sổ | Phiếu nhập còn nháp chờ kho đếm hàng rồi ghi sổ, gom một tin lúc 10:00 và 16:00. | Việc cần làm | pnk_cho_dem | Desk /app/purchase-receipt (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | kho_da_nhap | Kho | Đã nhập hàng vào kho | Phiếu nhập vừa ghi sổ: tên hàng, số lượng, lệch so với đơn mua, hạn lô. | Bản tin | Không | Desk /app/purchase-receipt (đổi sang màn app nếu có bản đồ) | Không áp dụng |
 | kho_da_chuyen | Kho | Đã chuyển hàng giữa kho | Phiếu điều chuyển vừa ghi sổ: kho đi, kho đến, tên hàng, số lượng. | Bản tin | Không | Desk /app/stock-entry (đổi sang màn app nếu có bản đồ) | Không áp dụng |
 | kho_da_nhan_chuyen | Kho | Kho nhận đã xác nhận hàng điều chuyển | Kho nhận vừa xác nhận số thực nhận; nhận thiếu thì báo kèm dòng lệch. | Bản tin | Không | Desk /app/stock-entry (đổi sang màn app nếu có bản đồ) | Không áp dụng |
-| kho_chuyen_chua_nhan | Kho | Hàng chuyển tới quá 2 giờ chưa xác nhận | Mỗi giờ, một tin mỗi kho nhận: phiếu ghi sổ quá 2 giờ chưa xác nhận, mỗi phiếu nhắc một lần. | Việc cần làm | dc_chua_nhan | Việc được nhắc (đúng tập) | Đã chuyển (v802) |
+| kho_chuyen_chua_nhan | Kho | Hàng chuyển tới quá 2 giờ chưa xác nhận | Phiếu ghi sổ quá 2 giờ kho nhận chưa xác nhận, gom một tin lúc 10:00 và 16:00, mỗi phiếu nhắc một lần. | Việc cần làm | dc_chua_nhan | Việc được nhắc (đúng tập) | Đã chuyển (v802) |
 | kho_ycdc_moi | Kho | Yêu cầu điều chuyển mới | Bộ phận vừa gửi yêu cầu chuyển hàng giữa kho: kho đi, kho đến, tên hàng, ngày cần. | Việc cần làm | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | kho_ycdc_treo | Kho | Yêu cầu điều chuyển treo quá 2 ngày (08:00) | 08:00 mỗi sáng: yêu cầu điều chuyển đã gửi quá 2 ngày mà chưa chuyển xong. | Việc cần làm | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | kho_nhan_thieu_ton | Kho | Nhận hàng không được vì kho xuất chưa đủ hàng | Kho nhận bấm xác nhận mà kho xuất chưa đủ hàng trên máy: tên hàng, kho, số lượng còn thiếu. | Cảnh báo khẩn | Không | Desk /app/material-request (đổi sang màn app nếu có bản đồ) | Không áp dụng |
@@ -243,6 +267,7 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | kho_ton_duoi_muc | Kho | Tồn kho dưới mức tối thiểu (07:00) | 07:00 mỗi sáng, một tin mỗi kho: món có tồn thấp hơn mức tối thiểu đã khai. | Việc cần làm | Không | Desk /app/material-request/new (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
 | kho_ton_quay_cuoi_ngay | Kho | Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00) | 23:00 mỗi tối, một ảnh mỗi chi nhánh: đầu ngày, nhập, bán, hỏng, còn lại của từng bánh. | Bản tin | Không | Desk /app/vagabond-kiem-kho-diem (đổi sang màn app nếu có bản đồ) | Không áp dụng |
 | kho_ton_am | Kho | Tồn âm trên máy (08:00) | 08:00 mỗi sáng: món đang âm kho, tức còn phiếu nhập hay sản xuất chưa ghi. | Việc cần làm | Không | Desk /app/query-report/Stock Balance (đổi sang màn app nếu có bản đồ) | Chờ chuyển |
+| kho_kiem_ke_sang | Kho | Kiểm kê sáng Kho tổng: 10 món cần đếm (07:30) | 07:30 mỗi sáng: tên các món máy chia cho Kho tổng 307 đếm hôm nay, hạn 11:00. | Việc cần làm | Không | app /kiem-ke | Chờ chuyển |
 | kho_hang_nam_im | Kho | Hàng nằm im 30 ngày (Thứ Hai 08:05) | Thứ Hai hằng tuần: nguyên liệu, bao bì còn tồn mà 30 ngày không xuất lần nào. | Bản tin | Không | Desk /app/query-report/Stock Balance (đổi sang màn app nếu có bản đồ) | Không áp dụng |
 | ns_ung_vien_moi | Nhân sự | Hồ sơ ứng tuyển mới | Có người vừa nộp hồ sơ (web, mã QR hoặc quản lý thêm tay): tên, số điện thoại, vị trí, ca rảnh. | Việc cần làm | ung_vien_moi | Chưa dò được, đọc tay | Chờ chuyển |
 | ns_ung_vien_qua_han | Nhân sự | Hồ sơ quá 24 giờ chưa ai gọi | Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 24 giờ, mỗi hồ sơ nhắc một lần. | Việc cần làm | ung_vien_moi | Chưa dò được, đọc tay | Chờ chuyển |
@@ -262,6 +287,7 @@ ban_tin) và tiền tố ht_; anh có thể đổi nhóm từng dòng.
 | mkt_bai_dang_den_gio | Marketing | Đến giờ đăng tay bài đăng | Bài đã duyệt và hẹn giờ tới giờ đăng: các kênh chưa tự đăng được chờ Marketing đăng tay. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
 | mkt_bai_gd_duyet | Marketing | Giám đốc duyệt hoặc trả lại bài đăng | Giám đốc vừa duyệt, đồng ý nội dung hoặc trả lại kèm góp ý một bài đăng gửi giám đốc duyệt. | Việc cần làm | Không | Chưa dò được, đọc tay | Chờ chuyển |
 | mkt_brief | Marketing | Brief thiết kế tới lượt bạn | Brief mới, đổi yêu cầu, bản chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20): gửi riêng đúng người giữ. | Việc cần làm | brief_con_mo | app /brief-thiet-ke?mo= (đúng brief) | Gửi riêng đúng người (v949) |
+| mkt_banh_chup_xong | Marketing | Bánh chụp hình đã xong | Bếp vừa làm xong bánh xin để chụp hình, quay phim: gửi riêng người xin, kèm phiếu xuất dùng đã soạn sẵn. | Việc cần làm | Không | app /phieu-yeu-cau-san-xuat?mo= (đúng phiếu) | Gửi riêng đúng người (v1073) |
 | mkt_ke_hoach | Marketing | Việc kế hoạch marketing của bạn | Việc mới giao, việc tới hạn (08:20, gom một tin), ngân sách duyệt hay trả lại: gửi riêng đúng người. | Việc cần làm | ke_hoach_mkt_con_mo | app /ke-hoach-marketing?mo= (đúng kế hoạch) | Gửi riêng đúng người (v954) |
 | mkt_giam_gia_app | Marketing | Giảm giá Food App tới lượt bạn | Đợt giảm giá được duyệt (cần cài trên sàn) hay bị trả lại: gửi riêng đúng người lập. | Việc cần làm | giam_gia_app_con_mo | app /giam-gia-food-app?mo= (đúng đợt) | Gửi riêng đúng người (v958) |
 | mkt_khach_si_hen | Marketing | Quán sỉ tới hẹn liên hệ | Quán mới giao cho bạn theo, quán tới ngày hẹn gọi lại (08:20, gom một tin): gửi riêng đúng người phụ trách. | Việc cần làm | tim_khach_si_con_mo | app /tim-khach-si?mo= (đúng quán) | Gửi riêng đúng người (v956) |

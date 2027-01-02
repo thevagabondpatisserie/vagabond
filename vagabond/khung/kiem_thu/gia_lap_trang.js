@@ -21,6 +21,76 @@
 
 // Màn nghiệp vụ dùng cây DOM của bộ hành vi, cùng điểm vào chạy Node.
 // Nhánh này kiểm thao tác; ảnh và CSS vẫn phải kiểm bằng trình duyệt.
+if (process.argv[2] === '--quyen-vao-b2a') {
+  require('./hanh_vi/quyen_vao_b2a.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--quyen-bo-phan') {
+  require('./hanh_vi/quyen_bo_phan_1128.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--phan-quyen-a') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/phan_quyen_a_1113.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--don-vi-mua') {
+  require('./hanh_vi/don_vi_mua_nut_1143.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--man-khach') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/man_khach_1367.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--tach-ly') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/tach_ly_trang.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--pha-thu') {
+  require('./hanh_vi/pha_thu_1323.cjs').main().catch(e => { console.error(e.message); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--combo-the-don') {
+  require('./hanh_vi/combo_the_don_1365.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--cua-tinh-tien') {
+  require('./hanh_vi/cua_tinh_tien_1369.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--chup-quay') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/chup_quay_1311.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--nham-pt') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/nham_pt_1307.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--xin-trung') {
+  require('./hanh_vi/xin_trung_1148.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--sua-gia-mua') {
+  require('./hanh_vi/sua_gia_app_1164.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
 if (process.argv[2] === '--bo-sao-ke') {
   const r = require('child_process').spawnSync(process.execPath,
     [require('path').join(__dirname, 'hanh_vi/bo_sao_ke_476.js')], {stdio:'inherit'});

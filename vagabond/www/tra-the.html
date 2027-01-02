@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="csrf-token" content="{{ csrf_token }}"><title>Thanh toán phiếu · The Vagabond Pâtisserie</title>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="csrf-token" content="{{ csrf_token }}"><title>Thanh toán phiếu · The Vagabond Pâtisserie</title>{{ vgb_xem_truoc or "" }}
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f3ef;color:#1c1a17;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.5}
 .dau{background:#1c1a17;padding:14px 16px;text-align:center}.dau img{height:30px}
@@ -10,7 +10,7 @@
 .nut[disabled]{opacity:.6}
 .phu{font-size:13px;color:#6b635b}
 .ok{background:#ecfdf3;border-color:#a6f4c5;color:#05603a}.loi{background:#fef3f2;border-color:#fecdca;color:#b42318}
-.cac-the span{display:inline-block;border:1px solid #d6cfc6;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;margin:2px}
+.cac-the span{display:inline-block;border:1px solid #d6cfc6;border-radius:4px;padding:1px 6px;font-size:13px;font-weight:700;margin:2px}
 .dong{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f1ece6;font-size:14px}.dong b{text-align:right}
 .qr{display:block;margin:8px auto;width:200px;height:200px}
 </style></head><body>
@@ -18,7 +18,7 @@
 <div class="khung">
 {% if ket_qua %}
 <div class="the {{ 'ok' if ket_qua.thanh_cong else 'loi' }}">
-{% if ket_qua.thanh_cong %}<b>Thanh toán thành công.</b> The Vagabond đã nhận {{ "{:,.0f}".format(ket_qua.so_tien).replace(",", ".") }} đ. Cảm ơn quý khách.{% else %}<b>Thanh toán chưa thành công.</b> {{ ket_qua.cau | e }}{% endif %}
+{% if ket_qua.thanh_cong %}<b>Thanh toán thành công.</b> The Vagabond đã nhận {{ "{:,.0f}".format(ket_qua.so_tien).replace(",", ".") }} đ. Trân trọng cảm ơn Quý khách.{% else %}<b>Thanh toán chưa thành công.</b> {{ ket_qua.cau | e }}{% endif %}
 </div>
 {% endif %}
 {% if not phieu %}
@@ -34,16 +34,18 @@
 {% if phieu.huy %}
 <div class="the loi">Phiếu này đã huỷ. Quý khách liên hệ The Vagabond để nhận phiếu mới.</div>
 {% elif da_du %}
-<div class="the ok"><b>Phiếu đã được thanh toán đủ.</b> Cảm ơn quý khách.</div>
+<div class="the ok"><b>Phiếu đã được thanh toán đủ.</b> Trân trọng cảm ơn Quý khách.</div>
 {% else %}
 {% if con_nho %}
 <div class="the"><div class="phu">Số còn lại dưới 10.000 đ nên không trả bằng thẻ được. Quý khách vui lòng chuyển khoản theo thông tin dưới đây hoặc trả tại cửa hàng.</div></div>
 {% elif tra_the %}
 <div class="the">
 <div style="font-weight:700;margin-bottom:4px">Thanh toán bằng thẻ</div>
-<div class="cac-the"><span>VISA</span><span>Mastercard</span><span>JCB</span><span>AMEX</span><span>ATM nội địa</span></div>
-<div class="phu" style="margin:8px 0 12px">Quý khách được chuyển sang trang bảo mật của OnePay để nhập thông tin thẻ và xác nhận OTP.</div>
-<button id="nut-the" class="nut" type="button">Thanh toán {{ "{:,.0f}".format(phieu.con).replace(",", ".") }} đ bằng thẻ</button>
+<div class="phu" style="margin:8px 0 12px">Quý khách chọn loại thẻ để thanh toán {{ "{:,.0f}".format(phieu.con).replace(",", ".") }} đ. Thông tin thẻ và mã OTP được nhập trên trang bảo mật của OnePay.</div>
+<button id="nut-the" class="nut" type="button">Thẻ quốc tế</button>
+<div class="cac-the" style="margin:6px 0 14px"><span>VISA</span><span>Mastercard</span><span>JCB</span><span>AMEX</span></div>
+<button id="nut-atm" class="nut" type="button">Thẻ ATM nội địa</button>
+<div class="cac-the" style="margin:6px 0 0"><span>Napas</span></div>
 <p id="bao" class="phu" role="status"></p>
 </div>
 {% endif %}
@@ -59,25 +61,29 @@
 {% endif %}
 {% endif %}
 {% endif %}
+{% if phieu and phieu.link_don %}<p style="text-align:center;margin:12px 0"><a class="phu" style="display:inline-block;padding:12px 8px" href="{{ phieu.link_don | e }}">Xem đơn hàng của Quý khách</a></p>{% endif %}
 {% if phieu and phieu.xem_lai %}<p style="text-align:center;margin:12px 0"><a class="phu" style="display:inline-block;padding:12px 8px" href="/banh/xong">Xem lại biên nhận đơn đặt bánh</a></p>{% endif %}
 <p class="phu" style="text-align:center">Cần hỗ trợ: <a href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">{{ (nut_zalo or "Zalo") | e }}</a></p>
 </div>
 {% if phieu and tra_the %}
 <script>
 (function () {
-  var nut = document.getElementById('nut-the'), bao = document.getElementById('bao');
-  nut.onclick = function () {
-    nut.disabled = true; bao.textContent = 'Đang chuyển sang OnePay...';
-    var fd = new URLSearchParams(); fd.set('ma', {{ ma | tojson }}); fd.set('k', {{ k | tojson }});
+  var ds = [['nut-the', 'card'], ['nut-atm', 'atm']].map(function (x) { return [document.getElementById(x[0]), x[1]]; }), bao = document.getElementById('bao');
+  function khoa(co) { ds.forEach(function (x) { x[0].disabled = co; }); }
+  ds.forEach(function (x) { x[0].onclick = function () {
+    khoa(true); bao.textContent = 'Đang chuyển sang OnePay...';
+    var fd = new URLSearchParams(); fd.set('ma', {{ ma | tojson }}); fd.set('k', {{ k | tojson }}); fd.set('the', x[1]);
     fetch('/api/method/vagabond.onepay.tao_gd', {method: 'POST', credentials: 'same-origin',
       headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-Frappe-CSRF-Token': document.querySelector('meta[name=csrf-token]').content},
       body: fd.toString()}).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.message && j.message.url) { location.href = j.message.url; return; }
       var m = 'Chưa tạo được giao dịch. Quý khách thử lại sau ít phút hoặc chọn chuyển khoản.';
       try { m = JSON.parse(JSON.parse(j._server_messages)[0]).message || m; } catch (e) {}
-      bao.textContent = m; nut.disabled = false;
-    }).catch(function () { bao.textContent = 'Mạng chập chờn, quý khách bấm lại.'; nut.disabled = false; });
-  };
+      bao.textContent = m; khoa(false);
+    }).catch(function () { bao.textContent = 'Mạng chập chờn, Quý khách bấm lại.'; khoa(false); });
+  }; });
+  /* Bấm Quay lại từ OnePay: trình duyệt trả nguyên trang cũ, nút còn khoá. */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { khoa(false); bao.textContent = ''; } });
 })();
 </script>
 {% endif %}

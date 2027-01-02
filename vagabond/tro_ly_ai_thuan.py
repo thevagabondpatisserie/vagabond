@@ -31,7 +31,11 @@ TRAN_MUC = 5
 TRAN_MAN = 6
 DAI_TU_KHOA = 160
 # Trên 100.000 token thì mô hình rẻ tính giá gấp năm. Tiếng Việt khoảng 2 ký tự một token.
-TRAN_MUC_LUC = 150000
+# v1100: 150.000 lên 160.000 (khoảng 80.000 token) vì sổ tay đã 704 mục, quá trần là mất hết từ khoá.
+# v1188: 170.000 (khoảng 85.000 token), sổ tay 752 mục. Còn chỗ tới 200.000, gần tới thì rút DAI_TU_KHOA.
+# v1250: 180.000 (khoảng 90.000 token), sổ tay 798 mục.
+# v1316: 190.000 (khoảng 95.000 token), sổ tay 846 mục. Lần sau rút DAI_TU_KHOA, không nâng nữa.
+TRAN_MUC_LUC = 190000
 TRAN_NUT_MAN = 25
 
 LINH_VUC = {
@@ -301,6 +305,9 @@ def gom_cau(cac_dong):
 	for d in sorted(cac_dong or [], key=lambda x: str(x.get("creation") or ""), reverse=True):
 		loai, bao = loai_dong(d), 1 if d.get("bao_loi") else 0
 		if loai not in LOAI_GOM and not bao:
+			continue
+		if not d.get("cau_hoi"):
+			# Câu từ chat riêng chỉ ghi để tính lượt, không có chữ để viết bổ sung.
 			continue
 		k = _khoa_cau(d.get("cau_hoi")) or str(d.get("name"))
 		g = nhom.get(k)

@@ -311,7 +311,8 @@ def _quyen():
 def _unc_lo_an():
 	from vagabond import ho_so_tt as hs
 	lo = _lo(unc_lo_tep="F-GIA-1", unc_lo_luc="2026-12-11 16:05:00", unc_lo_boi="kt")
-	with um.patch.object(fr.db, "get_value", lambda *a, **k: fr._dict(file_name="unc.pdf", file_url="/private/files/unc.pdf")):
+	with um.patch.object(fr.db, "get_value", lambda *a, **k: fr._dict(file_name="unc.pdf", file_url="/private/files/unc.pdf")), \
+			um.patch.object(fr.db, "has_column", lambda *a: True, create=True):
 		la("Thu mua", lc._unc_lo_cho_man(lo, {"Purchase User"}, hs), {})
 		la("kế toán thấy", lc._unc_lo_cho_man(lo, {"Accounts User"}, hs)["url"], "/private/files/unc.pdf")
 		la("giám đốc thấy", lc._unc_lo_cho_man(lo, {"AP Giám đốc"}, hs)["ten"], "unc.pdf")

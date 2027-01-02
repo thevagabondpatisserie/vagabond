@@ -13,12 +13,14 @@ import json
 
 from vagabond import cham_cong as cc
 
+from vagabond.bo_loc_luu import chu_loc, khop_loc, tri_sach
+
 # ------------------------------------------------------------- thuần: tình trạng nhóm cài đặt
 
-NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "dt", "hh")
+NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "pp", "dt", "hh")
 
 
-def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None, dt=None):
+def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None, dt=None, pp=None):
 	"""THUẦN: nhãn (chữ, màu) của 11 nhóm (v752 thêm Công việc; viec: khối cong_viec đã gộp mặc định) trong ô Cài đặt nhân sự. cd: cài đặt chấm công đã gộp mặc
 	định; tho: các ô Cài đặt nhân sự đã lưu (ô chưa lưu là None); hh: nhãn nhóm hoa hồng đã tính sẵn.
 	Màu: g đã khai (kể cả đang dùng mặc định), r còn thiếu, x chưa khai."""
@@ -39,9 +41,17 @@ def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None, dt=None):
 		"bp": tt["bo_phan"],
 		"quyen": ("Đã gán %d tài khoản" % quyen, "g") if quyen else ("Chưa gán ai", "x"),
 		"viec": nhan_cong_viec(viec),
+		"pp": nhan_phieu_phat(pp),
 		"dt": nhan_dao_tao(dt),
 		"hh": tuple(hh) if hh else ("Chưa khai", "x"),
 	}
+
+
+def nhan_phieu_phat(pp):
+	"""THUẦN (v1329): nhãn nhóm Phiếu phạt: số lỗi đang dùng. pp: phieu_phat_ns.lay_cd."""
+	if not pp:
+		return ("Chưa khai", "x")
+	return ("%d lỗi đang dùng" % len([x for x in pp["loi"] if x["dung"]]), "g")
 
 
 def nhan_dao_tao(dem):
@@ -56,13 +66,16 @@ def nhan_dao_tao(dem):
 
 
 def nhan_cong_viec(viec):
-	"""THUẦN: nhãn nhóm Công việc (v752): số cấu hình đang bật, công tắc chặn Ra ca."""
+	"""THUẦN: nhãn nhóm Công việc (v752): số việc tự thêm đang bật, mấy việc khoá Ra ca."""
 	if not viec:
 		return ("Chưa khai", "x")
 	bat = len([q for q in viec.get("quy_tac") or [] if q.get("hoat_dong", 1)])
 	if not bat:
 		return ("Chưa giao việc nào", "x")
-	return ("%d cấu hình, %s chặn Ra ca" % (bat, "có" if (viec.get("cai_dat") or {}).get("chan_ra") else "không"), "g")
+	from vagabond import cong_viec as cv
+	moi = [cv.che_do(q) for q in viec.get("quy_tac") or []] + [x.get("che_do") for x in (viec.get("he_thong") or {}).values()]
+	khoa = len([x for x in moi if x == cv.NAC_KHOA])
+	return ("%d việc tự thêm, %s" % (bat, "%d việc khoá Ra ca" % khoa if khoa else "không khoá Ra ca"), "g")
 
 
 # ------------------------------------------------------------- thuần: báo cáo tổng quan
@@ -164,9 +177,10 @@ def _dmy(v):
 	return d.strftime("%d/%m/%Y") if d else ""
 
 
-def bang_ngay_xuat(dong, ngay_xem):
-	"""THUẦN: bảng chấm công một ngày, mỗi ca một dòng."""
-	ra = [["Bảng chấm công ngày %s" % _dmy(ngay_xem)],
+def bang_ngay_xuat(dong, ngay_xem, ten_diem="", loc=""):
+	"""THUẦN: bảng chấm công một ngày, mỗi ca một dòng. ten_diem (v1300): đang lọc một chi nhánh; loc (v1305): các bộ lọc khác."""
+	ra = [["Bảng chấm công ngày %s%s%s" % (_dmy(ngay_xem), ". Chi nhánh: %s" % ten_diem if ten_diem else "",
+		". Đang lọc: %s. Tệp chỉ gồm ca qua bộ lọc" % loc if loc else "")],
 		["Họ tên", "Bộ phận", "Ca", "Giờ ca", "Chấm vào", "Chấm ra", "Giờ vào đã sửa", "Giờ ra đã sửa", "Tình trạng", "Giờ công", "Công"]]
 	for d in dong or []:
 		ra.append([d.get("ho_ten") or "", d.get("ten_bo_phan") or d.get("bo_phan") or "", d.get("ten_ca") or "", d.get("gio") or "",
@@ -262,7 +276,7 @@ def cai_dat_tong_quan():
 	"""Tình trạng 10 nhóm của ô Cài đặt nhân sự (chỉ đọc; sửa ở màn của từng nhóm)."""
 	if not cc.la_cai_dat_ns():
 		frappe.throw("Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
-	from vagabond import onboard
+	from vagabond import onboard, phieu_phat_ns
 	hh = None
 	try:
 		from vagabond import kpi
@@ -281,7 +295,7 @@ def cai_dat_tong_quan():
 		dt = dem_nhom.dem_theo("Vagabond Cau Hoi Dao Tao", "trang_thai")
 	except Exception:
 		dt = None
-	tinh = tinh_trang_gom(cc._cd(), onboard._cai_dat_tho(), len(cc._mau_tho()), hh, viec, dt)
+	tinh = tinh_trang_gom(cc._cd(), onboard._cai_dat_tho(), len(cc._mau_tho()), hh, viec, dt, phieu_phat_ns._cd())
 	return {"tinh": {k: list(v) for k, v in tinh.items()}}
 
 
@@ -297,7 +311,7 @@ def lam_bao_cao(thang=None, diem=None, chi_hs=None, chi_nv=None, chi_lich=None, 
 	d1 = cc.cuoi_thang(d0)
 	cd = cd or cc._cd()
 	ds_diem = [{"ma": d["ma"], "ten": d["ten"]} for d in cd["diem"] if d.get("hoat_dong")]
-	if diem and diem not in [d["ma"] for d in ds_diem]:
+	if diem and tri_sach(diem, [d["ma"] for d in ds_diem]) != diem:
 		frappe.throw("Không thấy điểm làm.")
 	nv = thu_viec.danh_sach_nv(cc._vai(), chi_hs=chi_hs, chi_nv=chi_nv)["dong"]
 	loc_e = {"relieving_date": ["between", [d0, d1]]}
@@ -307,19 +321,19 @@ def lam_bao_cao(thang=None, diem=None, chi_hs=None, chi_nv=None, chi_lich=None, 
 		fields=["name", "department", "relieving_date"], limit_page_length=0)]
 	lich = cc.dong_lich({"ngay": ["between", [d0, d1]], "trang_thai": ["in", [cc.DA_GUI, cc.CHO_DUYET]]}, chi_lich)
 	if diem:
-		lich = [r for r in lich if r.diem == diem]
+		lich = [r for r in lich if khop_loc(diem, r.diem)]
 	ca_tinh = [(r.bo_phan or "", t) for r, t in cc.tinh_nhieu(lich, cd, bg)]
 	loc_y = {"loai": "nghi", "trang_thai": yc.DA_DUYET, "tu_ngay": ["<=", d1], "den_ngay": [">=", d0]}
 	if chi_yc is not None:
 		loc_y["name"] = ["in", list(chi_yc) or [""]]
 	phep = [(y.bo_phan or "", yc.so_ngay_trong(y.tu_ngay, y.den_ngay, d0, d1)) for y in frappe.get_all(yc.DT, filters=loc_y,
-		fields=["bo_phan", "diem", "tu_ngay", "den_ngay"], limit_page_length=0) if not diem or y.diem == diem]
+		fields=["bo_phan", "diem", "tu_ngay", "den_ngay"], limit_page_length=0) if khop_loc(diem, y.diem)]
 	from vagabond.onboard import _ten_bp
 	ma_bp = {r.get("bo_phan") for r in nv} | {x["bo_phan"] for x in nghi_viec} | {m for m, _t in ca_tinh} | {m for m, _n in phep}
 	kq = tinh_bao_cao(nv, nghi_viec, ca_tinh, phep, d0, d1, hn, {m: _ten_bp(m) for m in ma_bp if m})
 	kq.update(thang="%04d-%02d" % (d0.year, d0.month), ten_thang="tháng %d/%d" % (d0.month, d0.year),
 		tinh_toi=bg.strftime("%H:%M ngày %d/%m/%Y"), ds_thang=ds_thang(hn), ds_diem=ds_diem, diem=diem or "",
-		ten_diem=next((d["ten"] for d in ds_diem if d["ma"] == diem), ""))
+		ten_diem=chu_loc(diem, {d["ma"]: d["ten"] for d in ds_diem}) if diem else "")
 	return kq
 
 
@@ -354,11 +368,13 @@ def xuat_excel(loai=None, tham_so=None):
 		frappe.throw("Không rõ cần xuất bảng nào.")
 	from vagabond.onboard import _ten_bp
 	if loai == "cong_ngay":
-		kq = cc.bang_cong("hom_nay", ts.get("ngay"))
+		kq = cc.bang_cong("hom_nay", ts.get("ngay"), diem=ts.get("diem"))
 		dong = _chi(kq["dong"], ts, "ma")
 		for d in dong:
 			d["ten_bo_phan"] = _ten_bp(d["bo_phan"]) if d.get("bo_phan") else ""
-		return _tep(bang_ngay_xuat(dong, kq["ngay"]), "cham-cong-%s.xlsx" % kq["ngay"], "Cham cong ngay")
+		chu = cc.chu_bo_loc(ts.get("loc"), {c["ma"]: c["ten"] for c in cc._cd()["ca"]}, _ten_bp)
+		return _tep(bang_ngay_xuat(dong, kq["ngay"], kq["ten_diem"], chu),
+			"cham-cong-%s%s%s.xlsx" % (kq["ngay"], cc.duoi_tep_diem(kq["diem"]), "-da-loc" if chu else ""), "Cham cong ngay")
 	if loai == "nhan_vien":
 		from vagabond import thu_viec
 		kq = thu_viec.nhan_vien()

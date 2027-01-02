@@ -431,7 +431,7 @@ def _so_doi_soat():
 	dung("có trong danh sách nạp", "thiet_ke_rieng" in dss.MO_DUN_KHAI)
 	b = dss._SO.get("thiet_ke_rieng")
 	dung("đã khai", bool(b))
-	la("ô và doctype", (b["doctype"], b["truong_gd"], b["loc_chiem"], b["chieu"]), ("Payment Entry", "vgb_gd_tkr", {"docstatus": ["<", 2]}, dss.VAO))
+	la("ô và doctype", (b["doctype"], b["truong_gd"], b["loc_chiem"], b["chieu"]), ("Payment Entry", "vgb_gd_tkr", {"docstatus": ["<", 2], "vgb_huy": 0}, dss.VAO))
 	nem("cửa chung đọc bị chặn", b["quyen_doc"])
 	nem("cửa chung ghi bị chặn", b["quyen_ghi"])
 	la("trường mới có insert_after", [f["fieldname"] for d in tkr.TRUONG_MOI.values() for f in d if not f.get("insert_after")], [])

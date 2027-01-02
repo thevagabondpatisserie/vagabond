@@ -95,11 +95,6 @@ body.tv-club:not(.tv-sang) .tv .chips button[aria-pressed=true]{background:var(-
 .tv-club .the-tv{border-radius:var(--bo);background:var(--the);border:1px solid rgba(79,219,242,.35)}
 .tv-club .qr{border-radius:16px}
 .tv-club .chip-hang{border-radius:999px;border-color:rgba(79,219,242,.5);color:var(--cyan);min-height:30px;padding:0 12px}
-.tv-club .ve{border-radius:18px;background:var(--the);border:1px solid var(--line);grid-template-columns:118px 1fr}
-.tv-club .ve:before,.tv-club .ve:after{background:#000;left:109px;border:1px solid var(--line)}
-.tv-club .ve-trai b{font-size:22px;line-height:1.05}
-.tv-club .ve-chan{flex-wrap:wrap}
-.tv-club .ve-chan code{font-size:14px;letter-spacing:.12em;white-space:nowrap}
 .tv-club .chip-tt{border-radius:999px;padding:5px 12px;white-space:nowrap;letter-spacing:.04em;text-transform:none}
 .tv-club .chip-tt.xanh{background:rgba(79,219,242,.12);border-color:rgba(79,219,242,.5);color:var(--cyan)}
 .tv-club .diem-ve{border:1px solid var(--line);border-radius:18px;background:var(--the);padding:16px;align-items:center}
@@ -113,7 +108,7 @@ body.tv-club:not(.tv-sang) .tv .chips button[aria-pressed=true]{background:var(-
 .tv-club #don .tong{color:var(--cyan);font-size:20px;margin-top:2px}
 .tv-club .trang-thai-don{border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
 .tv-club .trang-thai-don.xanh{background:rgba(79,219,242,.12)}
-.tv-club .trang-thai-don.vang{background:rgba(219,126,42,.14)}
+.tv-club .trang-thai-don.vang{background:rgba(255,255,255,.1)}
 .tv-club .mon-don .ph{border-radius:14px;border-color:var(--line)}
 .tv-club .mon-don .c-name{color:#fff;font-size:20px}
 .tv-club .mon-don p{color:var(--fog);font-size:14px}

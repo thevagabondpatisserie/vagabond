@@ -1,7 +1,7 @@
 """Dữ liệu trang Vue dùng nguyên cửa công khai hiện có, không đọc bản nháp."""
 import re
 from html.parser import HTMLParser
-from vagabond import noi_dung_web, trang_khach
+from vagabond import noi_dung_web, thu_khung, trang_khach
 
 
 class CayChinhSach(HTMLParser):
@@ -46,7 +46,7 @@ def chinh_sach_vue(ds, duong=None):
 
     v603: trang Vue đang phát ở đường công khai (biên nhận /banh/xong khi đã
     tráo) thì trỏ thẳng ba trang chính sách công khai, không lọt về /web_moi."""
-    tien_to = '' if duong is not None and trang_chu_dat_banh(duong) == '/banh' else '/web_moi'
+    tien_to = '' if duong is not None and trang_chu_dat_banh(duong) == '/' else '/web_moi'
     return [dict(c, duong=tien_to + c['duong']) for c in ds or []
             if re.fullmatch(r'/[a-z-]+', str(c.get('duong') or ''))]
 
@@ -100,10 +100,9 @@ def cay_chinh_sach(html):
 # sửa (Codex #491: nhãn chưa đăng ký trong noi_dung_web.NHAN thì Editor không lưu
 # được); muốn mở thì đăng ký nhãn và kiểm qua đường lưu thật của Editor.
 SEO_MO_TA = ("The Vagabond Pâtisserie, tiệm bánh ngọt Pháp tại 9 Trần Cao Vân, trung tâm TP.HCM. "
-	"Đặt bánh sinh nhật, entremet và bánh theo mùa online, nhận tại tiệm hoặc giao tận nơi.")
+	"Đặt bánh sinh nhật, entremet và bánh theo mùa online, nhận tại The Vagabond hoặc giao tận nơi.")
 SEO_ANH = "/assets/vagabond/web_order/og-banh.jpg"
 TEN_TIEM = "The Vagabond Pâtisserie"
-DIEN_THOAI = "+84931224334"
 
 
 def gio_mo_cua_ld(chu):
@@ -144,7 +143,7 @@ def du_lieu_cau_truc(goc, anh, them=(), nd=None):
     d = [{
         "@context": "https://schema.org", "@type": "Bakery", "name": TEN_TIEM,
         "url": goc + "/", "image": anh, "logo": goc + "/assets/vagabond/pwa/icon-512.png",
-        "telephone": DIEN_THOAI, "priceRange": "$$", "servesCuisine": "French pastry",
+        "telephone": thu_khung.hotline_quoc_te(), "priceRange": "$$", "servesCuisine": "French pastry",
         "address": {"@type": "PostalAddress", "streetAddress": "9 Trần Cao Vân",
             "addressLocality": "Phường Sài Gòn", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN"},
         "hasMenu": goc + "/",
@@ -236,6 +235,8 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         if m:
             tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_cua(m, goc)
             h1 = m.get('ten') or h1
+            # 28/12/2026: trang một bánh theo mùa có dữ liệu Product như trang /mon.
+            them_ld.append(gm.product_ld(m, goc))
             # v728 (anh Việt 07/12/2026, Semrush báo trùng title với trang /mon của cùng bánh): trang
             # /in-season/<bánh> mang title "Đặt <tên bánh> <tên mùa>" và mô tả mở bằng câu đó; canonical
             # vẫn về /mon. Câu mẫu Marketing sửa ở Biên tập web (nhóm Google).
@@ -326,6 +327,6 @@ def dung_ban_vue(duong, bat, tham_so=None):
 
 def trang_chu_dat_banh(duong):
     """THUẦN: nút "Về trang đặt bánh" của biên nhận, chính sách Vue: đã tráo (đang
-    phát ở /banh/...) thì về /banh, còn lại (đường thử /web_moi/...) về /web_moi/banh."""
+    phát ở /banh/...) thì về "/" (v1196 bỏ /banh), còn lại (đường thử /web_moi/...) về /web_moi/banh."""
     d = str(duong or "")
-    return "/banh" if d == "/banh" or d.startswith("/banh/") else "/web_moi/banh"
+    return "/" if d == "/banh" or d.startswith("/banh/") else "/web_moi/banh"

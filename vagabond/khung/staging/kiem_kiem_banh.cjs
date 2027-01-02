@@ -11,7 +11,7 @@ const {chromium} = require('playwright');
   const ket = [];
   try {
     for (const rong of [390, 1280]) {
-      const canh = await browser.newContext({viewport:{width:rong,height:900},serviceWorkers:'block'});
+      const canh = await browser.newContext({viewport:{width:rong,height:900},timezoneId:'Asia/Ho_Chi_Minh',serviceWorkers:'block'});
       await canh.route('**/*', r => new URL(r.request().url()).origin === goc ? r.continue() : r.abort());
       const login = await canh.request.post(goc+'/api/method/login',{form:{usr:'Administrator',pwd:'bench-only-admin'}});
       if (!login.ok()) throw new Error('Đăng nhập CI thất bại.');

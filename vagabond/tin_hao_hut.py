@@ -96,6 +96,20 @@ def ten_gon(ten, toi_da=5, don_vi="món"):
 
 GIU_TON = "giu_ton"
 CHUA_XAC_MINH = "chua_xac_minh"
+DA_TRU_CT = "da_tru_ct"
+
+
+def da_tru_theo_ct(can_mon, chot, chua_tru, doi=()):
+	"""THUẦN (v1134): dòng bán món không giữ tồn đã trừ nguyên liệu theo công thức chưa.
+
+	can_mon: {(mã, kho): số} nguyên liệu của RIÊNG món này (tru_nvl_cong_thuc.bung_cong_thuc);
+	chot: {(mã, kho): số} đã chốt trên hoá đơn lúc ghi sổ, None là tờ chưa qua luồng này;
+	chua_tru: hoá đơn còn "Chưa trừ kho"; doi: mã có thể bị dòng đổi sữa thay hết.
+	Không suy từ cờ của cả hoá đơn (Codex 7687204929): MỌI nguyên liệu của món phải có mặt
+	trong số đã chốt."""
+	if int(_f(chua_tru)) or not chot or not can_mon:
+		return False
+	return all(k in chot or k[0] in doi for k in can_mon) and any(k in chot for k in can_mon)
 
 
 def loai_dong_ban(x):
@@ -107,10 +121,13 @@ def loai_dong_ban(x):
 	  kể cả khi món ĐANG có bộ sản phẩm hay hoá đơn có cờ trừ kho (Codex 7687204929):
 	  bộ sản phẩm đọc theo cấu hình HIỆN TẠI và cờ trừ kho là của CẢ hoá đơn, không
 	  chứng minh dòng này đã trừ thành phần. Báo cáo không truy sổ theo dòng, nên chỉ
-	  ghi kèm cấu hình ("bo") để người xử lý biết chỗ xem, không tự loại món khỏi nhóm."""
+	  ghi kèm cấu hình ("bo") để người xử lý biết chỗ xem, không tự loại món khỏi nhóm.
+	- DA_TRU_CT (v1134): dòng có dấu "da_ct" do da_tru_theo_ct chứng minh, không nhắc nữa."""
 	ton = x.get("ton")
 	if ton is None or int(_f(ton)):
 		return GIU_TON
+	if x.get("da_ct"):
+		return DA_TRU_CT
 	return CHUA_XAC_MINH
 
 
@@ -369,6 +386,21 @@ def nhan_luc_doc(luc):
 		return ""
 
 
+def may_ghi_gon(may):
+	"""THUẦN (v1134): phần máy tự ghi sản xuất cho tin và BC18. None khi chưa bật.
+
+	may: {"da": [{"ma","ten","sl","dvt"}], "chua": [{"ma","ten","sl","dvt","ly_do"}]} của may_ghi_sx.cho_bao_cao."""
+	if may is None:
+		return None
+	theo = {}
+	da = [x for x in may.get("da") or [] if _f(x.get("sl")) > LECH]
+	for x in da:
+		k = nhan_dvt(x.get("dvt"))
+		theo[k] = theo.get(k, 0.0) + _f(x["sl"])
+	chua = sorted([x for x in may.get("chua") or [] if _f(x.get("sl")) > LECH], key=lambda x: (-_f(x["sl"]), x.get("ten") or ""))
+	return {"mon": len({x.get("ma") for x in da}), "theo_dvt": theo, "chua": chua, "chuyen": may.get("chuyen") or []}
+
+
 def duong_bc18(tu, den):
 	"""THUẦN: đường màn BC18 mở đúng kỳ của tin, kể cả khi mở muộn sang tuần sau."""
 	return "/du-lieu-hao-hut?tu=%s&den=%s" % (str(tu)[:10], str(den)[:10])
@@ -378,21 +410,26 @@ CHU_DONG_VIEC = "Hết dòng cảnh báo chưa có nghĩa là đủ dữ liệu 
 
 
 def soan(tu, den, ban, khong_can, chua_dem, lech_gia, btp_khong_ct, so_ct, so_ct_co_hh, link=None,
-		chua_xm=None, luc_doc=None):
+		chua_xm=None, luc_doc=None, may=None):
 	"""THUẦN: toàn văn tin (chuỗi). ban là kết quả mon_ban_chua_lenh, khong_can của lenh_khong_can,
 	chua_dem của kho_chua_dem, lech_gia của gia_lech_kho, btp_khong_ct là [tên bán thành phẩm],
-	chua_xm của ban_chua_xac_minh, luc_doc là giờ đọc dữ liệu.
+	chua_xm của ban_chua_xac_minh, luc_doc là giờ đọc dữ liệu, may của may_ghi_gon (v1134: máy tự
+	ghi sản xuất mỗi đêm thì việc còn lại là của kế toán, bếp không phải bấm lệnh).
 
 	Mỗi dòng mở đầu bằng người xử lý. Tin này đi nhóm Kế toán nên được có giá vốn; tin bếp
 	(soan_bep) không bao giờ có."""
 	dong = []
 	if ban and ban.get("mon"):
 		khac = ban.get("co_nhap_khac") or 0
-		dong.append("[Bếp] Bánh giữ tồn bán ra, không thấy phiếu hoàn tất lệnh trong %d ngày: %d/%d món (%s; cả tuần %s)%s. "
-			"Nhiều nhất: %s." % (NGAY_SX_XET, ban["mon"], ban["tong_mon"], so_theo_dvt(ban["theo_dvt"]),
+		dong.append("[%s] Bánh giữ tồn bán ra, không thấy phiếu hoàn tất lệnh trong %d ngày: %d/%d món (%s; cả tuần %s)%s. "
+			"Nhiều nhất: %s." % ("Bếp" if may is None else NGUOI_GIA_THANH, NGAY_SX_XET, ban["mon"], ban["tong_mon"], so_theo_dvt(ban["theo_dvt"]),
 			so_theo_dvt(ban["tong_theo_dvt"]),
 			(" (%d món có nhập khác như điều chuyển, mua, cần xem từng món)" % khac) if khac else "",
 			ten_gon(["%s %s %s" % (t, so(s), dv) for t, s, dv in ban["ds"]], 5)))
+	if may and may["chua"]:
+		dong.append("[%s] Máy chưa ghi đủ sản xuất đêm gần nhất: %d món. Nhiều nhất: %s." % (NGUOI_GIA_THANH, len(may["chua"]),
+			"; ".join("%s %s %s (%s)" % (x.get("ten") or x["ma"], so(_f(x["sl"])), nhan_dvt(x.get("dvt")), x.get("ly_do") or "chưa rõ lý do")
+				for x in may["chua"][:3])))
 	if chua_xm and chua_xm.get("mon"):
 		dong.append("[Kế toán giá thành] Món không giữ tồn bán theo công thức, chưa xác minh tiêu hao nguyên liệu: "
 			"%d món, %s trên %s hoá đơn. Nhiều nhất: %s." % (chua_xm["mon"], so_theo_dvt(chua_xm["theo_dvt"]), so(chua_xm["hd"]),
@@ -419,6 +456,14 @@ def soan(tu, den, ban, khong_can, chua_dem, lech_gia, btp_khong_ct, so_ct, so_ct
 	lu = nhan_luc_doc(luc_doc)
 	if lu:
 		ra.append("Đọc lúc %s. Bán, lệnh theo ngày ghi sổ trong tuần; tồn, giá vốn, công thức là số lúc đọc." % lu)
+	if may and may["mon"]:
+		ra.append("Máy đã tự ghi sản xuất theo số bán và Kiểm bánh: %d món, %s. Ghi theo công thức nên hao hụt vẫn chỉ thấy khi kiểm kê."
+			% (may["mon"], so_theo_dvt(may["theo_dvt"])))
+	if may and may["chuyen"]:
+		# Tên nguyên liệu có dấu phẩy nên tách món bằng chấm phẩy.
+		cac = ["%s %s %s" % (x.get("ten") or x["ma"], so(_f(x["sl"])), nhan_dvt(x.get("dvt"))) for x in may["chuyen"]]
+		ra.append("Máy đã tự chuyển nguyên liệu về kho còn thiếu, hàng Kho tổng đi nguyên chai, nguyên bao: %s%s." % (
+			"; ".join(cac[:3]), " và %d dòng khác" % (len(cac) - 3) if len(cac) > 3 else ""))
 	if not dong:
 		ra.append("Các phép kiểm tuần này không thấy chỗ cần sửa. " + CHU_DONG_VIEC)
 	else:
@@ -467,14 +512,16 @@ def theo_bep(d, den):
 	"""THUẦN: tách dữ liệu tuần (kết quả _doc_du_lieu) theo từng bếp.
 
 	Trả {bếp: (ban, khong_can, chua_dem)}; món chưa rõ bếp không vào bếp nào (vẫn ở tin kế toán).
-	Món không giữ tồn không vào tin bếp (mon_ban_chua_lenh chỉ xét món giữ tồn)."""
+	Món không giữ tồn không vào tin bếp (mon_ban_chua_lenh chỉ xét món giữ tồn).
+	v1134: đã bật máy tự ghi sản xuất thì không nhắc bếp hoàn tất lệnh nữa."""
 	ra = {}
+	may_lo = d.get("may") is not None
 	for b in BEP_TIN:
 		ban = mon_ban_chua_lenh([x for x in d.get("ban") or [] if x.get("bep") == b], d.get("da_lam") or set(),
 			d.get("nhap_khac"))
 		khong_can = lenh_khong_can([x for x in d.get("phieu") or [] if ten_bep_kho(x.get("kho")) == b])
 		chua_dem = kho_chua_dem([k for k in d.get("kho_bep") or [] if ten_bep_kho(k) == b], d.get("lan_cuoi"), den)
-		ra[b] = (ban, khong_can, chua_dem)
+		ra[b] = (None if may_lo else ban, khong_can, chua_dem)
 	return ra
 
 
@@ -483,6 +530,9 @@ def _dong(muc, chi_tiet, so_, dv, noi, ghi_chu=""):
 
 
 MUC_GIU_TON = "Bánh giữ tồn: không thấy phiếu hoàn tất lệnh trong %d ngày" % NGAY_SX_XET
+MUC_MAY = "Máy chưa ghi đủ sản xuất đêm gần nhất"
+MUC_MAY_DA = "Máy đã tự ghi sản xuất"
+MUC_MAY_CHUYEN = "Máy đã tự chuyển nguyên liệu"
 MUC_CHUA_XM = "Món không giữ tồn: chưa xác minh tiêu hao"
 MUC_CAN = "Dấu hiệu cần kiểm số cân (đơn vị cân đong)"
 MUC_DEM = "Số nhập trùng số lệnh, đơn vị đếm (không xét)"
@@ -507,6 +557,16 @@ def dong_bao_cao(d, den):
 		if m not in (d.get("da_lam") or set()) and o["sl"] > LECH:
 			ra.append(_dong(MUC_GIU_TON, o["ten"], o["sl"], nhan_dvt(o["dvt"]), TEN_BEP_TIN.get(o["bep"], "Chưa rõ bếp"),
 				("Có nhập khác trong %d ngày: %s" % (NGAY_SX_XET, ", ".join(nk[m]))) if nk.get(m) else ""))
+	may = may_ghi_gon(d.get("may"))
+	if may:
+		for x in may["chua"]:
+			ra.append(_dong(MUC_MAY, x.get("ten") or x["ma"], _f(x["sl"]), nhan_dvt(x.get("dvt")), NGUOI_GIA_THANH, x.get("ly_do") or ""))
+		for x in sorted([x for x in d["may"].get("da") or [] if _f(x.get("sl")) > LECH], key=lambda x: (-_f(x["sl"]), x.get("ten") or "")):
+			ra.append(_dong(MUC_MAY_DA, x.get("ten") or x["ma"], _f(x["sl"]), nhan_dvt(x.get("dvt")), "Đã xong",
+				"Theo số bán và Kiểm bánh, trừ nguyên liệu theo công thức"))
+		for x in may["chuyen"]:
+			ra.append(_dong(MUC_MAY_CHUYEN, x.get("ten") or x["ma"], _f(x["sl"]), nhan_dvt(x.get("dvt")), "Đã xong",
+				"%s sang %s, %d phiếu" % (x.get("tu"), x.get("den"), int(_f(x.get("phieu"))))))
 	for ten, sl, hd, bo, dv in ban_chua_xac_minh(d.get("ban"))["ds"]:
 		ra.append(_dong(MUC_CHUA_XM, ten, sl, dv, NGUOI_GIA_THANH,
 			"%d hoá đơn; %s" % (hd, "món đang có bộ sản phẩm (cấu hình hiện tại, chưa chứng minh từng dòng đã trừ thành phần)"
@@ -561,7 +621,7 @@ def _doc_du_lieu(tu, den):
 	# v807: đọc TỪNG DÒNG bán kèm cấu hình đường trừ (is_stock_item, Product Bundle, update_stock
 	# của hoá đơn) để phân loại; số hoá đơn đếm riêng với số lượng.
 	ban = frappe.db.sql("""select sii.item_code ma, sii.item_name ten, sii.stock_qty sl, sii.stock_uom dvt, si.name hd,
-			si.update_stock tru, i.is_stock_item ton,
+			si.update_stock tru, i.is_stock_item ton, si.vgb_quay, si.vgb_kho_xuat, si.vgb_nvl_ct, si.vgb_chua_tru_kho,
 			(case when exists (select 1 from `tabProduct Bundle` pb where pb.new_item_code = sii.item_code
 				and ifnull(pb.disabled, 0) = 0) then 1 else 0 end) bo
 		from `tabSales Invoice Item` sii join `tabSales Invoice` si on si.name = sii.parent
@@ -571,6 +631,7 @@ def _doc_du_lieu(tu, den):
 				and b.is_active = 1 and b.docstatus = 1)""", {"tu": tu, "den": den}, as_dict=True)
 	from vagabond import kho_san_xuat
 
+	_gan_da_tru(ban)
 	bep = {}
 	for x in ban:
 		if x["ma"] not in bep:
@@ -599,8 +660,10 @@ def _doc_du_lieu(tu, den):
 			d.stock_uom dvt
 		from `tabStock Entry` s join `tabStock Entry Detail` d on d.parent = s.name and d.is_finished_item = 1
 			left join `tabWork Order` wo on wo.name = s.work_order
-		where s.docstatus = 1 and s.purpose = 'Manufacture' and s.posting_date between %(tu)s and %(den)s""",
-		{"tu": tu, "den": den}, as_dict=True)
+		where s.docstatus = 1 and s.purpose = 'Manufacture' and s.posting_date between %(tu)s and %(den)s
+			and ifnull(s.vgb_may_ghi_sx, 0) = 0""",
+		{"tu": tu, "den": den}, as_dict=True)  # v1134: phiếu máy ghi không phải số bếp cân.
+	from vagabond import may_ghi_sx
 	kho_bep = [k for k in frappe.get_all("Warehouse", filters={"is_group": 0, "disabled": 0}, pluck="name")
 		if la_kho_bep(k)]
 	# Codex 4403241208: lần đếm lấy từ PHIẾU KIỂM KÊ đã ghi sổ (số món đã đếm), vì ERPNext
@@ -636,7 +699,23 @@ def _doc_du_lieu(tu, den):
 		from `tabBOM` where docstatus = 1 and is_active = 1""")[0]
 	return {"ban": ban, "da_lam": da_lam, "phieu": phieu, "kho_bep": kho_bep, "lan_cuoi": lan_cuoi,
 		"bins": bins, "btp": btp, "so_ct": int(so_ct or 0), "co_hh": int(co_hh or 0), "nhap_khac": nhap_khac,
-		"luc_doc": luc_doc, "tu": str(tu), "den": str(den)}
+		"luc_doc": luc_doc, "tu": str(tu), "den": str(den), "may": may_ghi_sx.cho_bao_cao(tu, den)}
+
+
+def _gan_da_tru(ban):
+	"""Đánh dấu da_ct cho dòng bán món không giữ tồn mà hoá đơn đã trừ nguyên liệu theo công thức."""
+	from vagabond import hach_toan_kho as hk
+	from vagabond import tru_nvl_cong_thuc as ct
+	doi = {cu for cu, _ in ct.DOI_SUA.values()}
+	nho = {}
+	for x in ban:
+		if int(_f(x.get("ton"))) or not x.get("vgb_nvl_ct") or int(_f(x.get("vgb_chua_tru_kho"))):
+			continue
+		kho = hk._kho_diem_ban(x)
+		k = (x["ma"], kho)
+		if k not in nho:
+			nho[k] = ct.bung_cong_thuc([(x["ma"], 1)], kho, ct._la_ton, ct.bom_cua)
+		x["da_ct"] = da_tru_theo_ct(nho[k], ct.doc_luu(x["vgb_nvl_ct"]), x["vgb_chua_tru_kho"], doi)
 
 
 def tin_tuan(hom_nay=None):
@@ -650,7 +729,8 @@ def tin_tuan(hom_nay=None):
 	d = _doc_du_lieu(tu, den)
 	return soan(tu, den, mon_ban_chua_lenh(d["ban"], d["da_lam"], d.get("nhap_khac")), lenh_khong_can(d["phieu"]),
 		kho_chua_dem(d["kho_bep"], d["lan_cuoi"], den), gia_lech_kho(d["bins"]), d["btp"], d["so_ct"], d["co_hh"],
-		link=lien_ket_app.link(duong_bc18(tu, den)), chua_xm=ban_chua_xac_minh(d["ban"]), luc_doc=d.get("luc_doc"))
+		link=lien_ket_app.link(duong_bc18(tu, den)), chua_xm=ban_chua_xac_minh(d["ban"]), luc_doc=d.get("luc_doc"),
+		may=may_ghi_gon(d.get("may")))
 
 
 def gui_tuan():

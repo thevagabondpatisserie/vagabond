@@ -33,12 +33,13 @@ TRUONG_TKR_DS = {"kich_co", "trang_tri"}
 from vagabond.dac_biet_tuan import TRUONG_CHU as TRUONG_DBT, TRUONG_DS as TRUONG_DBT_DS, chuan_dot  # noqa: E402
 TRUONG_DS = TRUONG_TKR_DS | TRUONG_DBT_DS
 TRUONG = {"id", "loai", "hien", "kieu", "nhan", "tieu_de", "noi_dung", "anh", "anh_dt", "mo_ta_anh", "nut", "lien_ket", "vi_tri", "bat_dau", "ket_thuc", "nhom", "ma_uu_dai", "noi_lam", "hinh_thuc", "email", "so_ngay"} | TRUONG_MOI_586 | TRUONG_DS | TRUONG_DBT
-VI_TRI = {"dau_trang", "today", "order", "store", "season", "cuoi_trang", "uu_dai", "tuyen_dung", "tiec", "thiet_ke_rieng", "gio_hang", "dat_xong", "club", "dac_biet_tuan"}
+VI_TRI = {"dau_trang", "today", "order", "store", "season", "cuoi_trang", "uu_dai", "tuyen_dung", "tiec", "thiet_ke_rieng", "gio_hang", "dat_xong", "club", "man_quay", "dac_biet_tuan"}
 # v647 (anh Việt 10/11/2026): banner ảnh Marketing tự thiết kế, Minh Vũ thay ở
 # trình biên tập. Chỉ ba chỗ anh chọn: đầu trang, giỏ hàng (màn Thông tin đơn
 # hàng, trên phần tổng tiền) và đặt xong (ngay sau khi gửi đơn thành công).
 # Banner là mục theo thẻ như tiệc nhưng giữ vị trí riêng, không ép vi_tri = loai.
-VI_TRI_BANNER = ("dau_trang", "gio_hang", "dat_xong", "club")
+# 01/01/2027: man_quay là màn hình phụ quay ra khách ở quầy, không phải trang web (man_khach.py).
+VI_TRI_BANNER = ("dau_trang", "gio_hang", "dat_xong", "club", "man_quay")
 # v821 (anh Việt chọn C + A 15/12/2026): banner chữ "Mời vào Club" không cần ảnh,
 # mời khách thêm ngày sinh, tích nhận tin Zalo để nhận quà sinh nhật. Kiểu trống
 # là banner ảnh như cũ. Banner chữ không đặt ở trang thành viên (đã ở trong Club).
@@ -128,12 +129,12 @@ NHAN = {
     # v715 (anh Việt 04/12/2026): tiêu đề và mô tả hiện trên Google của từng trang, Marketing sửa được.
     # Mô tả nên dài 70 tới 160 ký tự. Khách vào trang không thấy các chữ này.
     "seo_td_trang_chu": {"ten": "Google: tiêu đề Trang chủ", "nhom": "seo", "mac_dinh": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn"},
-    "seo_mt_trang_chu": {"ten": "Google: mô tả Trang chủ (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Tiệm bánh ngọt Pháp thủ công tại 9 Trần Cao Vân, trung tâm Sài Gòn. Xem bánh có sẵn hôm nay, đặt bánh sinh nhật online, nhận tại tiệm hoặc giao tận nơi."},
+    "seo_mt_trang_chu": {"ten": "Google: mô tả Trang chủ (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Tiệm bánh ngọt Pháp thủ công tại 9 Trần Cao Vân, trung tâm Sài Gòn. Xem bánh có sẵn hôm nay, đặt bánh sinh nhật online, nhận tại The Vagabond hoặc giao tận nơi."},
     # v1017: tên và mô tả hiện trong thẻ xem trước khi gửi link Bánh ổ hôm nay (trang này không đưa lên Google).
     "seo_td_hom_nay": {"ten": "Google: tiêu đề khi gửi link Bánh ổ hôm nay", "nhom": "seo", "mac_dinh": "Bánh có sẵn hôm nay · The Vagabond Pâtisserie"},
-    "seo_mt_hom_nay": {"ten": "Google: mô tả khi gửi link Bánh ổ hôm nay (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Bánh sinh nhật, entremet có sẵn hôm nay tại The Vagabond Pâtisserie, trung tâm Sài Gòn. Chọn bánh, đặt ngay trên web, nhận tại tiệm hoặc giao tận nơi."},
+    "seo_mt_hom_nay": {"ten": "Google: mô tả khi gửi link Bánh ổ hôm nay (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Bánh sinh nhật, entremet có sẵn hôm nay tại The Vagabond Pâtisserie, trung tâm Sài Gòn. Chọn bánh, đặt ngay trên web, nhận tại The Vagabond hoặc giao tận nơi."},
     "seo_td_dat_truoc": {"ten": "Google: tiêu đề trang Đặt bánh trước", "nhom": "seo", "mac_dinh": "Đặt bánh trước · The Vagabond Pâtisserie"},
-    "seo_mt_dat_truoc": {"ten": "Google: mô tả trang Đặt bánh trước (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Đặt trước bánh sinh nhật, entremet của The Vagabond Pâtisserie: chọn ngày và khung giờ nhận, nhận tại tiệm ở trung tâm Sài Gòn hoặc giao tận nơi."},
+    "seo_mt_dat_truoc": {"ten": "Google: mô tả trang Đặt bánh trước (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Đặt trước bánh sinh nhật, entremet của The Vagabond Pâtisserie: chọn ngày và khung giờ nhận, nhận tại The Vagabond ở trung tâm Sài Gòn hoặc giao tận nơi."},
     "seo_td_uu_dai": {"ten": "Google: tiêu đề trang Ưu đãi", "nhom": "seo", "mac_dinh": "Ưu đãi · The Vagabond Pâtisserie"},
     "seo_mt_uu_dai": {"ten": "Google: mô tả trang Ưu đãi (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Ưu đãi và mã giảm giá đang áp dụng tại The Vagabond Pâtisserie, tiệm bánh ngọt Pháp ở trung tâm Sài Gòn. Xem điều kiện và thời gian từng chương trình."},
     "seo_td_tuyen_dung": {"ten": "Google: tiêu đề trang Tuyển dụng", "nhom": "seo", "mac_dinh": "Tuyển dụng · The Vagabond Pâtisserie"},
@@ -189,6 +190,12 @@ def anh_nhan_hop_le(v):
 # đây: nội dung đã lưu trên site có thể còn giữ khoá đó, thiếu ở đây thì mọi lần lưu ở Biên tập
 # web bị chặn. Ca thu_nhan_da_go_727 đối chiếu với danh sách khoá đã phát hành để bắt việc quên.
 NHAN_DA_GO = frozenset((
+    # v1370 (anh Việt 01/01/2027) trang bàn: tính tiền là tự thanh toán, nút Gọi nhân viên thành Trợ giúp.
+    "goi_ban_thanh_toan", "goi_ban_cung_bill", "goi_ban_chuong_nut", "goi_ban_xin_tinh_tien", "goi_ban_chuong_qua_lau",
+    "goi_ban_chuong_hoi", "goi_ban_ly_2", "goi_ban_tra_xong_ban", "goi_ban_tra_hd", "goi_ban_tra_hd_goi",
+    "goi_ban_tra_hd_phu", "goi_ban_tra_gui", "goi_ban_sec_cach", "goi_ban_sec_hd", "goi_ban_sec_ck",
+    "goi_ban_ck_lay", "goi_ban_ly_1", "goi_ban_ly_3", "goi_ban_ly_4", "goi_ban_ly_5",
+    'huong_size_meo_980',  # v1171: câu khuyên "ăn thay bữa", anh Việt bỏ 28/12/2026
     # v722 vẽ lại trang Khách sỉ.
     "bsi_dang_nhap", "bsi_dk_tieu_de", "bsi_dn_tieu_de", "bsi_goi", "bsi_meta_phai", "bsi_meta_trai", "bsi_tieu_de",
     "ct630_thuong_hieu", "db630_goi",
@@ -199,6 +206,13 @@ NHAN_DA_GO = frozenset((
     # v980 trang đặt bánh: nút "Tất cả mục" rút còn "Mục", bỏ các câu mời nhắn Zalo trong luồng đặt. Đổi khoá để chữ cũ
     # đã lưu ở Biên tập web không đè chữ mới.
     "mm_tat_ca_muc", "huong_size_meo", "mm_hoac_zalo",
+    # v1188 (anh Việt 29/12/2026) trang Bánh sỉ: lý do 4 đổi câu, nút chỉ còn "Gửi đơn", phường tách riêng, chân trang
+    # của trang đặt bánh thay dòng "Về trang đặt bánh · Zalo".
+    "bsi_ly_do_4", "bsi770_dat_don", "bsi1102_dia_chi", "bsi1102_dia_chi_vd", "bsi_ve_banh",
+    # v1296 trang quét QR trên bàn dạng thẻ ảnh: bỏ câu hướng dẫn đầu trang.
+    "goi_ban_huong_dan",
+    # v1321 ghi chú tại bàn thành chip bấm chọn, bỏ câu ví dụ của ô gõ.
+    "goi_ban_ghi_chu_goi",
 ))
 
 
@@ -404,7 +418,7 @@ def kiem_lien_he(lh):
             raise ValueError("%s quá dài hoặc không hợp lệ." % TEN_LIEN_HE[k])
         ra[k] = v.strip()
     if ra["dien_thoai"] and not re.fullmatch(r"\+?[0-9]{8,12}", chu_so_dien_thoai(ra["dien_thoai"])):
-        raise ValueError("Số điện thoại chỉ gồm 8 đến 12 chữ số, ví dụ 0931 224 334 hoặc 1900 1234.")
+        raise ValueError("Số điện thoại chỉ gồm 8 đến 12 chữ số, ví dụ 0773 122 743 hoặc 1900 1234.")
     if ra["email"] and not RE_EMAIL.fullmatch(ra["email"]):
         raise ValueError("Email không hợp lệ, ví dụ hello@thevagabondpatisserie.com.")
     for k in ("zalo", "messenger", "facebook", "instagram", "tiktok"):
@@ -551,7 +565,7 @@ def _kiem_banner(k):
             raise ValueError("Viết câu mời trước khi bật hiện trên web.")
         return
     if k.get("vi_tri") not in VI_TRI_BANNER:
-        raise ValueError("Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong hoặc Trang thành viên.")
+        raise ValueError("Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong, Trang thành viên hoặc Màn hình quầy.")
     if k.get("hien") and not str(k.get("anh") or "").strip():
         raise ValueError("Tải ảnh banner trước khi bật hiện trên web.")
 
@@ -671,8 +685,8 @@ def chuan_hoa(du_lieu):
             raise ValueError("Kiểu chỉ dùng cho banner.")
         if k.get("vi_tri", "cuoi_trang") not in VI_TRI:
             raise ValueError("Chọn vị trí khối trên trang đặt bánh.")
-        if k["loai"] != "banner" and (k.get("vi_tri") in ("gio_hang", "dat_xong", "club") or k.get("anh_dt")):
-            raise ValueError("Vị trí Giỏ hàng, Đặt xong, Trang thành viên và ảnh điện thoại chỉ dùng cho banner.")
+        if k["loai"] != "banner" and (k.get("vi_tri") in ("gio_hang", "dat_xong", "club", "man_quay") or k.get("anh_dt")):
+            raise ValueError("Vị trí Giỏ hàng, Đặt xong, Trang thành viên, Màn hình quầy và ảnh điện thoại chỉ dùng cho banner.")
         if k['loai'] not in LOAI_MUC and k.get('vi_tri') in LOAI_MUC:
             raise ValueError('Khối nội dung thường cần chọn vị trí trên trang bán hàng.')
         if k['loai'] == 'tieu_de_muc':
@@ -800,7 +814,7 @@ def xoa_muc(nd, id_muc, dau_cu=None):
             # Codex #461 vòng 2: ưu đãi chỉ đọc từ ERP, cả lối xoá cũng chặn
             # (luu_muc đã chặn tạo và sửa). Chặn ở hàm thuần này để bản công
             # khai và bản nháp cùng qua một cửa.
-            raise ValueError("Ưu đãi nay tạo, sửa và bật tắt trên app ERP: Bán hàng, Chương trình khuyến mãi, mục Website.")
+            raise ValueError("Ưu đãi nay tạo, sửa và bật tắt trên app ERP: Đơn hàng và Sales, Chương trình khuyến mãi, mục Website.")
         del nd["khoi"][i]
     return nd
 
@@ -898,10 +912,19 @@ def _ban_cong_khai(khoa=False):
         hang = frappe.db.sql("select ban_cong_khai from `tabVagabond Noi Dung Web` where name=%s for update", (TEN,))
         if not hang:
             return copy.deepcopy(MAC_DINH)
-        return json.loads(hang[0][0] or json.dumps(MAC_DINH))
+        return _link_gon(json.loads(hang[0][0] or json.dumps(MAC_DINH)))
     if not frappe.db.exists(DOCTYPE, TEN):
         return copy.deepcopy(MAC_DINH)
-    return json.loads(frappe.db.get_value(DOCTYPE, TEN, "ban_cong_khai") or json.dumps(MAC_DINH))
+    return _link_gon(json.loads(frappe.db.get_value(DOCTYPE, TEN, "ban_cong_khai") or json.dumps(MAC_DINH)))
+
+
+def _link_gon(nd):
+    """THUẦN v1196: ô liên kết Marketing từng gõ /banh, /banh#/<màn> ra trang khách thành link gọn."""
+    from vagabond.link_gon import duong_gon
+    for k in nd.get("khoi") or []:
+        if k.get("lien_ket"):
+            k["lien_ket"] = duong_gon(k["lien_ket"])
+    return nd
 
 
 @frappe.whitelist(allow_guest=True)
@@ -919,6 +942,9 @@ def cong_khai():
     # v622 (anh Việt 30/10/2026): tuyển dụng cũng lấy từ ERP, bật tắt vị trí trên
     # app là web đổi theo; nút Ứng tuyển mở form /ung-tuyen ghi thẳng vào app.
     ra["khoi"] = thay_khoi_erp(ra.get("khoi") or [], _the_tuyen_dung_erp(), "tuyen_dung")
+    # v1043, v1161: quà hết lượt, hết hạn hoặc tắt chương trình thì trang khách tự bỏ câu nhắc quà.
+    from vagabond import qua_tang_don
+    ra["khoi"] = qua_tang_don.khoi_cho_web(ra["khoi"])
     # v625: phúc lợi chung và lời giới thiệu cho trang chi tiết vị trí; câu hỏi
     # thì trang /ung-tuyen tự đọc, không cần tải ở trang đặt bánh.
     from vagabond import tuyen_dung_form
@@ -1261,7 +1287,7 @@ def _tuyen_dung_erp_bien_tap():
 
 def _uu_dai_erp_bien_tap():
     """v589: thẻ Ưu đãi của trình biên tập chỉ đọc, lấy từ ERP. v645: kèm ưu
-    đãi đơn đầu tiên trên web (sửa ở app: Bán hàng, Khuyến mãi)."""
+    đãi đơn đầu tiên trên web (sửa ở app: Đơn hàng và Sales, Khuyến mãi)."""
     ra = _don_dau_rieng(lambda dd: [dd.dong_bien_tap(dd.cau_hinh())])
     try:
         from vagabond import khuyen_mai
@@ -1551,7 +1577,7 @@ def luu_muc(muc, dau_cu=""):
     muc = _doc_json(muc)
     if isinstance(muc, dict) and muc.get("loai") == "uu_dai":
         # v589: ưu đãi chỉ tạo và bật tắt trên ERP, web đồng bộ theo.
-        frappe.throw("Ưu đãi nay tạo, sửa và bật tắt trên app ERP: Bán hàng, Chương trình khuyến mãi, mục Website.")
+        frappe.throw("Ưu đãi nay tạo, sửa và bật tắt trên app ERP: Đơn hàng và Sales, Chương trình khuyến mãi, mục Website.")
     if isinstance(muc, dict) and muc.get("loai") == "tuyen_dung":
         # v622: vị trí tuyển dụng chỉ tạo và bật tắt trên app, web đồng bộ theo.
         frappe.throw("Vị trí tuyển dụng nay tạo, sửa và bật tắt trên app ERP: Nhân sự, Tuyển dụng.")

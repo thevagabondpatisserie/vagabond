@@ -108,7 +108,7 @@ def xem_don(q=None):
 			"chua_cai": 0 if km else 1})
 	if not hd:
 		return {"ok": 0, "muc": muc, "ds_ly_do": list(LY_DO),
-			"ly_do": "Không tìm thấy đơn này. Gõ mã hoá đơn hoặc mã đơn Pancake." if q else ""}
+			"ly_do": "Không tìm thấy đơn này. Gõ mã hoá đơn hoặc mã đơn." if q else ""}
 	cap = _ma_da_cap(hd.name)
 	kh = zk._ho_so(hd.customer) if hd.customer else {}
 	return {
@@ -135,7 +135,7 @@ def cap_ma(q=None, muc=None, ly_do=None, ghi_chu=None):
 	zk._dam_bao()
 	hd = _hoa_don(q)
 	if not hd:
-		frappe.throw("Không tìm thấy đơn này. Gõ mã hoá đơn hoặc mã đơn Pancake.")
+		frappe.throw("Không tìm thấy đơn này. Gõ mã hoá đơn hoặc mã đơn.")
 	if zk._la_khach_gop(hd.customer):
 		frappe.throw("Đơn này là khách lẻ chưa có số điện thoại, không gắn được mã riêng. Gắn khách cho hoá đơn trước.")
 	# Khoá dòng hoá đơn để hai quản lý bấm cùng lúc không ra hai mã.
@@ -155,18 +155,19 @@ def cap_ma(q=None, muc=None, ly_do=None, ghi_chu=None):
 	if not han:
 		frappe.throw(loi)
 	kh = zk._ho_so(hd.customer)
+	gui_cho = zk.cat(khuyen_mai.DAU_DEN_BU + ten_muc(muc), 140)
 	# Codex PR 548 c02f2be: chương trình của mức có thể chỉ dành cho một hạng,
 	# nhóm hay danh sách khách. Kiểm bằng đúng phép của quầy trước khi phát mã,
 	# không thì khách cầm mã đền bù mà quầy không giảm, và khoá một mã mỗi đơn
 	# chặn luôn việc cấp lại.
-	ok_dt, ly_dt = zk._hop_doi_tuong(km, hd.customer, kh["sdt84"])
+	ok_dt, ly_dt = zk._hop_doi_tuong(km, hd.customer, kh["sdt84"], {"gui_cho": gui_cho})
 	if not ok_dt:
 		frappe.throw("Chương trình của mức %s không áp cho khách này (%s). Vào Chăm sóc khách, Tin Zalo tự động, thẻ Đền bù mức %s để chọn chương trình dành cho mọi khách."
 			% (ten_muc(muc), ly_dt, ten_muc(muc).lower()))
 	ma = zk._sinh_ma()
 	frappe.get_doc({"doctype": "Vagabond Voucher", "ma": ma, "ctkm": km.get("name"), "ten_ctkm": zk.cat(km.get("ten"), 140),
 		"trang_thai": "Chua dung", "han_dung": han, "khach": zk.cat(kh["ten"], 140), "sdt": kh["sdt84"],
-		"danh_cho": hd.customer, "chi_nguoi_nhan": 1, "gui_cho": zk.cat("Đền bù mức " + ten_muc(muc), 140),
+		"danh_cho": hd.customer, "chi_nguoi_nhan": 1, "gui_cho": gui_cho,
 		"ghi_chu": zk.cat("Đền bù mức %s, %s. Đơn gốc %s. Người cấp %s." % (ten_muc(muc), ld,
 			hd.custom_pancake_display_id or hd.name, frappe.session.user), 500)}).insert(ignore_permissions=True)
 	duoc, ly = zk.mau_san_sang(c)

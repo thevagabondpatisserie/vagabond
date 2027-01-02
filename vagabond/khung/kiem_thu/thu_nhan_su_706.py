@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import tinh_o
 """Ca kiểm v706: sửa Nhân sự theo ảnh anh Việt 01/12/2026.
 
 Điểm làm hiện mạng đã lấy, tên Wifi, tọa độ; Bộ phận thêm, sửa, người thuộc bộ phận; đường lùi
@@ -86,7 +87,7 @@ def _quyen():
 	dung("duyệt theo nút duyet", 'quan_ly_cua(vai, chuc="duyet")' in y and '_kiem_quan_ly("duyet")' in y)
 
 
-@ca("v706 Đăng ký ca: lựa chọn theo bộ phận và điểm; chặn qua hạn, ngoài tuần, trùng giờ với lịch hay với nhau, ngày nghỉ; đăng ký không chặn xếp lịch")
+@ca("v706 Đăng ký ca: lựa chọn theo bộ phận và điểm; chặn qua hạn, ngoài tuần, trùng giờ với lịch, ngày nghỉ; các ca đăng ký được trùng giờ nhau (v1363); đăng ký không chặn xếp lịch")
 def _dang_ky():
 	cd = _cd(diem=[{"ma": "d1", "ten": "Điểm Mẫu", "hoat_dong": 1}, {"ma": "d2", "ten": "Điểm Hai", "hoat_dong": 1}],
 		ca=[{"ma": "fs", "ten": "Full Sáng", "vao": "06:00", "ra": "14:30", "hoat_dong": 1, "diem": ["d1"], "bo_phan": []},
@@ -99,8 +100,11 @@ def _dang_ky():
 	dung("qua hạn trước 1 ngày", "hạn" in cc.kiem_dang_ky([{"ngay": "2026-12-01", "k": "fs|d1"}], "2026-11-30", hn, 1, lc, [], set())[0])
 	dung("ngoài tuần", cc.kiem_dang_ky([{"ngay": "2026-12-14", "k": "fs|d1"}], tuan, hn, 1, lc, [], set())[0] != "")
 	dung("ca lạ", cc.kiem_dang_ky([{"ngay": "2026-12-08", "k": "x|"}], tuan, hn, 1, lc, [], set())[0] != "")
-	dung("trùng nhau trong đăng ký", "trùng giờ" in cc.kiem_dang_ky([{"ngay": "2026-12-08", "k": "fs|d1"}, {"ngay": "2026-12-08", "k": "ft|d1"}],
-		tuan, hn, 1, lc, [], set())[0])
+	loi, m2 = cc.kiem_dang_ky([{"ngay": "2026-12-08", "k": "fs|d1"}, {"ngay": "2026-12-08", "k": "ft|d1"}], tuan, hn, 1, lc, [], set())
+	la("v1363: hai ca trùng giờ nhau vẫn đăng ký được", (loi, [x["k"] for x in m2 or []]), ("", ["fs|d1", "ft|d1"]))
+	nhieu = [dict(lc[0], k="c%d|d1" % i, ca="c%d" % i) for i in range(6)]
+	tat = [{"ngay": "2026-12-%02d" % d, "k": x["k"]} for d in range(7, 14) for x in nhieu]
+	la("v1363: chọn mọi ca cả tuần không bị chặn số lượng", (cc.kiem_dang_ky(tat, tuan, hn, 1, nhieu, [], set())[0], len(tat)), ("", 42))
 	lich = [{"ma": "L1", "ngay": "2026-12-09", "gio_vao": "13:00", "gio_ra": "18:00", "ten_ca": "Ca Chiều", "trang_thai": cc.DA_GUI}]
 	dung("trùng lịch đã xếp", "Ca Chiều" in cc.kiem_dang_ky([{"ngay": "2026-12-09", "k": "ft|d1"}], tuan, hn, 1, lc, lich, set())[0])
 	dung("ngày nghỉ", "nghỉ" in cc.kiem_dang_ky([{"ngay": "2026-12-10", "k": "fs|d1"}], tuan, hn, 1, lc, [], {"2026-12-10"})[0])
@@ -108,6 +112,13 @@ def _dang_ky():
 	la("0 ngày: hôm nay được", cc.kiem_dang_ky([{"ngay": "2026-12-01", "k": "fs|d1"}], "2026-11-30", hn, 0, lc, [], set())[0], "")
 	moi = {"ngay": "2026-12-08", "gio_vao": "06:00", "gio_ra": "14:30", "nhan_vien": "E1"}
 	la("đăng ký không chặn xếp lịch", cc.trung_gio(moi, [dict(moi, ma="L2", trang_thai=cc.DANG_KY)]), None)
+	def dk(ma, nv, vao, ra, n="2026-12-08", tt=cc.DANG_KY):
+		return {"ma": ma, "nhan_vien": nv, "ngay": n, "gio_vao": vao, "gio_ra": ra, "trang_thai": tt}
+	ds = [dk("S", "E1", "07:00", "15:30"), dk("C", "E1", "14:00", "22:30"), dk("T", "E1", "15:30", "22:00"), dk("S2", "E2", "07:00", "15:30"), dk("C9", "E1", "14:00", "22:30", "2026-12-09")]
+	la("v1363: nhóm trùng giờ theo từng người, ca nối nhau không trùng", {k: [x["ma"] for x in v] for k, v in cc.dang_ky_trung(ds).items()},
+		{"S": ["C"], "C": ["S", "T"], "T": ["C"]})
+	la("v1363: đã xếp ca sáng thì đăng ký cùng giờ hết chờ, người khác và ngày khác còn", [x["ma"] for x in cc.dang_ky_con_cho(ds, [dk("L", "E1", "07:00", "15:30", tt=cc.NHAP)])], ["T", "S2", "C9"])
+	la("v1363: ca đã huỷ không làm hết chờ", len(cc.dang_ky_con_cho(ds, [dk("L", "E1", "07:00", "15:30", tt=cc.HUY)])), 5)
 	la("cài đặt mặc định", (cc.lay_cai_dat({})["dang_ky_ca"], cc.lay_cai_dat({})["dang_ky_truoc_ngay"]), (1, 1))
 	la("tắt đăng ký", cc.kiem_cai_dat({"dang_ky_ca": 0, "dang_ky_truoc_ngay": 3}, {})[1]["dang_ky_ca"], 0)
 	n = (GOC / "vagabond" / "cham_cong.py").read_text()
@@ -163,11 +174,10 @@ def _duong_lui():
 @ca("v706 trang chủ: mục Của tôi luôn có Chấm công, Lịch làm việc, Đăng ký ca; ô Duyệt, Xếp lịch, Bảng chấm công theo từng quyền; có ô Quyền nhân sự")
 def _trang_chu():
 	s = (BEP / "02-trang-chu.js").read_text()
-	i = s.index("if (S.chamCong || S.hoSoNv)")
-	t = s[i:i + 900]
-	dung("Của tôi không còn chờ có hồ sơ", "card('🕘', 'Chấm công'" in t and "+ccTt.nv ?" not in t and "'NSDK'" in t)
-	# v712: ô Duyệt đổi tên thành Cấp quản lý duyệt đơn; ô Quyền nhân sự gom vào ô Cài đặt nhân sự (khoá NSQ vẫn mở được).
-	dung("ô theo quyền", "(ccDy ? card('✅', 'Cấp quản lý duyệt đơn'" in s and "(ccXl ? card('🗓️', 'Xếp lịch'" in s and "(ccBc ? card('📋'" in s)
+	dung('Của tôi không cần hồ sơ', {'NSCC','NSLV','NSDK'} <= set(tinh_o([], {'cham_cong': {}})))
+	for field, ma in [('duyet','NSDY'),('xep','NSXL'),('bang','NSBC')]:
+		dung('ô theo quyền '+ma, ma in tinh_o([], {'cham_cong': {'ql':1,field:1}}))
+		dung('cờ tắt không bị thay mặc định '+ma, ma not in tinh_o([], {'cham_cong': {'ql':1,field:0}}))
 	dung("ô Quyền nhân sự", "go(scrQuyenNs)" in (BEP / "94-nhan-su-them.js").read_text() and "if (k === 'NSQ') return go(scrQuyenNs);" in s)
 	d = (GOC / "vagabond" / "duong_app.py").read_text()
 	dung("địa chỉ màn", '("NSDK", "Đăng ký ca", "dang-ky-ca")' in d and '("NSQ", "Quyền nhân sự", "quyen-nhan-su")' in d)

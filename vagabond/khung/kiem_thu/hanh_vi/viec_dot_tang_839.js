@@ -64,17 +64,19 @@ var KT = fs.readFileSync(path.join(BEP, '21-ke-toan-khac.js'), 'utf8');
 async function veSaoKe(rows) {
   var ve = [];
   var ctx = {
-    skcLoc: { chieu: '', nhom: '', so_ngay: 0, tim: '' }, skcKq: null, skcDaGan: {}, skcDaNap: {},
+    skcLoc: { chieu: '', nhom: '', so_ngay: 0, tim: '' }, skcKq: null, skcDaGan: {}, skcDaNap: {}, skcDaXong: {},
     api: async function (ham) { if (ham !== 'vagabond.sao_ke_cho.danh_sach') throw new Error(ham);
       return { rows: rows, so_dong: rows.length, moc: '2026-11-01', tong: {}, dem_chieu: {}, dem_nhom: [] }; },
     frame: function (td, html) { ve.push(html);
       return { querySelectorAll: function () { return []; }, addEventListener: function () {} }; },
-    document: { getElementById: function () { return null; } },
+    document: { getElementById: function () { return null; }, addEventListener: function () {} },
     h: function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;'); },
     money: function (n) { return String(n); }, hsNgayVn: function (d) { return String(d || ''); },
     kmHangChip: function (x) { return x; }, posChipNut: function (a, b) { return b; }, go: function () {}
   };
+  ctx.S = {user: 'thu@example.invalid'}; ctx.window = ctx;
   vm.createContext(ctx); require('./loc_gon_that.js')(ctx);
+  require('./quyen_o_that.cjs')(ctx);
   vm.runInContext(layHam(KT, 'scrSaoKeCho') + '\n' + layHam(KT, 'skcNhanNhom'), ctx);
   await ctx.scrSaoKeCho();
   return ve[ve.length - 1];

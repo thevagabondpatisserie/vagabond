@@ -429,6 +429,51 @@ def khong_thu(x, da_ghi_so, con_that=None):
 	return x
 
 
+def trao_banh(d, hom_nay):
+	"""Phần trao bánh của một vận đơn cho thẻ Thu tại quầy (v1298, anh Việt 31/12/2026): đơn nào có nút Khách đã lấy
+	là theo đúng luật của màn Đơn hàng (so_don_thuan.nhom_viec), không tự suy ở đây. None là đơn không trao tại quầy.
+	`toi` là đã tới ngày nhận, để đơn của ngày sau không có nút tô đậm. THUẦN."""
+	from vagabond import so_don_thuan as t
+
+	hen = t.hen_tu_lay(d)
+	nhom = t.nhom_viec({"tt": t.tt_van_don(d.get("trang_thai")), "vdo": t.khoi_van_don(d), "tu_lay": hen, "nguon": "web"})
+	if nhom == "xong" and (hen or d.get("diem_pickup")):
+		return {"vd": d.get("name"), "da": 1, "luc": str(d.get("giao_luc") or "")[:16]}
+	if nhom == "lay" or (nhom == "gan" and hen):
+		return {"vd": d.get("name"), "da": 0, "toi": 1 if str(d.get("ngay_giao") or "")[:10] <= str(hom_nay) else 0}
+	return None
+
+
+def gop_trao_banh(ds):
+	"""Kết quả chung của mọi vận đơn còn hiệu lực trong một đơn. Còn cái nào chờ khách lấy thì nút dành cho cái đó,
+	`con` là số cái còn chờ khi nhiều hơn một. Chỉ ghi khách đã lấy khi mọi cái đều đã lấy. THUẦN."""
+	cho = [k for k in ds if k and not k["da"]]
+	if cho:
+		return dict(cho[0], con=len(cho)) if len(cho) > 1 else cho[0]
+	return ds[0] if ds and all(ds) else None
+
+
+def _gan_trao_banh(the, ma_vd):
+	"""Gắn ô `lay` cho các dòng của màn. ma_vd: {mã dòng: mã đơn trên vận đơn}. Một lượt đọc cho cả danh sách."""
+	from frappe.utils import nowdate
+
+	from vagabond import van_don
+	from vagabond.so_don_thuan import O_VAN_DON
+
+	cac = sorted({m for m in ma_vd.values() if m})
+	if not cac:
+		return
+	loc = van_don.loc_don_khach({"pancake_id": ["in", cac], "trang_thai": ["!=", "Huỷ"]})
+	theo = {}
+	for d in frappe.get_all("Van Don", filters=loc, fields=sorted(set(O_VAN_DON) | {"name", "pancake_id", "ngay_giao", "giao_luc"}),
+			order_by="modified desc", limit_page_length=0):
+		theo.setdefault(str(d.pancake_id).upper(), []).append(trao_banh(d, nowdate()))
+	for x in the:
+		k = gop_trao_banh(theo.get(ma_vd.get(x["ma"]) or "") or [])
+		if k:
+			x["lay"] = k
+
+
 def _anh_mon(cac_ma):
 	try:
 		from vagabond import goi_mon_ban
@@ -476,6 +521,8 @@ def danh_sach(diem=None, khoang="dat1", tim=""):
 	else:
 		for x in the:
 			khong_thu(x, x["ma"] in da_ghi)
+	_gan_trao_banh(the, {**{x["ma"]: str(x["pc"] or "").upper() for x in pc},
+		**{r["name"]: str(r.get("pancake_id") or r.get("pancake_display_id") or "").strip().upper() for r in ds}})
 	return {"ds": the, "pc_loi": pc_loi, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 1 if (diem and _ca_mo(diem)) else 0,
 		"pt": [{"ten": d["ten"], "can_ma": 1 if (d["ten"] != TIEN_MAT and d.get("mau")) else 0,
 			"nhan": d.get("nhan") or "", "vd": d.get("vd") or "", "lg": d.get("lg") or ""}
@@ -544,13 +591,14 @@ def _don_da_ghi_so(cac_don):
 def _bao_sales(ten, r, quay, pt, so, dt=DT):
 	"""Báo nhóm Sales: đơn của mình đã được quầy thu hộ. Ghi tin trước commit."""
 	try:
+		from vagabond import bao_du_tien
 		from vagabond.kenh_zalo import bao
 
 		bao("thong_bao", "don_web", "Đơn %s: quầy %s đã thu hộ %s" % (r.get("pancake_display_id") or ten, quay, ttt.dinh_tien(so)), [
 			"Khách trả %s tại quầy %s." % ("tiền mặt" if pt == TIEN_MAT else "quẹt thẻ (%s)" % pt, quay),
 			"Hoá đơn Sales của đơn này sẽ mang phương thức %s; tiền nằm ở két quầy, không ở Sales." % pt,
 			"Không cần ghi tay lý do lệch ca Sales cho đơn này.",
-		], khoa="don-web-thu-ho:%s" % ten, link=frappe.utils.get_url_to_form(dt, ten), ma_tin="bh_don_web_da_tra")
+		], khoa="don-web-thu-ho:%s" % ten, link=frappe.utils.get_url(bao_du_tien.link_don_web(r.get("pancake_display_id"), "", ten)), ma_tin="bh_don_web_da_tra")
 	except Exception as e:
 		from vagabond.loi_csdl import chet_giao_dich
 

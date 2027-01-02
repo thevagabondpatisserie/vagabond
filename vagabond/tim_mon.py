@@ -147,12 +147,40 @@ def gop(goi, txt, start, page_len, sua=None):
 	return ket[start:start + page_len]
 
 
+def gop_hang(ket, goi, cac_ma, start, page_len):
+	"""THUẦN: nối các mã khớp theo hãng vào SAU kết quả tìm theo tên, rồi cắt trang.
+
+	`ket` là kết quả từ đầu tới hết trang đang xem. Mỗi mã hỏi lại hàm gốc bằng chính
+	mã đó, nên bộ lọc và quyền của ô chọn vẫn áp như tìm thường."""
+	het = start + page_len if page_len > 0 else 0
+	ket = list(ket or [])
+	da_co = {ma_hang(h) for h in ket}
+	for ma in cac_ma:
+		if het and len(ket) >= het:
+			break
+		if ma in da_co:
+			continue
+		ket.extend([h for h in goi(ma, 0, SO_DONG_TIM_THEM) or [] if ma_hang(h) == ma][:1])
+	return ket[start:het] if het else ket[start:]
+
+
 # ------------------------------------------------------------ phần chạm hệ
 
 try:
 	import frappe
 except ImportError:  # khung kiểm không có Frappe: chỉ dùng phần thuần
 	frappe = None
+
+
+def _tim_ca_hang(goi, txt, start, page_len):
+	"""Tìm theo tên như gop, thêm mã khớp theo ô Thương hiệu (tim_kiem.ma_theo_hang)."""
+	from vagabond import tim_kiem
+
+	cac_ma = tim_kiem.ma_theo_hang(txt) if len(gap(txt)) > 1 else []
+	if not cac_ma:
+		return gop(goi, txt, start, page_len)
+	start, page_len = int(start or 0), int(page_len or 0)
+	return gop_hang(gop(goi, txt, 0, start + page_len if page_len > 0 else 0), goi, cac_ma, start, page_len)
 
 
 def _vo(ham):
@@ -195,7 +223,7 @@ def tim_mon(doctype, txt, searchfield, start, page_len, filters, as_dict=False):
 	def goi(t, s, n):
 		return goc(doctype, t, searchfield, s, n, copy.deepcopy(filters), as_dict=as_dict)
 
-	return gop(goi, txt, start, page_len)
+	return _tim_ca_hang(goi, txt, start, page_len)
 
 
 @_vo
@@ -206,7 +234,7 @@ def tim_mon_bom(doctype, txt, searchfield, start, page_len, filters):
 	def goi(t, s, n):
 		return goc(doctype, t, searchfield, s, n, copy.deepcopy(filters))
 
-	return gop(goi, txt, start, page_len)
+	return _tim_ca_hang(goi, txt, start, page_len)
 
 
 def thay_ham(mo_dun, ten, moi, nhan):

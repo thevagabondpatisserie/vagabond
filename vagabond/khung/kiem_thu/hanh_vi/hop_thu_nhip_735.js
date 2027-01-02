@@ -26,6 +26,7 @@ var ctx = {
   anhMon: function () { return ''; }, uiBSvg: function () { return ''; },
   api: function () { return Promise.resolve(traLoi); }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
@@ -38,7 +39,7 @@ async function ve(cachNgay, nhip, soDon) {
       mua_fabi: {} },
     crm: { nhip_ngay: nhip, mon: [] }, mua_o_dau: []
   };
-  var kb = { isConnected: true, innerHTML: '', insertAdjacentHTML: function (_, x) { this.innerHTML += x; }, querySelector: function () { return nutGia(); }, querySelectorAll: function () { return []; } };
+  var kb = { isConnected: true, innerHTML: '', insertAdjacentHTML: function (_, x) { this.innerHTML += x; }, querySelector: function () { return Object.assign(nutGia(), { querySelector: function () { return null; }, querySelectorAll: function () { return []; } }); }, querySelectorAll: function () { return []; } };
   await ctx.htkThongTin(kb, 'HT-1', {}, function () {});
   var o = kb.innerHTML.split('<span>Nhịp mua</span>')[1] || '';
   o = o.slice(0, o.indexOf('<span>Mỗi lần</span>'));

@@ -45,6 +45,8 @@ CHI_DANG_BAN = {
 	("tai_khoan.py", "danh_sach"): "chỉ phần cảnh báo điểm đang bán chưa khai tài khoản; danh sách khai dùng mọi điểm",
 	("tra_truoc_khach.py", "_ds_quay"): "thu tiền trả trước tại quầy đang bán",
 	("pickup.py", "ds"): "điểm khách nhận bánh trên web",
+	("nhac_mon_san.py", "cua_hang"): "nhắc tắt món trên sàn của cửa hàng đang nhận đơn",
+	("van_don.py", "_diem_lay"): "xe hãng tới lấy bánh: chỉ gọi tới quầy đang bật",
 	("banh_si.py", "_ds_diem"): "nơi khách sỉ nhận bánh",
 	("thiet_ke_rieng.py", "_ds_diem"): "nơi khách nhận bánh thiết kế riêng",
 	("don_chat_erp.py", "_quay"): "quầy không két nhận chuyển khoản đơn chat (như banh_si._quay), chọn trong các điểm đang bán",
@@ -54,6 +56,7 @@ CHI_DANG_BAN = {
 	("goi_mon_ban.py", "_diem"): "gọi món tại bàn ở quầy đang bán",
 	("goi_mon_ban.py", "diem_in_qr"): "in mã QR gọi món cho quầy đang bán",
 	("may_in.py", "kho_theo_vai_tro"): "máy in của quầy đang bán",
+	("nhan_banh.py", "diem_nhan"): "kho nhận bánh của điểm đang bán lên đầu danh sách, kho khác vẫn có đủ",
 	("may_in.py", "tuyen_qz"): "máy in của quầy đang bán",
 }
 

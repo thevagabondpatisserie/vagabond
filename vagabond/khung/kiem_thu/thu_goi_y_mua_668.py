@@ -269,7 +269,8 @@ def _desk_danh_muc():
 			return [type("X", (), {"name": d[1]}) for d in goi_y_nhap.NHAP]
 		return [type("X", (), {"khoa": "very berry"})]
 
-	with um.patch.object(g.frappe.db, "get_default", lambda k: None, create=True), \
+	with um.patch("vagabond.gieo_mot_lan.da_qua", return_value=False), um.patch("vagabond.gieo_mot_lan.xong"), \
+			um.patch.object(g.frappe.db, "get_default", lambda k: None, create=True), \
 			um.patch.object(g.frappe.db, "set_default", lambda k, v: None, create=True), \
 			um.patch.object(g.frappe.db, "count", lambda dt: 0, create=True), \
 			um.patch.object(g.frappe.db, "exists", lambda *a: True, create=True), \
@@ -347,7 +348,8 @@ def _gieo():
 		def insert(self, **k):
 			them.append(dict(self))
 
-	with um.patch.object(g.frappe.db, "get_default", lambda k: da.get(k), create=True), \
+	with um.patch("vagabond.gieo_mot_lan.da_qua", return_value=False), um.patch("vagabond.gieo_mot_lan.xong"), \
+			um.patch.object(g.frappe.db, "get_default", lambda k: da.get(k), create=True), \
 			um.patch.object(g.frappe.db, "set_default", lambda k, v: da.__setitem__(k, v), create=True), \
 			um.patch.object(g.frappe.db, "count", lambda dt: 0, create=True), \
 			um.patch.object(g.frappe.db, "exists", lambda *a: True, create=True), \
@@ -356,7 +358,8 @@ def _gieo():
 		n = g.gieo_nhap()
 		la("lần đầu gieo đủ, trạng thái Nháp", (n, len(them), {x.get("trang_thai") for x in them}), (len(goi_y_nhap.NHAP), len(goi_y_nhap.NHAP), {"Nháp"}))
 		la("lần sau (bảng đã bị xoá hết) không gieo lại", g.gieo_nhap(), 0)
-	with um.patch.object(g.frappe.db, "get_default", lambda k: None, create=True), um.patch.object(g.frappe.db, "count", lambda dt: 5, create=True):
+	with um.patch("vagabond.gieo_mot_lan.da_qua", return_value=False), um.patch("vagabond.gieo_mot_lan.xong"), \
+			um.patch.object(g.frappe.db, "get_default", lambda k: None, create=True), um.patch.object(g.frappe.db, "count", lambda dt: 5, create=True):
 		la("bảng đã có dòng", g.gieo_nhap(), 0)
 
 
@@ -392,7 +395,7 @@ def _goi(ma, bo=None, ton=None, cap=None, cd=None, dot=None):
 	with um.patch.object(g, "cai_dat", lambda: g.chuan_cai_dat(cd or {})), um.patch.object(g, "_mon_nhom", lambda nhom: mon), \
 			um.patch.object(g, "_ton", lambda ma, kho: dict(ton or {})), um.patch.object(g, "_khoa_cua_ma", lambda ma: {"BAWC00139": "candle"}), \
 			um.patch.object(g, "_cap_duyet", lambda: list(cap or [])), um.patch.object(g, "_snap_moi", lambda n=60: []), \
-			um.patch.object(g, "_hom_nay", lambda: HOM_NAY), um.patch.object(g, "_co_ma_pancake", lambda ds: ds), \
+			um.patch.object(g, "_hom_nay", lambda: HOM_NAY), \
 			um.patch.object(g.frappe, "get_all", lambda *a, **k: [], create=True):
 		if dot is not None:
 			from vagabond import dac_biet_tuan as dbt

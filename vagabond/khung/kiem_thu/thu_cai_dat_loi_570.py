@@ -201,9 +201,9 @@ def _():
 @ca("cài đặt lõi v570: ô trên trang chủ chỉ hiện cho quản trị, có đường dẫn và mở đúng màn")
 def _():
 	s = _doc(JS_TRANG_CHU)
-	m = re.search(r"\(hasRole\('System Manager'\)\n\s*\? card\('🔑', 'Cài đặt lõi và API'.*?'CDLOI'\)", s)
-	dung("ô Cài đặt lõi và API chỉ trong nhánh System Manager", m is not None)
-	dung("có trong phân hệ Cài đặt", re.search(r"k: 'KHAC'.*?keys: \['CDLOI'", s, re.S) is not None)
+	from vagabond.danh_ba_o import bo_cuc, tinh_o
+	dung('ô chỉ quản trị', 'CDLOI' in tinh_o(['System Manager']) and 'CDLOI' not in tinh_o(['Giám đốc']))
+	dung('có trong phân hệ Cài đặt', 'CDLOI' in next(n for n in bo_cuc() if n['k']=='KHAC')['keys'])
 	dung("có đường dẫn", "'cai-dat-loi-va-api': 'CDLOI'" in s)
 	dung("bấm ô mở màn Cài đặt lõi", "if (k === 'CDLOI') return go(scrCaiDatLoi);" in s)
 

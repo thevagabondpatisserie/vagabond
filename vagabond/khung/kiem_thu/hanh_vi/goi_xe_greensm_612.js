@@ -44,17 +44,20 @@ function layKhoi(src, dau, cuoi) {
   if (j < 0) throw new Error('Khong thay ' + cuoi);
   return src.slice(i, j);
 }
-var HAM = ['h', 'money', 'num'].map(function (t) { return layHam(NEN, t); }).join('\n');
+var HAM = ['h', 'money', 'num'].map(function (t) { return layHam(NEN, t); }).join('\n') +
+  layKhoi(VD, 'var VD_O_THAY = [', '/* Đơn chưa trả tiền');
 var MAN = layKhoi(VD, 'var VD_GOI_XE = {', 'var VD_APPS = [');
-/* Nhánh 'book' của màn chi tiết vận đơn, nạp nguyên văn. */
-var BOOK = layKhoi(VD, "    if (k === 'book') {", "  });\n}\n\nvar vdTay");
+/* Bảng chọn hãng và nhánh 'book' của màn chi tiết vận đơn, nạp nguyên văn. */
+var PHU = VD.match(/var VD_PHU_NGOAI = .*/)[0] + '\n' + ['vdCxDiem', 'vdMoXe', 'vdChonXe', 'vdDiemNgan', 'vdDiemDiaChi', 'vdNapDiem'].map(function (t) { return layHam(VD, t); }).join('\n');
+var BOOK = layKhoi(VD, "    if (k === 'book')", "\n");
+var DIEM = [{ ma: 'SALES', ngan: 'Bếp 307/1', dia_chi: '1 Đường Bếp Giả' }, { ma: 'TCV', ngan: '9 Trần Cao Vân', dia_chi: '2 Đường Quầy Giả' }];
 
 var DV_GSM = { dich_vu: [
   { id: 1878, ten: 'Express for partner', xe_may: true, addon: [{ id: 10, ten: 'Giao hàng tận tay' }] },
   { id: 2099, ten: 'Van Express', xe_may: false, addon: [] }], mac_dinh: 1878 };
 var DV_AHA = { dich_vu: [{ id: 'SGN-BIKE', ten: 'Siêu Tốc', addon: [{ id: 'SGN-BIKE-FRAGILE', ten: 'Dễ vỡ', gia: 10000 }] }], mac_dinh: 'SGN-BIKE' };
 
-function dungMoi(dangThu) {
+function dungMoi(dangThu, them) {
   var tai = dg.taiLieuGia();
   var khung = new dg.ElementGia('div');
   khung.parentNode = tai.body;
@@ -72,10 +75,13 @@ function dungMoi(dangThu) {
     baoTin: function (m) { tin.push('LOI ' + m); },
     xacNhan: function (m) { hoi.push(m); if (that._treXn) return new Promise(function (ok) { that._dongY = function () { ok(true); }; }); return Promise.resolve(true); },
     scrVdView: function () { that._ve = 'view'; },
+    vtDiem: null, vdLogoApp: function () { return ''; }, vdApp: function () { return {}; },
+    scrVdCuoc: function (n, k) { that._cuoc = [n, k]; },
     sheet: function (t, ops, cur, cb) { sheetCb.push({ t: t, ops: ops, cb: cb }); },
     api: function (duong, ts) {
       goi.push({ duong: duong, ts: ts });
-      if (duong === 'frappe.client.get') return Promise.resolve({ name: 'VD-1', ma_don: '91500', khach: 'Chị Lan', dia_chi: '208 Nguyễn Hữu Cảnh' });
+      if (duong === 'frappe.client.get') return Promise.resolve({ name: 'VD-1', ma_don: '91500', khach: 'Chị Lan', dia_chi: '208 Nguyễn Hữu Cảnh', diem_pickup: (them || {}).diem_pickup });
+      if (duong === 'vagabond.van_don.ds_diem_pickup') return Promise.resolve(JSON.parse(JSON.stringify(DIEM)));
       if (duong === 'vagabond.van_don.gsm_dich_vu') return Promise.resolve(Object.assign({ dang_thu: dangThu }, JSON.parse(JSON.stringify(DV_GSM))));
       if (duong === 'vagabond.van_don.aha_dich_vu') return Promise.resolve(JSON.parse(JSON.stringify(DV_AHA)));
       // v616: GreenSM trả mã bản giá; mỗi lần hỏi là một mã mới (fee-1, fee-2...).
@@ -87,6 +93,7 @@ function dungMoi(dangThu) {
   };
   that.window = that;
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
+  vm.runInNewContext(PHU, that);
   vm.runInNewContext(MAN, that, { filename: '12-van-don.js#goi-xe' });
   return { g: that, tai: tai, khung: khung, goi: goi, hoi: hoi, tin: tin, sheetCb: sheetCb };
 }
@@ -109,8 +116,8 @@ function khoa(el) { return el.hasAttribute('disabled'); }
 async function bamNut(m, id) { await nut(m, id).onclick(); await tick(); }
 function cua(m, duong) { return m.goi.filter(function (x) { return x.duong === duong; }); }
 
-async function mo(kenh, dangThu) {
-  var m = dungMoi(dangThu);
+async function mo(kenh, dangThu, them) {
+  var m = dungMoi(dangThu, them);
   await m.g.scrVdGoiXe('VD-1', kenh);
   await tick();
   return m;
@@ -126,7 +133,7 @@ async function mo(kenh, dangThu) {
     dung('xe máy chọn sẵn', chu(m.khung.querySelectorAll('[data-dv="1878"]')[0]).indexOf('✓') >= 0);
     dung('Gọi xe khoá trước khi xem giá', khoa(nut(m, 'gxDat')));
     await bamNut(m, 'gxGia');
-    bang('hỏi giá đúng cửa và tham số', cua(m, 'vagabond.van_don.gsm_bao_gia')[0].ts, { name: 'VD-1', service_id: 1878, addon_ids: '[]' });
+    bang('hỏi giá đúng cửa và tham số', cua(m, 'vagabond.van_don.gsm_bao_gia')[0].ts, { name: 'VD-1', service_id: 1878, diem_lay: 'SALES', addon_ids: '[]' });
     dung('hiện cước và chữ giá thử', chu(m.khung).indexOf('Cước: 80.000 đ') >= 0 && chu(m.khung).indexOf('giá thử') >= 0);
     dung('Gọi xe VẪN khoá ở môi trường thử', khoa(nut(m, 'gxDat')));
     await bamNut(m, 'gxDat');
@@ -145,7 +152,7 @@ async function mo(kenh, dangThu) {
     await tick();
     bang('hỏi xác nhận có số tiền', m.hoi, ['Gọi xe GreenSM cho đơn này, cước 80.000 đ?']);
     bang('book_xe đúng tham số', cua(m, 'vagabond.van_don.book_xe')[0].ts,
-      { name: 'VD-1', kenh: 'GreenSM', service_id: 1878, requests_them: '["10"]', ma_gia: 'fee-1' });
+      { name: 'VD-1', kenh: 'GreenSM', service_id: 1878, requests_them: '["10"]', ma_gia: 'fee-1', diem_lay: 'SALES' });
     bang('về màn vận đơn', m.g._ve, 'view');
   });
 
@@ -159,9 +166,9 @@ async function mo(kenh, dangThu) {
     await bamNut(m, 'gxGia');
     bam(m.khung.querySelectorAll('[data-dv="2099"]')[0]);
     dung('đổi xe: khoá lại', khoa(nut(m, 'gxDat')));
-    dung('đổi xe thì bỏ tick cũ', chu(m.khung).indexOf('☑️') < 0);
+    dung('đổi xe thì bỏ tick cũ', m.khung.querySelectorAll('[data-add][aria-checked="true"]').length === 0);
     await bamNut(m, 'gxGia');
-    bang('lần hỏi sau theo xe mới', cua(m, 'vagabond.van_don.gsm_bao_gia')[2].ts, { name: 'VD-1', service_id: '2099', addon_ids: '[]' });
+    bang('lần hỏi sau theo xe mới', cua(m, 'vagabond.van_don.gsm_bao_gia')[2].ts, { name: 'VD-1', service_id: '2099', diem_lay: 'SALES', addon_ids: '[]' });
   });
 
   await ca('v616 (Codex #499 4395850127): xem giá hai lần thì Gọi xe gửi mã của bản giá đang hiện và hỏi xác nhận đúng cước đó', async function () {
@@ -202,26 +209,51 @@ async function mo(kenh, dangThu) {
     bam(m.khung.querySelectorAll('[data-add="SGN-BIKE-FRAGILE"]')[0]);
     await bamNut(m, 'gxGia');
     bang('báo giá Ahamove', cua(m, 'vagabond.van_don.aha_bao_gia')[0].ts,
-      { name: 'VD-1', service_id: 'SGN-BIKE', requests_them: '["SGN-BIKE-FRAGILE"]' });
+      { name: 'VD-1', service_id: 'SGN-BIKE', diem_lay: 'SALES', requests_them: '["SGN-BIKE-FRAGILE"]' });
     await bamNut(m, 'gxDat');
     await tick();
     bang('gọi xe Ahamove', cua(m, 'vagabond.van_don.book_xe')[0].ts,
-      { name: 'VD-1', kenh: 'Ahamove', service_id: 'SGN-BIKE', requests_them: '["SGN-BIKE-FRAGILE"]', ma_gia: '' });
+      { name: 'VD-1', kenh: 'Ahamove', service_id: 'SGN-BIKE', requests_them: '["SGN-BIKE-FRAGILE"]', ma_gia: '', diem_lay: 'SALES' });
   });
 
-  await ca('hộp "Book xe qua app": chọn GreenSM thì mở màn gọi xe, không book thẳng', async function () {
-    var m = dungMoi(false);
-    var mo2 = [];
-    m.g.scrVdGoiXe = function (name, kenh) { mo2.push([name, kenh]); };
+  await ca('v1360 chọn 9 Trần Cao Vân: bỏ giá cũ, hỏi giá và gọi xe đều gửi đúng điểm lấy', async function () {
+    var m = await mo('GreenSM', false);
+    bang('bếp chọn sẵn, hiện đủ hai điểm', m.khung.querySelectorAll('[data-gxlay]').map(function (x) { return [x.getAttribute('data-gxlay'), x.getAttribute('aria-pressed')]; }), [['SALES', 'true'], ['TCV', 'false']]);
+    await bamNut(m, 'gxGia');
+    bam(m.khung.querySelectorAll('[data-gxlay="TCV"]')[0]);
+    dung('đổi điểm lấy: khoá Gọi xe', khoa(nut(m, 'gxDat')));
+    dung('hiện địa chỉ quầy', chu(m.khung).indexOf('2 Đường Quầy Giả') >= 0);
+    await bamNut(m, 'gxGia'); await bamNut(m, 'gxDat'); await tick();
+    bang('điểm lấy khi hỏi giá', cua(m, 'vagabond.van_don.gsm_bao_gia')[1].ts.diem_lay, 'TCV');
+    bang('điểm lấy khi gọi xe', cua(m, 'vagabond.van_don.book_xe')[0].ts.diem_lay, 'TCV');
+  });
+
+  await ca('v1360 đổi điểm lấy lúc hãng còn đang báo giá: giá cũ về sau không được nhận', async function () {
+    var m = await mo('GreenSM', false);
+    m.g._treGia = true;
+    var cho = nut(m, 'gxGia').onclick(); await tick();
+    bam(m.khung.querySelectorAll('[data-gxlay="TCV"]')[0]);
+    m.g._traGia(); await cho; await tick();
+    dung('không hiện cước của điểm cũ', chu(m.khung).indexOf('123.000') < 0);
+    dung('Gọi xe vẫn khoá', khoa(nut(m, 'gxDat')));
+  });
+
+  await ca('v1360 đơn chở ra quầy: không để sẵn điểm lấy trùng đúng quầy đó', async function () {
+    var m = await mo('GreenSM', false, { diem_pickup: 'SALES' });
+    bang('điểm lấy chọn sẵn', m.khung.querySelectorAll('[data-gxlay][aria-pressed="true"]')[0].getAttribute('data-gxlay'), 'TCV');
+  });
+
+  await ca('v1360 chọn hãng: Ahamove mở màn gọi xe, Be, Grab, Green mở chỗ ghi cuốc, không hãng nào đặt thẳng', async function () {
+    var m = dungMoi(false), mo2 = [];
+    m.g.scrVdGoiXe = function (name, kenh) { mo2.push(['goi', kenh]); };
+    m.g.scrVdCuoc = function (name, kenh) { mo2.push(['ghi', kenh]); };
     vm.runInNewContext('var k = "book", name = "VD-1"; (async function(){' + BOOK + '})()', m.g);
     await tick();
     var s = m.sheetCb[0];
-    dung('có hộp chọn', !!s);
-    var gsm = s.ops.filter(function (o) { return o.value === 'GreenSM'; })[0];
-    dung('nhãn không còn "chờ key"', gsm.label.indexOf('chờ') < 0);
-    await s.cb(gsm);
-    bang('mở màn gọi xe GreenSM', mo2, [['VD-1', 'GreenSM']]);
-    bang('không book thẳng', cua(m, 'vagabond.van_don.book_xe').length, 0);
+    bang('đủ hãng', s.ops.map(function (o) { return o.value; }), ['GreenSM', 'BE', 'Grab', 'Ahamove', 'Lalamove']);
+    for (var i = 0; i < s.ops.length; i++) await s.cb(s.ops[i]);
+    bang('mở đúng chỗ', mo2, [['ghi', 'GreenSM'], ['ghi', 'BE'], ['ghi', 'Grab'], ['goi', 'Ahamove'], ['ghi', 'Lalamove']]);
+    bang('không đặt thẳng', cua(m, 'vagabond.van_don.book_xe').length, 0);
   });
 
   console.log('\n' + ket.dat + ' ca đạt, ' + ket.hong + ' ca hỏng.');

@@ -5,7 +5,6 @@
 import {h, reactive} from '../lib/vue.esm-browser.prod.js';
 import {ND, t, chonKhoi} from '../kho/chu.js';
 import {ghi} from '../kho/api.js';
-import {BieuTuong} from './bieu-tuong.js';
 import {laMienSach, diaChiMan, hrefMan} from './duong-sach.js';
 /* v692: href của thẻ <a> theo kiểu đường của trang đang mở (node kiểm không có location). */
 const hrefSach = man => hrefMan(laMienSach(globalThis.location && globalThis.location.hostname), man);
@@ -188,10 +187,10 @@ function dsNutChinh() {
 }
 export const KenhNoi = {
   name: 'KenhNoi',
-  /* v639: chuong là hàm mở bảng Gọi nhân viên khi trang mở từ QR bàn (nút
-     dưới Nhắn Zalo, anh Việt 05/11/2026); nang là số px nâng thêm khi thanh
-     giỏ gọi món đang hiện (thanh đó nằm ngoài #bar nên không đo được). */
-  props: {chuong: {type: Function, default: null}, nang: {type: Number, default: 0}},
+  /* nang là số px nâng thêm khi thanh giỏ gọi món đang hiện (thanh đó nằm ngoài #bar
+     nên không đo được). Trang quét QR trên bàn không có trụ này: nút Gọi nhân viên
+     nằm trên đầu trang (o2o.js). */
+  props: {nang: {type: Number, default: 0}},
   data() { return {mo: false, day: 0, thu: false}; },
   mounted() {
     /* v662 (anh Việt 15/11/2026): cuộn xuống thì trụ trượt ra mép phải, chừa
@@ -244,7 +243,7 @@ export const KenhNoi = {
       const ten = cauHinh.tieu_de || t('kenh_noi_nut', 'Đặt qua app');
       con.push(h('div', {class: 'kenh-bang', id: 'kenh-dat-hang', hidden: !this.mo}, [
         h('div', {class: 'kenh-dau'}, [h('strong', null, t('kenh_noi_tieu_de', 'Đặt qua ứng dụng')),
-          h('button', {class: 'kenh-dong', type: 'button', ref: 'tat', 'aria-label': t('kenh_noi_dong', 'Đóng kênh đặt hàng'), onClick: () => this.dong(true)}, '×')]),
+          h('button', {class: 'kenh-dong', type: 'button', ref: 'tat', 'aria-label': t('kenh_noi_dong', 'Đóng kênh đặt hàng'), onClick: () => this.dong(true)}, h('svg', {class: 'dau-x', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M5 5l14 14M19 5L5 19'})]))]),
         h('p', {class: 'kenh-mo-ta'}, t('kenh_noi_mo_ta', 'Quý khách chọn ứng dụng để xem thực đơn và đặt món.')),
         h('div', {class: 'kenh-danh-sach'}, kenh.map(k => h('a', {class: 'kenh-lien-ket', href: linkAnToan(k.lien_ket), target: '_blank', rel: 'noopener noreferrer', 'data-khoi': k.id},
           [h(LogoKenh, {k, lop: 'kenh-logo'}), h('span', null, k.tieu_de), h('span', {class: 'kenh-mui-ten'}, '↗')]))),
@@ -255,10 +254,8 @@ export const KenhNoi = {
     }
     if (zalo) con.push(h('a', {class: 'kenh-bong kenh-zalo', href: linkAnToan(zalo.lien_ket, true), target: '_blank', rel: 'noopener noreferrer', 'data-khoi': zalo.id, 'aria-label': zalo.tieu_de || 'Zalo'},
       [h(LogoKenh, {k: zalo, lop: 'kenh-logo-zalo', duPhong: zalo.nut || 'Zalo'}), h('span', null, zalo.tieu_de)]));
-    if (this.chuong) con.push(h('button', {class: 'kenh-bong kenh-chuong', type: 'button', id: 'kenhChuong', 'aria-label': t('goi_ban_chuong_nut', 'Gọi nhân viên'), onClick: () => this.chuong('')},
-      [h('span', {class: 'kenh-icon kenh-icon-chuong', 'aria-hidden': 'true'}, [h(BieuTuong, {ten: 'chuong'})]), h('span', null, t('goi_ban_chuong_nut', 'Gọi nhân viên'))]));
     /* Đang thu mà khách chạm chấm vàng: trụ trượt lại ngay. */
-    return h('aside', {class: ['kenh-noi', this.thu && !this.mo ? 'thu' : ''], hidden: !coApp && !zalo && !this.chuong, 'aria-label': t('kenh_noi_nhan', 'Kênh đặt hàng và hỗ trợ'),
+    return h('aside', {class: ['kenh-noi', this.thu && !this.mo ? 'thu' : ''], hidden: !coApp && !zalo, 'aria-label': t('kenh_noi_nhan', 'Kênh đặt hàng và hỗ trợ'),
       onClickCapture: e => { if (this.thu && !this.mo) { e.preventDefault(); e.stopPropagation(); this._cuon = false; this._chamLuc = Date.now(); this.thu = false; } },
       style: 'bottom:calc(' + (this.day + (this.nang || 0) + 16) + 'px + env(safe-area-inset-bottom))'}, con);
   }

@@ -166,6 +166,32 @@ def tran_tra_truoc(tong_don, da_tra_truoc, phan_tram_da_lap_hd=0):
 	return True, con, ""
 
 
+def nhac_hoa_don(hd, phan_tram):
+	"""Câu nhắc khi đơn đã có hoá đơn nhưng chưa tới mức chặn. THUẦN. Rỗng là không có gì để nhắc."""
+	hd = hd or {}
+	cau = []
+	if 0 < flt(phan_tram) < 99.99:
+		cau.append("Đơn đã có hoá đơn cho %d%% giá trị. Phần đó trả ở Công nợ nhà cung cấp, đừng cộng vào số trả trước."
+			% max(1, int(flt(phan_tram))))
+	nhap = hd.get("hoa_don_nhap") or []
+	if nhap:
+		cau.append("Đơn đang có %d hoá đơn chờ Kế toán ghi sổ. Kiểm hoá đơn trước khi trả, tránh trả hai lần." % len(nhap))
+	return " ".join(cau)
+
+
+def _hoa_don(cac_don):
+	"""Hoá đơn của các đơn mua, đọc cả đường nối qua phiếu nhập (v1186). ERPNext tự nó báo 0% cho đường đó."""
+	from vagabond import don_mua_hoa_don
+
+	return don_mua_hoa_don.doc(cac_don)
+
+
+def _da_lap_hd(d, hd):
+	from vagabond import don_mua_hoa_don
+
+	return don_mua_hoa_don.phan_tram(d.get("per_billed"), hd)
+
+
 def kiem_so_tien(so_tien, tran):
 	"""So tien nguoi nhap co hop le khong. THUAN. Tra ve (duoc, vi_sao)."""
 	tien = flt(so_tien)
@@ -222,7 +248,7 @@ def ds_don_mua(tu_khoa="", gioi_han=40):
 	from vagabond import tim_kiem
 
 	ra = []
-	for d in frappe.get_all(
+	ds = frappe.get_all(
 		PO, filters=tim_kiem.them_loc(loc, PO, tu_khoa, ["name", "supplier", "supplier_name"]),
 		fields=[
 			"name", "supplier", "supplier_name", "transaction_date",
@@ -230,9 +256,12 @@ def ds_don_mua(tu_khoa="", gioi_han=40):
 		],
 		order_by="transaction_date desc",
 		limit_page_length=cint(gioi_han) or 40,
-	):
-		duoc, tran, vi_sao = tran_tra_truoc(
-			d.get("grand_total"), d.get("advance_paid"), d.get("per_billed"))
+	)
+	hoa_don = _hoa_don([d["name"] for d in ds])
+	for d in ds:
+		hd = hoa_don.get(d["name"])
+		da_lap_hd = _da_lap_hd(d, hd)
+		duoc, tran, vi_sao = tran_tra_truoc(d.get("grand_total"), d.get("advance_paid"), da_lap_hd)
 		ra.append({
 			"don": d["name"],
 			"ncc": d.get("supplier"),
@@ -240,7 +269,8 @@ def ds_don_mua(tu_khoa="", gioi_han=40):
 			"ngay": str(d.get("transaction_date") or ""),
 			"tong": flt(d.get("grand_total")),
 			"da_tra_truoc": flt(d.get("advance_paid")),
-			"da_lap_hd": flt(d.get("per_billed")),
+			"da_lap_hd": da_lap_hd,
+			"nhac_hd": nhac_hoa_don(hd, da_lap_hd) if duoc else "",
 			"tien_te": d.get("currency") or "VND",
 			"tran": tran,
 			"lap_duoc": 1 if duoc else 0,
@@ -269,7 +299,9 @@ def chi_tiet_don(don=None):
 			"Đơn %s chưa được duyệt gửi. Duyệt đơn trước rồi mới lập phiếu "
 			"trả trước." % don)
 
-	duoc, tran, vi_sao = tran_tra_truoc(d.grand_total, d.get("advance_paid"), d.get("per_billed"))
+	hd = _hoa_don([don]).get(don)
+	da_lap_hd = _da_lap_hd(d, hd)
+	duoc, tran, vi_sao = tran_tra_truoc(d.grand_total, d.get("advance_paid"), da_lap_hd)
 
 	ncc = {}
 	if d.supplier and frappe.db.exists("Supplier", d.supplier):
@@ -293,7 +325,8 @@ def chi_tiet_don(don=None):
 		"ngay": str(d.transaction_date or ""),
 		"tong": flt(d.grand_total),
 		"da_tra_truoc": flt(d.get("advance_paid")),
-		"da_lap_hd": flt(d.get("per_billed")),
+		"da_lap_hd": da_lap_hd,
+		"nhac_hd": nhac_hoa_don(hd, da_lap_hd) if duoc else "",
 		"trang_thai": d.get("status"),
 		"tien_te": d.get("currency") or "VND",
 		"tran": tran,
@@ -399,7 +432,9 @@ def tao_phieu(don=None, so_tien=None, nguon_tien=None, loai_chung_tu=None,
 			"Đơn %s đang ở trạng thái %s nên không nhận thêm khoản trả trước."
 			% (don, d.get("status")))
 
-	duoc, tran, vi_sao = tran_tra_truoc(d.grand_total, d.get("advance_paid"), d.get("per_billed"))
+	hd = _hoa_don([don]).get(don)
+	da_lap_hd = _da_lap_hd(d, hd)
+	duoc, tran, vi_sao = tran_tra_truoc(d.grand_total, d.get("advance_paid"), da_lap_hd)
 	if not duoc:
 		frappe.throw(vi_sao)
 	hop_le, ly_do = kiem_so_tien(so_tien, tran)
@@ -648,7 +683,7 @@ def _bao_ke_toan(ten_phieu, d, tien, vai=VAI_FIN):
 	try:
 		from vagabond import giao_viec
 
-		nguoi = giao_viec._nguoi_theo_vai({vai} if isinstance(vai, str) else vai)
+		nguoi = giao_viec.bo_giam_doc(giao_viec._nguoi_theo_vai({vai} if isinstance(vai, str) else vai))
 		if not nguoi:
 			return
 		mo_ta = "%s: phiếu trả trước %s đ cho %s, đơn %s" % (
@@ -846,7 +881,7 @@ def ds_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 	return gom_phieu(so_ngay=so_ngay, tu=tu, den=den, tu_khoa=tu_khoa)
 
 
-def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
+def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa="", cong_ty=None, chi_doc=False):
 	"""Danh sach phieu TRA TRUOC cho nha cung cap, dang de man Ho so TT ghep vao.
 
 	KHONG tu kiem quyen. Ham nay duoc `ho_so_tt.danh_sach` goi lai, ma man do
@@ -877,6 +912,7 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 			"party_type": "Supplier",
 			"docstatus": ["<", 2],
 			"posting_date": loc_ngay,
+			**({"company": cong_ty} if cong_ty is not None else {}),
 		},
 		fields=[
 			"name", "posting_date", "party", "party_name", "paid_amount",
@@ -900,6 +936,10 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 		order_by="idx asc",
 		limit_page_length=0,
 	)
+	if cong_ty is not None:
+		dong = [r for r in dong if
+			(r.reference_doctype not in (PO, "Purchase Invoice") or frappe.db.get_value(r.reference_doctype, r.reference_name, "company") == cong_ty)
+			and (r.advance_voucher_type != PO or frappe.db.get_value(PO, r.advance_voucher_no, "company") == cong_ty)]
 	neo = neo_don_mua(dong)
 	# Phiếu trả trước bị gỡ hoá đơn mất dòng đơn mua: nhận lại theo diễn giải,
 	# đơn phải có thật và đúng nhà cung cấp (xem `don_mua_dien_giai`).
@@ -945,7 +985,7 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 			"co_unc": 0,
 			"email_da_gui": 0,
 			"nguoi_tao": x.owner,
-			"ghi_chu": x.remarks or "",
+			"ghi_chu": "" if chi_doc else (x.remarks or ""),
 			# So ngay phieu nam cho, tinh tu ngay lap. Phieu tra truoc khong
 			# co han tra nao ca - no la tien di truoc - nen cai dang lo la
 			# nam cho bao lau chu khong phai tre han bao nhieu.

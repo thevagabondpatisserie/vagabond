@@ -108,7 +108,7 @@ def loi_ma_la(ma, ds_pickup):
 	ten = ", ".join([x.get("ngan") or x.get("ma") for x in (ds_pickup or [])])
 	return (
 		"Không có điểm pickup nào mang mã %s. Các điểm đang bật: %s. "
-		"Mở lại ô Phân công rồi chọn trong danh sách." % (chuan_ma(ma) or "(rỗng)", ten or "(chưa khai điểm nào)")
+		"Bấm lại Phân công giao hàng rồi chọn trong danh sách." % (chuan_ma(ma) or "(rỗng)", ten or "(chưa khai điểm nào)")
 	)
 
 

@@ -72,6 +72,9 @@ MAU_KHONG = re.compile(r"ANNUAL|THUONG\s*NIEN|THƯỜNG\s*NIÊN|INTEREST|\bLAI\b
 # Trạng thái từng giao dịch trên màn đối soát
 MOC_MB = "2026-11-01"
 MAU_MB = re.compile(r"RETAIL\s*VISA\w*-(\d+)-([\d.,]+)-([A-Z]{3})-(\d+)-(.*?)-\s*THE\s*(\d+)\s*$", re.I)
+# v1230: quẹt thẻ tại quầy, trường thứ hai là số thẻ đã che chứ không phải tiền gốc và loại tiền:
+# "POSRETAIL-<số>-<thẻ đã che>-<mã>-<đơn vị>-The <thẻ>".
+MAU_MB_POS = re.compile(r"POS\s*RETAIL-(\d+)-[\dX*]+-(\d+)-(.*?)-\s*THE\s*(\d+)\s*$", re.I)
 NGUON_MB = "mb"
 
 GD_VAO = "Vào bút toán"
@@ -137,7 +140,9 @@ def tach_mb(mo_ta):
 	"""Đọc một dòng sao kê thẻ Visa MB. THUẦN. None nếu không phải dạng đó."""
 	m = MAU_MB.search(str(mo_ta or "").strip())
 	if not m:
-		return None
+		p = MAU_MB_POS.search(str(mo_ta or "").strip())
+		return {"so": p.group(1), "tien_goc": "", "tien_te": "VND", "ma": p.group(2),
+			"dv": chuan_dv(p.group(3)), "the4": p.group(4)[-4:]} if p else None
 	return {"so": m.group(1), "tien_goc": m.group(2), "tien_te": m.group(3).upper(), "ma": m.group(4),
 		"dv": chuan_dv(m.group(5)), "the4": m.group(6)[-4:]}
 
@@ -359,11 +364,27 @@ def nhap_da_cu(lan_lap, khoa_moi, qc_moi, phi_moi):
 	return "; ".join(ra)
 
 
-def dong_but_toan(vao, tk_qc, tk_phi, tk_the, bo_phan, ky):
+def cach_ghi_doi(dong_cu, dong_moi):
+	"""THUẦN. Nháp cùng giao dịch, cùng số tiền nhưng tài khoản hay nhà cung cấp nay đã khác (phí thẻ Visa từ
+	6427 sang phải trả ngân hàng) thì nháp cũng đã cũ. So số ròng của từng tài khoản và nhà cung cấp."""
+	def gom(ds):
+		ra = {}
+		for d in ds or []:
+			k = (d["account"], d.get("party") or "")
+			ra[k] = ra.get(k, 0) + BN.lam_tron_dong(d.get("debit")) - BN.lam_tron_dong(d.get("credit"))
+		return {k: v for k, v in ra.items() if v}
+	return "" if gom(dong_cu) == gom(dong_moi) else "tài khoản ghi phí thẻ đã đổi"
+
+
+def dong_but_toan(vao, tk_qc, tk_phi, tk_the, bo_phan, ky, ncc_phi=None):
 	"""Các dòng bút toán Meta của tháng. THUẦN. Hoàn tiền ghi giảm 6417.
 
 	Số có dấu cho từng tài khoản rồi đổi ra bên Nợ hoặc Có, để tháng hoàn nhiều
-	hơn chi vẫn lập đúng chiều."""
+	hơn chi vẫn lập đúng chiều.
+
+	ncc_phi: {tài khoản ngân hàng: {"tk", "ncc"}}. Phí thẻ Visa trừ ở tài khoản có trong bảng này ghi Nợ phải
+	trả chính ngân hàng, vì ngân hàng xuất hoá đơn phí riêng và hoá đơn đó đã vào chi phí; ghi 6427 ở đây nữa là
+	hai lần chi phí (phát hiện 01/01/2027). Tài khoản chưa có trong bảng thì phí vẫn vào tk_phi như cũ."""
 	qc = sum(int(g["tien"]) for g in vao if g["phan_loai"] == "meta")
 	phi = sum(int(g["tien"]) for g in vao if g["phan_loai"] in ("phi_meta", "phi_chua_ro"))
 	thang = "%s/%s" % (ky[5:7], ky[:4])
@@ -373,16 +394,24 @@ def dong_but_toan(vao, tk_qc, tk_phi, tk_the, bo_phan, ky):
 	for g in vao:
 		if g.get("nguon") == NGUON_MB:
 			co_nh[g.get("tk_gl") or ""] = co_nh.get(g.get("tk_gl") or "", 0) + int(g["tien"])
+	no_nh = {}
+	for g in vao:
+		n = (ncc_phi or {}).get(g.get("tk_gl") or "") if g.get("nguon") == NGUON_MB and g["phan_loai"] == "phi_meta" else None
+		if n:
+			no_nh[(n["tk"], n["ncc"])] = no_nh.get((n["tk"], n["ncc"]), 0) + int(g["tien"])
 	ra = []
 	cac = [(tk_qc, qc, bo_phan, "Chi quảng cáo Meta tháng %s theo sao kê thẻ" % thang),
-		(tk_phi, phi, bo_phan, "Phí thẻ đi kèm quảng cáo Meta tháng %s" % thang),
+		(tk_phi, phi - sum(no_nh.values()), bo_phan, "Phí thẻ đi kèm quảng cáo Meta tháng %s" % thang),
 		(tk_the, -co_the, "", "Nợ thẻ tín dụng Shinhan, quảng cáo Meta tháng %s" % thang)]
 	cac += [(tk, -so, "", "Thẻ Visa MB trừ thẳng tài khoản, quảng cáo Meta tháng %s" % thang) for tk, so in sorted(co_nh.items())]
-	for tk, so, cc, nhan in cac:
+	cac = [x + ("",) for x in cac]
+	cac[2:2] = [(tk, so, "", "Phí thẻ Visa đi kèm quảng cáo Meta tháng %s, theo hoá đơn phí của ngân hàng" % thang, ncc)
+		for (tk, ncc), so in sorted(no_nh.items())]
+	for tk, so, cc, nhan, ncc in cac:
 		if not so:
 			continue
 		ra.append({"account": tk, "cost_center": cc, "debit": so if so > 0 else 0, "credit": -so if so < 0 else 0,
-			"user_remark": nhan})
+			"user_remark": nhan, **({"party": ncc} if ncc else {})})
 	return ra, qc, phi
 
 
@@ -599,7 +628,7 @@ def _so_da_ghi(cty, ky, je_da_ghi):
 	tks = (_tk(cty, TK_QC), _tk(cty, TK_PHI))
 	r = frappe.db.sql(
 		"""select sum(debit_in_account_currency) - sum(credit_in_account_currency) from `tabJournal Entry Account`
-		where parent in %s and account in %s""", (tuple(je_da_ghi), tks))
+		where parent in %s and (account in %s or party_type = 'Supplier')""", (tuple(je_da_ghi), tks))
 	return BN.lam_tron_dong(r[0][0] if r and r[0][0] else 0)
 
 
@@ -666,7 +695,8 @@ def _ds_ky(so_thang):
 @frappe.whitelist()
 def ds_thang(so_thang=6, trang_thai=None):
 	"""Danh sách tháng cho màn Đối soát chi phí Meta."""
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem đối soát chi phí Meta")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('DSMETA', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem đối soát chi phí Meta"))
 	cty = _cty()
 	n = max(1, min(24, cint(so_thang) or 6))
 	rows = []
@@ -688,14 +718,15 @@ def ds_thang(so_thang=6, trang_thai=None):
 
 @frappe.whitelist()
 def chi_tiet_thang(ky):
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem đối soát chi phí Meta")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('DSMETA', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem đối soát chi phí Meta"))
 	if not BN.ky_hop_le(ky):
 		frappe.throw("Tháng không hợp lệ.")
 	cty = _cty()
 	bg = BN.doc_ban_ghi(BN.LOAI_META, cty, ky)
 	t = tinh_thang(cty, ky, bg)
 	tt, info = BN.tinh_trang(bg)
-	dong, qc, phi = dong_but_toan(t["vao_lap"], _tk(cty, TK_QC), _tk(cty, TK_PHI), _tk(cty, TK_THE), _bo_phan_marketing(cty), ky)
+	dong, qc, phi = _dong_thang(cty, ky, t["vao_lap"])
 	gd = []
 	for g in t["giao_dich"]:
 		gd.append({"khoa": g["khoa"], "the4": g["the4"], "ngay_gd": g["ngay_gd"], "ngay_bt": g["ngay_bt"], "dv": g["dv"],
@@ -750,6 +781,14 @@ def quyet(ky, khoa_quyet, gia_tri, ly_do=None):
 	return {"ok": 1}
 
 
+def _dong_thang(cty, ky, vao):
+	"""Các dòng bút toán của tháng: một chỗ cho màn xem trước và lúc lập."""
+	from vagabond import may_soan_sao_ke
+
+	ncc = {tk: may_soan_sao_ke.ncc_phi(tk) for tk in sorted({g.get("tk_gl") for g in vao if g.get("nguon") == NGUON_MB and g.get("tk_gl")})}
+	return dong_but_toan(vao, _tk(cty, TK_QC), _tk(cty, TK_PHI), _tk(cty, TK_THE), _bo_phan_marketing(cty), ky, ncc)
+
+
 @frappe.whitelist(methods=["POST"])
 def lap(ky):
 	"""Lập hoặc cập nhật bút toán nháp Meta của tháng. Không ghi sổ."""
@@ -758,13 +797,17 @@ def lap(ky):
 		frappe.throw("Tháng không hợp lệ.")
 	if BN.la_thang_tuong_lai(ky):
 		frappe.throw("Chưa tới tháng %s/%s." % (ky[5:7], ky[:4]))
-	cty = _cty()
+	return _lap(_cty(), ky)
+
+
+def _lap(cty, ky):
+	"""Phần lập chung của nút Lập bút toán nháp và lịch hằng ngày. Khoá bản ghi tháng rồi mới đọc số."""
 	bg = BN.khoa_ban_ghi(BN.LOAI_META, cty, ky)
 	t = tinh_thang(cty, ky, bg)
 	chan = dieu_kien_lap(t, ky)
 	if chan:
 		frappe.throw(chan)
-	dong, qc, phi = dong_but_toan(t["vao_lap"], _tk(cty, TK_QC), _tk(cty, TK_PHI), _tk(cty, TK_THE), _bo_phan_marketing(cty), ky)
+	dong, qc, phi = _dong_thang(cty, ky, t["vao_lap"])
 	kq = BN.lap_hoac_cap_nhat(BN.LOAI_META, cty, ky, dong,
 		"Chi phí quảng cáo Meta tháng %s/%s theo sao kê thẻ (hệ thống lập, kế toán ghi sổ)" % (ky[5:7], ky[:4]))
 	# Lịch sử: mỗi bút toán nhớ khoá giao dịch của nó, để bút toán bổ sung sau này
@@ -778,6 +821,45 @@ def lap(ky):
 	bg.save(ignore_permissions=True)
 	kq.update({"qc": qc, "phi": phi, "so_giao_dich": len(t["vao_lap"])})
 	return kq
+
+
+def ky_tu_lap(hom_nay):
+	"""Các tháng lịch hằng ngày xét: hai tháng vừa hết, không trước mốc thẻ MB. THUẦN."""
+	hn = str(hom_nay)[:7]
+	return [k for k in (BN.cong_thang(hn, -2), BN.cong_thang(hn, -1)) if k >= MOC_MB[:7]]
+
+
+def may_lap_duoc(trang_thai, nhap_cu):
+	"""Lịch hằng ngày có được lập nháp không. THUẦN. Nháp kế toán đã sửa hay đã bỏ thì máy để yên; nháp
+	chưa ai đụng chỉ dựng lại khi số đã đổi."""
+	if trang_thai in (BN.TT_CHUA, BN.TT_GHI):
+		return True
+	return trang_thai == BN.TT_NHAP and bool(nhap_cu)
+
+
+def tu_lap(cac_ky=None, cty=None):
+	"""Lịch 07:20: tháng đã hết mà đủ điều kiện thì soạn sẵn bút toán NHÁP, kế toán mở màn là ghi sổ được.
+
+	KHÔNG ghi sổ. Chưa đủ điều kiện (chờ sao kê, chờ kế toán chọn) thì bỏ qua, mai xét lại. Mỗi tháng một
+	điểm lưu, tháng lỗi không chặn tháng khác. Trả {kỳ: mã bút toán} các tháng vừa soạn."""
+	cty = _cty(cty)
+	ra = {}
+	for ky in (ky_tu_lap(nowdate()) if cac_ky is None else cac_ky):
+		frappe.db.savepoint("vgb_meta_tu_lap")
+		try:
+			bg = BN.doc_ban_ghi(BN.LOAI_META, cty, ky)
+			if dieu_kien_lap(tinh_thang(cty, ky, bg), ky):
+				continue
+			bg = BN.khoa_ban_ghi(BN.LOAI_META, cty, ky)
+			tt, _i = BN.tinh_trang(bg)
+			if may_lap_duoc(tt, kiem_cu_thang(cty, ky, bg) if tt == BN.TT_NHAP else ""):
+				ra[ky] = _lap(cty, ky)["journal_entry"]
+		except Exception as e:
+			frappe.db.rollback(save_point="vgb_meta_tu_lap")
+			frappe.clear_messages()
+			if not isinstance(e, frappe.ValidationError):
+				frappe.log_error(frappe.get_traceback(), "chi_phi_meta: tự soạn nháp tháng %s" % ky)
+	return ra
 
 
 @frappe.whitelist(methods=["POST"])
@@ -814,7 +896,12 @@ def kiem_cu_thang(cty, ky, bg):
 		return chan.rstrip(".")
 	lan = [l for l in _lich_su(bg) if l.get("je") == bg.journal_entry]
 	_d, qc, phi = dong_but_toan(t["vao_lap"], "qc", "phi", "the", "", ky)
-	return nhap_da_cu(lan[-1] if lan else None, [g["khoa"] for g in t["vao_lap"]], qc, phi)
+	doi = nhap_da_cu(lan[-1] if lan else None, [g["khoa"] for g in t["vao_lap"]], qc, phi)
+	if doi:
+		return doi
+	# Nháp kế toán đã sửa tay thì tài khoản là do kế toán chọn, không so.
+	tt, info = BN.tinh_trang(bg)
+	return cach_ghi_doi(BN.dong_cua_je(info["doc"]), _dong_thang(cty, ky, t["vao_lap"])[0]) if tt == BN.TT_NHAP else ""
 
 
 def noi_sao_ke_mb(doc, method=None):

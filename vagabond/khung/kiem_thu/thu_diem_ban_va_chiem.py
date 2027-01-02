@@ -184,7 +184,8 @@ def _():
 	js = _doc("27-in-ngam.js", BEP)
 	dung("phép dò nhận điểm bán", "function inNgamDo(ep, diem)" in js)
 	dung("có nhớ điểm đã dò", "IN_QZ.diem" in js)
-	dung("đổi điểm thì ép dò lại", "if (IN_QZ.do_roi && diem !== String(IN_QZ.diem || '')) ep = 1;" in js)
+	dung("đổi điểm thì dò lại (hành vi: hanh_vi/doi_diem_do_may_1091.js)",
+		"if (diem !== IN_QZ.muon) { IN_QZ.muon = diem; IN_QZ.do_roi = 0; }" in js)
 	dung("gửi điểm sang máy chủ", "dinh_tuyen', { diem: diem }" in js)
 
 
@@ -510,7 +511,7 @@ def _sales_khong_ve_qr_pancake():
 	i_ve = than.find("posQrUrl")
 	dung("chặn nằm trước chỗ dựng ảnh QR", 0 <= i_chan < i_ve)
 	# Va phai noi ro vi sao, khong thi sales lai tuong app hong.
-	dung("nói rõ Pancake đã cấp tài khoản riêng", "Pancake đã cấp riêng" in than)
+	dung("nói rõ mã QR gửi từ màn Đơn hàng Madeleine", "gửi từ màn Đơn hàng Madeleine" in than)
 
 
 @ca("man Sales: phep soi nguon Pancake doi CA nguon LAN so don")
@@ -523,7 +524,7 @@ def _soi_dung_don_pancake():
 	dung("soi nguồn đơn", "custom_nguon" in than)
 	# Nguon Pancake ma KHONG co so don thi khong phai don dong bo ve, do la
 	# don nhap tay chon nguon Pancake - don do van can QR that.
-	dung("soi cả số đơn Pancake", "custom_pancake_display_id" in than)
+	dung("soi cả số đơn", "custom_pancake_display_id" in than)
 
 
 @ca("man bill quay: don Pancake cung khong ve QR, va khong in QR len phieu")

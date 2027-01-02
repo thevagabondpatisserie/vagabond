@@ -31,6 +31,7 @@ var IN_QZ = {
   tuyen: null,      // manh ten may in hoa don / tem, lay tu may chu
   loi: '',          // ly do khong dung duoc, de hien khi can
   diem: '',         // diem ban da do lan gan nhat, doi diem la phai do lai
+  muon: '',         // diem ban nguoi dung dang chon; khac `diem` nghia la con phai do tiep
   dang_do: null     // Promise cua lan do dang chay, tranh do hai lan
 };
 
@@ -127,35 +128,42 @@ async function inNoiQz() {
    ten may in cua ca ba diem. Quay Tran Cao Van co the bat trung manh ten cua
    may ben NVHTN va in nham sang do. */
 function inNgamDo(ep, diem) {
-  diem = String(diem || IN_QZ.diem || '').trim().toUpperCase();
-  /* Doi diem la phai do lai: danh sach may in cua diem cu khong con dung. */
-  if (IN_QZ.do_roi && diem !== String(IN_QZ.diem || '')) ep = 1;
+  /* Không truyền điểm thì giữ điểm đang dùng; truyền rỗng là kho không thuộc điểm nào. */
+  diem = String((diem === undefined || diem === null) ? (IN_QZ.muon || '') : diem).trim().toUpperCase();
+  /* Doi diem la phai do lai: danh sach may in cua diem cu khong con dung. Chưa dò xong điểm mới thì
+     coi như chưa sẵn sàng (in bằng trình duyệt), không gửi sang máy của điểm cũ (Codex #1074). */
+  if (diem !== IN_QZ.muon) { IN_QZ.muon = diem; IN_QZ.do_roi = 0; }
   if (IN_QZ.dang_do) return IN_QZ.dang_do;
   if (IN_QZ.do_roi && !ep) return Promise.resolve(IN_QZ.co);
-  IN_QZ.diem = diem;
   IN_QZ.dang_do = (async function () {
     try {
-      var t = await api('vagabond.in_ngam.dinh_tuyen', { diem: diem });
-      IN_QZ.tuyen = t;
-      if (!t || !t.da_bat) {
-        IN_QZ.co = 0; IN_QZ.loi = 'Chưa bật in ngầm (chưa dán chứng thư QZ Tray)';
-        return 0;
-      }
-      await inNoiQz();
-      IN_QZ.may = (await qz.printers.find()) || [];
-      if (!IN_QZ.may.length) { IN_QZ.co = 0; IN_QZ.loi = 'QZ Tray không thấy máy in nào'; return 0; }
-      IN_QZ.co = 1; IN_QZ.loi = '';
-      return 1;
-    } catch (e) {
-      IN_QZ.co = 0;
-      IN_QZ.loi = (e && e.message) || 'Không nối được QZ Tray';
-      return 0;
+      /* Người dùng đổi điểm giữa lúc dò: dò tiếp cho tới khi đúng điểm đang chọn. */
+      do { IN_QZ.diem = IN_QZ.muon; await inDoMotDiem(IN_QZ.diem); } while (IN_QZ.diem !== IN_QZ.muon);
+      return IN_QZ.co;
     } finally {
       IN_QZ.do_roi = 1;
       IN_QZ.dang_do = null;
     }
   })();
   return IN_QZ.dang_do;
+}
+
+async function inDoMotDiem(diem) {
+  try {
+    var t = await api('vagabond.in_ngam.dinh_tuyen', { diem: diem });
+    IN_QZ.tuyen = t;
+    if (!t || !t.da_bat) {
+      IN_QZ.co = 0; IN_QZ.loi = 'Chưa bật in ngầm (chưa dán chứng thư QZ Tray)';
+      return;
+    }
+    await inNoiQz();
+    IN_QZ.may = (await qz.printers.find()) || [];
+    if (!IN_QZ.may.length) { IN_QZ.co = 0; IN_QZ.loi = 'QZ Tray không thấy máy in nào'; return; }
+    IN_QZ.co = 1; IN_QZ.loi = '';
+  } catch (e) {
+    IN_QZ.co = 0;
+    IN_QZ.loi = (e && e.message) || 'Không nối được QZ Tray';
+  }
 }
 
 /* Manh ten can tim cho mot loai phieu, xep theo do uu tien.
@@ -426,6 +434,7 @@ async function inTo(vaiTro, tieuDe, tepHtml, rongMm, chamMs, w, caoEp) {
               tung man vi moi to co luong anh khac nhau
 
    Tra ve 'qz' neu in ngam duoc, 'trinh-duyet' neu roi ve duong cu.
+   'chan' nếu trình duyệt chặn cửa sổ in, tức KHÔNG có giấy nào ra (v1272).
 
    Ca hai duong dung CHUNG mot to HTML: in ngam la chup chinh to do thanh
    anh. Nen sua mot dong trong mau bill la ca hai duong doi theo, khong
@@ -434,13 +443,13 @@ async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs, caoEp) {
   /* Chua do xong QZ thi KHONG cho doi: mo cua so trinh duyet ngay trong
      cu cham nay, roi do QZ trong nen cho lan in sau. */
   if (!IN_QZ.do_roi || !IN_QZ.co) {
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    var w1 = inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
     if (!IN_QZ.do_roi) inNgamDo();
-    return 'trinh-duyet';
+    return w1 ? 'trinh-duyet' : 'chan';
   }
   var may = inChonMay(vaiTro);
   if (!may) {
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    if (!inQuaTrinhDuyet(tieuDe, tepHtml, chamMs)) return 'chan';
     toast('Không tìm thấy máy in ' +
       (vaiTro === 'tem' ? 'tem' : 'hoá đơn') + ', in bằng trình duyệt.', 3500);
     return 'trinh-duyet';
@@ -470,7 +479,7 @@ async function inGiay(vaiTro, tieuDe, tepHtml, rongMm, chamMs, caoEp) {
     IN_QZ.do_roi = 0;
     IN_QZ.co = 0;
     IN_QZ.loi = (e && e.message) || String(e);
-    inQuaTrinhDuyet(tieuDe, tepHtml, chamMs);
+    if (!inQuaTrinhDuyet(tieuDe, tepHtml, chamMs)) return 'chan';
     toast('Không tìm thấy QZ Tray, in bằng trình duyệt', 3500);
     return 'trinh-duyet';
   }
@@ -564,7 +573,7 @@ function bbChipHtml(c) {
 /* THUẦN: lọc theo chip và ô tìm; bo là họ chip bỏ qua khi đếm cho chính họ đó. */
 function bbLoc(ds, bo) {
   return (ds || []).filter(function (d) {
-    return (bo === 'tt' || !BB.tt || d.trang_thai === BB.tt) && (bo === 'bep' || !BB.bep || d.bep === BB.bep) &&
+    return (bo === 'tt' || locKhop(BB.tt, d.trang_thai)) && (bo === 'bep' || locKhop(BB.bep, d.bep)) &&
       (!BB.tim || vgbKhop([d.phieu, d.mon, d.ai, d.bep], BB.tim));
   });
 }
@@ -615,8 +624,8 @@ async function scrBillBep() {
   function ve() {
     var ds = bbLoc(kq.ds);
     var cc = { ma: 'bb', cuon: true,
-      ho: [{ k: 'tt', ds: BB_TT, dem: dsDemTheo(bbLoc(kq.ds, 'tt'), function (d) { return d.trang_thai; }), chon: BB.tt, tatCa: 'Mọi bill', mau: '#0d9488', hienDu: true },
-        { k: 'bep', ds: kq.may.map(function (m) { return { k: m.bep, ten: m.bep }; }), dem: dsDemTheo(bbLoc(kq.ds, 'bep'), function (d) { return d.bep; }), chon: BB.bep, tatCa: 'Mọi bếp' },
+      ho: [{ k: 'tt', nhieu: 1, ds: BB_TT, dem: dsDemTheo(bbLoc(kq.ds, 'tt'), function (d) { return d.trang_thai; }), chon: BB.tt, tatCa: 'Mọi bill', mau: '#0d9488', hienDu: true },
+        { k: 'bep', nhieu: 1, ds: kq.may.map(function (m) { return { k: m.bep, ten: m.bep }; }), dem: dsDemTheo(bbLoc(kq.ds, 'bep'), function (d) { return d.bep; }), chon: BB.bep, tatCa: 'Mọi bếp' },
         { k: 'ngay', ds: BB_NGAY, chon: BB.ngay, mau: '#0369a1' }],
       tim: { gt: BB.tim, goiY: 'Tìm món, mã phiếu, người gửi' } };
     frame(BB_TEN, bbTinhTrang(kq) + dsCongCu(cc) + '<div class="sec">' + ds.length + ' bill</div><div class="card" id="bbDs">' +
@@ -671,7 +680,7 @@ function bbVeCai(kq) {
     var goiY = tt.tim_thay.filter(function (ip) { return ip !== m.ip; });
     html += '<div class="sec">' + h(m.bep) + '</div><div class="card" style="padding:12px 13px" data-bbmay="' + i + '">' +
       '<div style="font-size:14px;color:#344054;margin-bottom:6px">Địa chỉ máy in trong mạng</div>' +
-      '<input class="tin" data-bbip="' + i + '" inputmode="decimal" placeholder="Ví dụ 192.168.1.50" aria-label="Địa chỉ máy in ' + h(m.bep) + '" value="' + h(m.ip) + '" style="height:46px;width:100%;box-sizing:border-box">' +
+      '<input class="tin" data-bbip="' + i + '" data-khong-ngan="địa chỉ máy in" inputmode="decimal" placeholder="Ví dụ 192.168.1.50" aria-label="Địa chỉ máy in ' + h(m.bep) + '" value="' + h(m.ip) + '" style="height:46px;width:100%;box-sizing:border-box">' +
       (goiY.length ? '<div style="font-size:13px;color:#5a6070;margin:8px 0 5px">Máy in tìm thấy trong mạng, chạm để chọn</div>' + kmHangChip(goiY.map(function (ip) {
         return posChipNut('data-bbchon="' + i + '|' + h(ip) + '"', h(ip), false, false, '#4338ca'); }).join('')) : '') +
       '<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:6px"><input type="checkbox" data-bbbat="' + i + '"' + (m.bat ? ' checked' : '') + ' style="width:22px;height:22px">Tự in khi có Yêu cầu sản xuất</label>' +

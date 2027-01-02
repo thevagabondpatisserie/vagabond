@@ -31,7 +31,7 @@ function sach(b) {
     'vagabond.brief_thiet_ke.cai_dat': { message: CAI }, 'vagabond.brief_thiet_ke.chi_tiet': { message: b || brief({}, { duyet: true, huy: true }) },
     'vagabond.brief_thiet_ke.danh_sach': { message: { ds: DS, dem_tt: { tat_ca: 9, mo: 4, qua_han: 1, 'Chờ nhận': 1, 'Chờ duyệt': 1, 'Cần sửa': 1, 'Chờ giám đốc': 1, 'Đã duyệt': 5 }, dem_loai: { tat_ca: 4, 'Mạng xã hội': 1, 'Bao bì': 1, 'Video': 1, 'In ấn': 1 }, trang: 1, con_nua: 0, soan: 1 } } };
 }
-async function hub(t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="BRIEF"]'); await t.waitForTimeout(300); }
+async function hub(t) { await t.click('.gt[data-nhom="MKT"]'); await t.waitForSelector('[data-go="BRIEF"]'); await t.waitForTimeout(300); }
 async function ds(t) { await hub(t); await t.click('[data-go="BRIEF"]'); await t.waitForSelector('[data-brf]'); await t.waitForTimeout(400); }
 async function xem(t) { await ds(t); await t.click('[data-brf="BTK-GIA-1"]'); await t.waitForSelector('[data-brfxem]'); await t.waitForTimeout(400); }
 function cuon(t, id) { return t.evaluate(function (i) { var x = document.getElementById(i); if (x) x.scrollIntoView({ block: 'start' }); }, id); }

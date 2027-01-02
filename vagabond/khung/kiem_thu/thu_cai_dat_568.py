@@ -76,16 +76,24 @@ def _truong_tu_them():
 	# v762: Gửi đơn thật về Meta (sau Chi phí quảng cáo Meta), mã sửa ngân sách (sau nó).
 	from vagabond import meta_don_that, quang_cao_meta_gio, thue_ban_ra
 	# v684: mã mẫu ZNS xác nhận đơn đặt bánh trên web, neo sau mã mẫu OTP.
-	from vagabond import tin_xac_nhan_don
+	from vagabond import hoi_truoc_giao_thuan, tin_giao_web, tin_xac_nhan_don
 	# v805: bản tin sáng Telegram cho giám đốc, sau mã sửa ngân sách.
 	from vagabond import bao_cao_sang_meta
 	# v818: chế độ quy tắc cơ hội bán hàng (#760), sau bản tin sáng.
 	from vagabond import co_hoi
+	# v1127: ô hệ thống ghi lượt đọc đánh giá Google.
+	from vagabond import danh_gia_google
+	# v1250: đề xuất bài của tuần, trạng thái đọc bình luận mạng xã hội.
+	from vagabond import binh_luan, de_xuat_tuan
+	# v1134: ngày bật máy tự ghi sản xuất, cuối mục Hạch toán kho.
+	from vagabond import may_ghi_sx
+	# v1266: hai ngày hạch toán bán hàng 2027, sau may_ghi_sx.
+	from vagabond import hach_toan_ban
 
 	ra = []
 	for m in (o_cai_dat, tai_khoan, hach_toan_kho, minvoice_tep, sepay, qua_tang_hoa_don, tra_truoc_khach, thanh_toan_web,
-			gioi_thieu, don_quay, do_luong_ga, goi_y_mua, quang_cao_meta, meta_don_that, quang_cao_meta_gio, thue_ban_ra, tin_xac_nhan_don,
-			bao_cao_sang_meta, co_hoi):
+			gioi_thieu, don_quay, do_luong_ga, goi_y_mua, quang_cao_meta, meta_don_that, quang_cao_meta_gio, thue_ban_ra, tin_xac_nhan_don, tin_giao_web, hoi_truoc_giao_thuan,
+			bao_cao_sang_meta, co_hoi, danh_gia_google, de_xuat_tuan, binh_luan, may_ghi_sx, hach_toan_ban):
 		for f in m.TRUONG_MOI.get("Vagabond Settings", []):
 			ra.append(dict(f))
 	return ra
@@ -182,6 +190,10 @@ def _():
 		"minvoice_pdf_bat": ("tab_ke_toan", "sec_minvoice_pdf"),
 		"vgb_ban_tru_kho_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_sx_621_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
+		"vgb_may_ghi_sx_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
+		"vgb_dung_chuyen_quay": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
+		"vgb_tach_doanh_thu_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
+		"vgb_phai_thu_kenh_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"tk_chi_phi_qua_tang": ("tab_ke_toan", "sec_qua_tang"),
 		# v615: ô tài khoản Giám đốc thu hộ có mục riêng, không lẫn vào mục hàng biếu tặng.
 		"tk_gd_thu_ho": ("tab_ke_toan", "sec_tra_truoc_khach"),
@@ -225,7 +237,7 @@ def _():
 	la("các module khai trường tự thêm", sorted(co),
 		sorted(["o_cai_dat", "tai_khoan", "hach_toan_kho", "minvoice_tep", "sepay", "qua_tang_hoa_don",
 			"tra_truoc_khach", "thanh_toan_web", "gioi_thieu", "don_quay", "do_luong_ga", "goi_y_mua", "quang_cao_meta", "meta_don_that", "quang_cao_meta_gio", "thue_ban_ra",
-			"tin_xac_nhan_don", "bao_cao_sang_meta", "co_hoi"]))
+			"tin_xac_nhan_don", "tin_giao_web", "hoi_truoc_giao_thuan", "bao_cao_sang_meta", "co_hoi", "danh_gia_google", "de_xuat_tuan", "binh_luan", "may_ghi_sx", "hach_toan_ban"]))
 
 
 @ca("cài đặt v568: mọi nhãn và mô tả là tiếng Việt có dấu, không còn số issue trong nhãn")
@@ -305,8 +317,9 @@ def _():
 	# v822: hai ô trần chi AI mỗi ngày (công tắc, số USD), thêm mới; giám đốc đặt ở màn Hôm nay của giám đốc.
 	# v890: ô Mã mẫu ZNS gửi bảng giá sỉ cho quán mới, thêm mới, để trống là không gửi.
 	# v899: ô Tự gửi bảng giá sỉ (mặc định Tắt) và Số Zalo thử, thêm mới.
+	# v1257: ô Giá vốn tối đa trên giá sỉ, thêm mới, để trống là chỉ nêu số.
 	# v917: ô Mã mẫu ZNS mời nhân viên, thêm mới, để trống là không gửi (người mời chép lời mời dán Zalo).
-	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["tro_ly_zalo_bat", "tro_ly_zalo_nguoi", "zns_template_bang_gia_si", "zns_template_moi_nv", "bang_gia_si_tu_gui", "bang_gia_si_so_thu", "ai_tran_bat", "ai_tran_usd_ngay", "html_du_lieu_app", "bai_dang_giong_vgb", "bai_dang_giong_so", "nguon_phi_giao_web", "mien_phi_giao_km", "meta_model_khoa",
+	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["tro_ly_zalo_bat", "tro_ly_zalo_nguoi", "zns_template_bang_gia_si", "zns_template_moi_nv", "bang_gia_si_tu_gui", "bang_gia_si_so_thu", "gia_si_von_toi_da", "ai_tran_bat", "ai_tran_usd_ngay", "html_du_lieu_app", "bai_dang_giong_vgb", "bai_dang_giong_so", "nguon_phi_giao_web", "mien_phi_giao_km", "si_mien_phi_giao_tu", "hang_tang_xuat_kho_tu", "meta_model_khoa",
 		"onepay_access_code", "onepay_bat", "onepay_cong", "onepay_hash_code", "onepay_merchant", "onepay_query_password",
 		"onepay_query_user", "web_ban_vue", "web_ten_mien_chinh", "web_in_san", "web_in_san_khac", "indexnow_bat", "indexnow_khoa", "indexnow_tao_khoa", "indexnow_gui_het", "indexnow_lan_gui", "lo_chi_lech_pt", "lo_chi_lech_tran", "lo_chi_nguong_xem", "lo_chi_tk_moi_ngay", "zalo_bot_ma_cuoi", "zalo_bot_phu", "zalo_nhom_the",
 		"zalo_oa_anh", "zalo_oa_bat", "zalo_oa_id", "zalo_oa_khoa_webhook", "zalo_oa_uid_thu", "zalo_tac_vu",

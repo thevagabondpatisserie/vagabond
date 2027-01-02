@@ -1,0 +1,315 @@
+{
+ "actions": [],
+ "autoname": "DGG-.#####",
+ "creation": "2026-12-28 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trang_thai",
+  "sao",
+  "ten_dia_diem",
+  "ten_khach",
+  "tao_luc",
+  "sua_luc",
+  "col_1",
+  "anh_khach",
+  "noi_dung",
+  "ban_dich",
+  "anh",
+  "sec_tl",
+  "tra_loi",
+  "tra_loi_luc",
+  "ly_do_tu_choi",
+  "nhap",
+  "nhap_boi",
+  "col_2",
+  "nguoi_gui",
+  "gui_luc",
+  "nhat_ky",
+  "sec_ht",
+  "khoa",
+  "ma_google",
+  "dia_diem",
+  "link",
+  "doc_luc",
+  "da_bao"
+ ],
+ "fields": [
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Chưa trả lời\nChờ Google duyệt\nĐã trả lời\nGoogle từ chối\nĐã gỡ trên Google",
+   "default": "Chưa trả lời",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sao",
+   "fieldtype": "Int",
+   "label": "Số sao",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ten_dia_diem",
+   "fieldtype": "Data",
+   "label": "Cửa hàng",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ten_khach",
+   "fieldtype": "Data",
+   "label": "Khách",
+   "read_only": 1,
+   "in_list_view": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "tao_luc",
+   "fieldtype": "Datetime",
+   "label": "Khách viết lúc",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sua_luc",
+   "fieldtype": "Datetime",
+   "label": "Khách sửa lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "anh_khach",
+   "fieldtype": "Small Text",
+   "label": "Ảnh đại diện",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Long Text",
+   "label": "Khách viết",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "ban_dich",
+   "fieldtype": "Long Text",
+   "label": "Bản dịch của Google",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Long Text",
+   "label": "Ảnh khách gửi (hệ thống ghi)",
+   "read_only": 1,
+   "hidden": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "sec_tl",
+   "fieldtype": "Section Break",
+   "label": "Trả lời"
+  },
+  {
+   "fieldname": "tra_loi",
+   "fieldtype": "Long Text",
+   "label": "Câu trả lời trên Google",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "tra_loi_luc",
+   "fieldtype": "Datetime",
+   "label": "Trả lời lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_tu_choi",
+   "fieldtype": "Small Text",
+   "label": "Google từ chối vì",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "nhap",
+   "fieldtype": "Long Text",
+   "label": "Câu đang soạn",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "nhap_boi",
+   "fieldtype": "Data",
+   "label": "Câu đang soạn do ai",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Người gửi",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Gửi từ app lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký gửi",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "sec_ht",
+   "fieldtype": "Section Break",
+   "label": "Hệ thống ghi",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá chống trùng",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "ma_google",
+   "fieldtype": "Small Text",
+   "label": "Mã đánh giá trên Google",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dia_diem",
+   "fieldtype": "Data",
+   "label": "Mã hồ sơ Google",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "link",
+   "fieldtype": "Small Text",
+   "label": "Link trên Google",
+   "read_only": 1
+  },
+  {
+   "fieldname": "doc_luc",
+   "fieldtype": "Datetime",
+   "label": "Đọc từ Google lần cuối",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "da_bao",
+   "fieldtype": "Check",
+   "label": "Đã báo quản lý",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Danh Gia Google",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "tao_luc",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "in_create": 1,
+ "title_field": "ten_khach",
+ "description": "v1124: đánh giá của khách trên Google, đọc từ Google Business Profile. Xem và trả lời ở màn Đánh giá Google trong app."
+}

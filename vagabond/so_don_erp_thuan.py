@@ -15,7 +15,7 @@ import datetime
 import json
 import re
 
-from vagabond import gia_pancake
+from vagabond import gia_pancake, hang_tang_don
 from vagabond.ma_don_chat import MAU_SO_DON
 
 DT = "Vagabond So Don"
@@ -40,11 +40,15 @@ O_CHU = ("bill_full_name", "bill_phone_number", "note", "note_print", "account_n
 O_SO = ("shipping_fee", "partner_fee", "total_discount", "prepaid", "surcharge") + O_TIEN
 O_CO = ("received_at_shop", "is_free_shipping")
 O_SUA = O_CHU + O_SO + O_CO + ("account", "invoice_info_list", "shipping_address", "items", "tags", "status", "bank_payments",
-	"payment_purchase_histories")
+	"payment_purchase_histories", "hang_tang")
 
 
 class LoiDon(Exception):
 	"""Đơn không nhận được: câu nói rõ phải sửa gì."""
+
+
+class LoiQua(LoiDon):
+	"""Món Sales đã chọn vừa được đổi sang quà mà lúc lập đơn không giữ được quà."""
 
 
 def la_ma(ma):
@@ -105,11 +109,35 @@ def dong_mon(items, sp):
 			"is_bonus_product": bool(x.get("is_bonus_product")), "note_product": str(x.get("note_product") or ""),
 			"variation_info": {"id": ma, "display_id": ma, "product_id": ma, "name": mon["ten"], "retail_price": gia,
 				"images": [mon["anh"]] if mon.get("anh") else []}}
+		if x.get("qua_cho"):
+			dong["qua_cho"] = str(x["qua_cho"])
 		dong["total_discount"] = _tron(gia_pancake.giam_moi_don_vi(gia, dong["discount_each_product"], dong["is_discount_percent"]) * sl)
 		ra.append(dong)
 	if not ra:
 		raise LoiDon("Đơn chưa có món nào.")
 	return ra
+
+
+def giu_qua(items, cu):
+	"""THUẦN (v1161). Dòng quà máy thêm (ô qua_cho giữ mã chương trình, xem qua_tang_don.py) không do màn sửa đơn quyết: màn
+	không gửi lại hay đổi số thì quà vẫn còn nguyên, cua_don xét lại điều kiện ngay sau đó. Trả (dòng mua, dòng quà cũ): hai bên
+	có giá riêng, quán sỉ được tặng đúng món đang mua thì món mua vẫn giá sỉ (Codex #1156)."""
+	qua = [x for x in cu or [] if x.get("qua_cho")]
+	la_qua = lambda x: bool((x or {}).get("is_bonus_product")) and any(str(x.get("variation_id") or "") == g["variation_id"] for g in qua)  # noqa: E731
+	return [x for x in items or [] if not la_qua(x)], qua
+
+
+def dat_qua(o, qua, sp):
+	"""THUẦN. Đơn mang đúng các dòng quà này [(mã, số lượng, chương trình)], giảm 100 phần trăm nên khách không trả thêm.
+	Món khách mua giữ nguyên từng dòng. Quà không đổi thì trả nguyên đơn."""
+	mua = [x for x in o.get("items") or [] if not x.get("qua_cho")]
+	cu = [(x["variation_id"], so(x["quantity"]), x["qua_cho"]) for x in o.get("items") or [] if x.get("qua_cho")]
+	if sorted(cu) == sorted((m, so(sl), ct) for m, sl, ct in qua or []):
+		return o
+	moi = dong_mon([{"variation_id": m, "quantity": sl, "discount_each_product": 100, "is_discount_percent": True, "is_bonus_product": True,
+		"qua_cho": ct} for m, sl, ct in qua], sp) if qua else []
+	dau = max([int(so(x.get("id"))) for x in mua] or [0])
+	return tinh_tien(dict(o, items=mua + [dict(x, id=dau + i + 1) for i, x in enumerate(moi)]))
 
 
 def doi_the(tags, ten_the):
@@ -141,11 +169,12 @@ def the_gio_tu_moc(giao_vn):
 def tinh_tien(o):
 	"""Ghi lại các ô tổng của đơn từ dòng món và ô tiền. MỘT nơi tính."""
 	niem_yet = sum(so(x["variation_info"]["retail_price"]) * so(x["quantity"]) for x in o["items"])
-	giam = sum(so(x.get("total_discount")) for x in o["items"]) + so(o.get("total_discount"))
+	giam = sum(so(x.get("total_discount")) for x in o["items"]) + so(o.get("total_discount")) + so(o.get("giam_diem"))
 	phai_tra = max(0, niem_yet - giam + so(o.get("shipping_fee")) + so(o.get("surcharge")))
 	da_tra = max(so(o.get("tra_truoc")), sum(so(o.get(k)) for k in O_TIEN) + tu_ngan_hang(o))
 	o.update({"total_price": _tron(niem_yet), "total_price_after_sub_discount": _tron(phai_tra), "prepaid": _tron(da_tra),
-		"con_thu": _tron(max(0, phai_tra - da_tra))})
+		# Đơn tặng giữ nguyên giá để xuất hoá đơn, nhưng không thu khách đồng nào.
+		"con_thu": 0 if o.get("hang_tang") and da_tra <= 0.5 else _tron(max(0, phai_tra - da_tra))})
 	return o
 
 
@@ -169,6 +198,11 @@ def ap_than(o, than, sp, ten_the, giao_vn=None):
 	for k in ("account", "invoice_info_list", "bank_payments", "payment_purchase_histories"):
 		if k in than:
 			o[k] = than[k]
+	if "hang_tang" in than:
+		try:
+			o["hang_tang"] = hang_tang_don.sach(than["hang_tang"])
+		except ValueError as e:
+			raise LoiDon(str(e)) from None
 	if "shipping_address" in than:
 		sa = dict(o.get("shipping_address") or {}, **(than["shipping_address"] or {}))
 		moi = (than["shipping_address"] or {})
@@ -178,8 +212,10 @@ def ap_than(o, than, sp, ten_the, giao_vn=None):
 	if "items" in than:
 		# Món đã có trong đơn giữ giá, tên lúc lên đơn: bảng giá đổi hay món ngừng bán không đổi đơn cũ.
 		cu = {x["variation_id"]: {"ten": x["variation_info"]["name"], "gia": x["variation_info"]["retail_price"],
-			"anh": (x["variation_info"].get("images") or [""])[0]} for x in o.get("items") or []}
-		o["items"] = dong_mon(than["items"], dict(sp, **cu))
+			"anh": (x["variation_info"].get("images") or [""])[0]} for x in o.get("items") or [] if not x.get("qua_cho")}
+		mua, qua = giu_qua(than["items"], o.get("items"))
+		mua = dong_mon(mua, dict(sp, **cu))
+		o["items"] = mua + [dict(x, id=len(mua) + i + 1) for i, x in enumerate(qua)]
 	if not o.get("items"):
 		raise LoiDon("Đơn chưa có món nào.")
 	if "tags" in than:
@@ -199,6 +235,9 @@ def ap_than(o, than, sp, ten_the, giao_vn=None):
 		o["status"] = tt
 	o.setdefault("status", TT_MOI)
 	o["status_name"] = TEN_TT[o["status"]]
+	if (o.get("cu_pancake") or {}).get("ck_chot"):
+		# Người sửa bớt ô Chuyển khoản, hay sao kê cũ vừa về: phần giữ từ Pancake không thể lớn hơn ô đó.
+		o["cu_pancake"]["ck_chot"] = min(so(o["cu_pancake"]["ck_chot"]), so(o.get("transfer_money")))
 	return tinh_tien(o)
 
 
@@ -216,8 +255,20 @@ def thieu_gi(o, co_ngay):
 
 
 def hien(ma, o, tao_vn, sua_vn):
-	"""Đơn như API Pancake trả về cho các chỗ đang đọc."""
-	return dict(o, id=ma, display_id=ma, system_id=ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
+	"""Đơn như API Pancake trả về cho các chỗ đang đọc. Phần khách trả bằng điểm (diem_don_thuan) gộp vào total_discount: hoá đơn,
+	đơn đặt trước, đối soát đọc ô đó nên không chỗ nào sót; tien_diem chỉ để hiện riêng."""
+	cu = o.get("cu_pancake")
+	# Đơn lên từ hồi còn Pancake (chuyen_pancake.py): id vẫn là mã số cũ, mã khách cầm (WOO2749) và mã hệ thống giữ nguyên.
+	hai_ma = {"display_id": str(cu.get("ma_hien") or ma), "system_id": str(cu.get("ma_he") or ma)} if cu else {"display_id": ma, "system_id": ma}
+	if cu and cu.get("nguyen"):
+		# Đơn đã giao hay đã huỷ từ bên đó: trả đúng bản Pancake, không đóng dấu so_don_erp vì các ô tổng chưa tính lại.
+		return dict({k: v for k, v in o.items() if k != "cu_pancake"}, id=ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
+			con_thu=_tron(gia_pancake.con_phai_thu(o)), **hai_ma)
+	o = dict(o, tien_diem=_tron(o.get("giam_diem")), total_discount=_tron(so(o.get("total_discount")) + so(o.get("giam_diem"))))
+	o.pop("giam_diem", None)
+	if o.pop("cu_pancake", None):
+		o["pancake_chot"] = {"ck": so(cu.get("ck_chot")), "moc": str(cu.get("moc") or "")}  # ghi_ngan_hang đọc
+	return dict(o, id=ma, **hai_ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
 		so_don_erp=1, customer={"name": o.get("bill_full_name") or ""})
 
 
@@ -250,9 +301,38 @@ def ghi_ngan_hang(o, gd):
 	# Khoản đã ghi trước ở ô Chuyển khoản (Sales ghi tay, web ghi) nay sao kê báo về: chuyển sang phần sao
 	# kê chứ không cộng thêm. Khách chuyển thêm ngoài mã đơn thì Sales ghi lại tổng ở Ghi đã trả.
 	tay = so(o.get("transfer_money"))
-	if tay > 0 and them > 0:
-		ra["transfer_money"] = _tron(max(0, tay - them))
+	# Đơn cũ chép từ Pancake (v1350): phần "ck" trong ô Chuyển khoản là tiền Pancake đã nhận từ trước mốc "moc". Tiền chuyển SAU
+	# mốc là lần trả mới của khách, không trừ vào phần đó; chuyển trước mốc mà sao kê về muộn thì chính là khoản đó. Không đủ
+	# giờ để biết thì coi là khoản cũ (không cộng hai lần) và cua_don báo người soát.
+	chot = o.get("pancake_chot") or {}
+	them_cu = sum(max(0, moi[g["name"]] - so((o.get("bank_payments") or {}).get(g["name"]))) for g in gd
+		if g["name"] in moi and not sau_moc(g, chot.get("moc"))) if chot else 0
+	bo = min(tay, them_cu)
+	bo += min(max(0, tay - bo - max(0, so(chot.get("ck")) - bo)), them - them_cu)
+	if bo > 0:
+		ra["transfer_money"] = _tron(tay - bo)
 	return ra
+
+
+def sau_moc(g, moc):
+	"""Khách chuyển dòng sao kê này sau mốc (giờ của bản đơn Pancake mà ERP đã chép) hay không. None là không đủ giờ để biết.
+	gio: giờ giao dịch ngân hàng ghi, rỗng khi sao kê chỉ có ngày. ngay: ngày giao dịch. luc: lúc dòng vào ERP, chỉ chứng minh
+	được là KHÔNG muộn hơn lúc đó: sao kê về muộn không phải tiền mới."""
+	moc = str(moc or "")[:19]
+	if not moc:
+		return None
+	if g.get("gio"):
+		return str(g["gio"])[:19] > moc
+	if g.get("luc") and str(g["luc"])[:19] <= moc:
+		return False
+	ngay = str(g.get("ngay") or "")[:10]
+	return None if not ngay or ngay == moc[:10] else ngay > moc[:10]
+
+
+def can_soat(o, gd):
+	"""Khoản vừa về đơn cũ mà không biết là cọc cũ hay lần trả mới, trong khi đơn đang giữ tiền cọc từ Pancake."""
+	chot, co = o.get("pancake_chot") or {}, o.get("bank_payments") or {}
+	return so(chot.get("ck")) > 0 and any(g["name"] not in co and so(g["tien"]) > 0 and sau_moc(g, chot.get("moc")) is None for g in gd or [])
 
 
 def tu_ngan_hang(o):
@@ -271,9 +351,15 @@ def tach_duong(url, goc):
 	return ("don", m.group(1)) if m.group(1) and m.group(1) != "payment_qr" else (("ds", "") if not m.group(1) else ("", ""))
 
 
+def ma_so_trong(mo_ta):
+	"""Các đơn mang mã số (đơn cũ thời Pancake) ghi trong nội dung chuyển khoản, dạng S<shop>O<số đơn>T."""
+	return set(re.findall(r"S\d+O(\d+)T", str(mo_ta or ""), re.IGNORECASE))
+
+
 def nhieu_ma(mo_ta):
-	"""Nội dung chuyển khoản mang mã của hai đơn ERP trở lên: không biết chia cho đơn nào, người đối soát tay."""
-	return len({m.upper() for m in re.findall(r"(?<![0-9A-Za-z])" + RE_MA.pattern + r"(?![0-9A-Za-z])", str(mo_ta or ""), re.IGNORECASE)}) > 1
+	"""Nội dung chuyển khoản mang mã của hai đơn trở lên, mã VGB hay mã số: không biết chia cho đơn nào, người đối soát tay."""
+	vgb = {m.upper() for m in re.findall(r"(?<![0-9A-Za-z])" + RE_MA.pattern + r"(?![0-9A-Za-z])", str(mo_ta or ""), re.IGNORECASE)}
+	return len(vgb | ma_so_trong(mo_ta)) > 1
 
 
 def doi_chu(cau):

@@ -98,6 +98,23 @@ def _danh_sach():
 	la("đơn không chia nhận thiếu vẫn chờ tiền", g["_ly_do_treo"](ds[1], sepay), "chua_ve_tien")
 
 
+@ca("v1122 (anh Việt 27/12/2026): đơn Sales trống cách trả là máy chưa nhận ra tiền, tin báo không nói nhân viên chưa chọn")
+def _khong_do_loi_nhan_vien():
+	from vagabond import don_chua_ghi, ghi_so_dieu_kien as gsdk, hddt_bu
+
+	g = dict(ghi_so_dieu_kien=gsdk)
+	nap("ban_hang.py", "_ly_do_treo", g)
+	ma = g["_ly_do_treo"](D(vgb_pt_thanh_toan=None, custom_pancake_display_id="VGB2612E0001"), {})
+	la("lý do riêng", ma, "chua_thay_tien")
+	s = (GOC / "ban_hang.py").read_text(encoding="utf-8")
+	chu = re.search(r'LY_DO_TREO\["chua_thay_tien"\] = "([^"]+)"', s).group(1)
+	nhom = don_chua_ghi.chia([D(name="A%d" % i, ly_do=ma, hom_nay=1, grand_total=100000) for i in range(2)])
+	tin = don_chua_ghi.soan_tin_toi(nhom, {ma: chu})
+	dung("tin nói máy chưa nhận ra tiền", any("Máy chưa nhận ra tiền" in x for x in tin[1]))
+	dung("không còn câu đổ lỗi", not any("Chưa chọn" in x for x in tin[1]))
+	dung("nhịp rải vẫn bỏ qua như trước", hddt_bu.rai_bo_qua(ma) and hddt_bu.rai_bo_qua("chua_pt"))
+
+
 @ca("một nguồn: ban_hang.py và doi_soat_ck.py không còn chỗ nào tự so số ngân hàng nhận với grand_total; mọi chỗ đi qua _can_ck")
 def _mot_nguon():
 	for tep in ("ban_hang.py", "doi_soat_ck.py"):
@@ -136,11 +153,11 @@ def _pos_khong_hoi_tung_bill():
 		return []
 
 	fr = NS(get_all=get_all, throw=_nem, log_error=lambda *a, **k: None, get_traceback=lambda: "")
-	g = dict(frappe=fr, flt=lambda x: float(x or 0), _kiem_quyen_ban=lambda: None, _loc_diem_ban=lambda q: {},
+	g = dict(frappe=fr, flt=lambda x: float(x or 0), cua_tinh_tien=NS(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q), _kiem_quyen_ban=lambda: None, _loc_diem_ban=lambda q: {},
 		getdate=lambda x: x, nowdate=lambda: "2026-11-14", cfg=lambda: NS(pancake_shop_id="67355"),
 		_sepay_theo_ma_bill=lambda ma: ({}, []), _sepay_theo_don=lambda shop, ma: {"97492": {"nhan": 684000}},
 		_ma_trung_trong_ngay=lambda ngay, ma: set(), gan_khach_vao_dong=lambda ds: None, _gan_ly_do_treo=lambda ds: None,
-		pancake_nhip=NS(tinh_trang=lambda: {}), ghi_so_dieu_kien=NS(LY_DO={}))
+		_tam_tinh_ngay_truoc=lambda loc, ngay: [], pancake_nhip=NS(tinh_trang=lambda: {}), ghi_so_dieu_kien=NS(LY_DO={}))
 	ham = nap("ban_hang.py", "pos_ds_bill", g)
 	kho = types.ModuleType("vagabond.tru_kho_bu")
 	kho.gan_trang_thai = lambda ds: None
@@ -155,6 +172,7 @@ def _pos_khong_hoi_tung_bill():
 def _gan_ca_danh_sach():
 	s = (GOC / "ban_hang.py").read_text(encoding="utf-8")
 	la("không còn chỗ gắn cho danh sách đã lọc", re.findall(r"_gan_can_ck\(\[", s), [])
-	than = s.split("\ndef bao_dong_ghi_so(")[1].split("\ndef ")[0]
-	dung("chuông ghi sổ gắn trước vòng lặp", "_gan_can_ck(rows)" in than
-		and than.index("_gan_can_ck(rows)") < than.index("_ly_do_treo(r, sepay)"))
+	# v1183: chuông ghi sổ, tin 23:55 và màn đọc chung _quet_don_treo.
+	than = s.split("\ndef _quet_don_treo(")[1].split("\ndef ")[0]
+	dung("chuông ghi sổ gắn trước vòng lặp", "_gan_can_ck(ds)" in than
+		and than.index("_gan_can_ck(ds)") < than.index("_ly_do_treo(r, sepay)"))

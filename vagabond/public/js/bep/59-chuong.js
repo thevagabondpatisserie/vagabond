@@ -26,17 +26,38 @@ function chVeSo(kq) {
   o.style.display = n ? '' : 'none';
 }
 
+/* v1053: MỘT lời gọi cho cả số chuông và số ô Việc cần làm. Trước đây mở trang chủ là máy chủ dựng cả danh
+   sách việc hai lần (chuong.dem gọi lại đúng viec_can_lam.dem, đo 25/12/2026 mỗi lượt khoảng nửa giây).
+   `moi` = hỏi số mới, bỏ bản nhớ một phút; đang có lời gọi chờ thì dùng chung. */
+var CH_CHO = null;
+function vgbChuongHoi(moi) {
+  if (CH_CHO) return CH_CHO;
+  if (!moi && CH_SO.kq && Date.now() - CH_SO.luc < 60000) return Promise.resolve(CH_SO.kq);
+  CH_CHO = api('vagabond.chuong.dem', {}).then(function (kq) {
+    CH_CHO = null;
+    CH_SO = { luc: Date.now(), kq: kq };
+    chVeSo(kq);
+    pwaSoGoc((kq && kq.tong) || 0);
+    return kq;
+  }, function (e) { CH_CHO = null; throw e; });
+  return CH_CHO;
+}
+window.vgbChuongHoi = vgbChuongHoi;
+
+/* Quay lại app thì số ở góc biểu tượng phải theo kịp: vừa xử xong việc, hay vừa có tin đẩy tới.
+   Chỉ máy có lệnh đặt số mới hỏi, và không hỏi dày hơn một lần mỗi phút. */
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState !== 'visible' || !navigator.setAppBadge) return;
+  if (!S.user || S.user === 'Guest' || Date.now() - CH_SO.luc < 60000) return;
+  vgbChuongHoi(true).catch(function () { });
+});
+
 /* Gắn nút và đeo số. Hỏi máy chủ tối đa một lần mỗi phút; hỏng thì im lặng. */
 async function vgbGanChuong() {
   var nut = document.getElementById('vgbChuong');
   if (!nut) return;
   nut.onclick = function () { vgbGo('CHUONG'); };
-  if (CH_SO.kq && Date.now() - CH_SO.luc < 60000) { chVeSo(CH_SO.kq); return; }
-  try {
-    var kq = await api('vagabond.chuong.dem', {});
-    CH_SO = { luc: Date.now(), kq: kq };
-    chVeSo(kq);
-  } catch (e) { }
+  try { chVeSo(await vgbChuongHoi()); } catch (e) { }
 }
 window.vgbGanChuong = vgbGanChuong;
 
@@ -140,6 +161,7 @@ async function scrChuong() {
   try {
     await api('vagabond.chuong.da_xem', { den: kq.moc_moi || '' });
     CH_SO = { luc: Date.now(), kq: { tong: (dem && dem.viec) || 0, viec: (dem && dem.viec) || 0, tin: 0 } };
+    if (dem) pwaSoGoc(dem.viec || 0);
   } catch (e) { }
 }
 
@@ -183,8 +205,7 @@ function vdnLoc(dong, s) {
   var bd = typeof nsgBoDau === 'function' ? nsgBoDau : function (x) { return String(x || '').toLowerCase(); };
   var tu = bd(s.tim || '').trim().split(/\s+/).filter(Boolean);
   return (dong || []).filter(function (r) {
-    if (s.tt && r.chu !== s.tt) return false;
-    if (s.nhom && r.nhom !== s.nhom) return false;
+    if (!locKhop(s.tt, r.chu) || !locKhop(s.nhom, r.nhom)) return false;
     var c = bd([r.ten, r.phu, r.nhom, r.chu, r.ly_do, r.nguoi_xong].join(' '));
     return tu.every(function (t) { return c.indexOf(t) >= 0; });
   });
@@ -247,8 +268,8 @@ function vdnVe() {
     (dong.length > 4 ? '<input class="nt" id="vdnTim" type="search" placeholder="Tìm tên việc, người, phiếu" value="' + h(VDN.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' : '') +
     /* Không xem được việc nào: hai hàng lọc không có gì để lọc, chỉ giữ hàng Phạm vi để mở màn của mình. */
     (dong.length ? locGon([
-      { ten: 'Trạng thái', html: ccHang(c1) },
-      { ten: { dc: 'Kho nhận', hs: 'Bộ phận' }[kq.loai] || 'Điểm làm', html: ccHang(c2) }]) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
+      { ten: 'Trạng thái', tap: VDN.tt, html: ccHang(c1) },
+      { ten: { dc: 'Kho nhận', hs: 'Bộ phận' }[kq.loai] || 'Điểm làm', tap: VDN.nhom, html: ccHang(c2) }]) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
     (+kq.an ? '<div style="font-size:13px;color:#93370d;line-height:1.5">' + h(kq.an + ' việc trong tin không thuộc phạm vi của bạn nên không hiện.') + '</div>' : '') + '</div>';
   var k = frame('Việc được nhắc', dau + '<div id="vdnDs">' + vdnDsHtml() + '</div><div style="height:20px"></div>');
   var o = k.querySelector('#vdnTim');
@@ -526,8 +547,8 @@ function zrLoc(rows, loc, hn, bo) {
   loc = loc || {};
   return (rows || []).filter(function (r) {
     if (loc.tim && !vgbKhop([r.ten, r.phong_ban], loc.tim)) return false;
-    if (bo !== 'tt' && loc.tt && r.tt !== loc.tt) return false;
-    if (bo !== 'bp' && loc.bp && (r.bo_phan || []).indexOf(loc.bp) < 0) return false;
+    if (bo !== 'tt' && !locKhop(loc.tt, r.tt)) return false;
+    if (bo !== 'bp' && !locQua(loc.bp, function (k) { return (r.bo_phan || []).indexOf(k) >= 0; })) return false;
     if (bo !== 'ngay' && loc.ngay) {
       var c = zrCachNgay(r.luc_noi, hn);
       if (c == null || c >= +loc.ngay || c < 0) return false;
@@ -630,9 +651,9 @@ function zrDsVe() {
   var chua = rows.filter(function (r) { return r.tt === 'chua' && (r.bo_phan || []).length; }).length;
   var tim = '<div style="margin:0 12px 8px"><input class="nt" id="zr_tim" type="search" style="height:46px" placeholder="Tìm theo tên, phòng ban" value="' + h(loc.tim || '') + '" aria-label="Tìm nhân viên"></div>';
   var loc3 = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + locGon([
-      { ten: 'Trạng thái', html: hang(hTt) },
-      { ten: 'Bộ phận', html: hang(hBp) },
-      { ten: 'Nối trong', html: hang(hNg) }]) + '</div>';
+      { ten: 'Trạng thái', tap: loc.tt || '', html: hang(hTt) },
+      { ten: 'Bộ phận', tap: loc.bp || '', html: hang(hBp) },
+      { ten: 'Nối trong', ngay: 1, html: hang(hNg) }]) + '</div>';
   var dong;
   if (!rows.length) dong = '<div class="emp"><div class="e1">👥</div><div>Chưa có tài khoản nhân viên nào đang bật.</div></div>';
   else if (!ds.length) dong = '<div class="emp"><div class="e1">🔎</div><div>Không có ai khớp bộ lọc.</div><button type="button" class="btn gh" data-zrbo="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Bỏ lọc</button></div>';
@@ -652,8 +673,7 @@ function zrDsVe() {
   var k = frame('Ai đã nhận tin Zalo', html, chua ? { footer: '<button type="button" class="btn" data-zrnhac="1" style="margin:0;min-height:48px">Nhắc ' + chua + ' người chưa nối</button>' } : null);
   var o = k.querySelector('#zr_tim');
   if (o) o.oninput = function () {
-    zrLocS.tim = o.value; var vt = o.selectionStart; zrDsVe();
-    var o2 = document.querySelector('#zr_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+    zrLocS.tim = o.value; zrDsVe();
   };
   zrGan(k, zrDsBam);
 }

@@ -107,6 +107,9 @@ class He(object):
 				return [Doi(r) for r in he.nhap]
 			if dt == "Customer":
 				return [Doi(name=h.customer, customer_name="Ms.Dung") for h in he.hd]
+			if dt == "File":
+				t = he.tep.get(f.get("file_url"))
+				return [t] if t else []
 			return []
 
 		def get_value(dt, ten, fields=None, as_dict=False, **k):
@@ -577,7 +580,7 @@ def _he_sepay(lap):
 	th.dat(cn, "_giu_gd", lambda d, ds: "\n".join(ds))
 	th.dat(cn, "_sepay_cn", lambda ma: {"nhan": 13000000.0, "so_gd": 1, "gd": ["BT-S"]})
 	th.dat(cn, "_gui_thu_da_nhan", lambda d, **k: nk.append(("gui_thu",)) or (True, "x@y"))
-	th.dat(cn, "xem_phieu", lambda name: {})
+	th.dat(cn, "_doc_xem_phieu", lambda name: {})
 	th.dat(tt, "xep_gui_thu", lambda ds: nk.append(("xep_thu", tuple(ds))))
 	th.dat(tt, "lap_phieu_thu_theo_gd", lambda cac_si, g, so, gc="", **k: lap(nk, cac_si, g, so, k))
 	from vagabond.khung.kiem_thu.thu_cong_no_571 import _cua_bo_gia, GD
@@ -694,7 +697,7 @@ def _():
 	gui = []
 	con_no = {"v": ["HD-1"]}
 	th = Thay()
-	th.dat(fr, "get_all", lambda dt, filters=None, **k: list(con_no["v"]) if dt == "Sales Invoice" else [])
+	th.dat(fr, "get_all", lambda dt, filters=None, **k: [Doi(name=x, outstanding_amount=1.0) for x in con_no["v"]] if dt == "Sales Invoice" else [])
 	th.dat(cn, "_gui_thu_da_nhan", lambda d, **k: gui.append(d.name) or (True, "x@y"))
 	try:
 		d = Doi(name="P", trang_thai="Da thu du", email_da_gui=0, dong=[Doi(hoa_don="HD-1"), Doi(hoa_don="HD-2")])
@@ -765,7 +768,7 @@ def _():
 		tong_tien=2.0, da_thu=2.0, trang_thai="Da thu du", ghi_chu="", ma_gd="BT-1",
 		dong=[Doi(hoa_don="HD-1", ngay="", nguon="", so_tien=1.0), Doi(hoa_don="HD-2", ngay="", nguon="", so_tien=1.0)])
 	th.dat(fr, "get_doc", lambda *a, **k: doc)
-	th.dat(fr, "get_all", lambda dt, filters=None, **k: list(con_no["v"]) if dt == "Sales Invoice" else [])
+	th.dat(fr, "get_all", lambda dt, filters=None, **k: [Doi(name=x, outstanding_amount=1.0) for x in con_no["v"]] if dt == "Sales Invoice" else [])
 	for ten, gt in (("_kiem_quyen_ban", lambda: None), ("_sepay_cn", lambda ma: {}), ("_da_nhan_phieu", lambda d, s: 2.0),
 			("_hd_chua_co_phieu_thu", lambda ds: set()), ("_cac_khach_phieu", lambda d: []), ("_so_hd_gtgt", lambda hd: ""),
 			("_phieu_thu_cua_phieu", lambda t, ds: []), ("_la_ke_toan", lambda: False)):
@@ -900,7 +903,7 @@ def _():
 	th.dat(cn, "_thu_da_nhan_html", lambda d, ds: "thu")
 	th.dat(fr, "sendmail", lambda **k: gui.append(k["recipients"]))
 	th.dat(fr, "get_doc", lambda *a, **k: doc)
-	th.dat(fr, "get_all", lambda dt, filters=None, **k: list(con_no["v"]) if dt == "Sales Invoice" else [])
+	th.dat(fr, "get_all", lambda dt, filters=None, **k: [Doi(name=x, outstanding_amount=1.0) for x in con_no["v"]] if dt == "Sales Invoice" else [])
 	try:
 		e = _bat(lambda: cn.gui_thu_da_nhan("P"))
 		dung("chặn và nói lý do: %s" % e, e is not None and "còn 2 hoá đơn chưa hết nợ" in str(e))

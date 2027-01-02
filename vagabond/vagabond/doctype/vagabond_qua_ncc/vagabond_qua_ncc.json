@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-25 23:40:00.000000",
+ "description": "Quà đăng nhập Cổng nhà cung cấp lần đầu (v1060). Mỗi mã số thuế một mã, khoá duy nhất theo chương trình và mã số thuế.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "ctkm",
+  "ncc",
+  "voucher",
+  "email",
+  "luc"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá chương trình và mã số thuế",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "ctkm",
+   "fieldtype": "Link",
+   "label": "Chương trình",
+   "options": "Vagabond CTKM",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ncc",
+   "fieldtype": "Link",
+   "label": "Nhà cung cấp",
+   "options": "Supplier",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "voucher",
+   "fieldtype": "Data",
+   "label": "Mã quà",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email đăng nhập"
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Phát lúc",
+   "in_list_view": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-25 23:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Qua NCC",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

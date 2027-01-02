@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {ND} from '../../../public/web_vue/kho/chu.js';
-import {SI, datMoiTruong, khoiDong, dsNgay, tamTinh} from '../../../public/web_vue/si/kho-si.js';
+import {SI, PHUONG, datMoiTruong, khoiDong, dsNgay, tamTinh, napToi, thoat, moLaiTrang} from '../../../public/web_vue/si/kho-si.js';
 import {TrangSi} from '../../../public/web_vue/si/app.js';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
@@ -27,6 +27,10 @@ function cay(v) {
   if (v == null || v === false) return null;
   if (Array.isArray(v)) return v.map(cay).filter(Boolean);
   if (typeof v !== 'object') return String(v);
+  /* v1188: ô Phường giao và chân trang là thành phần của trang đặt bánh (có ca riêng), ở đây chỉ giữ tên và props;
+     hàng ngày vẽ thật các nút nằm trong. */
+  if (['OPhuong', 'ChanTrang'].includes(v.type.name)) return {the: v.type.name, props: v.props || {}, con: []};
+  if (v.type.name === 'RailCuon') return {the: 'RailCuon', props: v.props || {}, con: cay(v.children.default())};
   if (typeof v.type === 'object' && v.type.render) return cay(v.type.render.call(Object.assign({}, v.props || {})));
   const con = typeof v.children === 'string' ? [v.children] : cay(v.children || []);
   return {the: typeof v.type === 'string' ? v.type : '', props: v.props || {}, con};
@@ -54,7 +58,7 @@ datMoiTruong({
   doc: async p => { VET.push([p, null]); const f = TRA[p]; return typeof f === 'function' ? f() : f; }
 });
 
-const TOI = () => ({ok: 1, ten: 'Café Lá Me', cuoi_ky: 1, ky_no: 15, hom_nay: '2026-11-02', ngay_som: '2026-11-05', so_ngay: 3,
+const TOI = () => ({giao: {dia_chi: '12 Đường Thử, Phường Mẫu', nguoi_nhan: 'Quầy bar', sdt_nhan: '0900000111'}, ok: 1, ten: 'Café Lá Me', cuoi_ky: 1, ky_no: 15, hom_nay: '2026-11-02', ngay_som: '2026-11-05', so_ngay: 3,
   mon: [{ma: 'BANU00001', ten: 'Croissant bơ', gia: 28000, anh: '/files/cr.jpg', dvt: 'Cái', nhom: 'Bánh mì'},
     {ma: 'BANU00002', ten: 'Pain au chocolat', gia: 32000, anh: '', dvt: 'Cái', nhom: 'Bánh mì'}],
   sap_giao: [{ma: 'BSI26100007', ngay: '2026-11-03', so_cai: 50, nhan: 'Chờ giao', tong: 1500000, trang_thai: 'cho_giao'}],
@@ -63,15 +67,17 @@ const TOI = () => ({ok: 1, ten: 'Café Lá Me', cuoi_ky: 1, ky_no: 15, hom_nay: 
   no: {tong: 6194880, han_gan: '2026-11-10', so_qua_han: 0, dong: [
     {hoa_don: 'HDB-1', ngay: '2026-10-26', tien: 2064960, han: '2026-11-10'}, {hoa_don: 'HDB-2', ngay: '2026-10-29', tien: 2064960, han: '2026-11-13'}]}});
 
+const PH = [{ma: 'M1', ten: 'Phường Mẫu', quan_cu: 'Quận 1', cu: ['Phường Cũ'], loai: ''}, {ma: 'M2', ten: 'Phường Hai', quan_cu: 'Quận 3', cu: [], loai: 'mot_phan'}];
 async function moi(toi) {
   VET = []; HEN = [];
   ND.nhan = {}; ND.daTai = true; ND.xemThu = false;
-  Object.assign(SI, {man: 'cho', otp: 1, toi: null, ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '', kq: null,
-    trangThai: '', lanHoi: 0, henHoi: null, qrNo: null, dangQr: false, loiQr: '', dangQrDon: '', loiQrDon: ''});
+  Object.assign(SI.oPh, {phuong: '', phTim: '', phMo: false, goc: null}); SI.cauHinh = {};
+  Object.assign(SI, {giao: {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''}, man: 'cho', otp: 1, toi: null, ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '', kq: null,
+    phi: {khoa: '', so: null, dang: false}, trangThai: '', lanHoi: 0, henHoi: null, qrNo: null, dangQr: false, loiQr: '', dangQrDon: '', loiQrDon: ''});
   SI.dk = {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', xong_nc: '', loi: '', maLan: ''};
   SI.the = 'dk';
   SI.dn = {mo: false, sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0};
-  TRA = {'vagabond.banh_si.san_sang': {otp: 1, so_ngay: 3}, 'vagabond.banh_si.toi': toi || {ok: 0, ly_do: 'chua_dang_nhap'}};
+  TRA = {'vagabond.don_web.cau_hinh_web': {phuong: PH}, 'vagabond.banh_si.san_sang': {otp: 1, so_ngay: 3}, 'vagabond.banh_si.toi': toi || {ok: 0, ly_do: 'chua_dang_nhap'}};
   await khoiDong();
 }
 
@@ -85,8 +91,8 @@ await ca('người ngoài (v722 phương án H, v769): KHÔNG hiện giá, khôn
   la('không thanh đầu trang khi chưa đăng nhập', tim(c, x => x.the === 'header').length, 0);
   la('nút gạt', tim(c, co('data-si-the')).map(n => [n.props['data-si-the'], chu(n), n.props['aria-selected']]),
     [['dn', 'Đã có tài khoản', 'false'], ['dk', 'Quán mới đăng ký', 'true']]);
-  la('bốn lý do', tim(tim(c, x => x.the === 'ol'), x => x.the === 'li').map(chu), ['01Bánh chất lượng với tiêu chuẩn khắt khe', '02Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới',
-    '03Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng', '04Thời gian giao bánh linh hoạt']);
+  la('bốn lý do', tim(tim(c, x => x.the === 'ol'), x => x.the === 'li').map(n => chu(n).replace(/\u00a0/g, ' ')), ['01Bánh chất lượng với tiêu chuẩn khắt khe', '02Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới',
+    '03Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng', '04Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra']);
   la('bốn ô loại hình có biểu tượng', tim(c, co('data-si-loai')).map(n => [n.props['data-si-loai'], tim(n, x => x.the === 'svg').length]),
     [['cafe', 1], ['khach_san', 1], ['nha_hang', 1], ['khac', 1]]);
   dung('không mời gọi điện', !/[Gg]ọi Sales|gọi lại|tel:/.test(chu(c)));
@@ -138,10 +144,14 @@ await ca('đăng nhập: số chưa mở đặt sỉ thì báo đăng ký; đún
   la('ngày chọn sẵn là ngày sớm nhất', SI.ngay, '2026-11-05');
 });
 
-await ca('ngày giao: sáu chip từ ngày sớm nhất (đặt + 3), ô ngày khác có min đúng', async () => {
+await ca('v1188 ngày giao: hàng ngày cuộn ngang của màn Đặt bánh trước, hai tuần từ ngày sớm nhất, chữ Thứ 5 và 05/11, ô ngày khác có min đúng', async () => {
   await moi(TOI());
-  la('chip', tim(ve(), co('data-si-ngay')).map(n => n.props['data-si-ngay']), dsNgay('2026-11-05'));
-  la('ngày đầu', dsNgay('2026-11-05')[0], '2026-11-05');
+  const rail = mot(ve(), n => n.the === 'RailCuon', 'hàng ngày'), o = tim(rail, co('data-si-ngay'));
+  la('nút cùng kiểu .day', o.map(n => String(n.props.class).split(' ')[0]).filter(x => x !== 'day'), []);
+  la('ngày', o.map(n => n.props['data-si-ngay']), dsNgay('2026-11-05', '2026-11-02').map(d => d.iso));
+  la('số ngày, chữ hai ngày đầu, qua tuần', [o.length, chu(o[0]), chu(o[1]), chu(o[3])], [14, 'Thứ 505/11', 'Thứ 606/11', 'Chủ nhật08/11']);
+  la('ngày mai', dsNgay('2026-12-31', '2026-12-30', 2).map(d => d.ten + ' ' + d.ngay), ['Ngày mai 31/12', 'Thứ 6 01/01']);
+  la('chỉ ngày sớm nhất sáng', o.filter(n => /\bon\b/.test(n.props.class)).map(n => n.props['data-si-ngay']), ['2026-11-05']);
   la('min ô ngày', tim(ve(), x => x.props.name === 'si_ngay')[0].props.min, '2026-11-05');
   mot(ve(), co('data-si-ngay', '2026-11-07'), 'chip').props.onClick();
   la('đổi ngày', SI.ngay, '2026-11-07');
@@ -175,7 +185,7 @@ await ca('gửi đơn công nợ: gói chỉ có mã và số lượng (không g
   mot(ve(), co('data-si-gui'), 'nút gửi').props.onClick();
   await cho(); await cho();
   const g = VET.filter(v => v[0] === 'vagabond.banh_si.dat')[0][1];
-  la('gói', g, {ma_lan_gui: '123e4567-e89b-42d3-a456-426614174000', du_lieu: {ngay: '2026-11-05', ghi_chu: '', dong: [{ma: 'BANU00001', sl: 30}]}});
+  la('gói', g, {ma_lan_gui: '123e4567-e89b-42d3-a456-426614174000', du_lieu: {ngay: '2026-11-05', ghi_chu: '', giao: {dia_chi: '12 Đường Thử, Phường Mẫu', nguoi_nhan: 'Quầy bar', sdt_nhan: '0900000111'}, dong: [{ma: 'BANU00001', sl: 30}]}});
   la('màn xong', SI.man, 'xong');
   dung('VAT máy chủ', chu(mot(ve(), co('data-si-vat'), 'vat')).includes('62.222'));
   la('không hẹn hỏi trạng thái', HEN.length, 0);
@@ -421,6 +431,212 @@ await ca('v769 ảnh Marketing tải ở Biên tập web: hai ảnh hiện kèm 
   const k = mot(c, co('data-si-anh'), 'khối ảnh');
   la('một ảnh hợp lệ', [k.props['data-si-anh'], k.props.class, tim(k, x => x.the === 'img').map(n => n.props.src)], ['1', 'si-anh-mo mot', ['/files/web-3c4d.webp']]);
   ND.nhan = {};
+});
+
+await ca('v1102 nơi giao: tự điền từ sổ của quán; để trống, số sai thì chặn ở máy khách; chữ đang gõ không bị ghi đè; đăng xuất thì xoá', async () => {
+  const toi = TOI(); toi.giao = {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''};
+  await moi(toi);
+  const o = n => tim(ve(), x => x.props.name === n)[0], soDat = () => VET.filter(v => v[0] === 'vagabond.banh_si.dat').length;
+  mot(ve(), co('data-si-sl', 'BANU00001'), 'ô').props.onInput({target: {value: '5'}});
+  const gui = async () => { mot(ve(), co('data-si-gui'), 'nút').props.onClick(); await cho(); await cho(); };
+  await gui();
+  dung('đòi địa chỉ', SI.loi.includes('Quý khách vui lòng điền địa chỉ giao'));
+  o('si_dia_chi').props.onInput({target: {value: '34 Đường Mới'}});
+  la('gõ là xoá câu lỗi', SI.loi, '');
+  o('si_sdt_nhan').props.onInput({target: {value: '123'}});
+  await gui();
+  dung('số sai', SI.loi.includes('chưa đúng'));
+  la('chưa gửi', soDat(), 0);
+  o('si_sdt_nhan').props.onInput({target: {value: '+84 900 000 111'}});
+  TRA['vagabond.banh_si.toi'] = TOI();
+  await napToi();
+  la('chữ đang gõ còn nguyên', SI.giao.dia_chi, '34 Đường Mới');
+  TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110009', trang_thai: 'cho_giao', dong: []};
+  await gui();
+  la('gửi kèm nơi giao', VET.filter(v => v[0] === 'vagabond.banh_si.dat')[0][1].du_lieu.giao, {dia_chi: '34 Đường Mới', nguoi_nhan: '', sdt_nhan: '+84 900 000 111'});
+  await thoat();
+  la('quán khác đăng nhập cùng máy không thấy địa chỉ cũ', SI.giao, {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''});
+});
+
+await ca('v1188 nơi giao tách phường: địa chỉ đã lưu điền hai ô, không sửa thì gửi lại nguyên văn; đổi phường thì gửi mã phường; bấm nút chỉ còn Gửi đơn', async () => {
+  const toi = TOI(); toi.giao = {dia_chi: '12 Đường Thử, Phường Mẫu, TP. Hồ Chí Minh', duong: '12 Đường Thử', phuong_ma: 'M1', nguoi_nhan: '', sdt_nhan: ''};
+  await moi(toi); await cho();
+  const o = n => tim(ve(), x => x.props.name === n)[0], giao = () => VET.filter(v => v[0] === 'vagabond.banh_si.dat').pop()[1].du_lieu.giao;
+  la('hai ô', [SI.giao.dia_chi, PHUONG.theoPhuong.value.chu], ['12 Đường Thử', 'Phường Mẫu · Quận 1 cũ']);
+  la('ô Phường giao của màn Thông tin đơn hàng', mot(ve(), n => n.the === 'OPhuong', 'ô phường').props.coBang, true);
+  la('nút', chu(mot(ve(), co('data-si-gui'), 'nút')), 'Gửi đơn');
+  const gui = async () => { SI.man = 'dat'; mot(ve(), co('data-si-sl', 'BANU00001'), 'ô').props.onInput({target: {value: '5'}}); mot(ve(), co('data-si-gui'), 'nút').props.onClick(); await cho(); await cho(); };
+  TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110010', trang_thai: 'cho_giao', dong: []};
+  await gui();
+  la('nguyên văn', giao(), {dia_chi: '12 Đường Thử, Phường Mẫu, TP. Hồ Chí Minh', nguoi_nhan: '', sdt_nhan: ''});
+  PHUONG.moPhuong(); PHUONG.goPhuong('hai'); la('gõ không dấu, không báo phí', PHUONG.goiYPhuong.value.map(p => [p.ten, p.ngoai]), [['Phường Hai', false]]);
+  PHUONG.chonPhuong('M2'); await gui();
+  la('đổi phường', giao(), {dia_chi: '12 Đường Thử', phuong: 'M2', nguoi_nhan: '', sdt_nhan: ''});
+  SI.man = 'dat'; o('si_dia_chi').props.onInput({target: {value: '5 D2'}}); await gui();
+  la('số nhà, tên đường ngắn vẫn gửi được khi đã chọn phường', giao().dia_chi, '5 D2');
+  await thoat();
+  la('đăng xuất thì xoá phường', [SI.oPh.phuong, SI.oPh.goc], ['', null]);
+});
+
+await ca('v1188 địa chỉ cũ không tách được phường: giữ nguyên cả dòng, gửi lại đúng dòng đó; bảng phường tải hỏng thì ô Phường giao ẩn, vẫn đặt được', async () => {
+  const toi = TOI(); toi.giao = {dia_chi: '5 Đường Cũ, Phường 5, Quận 7', duong: '5 Đường Cũ, Phường 5, Quận 7', phuong_ma: '', nguoi_nhan: '', sdt_nhan: ''};
+  await moi(toi);
+  SI.cauHinh = {};
+  la('giữ nguyên', [SI.giao.dia_chi, SI.oPh.phuong], ['5 Đường Cũ, Phường 5, Quận 7', '']);
+  la('ô phường ẩn', mot(ve(), n => n.the === 'OPhuong', 'ô phường').props.coBang, false);
+  mot(ve(), co('data-si-sl', 'BANU00001'), 'ô').props.onInput({target: {value: '5'}});
+  TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110011', trang_thai: 'cho_giao', dong: []};
+  mot(ve(), co('data-si-gui'), 'nút').props.onClick(); await cho(); await cho();
+  la('gửi', VET.filter(v => v[0] === 'vagabond.banh_si.dat')[0][1].du_lieu.giao.dia_chi, '5 Đường Cũ, Phường 5, Quận 7');
+});
+
+const PHI = 'vagabond.si_phi_giao.bao_phi';
+const oPhi = () => { const n = tim(ve(), co('data-si-phi')); return n.length ? [n[0].props['data-si-phi'], chu(n[0])] : null; };
+const tam = () => chu(mot(ve(), co('data-si-tam'), 'tạm tính'));
+async function chayHen() { await cho(); for (const h of HEN.filter(x => x.ms === 700 && !x.huy && !x.xong)) { h.xong = true; await h.f(); } await cho(); }
+const goSl = v => mot(ve(), co('data-si-sl', 'BANU00001'), 'ô số').props.onInput({target: {value: String(v)}});
+const bamGui = async () => { mot(ve(), co('data-si-gui'), 'gửi').props.onClick(); await cho(); await cho(); await cho(); };
+
+await ca('v1255 phí giao: dưới 3 triệu cộng phí vào tạm tính và nói còn thiếu bao nhiêu; đủ đúng 3 triệu là miễn phí, không hỏi hãng', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000, mon: [{ma: 'BANU00001', ten: 'Croissant bơ', gia: 30000, anh: '', dvt: 'Cái', nhom: 'Bánh mì'}]}));
+  TRA[PHI] = {ok: 1, phi: 45000};
+  la('chưa chọn món: chưa có dòng phí, có câu điều khoản', [oPhi(), chu(mot(ve(), co('data-si-dieu-khoan'), 'điều khoản'))], [null, 'Đơn từ 3.000.000 đ được miễn phí giao hàng. Đơn dưới mức này tính phí giao theo quãng đường.']);
+  goSl(99);
+  la('đang tính', oPhi(), ['dang', 'Phí giaoĐang tính...']);
+  await chayHen();
+  la('hỏi đúng nơi giao, ngày', VET.filter(v => v[0] === PHI).map(v => v[1]), [{giao: {dia_chi: '12 Đường Thử, Phường Mẫu', nguoi_nhan: 'Quầy bar', sdt_nhan: '0900000111'}, ngay: '2026-11-05'}]);
+  la('có phí', [oPhi(), tam()], [['co_phi', 'Phí giao45.000 đ'], '3.015.000 đ']);
+  la('còn thiếu', chu(mot(ve(), co('data-si-dieu-khoan'), 'điều khoản')), 'Đặt thêm 30.000 đ để được miễn phí giao hàng (đơn từ 3.000.000 đ).');
+  goSl(50); await chayHen();
+  la('đổi số lượng không hỏi lại hãng', [VET.filter(v => v[0] === PHI).length, tam()], [1, '1.545.000 đ']);
+  goSl(100); await chayHen();
+  la('đủ đúng 3 triệu', [oPhi(), tam(), tim(ve(), co('data-si-dieu-khoan')).length, VET.filter(v => v[0] === PHI).length], [['mien_phi', 'Phí giaoMiễn phí'], '3.000.000 đ', 0, 1]);
+});
+
+await ca('v1255 mức miễn phí tăng lúc quán đang mở trang: báo phí rồi trang thôi hiện Miễn phí, bấm lại thì gửi đúng phí (Codex PR 1308)', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000, mon: [{ma: 'BANU00001', ten: 'Croissant bơ', gia: 35000, anh: '', dvt: 'Cái', nhom: 'Bánh mì'}]}));
+  goSl(100); await chayHen();
+  la('đang miễn phí', oPhi()[0], 'mien_phi');
+  TRA['vagabond.banh_si.dat'] = {ok: 0, ly_do: 'phi_doi', phi: 45000, nguong: 4000000};
+  await bamGui();
+  la('hiện phí theo mức mới', [oPhi(), tam()], [['co_phi', 'Phí giao45.000 đ'], '3.545.000 đ']);
+  await bamGui();
+  la('lần đầu trống, lần sau đúng phí', VET.filter(v => v[0] === 'vagabond.banh_si.dat').map(v => v[1].du_lieu.phi_giao), [null, 45000]);
+});
+
+await ca('v1255 gửi đơn kèm số phí đang thấy; máy chủ tính ra số khác thì chưa có đơn, trang hiện số mới, bấm lại cùng mã lần gửi', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
+  TRA[PHI] = {ok: 1, phi: 45000};
+  goSl(10); await chayHen();
+  TRA['vagabond.banh_si.dat'] = {ok: 0, ly_do: 'phi_doi', phi: 52000};
+  await bamGui();
+  la('ở lại màn đặt, hiện số mới', [SI.man, oPhi(), tam()], ['dat', ['co_phi', 'Phí giao52.000 đ'], '332.000 đ']);
+  dung('nói rõ', chu(mot(ve(), co('data-si-loi'), 'lỗi')).includes('52.000 đ'));
+  TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110001', ngay: '2026-11-05', trang_thai: 'cho_giao', tra_truoc: 0, tong: 332000, chua_vat: 307407, vat: 24593, phi_giao: 52000, phi_tt: 'co_phi', dong: [{ma: 'BANU00001', ten: 'Croissant bơ', sl: 10, tien: 280000}]};
+  await bamGui();
+  const g = VET.filter(v => v[0] === 'vagabond.banh_si.dat').map(v => v[1]);
+  la('hai lần gửi', g.map(x => [x.du_lieu.phi_giao, x.ma_lan_gui]), [[45000, g[0].ma_lan_gui], [52000, g[0].ma_lan_gui]]);
+  la('màn kết quả có dòng phí', chu(mot(ve(), co('data-si-kq-phi'), 'phí')), 'Phí giao52.000 đ');
+  dung('nhãn chưa VAT nói gồm phí', chu(ve()).includes('Tiền hàng và phí giao chưa VAT'));
+});
+
+await ca('v1255 bấm gửi khi phí chưa hiện: chờ phí, cho quán xem rồi mới gửi; hãng không báo được thì gửi luôn, ghi Sales báo phí', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
+  TRA[PHI] = {ok: 1, phi: 45000}; TRA['vagabond.banh_si.dat'] = {ok: 0};
+  goSl(10); await bamGui();
+  la('chưa gửi', [VET.filter(v => v[0] === 'vagabond.banh_si.dat').length, oPhi()[0]], [0, 'co_phi']);
+  dung('mời xem lại tổng', SI.loi.includes('45.000 đ'));
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
+  TRA[PHI] = () => { throw new Error('mất mạng'); }; TRA['vagabond.banh_si.dat'] = {ok: 0};
+  goSl(10); await bamGui();
+  la('vẫn gửi, phí rỗng', VET.filter(v => v[0] === 'vagabond.banh_si.dat').map(v => v[1].du_lieu.phi_giao), [null]);
+  la('chữ', oPhi(), ['chua_ro', 'Phí giaoSales báo phí sau']);
+});
+
+await ca('v1256 Codex #1292: Sales đổi phí khi quán đang mở màn kết quả: tổng, phí, mã QR theo số mới; số không đổi thì không mở lại đơn; đã sang đơn khác thì không đè', async () => {
+  const DON = (tong, phi, tt) => ({ok: 1, ma: 'BSI26120009', ngay: '2026-11-05', trang_thai: 'cho_tt', tra_truoc: 1, tong, con_lai: tong, chua_vat: 75000, vat: 6000, phi_tt: tt, phi_giao: phi,
+    dong: [{ma: 'BANU00001', ten: 'Croissant bơ', sl: 3, tien: 81000}], qr: {ngan_hang: 'MB', stk: '0', ten_tk: 'THU', so_tien: tong, noi_dung: 'BSI26120009', anh: ''}});
+  const TT = 'vagabond.banh_si.trang_thai_don', QR = 'vagabond.banh_si.qr_don';
+  const so = () => { const c = ve(); return [chu(mot(c, co('data-si-qr-tien'), 'qr')), chu(mot(c, co('data-si-kq-tong'), 'tổng')), mot(c, co('data-si-kq-phi'), 'phí').props['data-si-kq-phi']]; };
+  await moi(Object.assign(TOI(), {cuoi_ky: 0, no: null, phi_nguong: 3000000}));
+  TRA[PHI] = () => { throw new Error('mất mạng'); }; TRA['vagabond.banh_si.dat'] = DON(81000, 0, 'chua_ro');
+  goSl(3); await bamGui(); await cho();
+  la('lúc đặt', so(), ['81.000 đ', '81.000 đ', 'chua_ro']);
+  const hen = () => HEN.filter(x => x.ms === 8000);
+  TRA[TT] = {trang_thai: 'cho_tt', con_lai: 81000, tong: 81000, phi_tt: 'chua_ro'};
+  await hen().pop().f();
+  la('không đổi thì không mở lại', VET.filter(v => v[0] === QR).length, 0);
+  TRA[TT] = {trang_thai: 'cho_tt', con_lai: 126000, tong: 126000, phi_tt: 'co_phi'}; TRA[QR] = DON(126000, 45000, 'co_phi');
+  await hen().pop().f();
+  la('số mới', so(), ['126.000 đ', '126.000 đ', 'co_phi']);
+  la('vẫn hỏi tiếp', hen().length, 3);
+  SI.lanHoi = 90; TRA[TT] = {trang_thai: 'cho_tt', con_lai: 141000, tong: 141000, phi_tt: 'co_phi'}; TRA[QR] = DON(141000, 60000, 'co_phi');
+  await moLaiTrang();
+  la('quay lại trang sau khi hết lượt hỏi', so()[0], '141.000 đ');
+  TRA[TT] = {trang_thai: 'cho_tt', con_lai: 150000, tong: 150000, phi_tt: 'co_phi'};
+  let moQr; TRA[QR] = () => new Promise((ok, hong) => { moQr = {ok, hong}; });
+  const an = () => { const c = ve(); return [tim(c, co('data-si-qr-tien')).length, tim(c, co('data-si-kq-tong')).length, tim(c, co('data-si-cap-nhat')).length, chu(c).includes('141.000')]; };
+  const cho3 = hen().pop().f(); await cho();
+  la('đang lấy mã mới: ẩn mã và số cũ', an(), [0, 0, 1, false]);
+  moQr.hong(new Error('mất mạng')); await cho3;
+  la('lấy mã hỏng: vẫn ẩn, có nút Cập nhật lại', an(), [0, 0, 1, false]);
+  TRA[TT] = {trang_thai: 'cho_tt', con_lai: 141000, tong: 141000, phi_tt: 'co_phi'};
+  await moLaiTrang();
+  la('Sales trả về phí cũ: mã đang giữ lại đúng thì hiện lại', so(), ['141.000 đ', '141.000 đ', 'co_phi']);
+  TRA[TT] = {trang_thai: 'cho_tt', con_lai: 150000, tong: 150000, phi_tt: 'co_phi'};
+  TRA[QR] = () => Promise.reject(new Error('mất mạng')); await moLaiTrang();
+  TRA[QR] = DON(150000, 69000, 'co_phi');
+  mot(ve(), co('data-si-cap-nhat'), 'nút').props.onClick(); await cho(); await cho();
+  la('lần sau được: hiện đúng số còn phải thu', so(), ['150.000 đ', '150.000 đ', 'co_phi']);
+  { /* Codex #1292 vòng 3: hai lượt hỏi chồng nhau, phản hồi của lượt trước về muộn không được cho hiện lại số cũ */
+    const tt = (tong) => ({trang_thai: 'cho_tt', con_lai: tong, tong, phi_tt: 'co_phi'}), doi = [];
+    TRA[TT] = () => new Promise((ok, hong) => doi.push({ok, hong}));
+    const l1 = moLaiTrang(), l2 = moLaiTrang(); await cho();
+    TRA[QR] = () => Promise.reject(new Error('mất mạng'));
+    doi[1].ok(tt(160000)); await l2;
+    la('lượt mới báo đổi: ẩn', an().slice(0, 3), [0, 0, 1]);
+    const soHen = hen().length;
+    doi[0].ok(tt(150000)); await l1;
+    la('lượt cũ về muộn: vẫn ẩn, không hẹn thêm', [an().slice(0, 3), hen().length], [[0, 0, 1], soHen]);
+    const l3 = moLaiTrang(), l4 = moLaiTrang(); await cho();
+    doi[3].ok(tt(160000)); await l4;
+    const soHen2 = hen().length;
+    doi[2].hong(new Error('mất mạng')); await l3;
+    la('lượt cũ hỏng muộn: không hẹn thêm', hen().length, soHen2);
+    TRA[TT] = tt(150000); await moLaiTrang();
+    la('lượt mới xác nhận về mức trước: hiện lại', so(), ['150.000 đ', '150.000 đ', 'co_phi']);
+  }
+  TRA[TT] = {trang_thai: 'cho_giao', con_lai: 0, tong: 150000, phi_tt: 'co_phi'};
+  await moLaiTrang();
+  la('đã thu đủ', [SI.trangThai, tim(ve(), co('data-si-qr-tien')).length], ['cho_giao', 0]);
+  TRA[TT] = {trang_thai: 'cho_tt', con_lai: 5000, tong: 155000, phi_tt: 'co_phi'};
+  TRA[QR] = Object.assign(DON(155000, 74000, 'co_phi'), {con_lai: 5000}); TRA[QR].qr.so_tien = 5000;
+  await moLaiTrang();
+  la('thu đủ rồi Sales tăng phí: quay lại trang thấy khoản thiếu', so(), ['5.000 đ', '155.000 đ', 'co_phi']);
+  let tra; TRA[TT] = () => new Promise(r => { tra = r; });
+  const p = hen().pop().f(); await cho();
+  SI.kq = Object.assign(DON(50000, 0, 'mien_phi'), {ma: 'BSI26120010'}); SI.trangThai = 'cho_tt';
+  tra({trang_thai: 'cho_giao', con_lai: 0, tong: 141000, phi_tt: 'co_phi'}); await p;
+  la('không đè đơn khác', [SI.kq.ma, SI.trangThai], ['BSI26120010', 'cho_tt']);
+});
+
+await ca('v1255 đổi địa chỉ, đổi ngày thì tính lại phí; câu trả lời cũ về muộn không đè', async () => {
+  await moi(Object.assign(TOI(), {phi_nguong: 3000000}));
+  const cho2 = [];
+  TRA[PHI] = () => new Promise(r => cho2.push(r));
+  goSl(10); await cho(); HEN.filter(x => x.ms === 700).pop().f();
+  SI.giao.dia_chi = '99 Đường Khác, Phường Hai'; await cho(); HEN.filter(x => x.ms === 700).pop().f();
+  la('hai lượt hỏi', cho2.length, 2);
+  cho2[1]({ok: 1, phi: 80000}); await cho();
+  cho2[0]({ok: 1, phi: 20000}); await cho();
+  la('giữ phí của địa chỉ mới', oPhi(), ['co_phi', 'Phí giao80.000 đ']);
+  SI.ngay = '2026-11-06'; la('đổi ngày: tính lại', oPhi()[0], 'dang');
+  SI.giao.dia_chi = ''; la('xoá địa chỉ', oPhi(), ['cho_dia_chi', 'Phí giaoĐiền địa chỉ để xem phí']);
+});
+
+await ca('v1188 mọi màn sỉ dùng chân trang của trang đặt bánh, không còn dòng Về trang đặt bánh', async () => {
+  await moi(TOI());
+  for (const m of ['dat', 'tai_khoan', 'ngoai']) { SI.man = m; if (m === 'ngoai') SI.toi = null; la(m, [mot(ve(), n => n.the === 'ChanTrang', 'chân trang').props.si, chu(ve()).includes('Về trang đặt bánh')], [true, false]); }
 });
 
 for (const l of loi) console.log('  HONG  ' + l);

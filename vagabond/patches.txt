@@ -815,4 +815,348 @@ vagabond.patches.dong_bo_cau_truc #v1035
 vagabond.patches.dong_bo_cau_truc #v1036
 vagabond.patches.dong_bo_cau_truc #v1037
 vagabond.patches.dong_bo_cau_truc #v1038
+vagabond.patches.dong_bo_cau_truc #v1040
+vagabond.patches.dong_bo_cau_truc #v1041
 vagabond.patches.dong_bo_cau_truc #v1042
+vagabond.patches.dong_bo_cau_truc #v1043
+vagabond.patches.v1043_hop_tet_eau_de_mui
+vagabond.patches.dong_bo_cau_truc #v1045
+vagabond.patches.dong_bo_cau_truc #v1046
+vagabond.patches.dong_bo_cau_truc #v1047
+vagabond.patches.dong_bo_cau_truc #v1048
+vagabond.patches.v1047_chi_muc_ma_pancake
+vagabond.patches.dong_bo_cau_truc #v1049
+vagabond.patches.dong_bo_cau_truc #v1050
+vagabond.patches.dong_bo_cau_truc #v1051
+vagabond.patches.dong_bo_cau_truc #v1052
+vagabond.patches.v1053_chi_muc_hoa_don
+vagabond.patches.dong_bo_cau_truc #v1053
+vagabond.patches.dong_bo_cau_truc #v1054
+vagabond.patches.dong_bo_cau_truc #v1055
+vagabond.patches.dong_bo_cau_truc #v1056
+vagabond.patches.v1053_tin_giao_du
+vagabond.patches.dong_bo_cau_truc #v1057
+vagabond.patches.dong_bo_cau_truc #v1058
+vagabond.patches.dong_bo_cau_truc #v1059
+vagabond.patches.dong_bo_cau_truc #v1060
+vagabond.patches.dong_bo_cau_truc #v1061
+vagabond.patches.v1060_qua_ncc
+vagabond.patches.dong_bo_cau_truc #v1062
+vagabond.patches.dong_bo_cau_truc #v1063
+vagabond.patches.dong_bo_cau_truc #v1064
+vagabond.patches.dong_bo_cau_truc #v1066
+vagabond.patches.dong_bo_cau_truc #v1067
+vagabond.patches.v1066_ten_hoa_don_dien_tu
+vagabond.patches.dong_bo_cau_truc #v1069
+vagabond.patches.dong_bo_cau_truc #v1070
+vagabond.patches.dong_bo_cau_truc #v1071
+vagabond.patches.v1071_rut_tin_nhom
+vagabond.patches.dong_bo_cau_truc #v1072
+vagabond.patches.dong_bo_cau_truc #v1073
+vagabond.patches.dong_bo_cau_truc #v1074
+vagabond.patches.dong_bo_cau_truc #v1075
+vagabond.patches.dong_bo_cau_truc #v1076
+vagabond.patches.dong_bo_cau_truc #v1077
+vagabond.patches.dong_bo_cau_truc #v1079
+vagabond.patches.dong_bo_cau_truc #v1080
+vagabond.patches.dong_bo_cau_truc #v1082
+vagabond.patches.dong_bo_cau_truc #v1084
+vagabond.patches.dong_bo_cau_truc #v1085
+vagabond.patches.v1085_tin_dem_kho
+vagabond.patches.dong_bo_cau_truc #v1086
+vagabond.patches.dong_bo_cau_truc #v1087
+vagabond.patches.dong_bo_cau_truc #v1088
+vagabond.patches.dong_bo_cau_truc #v1089
+vagabond.patches.v1083_gop_ma_si
+vagabond.patches.dong_bo_cau_truc #v1091
+vagabond.patches.dong_bo_cau_truc #v1092
+vagabond.patches.dong_bo_cau_truc #v1093
+vagabond.patches.dong_bo_cau_truc #v1094
+vagabond.patches.dong_bo_cau_truc #v1095
+vagabond.patches.dong_bo_cau_truc #v1096
+vagabond.patches.dong_bo_cau_truc #v1097
+vagabond.patches.dong_bo_cau_truc #v1098
+vagabond.patches.dong_bo_cau_truc #v1100
+vagabond.patches.dong_bo_cau_truc #v1101
+vagabond.patches.dong_bo_cau_truc #v1103
+vagabond.patches.v1102_tat_van_don_noi_bo
+vagabond.patches.dong_bo_cau_truc #v1109
+vagabond.patches.dong_bo_cau_truc #v1110
+vagabond.patches.dong_bo_cau_truc #v1111
+vagabond.patches.dong_bo_cau_truc #v1112
+vagabond.patches.dong_bo_cau_truc #v1116
+vagabond.patches.dong_bo_cau_truc #v1118
+vagabond.patches.dong_bo_cau_truc #v1120
+vagabond.patches.dong_bo_cau_truc #v1121
+vagabond.patches.minvoice_v1122
+vagabond.patches.dong_bo_cau_truc #v1122
+vagabond.patches.dong_bo_cau_truc #v1123
+vagabond.patches.dong_bo_cau_truc #v1125
+vagabond.patches.dong_bo_cau_truc #v1126
+vagabond.patches.dong_bo_cau_truc #v1127
+vagabond.patches.dong_bo_cau_truc #v1128
+vagabond.patches.dong_bo_cau_truc #v1129
+vagabond.patches.dong_bo_cau_truc #v1130
+vagabond.patches.dong_bo_cau_truc #v1131
+vagabond.patches.dong_bo_cau_truc #v1132
+vagabond.patches.dong_bo_cau_truc #v1133
+vagabond.patches.dong_bo_cau_truc #v1134
+vagabond.patches.dong_bo_cau_truc #v1135
+vagabond.patches.v1135_hop_tet_sau_vi_phi_giao
+vagabond.patches.dong_bo_cau_truc #v1136
+vagabond.patches.dong_bo_cau_truc #v1137
+vagabond.patches.dong_bo_cau_truc #v1138
+vagabond.patches.dong_bo_cau_truc #v1139
+vagabond.patches.dong_bo_cau_truc #v1140
+vagabond.patches.dong_bo_cau_truc #v1141
+vagabond.patches.dong_bo_cau_truc #v1142
+vagabond.patches.dong_bo_cau_truc #v1143
+vagabond.patches.v1147_pnk_kho
+vagabond.patches.dong_bo_cau_truc #v1144
+vagabond.patches.dong_bo_cau_truc #v1145
+vagabond.patches.dong_bo_cau_truc #v1146
+vagabond.patches.dong_bo_cau_truc #v1147
+vagabond.patches.dong_bo_cau_truc #v1148
+vagabond.patches.dong_bo_cau_truc #v1149
+vagabond.patches.dong_bo_cau_truc #v1150
+vagabond.patches.dong_bo_cau_truc #v1151
+vagabond.patches.dong_bo_cau_truc #v1152
+vagabond.patches.dong_bo_cau_truc #v1153
+vagabond.patches.dong_bo_cau_truc #v1154
+vagabond.patches.dong_bo_cau_truc #v1155
+vagabond.patches.dong_bo_cau_truc #v1156
+vagabond.patches.dong_bo_cau_truc #v1157
+vagabond.patches.dong_bo_cau_truc #v1158
+vagabond.patches.dong_bo_cau_truc #v1159
+vagabond.patches.dong_bo_cau_truc #v1160
+vagabond.patches.dong_bo_cau_truc #v1161
+vagabond.patches.v1161_qua_tang_chung
+vagabond.patches.dong_bo_cau_truc #v1162
+vagabond.patches.v1163_viec_he_thong
+vagabond.patches.dong_bo_cau_truc #v1163
+vagabond.patches.dong_bo_cau_truc #v1164
+vagabond.patches.dong_bo_cau_truc #v1165
+vagabond.patches.dong_bo_cau_truc #v1166
+vagabond.patches.dong_bo_cau_truc #v1167
+vagabond.patches.dong_bo_cau_truc #v1168
+vagabond.patches.dong_bo_cau_truc #v1169
+vagabond.patches.v1168_bo_loc_dung_chung
+vagabond.patches.dong_bo_cau_truc #v1170
+vagabond.patches.dong_bo_cau_truc #v1171
+vagabond.patches.dong_bo_cau_truc #v1172
+vagabond.patches.dong_bo_cau_truc #v1173
+vagabond.patches.dong_bo_cau_truc #v1174
+vagabond.patches.dong_bo_cau_truc #v1175
+vagabond.patches.dong_bo_cau_truc #v1176
+vagabond.patches.dong_bo_cau_truc #v1178
+vagabond.patches.dong_bo_cau_truc #v1179
+vagabond.patches.v1179_dem_theo_so_qua
+vagabond.patches.dong_bo_cau_truc #v1180
+vagabond.patches.dong_bo_cau_truc #v1181
+vagabond.patches.dong_bo_cau_truc #v1182
+vagabond.patches.v1182_tin_hd_thay_the
+vagabond.patches.dong_bo_cau_truc #v1183
+vagabond.patches.dong_bo_cau_truc #v1184
+vagabond.patches.dong_bo_cau_truc #v1185
+vagabond.patches.dong_bo_cau_truc #v1186
+vagabond.patches.dong_bo_cau_truc #v1187
+vagabond.patches.v1186_moc_don_moi
+vagabond.patches.dong_bo_cau_truc #v1188
+vagabond.patches.dong_bo_cau_truc #v1189
+vagabond.patches.dong_bo_cau_truc #v1190
+vagabond.patches.dong_bo_cau_truc #v1191
+vagabond.patches.dong_bo_cau_truc #v1192
+vagabond.patches.dong_bo_cau_truc #v1193
+vagabond.patches.dong_bo_cau_truc #v1194
+vagabond.patches.dong_bo_cau_truc #v1195
+vagabond.patches.dong_bo_cau_truc #v1197
+vagabond.patches.dong_bo_cau_truc #v1198
+vagabond.patches.v1191_quen_ra_ca
+vagabond.patches.dong_bo_cau_truc #v1199
+vagabond.patches.dong_bo_cau_truc #v1202
+vagabond.patches.dong_bo_cau_truc #v1203
+vagabond.patches.dong_bo_cau_truc #v1204
+vagabond.patches.v1200_tin_gia_in
+vagabond.patches.dong_bo_cau_truc #v1205
+vagabond.patches.dong_bo_cau_truc #v1206
+vagabond.patches.dong_bo_cau_truc #v1207
+vagabond.patches.dong_bo_cau_truc #v1208
+vagabond.patches.v1196_link_gon
+vagabond.patches.dong_bo_cau_truc #v1209
+vagabond.patches.dong_bo_cau_truc #v1210
+vagabond.patches.dong_bo_cau_truc #v1211
+vagabond.patches.v1210_dem_nhap_oan
+vagabond.patches.dong_bo_cau_truc #v1212
+vagabond.patches.dong_bo_cau_truc #v1213
+vagabond.patches.dong_bo_cau_truc #v1214
+vagabond.patches.v1211_ten_tep_phieu_chi
+vagabond.patches.dong_bo_cau_truc #v1215
+vagabond.patches.dong_bo_cau_truc #v1216
+vagabond.patches.dong_bo_cau_truc #v1217
+vagabond.patches.dong_bo_cau_truc #v1218
+vagabond.patches.dong_bo_cau_truc #v1219
+vagabond.patches.dong_bo_cau_truc #v1220
+vagabond.patches.dong_bo_cau_truc #v1221
+vagabond.patches.dong_bo_cau_truc #v1222
+vagabond.patches.dong_bo_cau_truc #v1227
+vagabond.patches.dong_bo_cau_truc #v1228
+vagabond.patches.dong_bo_cau_truc #v1229
+vagabond.patches.dong_bo_cau_truc #v1230
+vagabond.patches.dong_bo_cau_truc #v1231
+vagabond.patches.dong_bo_cau_truc #v1232
+vagabond.patches.dong_bo_cau_truc #v1233
+vagabond.patches.v1234_nhap_may_de_xuat
+vagabond.patches.dong_bo_cau_truc #v1234
+vagabond.patches.dong_bo_cau_truc #v1235
+vagabond.patches.dong_bo_cau_truc #v1236
+vagabond.patches.dong_bo_cau_truc #v1237
+vagabond.patches.dong_bo_cau_truc #v1238
+vagabond.patches.dong_bo_cau_truc #v1239
+vagabond.patches.dong_bo_cau_truc #v1240
+vagabond.patches.dong_bo_cau_truc #v1241
+vagabond.patches.dong_bo_cau_truc #v1242
+vagabond.patches.dong_bo_cau_truc #v1243
+vagabond.patches.dong_bo_cau_truc #v1244
+vagabond.patches.dong_bo_cau_truc #v1245
+vagabond.patches.dong_bo_cau_truc #v1246
+vagabond.patches.dong_bo_cau_truc #v1247
+vagabond.patches.dong_bo_cau_truc #v1248
+vagabond.patches.dong_bo_cau_truc #v1249
+vagabond.patches.dong_bo_cau_truc #v1250
+vagabond.patches.dong_bo_cau_truc #v1251
+vagabond.patches.dong_bo_cau_truc #v1252
+vagabond.patches.dong_bo_cau_truc #v1253
+vagabond.patches.dong_bo_cau_truc #v1254
+vagabond.patches.dong_bo_cau_truc #v1255
+vagabond.patches.dong_bo_cau_truc #v1257
+vagabond.patches.dong_bo_cau_truc #v1258
+vagabond.patches.v1257_nguong_gia_si
+vagabond.patches.dong_bo_cau_truc #v1259
+vagabond.patches.dong_bo_cau_truc #v1260
+vagabond.patches.phi_giao_si_1255
+vagabond.patches.dong_bo_cau_truc #v1261
+vagabond.patches.dong_bo_cau_truc #v1262
+vagabond.patches.dong_bo_cau_truc #v1263
+vagabond.patches.dong_bo_cau_truc #v1264
+vagabond.patches.dong_bo_cau_truc #v1265
+vagabond.patches.v1262_hang_tang_xuat_kho
+vagabond.patches.dong_bo_cau_truc #v1266
+vagabond.patches.v1266_hach_toan_ban_2027
+vagabond.patches.dong_bo_cau_truc #v1269
+vagabond.patches.dong_bo_cau_truc #v1270
+vagabond.patches.dong_bo_cau_truc #v1271
+vagabond.patches.dong_bo_cau_truc #v1272
+vagabond.patches.dong_bo_cau_truc #v1273
+vagabond.patches.dong_bo_cau_truc #v1274
+vagabond.patches.dong_bo_cau_truc #v1275
+vagabond.patches.dong_bo_cau_truc #v1276
+vagabond.patches.dong_bo_cau_truc #v1277
+vagabond.patches.dong_bo_cau_truc #v1278
+vagabond.patches.dong_bo_cau_truc #v1279
+vagabond.patches.dong_bo_cau_truc #v1280
+vagabond.patches.dong_bo_cau_truc #v1281
+vagabond.patches.dong_bo_cau_truc #v1282
+vagabond.patches.dong_bo_cau_truc #v1283
+vagabond.patches.dong_bo_cau_truc #v1284
+vagabond.patches.dong_bo_cau_truc #v1287
+vagabond.patches.dong_bo_cau_truc #v1288
+vagabond.patches.dong_bo_cau_truc #v1289
+vagabond.patches.dong_bo_cau_truc #v1290
+vagabond.patches.dong_bo_cau_truc #v1291
+vagabond.patches.dong_bo_cau_truc #v1292
+vagabond.patches.dong_bo_cau_truc #v1294
+vagabond.patches.dong_bo_cau_truc #v1295
+vagabond.patches.dong_bo_cau_truc #v1296
+vagabond.patches.dong_bo_cau_truc #v1297
+vagabond.patches.dong_bo_cau_truc #v1298
+vagabond.patches.dong_bo_cau_truc #v1299
+vagabond.patches.dong_bo_cau_truc #v1300
+vagabond.patches.dong_bo_cau_truc #v1301
+vagabond.patches.dong_bo_cau_truc #v1302
+vagabond.patches.dong_bo_cau_truc #v1303
+vagabond.patches.dong_bo_cau_truc #v1304
+vagabond.patches.dong_bo_cau_truc #v1305
+vagabond.patches.dong_bo_cau_truc #v1306
+vagabond.patches.dong_bo_cau_truc #v1307
+vagabond.patches.dong_bo_cau_truc #v1308
+vagabond.patches.dong_bo_cau_truc #v1309
+vagabond.patches.dong_bo_cau_truc #v1310
+vagabond.patches.dong_bo_cau_truc #v1311
+vagabond.patches.dong_bo_cau_truc #v1312
+vagabond.patches.dong_bo_cau_truc #v1313
+vagabond.patches.dong_bo_cau_truc #v1314
+vagabond.patches.dong_bo_cau_truc #v1316
+vagabond.patches.dong_bo_cau_truc #v1317
+vagabond.patches.dong_bo_cau_truc #v1318
+vagabond.patches.dong_bo_cau_truc #v1319
+vagabond.patches.dong_bo_cau_truc #v1320
+vagabond.patches.dong_bo_cau_truc #v1321
+vagabond.patches.dong_bo_cau_truc #v1322
+vagabond.patches.dong_bo_cau_truc #v1323
+vagabond.patches.dong_bo_cau_truc #v1324
+vagabond.patches.dong_bo_cau_truc #v1325
+vagabond.patches.dong_bo_cau_truc #v1326
+vagabond.patches.dong_bo_cau_truc #v1327
+vagabond.patches.dong_bo_cau_truc #v1328
+vagabond.patches.dong_bo_cau_truc #v1329
+vagabond.patches.dong_bo_cau_truc #v1330
+vagabond.patches.dong_bo_cau_truc #v1331
+vagabond.patches.dong_bo_cau_truc #v1332
+vagabond.patches.dong_bo_cau_truc #v1333
+vagabond.patches.dong_bo_cau_truc #v1334
+vagabond.patches.dong_bo_cau_truc #v1335
+vagabond.patches.dong_bo_cau_truc #v1336
+vagabond.patches.dong_bo_cau_truc #v1337
+vagabond.patches.v1334_hinh_xem_truoc_cu
+vagabond.patches.dong_bo_cau_truc #v1338
+vagabond.patches.dong_bo_cau_truc #v1339
+vagabond.patches.dong_bo_cau_truc #v1340
+vagabond.patches.dong_bo_cau_truc #v1341
+vagabond.patches.dong_bo_cau_truc #v1342
+vagabond.patches.dong_bo_cau_truc #v1343
+vagabond.patches.dong_bo_cau_truc #v1344
+vagabond.patches.dong_bo_cau_truc #v1345
+vagabond.patches.dong_bo_cau_truc #v1346
+vagabond.patches.dong_bo_cau_truc #v1348
+vagabond.patches.dong_bo_cau_truc #v1349
+vagabond.patches.v1338_bo_han_pancake #v1350
+vagabond.patches.dong_bo_cau_truc #v1350
+vagabond.patches.v1334_dem_banh_giu_ra_ca
+vagabond.patches.dong_bo_cau_truc #v1351
+vagabond.patches.dong_bo_cau_truc #v1352
+vagabond.patches.dong_bo_cau_truc #v1353
+vagabond.patches.v1334_giu_ra_ca_cong_thuc
+vagabond.patches.dong_bo_cau_truc #v1354
+vagabond.patches.dong_bo_cau_truc #v1355
+vagabond.patches.dong_bo_cau_truc #v1356
+vagabond.patches.dong_bo_cau_truc #v1357
+vagabond.patches.v1358_zalo_gd_doc_lai
+vagabond.patches.dong_bo_cau_truc #v1358
+vagabond.patches.dong_bo_cau_truc #v1359
+vagabond.patches.dong_bo_cau_truc #v1360
+vagabond.patches.dong_bo_cau_truc #v1361
+vagabond.patches.dong_bo_cau_truc #v1362
+vagabond.patches.dong_bo_cau_truc #v1363
+vagabond.patches.dong_bo_cau_truc #v1364
+vagabond.patches.dong_bo_cau_truc #v1365
+vagabond.patches.dong_bo_cau_truc #v1366
+vagabond.patches.dong_bo_cau_truc #v1367
+vagabond.patches.v1368_so_dem_mua
+vagabond.patches.dong_bo_cau_truc #v1368
+vagabond.patches.dong_bo_cau_truc #v1369
+vagabond.patches.dong_bo_cau_truc #v1370
+vagabond.patches.dong_bo_cau_truc #v1371
+vagabond.patches.dong_bo_cau_truc #v1372
+vagabond.patches.dong_bo_cau_truc #v1373
+vagabond.patches.dong_bo_cau_truc #v1374
+vagabond.patches.v1372_khach_bi_the_tu_dong_an
+vagabond.patches.dong_bo_cau_truc #v1375
+vagabond.patches.dong_bo_cau_truc #v1376
+vagabond.patches.dong_bo_cau_truc #v1377
+vagabond.patches.dong_bo_cau_truc #v1378
+vagabond.patches.dong_bo_cau_truc #v1379
+vagabond.patches.dong_bo_cau_truc #v1380
+vagabond.patches.dong_bo_cau_truc #v1381
+vagabond.patches.v1381_tat_nhat_ky_nhom
+vagabond.patches.dong_bo_cau_truc #v1382
+vagabond.patches.dong_bo_cau_truc #v1383

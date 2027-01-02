@@ -34,6 +34,8 @@ MANG = {
 		"Đề nghị chi chờ hạch toán, hoàn tiền khách, tiền chưa gắn chứng từ, đối soát đối tác."),
 	"kt_hoa_don": ("Hoá đơn, kế toán", "Hoá đơn và giá sỉ",
 		"Cảnh báo hoá đơn bán ra, giá hợp đồng sỉ chờ duyệt."),
+	"bh_menu_web": ("Bán hàng, cửa hàng", "Menu đặt trước trên web",
+		"Trước mỗi nửa tháng 7 ngày: nhắc duyệt menu bánh khách đặt trước trên web của nửa tháng tới."),
 }
 
 # v940 (bộ tin Kế toán trưởng, docs/nghiep-vu/bo-tin-theo-vi-tri/02): tin kế toán nơi phát KHÔNG tự
@@ -42,7 +44,7 @@ MANG = {
 MANG_CUA_MA = {}
 for _m, _ds_ma in (
 	("kt_cong_no", ("kt_tra_truoc_erp", "kt_tra_truoc_kiem", "kt_app_da_duyet", "hd_dau_vao")),
-	("kt_tien", ("kt_hoan_tien", "kt_hoan_coc_xong", "kt_tien_chua_gan", "kt_tien_ra_chua_gan",
+	("kt_tien", ("kt_hoan_tien", "kt_hoan_coc_xong", "kt_tien_chua_gan", "kt_hd_mua_thay_the", "kt_tien_ra_chua_gan",
 		"kt_nop_nh_chua_khop", "kt_the_onepay", "kt_tnq_phieu", "kt_ds_thu_gia_danh", "kt_ds_thieu_thu",
 		"kt_ds_lech_tien", "kt_ds_chua_thay_tien", "kt_ds_phi_cao", "kt_ds_don_thieu_erp", "kt_ds_bill_lech")),
 	("kt_hoa_don", ("hd_ket_ghi_so", "hd_don_chua_ghi_so", "hd_hddt_sot", "hd_giu_ngay_cu", "hd_trung",
@@ -211,8 +213,25 @@ def bac_hop_le(nguoi_giu=None, mang=None, vai=None, tru=None):
 	return ra
 
 
-def bao_chuong(users, tieu_de, link, khoa):
-	"""Chuông app cho người giữ việc chưa nối Zalo. Gọi SAU commit (chứng từ đã lưu thật)."""
+def loc_marketing(co_vai, giam_doc):
+	"""THUẦN: người làm Marketing nhận tin việc. Tài khoản giám đốc cũng mang vai Marketing thì không nhận, trừ khi
+	ngoài họ không còn ai (tin không được rơi mất)."""
+	bo = set(giam_doc or [])
+	return [u for u in co_vai or [] if u not in bo] or list(co_vai or [])
+
+
+def nhom_marketing():
+	"""v1232 (anh Việt 30/12/2026 "Tắt hết, báo qua app"): nhóm Zalo Sales & Marketing thôi nhận tin máy, nên tin
+	Marketing không thuộc riêng ai phải chỉ đích danh từng người có vai Marketing thì điện thoại mới rung."""
+	from vagabond import giao_viec
+	from vagabond.vai_cua_hang import VAI_MARKETING
+
+	return loc_marketing(giao_viec._nguoi_theo_vai([VAI_MARKETING]), giao_viec._nguoi_theo_vai(["Giám đốc", "AP Giám đốc"]))
+
+
+def bao_chuong(users, tieu_de, link, khoa, day=None):
+	"""Chuông app cho người giữ việc chưa nối Zalo. Gọi SAU commit (chứng từ đã lưu thật).
+	day: (tiêu đề, thân) riêng cho tin chỉ để biết, không phải việc tới lượt."""
 	if not users:
 		return
 	from vagabond import thong_bao
@@ -226,8 +245,9 @@ def bao_chuong(users, tieu_de, link, khoa):
 			duong = p.path + (("?" + p.query) if p.query else "")
 		except Exception:
 			duong = "/bep"
+	dau, than = day or ("Việc tới lượt bạn", tieu_de)
 	for u in users:
-		thong_bao.gui(u, "Việc tới lượt bạn", str(tieu_de or "")[:120], duong, "giu-" + str(khoa or "")[:40])
+		thong_bao.gui(u, dau, str(than or "")[:120], duong, "giu-" + str(khoa or "")[:40])
 
 
 # ------------------------------------------------------------------ CỬA NGÕ

@@ -1,0 +1,179 @@
+/* Trang gọi món tại bàn mở từ QR (o2o.js), anh Việt 31/12/2026: nhìn như app đồ ăn.
+   Mọi luật nằm dưới html.o2o nên các mục khác của trang đặt bánh không đổi. Nạp SAU
+   nut-ve-tinh.css. Nền đen cùng tông với web, làm bằng cách đổi giá trị biến màu, không chép lại luật. */
+html.o2o{
+  --bg:#0B0B0B; --bg-2:#171717; --card:#1F1F1F;
+  --cyan:#4FDBF2; --cyan-bright:#8EEAF8; --cyan-dim:rgba(79,219,242,.4);
+  --paper:#fff; --fog:rgba(255,255,255,.72); --fog-2:rgba(255,255,255,.64);
+  --line:rgba(255,255,255,.2); --line-2:rgba(255,255,255,.1);
+  --o2o-xanh:#4FDBF2; --o2o-muc:#1A1A1A; --o2o-chon:#0E3138; --o2o-tat:#2A2A2A; --o2o-thanh:#2A2A2A;
+  --o2o-do:#FF9C94; --o2o-do-nen:#3A1512; --o2o-nhac:#3A2A10; --o2o-nhac-chu:#FFE0AE; --o2o-logo:none; background:#0B0B0B;
+}
+html.o2o body{--vt-xanh:#4FDBF2;--vt-ink:#1A1A1A;background:var(--bg);color:var(--paper)}
+html.o2o body :is(.sky,.glow,body>header,#app>header,#noi-dung-marketing,#ngayBan,.mm-khung,#danh-muc-banh,[data-vgb-vi-tri=cuoi_trang],footer.ctr .ctr-moi){display:none!important}
+html.o2o body header:has(>.hd){display:none!important}
+/* Chân trang giữ đủ thông tin cửa hàng. */
+html.o2o footer.ctr{--bg:#000;--bg-2:#070707;--card:#0B0B0B;--paper:#fff;--cyan:#4FDBF2;--cyan-bright:#8EEAF8;--fog:rgba(255,255,255,.7);--fog-2:rgba(255,255,255,.62);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.08);background:#0B0B0B;color:#fff;margin-top:40px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+
+.oo{max-width:760px;margin:0 auto;padding:0 16px 24px;font-family:var(--qualy);color:var(--paper)}
+.oo button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oo button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* Đầu trang: dính, một hàng 60 điểm. */
+.oo-dau{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:60px;margin:0 -16px;padding:0 16px;background:var(--bg)}
+.oo-logo{flex:none;height:30px;width:auto;filter:var(--o2o-logo)}
+.oo-ban{flex:1;min-width:0;line-height:1.25;padding-left:12px;border-left:1px solid var(--line)}
+.oo-ban b{display:block;font-size:16px;font-weight:400}
+.oo-ban small{display:block;font-size:13px;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oo-chuong{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg-2);font-size:14px;white-space:nowrap}
+.oo-chuong svg{width:22px;height:22px;color:var(--cyan)}
+.oo-dong{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:var(--o2o-nhac);color:var(--o2o-nhac-chu);font-size:14px;line-height:1.5}
+
+.oo-chao{margin:14px 0 14px;font:400 36px/1.12 'Vagabond Sans',var(--qualy);letter-spacing:0;color:var(--paper);text-wrap:balance}
+html.o2o body .gb-tim.oo-tim{margin:0;min-height:50px;padding:0 6px 0 16px;border:1px solid var(--line);background:var(--bg-2);scroll-margin-top:72px}
+html.o2o body .gb-tim.oo-tim input{font-size:16px}
+.oo-tim>svg{color:var(--fog)}
+.oo-tim .gb-tim-xoa{display:grid;place-items:center;border-radius:50%}
+
+/* Wifi: một dòng gọn dưới ô tìm, chạm thì mở phần chỉ cách vào. */
+.oo-wifi{margin:10px 0 0;border:1px solid var(--line-2);border-radius:16px;background:var(--bg-2);overflow:hidden}
+.oo-wifi b,#gbWifiBao{white-space:pre-wrap}   /* tên, mật khẩu phải đúng từng dấu cách */
+.oo-wifi-nut{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 14px;border:0;background:none;text-align:left}
+.oo-wifi-nut svg{flex:none;width:24px;height:24px;color:var(--cyan)}
+.oo-wifi-nut span{min-width:0}
+.oo-wifi-nut b{display:block;font-size:15px;font-weight:400;line-height:1.35;overflow-wrap:anywhere}
+.oo-wifi-nut small{display:block;font-size:13px;line-height:1.4;color:var(--fog)}
+.oo-wifi-chi{padding:0 14px 12px 50px;font-size:14px;line-height:1.5}
+.oo-wifi-chi p{margin:0 0 6px}
+.oo-wifi-mk span{color:var(--fog);margin-right:8px}
+.oo-wifi-mk b{font-size:17px;font-weight:400;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.oo-wifi-mo{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--cyan);border-radius:999px;color:var(--cyan);font-size:15px;text-decoration:none}
+
+/* Dải nhóm: dính ngay dưới đầu trang, chạm là tới mục. */
+.oo-nhom{position:sticky;top:60px;z-index:29;display:flex;gap:4px;margin:12px -16px 0;padding:0 12px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line-2)}
+.oo-nhom::-webkit-scrollbar{display:none}
+.oo-nhom button{position:relative;flex:none;min-height:48px;padding:0 10px;border:0;background:none;font-size:15px;color:var(--fog);white-space:nowrap}
+.oo-nhom button[aria-pressed=true]{color:var(--paper)}
+.oo-nhom button[aria-pressed=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--o2o-xanh)}
+
+.oo-muc{padding-top:22px}
+.oo-muc h2{margin:0 0 12px;font:400 27px/1.2 'Vagabond Sans',var(--qualy);letter-spacing:0;color:var(--paper)}
+.oo-luoi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.oo-bang{display:flex;gap:12px;margin:0 -16px;padding:0 16px 4px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-left:16px;scrollbar-width:none}
+.oo-bang::-webkit-scrollbar{display:none}
+.oo-bang .oo-the{flex:0 0 min(62%,260px);scroll-snap-align:start}
+.oo-bang .oo-the:only-child{flex-basis:100%}
+.oo-bang .oo-the:only-child .oo-anh{aspect-ratio:16/10}
+
+.oo-the{min-width:0;display:flex;flex-direction:column}
+.oo-khung{position:relative}
+.oo-anh{display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--card)}
+.oo-anh img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s ease-out}
+.oo-anh:active img{transform:scale(1.03)}
+.oo-the.het .oo-anh img{opacity:.45}
+.oo-nhan{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);padding:4px 10px;border-radius:999px;background:var(--o2o-xanh);color:var(--o2o-muc);font-size:13px;line-height:1.35;pointer-events:none}
+.oo-nhan.it{background:#FDB738}
+.oo-dem{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;border-radius:999px}
+.oo-dem.nhieu{background:rgba(11,11,11,.88);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+.oo-dem b{min-width:20px;text-align:center;font-size:16px;font-weight:400}
+.oo-dem button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%}
+.oo-dem svg{width:20px;height:20px}
+.oo .oo-cong{background:radial-gradient(circle closest-side,var(--o2o-xanh) 0 19.5px,transparent 20px)!important;color:var(--o2o-muc)}
+.oo-dem:not(.nhieu) .oo-cong{filter:drop-shadow(0 2px 4px rgba(26,26,26,.25))}
+.oo-cong:active{transform:scale(.92)}
+.oo-chu{display:block;width:100%;min-height:44px;margin:0;padding:8px 2px 0;border:0;background:none;text-align:left}
+.oo-chu>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:400;line-height:1.35}
+.oo-chu>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:13px;line-height:1.4;color:var(--fog)}
+.oo-gia{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:var(--cyan)}
+.oo-gia i{font-style:normal;font-size:13px;color:var(--fog);margin-right:4px}
+.oo-gia s{margin-left:8px;font-size:13px;color:var(--fog-2)}
+.oo-loai{display:inline-block;margin-left:10px;font-style:normal;font-size:13px;color:var(--fog);white-space:nowrap}
+.oo-khong{padding:36px 8px;text-align:center;font-size:15px;line-height:1.6;color:var(--fog)}
+.oo-khong .cm-nut{display:block;margin:14px auto 0}
+.oo-cuoi{margin:28px 0 0;font-size:13px;line-height:1.5;color:var(--fog-2);text-align:center}
+
+/* Đơn đã gọi: thẻ gọn. */
+html.o2o .gb-don{width:auto;margin:14px 0 0;padding:10px 14px;border-radius:16px;background:var(--bg-2);border:1px solid var(--line-2)}
+html.o2o .gb-tom-chu{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:0}
+html.o2o .gb-tom-mo{grid-column:2;grid-row:1/3;margin:0}
+html.o2o .gb-the{border-radius:12px}
+/* Thực đơn nằm ngay bên dưới nên không cần nút Gọi thêm món ở đây. */
+html.o2o .gb-tom .gb-them{display:none}
+html.o2o :is(.gb-the[data-tt="Từ chối"] b,.gb-the[data-tt="Hết hạn"] b,.gb-loi,.gb-tt.tat){color:var(--o2o-do)}
+
+/* Thanh giỏ, thanh đơn: viên nổi, chạm chỗ nào cũng dễ. */
+html.o2o body .bar.gb-bar{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;border:0;border-radius:999px;background:var(--o2o-thanh);box-shadow:0 8px 24px rgba(26,26,26,.28);transform:translateY(calc(100% + 40px));backdrop-filter:none}
+html.o2o body .bar.gb-bar.on{transform:none}
+html.o2o body .bar.gb-bar>.wrap.in{padding:6px 6px 6px 22px}
+html.o2o body .bar.gb-bar :is(.cnt b,.gb-bar-chu b){color:#fff;font-size:16px;font-weight:400}
+html.o2o body .bar.gb-bar .gb-bar-chu small{color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+html.o2o body .bar.gb-bar .go{border:0;min-height:48px;padding:0 20px;background:var(--o2o-xanh);font:400 16px var(--qualy);letter-spacing:0;text-transform:none}
+html.o2o body .bar.gb-bar .go::before,html.o2o body .bar.gb-bar .go::after,html.o2o body .bar.gb-bar .go .vt-so{display:none}
+html.o2o body .bar.gb-bar .gb-bar-chu b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Bảng chọn món, giỏ, đơn, gọi nhân viên: cùng nền. */
+html.o2o body .sheet.gb-sheet{background:var(--bg)}
+html.o2o body .gb-sheet .gb-dau-bang{background:var(--bg)}
+html.o2o body .gb-sheet .gb-dau-bang::before{display:none}
+html.o2o body .gb-sheet .gb-dau-bang::after{left:0;right:0;background:var(--line-2)}
+html.o2o body .gb-sheet .gb-dau-chu small{letter-spacing:0;text-transform:none;margin-bottom:2px}
+html.o2o body .gb-sheet .gb-dau-chu h2{font-size:28px;line-height:1.12;letter-spacing:0;text-transform:none;color:var(--paper)}
+html.o2o body .gb-sheet .gb-x{border:1px solid var(--line);background:var(--bg-2);color:var(--paper);box-shadow:none}
+html.o2o .gb-anh{width:min(100%,40vh);margin-top:8px;border:0;border-radius:20px}
+html.o2o body :is(.gb-nhom-dau h3,.gb-sec h3,.gy-tieu){font:400 16px/1.4 var(--qualy);letter-spacing:0;text-transform:none;color:var(--paper)}
+html.o2o body .gb-sec .n{color:var(--fog)}
+html.o2o .gb-gia{color:var(--cyan)}
+html.o2o .gb-vien{min-height:46px;font-size:15px}
+html.o2o .gb-vien.on{background:var(--o2o-chon);border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan);color:var(--paper)}
+html.o2o .gb-vien.on small{color:var(--fog)}
+html.o2o .gb-cb{border-color:var(--cyan)}
+html.o2o .gb-tp.on .gb-cb{background:var(--o2o-xanh)}
+html.o2o .gb-cb svg{color:#1A1A1A}
+html.o2o .gb-step{background:var(--bg-2)}
+html.o2o .gb-step button:active{background:var(--line-2)}
+html.o2o .gb-step-nho{height:46px}
+html.o2o .gb-step-nho button{width:44px;height:44px}
+html.o2o body .gb-sheet .fld input{border-color:var(--line);border-radius:14px;padding:0 16px;background:var(--bg-2);font-size:16px}
+html.o2o body .gb-sheet .fld textarea{font-size:16px}
+html.o2o body .gb-sheet .fld :is(input,textarea):focus{border-color:var(--cyan)}
+html.o2o body .gb-sheet .fld label{margin-left:2px}
+html.o2o body .gb-sheet .gb-day{background:linear-gradient(180deg,transparent,var(--bg) 24%)}
+html.o2o body .gb-sheet .gb-cta{min-height:54px;padding:0 24px;border:0;background:var(--o2o-xanh);color:#1A1A1A;font:400 17px var(--qualy);letter-spacing:0;text-transform:none}
+html.o2o body .gb-sheet .gb-cta::before,html.o2o body .gb-sheet .gb-cta::after{display:none}
+html.o2o body .gb-sheet .gb-cta[disabled]{opacity:1;background:var(--o2o-tat);color:var(--fog-2)}
+html.o2o body .gb-sheet .gb-ghost{border-color:var(--line);background:var(--bg-2);color:var(--paper);font:400 15px var(--qualy);letter-spacing:0;text-transform:none}
+html.o2o body .gb-sheet .gb-ghost svg{width:20px;height:20px;color:var(--cyan)}
+html.o2o body .gb-sheet .gb-ly{border-color:var(--line);background:var(--bg-2)}
+html.o2o body .gb-sheet .gb-ly.on{border-color:var(--cyan);background:var(--o2o-chon);box-shadow:0 0 0 1px var(--cyan)}
+html.o2o .gb-ly-ic{border-color:var(--line);background:var(--bg);color:var(--cyan)}
+html.o2o .gb-ly.on .gb-ly-ic{background:var(--o2o-xanh);border-color:var(--o2o-xanh);color:#1A1A1A}
+html.o2o .gb-xong{border-radius:16px;background:var(--o2o-chon)}
+html.o2o .gb-luot{border-radius:16px;background:var(--bg-2)}
+html.o2o body .gb-luot{border-color:var(--line-2);background:var(--bg-2)}
+html.o2o body :is(.gb-tt,.gb-chip){border-color:var(--line);background:var(--bg);color:var(--paper)}
+html.o2o body :is(.gb-tt,.gb-chip).ok{border-color:var(--cyan);background:var(--o2o-chon);color:var(--cyan)}
+html.o2o body :is(.gb-tt,.gb-chip).tat{border-color:var(--o2o-do);background:var(--o2o-do-nen);color:var(--o2o-do)}
+html.o2o body :is(.gb-club,.gb-so-lon){border-color:var(--line);background:var(--bg-2)}
+html.o2o body .gb-club button.gb-club-nut,html.o2o body .gb-club button:not(.gb-ud){box-shadow:none;font:400 16px var(--qualy);letter-spacing:0;text-transform:none}
+html.o2o body .gb-ud{border-color:var(--line);background:var(--bg)}
+html.o2o body .gb-ud-ic{border-color:var(--line);background:var(--o2o-chon);color:var(--cyan)}
+html.o2o body .gb-ud-tag{border-color:var(--cyan);background:var(--o2o-chon);color:var(--cyan)}
+html.o2o body .gb-tong-ban>div.lon{border-top-color:var(--line)}
+html.o2o body .gb-tong-ban>div.lon span{font:400 16px var(--qualy);letter-spacing:0;text-transform:none}
+html.o2o body .gb-tong-ban>div.lon b{color:var(--cyan)}
+html.o2o body .gy-ly{color:var(--cyan)}
+html.o2o body .gy-ten{font:400 14px/1.35 var(--qualy);text-transform:none}
+html.o2o body .gy-gia{font:400 14px/1.3 var(--qualy);color:var(--cyan)}
+html.o2o body .gy-anh{background:var(--card)}
+html.o2o body .gy-cong{color:#1A1A1A}
+html.o2o body :is(.close,.chia-se,.bk){background:var(--bg-2);color:var(--cyan);border-color:var(--line)}
+html.o2o body :is(.seg button,button.pick).on{background:var(--o2o-chon);border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+html.o2o .toast{background:var(--o2o-thanh);color:#fff;border-color:var(--o2o-thanh);box-shadow:0 8px 24px rgba(26,26,26,.28)}
+html.o2o .toast::before{background-color:var(--o2o-xanh)}
+
+@media(min-width:680px){.oo-luoi{grid-template-columns:repeat(3,minmax(0,1fr))}.oo-bang .oo-the{flex-basis:230px}.oo-bang .oo-the:only-child{flex:0 0 min(100%,440px)}}
+@media(max-width:359px){.oo-chuong span{display:none}.oo-chuong{padding:0 11px}.oo-loai{display:block;margin-left:0}html.o2o body .gb-sheet #gbThemLy{padding:0 10px;font-size:16px;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.oo-anh img{transition:none}}
+/* Bấm cộng ở khối gợi ý trong giỏ: bảng chọn đá, đường phải nằm TRÊN giỏ đang mở. */
+html body #gbChon.open{z-index:62}

@@ -39,6 +39,7 @@ vagabond/khung/kiem_thu/thu_don_chat_erp_747.py.
 
 import re
 
+from vagabond import link_ngan
 from vagabond import ma_don_chat as _mdc
 
 # v778 mã mới VGB2612D0123 (anh Việt chọn 10/12/2026); đơn cũ CHT... giữ mã và
@@ -80,26 +81,35 @@ def cach_tra(ma_tt):
 
 def dong_phieu_dat(p, ma_phi_giao):
 	"""Các dòng và chiết khấu của phiếu đặt từ bản nháp ĐÃ làm sạch và đã gắn giá
-	máy chủ. THUẦN. Tổng lấy từ MỘT nơi tính (hop_thu_thuan.tinh_tong), phiếu đặt
+	máy chủ. THUẦN. Tổng lấy từ MỘT nơi tính (hop_thu_thuan.tong_don), phiếu đặt
 	phải ra đúng số đó (máy chủ so lại sau khi ERPNext tính).
 
+	v1365: giảm của combo hạ thẳng đơn giá bánh trong combo (combo_don.theo_mon, như đơn trong sổ ERP và Pancake),
+	không nằm trong `giam` vì ERPNext rải `giam` sang cả món lẻ và phí giao.
+
 	Trả {dong: [...], giam, tong, phi}."""
+	from vagabond import combo_don
 	from vagabond import hop_thu_thuan as t
 
 	p = p or {}
 	ngay = str(p.get("ngay") or "")[:10]
-	tong = t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), 0)
+	tong = t.tong_don(p)
+	rieng, da_giam = combo_don.theo_mon(p), 0
 	dong = []
 	for x in p.get("mon") or []:
 		sl = int(x.get("sl") or 0)
 		gia = max(0, int(float(x.get("gia") or 0)))
 		if sl <= 0:
 			continue
-		dong.append({"item_code": x["ma"], "qty": sl, "rate": gia, "price_list_rate": gia, "delivery_date": ngay})
+		phan = min(rieng.get(x["ma"], 0), gia * sl)
+		rieng[x["ma"]] = rieng.get(x["ma"], 0) - phan
+		da_giam += phan
+		dong += [{"item_code": x["ma"], "qty": n, "rate": g, "price_list_rate": gia, "delivery_date": ngay}
+			for n, g in combo_don.chia_dong(sl, gia, phan)]
 	if tong["phi_khach"] > 0:
 		dong.append({"item_code": ma_phi_giao, "qty": 1, "rate": tong["phi_khach"], "price_list_rate": tong["phi_khach"],
 			"delivery_date": ngay})
-	return {"dong": dong, "giam": tong["giam"], "tong": tong["tong"], "phi": tong["phi_khach"]}
+	return {"dong": dong, "giam": tong["giam"] - da_giam, "tong": tong["tong"], "phi": tong["phi_khach"]}
 
 
 def ghi_chu(p, ma_nhap, ten_sales, nguon_chu, ten_cua_hang=""):
@@ -346,7 +356,7 @@ def lap_phieu_dat(ma_nhap, p, khach, ten_sales, nguon_chu, cua_hang):
 def _co_phi(p):
 	from vagabond import hop_thu_thuan as t
 
-	return t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), 0)["phi_khach"] > 0
+	return t.tong_don(p)["phi_khach"] > 0
 
 
 def _vnd(x):
@@ -441,8 +451,6 @@ def yeu_cau_qr(so_name, sdt, ten_khach):
 	"""Yêu cầu thanh toán (trang QR) cho phần còn phải thu của phiếu đặt, bằng TÀI
 	KHOẢN ẢO SePay theo đơn (Shinhan). Cùng số tiền và tài khoản ảo còn hạn thì
 	dùng lại yêu cầu cũ; số đổi hay hết hạn thì huỷ yêu cầu cũ, xin số mới."""
-	import secrets
-
 	from frappe.utils import add_to_date, get_datetime
 
 	from vagabond import qr_chuyen_khoan
@@ -488,7 +496,7 @@ def yeu_cau_qr(so_name, sdt, ten_khach):
 	han = get_datetime(d["expired_at"]) if d.get("expired_at") else add_to_date(bay_gio, seconds=HAN_VA_GIAY)
 	doc = frappe.new_doc(YC)
 	doc.ma_don = tt["ma"]
-	doc.ma_bam = secrets.token_urlsafe(16)
+	doc.ma_bam = link_ngan.ma_thanh_toan(tt["ma"])
 	doc.sdt = sdt84(sdt) or ""
 	doc.ten_khach = str(ten_khach or "")[:140]
 	doc.so_tien = int(d.get("amount") or con)
@@ -513,8 +521,6 @@ def _yeu_cau_tk_cong_ty(tt, con, cu, sdt, ten_khach, bay_gio):
 	vào tài khoản nhận tiền của nguồn Chat tư vấn khách, nội dung = mã đơn; bộ khớp
 	dò mã trong nội dung sao kê như bánh sỉ, thiết kế riêng. Khách sửa mất mã thì
 	kế toán gán tay ở màn Sao kê chưa có chứng từ."""
-	import secrets
-
 	from vagabond import qr_chuyen_khoan, tai_khoan
 	from vagabond.lib import sdt84
 
@@ -526,7 +532,7 @@ def _yeu_cau_tk_cong_ty(tt, con, cu, sdt, ten_khach, bay_gio):
 	for x in cu:
 		frappe.db.set_value(YC, x.name, "tinh_trang", "Da huy")
 	doc = frappe.new_doc(YC)
-	doc.update({"ma_don": tt["ma"], "ma_bam": secrets.token_urlsafe(16), "sdt": sdt84(sdt) or "",
+	doc.update({"ma_don": tt["ma"], "ma_bam": link_ngan.ma_thanh_toan(tt["ma"]), "sdt": sdt84(sdt) or "",
 		"ten_khach": str(ten_khach or "")[:140], "so_tien": con, "tien_hang": tt["tong"], "phi_giao": 0,
 		"da_tra": tt["da_chuyen"], "noi_dung_ck": tt["ma"], "stk_ao": tk.get("stk") or "", "qr_text": chuoi,
 		"tinh_trang": "Cho thanh toan", "vgb_ngan_hang": tk.get("bank") or "", "vgb_chu_tk": tk.get("ten") or "",

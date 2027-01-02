@@ -19,7 +19,7 @@ function layHam(src, ten) {
   throw new Error(ten);
 }
 var g = {
-  GM: { d: null, sua: {}, mo: {}, tim: '', loc: '', hang: {} },
+  GM: { d: null, sua: {}, mo: {}, tim: '', loc: '', hang: {}, trung: {} },
   h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   kl: function (v, d) { return String(v).replace('.', ',') + ' ' + d; },
   num: function (v) { return String(v); }, money: function (v) { return Number(v).toLocaleString('vi-VN'); },
@@ -30,7 +30,8 @@ vm.createContext(g); require('./loc_gon_that.js')(g);
 var NEN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '00-nen.js'), 'utf8');
 ['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
 vm.runInContext(layHam(fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8'), 'hdmDong'), g);
-['gmDuTon', 'gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
+vm.runInContext(layHam(fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8'), 'ddhDoc'), g);
+['gmDuTon', 'gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmGiaPhan', 'gmDvGia', 'gmChuGia', 'gmNutGia', 'gmNhacHang', 'gmMoTaHang', 'gmDacDiem', 'gmQuyCach', 'gmTenHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmCacKho', 'gmChipKho', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmNutDan', 'gmCacBo', 'gmKhoiBo', 'gmDonViNho', 'gmDauTrung', 'gmConTrung', 'gmPhieuTrung', 'gmSoMoi', 'gmKhoiNen', 'gmKhoiTrung', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
 
@@ -43,7 +44,8 @@ ca('v1021 thẻ món: hiện hãng được mua, tiêu chuẩn cả khi chưa c�
   var ve = function (y) { return g.gmKhoiHang(mon(Object.assign({}, x, y)), 0, 'N'); };
   var tran = ve({ hang: [] });
   assert(tran.indexOf('Hãng &lt;A>, Hãng B') > 0 && tran.indexOf('Tiêu chuẩn: Béo 35%') > 0, tran);
-  assert.strictEqual(g.gmKhoiHang(mon({ hang: [] }), 0, 'N'), '');
+  var trong = g.gmKhoiHang(mon({ hang: [] }), 'N');
+  assert(trong.indexOf('data-gmgia') > 0 && trong.indexOf('data-gmhang') < 0, 'v1164: chưa có tên hàng thì chỉ có nút Sửa giá');
   [[false, true], [true, false], [null, false]].forEach(function (c) {
     assert.strictEqual(ve({ hang: [Object.assign({ da_chot: c[0] }, o)], hang_chon: 0 }).indexOf('Chưa thấy ghi hãng được mua') > 0, c[1]);
   });
@@ -63,6 +65,9 @@ ca('1. chip mon: ngay can (qua, hom nay, mai, sau), kho tong (het, con, du), cho
   assert.deepStrictEqual(c({ cho_ve: 6 })[1], 'w:Đang chờ về 6 Cái');
   assert.deepStrictEqual(c({ thue: null })[1], 'w:Món chưa khai VAT');
   assert.deepStrictEqual(c({}, true).slice(-1)[0], 'b:Đã sửa số mua');
+  var KH = { may: 1, bo_phan: 'Hệ thống, kế hoạch sản xuất' }, TT = { may: 1, bo_phan: 'Hệ thống, tồn tối thiểu' };
+  assert.deepStrictEqual([[KH], [KH, TT], [TT], [{ bo_phan: 'Bếp' }, KH], [{ bo_phan: 'Bếp' }, TT]].map(function (p) { return c({ phieu: p }).slice(2)[0]; }),
+    ['r:Kế hoạch thiếu', 'r:Kế hoạch thiếu', 'b:Dưới tồn tối thiểu', 'r:Kế hoạch thiếu', undefined]);
 });
 
 ca('2. tam tinh co VAT: 2000 x 310 = 620.000 d, VAT 8% = 49.600 d (khong hai lan)', function () {
@@ -85,7 +90,7 @@ ca('4. chip loc: dem dung, an chip rong; loc can gap, kho con hang, chua co NCC'
   g.GM.loc = '';
   var nhom = [{ ncc: 'N1', mon: [mon({ ma: 'A', ngay_can: '2026-11-12' }), mon({ ma: 'B', ton: 5 })] }, { ncc: '', mon: [mon({ ma: 'C' })] }];
   var html = g.gmChipLoc(nhom);
-  assert.ok(html.indexOf('Tất cả 3') >= 0 && html.indexOf('Cần gấp 1') >= 0 && html.indexOf('Kho tổng còn hàng 1') >= 0 && html.indexOf('Chưa có nhà cung cấp 1') >= 0, html);
+  assert.ok(html.replace(/<\/?span>/g, '').indexOf('Tất cả 3') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Cần gấp 1') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Kho tổng còn hàng 1') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Chưa có nhà cung cấp 1') >= 0, html);
   assert.ok(html.indexOf('Đã sửa số') < 0, 'chip rong thi an');
   assert.ok(g.gmHopLoc(nhom[0].mon[0], nhom[0], 'gap', '2026-11-12') && !g.gmHopLoc(nhom[0].mon[1], nhom[0], 'gap', '2026-11-12'));
   assert.ok(g.gmGap(mon({ ngay_can: '2026-11-13' }), '2026-11-12'), 'can ngay mai la gap');

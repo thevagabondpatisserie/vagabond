@@ -68,7 +68,7 @@ function phHangChip(thuoc, dsc, dem, chon, nhan_tat_ca, mau) {
     (dem.tat_ca || 0), chon === '', 0, mau);
   (dsc || []).forEach(function (o) {
     var n = dem[o.k] || 0;
-    if (!n && chon !== o.k) return;
+    if (!n && locTri(chon).ds.indexOf(o.k) < 0) return;
     s += posChipNut(thuoc + '="' + h(o.k) + '"', o.ten + ' · ' + n, chon === o.k, 0, mau);
   });
   return '<div style="display:flex;gap:7px;flex-wrap:wrap">' + s + '</div>';
@@ -125,7 +125,7 @@ async function scrPhieuHoanHuy() {
 
   var html = '<div class="card" style="padding:12px 13px">' +
     '<div style="font-size:13px;color:#344054;line-height:1.6">' +
-    'Phiếu hoàn tiền cho khách: đơn Pancake <b>đã huỷ</b>, đơn <b>đã ghi sổ</b> ' +
+    'Phiếu hoàn tiền cho khách: đơn đặt <b>đã huỷ</b>, đơn <b>đã ghi sổ</b> ' +
     'trả hàng, tiền khách <b>nộp thừa</b>. Kế toán làm tới đâu màn này hiện tới ' +
     'đó, không phải đi hỏi. Bấm vào một phiếu là thấy đủ chứng từ kế toán đã ' +
     'đính và ảnh bằng chứng, bấm vào hình là mở ra gửi khách được.</div>' +
@@ -142,9 +142,9 @@ async function scrPhieuHoanHuy() {
     '</div>';
 
   html += '<div style="margin:9px 0">' + locGon([
-    { ten: 'Trạng thái', html: phHangChip('data-phl', phDsTt(kq), kq.dem || {}, phLoc, 'Mọi trạng thái', PH_MAU_CHIP.tt) },
-    { ten: 'Điểm bán', html: phHangChip('data-phd', kq.diem, kq.dem_diem || {}, phDiem, 'Mọi điểm bán', PH_MAU_CHIP.diem) },
-    { ten: 'Loại phiếu', html: phHangChip('data-phlo', kq.loai, kq.dem_loai || {}, phLoai, 'Mọi loại phiếu', PH_MAU_CHIP.loai) }]) + '</div>';
+    { ten: 'Trạng thái', tap: phLoc, html: phHangChip('data-phl', phDsTt(kq), kq.dem || {}, phLoc, 'Mọi trạng thái', PH_MAU_CHIP.tt) },
+    { ten: 'Điểm bán', tap: phDiem, html: phHangChip('data-phd', kq.diem, kq.dem_diem || {}, phDiem, 'Mọi điểm bán', PH_MAU_CHIP.diem) },
+    { ten: 'Loại phiếu', tap: phLoai, html: phHangChip('data-phlo', kq.loai, kq.dem_loai || {}, phLoai, 'Mọi loại phiếu', PH_MAU_CHIP.loai) }]) + '</div>';
 
   html += '<div class="card" style="padding:9px 11px"><input id="phTim" type="search" ' +
     'placeholder="Tìm theo mã đơn, hoá đơn, tên khách, số tài khoản, mã phiếu" value="' + h(phTim) + '" ' +
@@ -346,7 +346,7 @@ function phChiTiet(r) {
   s += phDong('Loại phiếu', r.nhan_loai);
   s += phDong('Hoá đơn gốc', r.hoa_don);
   s += phDong('Số hoá đơn điện tử', r.so_hddt);
-  s += phDong('Mã đơn Pancake', r.ma_don_pancake);
+  s += phDong('Mã đơn', r.ma_don_pancake);
   s += phDong('Lý do', r.nhan_ly_do);
   s += phDong('Diễn giải', r.dien_giai);
   s += phDong('Chuyển vào', (r.ten_tk || '') + (r.so_tk ? ' · ' + r.so_tk : '') +
@@ -442,7 +442,7 @@ var PHL_KIEU = [
   ['tra', '↩️', 'Khách trả hàng', 'Đơn ĐÃ ghi sổ, khách trả lại bánh. Máy lập hoá đơn trả hàng để khử doanh thu.'],
   ['huy', '🚫', 'Khách huỷ đơn chưa ghi sổ', 'Khách đã chuyển tiền rồi báo huỷ, đơn còn nháp. Không đụng doanh thu.'],
   ['du', '💰', 'Khách nộp thừa', 'Khách chuyển dư so với tổng đơn. Chỉ trả lại phần dư.'],
-  ['pancake', '📦', 'Đơn Pancake đã huỷ', 'Đơn huỷ bên Pancake, chưa bao giờ về hệ. Đi qua màn Đơn đã huỷ.'],
+  ['pancake', '📦', 'Đơn đặt đã huỷ', 'Đơn huỷ trước khi có hoá đơn. Đi qua màn Đơn đã huỷ.'],
 ];
 
 async function scrPhLap() {

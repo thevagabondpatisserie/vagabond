@@ -12,7 +12,7 @@ var TEP = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public',
 var src = fs.readFileSync(TEP, 'utf8');
 
 function nutGia() { return { onclick: null, disabled: false, textContent: '', dataset: {}, addEventListener: function () {}, querySelector: function () { return nutGia(); } }; }
-var goiApi = [], toasts = [], traApi = null;
+var thamSo = [], goiApi = [], toasts = [], traApi = null;
 var ctx = {
   console: console, Promise: Promise, JSON: JSON, Math: Math, String: String, Date: Date, parseInt: parseInt,
   setTimeout: function () { return 0; }, clearTimeout: function () {},
@@ -22,8 +22,9 @@ var ctx = {
     body: { classList: { add: function () {}, remove: function () {} } } },
   h: function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   toast: function (m) { toasts.push(m); },
-  api: function (m, a) { goiApi.push(m); return traApi instanceof Error ? Promise.reject(traApi) : Promise.resolve(traApi); }
+  api: function (m, a) { goiApi.push(m); thamSo.push(a); return traApi instanceof Error ? Promise.reject(traApi) : Promise.resolve(traApi); }
 };
+ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 
@@ -36,9 +37,16 @@ function cd(sua) {
 function ve(sua) {
   var nut = {};
   var el = { innerHTML: '', querySelector: function (s) {
-    if (s === '[data-dktrang]') { if (this.innerHTML.indexOf('data-dktrang') < 0) return null; return nut.dk || (nut.dk = nutGia()); }
+    if (s === '[data-sotrang]') return nut.tt || (nut.tt = nutGia());
     return nutGia();
-  }, querySelectorAll: function () { return []; } };
+  }, querySelectorAll: function (s) {
+    if (s !== '[data-dktrang]') return [];
+    /* Đọc nút từ chính chữ màn vẽ ra, đúng thứ tự: Trang The Vagabond rồi Trang Sonneto. */
+    var ds = [], m, re = /<button class="btn gh" data-dktrang="([a-z]+)"[^>]*>([^<]*)<\/button>/g;
+    while ((m = re.exec(this.innerHTML))) { var n = nutGia(); n.dataset.dktrang = m[1]; n.textContent = m[2]; ds.push(n); }
+    nut.dk = ds[0]; nut.so = ds[1];
+    return ds;
+  } };
   ctx.htkVeCaiDat(el, cd(sua));
   return { el: el, nut: nut };
 }
@@ -65,5 +73,11 @@ function ve(sua) {
   await a.nut.dk.onclick();
   kq.bao_loi = toasts.slice();
   kq.sau_loi = [a.nut.dk.disabled, a.nut.dk.textContent];
+  goiApi = []; toasts = []; thamSo = [];
+  traApi = { ok: 1, trang: 'Trang Sonneto Giả', ig: 'sonneto_gia' };
+  await a.nut.dk.onclick(); await a.nut.so.onclick();
+  kq.sonneto = { goi: goiApi, tham_so: thamSo, bao: toasts[1], tt: a.nut.tt.innerHTML, chu: a.nut.so.textContent };
+  var dong = function (k) { return ctx.htkDong({ name: 'HT-1', kenh: k, ten_hien: 'Khách Giả', tt_mau: 'do', tt_chu: 'Chưa trả lời' }).indexOf('>Sonneto<') >= 0; };
+  kq.nhan = ['facebook_so', 'instagram_so', 'facebook', 'instagram'].map(dong);
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

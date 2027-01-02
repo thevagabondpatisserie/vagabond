@@ -128,7 +128,8 @@ function sdKhoaO(el) {
   if (nm) return 'n:' + nm + (ty === 'radio' ? '=' + el.value : '');
   var tt = el.attributes || [];
   for (var i = 0; i < tt.length; i++) {
-    if (tt[i] && String(tt[i].name).indexOf('data-') === 0) return '@' + tt[i].name + '=' + tt[i].value;
+    /* data-sl, data-oso chỉ là kiểu gõ số, mọi ô giống nhau: lấy làm khoá thì các ô đè số lên nhau (v1056). */
+    if (tt[i] && String(tt[i].name).indexOf('data-') === 0 && !/^data-(sl|oso|khong-ngan)$/.test(tt[i].name)) return '@' + tt[i].name + '=' + tt[i].value;
   }
   return '';
 }
@@ -371,6 +372,16 @@ async function sdMoMan(loai, ten, goc, self, args, top) {
   var c = sdChup(loai, document.getElementById('vgbBody'));
   var nen = c ? c.js : '';
   var cu = sdDoc(dk);
+  /* Mở ra đã có sẵn dữ liệu mang từ phiếu khác sang: đó là thay đổi chưa lưu, ghi bản nháp ngay. Bản cũ của đơn này cất riêng, không hỏi. */
+  var san = cfg.coSan ? cfg.coSan() : null;
+  if (san) {
+    if (cu && cu.js !== nen) sdCatRieng(dk, cu);
+    sdDangKy(loai, ten, dk, top, args, '', ma);
+    sdLuuNgay();
+    /* Ghi được bản nháp ở đây rồi mới bỏ bản ở phiếu gửi. */
+    if (SD.daGhi && san.nguon && san.nguon !== dk) sdXoa(san.nguon);
+    return kq;
+  }
   if (!cu || cu.js === nen) {
     sdDangKy(loai, ten, dk, top, args, nen, ma);
     if (cu) SD.daGhi = 1;
@@ -526,10 +537,39 @@ function sdMoLai(k) {
 }
 
 /* ---- boc khung app, MOT lan ---- */
+/* Mã lần gửi (chong_gui_hai.py): giữ nguyên khi chưa biết máy chủ đã ghi chưa (rớt mạng, máy chủ
+   quá tải), kể cả sau khi tải lại trang; bỏ khi máy chủ đã trả lời rõ, dù được hay bị từ chối. */
+var SD_GUI = {
+  'vagabond.xuat_kho.luu_xuat_huy': '', 'vagabond.xuat_kho.luu_dieu_chuyen': '', 'vagabond.xuat_noi_bo.luu': '',
+  'vagabond.tra_ncc.luu': 'phieu', 'vagabond.nhan_hang.tao_phieu': 'don', 'vagabond.tiec.xuat_nvl': 'hop_dong'
+};
+var SD_GUI_NHO = {};
+function sdMaGui(m, a) {
+  if (!Object.prototype.hasOwnProperty.call(SD_GUI, m)) return null;
+  var k = 'vgbMaGui:' + sdNguoi() + ':' + m + ':' + (SD_GUI[m] && a ? a[SD_GUI[m]] || '' : ''), ls = sdKho(), r = SD_GUI_NHO[k];
+  if (!r && ls) { try { r = JSON.parse(ls.getItem(k) || 'null'); } catch (e) { r = null; } }
+  if (!r || !(r.luc > Date.now() - 864e5)) {
+    var b = '';
+    try { var u = new Uint8Array(12); crypto.getRandomValues(u); for (var i = 0; i < 12; i++) b += (u[i] + 256).toString(16).slice(1); }
+    catch (e2) { b = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
+    r = { ma: 'g' + Date.now().toString(36) + '-' + b, luc: Date.now() };
+  }
+  SD_GUI_NHO[k] = r;
+  try { if (ls) ls.setItem(k, JSON.stringify(r)); } catch (e3) { }
+  return { k: k, ma: r.ma };
+}
+function sdBoMaGui(g) { delete SD_GUI_NHO[g.k]; sdXoa(g.k); }
+
 var sdApiGoc = api;
 api = async function (method, args) {
-  var dk = SD.dk, loai = SD.loai;
-  var kq = await sdApiGoc(method, args);
+  var dk = SD.dk, loai = SD.loai, gui = sdMaGui(method, args), kq;
+  if (!gui) kq = await sdApiGoc(method, args);
+  else {
+    var kem = {}; sdGan(kem, args); kem.ma_gui = gui.ma;
+    try { kq = await sdApiGoc(method, kem); }
+    catch (e) { if (e && e.status >= 400 && e.status < 500) sdBoMaGui(gui); throw e; }
+    sdBoMaGui(gui);
+  }
   try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq) && !(SD_MAN[loai].chuaLuu && SD_MAN[loai].chuaLuu(kq))) sdDaLuu(dk); } catch (e) { }
   return kq;
 };
@@ -594,6 +634,22 @@ sdKhai('bao_gia', 'scrBgSua', {
   dat: function (v) { bgTay = v; bgMoRong = {}; },
   ma: function (a) { return a[0] || (bgTay && bgTay.name) || ''; },
   tieuDe: sdTieuDe('#bgf_ten', '#bgf_ten_khach', 'ten', 'ten_khach'), luu: ['vagabond.bao_gia.luu']
+});
+sdKhai('don_bao_gia', 'scrDonBaoGia', {
+  ten: 'Đơn mua từ báo giá', khongO: 1, lay: function () { return BGM && BGM.d ? { ma: BGM.ma, tep: BGM.tep, tt: BGM.tt, d: BGM.d, brief: BGM.brief || '', san: BGM.san || 0, soan: BGM.soan || null } : null; },
+  dat: function (v) { BGM = v; }, ma: function () { return (BGM && BGM.ma) || ''; },
+  tieuDe: function (v) { return v && v.d ? (v.d.ten_ncc || v.d.ncc_viet || '') + ' · ' + v.d.mon.length + ' món' : ''; },
+  luu: ['vagabond.bao_gia_mua.luu']
+});
+/* Cuốc xe đặt ở app của hãng (v1360): ảnh đã nằm trên máy chủ nên bản nháp giữ được cả ảnh. */
+sdKhai('cuoc_xe', 'scrVdCuoc', {
+  ten: 'Cuốc xe', khongO: 1,
+  lay: function () { if (!vdCx) return null; var o = {}; sdGan(o, vdCx); delete o.dl; delete o.sua; delete o.nhap; delete o.doiLink; delete o.dangLay; return o; },
+  coSan: function () { var v = vdCxVua; vdCxVua = null; return v; },
+  dat: function (v) { v.sua = 1; v.nhap = 1; v.thay = v.thay || {}; vdCx = v; },
+  ma: function (a) { return a[0] || ''; },
+  tieuDe: function (v) { return v ? [v.kenh, v.ma, (v.don || []).length + ' đơn'].filter(Boolean).join(' · ') : ''; },
+  luu: ['vagabond.cuoc_ngoai.luu'], chuaLuu: function (kq) { return !!(kq && (kq.hoi || kq.xung_dot)); }
 });
 sdKhai('thu_vien_bg', 'scrTvSua', {
   ten: 'Mục thư viện báo giá', lay: function () { return tvTay; },
@@ -768,10 +824,6 @@ sdKhai('tra_ncc', 'scrXkTraNew', {
   lay: function () { return sdChon(XKT.tra, ['ncc', 'tenNcc', 'phieu', 'tenPhieu', 'lyDo', 'ghiChu', 'anh', 'dong']); },
   dat: function (v) { sdGan(XKT.tra, v); }, tieuDe: sdTieuDe('tenNcc', 'ncc'), luu: ['vagabond.tra_ncc.luu']
 });
-sdKhai('xuat_ban_si', 'scrXkSiNew', {
-  ten: 'Phiếu giao hàng', lay: function () { return sdChon(XKT.si, ['gio', 'kho', 'khach', 'tenKhach', 'nguoiNhan', 'ghiChu']); },
-  dat: function (v) { sdGan(XKT.si, v); }, tieuDe: sdTieuDe('tenKhach', 'khach'), luu: ['vagabond.xuat_ban.luu']
-});
 sdKhai('chot_kho_diem', 'scrXkPvNew', {
   ten: 'Chốt kho điểm bán', lay: function () { return { st: sdChon(XPV.st, ['kho', 'boPhan', 'ghiChu']), con: XPV.con }; },
   dat: function (v) { sdGan(XPV.st, v.st); XPV.con = v.con || {}; }, luu: ['vagabond.xuat_phuc_vu_ban.luu']
@@ -781,7 +833,7 @@ sdKhai('nhap_kho', 'scrRecvDoc', {
   lay: function () {
     if (!rcvD) return null;
     return { anh1: rcvD.anh1, anh2: rcvD.anh2, scan: rcvD.scan, tat: rcvD.tat || {}, moi: rcvD.moi || {}, vuong: rcvD.vuong, vuong_ghi: rcvD.vuong_ghi,
-      lines: (rcvD.lines || []).map(function (x) { return { row: x.row, got: x.got, hsd: x.hsd, ok: x.ok }; }) };
+      lines: (rcvD.lines || []).map(function (x) { return { row: x.row, got: x.got, hsd: x.hsd, ok: x.ok, pg: x.pg, pgHien: x.pgHien }; }) };
   },
   ghep: function (moi, v) {
     moi = sdGhepDong(moi, v, 'row');
@@ -801,7 +853,7 @@ sdKhai('nhan_hang', 'scrNhpDon', {
   lay: function () {
     if (!nhpD) return null;
     return { anh1: nhpD.anh1, anh2: nhpD.anh2, scan: nhpD.scan, vuong: nhpD.vuong, vuong_ghi: nhpD.vuong_ghi,
-      lines: (nhpD.lines || []).map(function (x) { return { dong: x.dong, got: x.got, hsd: x.hsd, ok: x.ok }; }) };
+      lines: (nhpD.lines || []).map(function (x) { return { dong: x.dong, got: x.got, hsd: x.hsd, ok: x.ok, pg: x.pg, pgHien: x.pgHien }; }) };
   },
   ghep: function (moi, v) { return sdGhepDong(moi, v, 'dong'); },
   ma: function (a) { return a[0] || ''; }, luu: ['vagabond.nhan_hang.tao_phieu']
@@ -899,8 +951,8 @@ sdKhai('mau_zalo', 'scrMauZaloSoan', {
    phiếu xin mới, điền lại số cũ vào ô là sai. Chốt một nhóm chỉ tính là xong
    bản nháp khi không còn món đã sửa ở nhóm khác. */
 sdKhai('gom_mua', 'scrGomMua', {
-  ten: 'Gom yêu cầu mua', khongO: 1, lay: function () { return GM.d ? { sua: gmGiuSua(GM.sua, GM.d), hang: gmGiuSua(GM.hang, GM.d), dan: gmGiuSua(GM.dan, GM.d) } : null; },
-  dat: function (v) { gmKhoiPhuc = (v && v.sua) || null; gmKhoiPhucHang = (v && v.hang) || null; gmKhoiPhucDan = (v && v.dan) || null; },
+  ten: 'Gom yêu cầu mua', khongO: 1, lay: function () { return GM.d ? { sua: gmGiuSua(GM.sua, GM.d), hang: gmGiuSua(GM.hang, GM.d), dan: gmGiuSua(GM.dan, GM.d), dvm: gmGiuSua(GM.dvm, GM.d), trung: gmGiuSua(GM.trung, GM.d) } : null; },
+  dat: function (v) { gmKhoiPhucTrung = (v && v.trung) || null; gmKhoiPhucDvm = (v && v.dvm) || null; gmKhoiPhuc = (v && v.sua) || null; gmKhoiPhucHang = (v && v.hang) || null; gmKhoiPhucDan = (v && v.dan) || null; },
   tieuDe: function (v) {
     var n = v && v.sua ? Object.keys(v.sua).length : 0, k = v && v.hang ? Object.keys(v.hang).length : 0;
     var c = v && v.dan ? Object.keys(v.dan).length : 0;
@@ -1027,6 +1079,11 @@ sdKhai('thu_ve_ts', 'scrTsThu', {
   ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.r ? 'Thu từ ' + (v.r.ho_ten || '') : 'Thu về Kho'; },
   luu: ['vagabond.tai_san_ban_giao.thu_ve']
 });
+sdKhai('thiet_bi_hd', 'scrTbiHd', {
+  ten: 'Sửa hướng dẫn máy', lay: function () { tbiDocHd(); return TBI.hd; }, dat: function (v) { tbiHdKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.ten ? 'Hướng dẫn ' + v.ten : 'Sửa hướng dẫn'; },
+  luu: ['vagabond.bao_tri.luu_huong_dan']
+});
 sdKhai('bao_tri_ghi', 'scrTbiGhi', {
   ten: 'Ghi bảo trì máy', lay: function () { tbiDocGhi(); return TBI.g; }, dat: function (v) { tbiGhiKhoiPhuc = v || null; },
   ma: function (a) { return (a[0] || '') + ':' + (a[1] || ''); }, tieuDe: function (v) { return (v && v.loai) || 'Ghi bảo trì'; },
@@ -1064,6 +1121,11 @@ sdKhai('bien_dong', 'scrBdTao', {
   ten: 'Phiếu biến động nhân sự', phat: 1, lay: function () { if (!bdTay) return null; var o = Object.assign({}, bdTay); delete o._cu; return o; },
   dat: function (v) { bdKhoiPhuc = v; }, ma: function (a) { return (a[0] || '') + ':' + (a[2] || ''); },
   tieuDe: function (v) { return v ? (v.loai || '') + ' · ' + (v.ho_ten || '') : ''; }, luu: ['vagabond.bien_dong_ns.tao']
+});
+/* v1273: lập phiếu phạt. Mã bản nháp theo hồ sơ. */
+sdKhai('phieu_phat', 'scrPpTao', {
+  ten: 'Phiếu phạt', phat: 1, lay: function () { return ppTay; }, dat: function (v) { ppKhoiPhuc = v; },
+  ma: function (a) { return (a[0] || {}).ho_so || ''; }, tieuDe: function (v) { return v ? (v.ho_ten || '') + (v.loi ? ' · ' + v.loi : '') : ''; }, luu: ['vagabond.phieu_phat_ns.tao']
 });
 sdKhai('thu_viec', 'scrDgtv', {
   ten: 'Đánh giá thử việc', phat: 1, lay: function () { return dgTay; }, dat: function (v) { dgKhoiPhuc = v; },
@@ -1118,6 +1180,7 @@ function sdGhepDong(moi, v, khoa) {
     if (c.got != null) x.got = c.got;
     if (c.hsd != null) x.hsd = c.hsd;
     if (c.ok != null) x.ok = c.ok;
+    if (c.pg != null) { x.pg = c.pg; x.pgHien = c.pgHien || ''; }
   });
   return moi;
 }
@@ -1160,7 +1223,6 @@ scrBntTao = sdBoc('bien_nhan_tien', 'scrBntTao', scrBntTao);
 scrKPITuKhai = sdBoc('kpi_tu_khai', 'scrKPITuKhai', scrKPITuKhai);
 scrXkNbNew = sdBoc('xuat_noi_bo', 'scrXkNbNew', scrXkNbNew);
 scrXkTraNew = sdBoc('tra_ncc', 'scrXkTraNew', scrXkTraNew);
-scrXkSiNew = sdBoc('xuat_ban_si', 'scrXkSiNew', scrXkSiNew);
 scrXkPvNew = sdBoc('chot_kho_diem', 'scrXkPvNew', scrXkPvNew);
 scrRecvDoc = sdBoc('nhap_kho', 'scrRecvDoc', scrRecvDoc);
 scrNhpDon = sdBoc('nhan_hang', 'scrNhpDon', scrNhpDon);
@@ -1177,6 +1239,8 @@ scrObPhieu = sdBoc('onboard', 'scrObPhieu', scrObPhieu);
 scrDgtv = sdBoc('thu_viec', 'scrDgtv', scrDgtv);
 scrYc = sdBoc('yeu_cau_ns', 'scrYc', scrYc);
 scrBdTao = sdBoc('bien_dong', 'scrBdTao', scrBdTao);
+/* Màn con của scrBienDong: lập phiếu phạt, bọc lưu nháp như phiếu biến động. */
+scrPpTao = sdBoc('phieu_phat', 'scrPpTao', scrPpTao);
 scrQuyKiem = sdBoc('kiem_quy', 'scrQuyKiem', scrQuyKiem);
 scrQuyNop = sdBoc('nop_ngan_hang', 'scrQuyNop', scrQuyNop);
 scrQuyChotDau = sdBoc('chot_dau_quy', 'scrQuyChotDau', scrQuyChotDau);
@@ -1192,10 +1256,13 @@ scrKmkSoan = sdBoc('ke_hoach_mkt', 'scrKmkSoan', scrKmkSoan);
 scrTksSoan = sdBoc('tim_khach_si', 'scrTksSoan', scrTksSoan);
 scrGgaLap = sdBoc('giam_gia_app', 'scrGgaLap', scrGgaLap);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
+scrTbiHd = sdBoc('thiet_bi_hd', 'scrTbiHd', scrTbiHd);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
 scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
 qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
+scrDonBaoGia = sdBoc('don_bao_gia', 'scrDonBaoGia', scrDonBaoGia);
+scrVdCuoc = sdBoc('cuoc_xe', 'scrVdCuoc', scrVdCuoc);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

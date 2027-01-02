@@ -26,15 +26,16 @@ function hopKhung(tuaDe, thanHtml, chanHtml) {
 
 /* Chon mot trong nhieu lua chon, moi cai mot chip bam duoc.
    luaChon: [{k, nhan, mo_ta}]. Tra ve k, hoac null neu thoi. */
-function hoiChon(tuaDe, moTa, luaChon, kDangChon) {
+/* boTim: danh sách ngắn quen mặt (cách trả tiền) thì bỏ ô tìm, để máy bảng không bật bàn phím che nút. */
+function hoiChon(tuaDe, moTa, luaChon, kDangChon, boTim) {
   return new Promise(function (xong) {
     var than = (moTa ? '<div style="font-size:var(--ui-fs-15,13.5px);line-height:1.6;color:var(--ui-text-2,#4b5563);margin-bottom:12px">' + moTa + '</div>' : '');
     /* Danh sach dai thi them o tim. Hop chon tai khoan, chon nha cung cap,
        chon nhom tai san deu di qua day, nen mot cho nay lo cho nhieu man. */
-    than += vgbOTim('hcTim', (luaChon || []).length, '🔎 Gõ để tìm nhanh');
+    if (!boTim) than += vgbOTim('hcTim', (luaChon || []).length, '🔎 Gõ để tìm nhanh');
     (luaChon || []).forEach(function (x) {
       var chon = kDangChon != null && x.k === kDangChon;
-      than += '<div data-hc="' + h(String(x.k)) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:var(--ui-r-18,14px);margin-bottom:9px;cursor:pointer;'
+      than += '<div data-hc="' + h(String(x.k)) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:var(--ui-r-18,14px);margin-bottom:9px;cursor:pointer;border:1px solid #d5dae1;'
         + (chon ? 'background:var(--ui-hc-chon,#0f766e);color:#fff' : 'background:var(--ui-hc-nen,#f4f6f9);color:var(--ui-ink,#20242e)') + '">'
         /* v530: chi ve o bieu tuong khi muc CO bieu tuong. Dau cham mac dinh
            khong noi gi voi nguoi dung (anh Viet 25/09/2026: "nhin mat tham mi
@@ -48,7 +49,7 @@ function hoiChon(tuaDe, moTa, luaChon, kDangChon) {
     var k = hopKhung(tuaDe, than, '<button class="btn gh" data-hcx style="flex:1;margin:0">Thôi</button>');
     /* Loc theo ca nhan lan mo ta: nho gia von hay so tai khoan nam trong mo
        ta thi go so cung ra. */
-    vgbNoiOTim(k.box, 'hcTim', '[data-hc]');
+    if (!boTim) vgbNoiOTim(k.box, 'hcTim', '[data-hc]');
     try { var _ot = k.box.querySelector('#hcTim'); if (_ot) _ot.focus(); } catch (e) { }
     var tra = function (v) { k.dong(); xong(v); };
     k.box.onclick = function (e) {
@@ -74,7 +75,7 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut, chuRong) {
        giong hoiChon. Loc theo ten lan mo ta. */
     than += vgbOTim('hcnTim', (luaChon || []).length, '🔎 Gõ để tìm nhanh');
     (luaChon || []).forEach(function (x) {
-      than += '<div data-hcn="' + h(String(x.k)) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:var(--ui-r-18,14px);margin-bottom:9px;cursor:pointer;min-height:44px;box-sizing:border-box">'
+      than += '<div data-hcn="' + h(String(x.k)) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:var(--ui-r-18,14px);margin-bottom:9px;cursor:pointer;border:1px solid #d5dae1;min-height:44px;box-sizing:border-box">'
         + '<div data-hcn-o style="flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:2px solid #0f766e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px"></div>'
         + (x.icon ? '<div class="hcic" style="font-size:20px;line-height:1.2;flex:0 0 auto">' + x.icon + '</div>' : '')
         + '<div style="flex:1;min-width:0">'
@@ -122,7 +123,7 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut, chuRong) {
 }
 
 /* Nhap mot dong chu. tuyChon: {kieu: 'text'|'number'|'email', goi_y, nhieu_dong,
-   bat_buoc, don_vi, nut (chu nut dong y, mac dinh Xong), kiem (ham nhan chu da go,
+   bat_buoc, don_vi, khong_ngan (o number la day chu so nhu dien thoai, ghi ly do), nut (chu nut dong y, mac dinh Xong), kiem (ham nhan chu da go,
    tra cau loi thi giu hop lai)} */
 function hoiChu(tuaDe, nhan, macDinh, tuyChon) {
   var o = tuyChon || {};
@@ -130,7 +131,8 @@ function hoiChu(tuaDe, nhan, macDinh, tuyChon) {
     var oNhap = o.nhieu_dong
       ? '<textarea id="hqIn" class="tin" rows="3" style="margin:0" placeholder="' + h(o.goi_y || '') + '">' + h(macDinh || '') + '</textarea>'
       : '<input id="hqIn" class="tin" style="margin:0" type="' + (o.kieu === 'number' ? 'tel' : (o.kieu || 'text'))
-        + '" inputmode="' + (o.kieu === 'number' ? 'numeric' : 'text') + '" placeholder="' + h(o.goi_y || '')
+        + '"' + (o.kieu !== 'number' ? '' : (o.khong_ngan ? ' data-khong-ngan="' + h(o.khong_ngan) + '"' : ' data-oso="tien"'))
+        + ' inputmode="' + (o.kieu === 'number' ? 'numeric' : 'text') + '" placeholder="' + h(o.goi_y || '')
         + '" value="' + h(macDinh == null ? '' : String(macDinh)) + '">';
     var than = (nhan ? '<div style="font-size:13.5px;color:#4b5563;margin-bottom:9px;line-height:1.6">' + nhan + '</div>' : '') + oNhap
       + '<div id="hqLoi" style="display:none;font-size:12.5px;color:#b3261e;margin-top:7px"></div>';
@@ -154,7 +156,7 @@ function hoiChu(tuaDe, nhan, macDinh, tuyChon) {
     k.ov.onclick = function (e) { if (e.target === k.ov) tra(null); };
     if (inp) {
       inp.onkeydown = function (e) { if (e.key === 'Enter' && !o.nhieu_dong) { e.preventDefault(); gui(); } };
-      setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) { } }, 60);
+      setTimeout(function () { try { inp.focus(); if (o.viet_tiep) { var co = inp.value; inp.value = ''; inp.value = co; } else inp.select(); } catch (e) { } }, 60);
     }
   });
 }
@@ -305,13 +307,48 @@ var RND_NCC_LE = 'NCC lẻ - mua hàng test (R&D)';
 function rndLaThuMua() { return hasRole('Purchase User') || hasRole('Accounts User') || hasRole('System Manager'); }
 function rndAnhDs(v) { return String(v || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
 function rndAnhChuoi(a) { return (a || []).join('\n'); }
+/* THUẦN: bề ngang ảnh khi phóng to: cỡ gốc, ít nhất gấp đôi và nhiều nhất gấp bốn lúc vừa màn. */
+function rndCoTo(vua, goc) { return Math.round(Math.min(Math.max(goc || 0, vua * 2), vua * 4)); }
+/* Xem ảnh to, một chỗ cho cả app. Bấm vào ảnh thì phóng tới đúng chỗ vừa bấm rồi kéo để xem (chữ nhỏ trên ảnh chuyển khoản),
+   bấm lần nữa về vừa màn. Bấm nền tối, dấu nhân, phím Esc hay nút quay lại thì đóng.
+   Ảnh có mốc lịch sử riêng, mang CÙNG số nấc vgbD với màn bên dưới: nút quay lại chỉ đóng ảnh, vgbXuLyPopstate thấy
+   nấc không đổi nên không cắt màn (Codex #1069). Đóng bằng cách khác thì tự lùi bỏ mốc đó. */
 function rndXemAnh(url) {
-  var ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px';
-  ov.innerHTML = '<img src="' + h(url) + '" style="max-width:100%;max-height:100%;border-radius:8px">' +
-    '<div style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:18px;color:#fff;font-size:32px;line-height:1">&times;</div>';
-  ov.onclick = function () { ov.remove(); };
+  var ov = document.createElement('div'), truoc = document.activeElement, moc = 'a' + Date.now() + Math.random();
+  ov.className = 'xanh-to';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Xem ảnh');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92)';
+  ov.innerHTML = '<div data-xcuon style="position:absolute;inset:0;display:flex;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;box-sizing:border-box">' +
+    '<img src="' + h(url) + '" alt="Ảnh phóng to" referrerpolicy="no-referrer" style="margin:auto;flex:none;max-width:100%;max-height:100%;border-radius:8px;cursor:zoom-in"></div>' +
+    '<button type="button" data-xdong aria-label="Đóng ảnh" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:30px;line-height:1;cursor:pointer">&times;</button>';
+  var c = ov.querySelector('[data-xcuon]'), im = ov.querySelector('img'), nut = ov.querySelector('[data-xdong]'), to = false;
+  function dong() {
+    if (!ov.isConnected) return;
+    ov.remove();
+    window.removeEventListener('keydown', phim, true); window.removeEventListener('popstate', dong);
+    try { if (history.state && history.state.vgbAnh === moc) history.back(); } catch (e) { }
+    if (truoc && truoc.isConnected && truoc.focus) try { truoc.focus({ preventScroll: true }); } catch (e) { }
+  }
+  function phim(e) { if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); e.stopPropagation(); dong(); } }
+  im.onclick = function (e) {
+    e.stopPropagation();
+    var r = im.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1), y = (e.clientY - r.top) / (r.height || 1);
+    to = !to;
+    im.style.maxWidth = im.style.maxHeight = to ? 'none' : '100%';
+    im.style.width = to ? rndCoTo(r.width, im.naturalWidth / (window.devicePixelRatio || 1)) + 'px' : '';
+    im.style.cursor = to ? 'zoom-out' : 'zoom-in';
+    if (to) { c.scrollLeft = x * im.offsetWidth + 16 - c.clientWidth / 2; c.scrollTop = y * im.offsetHeight + 16 - c.clientHeight / 2; }
+  };
+  im.onerror = function () { c.innerHTML = '<div style="margin:auto;color:#fff;font-size:16px;line-height:1.5;text-align:center">Không tải được ảnh.<br>Đường dẫn ảnh có thể đã hết hạn, xem lại trên kênh khách nhắn.</div>'; };
+  ov.onclick = dong; nut.onclick = function (e) { e.stopPropagation(); dong(); };
+  window.addEventListener('keydown', phim, true); window.addEventListener('popstate', dong);
   document.body.appendChild(ov);
+  try {
+    var nac = S.stack.length - 1;
+    history.replaceState({ vgbD: nac }, '', location.href);
+    history.pushState({ vgbD: nac, vgbAnh: moc }, '', location.href);
+  } catch (e) { }
+  nut.focus({ preventScroll: true });
 }
 /* luoi anh. sua = true thi hien nut them va nut xoa */
 function rndAnhLuoi(urls, sua, tag) {
@@ -399,7 +436,7 @@ function rndSeg(nm, opts, cur) {
 }
 function rndInp(id, ph, val, num) {
   return '<input class="nt" id="' + id + '" placeholder="' + h(ph) + '" value="' + h(val === 0 ? '' : (val || '')) + '"' +
-    (num ? ' type="number" inputmode="decimal" step="any"' : '') + ' style="height:46px;padding:0 12px;margin-bottom:11px">';
+    (num ? ' type="text" data-oso="1" inputmode="decimal" step="any"' : '') + ' style="height:46px;padding:0 12px;margin-bottom:11px">';
 }
 function rndTa(id, ph, val, rows) {
   return '<textarea class="nt" id="' + id + '" rows="' + (rows || 2) + '" placeholder="' + h(ph) + '" style="margin-bottom:11px">' + h(val || '') + '</textarea>';

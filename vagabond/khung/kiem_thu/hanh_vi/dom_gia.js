@@ -161,6 +161,7 @@ ElementGia.prototype.insertBefore = function (con, truoc) {
   return con;
 };
 ElementGia.prototype.removeChild = function (con) { con.remove(); return con; };
+ElementGia.prototype.replaceChild = function (moi, cu) { this.insertBefore(moi, cu); cu.remove(); return cu; };
 
 /* Them 07/10/2026 (v586) cho trinh bien tap web theo the va trang khach:
    ma nguon do dung append()/replaceChildren() cua trinh duyet. Chi nhan phan

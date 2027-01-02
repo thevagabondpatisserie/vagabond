@@ -101,6 +101,30 @@ export function trongKmMienPhi(km, kmMien) {
   const x = Number(km);
   return !Number.isFinite(x) || x <= gh;
 }
+/* 28/12/2026 (anh Việt chọn): hộp Tết miễn phí giao theo SỐ HỘP, bánh thường giữ mức tiền; đơn có
+   cả hai thì đủ một trong hai mức, tiền hộp không cộng vào mức của bánh thường. Cùng luật
+   mien_phi_km.xet_hop. hop = {ma, tu, ten, km} do máy chủ trả, null là mùa không khai mức. */
+export function xetMienPhi(tienBanh, giam, gio, hop) {
+  const tong = Math.trunc(Number(tienBanh) || 0), g = Math.trunc(Number(giam) || 0);
+  let so = 0, tienHop = 0;
+  if (hop) (gio || []).forEach(o => { if (o.id === hop.ma) { so += o.qty; tienHop += o.qty * (Number(o.price) || 0); } });
+  if (so <= 0) return {coHop: false, coThuong: tong > 0, duHop: false, tien: tong - g};
+  const thuong = Math.max(0, tong - tienHop);
+  return {coHop: true, coThuong: thuong > 0, duHop: so >= hop.tu, tien: thuong - (tong > 0 ? Math.floor(g * thuong / tong) : 0)};
+}
+export function cauHop(hop, t = t0) {
+  const thay = {ten: hop.ten, so: hop.tu, km: Number(hop.km) || 0};
+  return thay.km > 0 ? t('mp_hop_km', '{ten}: miễn phí giao nội thành từ {so} hộp, trong bán kính {km} km.', thay)
+    : t('mp_hop', '{ten}: miễn phí giao nội thành từ {so} hộp.', thay);
+}
+/* Dòng miễn phí giao của giỏ có hộp theo mùa. x là kết quả xetMienPhi. */
+export function dongMienPhiHop(x, hop, nguong, t = t0, kmMien = 0, trongKm = true, chuaBietKm = false) {
+  const g = Number(nguong) || 0, km = Number(kmMien) || 0;
+  const dk = cauHop(hop, t) + (x.coThuong && g > 0 ? ' ' + t('mp_hop_banh_thuong', 'Bánh khác: miễn phí giao từ {tien}, không tính tiền hộp.', {tien: tienVN(g)}) : '');
+  if (km > 0 && chuaBietKm) return dk;
+  if (km > 0 && !trongKm) return t('mien_phi_ngoai_km', 'Địa chỉ ngoài bán kính {km} km nên đơn tính phí giao', {km});
+  return x.duHop || laMienPhi(x.tien, g) ? t('dat_banh_7cdc938e9', 'Đơn này được miễn phí giao') : dk;
+}
 export function dongMienPhi(tienBanh, nguong, t = t0, kmMien = 0, trongKm = true, chuaBietKm = false) {
   const g = Number(nguong) || 0;
   const km = Number(kmMien) || 0;
@@ -167,6 +191,7 @@ export function docNguonDen(tho, bayGioMs) {
   const ra = {};
   ['s', 'g', 'f'].forEach(k => { if (d[k] === 1 || d[k] === '1' || d[k] === true) ra[k] = 1; });
   ['us', 'um', 'uc', 'r'].forEach(k => { const v = String(d[k] || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, k === 'r' ? 80 : 60); if (v) ra[k] = v; });
+  if (/^[ftg]\d{6,14}$/.test(String(d.b || ''))) ra.b = String(d.b);
   return ra;
 }
 
@@ -536,12 +561,26 @@ export function chuDungCu(o) {
    khách bỏ trống email thì dòng không có "@" và kịch bản nạp hoá đơn trên Desk lấy NGUYÊN DÒNG
    làm địa chỉ người mua (tờ HĐĐT 30908). Không có MST thì không ghi dòng nào. */
 export function dongHoaDonGhiChu(vat) {
-  const mst = String((vat && vat.tax_code) || '').replace(/[^0-9]/g, '');
+  const mst = soMst(vat && vat.tax_code);
   if (!mst) return '';
   /* Codex #812: Server Script nạp hoá đơn lấy dòng KHÔNG nhãn có dấu phẩy + chữ địa danh
      ("quan" khớp cả tên "QUANG") làm địa chỉ. Dòng này không được có dấu phẩy nào, kể cả trong tên. */
   const ten = String((vat && vat.name) || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
   return `[HOÁ ĐƠN] MST ${mst}${ten ? ' · ' + ten : ''} (địa chỉ và email ở mục hoá đơn của đơn)`;
+}
+
+/* v1121: mã số thuế khách gõ, chỉ còn chữ số. Gõ 0 hay 000 là đơn vị không có mã, như ô trống
+   (cùng luật hoa_don_vat.doc_mst ở máy chủ). THUẦN. */
+export function soMst(v) {
+  const so = String(v || '').replace(/[^0-9]/g, '');
+  return /^0*$/.test(so) ? '' : so;
+}
+/* v1121: ô nào của khối hoá đơn công ty còn thiếu: 'mst' gõ dở, 'ten', 'dia_chi' (chỉ cần khi không có mã), '' là đủ. THUẦN. */
+export function thieuHoaDon(mst, ten, diaChi) {
+  const so = soMst(mst);
+  if (so && ![10, 12, 13].includes(so.length)) return 'mst';
+  if (!String(ten || '').trim()) return 'ten';
+  return !so && !String(diaChi || '').trim() ? 'dia_chi' : '';
 }
 
 /* ---------------- Danh mục ---------------- */

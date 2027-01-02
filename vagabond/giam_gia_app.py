@@ -15,12 +15,15 @@ import json
 from datetime import timedelta
 
 import frappe
+from vagabond.quyen_vao import kiem_doc_o
 
 from vagabond import grab_lai as GL
 from vagabond import grab_lai_thuan as TL
 from vagabond import grab_qc as QC
 from vagabond import giam_gia_app_thuan as T
 from vagabond.brief_thiet_ke import ngay
+
+from vagabond.bo_loc_luu import dk_sql
 
 DT = "Vagabond Giam Gia App"
 MOT_TRANG = 30
@@ -82,7 +85,7 @@ def _dang_co(merchant, item="", tru="", khoa=""):
 @frappe.whitelist()
 def de_xuat(merchant="", kenh=""):
 	"""Đề xuất theo món của một cửa hàng trên một sàn."""
-	_kiem_xem()
+	kiem_doc_o("GIAMGIA", lambda: _kiem_xem())
 	return _de_xuat(merchant, kenh)
 
 
@@ -229,12 +232,13 @@ def _cho_man(doc, chi=None, **them):
 @frappe.whitelist()
 def danh_sach(trang_thai="", kenh="", khoang="", tim="", trang=1):
 	"""Các đợt giảm giá, đợt đang cần người xử đứng trước."""
-	_kiem_xem()
+	kiem_doc_o("GIAMGIA", lambda: _kiem_xem())
 	hn = _b()._hom_nay()
 	tt = "(case when k.den_ngay < %%(hn)s and k.trang_thai='%s' then '%s' when k.den_ngay < %%(hn)s and k.trang_thai='%s' then '%s' else k.trang_thai end)" % (T.TT_DA, T.TT_XONG, T.TT_CAI, T.TT_LO)
 	dk, gt = {}, {"hn": hn, "tt": trang_thai, "kenh": kenh, "d30": hn - timedelta(days=30), "d90": hn - timedelta(days=90)}
-	if trang_thai in T.TRANG_THAI:
-		dk["tt"] = tt + " = %(tt)s"
+	m, v = dk_sql(tt, trang_thai, T.TRANG_THAI, "tt")
+	if m:
+		dk["tt"], gt["tt"] = m, v
 	if kenh in GL.KENH_DS:
 		dk["kenh"] = "k.kenh = %(kenh)s"
 	if khoang in ("d30", "d90"):
@@ -267,7 +271,7 @@ def danh_sach(trang_thai="", kenh="", khoang="", tim="", trang=1):
 
 @frappe.whitelist()
 def chi_tiet(ma=None):
-	_kiem_xem()
+	kiem_doc_o("GIAMGIA", lambda: _kiem_xem())
 	if not ma or not frappe.db.exists(DT, ma):
 		frappe.throw("Không thấy đợt giảm giá %s." % (ma or ""))
 	return _cho_man(frappe.get_doc(DT, ma))

@@ -20,9 +20,9 @@ var GOC = path.resolve(__dirname, '..', '..', '..', '..');
 var MAN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8');
 
 var BA_BEP = { ngay: '2026-11-02', kho: [
-  { kho: 'Pastry - Nguyên liệu - TV', bep: 'Pastry', phieu: '', trang_thai: '', so_mon: 10, da_dem: 0, so_den_han: 188 },
-  { kho: 'Baker - Nguyên liệu - TV', bep: 'Baker', phieu: 'PKK-7', trang_thai: 'Đang kiểm', so_mon: 10, da_dem: 4, so_den_han: 0 },
-  { kho: 'Kho Lab - TV', bep: 'Lab', phieu: 'PKK-8', trang_thai: 'Đã ghi sổ', so_mon: 10, da_dem: 10, so_den_han: 0 },
+  { kho: 'Pastry - Nguyên liệu - TV', ten: 'Bếp Pastry', phieu: '', trang_thai: '', so_mon: 10, da_dem: 0, so_den_han: 188 },
+  { kho: 'Baker - Nguyên liệu - TV', ten: 'Bếp Baker', phieu: 'PKK-7', trang_thai: 'Đang kiểm', so_mon: 10, da_dem: 4, so_den_han: 0 },
+  { kho: 'Kho Lab - TV', ten: 'Bếp Lab', phieu: 'PKK-8', trang_thai: 'Đã ghi sổ', so_mon: 10, da_dem: 10, so_den_han: 0 },
 ] };
 
 function dung(tl) {

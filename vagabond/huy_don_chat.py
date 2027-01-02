@@ -27,7 +27,7 @@ from frappe.utils import now_datetime
 
 DT_DON = "Vagabond Don Hop Thu"
 DT_YC = "Vagabond Yeu Cau TT"
-LY_DO = "Pancake báo đơn đã huỷ"
+LY_DO = "Sổ đơn báo đơn đã huỷ"
 
 
 def ma_cua_don(o):
@@ -51,10 +51,10 @@ def la_huy(o):
 		return False
 
 
-def ap_huy_pancake(o, nhip="huy_don_chat"):
+def ap_huy_pancake(o, nhip="huy_don_chat", ly_do=None):
 	"""Ghi dấu huỷ cho đơn chat cùng mã Pancake và huỷ mã QR CHƯA THU của đúng đơn.
 	Chạy lại bao nhiêu lần cũng như một (đơn đã có dấu, mã đã huỷ thì bỏ qua). Đọc và
-	ghi dưới khoá hàng. Trả {"don": [tên đơn chat vừa ghi], "qr": [tên mã QR vừa huỷ]}."""
+	ghi dưới khoá hàng. ly_do: lý do Sales chọn khi huỷ trong app (v1149), trống là Pancake báo. Trả {"don": [tên đơn chat vừa ghi], "qr": [tên mã QR vừa huỷ]}."""
 	from vagabond import nhat_ky_dong_bo as nhat_ky
 
 	ra = {"don": [], "qr": []}
@@ -64,6 +64,7 @@ def ap_huy_pancake(o, nhip="huy_don_chat"):
 	if not pid:
 		return ra
 	luc = now_datetime()
+	vi_sao = "Đơn đã huỷ: %s" % str(ly_do).strip()[:90] if ly_do else LY_DO
 	ma_hien = next(iter(sorted(hien)), pid)
 	# Đơn ERP (phiếu đặt) huỷ theo phiếu đặt, không theo Pancake.
 	for d in frappe.db.sql("""select name, ma_don, huy_luc from `tab%s` where don_pancake = %%(pid)s
@@ -73,9 +74,9 @@ def ap_huy_pancake(o, nhip="huy_don_chat"):
 			hien.add(str(d.ma_don))
 		if d.huy_luc:
 			continue
-		frappe.db.set_value(DT_DON, d.name, {"huy_luc": luc, "huy_ly_do": LY_DO}, update_modified=False)
+		frappe.db.set_value(DT_DON, d.name, {"huy_luc": luc, "huy_ly_do": vi_sao}, update_modified=False)
 		ra["don"].append(d.name)
-		nhat_ky.ghi(nhip, ma_hien, DT_DON, d.name, "ghi huỷ đơn chat theo Pancake", "huy_luc", "", str(luc),
+		nhat_ky.ghi(nhip, ma_hien, DT_DON, d.name, "ghi huỷ đơn chat theo sổ đơn", "huy_luc", "", str(luc),
 			ghi_chu="Đơn chat thôi đếm trong Cần chuẩn bị, Chat báo Đã huỷ.")
 	if hien:
 		from vagabond import hop_thu_don
@@ -91,9 +92,9 @@ def ap_huy_pancake(o, nhip="huy_don_chat"):
 					"Cho thanh toan", "Da thanh toan", ghi_chu="Sao kê đã khớp: không huỷ mã, tiền đi bảng Đơn huỷ (Chờ hoàn).")
 				continue
 			frappe.db.set_value(DT_YC, y.name, {"tinh_trang": "Da huy",
-				"ghi_chu": "%s lúc %s. Máy huỷ mã QR chưa thu." % (LY_DO, luc.strftime("%d/%m/%Y %H:%M"))})
+				"ghi_chu": "%s lúc %s. Máy huỷ mã QR chưa thu." % (vi_sao, luc.strftime("%d/%m/%Y %H:%M"))})
 			ra["qr"].append(y.name)
-			nhat_ky.ghi(nhip, y.ma_don, DT_YC, y.name, "huỷ mã QR chưa thu theo Pancake", "tinh_trang",
+			nhat_ky.ghi(nhip, y.ma_don, DT_YC, y.name, "huỷ mã QR chưa thu theo sổ đơn", "tinh_trang",
 				"Cho thanh toan", "Da huy", ghi_chu="Tiền về muộn vào đơn này đi bảng Đơn huỷ (Chờ hoàn).")
 	return ra
 
@@ -124,14 +125,14 @@ def doi_soat_mot_don(ma_don=None, ap=0):
 		frappe.throw("Chỉ quản lý Sales hoặc quản trị đối soát huỷ đơn.", frappe.PermissionError)
 	ma_don = str(ma_don or "").strip()
 	if not (ma_don.isdigit() or cua_don.la_ma(ma_don)):
-		frappe.throw("Nhập đúng mã đơn: đơn Pancake chỉ có chữ số, đơn ERP dạng VGB2701E0001.")
+		frappe.throw("Nhập đúng mã đơn: đơn chỉ có chữ số, đơn ERP dạng VGB2701E0001.")
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not (k and c.pancake_shop_id):
-		frappe.throw("Chưa điền khoá Pancake trong Vagabond Settings.")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 	o = thanh_toan._don_pancake(c, k, ma_don)
 	if not o:
-		frappe.throw("Không tìm thấy đơn %s bên Pancake." % ma_don)
+		frappe.throw("Không tìm thấy đơn %s trong sổ đơn." % ma_don)
 	pid, hien = ma_cua_don(o)
 	hien.add(ma_don)
 	don = frappe.get_all(DT_DON, filters={"don_pancake": pid, "trang_thai": "Đã lên đơn"},
@@ -141,7 +142,7 @@ def doi_soat_mot_don(ma_don=None, ap=0):
 	kq = {"ma_don": ma_don, "pancake_huy": 1 if la_huy(o) else 0, "don_chat": don, "ma_qr": qr, "da_ghi": None}
 	if cint(ap):
 		if not la_huy(o):
-			frappe.throw("Pancake chưa báo đơn %s huỷ. Máy không ghi gì." % ma_don)
+			frappe.throw("Sổ đơn chưa báo đơn %s huỷ. Máy không ghi gì." % ma_don)
 		kq["da_ghi"] = ap_huy_pancake(o, nhip="doi_soat_mot_don")
 		frappe.db.commit()
 	return kq

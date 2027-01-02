@@ -26,14 +26,14 @@ class HopDongBanHang(Document):
 
 		if self.is_new():
 			if self.get("ma_event"):
-				frappe.throw("Đơn event chỉ lên ở ô Đơn event trong Bán hàng.")
+				frappe.throw("Đơn event chỉ lên ở ô Đơn event trong Đơn hàng và Sales.")
 			return
 		cu = self.get_doc_before_save()
 		if not cu or not (cu.get("ma_event") or self.get("ma_event")):
 			return
 		doi = t.truong_bi_doi(_chup(cu), _chup(self))
 		if doi:
-			frappe.throw("Đây là đơn event. Sửa món, ngày giờ, trạng thái ở ô Đơn event trong Bán hàng "
+			frappe.throw("Đây là đơn event. Sửa món, ngày giờ, trạng thái ở ô Đơn event trong Đơn hàng và Sales "
 				"để bếp được báo và có lịch sử (ô bị sửa: %s)." % ", ".join(doi))
 
 

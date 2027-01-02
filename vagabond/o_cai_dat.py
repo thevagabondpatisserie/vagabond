@@ -38,10 +38,38 @@ TRUONG_MOI = {
 		},
 		{
 			# v645: cài đặt ưu đãi đơn đầu tiên trên web (JSON), sửa ở app:
-			# Bán hàng, Khuyến mãi. Ẩn trên Desk vì là dữ liệu máy ghi.
+			# Đơn hàng và Sales, Khuyến mãi. Ẩn trên Desk vì là dữ liệu máy ghi.
 			"fieldname": "vgb_don_dau_web",
 			"insert_after": "vgb_hddt_xac_nhan_qua_han",
 			"label": "Ưu đãi đơn đầu tiên trên web",
+			"fieldtype": "Long Text",
+			"read_only": 1,
+			"hidden": 1,
+		},
+		{
+			# v1096: web nhận bánh ổ đặt trước tới ngày nào, trần mỗi cỡ một ngày (JSON), sửa ở
+			# màn Kiểm bánh (dat_xa_web). Ẩn trên Desk vì là dữ liệu máy ghi.
+			"fieldname": "vgb_web_dat_xa",
+			"insert_after": "vgb_don_dau_web",
+			"label": "Web nhận đặt trước xa ngày",
+			"fieldtype": "Long Text",
+			"read_only": 1,
+			"hidden": 1,
+		},
+		{
+			# v1186: đơn lên từ lúc này mới gắn nhãn Chưa xem ở màn Đơn hàng (patches/v1186_moc_don_moi). Máy ghi một lần.
+			"fieldname": "vgb_moc_don_moi",
+			"insert_after": "vgb_web_dat_xa",
+			"label": "Mốc gắn nhãn đơn mới",
+			"fieldtype": "Data",
+			"read_only": 1,
+			"hidden": 1,
+		},
+		{
+			# v1198: màu cờ cắm bánh nhớ riêng từng bánh (JSON), chọn ở màn In cờ (co_banh).
+			"fieldname": "vgb_co_banh_mau",
+			"insert_after": "vgb_moc_don_moi",
+			"label": "Màu cờ theo bánh",
 			"fieldtype": "Long Text",
 			"read_only": 1,
 			"hidden": 1,
@@ -134,7 +162,7 @@ TRUONG_MOI = {
 		{
 			"fieldname": "vgb_pancake_nhip",
 			"insert_after": "sec_du_lieu_goc",
-			"label": "Nhịp kéo đơn Pancake",
+			"label": "Nhịp kéo đơn",
 			"fieldtype": "Long Text",
 			"read_only": 1,
 		},
@@ -158,6 +186,13 @@ TRUONG_MOI = {
 			"label": "Ngưỡng kho: dung sai giao nhận, hạn dùng tối thiểu",
 			"fieldtype": "Long Text",
 			"read_only": 1,
+		},
+		{
+			"fieldname": "vgb_dia_chi_giao",
+			"insert_after": "sec_du_lieu_goc",
+			"label": "Địa chỉ giao trên đơn đặt hàng",
+			"fieldtype": "Small Text",
+			"description": "Mỗi dòng một kho: chữ có trong tên kho, dấu hai chấm, địa chỉ. Ví dụ D1: 9 Đường Mẫu. Dòng Người nhận: tên, số điện thoại in dưới địa chỉ.",
 		},
 		{
 			"fieldname": "vgb_nhap_khach_tien_do",

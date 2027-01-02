@@ -41,10 +41,19 @@ class HoaDonHangTang(SalesInvoice):
 			# đủ điều kiện trừ kho ngay trong lượt ghi sổ này (cờ nằm trong bộ
 			# nhớ); reload về bản nháp trong DB là mất cờ và chặn bán.
 			from vagabond.hach_toan_kho import co_the_lui
+			from vagabond.loi_csdl import chet_giao_dich
 			lui = co_the_lui(self, loi)
-			frappe.db.rollback(save_point=moc)
-			for bo, cu in hang_doi:
-				bo._functions = cu
+			try:
+				frappe.db.rollback(save_point=moc)
+			except Exception:
+				# Deadlock thì MariaDB đã lùi cả giao dịch, điểm lưu mất theo (lỗi 1305). Ném lại đúng lỗi khoá,
+				# không để câu "SAVEPOINT does not exist" che mất, thì nơi gọi mới biết đường dừng hay thử lại.
+				if chet_giao_dich(loi):
+					raise loi
+				raise
+			finally:
+				for bo, cu in hang_doi:
+					bo._functions = cu
 			self.reload()
 			# v542: bán trừ kho mà lõi báo lỗi kho (lô, tồn tương lai...) thì
 			# ghi sổ lại MỘT lần không trừ kho, đánh dấu cho kế toán. Không
@@ -61,6 +70,8 @@ class HoaDonHangTang(SalesInvoice):
 			try:
 				return self.submit()
 			finally:
+				# Chỉ dùng cho đúng lượt ghi lại này; người ghi lại sau trên cùng bản thì đếm tồn lại.
+				self.flags.vgb_lui_tru_kho = False
 				frappe.db._disable_transaction_control += 1
 		finally:
 			frappe.db._disable_transaction_control -= 1
@@ -74,7 +85,20 @@ class HoaDonHangTang(SalesInvoice):
 		# v542: hoá đơn bán thường từ ngày cắt tự trừ kho điểm bán, giá vốn 632.
 		from vagabond.hach_toan_kho import ban_chuan_bi
 		ban_chuan_bi(self)
+		# v1266: tài khoản doanh thu 5111, 5112, 5113 theo món, từ ngày khai ở Cài đặt.
+		from vagabond.hach_toan_ban import dat_doanh_thu
+		dat_doanh_thu(self)
 		return ket_qua
+
+	def update_packing_list(self):
+		# ERPNext v16.28.0 sales_invoice.py xoá packed_items khi update_stock = 0. Tờ chờ trừ bù mà mất
+		# thành phần bộ thì trừ bù thấy "không còn thiếu gì" và đóng dấu đã trừ. Giữ thành phần cho tờ đó.
+		from vagabond.minvoice_an_toan import la_hang_tang
+		if not self.update_stock and (self.get("vgb_chua_tru_kho")
+				or (self.get("vgb_tang_kho_moi") and la_hang_tang(self))):
+			from erpnext.stock.doctype.packed_item.packed_item import make_packing_list
+			return make_packing_list(self)
+		return super().update_packing_list()
 
 	def set_taxes_and_charges(self):
 		from vagabond.hoa_don_thue_vnd import nap_mau_thue
@@ -98,7 +122,8 @@ class HoaDonHangTang(SalesInvoice):
 
 	def get_gl_entries(self, inventory_account_map=None):
 		if not self.get("vgb_tang_so_cai"):
-			return super().get_gl_entries(inventory_account_map)
+			from vagabond.hach_toan_ban import doi_so_cai
+			return doi_so_cai(self, super().get_gl_entries(inventory_account_map))
 		# accounts/party.py validate_account_party_type: party chỉ được gắn
 		# vào Receivable/Payable/Equity. Hai dòng này KHÔNG mang Customer.
 		tien = flt(self.vgb_tang_tien_thue)

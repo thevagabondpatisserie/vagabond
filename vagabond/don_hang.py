@@ -28,7 +28,7 @@ from frappe.rate_limiter import rate_limit
 
 from vagabond import cua_don, diem_web, don_dau_web, don_web, khuyen_mai, loi_gian, nguon_den, phuong_giao
 from vagabond.giao_hang import phi_giao
-from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cache_set, cfg, key
+from vagabond.lib import PANCAKE, TIMEOUT, cfg, key
 
 MAX_DONG = 30
 MAX_SL = 20
@@ -147,40 +147,12 @@ _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 
 def _uuid_tu_ma(c, k, ma, don=None):
-	"""Doi ma hang nguoi doc duoc (BAWC00139) thanh variation_id UUID.
+	"""Mã món ghi vào đơn: sổ đơn ERP nhận thẳng mã món (v965). don là mã đơn đang sửa, không có thì là đơn mới.
 
-	Trang dat banh dung ma in tren tem cho de doi chieu, nhung Pancake chi
-	nhan UUID. Gui ma thang vao tao don thi Pancake tra "Server internal
-	error" - da dinh that ngay 31/07, khach bam gui la hong ca don.
-	"""
-	ma = str(ma or "").strip()
-	if _UUID.match(ma.lower()):
-		return ma
-	# v965: sổ đơn ERP nhận thẳng mã món. don là mã đơn đang sửa; không có thì là đơn mới.
-	if cua_don.la_ma(don) if don else cua_don.bat():
-		return ma
-	ck = "vgb:vid:" + ma
-	hit = cache_get(ck)
-	if hit:
-		return hit
-	try:
-		r = requests.get(
-			"%s/shops/%s/products/variations" % (PANCAKE, c.pancake_shop_id),
-			params={"api_key": k, "search": ma, "page_size": 5},
-			timeout=TIMEOUT,
-		)
-	except Exception:
-		frappe.log_error(title="Vagabond: khong tra duoc ma hang", message=frappe.get_traceback())
-		return None
-	if r.status_code != 200:
-		return None
-	for v in (r.json() or {}).get("data") or []:
-		if str(v.get("display_id") or "").strip().lower() == ma.lower():
-			vid = v.get("id")
-			if vid:
-				cache_set(ck, vid, 86400)
-				return vid
-	return None
+	v1350: danh mục Pancake không còn được hỏi nữa. Đơn lên từ hồi còn Pancake chỉ sửa món được sau khi máy chép nó về ERP."""
+	if don and not cua_don.la_ma(don):
+		frappe.throw("Đơn %s lên từ hồi còn Pancake, máy đang chép về ERP. Chờ khoảng mười phút rồi bấm lại." % don, title="Đơn đang được chép về ERP")
+	return str(ma or "").strip()
 
 
 def _lam_sach_the(tags):
@@ -224,7 +196,7 @@ def bot_the(tags):
 	if not bo:
 		return giu, ""
 	ten = [TEN_THE.get(t) or ("thẻ số %s" % t) for t in bo]
-	return giu, "Thẻ Pancake chưa gắn được, Sales gắn tay: " + ", ".join(ten) + "."
+	return giu, "Thẻ sổ đơn chưa gắn được, Sales gắn tay: " + ", ".join(ten) + "."
 
 
 def cau_mien_phi(nguong):
@@ -236,6 +208,11 @@ def cau_mien_phi(nguong):
 	if n > 0:
 		return "MIỄN PHÍ GIAO: đơn web từ %s đ, không thu phí giao của khách." % "{:,}".format(n).replace(",", ".")
 	return "MIỄN PHÍ GIAO: không thu phí giao của khách."
+
+
+def cau_mien_phi_hop(hop):
+	"""Dòng ghi chú cho sales khi đơn web đủ số hộp theo mùa. THUẦN."""
+	return "MIỄN PHÍ GIAO: đơn web từ %d %s, không thu phí giao của khách." % (hop["tu"], hop["ten"])
 
 
 def _them_dong(chu, dong):
@@ -289,10 +266,16 @@ def _ngay_pancake(v):
 	return "%04d-%02d-%02dT%02d:%02d:%02dZ" % (nam, thg, ngay, gio, phut, giay)
 
 
-def _hoa_don_pancake(hd):
-	"""Goi thong tin hoa don theo dung dinh dang invoice_info_list cua Pancake."""
-	mst = _so(hd.get("tax_code"))
-	if not mst:
+def _hoa_don_pancake(hd, so_erp=False):
+	"""Goi thong tin hoa don theo dung dinh dang invoice_info_list cua Pancake.
+
+	v1121: khách không có mã số thuế (cơ quan nhà nước, trường, hội, khách nước ngoài) thì sổ đơn ERP
+	(so_erp) vẫn giữ tên, địa chỉ, email. Pancake thật chưa kiểm được có nhận khối thiếu mã nên không gửi."""
+	from vagabond import hoa_don_vat
+
+	mst, loi = hoa_don_vat.doc_mst(hd.get("tax_code"))
+	mst = _so(hd.get("tax_code")) if loi else _so(mst)
+	if not mst and not (so_erp and str(hd.get("name") or "").strip()):
 		return None
 	dia_chi = (hd.get("address") or "").strip()
 	return [
@@ -477,7 +460,7 @@ def _tra_diem_khi_tu_choi(kq, ten_ban_ghi):
 	if kq.get("ket_qua") != "tu_choi":
 		return
 	try:
-		diem_web.hoan_don_web(ten_ban_ghi, "Pancake từ chối đơn")
+		diem_web.hoan_don_web(ten_ban_ghi, "Sổ đơn từ chối đơn")
 		frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
@@ -537,25 +520,33 @@ def _khach_web(sdt):
 		return {"da_dat": 0, "xac_thuc": 0}
 
 
-def _gan_giam_pancake(hang, hang_goc, gia, giam):
+def _gan_giam_pancake(hang, hang_goc, gia, giam, rieng=None):
 	"""Đưa giảm giá vào trường cấp dòng mà cửa tạo đơn Pancake thực sự nhận.
 
 	Pancake công bố `discount_each_product` trên OrderItem. Chia theo tỷ lệ
 	thành tiền; khi số giảm không chia hết số lượng thì tách dòng để tổng vẫn
 	đúng từng đồng, thay vì gửi `total_discount` chỉ là trường kết quả đọc ra.
+
+	rieng: {mã: tiền} phần của `giam` chỉ thuộc đúng món đó (combo, combo_don.theo_mon); phần còn lại mới chia cả đơn.
 	"""
+	rieng, phan_rieng = dict(rieng or {}), []
+	for goc in hang_goc:
+		ma = goc["variation_id"]
+		n = max(0, min(int(rieng.get(ma) or 0), int(float(gia.get(ma) or 0)) * int(goc["quantity"])))
+		rieng[ma] = int(rieng.get(ma) or 0) - n
+		phan_rieng.append(n)
 	tong = sum(int(float(gia.get(goc["variation_id"]) or 0)) * int(goc["quantity"])
-		for goc in hang_goc)
-	con_giam, con_tien, ra = int(giam or 0), tong, []
+		for goc in hang_goc) - sum(phan_rieng)
+	con_giam, con_tien, ra = max(0, int(giam or 0) - sum(phan_rieng)), tong, []
 	# v678: dòng giá 0 (dĩa, nĩa tặng kèm) đứng sau mọi dòng có tiền thì con_tien
 	# đã về 0: không chia cho 0, dòng 0 đ không nhận giảm (dòng có tiền cuối cùng
 	# đã nhận đủ phần còn lại vì tỷ lệ của nó là 1).
 	for i, (dong, goc) in enumerate(zip(hang, hang_goc)):
 		sl = int(dong["quantity"])
-		thanh_tien = int(float(gia.get(goc["variation_id"]) or 0)) * sl
+		thanh_tien = int(float(gia.get(goc["variation_id"]) or 0)) * sl - phan_rieng[i]
 		phan = con_giam if i == len(hang) - 1 else (round(con_giam * thanh_tien / con_tien) if con_tien > 0 else 0)
 		phan = max(0, min(phan, thanh_tien))
-		moi_don_vi, du = divmod(phan, sl)
+		moi_don_vi, du = divmod(phan + phan_rieng[i], sl)
 		for so_luong, muc in ((sl - du, moi_don_vi), (du, moi_don_vi + 1)):
 			if so_luong:
 				moi = dict(dong, quantity=so_luong, discount_each_product=muc,
@@ -598,12 +589,13 @@ def _tong_pancake(don):
 
 
 def _bao_lech_tong_pancake(ma_don, mong_doi, thuc_te, ten_don):
+	from vagabond import bao_du_tien
 	from vagabond.kenh_zalo import bao
-	bao("canh_bao", "don_web", "Đơn web lệch tổng tiền trên Pancake", [
+	bao("canh_bao", "don_web", "Đơn web lệch tổng tiền trong sổ đơn", [
 		# v613: tin đơn hàng không hiện tiền (anh Việt 27/10/2026); số nằm trên phiếu.
-		"Tổng tiền đơn Pancake %s %s số máy chủ đã chốt. Sales mở phiếu so số, sửa trước khi gửi mã QR."
+		"Tổng tiền đơn %s %s số máy chủ đã chốt. Sales mở phiếu so số, sửa trước khi gửi mã QR."
 		% (ma_don, "khác" if thuc_te is not None else "chưa đọc được để so với")
-	], link="/app/vagabond-don-web/%s" % ten_don, khoa="don-web-lech-tong:%s" % ma_don,
+	], link=bao_du_tien.link_don_web(ma_don, "", ten_don), khoa="don-web-lech-tong:%s" % ma_don,
 		ma_tin="bh_pancake_lech_tong")
 	frappe.db.commit()
 
@@ -731,6 +723,11 @@ def tao_don(don=None):
 		form_loi = form_loi or (form_khach.kiem_form(form_ten) if form_ten else "form_khong_co")
 		if form_loi:
 			return {"ok": 0, "ly_do": form_loi}
+	from vagabond import don_quay
+
+	hd_loi = don_quay.loi_hoa_don_web(don.get("hoa_don"))
+	if hd_loi:
+		return {"ok": 0, "ly_do": "hoa_don_cong_ty", "chi_tiet": hd_loi}
 
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -903,7 +900,10 @@ def tao_don(don=None):
 	# v675: miễn phí giao chỉ trong bán kính (mặc định 7 km từ điểm xuất hàng).
 	from vagabond import mien_phi_km
 	bao_phi = mien_phi_km.gan_co(bao_phi, mien_phi_km.doc())
-	phi = don_web.quyet_phi_giao(tien_banh - giam, don_web.nguong_mien_phi(), tu_lay, bao_phi)
+	# 28/12/2026: hộp Tết có mức riêng theo số hộp, tiền hộp không tính vào mức của bánh thường.
+	hop_mp = mien_phi_km.hop_cua_mua((mua_web or {}).get("doc"))
+	du_hop, tien_xet = mien_phi_km.xet_hop(tien_banh, giam, hang_goc, gia, hop_mp)
+	phi = don_web.quyet_phi_giao(tien_xet, don_web.nguong_mien_phi(), tu_lay, bao_phi, du_hop)
 
 	# Doi ma hang sang UUID truoc khi gui. Thieu mot ma la dung lai bao ngay,
 	# con hon de Pancake tu choi ca don voi loi chung chung. Lam TRUOC khi ghi
@@ -922,7 +922,7 @@ def tao_don(don=None):
 		h["variation_id"] = vid
 	if bo_mau_goc:
 		frappe.log_error(title="Vagabond: đơn web bỏ dòng màu bánh gốc",
-			message="Pancake chưa có món màu gốc: " + ", ".join(hang[i]["variation_id"] for i in bo_mau_goc))
+			message="Sổ đơn chưa có món màu gốc: " + ", ".join(hang[i]["variation_id"] for i in bo_mau_goc))
 		hang = [h for i, h in enumerate(hang) if i not in bo_mau_goc]
 		hang_goc = [h for i, h in enumerate(hang_goc) if i not in bo_mau_goc]
 
@@ -971,7 +971,7 @@ def tao_don(don=None):
 		# Pancake chi thay phi giao 0, tuong chua tinh nen thu them. Ghi ro
 		# bang co va bang chu, o ca ghi chu noi bo lan ghi chu in.
 		body["is_free_shipping"] = True
-		chu_mp = cau_mien_phi(don_web.nguong_mien_phi())
+		chu_mp = cau_mien_phi_hop(hop_mp) if du_hop else cau_mien_phi(don_web.nguong_mien_phi())
 		body["note_print"] = _them_dong(body.get("note_print"), chu_mp)
 		body["note"] = _them_dong(body.get("note"), chu_mp)
 
@@ -979,6 +979,11 @@ def tao_don(don=None):
 		ten_sales = frappe.db.get_value("User", frappe.db.get_value(form_khach.DT, form_ten, "sales"), "full_name") or ""
 		body["note"] = _them_dong(body.get("note"), form_khach.F.dong_sales(ten_sales))
 
+	if cua_don.bat():
+		# v1161: chương trình tặng kèm chọn kênh Website đọc dấu này. Pancake không nhận ô lạ nên chỉ gửi vào sổ đơn ERP.
+		body["tu_web"] = 1
+		if diem_web.phien_dung_so(dien_thoai):
+			body["khach_phien"] = 1
 	nguon = str(c.pancake_order_source_id or "").strip()
 	if nguon:
 		try:
@@ -994,7 +999,7 @@ def tao_don(don=None):
 		body["tags"] = the
 
 	hd = don.get("hoa_don") if isinstance(don.get("hoa_don"), dict) else None
-	hd_pancake = _hoa_don_pancake(hd) if hd else None
+	hd_pancake = _hoa_don_pancake(hd, cua_don.bat()) if hd else None
 	if hd_pancake:
 		body["invoice_info_list"] = hd_pancake
 
@@ -1012,6 +1017,10 @@ def tao_don(don=None):
 
 		nv_gt = gioi_thieu.so_la_nhan_vien(don.get("ma_gioi_thieu"))
 	thanh_toan = ttt.chuan_pt_don_moi(don.get("thanh_toan"), the_dung=_op.dung_duoc(), nv_gioi_thieu=nv_gt)
+	# v1146: form Sales chọn sẵn bánh chưa hỏi cách trả; Sales xác nhận đơn xong biên nhận mới mời khách trả.
+	cho_xn = bool(form_ten and form_khach.la_gio_khoa(form_ten))
+	if cho_xn:
+		thanh_toan = ttt.PT_MAC_DINH
 	from vagabond import goi_y_mua
 
 	snapshot = {
@@ -1040,9 +1049,9 @@ def tao_don(don=None):
 		"ghi_chu_in": body["note_print"],
 		"the": the,
 		"hoa_don": {
-			"tax_code": _so(hd.get("tax_code")), "name": (hd.get("name") or "").strip(),
+			"tax_code": _so(hd.get("tax_code")).strip("0") and _so(hd.get("tax_code")), "name": (hd.get("name") or "").strip(),
 			"address": (hd.get("address") or "").strip(), "email": (hd.get("email") or "").strip(),
-		} if hd_pancake else None,
+		} if hd and (hd_pancake or (hd.get("name") or "").strip()) else None,
 		"thanh_toan": thanh_toan,
 		# v638: mã giới thiệu (số điện thoại nhân viên), chỉ giữ chữ số 8 đến 12 số.
 		# Phần hoa hồng đọc khoá này; ở đây không làm gì thêm.
@@ -1160,6 +1169,7 @@ def tao_don(don=None):
 			"ngay_nhan": (ngay or "").replace("T", " ") or None,
 			"tu_lay": 1 if tu_lay else 0,
 			"thanh_toan": thanh_toan,
+			"vgb_cho_xn": ttt.CHO_XN if cho_xn else "",
 			"tien_banh": tien_banh,
 			"phi_khach": phi.get("phi_khach") or 0,
 			"phi_ahamove": phi.get("phi_ahamove") or 0,
@@ -1172,6 +1182,7 @@ def tao_don(don=None):
 			"trinh_duyet": ua,
 			# v835: khách đến từ đâu (Google Shopping, Facebook...), máy phân loại, không ném.
 			"nguon_den": nguon_den.tu_don(don, form=bool(form_ten)),
+			"dau_bai": "" if form_ten else nguon_den.dau_don(don),
 			"snapshot": json.dumps(snapshot, ensure_ascii=False),
 		})
 		if form_ten:
@@ -1240,6 +1251,8 @@ def tao_don(don=None):
 	# NGOAI LE DUY NHAT (v598): Pancake tra loi ro rang la chan THE ("[tags]"),
 	# tuc chua tao don. Khi do gui lai MOT lan, chi giu the khung gio, ghi cac the
 	# con lai vao ghi chu, de mot cau hinh the ben Pancake khong lam hong ca don.
+	if cua_don.bat():
+		body["don_web"] = ban_ghi.name  # v1218: quà trong ví là bánh thì giữ suất vào chính đơn web này
 	ma_http, du_lieu, loi_mang = _gui_pancake(shop_id, k, body, ban_ghi.name)
 	if la_loi_the(ma_http, du_lieu) and len(body.get("tags") or []) > 1:
 		giu, chu = bot_the(body["tags"])
@@ -1254,6 +1267,9 @@ def tao_don(don=None):
 	kq = don_web.phan_loai_pancake(ma_http, du_lieu, loi_mang)
 	don_web.cap_nhat_sau_pancake(ban_ghi, kq)
 	frappe.db.commit()
+	from vagabond import tk_rieng
+
+	tk_rieng.cap_don_web(ban_ghi)  # trước khi khách mở biên nhận có mã QR
 
 	if kq["ket_qua"] == "da_nhan":
 		# v609: tin "Đơn web mới" cho Sales, sau khi Pancake đã nhận. Không chặn đơn.
@@ -1267,7 +1283,9 @@ def tao_don(don=None):
 		# đúng trang biên nhận. Chưa khai mã mẫu thì thôi; không bao giờ chặn đơn.
 		from vagabond import tin_xac_nhan_don
 
-		tin_xac_nhan_don.xep(ban_ghi, nonce)
+		# v1146: đơn chờ Sales xác nhận thì khách nhận tin Xác nhận đơn trong chat khi Sales bấm, chưa nhắn Zalo lúc này.
+		if not cho_xn:
+			tin_xac_nhan_don.xep(ban_ghi, nonce)
 
 	if giam_tong and kq["ket_qua"] == "da_nhan":
 		ma_don = kq.get("pancake_id")

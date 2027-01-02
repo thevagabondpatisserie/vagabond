@@ -1,0 +1,171 @@
+{
+ "actions": [],
+ "autoname": "PP-.YY.-.MM.-.####",
+ "creation": "2026-12-31 23:50:00.000000",
+ "description": "Phiếu phạt nhân sự: chỉ ghi lỗi để đánh giá, không trừ tiền, không trừ phép (phieu_phat_ns.py). Chuyện riêng của từng người nên chỉ quản trị hệ thống đọc trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trang_thai",
+  "ho_so",
+  "nhan_vien",
+  "ho_ten",
+  "bo_phan",
+  "ten_bo_phan",
+  "ngay",
+  "loi",
+  "mo_ta",
+  "lich_ca",
+  "nguoi_de_xuat",
+  "luc_de_xuat",
+  "nguoi_duyet",
+  "luc_duyet",
+  "ly_do_tu_choi",
+  "luc_xem",
+  "y_kien",
+  "luc_y_kien",
+  "ban_luu",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ duyệt\nĐã duyệt\nTừ chối\nĐã huỷ",
+   "default": "Chờ duyệt",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ho_so",
+   "fieldtype": "Link",
+   "label": "Hồ sơ nhân sự",
+   "options": "Vagabond Ho So Nhan Su",
+   "reqd": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "label": "Bộ phận",
+   "options": "Department"
+  },
+  {
+   "fieldname": "ten_bo_phan",
+   "fieldtype": "Data",
+   "label": "Tên bộ phận"
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày xảy ra",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Data",
+   "label": "Lỗi",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "mo_ta",
+   "fieldtype": "Small Text",
+   "label": "Sự việc"
+  },
+  {
+   "fieldname": "lich_ca",
+   "fieldtype": "Data",
+   "label": "Dòng lịch hệ thống gợi ý",
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguoi_de_xuat",
+   "fieldtype": "Link",
+   "label": "Người lập",
+   "options": "User"
+  },
+  {
+   "fieldname": "luc_de_xuat",
+   "fieldtype": "Datetime",
+   "label": "Lúc lập"
+  },
+  {
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "options": "User"
+  },
+  {
+   "fieldname": "luc_duyet",
+   "fieldtype": "Datetime",
+   "label": "Lúc duyệt"
+  },
+  {
+   "fieldname": "ly_do_tu_choi",
+   "fieldtype": "Small Text",
+   "label": "Lý do từ chối hoặc huỷ"
+  },
+  {
+   "fieldname": "luc_xem",
+   "fieldtype": "Datetime",
+   "label": "Nhân viên xem lúc"
+  },
+  {
+   "fieldname": "y_kien",
+   "fieldtype": "Small Text",
+   "label": "Ý kiến của nhân viên"
+  },
+  {
+   "fieldname": "luc_y_kien",
+   "fieldtype": "Datetime",
+   "label": "Lúc gửi ý kiến"
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Bản lưu"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký",
+   "ignore_xss_filter": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-31 23:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Phieu Phat",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ho_ten",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ho_ten",
+ "track_changes": 0
+}

@@ -89,14 +89,8 @@ def khoa_cac_the(ma):
 
 def khoa_cac_nhom(ma):
 	"""Moi khoa liet ke trong VGB_NHOM - do la cai hien tren man phan he."""
-	i = ma.find("var VGB_NHOM = [")
-	if i < 0:
-		return set()
-	doan = ma[i:ma.find("];", i)]
-	ra = set()
-	for m in re.finditer(r"keys:\s*\[([^\]]*)\]", doan):
-		ra |= set(re.findall(r"'([^']+)'", m.group(1)))
-	return ra
+	from vagabond.danh_ba_o import bo_cuc
+	return {k for nh in bo_cuc() for k in nh['keys']}
 
 
 def khoa_TYPES(ma_khung):

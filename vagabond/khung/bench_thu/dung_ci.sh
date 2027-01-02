@@ -32,10 +32,18 @@ python -m pip install 'frappe-bench @ git+https://github.com/frappe/bench.git@c9
 npm install --global yarn@1.22.22
 nguon="$RUNNER_TEMP/vgb-core"
 mkdir -p "$nguon"
-git clone --branch version-16 --single-branch https://github.com/frappe/frappe.git "$nguon/frappe"
-git -C "$nguon/frappe" checkout -b vgb-pinned 97a5dd93ca5883bcc9c4ef9834120c5cba397b67
-git clone --branch version-16 --single-branch https://github.com/frappe/erpnext.git "$nguon/erpnext"
-git -C "$nguon/erpnext" checkout -b vgb-pinned af63cde4941570ec7b9e12422c68302762cfcf91
+# #1120: chỉ tải đúng một bản đã ghim, không tải cả lịch sử (hai lần clone đầy đủ tốn khoảng 95 giây).
+# SHA vẫn do git kiểm nội dung, nên bản tải về không thể khác bản đã ghim.
+tai_nguon() {
+  git init -q -b vgb-pinned "$nguon/$1"
+  git -C "$nguon/$1" remote add origin "https://github.com/frappe/$1.git"
+  git -C "$nguon/$1" fetch -q --depth 1 origin "$2"
+  git -C "$nguon/$1" reset -q --hard "$2"
+}
+tai_nguon frappe 97a5dd93ca5883bcc9c4ef9834120c5cba397b67 &
+tai_frappe=$!
+tai_nguon erpnext af63cde4941570ec7b9e12422c68302762cfcf91
+wait "$tai_frappe"
 bench init "$VGB_BENCH" --python "$(command -v python)" --frappe-path "$nguon/frappe" --frappe-branch vgb-pinned --skip-assets --skip-redis-config-generation --no-backups
 cd "$VGB_BENCH"
 bench set-config -g redis_cache redis://127.0.0.1:6379/0
@@ -56,15 +64,20 @@ bench --site bench-ci.localhost install-app vagabond
 bench --site bench-ci.localhost execute vagabond.khung.bench_thu.nen_bench.dung
 bench --site bench-ci.localhost execute vagabond.khung.bench_thu.nang_cap_ci.chuan_bi
 # Dien tap nang nen: site dung bang nen cu, doi sang nen moi roi moi migrate,
-# giong duong Frappe Cloud se di.
-git -C apps/frappe fetch -q "$nguon/frappe" version-16
-git -C apps/frappe checkout -f -B vgb-pinned 1e59ebb8121933131de8bea83d58e8e6c80ac43b
-git -C apps/erpnext fetch -q "$nguon/erpnext" version-16
-git -C apps/erpnext checkout -f -B vgb-pinned 3eb2a9435466b6b12667f37d0ef8318ba4f0ca35
+# giong duong Frappe Cloud se di. Khoa API tao tren nen cu phai con dung sau khi nang.
+bench --site bench-ci.localhost execute frappe.core.doctype.user.user.generate_keys --args '["Administrator"]' > /tmp/khoa.json
+doi_nen() {
+  git -C "apps/$1" fetch -q --depth 1 "https://github.com/frappe/$1.git" "$2"
+  git -C "apps/$1" checkout -q -f -B vgb-pinned "$2"
+}
+doi_nen frappe 2ac00f511a35d08bfe5ae8987736686d166d72f4
+doi_nen erpnext 0ff50b0e620615441e7af81eafc6be14661f6bbf
 bench setup requirements
 for luot in 1 2; do
   bench --site bench-ci.localhost migrate 2>&1 | tee "$VGB_ARTIFACTS/migrate-$luot.log"
 done
+bi_mat="$(python -c 'import re;print(re.search(r"api_secret\W+(\w+)", open("/tmp/khoa.json").read())[1])')"
+echo "THU NEN, KHOA API CU CON DUNG: $(bench --site bench-ci.localhost execute frappe.utils.password.check_api_secret --args "[\"Administrator\", \"$bi_mat\"]")"
 bench --site bench-ci.localhost execute vagabond.khung.bench_thu.nang_cap_ci.doi_chieu 2>&1 | tee "$VGB_ARTIFACTS/doi-chieu-migrate.log"
 bench build --apps frappe,erpnext,vagabond --force 2>&1 | tee "$VGB_ARTIFACTS/build-assets.log"
 python - <<'PY'

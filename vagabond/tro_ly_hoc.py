@@ -18,9 +18,12 @@ import json
 import frappe
 from frappe.utils import add_days, cint, now_datetime
 
+from vagabond import chat_rieng
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import tro_ly_tu_lieu_thuan as T
+
+from vagabond.bo_loc_luu import dieu_kien, tri_sach
 
 DT = "Vagabond Cau Mau Tro Ly"
 TRANG_THAI = ("Chờ duyệt", "Đã duyệt", "Bỏ")
@@ -63,6 +66,8 @@ def _chu_de_cua(tin):
 
 
 def _tao(tin, cau, nguon):
+	if not hop_thu.tro_ly_doc(tin.hoi_thoai):
+		return None  # câu mẫu ai cũng đọc được, không lấy từ chat riêng; chat Sonneto là giọng của thương hiệu khác
 	cau = T.che(cau).strip()
 	if not (DAI_TOI_THIEU <= len(cau) <= DAI_TOI_DA):
 		return None
@@ -78,10 +83,15 @@ def _tao(tin, cau, nguon):
 def luu_cau_mau(tin=None):
 	"""Nút "Lưu làm câu mẫu" trên tin tiệm đã gửi khách: thành câu mẫu chờ duyệt."""
 	hop_thu._kiem()
+	chat_rieng.kiem_tin(tin)
 	x = frappe.db.get_value(hop_thu.DT_TIN, str(tin or ""), ["name", "hoi_thoai", "chieu", "noi_dung", "luc", "trang_thai",
 		"chu_de"], as_dict=True)
 	if not x or x.chieu != "Ra" or x.trang_thai != "Đã gửi":
 		frappe.throw("Chỉ lưu được tin tiệm đã gửi khách.")
+	if chat_rieng.chu_cua(x.hoi_thoai) is not None:
+		frappe.throw("Tin ở chat riêng không lưu làm câu mẫu được vì câu mẫu ai cũng xem được.")
+	if not hop_thu.tro_ly_doc(x.hoi_thoai):
+		frappe.throw("Tin ở chat Sonneto không lưu làm câu mẫu vì câu mẫu dùng cho khách The Vagabond.")
 	ten = _tao(x, x.noi_dung, "Sales gửi")
 	if not ten:
 		frappe.throw("Câu này đã có trong câu mẫu, hoặc quá ngắn hay quá dài (từ %d tới %d ký tự)." % (DAI_TOI_THIEU, DAI_TOI_DA))
@@ -93,6 +103,7 @@ def luu_cau_mau(tin=None):
 def danh_gia(tin=None, muc=None, ly_do=None):
 	"""Đánh giá nhanh câu trợ lý soạn: muc 'tot' | 'chua_tot' (kèm lý do)."""
 	hop_thu._kiem()
+	chat_rieng.kiem_tin(tin)
 	x = frappe.db.get_value(hop_thu.DT_TIN, str(tin or ""), ["name", "chu_de"], as_dict=True)
 	if not x or not x.chu_de:
 		frappe.throw("Chỉ đánh giá được câu trợ lý soạn.")
@@ -112,12 +123,12 @@ def ds_cau_mau(trang_thai=None, chu_de=None, tim=None, so_ngay=None):
 	hop_thu._kiem()
 	from vagabond import dem_nhom
 
-	tt = trang_thai if trang_thai in TRANG_THAI else "Chờ duyệt"
+	tt = dieu_kien(tri_sach(trang_thai, TRANG_THAI) or "Chờ duyệt")
 	nd = cint(so_ngay) if cint(so_ngay) in SO_NGAY else 0
 	moc = {"modified": [">=", add_days(now_datetime(), -nd)]} if nd else {}
 	loc = dict(moc, trang_thai=tt)
 	if chu_de:
-		loc["chu_de"] = str(chu_de)
+		loc["chu_de"] = dieu_kien(chu_de)
 	if tim:
 		loc["cau"] = ["like", "%%%s%%" % str(tim)[:60]]
 	dem_tt = dem_nhom.dem_theo(DT, "trang_thai", dict(moc))
@@ -171,7 +182,7 @@ def rut(so=TRAN_RUT):
 
 	theo = {}
 	for loai in G.LOAI_CHAT + ("",):
-		theo[loai] = frappe.get_all(hop_thu.DT_HT, filters={"loai_chat": loai or ["is", "not set"]}, pluck="name",
+		theo[loai] = frappe.get_all(hop_thu.DT_HT, filters={"loai_chat": loai or ["is", "not set"], "kenh": ["not in", (chat_rieng.RIENG,) + hop_thu.SO.KENH]}, pluck="name",
 			order_by="tin_cuoi_luc desc", limit_page_length=so)
 	chon, i = [], 0
 	while len(chon) < so and any(i < len(v) for v in theo.values()):
@@ -201,7 +212,7 @@ def gom_cau_sua():
 		return 0
 	tao = 0
 	for x in frappe.get_all(hop_thu.DT_TIN, filters={"ban_tro_ly": ["is", "set"], "trang_thai": "Đã gửi",
-			"modified": [">=", add_days(now_datetime(), -2)]},
+			"nhac_lai": ["is", "not set"], "modified": [">=", add_days(now_datetime(), -2)]},
 			fields=["name", "hoi_thoai", "noi_dung", "luc", "chu_de", "ban_tro_ly"], limit_page_length=500):
 		if not T.giong_nhau(x.ban_tro_ly, x.noi_dung) and _tao(x, x.noi_dung, "Sales sửa"):
 			tao += 1

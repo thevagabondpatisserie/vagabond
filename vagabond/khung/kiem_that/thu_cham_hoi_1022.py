@@ -179,45 +179,18 @@ def _som():
 		r = h.bam(1, "14:22", "quen_vao")
 		la("trả lời Đang về lần nữa: vẫn là Ra ca, không ghi giờ vào", (r["loai"], r["lich_ca"], h.doc(b).vao_luc, _gio(h.doc(b).ra_luc)), ("Ra ca", b, None, "14:22"))
 		the = ch.the_thieu(h.ho[0], cc.tinh_nhieu(cc.dong_lich({"name": b}), h.cd, h.bg), h.cd, h.bg)
-		la("thẻ hỏi giờ đến", (the["ma"], the["dau"], [(x["gio"], x["ngay"]) for x in the["goi_y"]]), (b, "vao", [("06:00", 0)]))
+		la("thẻ chỉ báo thiếu giờ đến, không có giờ để chọn", (the["ma"], the["dau"], "goi_y" in the), (b, "vao", False))
 
 
-@ca("v1022 thật: khai bù giờ về: giờ của lần ra trước ghi ngay; giờ tự khai thành yêu cầu Bổ sung công chờ duyệt, chưa đổi giờ công; gửi hai lần, ca người khác, giờ chưa tới đều bị chặn")
-def _bu():
-	with _dung(2) as h:
-		v = {"vao_luc": "%s 06:00:00"}
-		a = h.xep(0, vao_luc=v["vao_luc"] % h.ngay[0], ra_truoc="%s 14:32:00" % h.ngay[0])
-		b = h.xep(1, vao_luc=v["vao_luc"] % h.ngay[1])
-		h.bg = cc.luc("%s 09:00:00" % h.ngay[2])
-		k = ch.bu_gio(a, "ra", "14:32")
-		la("ghi ngay", (k["ghi"], h.tinh(a)["k"], [x.trang_thai for x in h.don(a, "bo_sung")]), (1, "dung_gio", [yc.DA_DUYET]))
-		dung("khai lần nữa bị chặn", "đủ giờ" in _loi(ch.bu_gio, a, "ra", "15:00"))
-		k = ch.bu_gio(b, "ra", "14:30")
-		la("chờ duyệt, chưa đổi giờ công", (k["ghi"], h.tinh(b)["k"], [x.trang_thai for x in h.don(b, "bo_sung")]), (0, "quen_ra", [yc.CHO_DUYET]))
-		dung("gửi hai lần bị chặn", "đang chờ" in _loi(ch.bu_gio, b, "ra", "14:45"))
-		h.bg = cc.luc("%s 15:00:00" % h.ngay[1])
-		dung("giờ chưa tới", "chưa tới" in _loi(ch.bu_gio, b, "ra", "15:30"))
-		with patch.object(cc, "toi", lambda: h.ho[1]):
-			dung("ca người khác", "Không thấy ca của bạn" in _loi(ch.bu_gio, b, "ra", "14:30"))
-
-
-@ca("v1022 thật (Codex 996): giờ giao xong đơn cuối chỉ lấy đơn trong đúng ca; đơn của ca tối không thành bằng chứng giờ về của ca sáng")
-def _giao_dung_ca():
-	from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _don
+@ca("v1057 thật: nhân viên không tự chọn lại giờ về được: gọi thẳng cửa cũ cũng bị chặn, ca giữ nguyên, không sinh yêu cầu nào")
+def _khong_chon_gio():
 	with _dung() as h:
-		n = h.ngay[0]
-		a = h.xep(0, vao_luc="%s 06:00:00" % n)
-		b = h.xep(0, gio_vao="18:00", gio_ra="22:00", vao_luc="%s 18:02:00" % n)
-
-		def giao(ma, gio):
-			ten = _don(ma, str(n), shipper="Administrator")
-			nen._DA_TAO.append(("Van Don", ten))
-			frappe.db.set_value("Van Don", ten, {"trang_thai": "Đã giao", "giao_luc": "%s %s:00" % (n, gio)}, update_modified=False)
-		k = lambda ma: _gio(ch.giao_cuoi("Administrator", cc.dong_lich({"name": ma})[0]))
-		giao("1022A", "20:00")
-		la("chỉ có đơn ca tối", (k(a), k(b)), (None, "20:00"))
-		giao("1022B", "14:10")
-		la("có đơn ca sáng", (k(a), k(b)), ("14:10", "20:00"))
+		a = h.xep(0, vao_luc="%s 06:00:00" % h.ngay[0], ra_truoc="%s 14:32:00" % h.ngay[0])
+		h.bg = cc.luc("%s 09:00:00" % h.ngay[1])
+		truoc = h.tinh(a)["k"]
+		for gio in ("14:32", "14:30"):
+			dung("chặn " + gio, "Không chọn lại giờ" in _loi(ch.bu_gio, a, "ra", gio))
+		la("ca giữ nguyên", (h.doc(a).ra_luc, h.doc(a).sua_ra, h.tinh(a)["k"], h.don(a, "bo_sung")), (None, None, truoc, []))
 
 
 @ca("v1022 thật QT-33: bộ phận bật 4G: Ra ca xa điểm làm ghi ngay, Vào ca xa điểm làm chờ duyệt, ở điểm làm thì ghi ngay; bộ phận không bật thì 4G vẫn chờ duyệt")
@@ -230,6 +203,35 @@ def _bon_g():
 		h.cd["bo_phan"][h.bp]["cham_4g"] = 1
 		la("ra ca ở xa", h.bam(0, "14:30", vt=xa)["cho_xac_nhan"], 0)
 		la("vào ca ở xa", h.bam(1, "05:55", vt=xa)["cho_xac_nhan"], 1)
-		la("ra ca không có định vị", h.bam(1, "14:30")["cho_xac_nhan"], 1)
+		la("ra ca không có định vị (v1345)", h.bam(1, "14:30")["cho_xac_nhan"], 0)
 		h.xep(2)
 		la("vào ca ở điểm làm", h.bam(2, "05:55", vt=gan)["cho_xac_nhan"], 0)
+
+
+@ca("v1345 thật (anh Việt 01/01/2027): Giao hàng Ra ca ở ngoài, không định vị, cài đặt Wifi hoặc định vị: ghi ngay, không có đơn; chọn làm thêm cũng không đẻ đơn tăng ca, đủ công ca; đơn Ra ca kẹt từ trước tự duyệt")
+def _giao_ra_ngay():
+	from vagabond import tang_ca as tc
+	from vagabond import tu_duyet_cham as td
+	with _dung(kiem="wifi_dinh_vi") as h:
+		a, b, c = h.xep(0), h.xep(1), h.xep(2)
+		h.bam(0, "05:58")     # bấm đúng thứ tự ngày: lượt ở ngày sau làm lượt trước bị coi là bấm lặp
+		h.ip = BON_G
+		la("chưa bật 4G: chờ duyệt như bộ phận khác", h.bam(0, "15:30", vt=(10.5, 106.5))["cho_xac_nhan"], 1)
+		don = [x.name for x in h.don(a, "xac_nhan")]
+		la("một đơn, hệ thống chưa tự duyệt", (len(don), td.chay(don, h.bg)), (1, []))
+		h.cd["bo_phan"][h.bp].update({"cham_4g": 1, "khong_tang_ca": 1})
+		la("bật rồi thì đơn kẹt tự duyệt", (td.chay(don, h.bg), h.don(a, "xac_nhan")[0].trang_thai, h.doc(a).cho_xac_nhan), (don, yc.DA_DUYET, 0))
+		la("công của ca đó", (h.tinh(a)["k"], h.tinh(a)["cong"]), ("dung_gio", 1.0))
+		h.ip = WIFI
+		h.bam(1, "05:58")
+		h.ip = BON_G
+		r = h.bam(1, "16:30", "lam_them")
+		la("ra ca ghi ngay, không đơn nào", (r["loai"], r["cho_xac_nhan"], r["them"], h.don(b, "xac_nhan"), h.don(b, "tang_ca"), _gio(h.doc(b).ra_luc)), ("Ra ca", 0, "", [], [], "16:30"))
+		la("đủ công ca, không giờ hệ số", (h.tinh(b)["k"], h.tinh(b)["cong"], h.tinh(b).get("tc_phut")), ("dung_gio", 1.0, None))
+		dung("gọi thẳng cửa gửi cũng bị chặn", "không gửi tăng ca" in _loi(tc.gui, b, 60, "Ca kiểm"))
+		h.ip = WIFI
+		h.bam(2, "05:58")
+		h.ip = BON_G
+		h.bam(2, "10:00", "nghi")
+		r = h.bam(2, "14:30")
+		la("nghỉ giữa ca quên Vào lại: Ra ca vẫn ghi ngay", (r["loai"], r["cho_xac_nhan"], h.don(c, "xac_nhan")), ("Ra ca", 0, []))

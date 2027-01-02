@@ -5,10 +5,10 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Don Hop Thu",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2027-01-01 11:20:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "description": "Đơn Sales lập ở thẻ Tạo đơn của Chat tư vấn khách. Lên đơn thì hệ thống gửi sang Pancake POS và ghi mã đơn ở đây.",
+ "description": "Đơn Sales lập ở thẻ Tạo đơn của Chat tư vấn khách. Lên đơn thì hệ thống ghi vào sổ đơn ERP, mã đơn ghi ở đây.",
  "permissions": [
   {
    "role": "Sales User",
@@ -48,6 +48,11 @@
   "gui_luc",
   "gui_boi",
   "link_tt",
+  "ma_link",
+  "han_tra",
+  "tam",
+  "chot_luc",
+  "xac_nhan_luc",
   "huy_luc",
   "huy_ly_do",
   "sb_dl",
@@ -101,7 +106,7 @@
   {
    "fieldname": "don_pancake",
    "fieldtype": "Data",
-   "label": "Mã đơn Pancake (hệ thống)",
+   "label": "Mã nội bộ của đơn",
    "read_only": 1
   },
   {
@@ -124,7 +129,7 @@
   {
    "fieldname": "gui_luc",
    "fieldtype": "Datetime",
-   "label": "Gửi Pancake lúc",
+   "label": "Ghi sổ đơn lúc",
    "read_only": 1
   },
   {
@@ -141,11 +146,48 @@
    "read_only": 1
   },
   {
+   "fieldname": "ma_link",
+   "fieldtype": "Data",
+   "label": "Mã link của đơn",
+   "description": "Mã trong link /don-hang/ gửi khách. Một đơn một mã, dùng từ lúc thanh toán tới lúc giao xong.",
+   "search_index": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "han_tra",
+   "fieldtype": "Datetime",
+   "label": "Link thanh toán có hạn tới",
+   "description": "24 giờ kể từ lần gửi link gần nhất. Hết hạn thì trang của khách không hiện mã QR nữa, gửi lại link là có 24 giờ mới.",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tam",
+   "fieldtype": "Check",
+   "label": "Đơn tạm",
+   "description": "Đang giữ bánh ở Kiểm bánh, chưa gửi khách xác nhận. Sales bấm Xác nhận đơn khi khách chốt.",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chot_luc",
+   "fieldtype": "Datetime",
+   "label": "Giờ xác nhận đơn tạm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xac_nhan_luc",
+   "fieldtype": "Datetime",
+   "label": "Giờ gửi tin Xác nhận đơn",
+   "read_only": 1
+  },
+  {
    "fieldname": "huy_luc",
    "fieldtype": "Datetime",
    "label": "Huỷ lúc",
    "read_only": 1,
-   "description": "Pancake báo đơn đã huỷ lúc này (máy ghi). Có giá trị thì Chat, Quản lý đơn hàng đặt trước coi đơn là Đã huỷ."
+   "description": "Đơn đã huỷ lúc này (máy ghi). Có giá trị thì Chat, Quản lý đơn hàng đặt trước coi đơn là Đã huỷ."
   },
   {
    "fieldname": "huy_ly_do",

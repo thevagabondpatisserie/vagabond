@@ -78,6 +78,7 @@ def _gia_lap(phieu, da_dung=None, dong_hd=None, giu_gia=0, vuot=True):
 		raise ValueError(msg)
 
 	bo.enter_context(patch.object(dc, "frappe", SimpleNamespace(
+		get_roles=lambda: ["Accounts User"],
 		get_all=lambda *a, **k: da_dung or [],
 		parse_json=lambda s: __import__("json").loads(s),
 		throw=throw,

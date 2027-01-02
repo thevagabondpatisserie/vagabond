@@ -93,10 +93,8 @@ def _():
 	dung("tìm thấy vclMo", bool(m))
 	mo = m.group(0) if m else ""
 	thieu_mo = sorted(k for k in khai if ("'%s'" % k) not in mo)
-	# `don_mua` cố ý KHÔNG có nhánh: đơn mua quá hẹn phải xử lý trên Desk,
-	# app chưa có màn nào cho nó. Đây là ngoại lệ DUY NHẤT, khai rõ ra đây
-	# để người sau biết là cố ý chứ không phải bỏ sót.
-	la("loại thiếu nhánh mở trong vclMo", thieu_mo, ["don_mua"])
+	# v1053: `don_mua` có nhánh mở (màn Đơn mua hàng), không còn ngoại lệ nào.
+	la("loại thiếu nhánh mở trong vclMo", thieu_mo, [])
 
 
 # ------------------------------------------- o "Viec can lam" phai deo con so
@@ -141,8 +139,8 @@ def _o_vcl_deo_so():
 	dung("ô có chỗ đeo con số", "gb" in o)
 	dung("con số có mã riêng để điền sau", "vgbSoVCL" in o)
 	dung("có gọi máy chủ đếm", "vgbDemVCL()" in js)
-	dung("đường đếm đúng tên hàm bên máy chủ",
-		"vagabond.viec_can_lam.dem" in js)
+	# v1053: số lấy chung lời gọi của chuông, hành vi thật ở thu_toc_do_1053.
+	dung("đếm qua lời gọi chung của chuông", "window.vgbChuongHoi(true)" in js)
 
 
 @ca("trang chu: dem hong thi IM LANG, khong pha man")

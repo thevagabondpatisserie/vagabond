@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 # -*- coding: utf-8 -*-
 """UI Nghệ sĩ công nghệ, PR 1 nền: công tắc ba tầng và lớp vẽ ui-b.
 
@@ -289,7 +290,7 @@ def _():
 	for cu in ("""(showBack ? '<button class="ic" id="vgbBack">&#8249;</button>' :""",
 			"""'<button class="ic" id="vgbHome" aria-label="Ve trang chu">&#127968;</button>'""",
 			"""'<button class="ic" id="vgbAcc" aria-label="Tai khoan">&#128100;</button>'""",
-			"""(opt.fab ? '<button class="fab" id="vgbFab">+</button>' : '');"""):
+			"""(opt.fab ? '<button class="fab" id="vgbFab">+</button>' : ''));"""):
 		dung("khung cũ còn: " + cu[:44], cu in khung)
 	dung("khung mới chỉ dựng khi uiB()", "var uiDau = (typeof uiB === 'function' && uiB()) ? uiBKhungDau(title, showBack, opt) : '';" in khung)
 	ui = _doc(BEP, "81-ui-b.js")
@@ -469,10 +470,7 @@ def _():
 @ca("ui-b màu nhóm (Codex #600, cùng loại): nhóm ngoài 12 nhóm cố định (Nhân sự, Danh mục, Cài đặt) lấy màu và hoạ tiết theo vòng, không thành mảng xám")
 def _():
 	css = _nap_app("complete")["css"]
-	nguon = _doc(GOC, "vagabond", "public", "js", "bep", "02-trang-chu.js")
-	khoi = nguon[nguon.index("var VGB_NHOM = ["):]
-	khoi = khoi[:khoi.index("\n];")]
-	nhom = re.findall(r"\bk: '([A-Z]+)'", khoi)
+	nhom = [n['k'] for n in bo_cuc()]
 	dung("đọc được danh sách nhóm trang chủ", len(nhom) >= 15 and "NS" in nhom and "DM" in nhom and "KHAC" in nhom)
 	for k in nhom:
 		dung("nhóm " + k + " có luật màu và hoạ tiết", re.search(r'\[data-uinhom="' + k + r'"\]\{[^}]*--ui-hoa:url\(', css) is not None)

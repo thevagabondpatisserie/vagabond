@@ -1,0 +1,50 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 16:10:00.000000",
+ "description": "Người đặt hàng của khách sỉ: mỗi dòng một số di động đăng nhập trang Bánh sỉ và tên người phụ trách.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "sdt",
+  "ten",
+  "chuc_vu"
+ ],
+ "fields": [
+  {
+   "fieldname": "sdt",
+   "fieldtype": "Data",
+   "label": "Số di động có Zalo",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4,
+   "description": "Số này đăng nhập trang Bánh sỉ đặt cho quán."
+  },
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Tên người phụ trách",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "chuc_vu",
+   "fieldtype": "Data",
+   "label": "Chức vụ",
+   "in_list_view": 1,
+   "columns": 3,
+   "description": "Không bắt buộc, ví dụ Kế toán, Quản lý quầy."
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-27 16:20:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Nguoi Dat Si",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

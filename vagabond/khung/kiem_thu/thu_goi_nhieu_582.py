@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import tinh_o
 # -*- coding: utf-8 -*-
 """v582: gói chức vụ theo phân hệ, một người giữ NHIỀU gói, quyền cộng dồn.
 
@@ -387,7 +388,7 @@ def _p1v4_js_khop():
 	la("JS khop may chu", set(re.findall(r"'([^']+)'", m.group(1))), _tap_cong_no())
 	tc = _doc_js("02-trang-chu.js")
 	i = tc.index("'Khách sỉ gom hoá đơn trả sau")
-	dung("o Cong no trong khoi Ban hang boc coQuyenCongNo()", "coQuyenCongNo() ? card(" in tc[i - 120:i])
+	dung("o Cong no trong khoi Ban hang boc coQuyenCongNo()", 'CN' not in tinh_o(['Sales User']) and 'CN' in tinh_o(['Sales Manager']))
 
 
 def _doc_js(ten):

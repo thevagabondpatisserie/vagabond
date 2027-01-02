@@ -11,14 +11,17 @@ const code=src.slice(src.indexOf("    if (k === 'giao') {"),src.indexOf("    if 
 (async()=>{
   for(const [d,anh] of [[{kenh:'Khách tự lấy'},false],[{kenh:'Shipper nội bộ',diem_pickup:'TCV'},false],
     ...['Ahamove','GreenSM','Grab','BE','Lalamove'].map(kenh=>[{kenh},false]),[{kenh:'Shipper nội bộ'},true]]) {
-    const goi=[];
+    const goi=[];let hoi=0;
     Object.assign(c,{d,k:'giao',name:'THU',busy:()=>{},toast:()=>{},baoTin:e=>{throw Error(e)},go:()=>{},scrVdView:()=>{},
+      laPickup:!!d.diem_pickup,hopO:{},isSales:()=>true,vdLaShipper:()=>false,vdLaKeToan:()=>false,vdHoiTrao:async()=>{hoi++;return true},
       vdDiemNgan:()=>'',vdChupAnh:async cb=>{goi.push('camera');return cb('blob')},
       vdUpload:async()=>{goi.push('upload');return 'file'},api:async(m,p)=>{goi.push(p);return {da_bao_pancake:true}}});
     await vm.runInContext('(async function(){'+code+'})()',c);
     assert.equal(goi.includes('camera'),anh);assert.equal(goi.includes('upload'),anh);
     const req=goi.filter(x=>typeof x==='object');assert.equal(req.length,1);
     assert.equal(req[0].file_url,anh?'file':null);
+    assert.equal(hoi,d.diem_pickup||d.kenh==='Khách tự lấy'?1:0,'v1097: khách tự lấy thì đối chiếu trước khi trao');
+    if(hoi){goi.length=0;c.vdHoiTrao=async()=>false;await vm.runInContext('(async function(){'+code+'})()',c);assert.equal(goi.length,0,'chưa trao thì không ghi')}
   }
   console.log('PASS #237: newest-first, preserve route, optional photo reaches completion API');
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -53,7 +53,7 @@ def _chay(nho, doc, bay, bao_tra=lambda khoa: ["ZL-" + khoa[-6:]], da_co=lambda 
 	from vagabond import kenh_zalo
 	log, goi, bao = [], [], []
 
-	def d():
+	def d(ban=None):
 		goi.append(1)
 		x = doc.pop(0)
 		if isinstance(x, Exception):

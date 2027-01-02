@@ -106,7 +106,7 @@ def _luong():
 	bw.luu(khoa, json.dumps([{"url": u3}, {"url": u1}, {"url": "/files/khong-thuoc-bo.png"}]), "Mô tả web.\nDòng hai.", "Vỏ - shell", bw.DANG_HIEN)
 	g = kb._anh_noi_dung_web(nhom())
 	la("khách thấy, ảnh bìa theo thứ tự đã lưu, ảnh lạ không lọt", [(x["ten"], x["anh"], x["anhs"]) for x in g], [(ten, u3, [u3, u1])])
-	la("mô tả và tầng của thẻ", (g[0]["mo_ta"], g[0]["tang"], g[0]["tu_web"]), ("Mô tả web. Dòng hai.", ["Vỏ - shell"], 1))
+	la("mô tả và tầng của thẻ", (g[0]["mo_ta"], g[0]["tang"], g[0]["tu_web"]), ("Mô tả web.\nDòng hai.", ["Vỏ - shell"], 1))
 	ds = bw.ds_bien_tap()
 	x = next(b for b in ds["banh"] if b["khoa"] == khoa)
 	la("thẻ Bánh của trình biên tập", (x["trang_thai"], [s["cm"] for s in x["sizes"]]), (bw.DANG_HIEN, [12, 16]))
@@ -145,3 +145,40 @@ def _luong():
 	la("v697 bỏ hết là không kèm gì, không bị thay mặc định", kb._anh_noi_dung_web(nhom())[0]["kem_theo"], [])
 	bw.luu(khoa, anh_luu, "Mô tả web.", "Vỏ - shell", bw.DANG_HIEN, kem_theo="")
 	la("v697 về mặc định", kb._anh_noi_dung_web(nhom())[0]["kem_theo"], None)
+
+
+@ca("v1092 bench: ảnh bìa của thẻ Bánh vào hồ sơ món mọi size; không đổi bìa thì giữ; size mới và món trống được bù")
+def _():
+	with patch.object(bw, "dang_dung", lambda: True):
+		duoi = frappe.generate_hash(length=6)
+		m12, m16, m18 = _mon(duoi, 12, 620000), _mon(duoi, 16, 900000), _mon(duoi, 18, 990000)
+		khoa = bw.dua_len_web(m12)["khoa"]
+		bw.dua_len_web(m16)
+		ten = frappe.db.get_value(bw.DT, {"khoa": khoa}, "name")
+		_DA_TAO.append((bw.DT, ten))
+		u1 = _anh("web-1092-%s-a.png" % duoi, (400, 300), "PNG")
+		u2 = _anh("web-1092-%s-b.png" % duoi, (400, 300), "khac")
+
+		def anh():
+			return [frappe.db.get_value("Item", m, "image") for m in (m12, m16, m18)]
+		bw.them_anh(khoa, u1)
+		la("ảnh đầu là bìa", anh(), [u1, u1, None])
+		bw.them_anh(khoa, u2)
+		la("ảnh hai chưa là bìa", anh(), [u1, u1, None])
+		bw.luu(khoa, json.dumps([{"url": u2}, {"url": u1}]), "", "", bw.DANG_HIEN)
+		la("đổi bìa: mọi size đổi theo", anh(), [u2, u2, None])
+		frappe.db.set_value("Item", m16, "image", u1)
+		bw.luu(khoa, json.dumps([{"url": u2}, {"url": u1}]), "Mô tả", "", bw.DANG_HIEN)
+		la("không đổi bìa: giữ ảnh món", anh(), [u2, u1, None])
+		bw.dua_len_web(m18)
+		la("size mới chưa có ảnh nhận bìa, món khác giữ", anh(), [u2, u1, u2])
+		frappe.db.set_value("Item", m12, "image", "")
+		la("bù đúng món trống", (bw.bu_anh_mon([ten]), anh()), (1, [u2, u1, u2]))
+		# App lỗi lúc đổi bìa: bấm Lưu bánh lần nữa là thử lại, bánh vẫn hiện (Codex PR 1073).
+		bo = json.dumps([{"url": u1}, {"url": u2}])
+		with patch.object(bw, "_anh_ve_may", side_effect=Exception("giả lập lỗi tải ảnh")):
+			la("app lỗi thì báo", bw.luu(khoa, bo, "", "", bw.DANG_HIEN)["anh_app"], -1)
+		la("ảnh món còn như cũ", anh(), [u2, u1, u2])
+		la("lưu lần nữa thì hai món được đổi", (bw.luu(khoa, bo, "", "", bw.DANG_HIEN)["anh_app"], anh()), (2, [u1, u1, u1]))
+		la("bánh vẫn hiện, lưu tiếp không đụng nữa", (frappe.db.get_value(bw.DT, ten, "trang_thai"),
+			bw.luu(khoa, bo, "", "", bw.DANG_HIEN)["anh_app"]), (bw.DANG_HIEN, 0))

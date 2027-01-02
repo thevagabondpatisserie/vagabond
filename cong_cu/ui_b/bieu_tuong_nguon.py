@@ -41,7 +41,7 @@ DE_XUAT = {
 	"🎯": "target", "🙋": "hand", "⏰": "alarm-clock", "✗": "x", "🆕": "badge-plus", "☆": "star",
 	"🔑": "key", "⚡": "zap", "🧁": "dessert", "🚧": "construction", "🌤": "cloud-sun",
 	"◀": "chevron-left", "❄": "snowflake", "🕓": "clock-4", "←": "arrow-left", "⬆": "arrow-up",
-	"👔": "shirt", "📗": "book", "🍽": "utensils", "🌕": "moon", "🔳": "scan", "🧩": "puzzle",
+	"👔": "badge-check", "📗": "book", "🍽": "utensils", "🌕": "moon", "🔳": "scan", "🧩": "puzzle",
 	"⛽": "fuel", "💲": "circle-dollar-sign", "🌙": "moon", "🗝": "key-round", "📨": "mail-open",
 	"⌄": "chevron-down", "🥣": "soup", "🎵": "music", "👍": "thumbs-up", "🗺": "map",
 	"🚕": "car-taxi-front", "🕒": "clock-3", "📮": "mailbox", "✋": "hand", "⏩": "fast-forward",
@@ -80,4 +80,6 @@ CHAM = {
 
 # Biểu tượng khung chung gọi theo TÊN, không qua emoji.
 KHUNG = ("chevron-left", "chevron-right", "chevron-down", "arrow-up-right", "house", "bell",
-	"circle-user-round", "message-circle", "x", "check", "search", "plus", "ellipsis")
+	"circle-user-round", "message-circle", "x", "check", "search", "plus", "ellipsis",
+	# Nút Mở rộng màn ở màn Tính tiền (anh Việt 01/01/2027): mũi tên chéo hai đầu.
+	"maximize-2", "minimize-2")

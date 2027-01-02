@@ -46,6 +46,8 @@ from frappe.utils import cint, flt, now_datetime, nowdate
 
 from vagabond import ca_quay, giam_doc_sua_huy
 
+from vagabond.bo_loc_luu import chu_loc, dieu_kien
+
 NQ = "Vagabond Nop Quy"
 
 TT_NHAP = "Nháp"
@@ -311,15 +313,22 @@ def _bill_tien_mat(diem, tu, den):
 	if loc is None:
 		frappe.throw("Không nhận ra điểm bán %r." % diem)
 	loc = dict(loc)
-	loc["posting_date"] = ["between", [tu, den]]
 	loc["docstatus"] = ["<", 2]
-	return frappe.get_all(
-		"Sales Invoice",
-		filters=loc,
-		fields=["name", "posting_date", "grand_total", "vgb_pt_thanh_toan",
-			"vgb_tam_tinh", "vgb_huy", "custom_pancake_id", "custom_pancake_display_id"],
-		limit_page_length=0,
-	)
+	truong = ["name", "posting_date", "grand_total", "vgb_pt_thanh_toan",
+		"vgb_tam_tinh", "vgb_huy", "custom_pancake_id", "custom_pancake_display_id"]
+	khoang = ["between", [tu, den]]
+	if not isinstance(loc.get("vgb_quay"), str):
+		# Sales Online: theo ngày hoá đơn, cùng số với màn Chốt ca của Sales.
+		return frappe.get_all("Sales Invoice", filters=dict(loc, posting_date=khoang),
+			fields=truong, limit_page_length=0)
+	# v1229: tiền mặt của quầy vào két NGÀY BÁN. Bill ngày cũ đổi sang ngày ghi sổ mà đếm theo ngày mới
+	# thì số kỳ vọng ngày bán hụt đi và ngày ghi sổ đòi thêm khoản đã nộp.
+	from vagabond import ngay_ban
+
+	ds = ngay_ban.bill_quay(loc, tu, den, truong)
+	for r in ds:
+		r["posting_date"] = ngay_ban.ngay_dem(r)
+	return ds
 
 
 def _tien_mat_co_thu_ho(ma_diem, tu, den):
@@ -925,13 +934,13 @@ def _loc_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, tim="",
 		diem=None, chi_toi=0):
 	loc = {}
 	if trang_thai:
-		loc["trang_thai"] = trang_thai
+		loc["trang_thai"] = dieu_kien(trang_thai)
 	if tu_ngay and den_ngay:
 		loc["ngay"] = ["between", [tu_ngay, den_ngay]]
 	elif tu_ngay:
 		loc["ngay"] = [">=", tu_ngay]
 	if diem:
-		loc["diem_ban"] = str(diem).strip().upper()
+		loc["diem_ban"] = dieu_kien(str(diem).strip().upper())
 	# Nhân viên điểm bán chỉ cần thấy phiếu mình lập. Đây là bộ lọc cho gọn
 	# màn, KHÔNG phải hàng rào bảo mật: hàng rào nằm ở `_kiem_quyen`.
 	if cint(chi_toi):
@@ -942,11 +951,18 @@ def _loc_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, tim="",
 @frappe.whitelist()
 def danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, tim="", so_dong=200,
 		diem=None, chi_toi=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NQ", _kiem_quyen)
+	chi_doc = _chi_doc_quy()
+	return _doc_danh_sach(trang_thai, tu_ngay, den_ngay, tim, so_dong, diem, chi_toi, loc_doc=_pham_vi_quy(False) if chi_doc else None, chi_doc=chi_doc, cua_anh="tai_anh_nq")
+
+
+def _doc_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, tim="", so_dong=200,
+		diem=None, chi_toi=0, loc_doc=None, cua_anh="", chi_doc=False):
 	"""Danh sách phiếu nộp quỹ, kèm số đếm cho chip trạng thái."""
-	_kiem_quyen()
 	ds = frappe.get_all(
 		NQ,
-		filters=_loc_danh_sach(trang_thai, tu_ngay, den_ngay, diem=diem, chi_toi=chi_toi),
+		filters=_loc_doc_quy(_loc_danh_sach(trang_thai, tu_ngay, den_ngay, diem=diem, chi_toi=chi_toi), loc_doc),
 		fields=["name", "ngay", "trang_thai", "nguoi_giao", "ten_nguoi_giao",
 			"nguoi_nhan", "ten_nguoi_nhan", "tien_ky_vong", "tong_thuc_nhan", "lech",
 			"diem_ban", "ten_diem_ban", "pham_vi", "tu_ngay", "den_ngay", "so_ngay",
@@ -983,7 +999,7 @@ def danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, tim="", so_dong=200,
 	# từ trước, riêng đây thì sót.
 	dem = {"": 0}
 	for r in frappe.get_all(
-		NQ, filters=_loc_danh_sach(None, tu_ngay, den_ngay, diem=diem, chi_toi=chi_toi),
+		NQ, filters=_loc_doc_quy(_loc_danh_sach(None, tu_ngay, den_ngay, diem=diem, chi_toi=chi_toi), loc_doc),
 		fields=["name", "trang_thai", "ten_nguoi_giao", "nguoi_giao"], limit_page_length=0,
 	):
 		if q and not _khop(r):
@@ -992,13 +1008,20 @@ def danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, tim="", so_dong=200,
 		dem[""] += 1
 	return {"ds": [_dong_danh_sach(d) for d in ds], "dem": dem}
 
-
 @frappe.whitelist()
 def chi_tiet(ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NQ", _kiem_quyen)
+	chi_doc = _chi_doc_quy()
+	return _doc_chi_tiet(ma, loc_doc=_pham_vi_quy(False) if chi_doc else None, chi_doc=chi_doc, cua_anh="tai_anh_nq")
+
+
+def _doc_chi_tiet(ma, loc_doc=None, cua_anh="", chi_doc=False):
 	"""Một phiếu, đủ bảng mệnh giá, các ca, và hai chữ ký."""
-	_kiem_quyen()
+	if loc_doc is not None:
+		_kiem_phieu_quy(ma, loc_doc)
 	doc = frappe.get_doc(NQ, ma)
-	return {
+	ra = {
 		"ma": doc.name,
 		"ngay": str(doc.ngay),
 		"trang_thai": doc.trang_thai,
@@ -1047,20 +1070,33 @@ def chi_tiet(ma):
 			for d in doc.menh_gia
 		],
 	}
-
+	if chi_doc:
+		from urllib.parse import urlencode
+		for loai in ("anh_minh_chung", "chu_ky_ben_giao", "chu_ky_ben_nhan"):
+			ra[loai] = "/api/method/vagabond.nop_quy." + cua_anh + "?" + urlencode({"ma": ma, "loai": loai}) if ra[loai] else ""
+	return ra
 
 @frappe.whitelist()
 def xuat_excel(trang_thai="", tu_ngay=None, den_ngay=None, tim="", so_dong=500,
 		diem=None, chi_toi=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NQ", _kiem_quyen)
+	chi_doc = _chi_doc_quy()
+	return _doc_xuat_excel(trang_thai, tu_ngay, den_ngay, tim, so_dong, diem, chi_toi, loc_doc=_pham_vi_quy(False) if chi_doc else None, chi_doc=chi_doc, cua_anh="tai_anh_nq")
+
+
+def _doc_xuat_excel(trang_thai="", tu_ngay=None, den_ngay=None, tim="", so_dong=500,
+		diem=None, chi_toi=0, loc_doc=None, cua_anh="", chi_doc=False):
 	"""Danh sách phiếu nộp quỹ ra Excel, đúng bộ lọc đang xem trên màn."""
-	_kiem_quyen()
-	kq = danh_sach(trang_thai=trang_thai, tu_ngay=tu_ngay, den_ngay=den_ngay,
-		tim=tim, so_dong=so_dong, diem=diem, chi_toi=chi_toi)
+	if not chi_doc:
+		_kiem_quyen()
+	kq = _doc_danh_sach(trang_thai=trang_thai, tu_ngay=tu_ngay, den_ngay=den_ngay,
+		tim=tim, so_dong=so_dong, diem=diem, chi_toi=chi_toi, loc_doc=loc_doc)
 	rows = kq.get("ds") or []
 	bang = [
 		["PHIẾU NỘP QUỸ TIỀN MẶT"],
 		["Xuất lúc", str(now_datetime())[:19],
-			"Bộ lọc", NHAN_TRANG_THAI.get(trang_thai, "Tất cả") if trang_thai else "Tất cả",
+			"Bộ lọc", chu_loc(trang_thai, NHAN_TRANG_THAI) or "Tất cả",
 			"Từ ngày", tu_ngay or "(không)", "Đến ngày", den_ngay or "(không)"],
 		["Số phiếu", len(rows),
 			"Tổng thực nhận", sum(flt(r.get("tong_thuc_nhan")) for r in rows),
@@ -1089,7 +1125,6 @@ def xuat_excel(trang_thai="", tu_ngay=None, den_ngay=None, tim="", so_dong=500,
 		"b64": base64.b64encode(noi_dung).decode(),
 		"so_dong": len(rows),
 	}
-
 
 # ================================================== BIÊN BẢN PDF
 
@@ -1150,157 +1185,13 @@ def chu_so_tien(so):
 
 
 def _html_bien_ban(d):
-	"""Dựng HTML biên bản bàn giao tiền mặt theo thể thức hành chính. THUẦN
-	theo nghĩa chỉ đọc dict `d`, không hỏi thêm hệ.
+	"""Biên bản bàn giao tiền mặt theo khuôn chung (`giay_noi_bo.ban_giao_tien`, v1329). THUẦN: chỉ đọc dict `d`.
 
-	Thể thức: quốc hiệu tiêu ngữ giữa trang, tên biên bản in hoa, hai bên
-	giao nhận, bảng kê mệnh giá, tổng bằng số và bằng chữ, hai chữ ký. Chữ
-	"BÊN GIAO" trái "BÊN NHẬN" phải theo đúng lối biên bản hai bên.
-	"""
-	def ky(anh, ten, luc):
-		o = ""
-		if anh:
-			o += "<img src='%s' style='height:64px;max-width:200px;object-fit:contain'><br>" % anh
-		else:
-			o += "<div style='height:64px'></div>"
-		o += "<b>%s</b>" % (ten or "")
-		if luc:
-			o += "<br><span style='font-size:11px;color:#333'>Ký lúc %s</span>" % str(luc)[:16]
-		return o
+	Hai chữ ký là chữ ký tay ghi trên chính phiếu lúc giao, lúc nhận. Chưa ai ký nhận thì ghi tên người dự kiến
+	kèm chữ "(dự kiến)" để không ai đọc nhầm thành đã nhận."""
+	from vagabond import giay_noi_bo, mau_giay
 
-	dong_mg = ""
-	for m in d.get("menh_gia") or []:
-		dong_mg += (
-			"<tr><td style='text-align:right'>%s</td>"
-			"<td style='text-align:center'>%s</td>"
-			"<td style='text-align:right'>%s</td></tr>"
-			% (_tien(m["menh_gia"]), cint(m["so_to"]), _tien(m["thanh_tien"]))
-		)
-	dong_ca = ""
-	for c in d.get("ca") or []:
-		dong_ca += (
-			"<tr><td>%s</td><td style='text-align:center'>%s</td>"
-			"<td style='text-align:center'>%s</td>"
-			"<td style='text-align:right'>%s</td></tr>"
-			% (c["ca"], c["quay"], c["ngay"], _tien(c["tien_mat_dem"]))
-		)
-
-	# Khối giữa biên bản đổi theo nguồn kỳ vọng: phiếu theo ca thì kê ca,
-	# phiếu theo ngày thì kê điểm bán và khoảng ngày. Một biên bản mà kê
-	# bảng ca rỗng thì người đọc không biết số kỳ vọng ở đâu ra.
-	if (d.get("nguon_ky_vong") or "") == NG_NGAY:
-		nhan_ngay = (
-			"ngày %s" % _ngay_chu(d.get("tu_ngay"))
-			if str(d.get("tu_ngay") or "") == str(d.get("den_ngay") or "")
-			else "từ %s đến %s (%s ngày)" % (
-				_ngay_chu(d.get("tu_ngay")), _ngay_chu(d.get("den_ngay")),
-				cint(d.get("so_ngay")))
-		)
-		khoi_nguon = (
-			"<p style='margin:10px 0 4px'>Hai bên cùng kiểm đếm và bàn giao số "
-			"tiền mặt bán hàng tại <b>%s</b>, doanh thu %s.</p>"
-			"<p style='margin:6px 0'>Nội dung nộp tiền: <b>%s</b>. "
-			"Nơi giao nhận: <b>%s</b>.</p>"
-			"<p style='margin:6px 0'>Doanh thu tiền mặt theo hệ thống trong "
-			"kỳ: <b>%s đồng</b>.</p>"
-			% (
-				frappe.utils.escape_html(d.get("ten_diem_ban") or d.get("diem_ban") or ""),
-				nhan_ngay,
-				frappe.utils.escape_html(d.get("noi_dung") or ""),
-				frappe.utils.escape_html(d.get("noi_giao_nhan") or ""),
-				_tien(d.get("tien_ky_vong")),
-			)
-		)
-	else:
-		khoi_nguon = (
-			"<p style='margin:10px 0 4px'>Hai bên cùng kiểm đếm và bàn giao số "
-			"tiền mặt thu tại quầy theo các ca làm việc sau:</p>"
-			"<table style='width:100%%;border-collapse:collapse;margin:4px 0' "
-			"border='1' cellpadding='5'>"
-			"<tr style='background:#f2f2f2'><th>Mã ca</th><th>Quầy</th>"
-			"<th>Ngày</th><th>Tiền mặt đếm lúc chốt (đ)</th></tr>%s</table>"
-			"<p style='margin:6px 0'>Tiền lẻ để lại quầy cho ca sau: "
-			"<b>%s đồng</b>. Số tiền kỳ vọng bàn giao: <b>%s đồng</b>.</p>"
-			% (
-				dong_ca or "<tr><td colspan='4' style='text-align:center'>(không có ca)</td></tr>",
-				_tien(d.get("tien_le_giu_lai")),
-				_tien(d.get("tien_ky_vong")),
-			)
-		)
-
-	lech = flt(d.get("lech"))
-	khoi_lech = ""
-	if abs(lech) >= 1:
-		khoi_lech = (
-			"<p style='margin:6px 0'>Chênh lệch so với kỳ vọng: <b>%s%s đồng</b> (%s)."
-			" Lý do: %s</p>"
-			% ("+" if lech > 0 else "-", _tien(abs(lech)),
-				"thừa" if lech > 0 else "thiếu",
-				frappe.utils.escape_html(d.get("ly_do_lech") or "(chưa ghi)"))
-		)
-
-	return """
-<div style="font-size:13px;color:#000;line-height:1.55">
-	<table style="width:100%%;border-collapse:collapse"><tr>
-		<td style="width:42%%;text-align:center;vertical-align:top;font-size:12px">
-			<b>THE VAGABOND P&Acirc;TISSERIE</b><br>Số: %(ma)s
-		</td>
-		<td style="text-align:center;vertical-align:top">
-			<b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br>
-			<b>Độc lập - Tự do - Hạnh phúc</b><br>
-			<span style="display:inline-block;border-top:1px solid #000;width:180px;margin-top:2px"></span>
-		</td>
-	</tr></table>
-	<p style="text-align:right;font-style:italic;margin:10px 0 0">Ngày %(ngay_chu)s</p>
-	<h2 style="text-align:center;margin:14px 0 4px;font-size:17px">BIÊN BẢN BÀN GIAO TIỀN MẶT</h2>
-	<p style="text-align:center;margin:0 0 12px;font-style:italic">(Kèm bảng kê mệnh giá)</p>
-
-	<p style="margin:4px 0"><b>Bên giao (Bên A):</b> Ông/Bà %(ben_giao)s, đại diện cửa hàng.</p>
-	<p style="margin:4px 0"><b>Bên nhận (Bên B):</b> Ông/Bà %(ben_nhan)s, đại diện kế toán/quỹ.</p>
-	%(khoi_nguon)s
-
-	<p style="margin:10px 0 4px"><b>Bảng kê mệnh giá thực nhận:</b></p>
-	<table style="width:70%%;border-collapse:collapse;margin:4px 0" border="1" cellpadding="5">
-		<tr style="background:#f2f2f2"><th>Mệnh giá (đ)</th><th>Số tờ</th><th>Thành tiền (đ)</th></tr>
-		%(dong_mg)s
-		<tr><td colspan="2" style="text-align:right"><b>Tổng cộng</b></td>
-		<td style="text-align:right"><b>%(thuc_nhan)s</b></td></tr>
-	</table>
-	<p style="margin:6px 0">Tổng số tiền thực nhận (bằng số): <b>%(thuc_nhan)s đồng</b>.</p>
-	<p style="margin:6px 0">Bằng chữ: <b><i>%(bang_chu)s</i></b>.</p>
-	%(khoi_lech)s
-	<p style="margin:10px 0 4px">Biên bản được lập khi hai bên đã cùng kiểm đếm, có giá trị làm chứng từ
-	gốc cho việc ghi sổ quỹ tiền mặt. Bên nhận chịu trách nhiệm về số tiền kể từ thời điểm ký nhận.</p>
-
-	<table style="width:100%%;border-collapse:collapse;margin-top:18px"><tr>
-		<td style="width:50%%;text-align:center;vertical-align:top">
-			<b>BÊN GIAO</b><br><span style="font-style:italic;font-size:11.5px">(Ký, ghi rõ họ tên)</span><br>%(ky_giao)s
-		</td>
-		<td style="text-align:center;vertical-align:top">
-			<b>BÊN NHẬN</b><br><span style="font-style:italic;font-size:11.5px">(Ký, ghi rõ họ tên)</span><br>%(ky_nhan)s
-		</td>
-	</tr></table>
-</div>""" % {
-		"ma": d.get("ma") or "",
-		"ngay_chu": _ngay_chu(d.get("ngay") or ""),
-		"ben_giao": frappe.utils.escape_html(d.get("ten_nguoi_giao") or ""),
-		# Chưa ai ký nhận thì in tên người DỰ KIẾN nhận, kèm chữ "(dự kiến)"
-		# để không ai đọc nhầm thành đã nhận. Trước đó chỗ này in một hàng
-		# dấu chấm, mà tờ in ra là để cầm đi đưa cho đúng người.
-		"ben_nhan": frappe.utils.escape_html(
-			d.get("ten_nguoi_nhan")
-			or ((d.get("ten_nguoi_nhan_du_kien") or "") + " (dự kiến)"
-				if (d.get("ten_nguoi_nhan_du_kien") or "").strip()
-				else "................................")),
-		"khoi_nguon": khoi_nguon,
-		"ky_vong": _tien(d.get("tien_ky_vong")),
-		"dong_mg": dong_mg or "<tr><td colspan='3' style='text-align:center'>(trống)</td></tr>",
-		"thuc_nhan": _tien(d.get("tong_thuc_nhan")),
-		"bang_chu": chu_so_tien(d.get("tong_thuc_nhan")),
-		"khoi_lech": khoi_lech,
-		"ky_giao": ky(d.get("chu_ky_ben_giao"), d.get("ten_nguoi_giao"), d.get("giao_luc")),
-		"ky_nhan": ky(d.get("chu_ky_ben_nhan"), d.get("ten_nguoi_nhan"), d.get("nhan_luc")),
-	}
+	return giay_noi_bo.ban_giao_tien(d, _ngay_chu, chu_so_tien, theo_ngay=(d.get("nguon_ky_vong") or "") == NG_NGAY, logo=mau_giay.logo_uri())
 
 
 def _ngay_chu(ngay):
@@ -1313,9 +1204,22 @@ def _ngay_chu(ngay):
 
 @frappe.whitelist()
 def xuat_pdf(ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NQ", _kiem_quyen)
+	chi_doc = _chi_doc_quy()
+	return _doc_xuat_pdf(ma, loc_doc=_pham_vi_quy(False) if chi_doc else None, chi_doc=chi_doc, cua_anh="tai_anh_nq")
+
+
+def _doc_xuat_pdf(ma, loc_doc=None, cua_anh="", chi_doc=False):
 	"""Tờ biên bản PDF khổ A4, trả về base64 cho app tải xuống."""
-	_kiem_quyen()
-	d = chi_tiet(ma)
+	if not chi_doc:
+		_kiem_quyen()
+	d = _doc_chi_tiet(ma, loc_doc=loc_doc)
+	if chi_doc:
+		for loai in ("chu_ky_ben_giao", "chu_ky_ben_nhan"):
+			if d[loai]:
+				noi, mime = _noi_dung_anh_quy(ma, loai, loc_doc)
+				d[loai] = "data:" + mime + ";base64," + base64.b64encode(noi).decode()
 	from frappe.utils.pdf import get_pdf
 
 	from vagabond import mau_chuan
@@ -1325,10 +1229,145 @@ def xuat_pdf(ma):
 	# chủ KHÔNG có - nên wkhtmltopdf mượn phông khác cho riêng chữ có dấu và
 	# tờ in ra vỡ chữ. Xem `vagabond/phong_chu.py`.
 	khung = mau_chuan.khung_trang(
-		_html_bien_ban(d), "Biên bản bàn giao tiền mặt %s" % ma, le="16mm 15mm")
+		_html_bien_ban(d), "Biên bản bàn giao tiền mặt %s" % ma, le="15mm")
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	return {
 		"ten_file": "Bien-ban-ban-giao-%s.pdf" % str(ma).replace("/", "-"),
 		"b64": base64.b64encode(noi_dung).decode(),
 		"kieu": "application/pdf",
 	}
+
+def _chi_doc_quy():
+	from vagabond.ban_hang import QUYEN_BAN_VA_KE_TOAN
+	return not bool(QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles()))
+
+
+def _pham_vi_quy(chi_toi):
+	from vagabond import diem_ban
+	loc = {"diem_ban": ["in", [d["ma"] for d in diem_ban.ds()] or [""]]}
+	if chi_toi:
+		loc["nguoi_giao"] = frappe.session.user
+	return loc
+
+
+def _loc_doc_quy(loc, pham_vi):
+	if pham_vi is None:
+		return loc
+	loc = dict(loc)
+	diem = loc.get("diem_ban")
+	# Bộ lọc điểm là một mã, hoặc ["in"/"not in", [mã]] khi chọn nhiều hay loại trừ (bo_loc_thuan.dieu_kien).
+	tru, chon = (diem[0] == "not in", list(diem[1])) if isinstance(diem, (list, tuple)) else (False, [diem] if diem else [])
+	duoc = pham_vi["diem_ban"][1]
+	if not tru and any(d not in duoc for d in chon):
+		frappe.throw("Điểm bán không thuộc biên nhận đang xem.", frappe.PermissionError)
+	loc.update(pham_vi)
+	if chon:
+		loc["diem_ban"] = ["in", [d for d in duoc if (d in chon) != tru] or [""]]
+	return loc
+
+
+def _kiem_phieu_quy(ma, loc):
+	if not frappe.db.exists(NQ, dict(loc, name=ma)):
+		frappe.throw("Phiếu không thuộc biên nhận đang xem.", frappe.PermissionError)
+
+
+def _noi_dung_anh_quy(ma, loai, loc):
+	"""Chỉ trường ảnh cố định của phiếu, không nhận đường dẫn từ người gọi."""
+	import mimetypes
+	if loai not in ("anh_minh_chung", "chu_ky_ben_giao", "chu_ky_ben_nhan"):
+		frappe.throw("Không có loại ảnh này.", frappe.PermissionError)
+	_kiem_phieu_quy(ma, loc)
+	url = frappe.db.get_value(NQ, ma, loai) or ""
+	if url.startswith(("data:image/png;base64,", "data:image/jpeg;base64,")):
+		head, body = url.split(",", 1)
+		return base64.b64decode(body, validate=True), head[5:].split(";", 1)[0]
+	name = frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": NQ, "attached_to_name": ma}, "name")
+	if not name or not url.startswith(("/private/files/", "/files/")):
+		frappe.throw("Ảnh chưa gắn đúng phiếu.", frappe.PermissionError)
+	f = frappe.get_doc("File", name)
+	mime = mimetypes.guess_type(f.file_name)[0]
+	if f.attached_to_doctype != NQ or f.attached_to_name != ma or f.file_url != url or mime not in ("image/png", "image/jpeg", "image/webp"):
+		frappe.throw("Ảnh không thuộc phiếu đang xem.", frappe.PermissionError)
+	return f.get_content(), mime
+
+
+def _tra_anh_quy(ma, loai, loc):
+	noi, mime = _noi_dung_anh_quy(ma, loai, loc)
+	frappe.local.response.filename = loai + {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}[mime]
+	frappe.local.response.filecontent = noi
+	frappe.local.response.type = "download"
+	frappe.local.response.display_content_as = "inline"
+
+
+@frappe.whitelist()
+def tai_anh_nq(ma, loai="anh_minh_chung"):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NQ", _kiem_quyen)
+	return _tra_anh_quy(ma, loai, _pham_vi_quy(False))
+
+
+@frappe.whitelist()
+def tai_anh_bntm(ma, loai="anh_minh_chung"):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BNTM", _kiem_quyen)
+	return _tra_anh_quy(ma, loai, _pham_vi_quy(True))
+
+
+@frappe.whitelist()
+def diem_bntm():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BNTM", _kiem_quyen)
+	return _doc_diem_quy() if _chi_doc_quy() else doanh_thu_diem()
+
+
+@frappe.whitelist()
+def diem_nq():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NQ", _kiem_quyen)
+	return _doc_diem_quy() if _chi_doc_quy() else doanh_thu_diem()
+
+
+def _doc_diem_quy():
+	from vagabond import diem_ban
+	return {"diem": [{"ma": d["ma"], "ten": d["ten"], "ten_ngan": d["ten_ngan"]} for d in diem_ban.ds()]}
+
+
+@frappe.whitelist()
+def xem_de_sua(ma):
+	"""Màn sửa của cấp giám đốc giữ cửa thao tác, không đi qua ô đọc."""
+	_kiem_quyen()
+	if not giam_doc_sua_huy.duoc_sua_huy(frappe.get_roles()):
+		frappe.throw("Chỉ cấp giám đốc mới sửa được phiếu.", frappe.PermissionError)
+	return _doc_chi_tiet(ma)
+
+
+@frappe.whitelist()
+def danh_sach_bntm(trang_thai=None, tu_ngay=None, den_ngay=None, tim="", so_dong=200, diem=None, chi_toi=1):
+	from vagabond.quyen_vao import kiem_doc_o
+	da_ap = kiem_doc_o("BNTM", lambda: (_kiem_quyen(), True)[1]) is None
+	chi_doc = _chi_doc_quy()
+	return _doc_danh_sach(trang_thai, tu_ngay, den_ngay, tim, so_dong, diem, chi_toi, loc_doc=_pham_vi_quy(True) if da_ap else None, chi_doc=chi_doc, cua_anh="tai_anh_bntm")
+
+
+@frappe.whitelist()
+def chi_tiet_bntm(ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	da_ap = kiem_doc_o("BNTM", lambda: (_kiem_quyen(), True)[1]) is None
+	chi_doc = _chi_doc_quy()
+	return _doc_chi_tiet(ma, loc_doc=_pham_vi_quy(True) if da_ap else None, chi_doc=chi_doc, cua_anh="tai_anh_bntm")
+
+
+@frappe.whitelist()
+def xuat_excel_bntm(trang_thai=None, tu_ngay=None, den_ngay=None, tim="", so_dong=500, diem=None, chi_toi=1):
+	from vagabond.quyen_vao import kiem_doc_o
+	da_ap = kiem_doc_o("BNTM", lambda: (_kiem_quyen(), True)[1]) is None
+	chi_doc = _chi_doc_quy()
+	return _doc_xuat_excel(trang_thai, tu_ngay, den_ngay, tim, so_dong, diem, chi_toi, loc_doc=_pham_vi_quy(True) if da_ap else None, chi_doc=chi_doc, cua_anh="tai_anh_bntm")
+
+
+@frappe.whitelist()
+def xuat_pdf_bntm(ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	da_ap = kiem_doc_o("BNTM", lambda: (_kiem_quyen(), True)[1]) is None
+	chi_doc = _chi_doc_quy()
+	return _doc_xuat_pdf(ma, loc_doc=_pham_vi_quy(True) if da_ap else None, chi_doc=chi_doc, cua_anh="tai_anh_bntm")

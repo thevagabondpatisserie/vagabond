@@ -37,3 +37,8 @@ node dong-goi-toan-man.cjs /duong/dan/ban-xem.html
 
 Lệnh cuối gộp mã và hình thành một tệp xem không cần mạng. Đã mở bằng Chromium giả lập cảm ứng
 390 x 670: kéo, vuốt, chạm nhanh, đổi kiểu, tắt tiếng đều đúng. Ảnh: `xem-toan-man.png`.
+
+## Tiếng gõ mõ (v1243)
+Các bộ tiếng trong nút Đổi tiếng tạo bằng [tao_tieng_mo.py](tao_tieng_mo.py). Techno, Lofi, Handpan tự tổng hợp. Chạy lại xong chép vị trí in ra vào BO_TIENG của tinh_tam_toan_man.js.
+
+Piano Satie là nhạc có sẵn, anh Việt chọn 30/12/2026: "Gymnopedie No 1" của Erik Satie, bản của Kevin MacLeod (incompetech.com), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), lấy ở Free Music Archive (mã 50943). Đã cắt một vòng 63 giây, chỉnh độ to, đổi sang đơn kênh. Giấy phép buộc ghi tên tác giả: dòng ghi công nằm trong bảng Đổi tiếng, không được bỏ.

@@ -26,6 +26,7 @@ gia_lap()
 
 import frappe  # noqa: E402
 
+from vagabond import gop_kenh  # noqa: E402
 from vagabond import hop_thu_thuan as t  # noqa: E402
 
 M1 = {"ma": "M1", "ten": "Bánh Thử Một", "gia": 30000, "anh": "https://vd.thu/files/a.jpg", "mo_ta": "Bánh mì sữa mềm, nướng mỗi sáng.",
@@ -89,7 +90,7 @@ def _zalo():
 	g = t.goi_the_mon("zalo", sau, "")
 	nut = g[-1]["msg"]["attachment"]["payload"]["buttons"]
 	la("6 món: 4 nút web + 1 nút đặt", (len(nut), nut[-1]["type"]), (5, "oa.query.show"))
-	la("không câu kèm: câu mặc định", g[-1]["msg"]["text"], "Dạ tiệm gửi 6 món ạ.")
+	la("không câu kèm: câu mặc định", g[-1]["msg"]["text"], "Dạ The Vagabond gửi 6 món ạ.")
 
 
 @ca("v766 WhatsApp: câu kèm, rồi mỗi món một tin ảnh có nút trả lời Đặt qua tin nhắn, link web trong thân tin")
@@ -167,9 +168,10 @@ def _gui_mon(mon, kenh="facebook", hong=None, chu_kem="Dạ tiệm gửi ạ.", 
 		ghi["da_toi"].add(khoa_gui)
 		return {"ok": 1, "tin": "T", "loi": ""}
 
-	va = [um.patch.object(hk, "_kiem", lambda: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
+	va = [um.patch.object(hk, "_kiem", lambda *a, **k: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
 		um.patch.object(hk, "gui_trong_khoa", gtk), um.patch.object(frappe, "throw", _nem),
 		um.patch.object(hd, "the_mon_cua", lambda ds: [m for m in the if m["ma"] in ds]),
+		um.patch.object(gop_kenh, "da_tra_loi", lambda *a: None),
 		um.patch.object(frappe.db, "get_value", lambda *a, **k: kenh, create=True)]
 	for v in va:
 		v.start()
@@ -280,7 +282,7 @@ def _gui_kenh(kenh, msg):
 
 	ghi = {}
 	h = Doi(kenh=kenh, ma_khach_kenh="KH84900000001")
-	va = [um.patch.object(hk, "_token_trang", lambda: "tok"),
+	va = [um.patch.object(hk, "_token_trang", lambda **k: "tok"),
 		um.patch.object(hk, "_graph", lambda pt, d, tok, than=None, **k: ghi.update(than=than) or {"message_id": "m1"}),
 		um.patch.object(zalo_oa, "_post", lambda d, than: ghi.update(than=than) or (True, "", {"data": {"message_id": "z1"}})),
 		um.patch.object(whatsapp, "_goi", lambda pt, d, tok, than=None, **k: ghi.update(than=than) or (200, {"messages": [{"id": "w1"}]})),

@@ -56,11 +56,11 @@ function khsxCot(x, loai) {
   var suaDuoc = khsxQuanLy() && loai !== 'nvl';
   var can = khsx.sua[x.khoa] != null ? khsx.sua[x.khoa] : x.can;
   var oCan = suaDuoc
-    ? '<input class="tin khsx-o" data-can="' + h(x.khoa) + '" inputmode="decimal" value="' +
+    ? '<input class="tin khsx-o" data-can="' + h(x.khoa) + '" data-oso="1" inputmode="decimal" value="' +
       h(khsxSo(can)) + '">'
     : kl(x.can, x.dvt);
   var oTon = (suaDuoc && x.kho_dich)
-    ? '<input class="tin khsx-o" data-ton="' + h(x.khoa) + '" inputmode="decimal" value="' +
+    ? '<input class="tin khsx-o" data-ton="' + h(x.khoa) + '" data-oso="1" inputmode="decimal" value="' +
       h(khsxSo(x.ton_nay)) + '">'
     : kl(x.ton_nay, x.dvt);
   var o = '<div class="stk" style="margin:8px 0 0">' +
@@ -220,15 +220,14 @@ async function scrKeHoachSX() {
     var goc = khsx.tab === 'tp' ? d.thanh_pham : (khsx.tab === 'btp' ? d.btp : d.nvl);
     var q = (khsx.tim || '').toLowerCase();
     var ds = goc.filter(function (x) {
-      if (khsx.bep && x.bep !== khsx.bep) return false;
-      if (khsx.muc && x.muc !== khsx.muc) return false;
+      if (!locKhop(khsx.bep, x.bep) || !locKhop(khsx.muc, x.muc)) return false;
       if (q && !vgbKhop([x.ten, x.ma], q)) return false; /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
       return true;
     });
 
     var than = dau + loi +
       '<div class="chips">' + tabs + '</div>' +
-      '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + mucs + '</div>' },
+      '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', tap: khsx.muc, html: '<div class="chips">' + mucs + '</div>' },
         { ten: 'Bếp', html: '<div class="chips">' + beps + '</div>' }]) + '</div>' +
       '<input class="tin" id="khsxTim" placeholder="Tìm theo tên hoặc mã món" value="' + h(khsx.tim) + '" ' +
       'style="text-align:left;font-size:14.5px;padding:0 13px;margin-bottom:9px;width:100%">' +
@@ -290,14 +289,7 @@ async function scrKeHoachSX() {
       ti.oninput = function () {
         khsx.tim = ti.value;
         if (cho) clearTimeout(cho);
-        cho = setTimeout(function () {
-          var vt = ti.selectionStart, giu = document.activeElement === ti;
-          draw();
-          if (giu) {
-            var t2 = document.getElementById('khsxTim');
-            if (t2) { t2.focus(); try { t2.setSelectionRange(vt, vt); } catch (e) { } }
-          }
-        }, 320);
+        cho = setTimeout(draw, 320);
       };
     }
   }

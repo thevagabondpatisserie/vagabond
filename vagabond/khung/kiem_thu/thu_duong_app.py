@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 """Kiểm thử danh mục màn hình và bảng đường dẫn app Bếp.
 
 Lịch sử ngắn của tệp này, đọc trước khi sửa:
@@ -195,7 +196,8 @@ def _():
 	from vagabond.duong_app import TRANG_APP, bang_duong, luat_dinh_tuyen
 
 	luat = luat_dinh_tuyen()
-	la("số luật bằng số màn", len(luat), len(bang_duong()))
+	la("mỗi màn hai đường, /<màn> và /bep/<màn> (v1057: link /bep/<màn> trong tin từng trả 404)", sorted(x["from_route"] for x in luat),
+		sorted(d + s for s in bang_duong() for d in ("/", "/bep/")))
 	dung("mọi luật đều trả về trang app",
 		all(x["to_route"] == TRANG_APP for x in luat))
 	dung("mọi luật đều bắt đầu bằng dấu gạch chéo",
@@ -254,11 +256,7 @@ def _khung():
 
 
 def _nhom_trong_js():
-	"""Doc truong `k` cua tung phan he trong VGB_NHOM, thang tu ma nguon JS."""
-	src = _js()
-	i = src.index("var VGB_NHOM = [")
-	than = src[i:src.index("\n];", i)]
-	return [m for m in re.findall(r"\{\s*k:\s*'([A-Za-z0-9_]+)'", than)]
+	return [n['k'] for n in bo_cuc()]
 
 
 @ca("phân hệ: bảng PHAN_HE phải khớp từng khoá với VGB_NHOM bên JavaScript")
@@ -413,7 +411,7 @@ def _():
 	và F5 tại /hoa-don-mua sẽ ra trang chủ - đúng lỗi đã sửa ở v288.
 	"""
 	src = _js()
-	dung("có chụp địa chỉ lúc nạp trang", "var VGB_DIA_NAP = String(location.pathname" in src)
+	dung("có chụp địa chỉ lúc nạp trang", "var VGB_DIA_NAP = vgbBoBep(location.pathname)" in src)
 	i = src.index("function vgbMoTheoDiaChi() {")
 	than = src[i:src.index("\n}", i)]
 	dung("vgbMoTheoDiaChi đọc bản chụp", "VGB_DIA_NAP" in than)
@@ -636,4 +634,5 @@ def _giu_duong_phan_he():
 	b = bang_duong()
 	la("đường cũ vẫn mở phân hệ", b.get("phan-he-khach-hang"), "PH:KHG")
 	la("chỉ một đường cho phân hệ này", sorted(s for s, k in b.items() if k == "PH:KHG"), ["phan-he-khach-hang"])
-	la("tên hiển thị mới", dict(PHAN_HE)["KHG"], "Khách hàng & Marketing")
+	la("tên hiển thị mới (v1095 tách Marketing ra phân hệ riêng)", dict(PHAN_HE)["KHG"], "Khách hàng")
+	la("phân hệ Marketing có đường riêng", b.get("phan-he-marketing"), "PH:MKT")

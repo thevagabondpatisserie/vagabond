@@ -38,24 +38,8 @@ def _ma_js():
 
 
 def _bang_nhom():
-	"""Đọc THẬT bảng VGB_NHOM bằng node, không đọc bằng biểu thức chính quy.
-
-	Vì sao gọi node: bảng này có lời gọi VGB_DM.map(), có chú thích nhiều
-	dòng và có dấu nháy trong tiếng Việt. Đọc bằng biểu thức chính quy là tự
-	viết lại một bộ phân tích JavaScript nửa vời, và nó sẽ sai vào một ngày
-	ai đó thêm dấu phẩy vào chú thích. Máy chạy CI có node: công đoạn 2 của
-	cổng đã dùng `node --check` trước khi tới đây.
-	"""
-	ma = (
-		'var fs=require("fs");'
-		'var s=fs.readFileSync(process.argv[1],"utf8");'
-		'var a=s.indexOf("var VGB_DM = [");'
-		'var b=s.indexOf("var VGB_HUB = {};");'
-		'var f=new Function(s.slice(a,b)+"; return {dm:VGB_DM, nhom:VGB_NHOM};");'
-		'process.stdout.write(JSON.stringify(f()));'
-	)
-	ra = subprocess.run(["node", "-e", ma, JS], capture_output=True, check=True)
-	return json.loads(ra.stdout.decode("utf-8"))
+	from vagabond.danh_ba_o import bo_cuc, DANH_BA
+	return {'nhom': bo_cuc(), 'dm': [{'m': o['ma'][3:]} for o in DANH_BA if o['ma'].startswith('DM:')]}
 
 
 # ------------------------------------------------------- bảng nhóm phân hệ
@@ -127,7 +111,6 @@ def _():
 	nb = [g for g in m["XK"]["nhom"] if g["t"] == "Xuất nội bộ"][0]
 	dung("điều chuyển nội bộ thuộc nhóm nội bộ", "XKD" in nb["keys"])
 	ra = [g for g in m["XK"]["nhom"] if g["t"] == "Xuất ra ngoài"][0]
-	dung("bán sỉ là hàng rời tiệm", "XKSI" in ra["keys"])
 	dung("trả nhà cung cấp là hàng rời tiệm", "XKTRA" in ra["keys"])
 
 

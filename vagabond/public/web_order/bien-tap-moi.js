@@ -48,6 +48,7 @@
     {ma: 'gio_hang', ten: 'Giỏ hàng', mo: 'Màn Thông tin đơn hàng, ngay trên phần tổng tiền.'},
     {ma: 'dat_xong', ten: 'Đặt xong', mo: 'Hiện ngay sau khi khách gửi đơn thành công.'},
     {ma: 'club', ten: 'Trang thành viên', mo: 'Ảnh lớn trên trang đăng nhập The Vagabond Club. Banner thứ nhất là ảnh dọc bên trái, banner thứ hai là ảnh nhỏ bên phải.'},
+    {ma: 'man_quay', ten: 'Màn hình quầy', mo: 'Màn hình phụ quay ra khách ở quầy, chạy xen với bánh mùa và món mới hệ thống tự lấy. Dùng ảnh vuông 1600 x 1600, khách không bấm được. Lưu xong, màn quầy tự đổi trong khoảng 10 phút.'},
   ];
   const tenCho = ma => (CHO_BANNER.find(c => c.ma === ma) || {}).ten || '';
   /* v821 (anh Việt chọn A 15/12/2026): banner chữ "Mời vào Club" không cần ảnh, mời
@@ -64,7 +65,9 @@
   const HINH_THUC = ['Toàn thời gian', 'Bán thời gian', 'Thời vụ'];
 
   let B = null;            // dữ liệu máy chủ (bang_moi): bản khách đang thấy
-  let the = 'uu_dai';
+  /* App mở thẳng một bánh: /bien-tap-web?banh=<khoá>. */
+  const BANH_MO = window.URLSearchParams ? new URLSearchParams(window.location.search).get('banh') || '' : '';
+  let the = BANH_MO ? 'banh' : 'uu_dai';
   let sua = null;          // {loai, muc, moi, dau, goc} khi đang mở form
   let ban = false;
   let chuSua = {};         // thẻ Trang và chữ: {khoá: chữ mới} chưa lưu
@@ -319,6 +322,7 @@
   function muc(so, ten) { const h = tao('h3', 'bt-muc'); h.append(tao('span', 'bt-so', String(so)), tao('span', '', ten)); return h; }
   /* v630: MỘT chỗ tải ảnh công khai (form mục và ảnh thẻ tuyển dụng cùng gọi). */
   async function taiAnhLen(f) {
+    if (window.VgbAnhNho) f = await window.VgbAnhNho.thuNho(f);
     if (f.size > 10 * 1024 * 1024) throw new Error('Chọn ảnh dưới 10 MB.');
     const form = new FormData(); form.append('file', f);
     const m2 = document.querySelector('meta[name=csrf-token]');
@@ -366,7 +370,7 @@
     const mo = tao('a', 'bt-nut chinh', 'Mở Chương trình khuyến mãi trên ERP'); mo.setAttribute('href', '/khuyen-mai'); mo.setAttribute('target', '_blank'); mo.setAttribute('rel', 'noopener');
     dau.append(mo);
     g.append(dau);
-    g.append(tao('p', 'bt-rong', 'Ưu đãi trên web lấy thẳng từ ERP. Tạo hoặc sửa chương trình ở app: Bán hàng, Chương trình khuyến mãi, bật mục Website. Bật, tắt hay hết hạn trên ERP là web đổi theo ngay, không nhập lại ở đây.'));
+    g.append(tao('p', 'bt-rong', 'Ưu đãi trên web lấy thẳng từ ERP. Tạo hoặc sửa chương trình ở app: Đơn hàng và Sales, Chương trình khuyến mãi, bật mục Website. Bật, tắt hay hết hạn trên ERP là web đổi theo ngay, không nhập lại ở đây.'));
     const hang = tao('div', 'bt-hang');
     const ds = B.uu_dai_erp || [];
     if (!ds.length) hang.append(tao('p', 'bt-rong', 'Chưa có chương trình nào bật Hiện trên website.'));
@@ -599,9 +603,9 @@
     const dat = truong => v => { m[truong] = v; xem(); };
 
     if (loai === 'banner') {
-      const dsCho = choCua(m);
+      const dsCho = choCua(m), oQuay = m.vi_tri === 'man_quay';
       const cho = chip('Chỗ đặt banner', dsCho.map(c => c.ten), () => tenCho(m.vi_tri),
-        v => { const c = dsCho.find(x => x.ten === v); m.vi_tri = c ? c.ma : ''; const p = cho.querySelector('[data-mo-cho]'); if (p) p.textContent = c ? c.mo : ''; xem(); }, false);
+        v => { const c = dsCho.find(x => x.ten === v); m.vi_tri = c ? c.ma : ''; const p = cho.querySelector('[data-mo-cho]'); if (p) p.textContent = c ? c.mo : ''; if ((m.vi_tri === 'man_quay') !== oQuay) ve(); else xem(); }, false);
       const moCho = tao('span', 'bt-goi-y', (dsCho.find(c => c.ma === m.vi_tri) || {}).mo || 'Chọn một chỗ.'); moCho.dataset.moCho = '1';
       cho.append(moCho);
       /* v821: đổi kiểu thì vẽ lại form (ô ảnh hay ô câu mời). */
@@ -610,7 +614,7 @@
       kieu.append(tao('span', 'bt-goi-y', (KIEU_BANNER.find(c => c.ma === (m.kieu || '')) || {}).mo || ''));
       const ngay = tao('div', 'bt-hai-cot');
       ngay.append(o('Hiện từ ngày (không bắt buộc)', m.bat_dau, dat('bat_dau'), {kieu: 'date', ten: 'bat_dau', chu: 'Để trống là hiện ngay khi lưu.'}),
-        o('Đến hết ngày (không bắt buộc)', m.ket_thuc, dat('ket_thuc'), {kieu: 'date', ten: 'ket_thuc', chu: 'Qua ngày này web tự gỡ banner. Để trống là hiện tới khi tắt.'}));
+        o('Đến hết ngày (không bắt buộc)', m.ket_thuc, dat('ket_thuc'), {kieu: 'date', ten: 'ket_thuc', chu: oQuay ? 'Qua ngày này màn hình quầy tự gỡ hình. Để trống là hiện tới khi tắt.' : 'Qua ngày này web tự gỡ banner. Để trống là hiện tới khi tắt.'}));
       if (laMoiClub(m)) f.append(
         muc(1, 'Tên, kiểu và chỗ đặt'),
         o('Tên banner', m.tieu_de, dat('tieu_de'), {ten: 'tieu_de', goi: 'Mời thêm ngày sinh nhận quà', chu: 'Chỉ để nhận ra trong danh sách này, khách không thấy.'}),
@@ -621,6 +625,14 @@
         o('Chữ trên nút (không bắt buộc)', m.nut, dat('nut'), {ten: 'nut', goi: 'Nhận quà', chu: 'Để trống thì nút ghi "Nhận quà". Nên dưới 12 ký tự để vừa màn điện thoại.'}),
         muc(3, 'Khi khách bấm và ngày hiện'),
         o('Mở trang khi bấm', m.lien_ket, dat('lien_ket'), {ten: 'lien_ket', goi: '/thanh-vien#ho-so', chu: '/thanh-vien#ho-so mở trang thành viên, khách xác minh số qua Zalo rồi vào thẳng phần Hồ sơ để thêm ngày sinh.'}),
+        ngay);
+      else if (oQuay) f.append(
+        muc(1, 'Tên, kiểu và chỗ đặt'),
+        o('Tên banner', m.tieu_de, dat('tieu_de'), {ten: 'tieu_de', goi: 'Hộp bánh Tết', chu: 'Chỉ để nhận ra trong danh sách này, khách không thấy.'}),
+        kieu, cho,
+        muc(2, 'Ảnh'),
+        oAnh(m, xem, 'anh', 'Ảnh màn hình quầy', 'Ảnh vuông 1600 x 1600, PNG, JPG hoặc WebP dưới 10 MB. Ảnh hiện trọn, không bị cắt. Bắt buộc trước khi bật hiện.'),
+        muc(3, 'Ngày hiện'),
         ngay);
       else f.append(
         muc(1, 'Tên, kiểu và chỗ đặt'),
@@ -939,7 +951,7 @@
     if (laMoiClub(m)) {
       if (!choCua(m).some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt lời mời Club: Đầu trang hoặc Giỏ hàng.';
       if (m.hien && !String(m.noi_dung || '').trim()) return 'Viết câu mời trước khi bật hiện trên web.';
-    } else if (!CHO_BANNER.some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt banner: Đầu trang, Giỏ hàng hoặc Đặt xong.';
+    } else if (!CHO_BANNER.some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong, Trang thành viên hoặc Màn hình quầy.';
     else if (m.hien && !m.anh) return 'Tải ảnh máy tính trước khi bật hiện trên web.';
     if (m.bat_dau && m.ket_thuc && m.bat_dau > m.ket_thuc) return 'Ngày kết thúc không được trước ngày bắt đầu.';
     return '';
@@ -955,13 +967,14 @@
       g.append(d, tao('p', 'bt-tom-tat', 'Hiện ở: ' + (tenCho(m.vi_tri) || 'chưa chọn chỗ') + '. Bấm mở ' + (m.lien_ket || '/thanh-vien#ho-so') + '. Khách bấm X thì ẩn 30 ngày.'));
       return g;
     }
-    [['Máy tính', m.anh], ['Điện thoại', m.anh_dt || m.anh]].forEach(([ten, url]) => {
+    const oQuay = m.vi_tri === 'man_quay';
+    (oQuay ? [['Màn hình quầy', m.anh]] : [['Máy tính', m.anh], ['Điện thoại', m.anh_dt || m.anh]]).forEach(([ten, url]) => {
       const o2 = tao('figure', 'bt-xem-banner-o'); o2.append(tao('figcaption', '', ten + (ten === 'Điện thoại' && !m.anh_dt && m.anh ? ' (dùng ảnh máy tính)' : '')));
       if (url) { const i = tao('img', ''); i.src = url; i.alt = m.mo_ta_anh || ''; o2.append(i); }
       else o2.append(tao('p', 'bt-rong', 'Chưa có ảnh.'));
       g.append(o2);
     });
-    g.append(tao('p', 'bt-tom-tat', 'Hiện ở: ' + (tenCho(m.vi_tri) || 'chưa chọn chỗ') + '. ' + (m.lien_ket ? 'Bấm mở ' + m.lien_ket + '.' : 'Không bấm được.')));
+    g.append(tao('p', 'bt-tom-tat', 'Hiện ở: ' + (tenCho(m.vi_tri) || 'chưa chọn chỗ') + '. ' + (m.lien_ket && !oQuay ? 'Bấm mở ' + m.lien_ket + '.' : 'Không bấm được.')));
     return g;
   }
 
@@ -1057,7 +1070,7 @@
       ['instagram', 'Instagram', 'https://instagram.com/...', AN], ['tiktok', 'TikTok', 'https://www.tiktok.com/@...', AN]];
     f.append(
       muc(1, 'Liên lạc'),
-      o('Số điện thoại', lh.dien_thoai, dat('dien_thoai'), {kieu: 'tel', ten: 'dien_thoai', goi: '0931 224 334', chu: 'Đổi ở đây là đổi ở đầu trang, chân trang, nút gọi và mọi câu nhắc gọi trên web.'}),
+      o('Số điện thoại', lh.dien_thoai, dat('dien_thoai'), {kieu: 'tel', ten: 'dien_thoai', goi: '0773 122 743', chu: 'Đổi ở đây là đổi ở đầu trang, chân trang, nút gọi và mọi câu nhắc gọi trên web.'}),
       o('Email', lh.email, dat('email'), {kieu: 'email', ten: 'email', goi: 'hello@thevagabondpatisserie.com', chu: 'Hiện ở chân trang. Vị trí tuyển dụng mới tự điền sẵn email này.'}),
       muc(2, 'Mạng xã hội'),
     );
@@ -1412,13 +1425,14 @@
      thẻ không có công tắc Hiện trên web; nhãn trạng thái ghi Mùa vụ. */
   const MUA_VU = 'Mùa vụ';
   const ttBanh = x => (x.mua_vu ? MUA_VU : x.trang_thai);
-  let BB = null, bTai = false, banhChon = '', banhLoc = '', banhTim = '', bSua = null, bGoc = '', bBao = '';
+  let BB = null, bTai = false, banhChon = BANH_MO, banhLoc = '', banhTim = '', bSua = null, bGoc = '', bBao = '';
   function banhDangChon() { return BB && BB.banh.find(x => x.khoa === banhChon) || null; }
   /* v697: kem null là bánh đang theo bộ đồ kèm mặc định; mảng (kể cả rỗng) là Marketing đã chọn riêng. */
   function banSua(x) { return x ? {anh: x.anh.map(a => ({url: a.url})), mo_ta: x.mo_ta || '', tang: x.tang || '', di_ung: x.di_ung || '', bao_quan: x.bao_quan || '', seo_tieu_de: x.seo_tieu_de || '', seo_mo_ta: x.seo_mo_ta || '', duong_link: x.duong_link || '', hien: x.trang_thai === DANG_HIEN,
+    vi: (x.vi_hinh || []).map(v => ({ten: v.ten || '', luong: v.luong || '', mo_ta: v.mo_ta || '', anh: v.anh || ''})),
     kem: Array.isArray(x.kem_theo) ? x.kem_theo.map(e => ({ma: e.ma, size: e.size || ''})) : null} : null; }
   function moBanh(x) {
-    banhChon = x ? x.khoa : ''; bBao = '';
+    banhChon = x ? x.khoa : ''; bBao = x && x.anh[0] && x.anh[0].cho_app ? CAU_ANH_APP : '';
     bSua = banSua(x);
     bGoc = bSua ? JSON.stringify(bSua) : '';
   }
@@ -1534,6 +1548,7 @@
       o('Mô tả', bSua.mo_ta, v => { bSua.mo_ta = v; }, {nhieuDong: true, dong: 5, ten: 'mo_ta_banh', chu: 'Vài câu khách đọc khi mở bánh.'}),
       o('Tầng hương vị', bSua.tang, v => { bSua.tang = v; }, {nhieuDong: true, dong: 5, ten: 'tang_banh', goi: 'Vỏ sô cô la đen - Dark chocolate shell', chu: 'Mỗi dòng một tầng: tên tầng - giải thích. Tối đa 12 dòng.'}));
     g.append(hai);
+    if (x.mua_vu) g.append(oTheVi());
     const haiThem = tao('div', 'bt-hai-cot');
     haiThem.append(
       o('Thành phần dễ gây dị ứng', bSua.di_ung, v => { bSua.di_ung = v; }, {nhieuDong: true, dong: 3, ten: 'di_ung_banh', goi: 'Sữa, trứng, gluten, các loại hạt', chu: 'Khách thấy dưới phần mô tả bánh. Để trống thì trang đặt bánh không hiện mục này.'}),
@@ -1561,12 +1576,51 @@
     }, v => (v ? 'Khách thấy bánh này khi có tồn hoặc nhận đặt' : (bSua.anh.length ? 'Khách không thấy bánh này. ERP và Pancake không đổi' : 'Thêm ảnh rồi bật, khách mới thấy')));
     ct.dataset.congTacBanh = '1';
     if (!x.mua_vu) g.append(ct);
+    if (x.tu_bat_ngay && x.trang_thai !== DANG_HIEN) {
+      const hen = tao('p', 'bt-chu-phu', 'Món mới: hệ thống tự bật Hiện trên web ngày ' + x.tu_bat_ngay.split('-').reverse().join('/') + ' khi đủ ảnh, giá, mô tả, dị ứng, bảo quản. Bật sớm hơn cũng được. Không muốn tự bật thì mở thẻ Món mới trên Bảng thông báo của app, việc bật bánh trên web, bấm Không cần.');
+      hen.dataset.tuBat = '1';
+      g.append(hen);
+    }
     const hang = tao('div', 'bt-hang-nut');
     const luu = tao('button', 'bt-nut chinh', 'Lưu bánh'); luu.type = 'button'; luu.dataset.luuBanh = '1';
     luu.onclick = () => luuBanh(x.khoa);
-    const xem = tao('a', 'bt-nut', 'Xem như khách'); xem.href = '/banh'; xem.target = '_blank'; xem.rel = 'noopener';
+    const xem = tao('a', 'bt-nut', 'Xem như khách'); xem.href = 'https://thevagabondpatisserie.com'; xem.target = '_blank'; xem.rel = 'noopener';
     hang.append(luu, xem);
     g.append(hang);
+    return g;
+  }
+  /* 28/12/2026 (anh Việt): vị bánh trong hộp hiện bằng thẻ có hình trên trang khách, thay danh
+     sách chữ của ô Tầng hương vị. Chỉ bánh mùa vụ; không có thẻ thì trang giữ danh sách chữ. */
+  function oTheVi() {
+    const g = tao('div', 'bt-o bt-vi'); g.dataset.theVi = '1';
+    g.append(tao('span', 'bt-nhan', 'Thẻ vị bánh có hình'),
+      tao('span', 'bt-goi-y', 'Mỗi thẻ một vị, khách thấy thay cho danh sách ở ô Tầng hương vị. Mỗi thẻ cần tên và hình. Không có thẻ nào thì web hiện danh sách chữ như cũ. Tối đa 12 thẻ.'));
+    const ds = tao('div', 'bt-vi-ds');
+    bSua.vi.forEach((v, i) => {
+      const k = tao('div', 'bt-vi-the'); k.dataset.vi = String(i);
+      const nut = (chu, nhan, lam, an) => {
+        const b = tao('button', 'bt-nut nho', chu); b.type = 'button'; b.hidden = !!an; b.setAttribute('aria-label', nhan); b.title = nhan;
+        b.onclick = () => { if (choXong()) return; lam(); ve(); };
+        return b;
+      };
+      const doiCho = d => { const t = bSua.vi.splice(i, 1)[0]; bSua.vi.splice(i + d, 0, t); };
+      const hang = tao('div', 'bt-anh-nut');
+      hang.append(nut('◀', 'Đưa thẻ ' + (i + 1) + ' lên trước', () => doiCho(-1), i === 0),
+        nut('▶', 'Đưa thẻ ' + (i + 1) + ' ra sau', () => doiCho(1), i === bSua.vi.length - 1),
+        nut('Bỏ thẻ', 'Bỏ thẻ ' + (i + 1), () => { bSua.vi.splice(i, 1); }));
+      k.append(tao('b', '', 'Thẻ ' + (i + 1)),
+        o('Tên bánh', v.ten, t => { v.ten = t; }, {ten: 'vi_ten_' + i, goi: 'Bánh Xoài Me'}),
+        o('Số bánh và gram', v.luong, t => { v.luong = t; }, {ten: 'vi_luong_' + i, goi: '2 bánh, 35 g mỗi bánh'}),
+        o('Vỏ và nhân', v.mo_ta, t => { v.mo_ta = t; }, {ten: 'vi_mo_ta_' + i, nhieuDong: true, dong: 2, goi: 'Vỏ kiều mạch và Earl Grey, nhân xoài cát và me'}),
+        oAnh(v, () => {}, 'anh', 'Hình bánh', 'Hình nền trong suốt (PNG hoặc WebP), bánh nguyên và bánh cắt đôi.'), hang);
+      ds.append(k);
+    });
+    g.append(ds);
+    if (bSua.vi.length < 12) {
+      const them = tao('button', 'bt-nut vien', '+ Thêm thẻ vị'); them.type = 'button'; them.dataset.themVi = '1';
+      them.onclick = () => { if (choXong()) return; bSua.vi.push({ten: '', luong: '', mo_ta: '', anh: ''}); ve(); };
+      g.append(them);
+    }
     return g;
   }
   /* ------------------------------------------------ v697 kèm theo mỗi bánh
@@ -1680,7 +1734,7 @@
           if (bSua.anh.some(b => b.url === r.trung)) bBao = 'Ảnh vừa tải giống một ảnh đã có của bánh này, máy không thêm lần nữa.';
           else { bSua.anh.push({url: r.trung}); bBao = 'Ảnh vừa tải giống một ảnh đã có sẵn của bánh này, máy đưa ảnh đó trở lại. Bấm Lưu bánh để giữ.'; }
         } else {
-          bBao = '';
+          bBao = r.anh_app === -1 ? CAU_ANH_APP : '';
           const uMoi = r.them || u;
           if (!bSua.anh.some(b => b.url === uMoi)) {
             bSua.anh.push({url: uMoi});
@@ -1693,6 +1747,8 @@
     }
     ve();
   }
+  /* Máy chủ trả anh_app = -1: thẻ Bánh đã lưu nhưng ảnh món trong app chưa đổi theo. */
+  const CAU_ANH_APP = 'Web đã đổi ảnh, nhưng ảnh món trong app chưa đổi theo. Bấm Lưu bánh để máy thử lại.';
   async function luuBanh(khoaBanh) {
     if (ban || !bSua) return;
     if (bSua.hien && !bSua.anh.length) { bBao = 'Thêm ít nhất một ảnh trước khi bật Hiện trên web.'; ve(); return; }
@@ -1701,7 +1757,7 @@
        mốc "đã lưu" sang bản máy chủ vừa nhận; không thay cả bản sửa. */
     const sua = bSua, gui = JSON.stringify(bSua);
     try {
-      BB = await api('luu', {khoa: khoaBanh, anh: sua.anh, mo_ta: sua.mo_ta, tang: sua.tang, di_ung: sua.di_ung, bao_quan: sua.bao_quan, seo_tieu_de: sua.seo_tieu_de, seo_mo_ta: sua.seo_mo_ta, duong_link: sua.duong_link, trang_thai: sua.hien ? DANG_HIEN : DA_AN,
+      BB = await api('luu', {khoa: khoaBanh, anh: sua.anh, mo_ta: sua.mo_ta, tang: sua.tang, di_ung: sua.di_ung, bao_quan: sua.bao_quan, seo_tieu_de: sua.seo_tieu_de, seo_mo_ta: sua.seo_mo_ta, duong_link: sua.duong_link, trang_thai: sua.hien ? DANG_HIEN : DA_AN, vi_hinh: sua.vi,
         kem_theo: Array.isArray(sua.kem) ? sua.kem : ''}, 'banh_web');
       if (B) B.banh_cho_anh = (BB.dem || {})[CHO_ANH] || 0;
       const x = BB.banh.find(y => y.khoa === khoaBanh) || null;
@@ -1716,6 +1772,7 @@
       }
     } catch (e) { bao(e.message, true); }
     finally { khoa(false); }
+    if (BB && BB.anh_app === -1 && BB.khoa === khoaBanh && banhChon === khoaBanh) { bBao = CAU_ANH_APP; BB.anh_app = 0; }
     ve();
   }
   /* v728: khung dùng chung cho thẻ Blog (bien-tap-blog.js). */

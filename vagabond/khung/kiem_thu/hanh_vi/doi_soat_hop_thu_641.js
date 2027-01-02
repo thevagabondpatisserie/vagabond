@@ -31,7 +31,7 @@ async function ca(ten, ham) {
 async function nghi() { for (var i = 0; i < 12; i++) await Promise.resolve(); await new Promise(function (r) { setImmediate(r); }); }
 
 var NHAN = ['Từ hộp thư đối soát', 'Chữ ký số của đối tác hợp lệ', 'Đọc đủ dòng, khớp tổng trên tệp', 'Tiền về ngân hàng khớp',
-  'Đủ chứng từ', 'Chờ kế toán xác nhận'];
+  'Đủ chứng từ', 'Đủ năm bước, máy tự xác nhận trong một giờ'];
 
 function nguon(name, them) {
   return Object.assign({ name: name, vendor: 'OnePay', nhom: 'Tiền bán', ten_mau: 'OnePay tạm ứng ngày', tu_ngay: '2026-11-05',
@@ -76,7 +76,7 @@ function mayChu(canh) {
       }
       if (m === 'vagabond.doi_soat_vendor.chi_tiet') {
         var n = canh.ct || nguon(a.name);
-        return { nguon: n, buoc: canh.buoc || { tt: 'xxxxxv', hien: 6, ghi: 'Chờ kế toán xác nhận', nhan: NHAN, xac_nhan_duoc: 1 },
+        return { nguon: n, buoc: canh.buoc || { tt: 'xxxxxv', hien: 6, ghi: 'Đủ năm bước, máy tự xác nhận trong một giờ', nhan: NHAN, xac_nhan_duoc: 1 },
           quyen: canh.quyen || { xac_nhan: 1, duyet: 0, cua_minh: 0 },
           can_cu: canh.canCu === false ? null : { name: 'DST-1', nguoi_gui: 'OnePay <no-reply@onepay.vn>', nhan_luc: '2026-11-06 08:02:00',
             ky_boi: 'onepay.vn', sha256: '9f2c…b71a' },
@@ -142,6 +142,7 @@ function appMoi(canh) {
     'async function scrHome() { frame(APPNAME, "<div></div>"); }',
   ].join('\n'), Object.assign(g, { __tin: tin, __mc: mc, __canh: canh }));
   vm.runInContext(doc('01-khung-app.js'), g);
+  require('./quyen_o_that.cjs')(g);
   vm.runInContext(doc('15-khuon-danh-sach.js'), g);
   vm.runInContext(doc('52-doi-soat-vendor.js'), g);
   vm.runInContext('S.roles = ["Accounts User"];', g);

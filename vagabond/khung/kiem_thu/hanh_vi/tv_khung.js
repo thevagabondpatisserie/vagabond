@@ -1,6 +1,6 @@
 /* Khung chạy THẬT trang /thanh-vien (www/thanh-vien.html + web_order/chu.js +
  * web_order/thanh-vien.js) trên DOM giả. Máy chủ là bản giả ghi lại từng lời
- * gọi /api/method/vagabond.thanh_vien.*; ca kiểm bấm, gõ như khách rồi đọc
+ * gọi /api/method/vagabond.thanh_vien.* (mô đun khác thì ghi kèm tên mô đun); ca kiểm bấm, gõ như khách rồi đọc
  * đúng tham số máy chủ nhận được và chữ khách thấy.
  *
  * Dùng chung cho thanh_vien_245.cjs và thanh_vien_621.js (v621).
@@ -35,7 +35,7 @@ async function dungTrang(tra, timKiem) {
       return { addData: function (x) { nd = x; }, make: function () {}, createDataURL: function () { qr.push(nd); return 'data:image/gif;base64,R0lG'; } };
     },
     fetch: async function (url, c) {
-      var ham = String(url).split('vagabond.thanh_vien.')[1];
+      var ham = String(url).split('/api/method/vagabond.')[1].replace(/^thanh_vien\./, '');
       var a = c && c.body ? JSON.parse(c.body) : null;
       goi.push({ ham: ham, a: a, csrf: c && c.headers && c.headers['X-Frappe-CSRF-Token'] });
       var f = tra[ham];
@@ -44,6 +44,7 @@ async function dungTrang(tra, timKiem) {
     },
   };
   g.window = g;
+  if (tra.__nhan) g.vgbNhan = tra.__nhan; /* chữ và ảnh Marketing đã sửa ở trình biên tập */
   g.scrollTo = function () {};
   vm.createContext(g);
   vm.runInContext(doc('vagabond/public/web_order/chu.js').split('(function ()')[0], g);

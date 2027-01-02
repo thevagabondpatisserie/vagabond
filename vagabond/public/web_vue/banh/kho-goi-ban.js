@@ -46,8 +46,13 @@ export const LY_DO_GOI = ['Gọi nhân viên tới bàn', 'Xin tính tiền', 'X
    (tu_chot_ck). Hai cách cũ vẫn báo quầy như trước. */
 export const CACH_TRA = [
   {ma: 'ck', ten: 'Chuyển khoản ngay', phu: 'Chọn app ngân hàng, số tiền và nội dung điền sẵn', chi: 'Khách chuyển khoản'},
-  {ma: 'ban', ten: 'Nhân viên mang bill ra bàn', phu: 'Tiền mặt, chuyển khoản hoặc quẹt thẻ ngay tại bàn', chi: 'Mang bill ra bàn'},
-  {ma: 'quay', ten: 'Trả tại quầy', phu: 'Quý khách ra quầy, báo số bàn với thu ngân', chi: 'Khách ra quầy trả'}];
+  {ma: 'ban', ten: 'Nhân viên tới bàn thu', phu: 'Tiền mặt hoặc thẻ. Quý khách vui lòng chờ nhân viên', chi: 'Thu tại bàn, tiền mặt hoặc thẻ'},
+  {ma: 'quay', ten: 'Trả tại quầy', phu: 'Tiền mặt hoặc thẻ. Quý khách báo số bàn với thu ngân', chi: 'Khách ra quầy trả'}];
+/* v1370 (anh Việt 01/01/2027: "xin tính tiền thì app có mời khách tự tính tiền luôn được
+   không... nếu khách vẫn muốn gọi nhân viên thì mới có thêm option"): mọi chỗ tính tiền mở
+   bảng Thanh toán với Chuyển khoản ngay chọn sẵn; hai cách cần người nằm sau một nút phụ.
+   Bảng Trợ giúp cũng vậy: việc máy làm được đứng trước, việc cần người đứng sau. */
+export const LY_DO_CAN_NGUOI = [LY_DO_GOI[2], LY_DO_GOI[3], LY_DO_GOI[4], LY_DO_GOI[0]];
 /* Đơn còn tính tiền: bỏ đơn quầy từ chối hoặc hết hạn (quầy chưa nhận nên
    không vào bill). */
 export const TT_KHONG_TINH = ['Từ chối', 'Hết hạn'];
@@ -102,19 +107,19 @@ export function tomDon(don) {
     const b = d.tt && d.tt.trang_thai === 'Đã nhận' && d.tt.bill;
     if (!(b && b.khoa)) { ngoai += tien(d); continue; }
     const k = String(b.khoa);
-    const x = bill.get(k) || {tong: null, hoi: -1, theoLuot: 0, ud: null};
+    const x = bill.get(k) || {tong: null, hoi: -1, theoLuot: 0, ud: null, diem: 0};
     x.theoLuot += tien(d);
     const hoi = Number(d.tt.hoi) || 0;
-    if (coSo(b.tong) && hoi >= x.hoi) { x.tong = Number(b.tong); x.hoi = hoi; x.ud = b.ud || null; }
+    if (coSo(b.tong) && hoi >= x.hoi) { x.tong = Number(b.tong); x.hoi = hoi; x.ud = b.ud || null; x.diem = Math.max(0, Number(b.diem) || 0); }
     bill.set(k, x);
   }
   /* v643: ưu đãi khách chọn đã trừ trong tong của hoá đơn (máy chủ trừ ngay);
      "Hoá đơn của bàn" hiện số TRƯỚC ưu đãi, dòng "Ưu đãi" hiện phần đã trừ. */
-  let hoaDon = 0, coHoaDon = false, giamUd = 0, uuDai = null;
+  let hoaDon = 0, coHoaDon = false, giamUd = 0, giamDiem = 0, uuDai = null;
   for (const x of bill.values()) {
     if (x.tong === null) { ngoai += x.theoLuot; continue; }
     const g = x.ud ? Math.max(0, Number(x.ud.giam) || 0) : 0;
-    hoaDon += x.tong + g; giamUd += g; coHoaDon = true;
+    hoaDon += x.tong + g + x.diem; giamUd += g; giamDiem += x.diem; coHoaDon = true;
     if (x.ud && !uuDai) uuDai = {ten: String(x.ud.ten || ''), giam: g, lyDo: String(x.ud.ly_do || ''), sdt: String(x.ud.sdt || '')};
   }
   return {
@@ -122,8 +127,8 @@ export function tomDon(don) {
     soMon: tinh.reduce((a, d) => a + ((d.tt && d.tt.mon) || []).reduce((b, x) => b + (Number(x.sl) || 0), 0), 0),
     tamTinh: tinh.reduce((a, d) => a + tien(d), 0),
     choNhan: tinh.filter(d => ((d.tt && d.tt.trang_thai) || 'Chờ nhận') === 'Chờ nhận').length,
-    coHoaDon, hoaDon, ngoaiHoaDon: ngoai, coNgoai: coHoaDon && ngoai > 0, canTra: hoaDon - giamUd + ngoai,
-    giamUd, uuDai,
+    coHoaDon, hoaDon, ngoaiHoaDon: ngoai, coNgoai: coHoaDon && ngoai > 0, canTra: hoaDon - giamUd - giamDiem + ngoai,
+    giamUd, giamDiem, uuDai,
   };
 }
 
@@ -260,7 +265,68 @@ export function gomSize(ds) {
   return ra;
 }
 
-/* v640: menu đang chạy của điểm (Bán hàng > Biên tập menu) gửi kèm nhom_menu
+/* Gộp ly đá và ly nóng của cùng một món thành MỘT ô (anh Việt 31/12/2026: trang quét
+   QR phải nhìn như app đồ ăn). Chỉ dùng ở trang gọi món tại bàn. Mỗi món vẫn giữ mã
+   riêng trong bienThe; nhiet là 'da', 'nong' hoặc ''. Chỉ gộp trong cùng nhóm menu.
+   Tên hiện bỏ đuôi Đá/Iced, Nóng/Hot vì đã có nhãn; tên vào giỏ ghép lại nhãn. THUẦN. */
+export function nhietCua(ten) {
+  const s = String(ten || '');
+  if (/(?:nóng\s*\/\s*hot|\bhot|nóng)\s*\)?\s*$/i.test(s)) return 'nong';
+  return /(?:đá\s*\/\s*iced|\biced)\s*$/i.test(s) ? 'da' : '';
+}
+export function gomNhiet(ds) {
+  const ra = [], theo = new Map();
+  for (const m of ds || []) {
+    if (m.loai !== 'nuoc') { ra.push(m); continue; }
+    const bt = (m.bienThe || []).map(b => ({...b, nhiet: nhietCua(b.ten), anh: m.anh || ''}));
+    const goc = tachSize((m.bienThe[0] || {}).ten || m.ten).goc.replace(/\s+(?:nóng|đá)$/i, '');
+    const k = chuanTim(goc) + '|' + (m.nhom_hien || '');
+    const cu = theo.get(k);
+    /* Hai món khác nhau tình cờ trùng tên và cùng nhiệt độ thì không được nuốt nhau. */
+    if (cu && !bt.some(b => cu.bienThe.some(c => c.nhiet === b.nhiet && c.size === b.size))) {
+      cu.bienThe = cu.bienThe.concat(bt).sort((a, b) => (a.nhiet === 'nong') - (b.nhiet === 'nong'));
+      cu.ma = cu.bienThe[0].ma; cu.gia = Math.min(...cu.bienThe.map(b => b.gia));
+      cu.anh = (cu.bienThe.find(b => b.anh) || {}).anh || ''; cu.mo_ta = cu.mo_ta || m.mo_ta; cu.gop = true;
+      continue;
+    }
+    const x = {...m, ten: goc, bienThe: bt};
+    if (!cu) theo.set(k, x);
+    ra.push(x);
+  }
+  return ra;
+}
+/* Chữ để tìm của một thẻ: thẻ gộp bỏ đuôi Đá, Nóng, size khỏi tên nên phải tìm cả tên từng loại. THUẦN. */
+export const chuTimCua = m => [m.ten].concat((m.bienThe || []).map(b => b.ten)).filter(Boolean).join(' ');
+export const cacNhiet = m => [...new Set((m.bienThe || []).map(b => b.nhiet).filter(Boolean))];
+
+/* Chia danh sách thành từng khối cho trang gọi món tại bàn: Được gọi nhiều (thứ tự
+   máy chủ đếm từ hoá đơn thật của quầy), Combo, rồi từng nhóm bánh và đồ uống theo
+   thứ tự menu. Đang tìm thì chỉ một khối kết quả. THUẦN. */
+export const HOT_TOI_DA = 8;
+export function khoiO2O(qh, hot, t) {
+  if (!qh) return [];
+  const mon = qh.mon || [];
+  if (qh.tim) return mon.length ? [{k: 'tim', ten: t('o2o_ket_qua', 'Kết quả tìm'), kieu: 'luoi', mon}] : [];
+  const ra = [], thuTu = new Map((hot || []).map((ma, i) => [ma, i]));
+  const hang = m => Math.min(...(m.bienThe || [{ma: m.ma}]).map(b => (thuTu.has(b.ma) ? thuTu.get(b.ma) : Infinity)));
+  const nong = mon.filter(m => m.loai !== 'combo' && m.anh && hang(m) < Infinity).sort((a, b) => hang(a) - hang(b)).slice(0, HOT_TOI_DA);
+  if (nong.length >= 3) ra.push({k: 'hot', ten: t('o2o_goi_nhieu', 'Được gọi nhiều'), kieu: 'lon', mon: nong});
+  const combo = mon.filter(m => m.loai === 'combo');
+  if (combo.length) ra.push({k: 'combo', ten: t('goi_ban_chip_combo', 'Combo'), kieu: 'lon', mon: combo});
+  const nhom = new Map();
+  mon.filter(m => m.loai !== 'combo').forEach(m => {
+    const banh = m.loai === 'banh', ten = String((banh ? m.nhom : (m.nhomTen || m.nhom_goc)) || '').trim() || (banh ? t('goi_ban_banh_khac', 'Bánh khác') : t('quay_chip_nuoc', 'Đồ uống'));
+    const k = (banh ? 'b:' : 'n:') + ten;
+    if (!nhom.has(k)) nhom.set(k, {k, ten, kieu: 'luoi', banh, mon: []});
+    nhom.get(k).mon.push(m);
+  });
+  const cac = [...nhom.values()], viTri = g => { const i = THU_TU_NHOM_BANH.indexOf(g.ten); return i < 0 ? 99 : i; };
+  const banh = cac.filter(g => g.banh).sort((a, b) => viTri(a) - viTri(b));
+  let i = 0;
+  return ra.concat(cac.map(g => (g.banh ? banh[i++] : g)));
+}
+
+/* v640: menu đang chạy của điểm (Đơn hàng và Sales > Biên tập menu) gửi kèm nhom_menu
    [{ma, ten, loai}] theo thứ tự quản lý kéo thả; mỗi đồ uống mang nhom_hien.
    Trả {nhom (chip), ds (món theo thứ tự nhóm rồi thứ tự món)}. THUẦN. */
 export function theoMenu(nhomMenu, banh, nuoc, t) {
@@ -371,6 +437,12 @@ export function monGiaoCuaQuay(chon) {
   const banh = (chon.mon || []).filter(m => banOKenh(m, 'giao')).map(m => ({...m, loai: 'banh', bienThe: [{ma: m.ma, size: '', gia: Number(m.gia) || 0, ten: m.ten}]}));
   return banh.concat(gomSize((chon.do_uong || []).filter(m => banOKenh(m, 'giao')).map(m => ({...m, loai: 'nuoc'}))));
 }
+/* Mọi món gọi được tại bàn của quầy, đã gộp đá nóng: nguồn cho khối Uống kèm, Ăn kèm của giỏ. THUẦN. */
+export function monBanCuaQuay(chon) {
+  if (!chon) return [];
+  const banh = (chon.mon || []).filter(m => banOKenh(m, 'tai_ban')).map(m => ({...m, loai: 'banh', bienThe: [{ma: m.ma, size: '', gia: Number(m.gia) || 0, ten: m.ten}]}));
+  return banh.concat(gomNhiet(gomSize((chon.do_uong || []).filter(m => banOKenh(m, 'tai_ban')).map(m => ({...m, loai: 'nuoc'})))));
+}
 /* v670: combo của một kênh. Bản máy chủ cũ không gửi cờ thì Tại bàn coi như bán,
    Giao coi như KHÔNG bán (cùng luật banOKenh của món). THUẦN. */
 export function comboTheoKenh(ds, kenh) {
@@ -388,14 +460,15 @@ export function dungQuayHien(S, G, t) {
   const kenh = (G && G.ban && G.ban.ok) ? 'tai_ban' : (S.tab === 'store' ? 'giao' : '');
   const banh = (chon.mon || []).filter(m => !kenh || banOKenh(m, kenh)).map(m => ({...m, loai: 'banh', bienThe: [{ma: m.ma, size: '', gia: Number(m.gia) || 0, ten: m.ten}]}));
   const nuoc = gomSize((chon.do_uong || []).filter(m => !kenh || banOKenh(m, kenh)).map(m => ({...m, loai: 'nuoc'})));
+  const nuocHien = kenh === 'tai_ban' ? gomNhiet(nuoc) : nuoc;
   const tim = (S.timQuay || '').trim();
   let ds, nhom;
   /* Có trường nhom_menu (kể cả mảng RỖNG: quản lý tắt hết nhóm) là đi theo menu;
      chỉ khi máy chủ bản cũ không gửi trường này mới bày kiểu cũ (Codex PR #543:
      coi mảng rỗng là bản cũ thì bánh đã tắt hiện lại cùng nút gọi món). */
   const coMenu = Array.isArray(chon.nhom_menu);
-  if (coMenu) ({nhom, ds} = theoMenu(chon.nhom_menu, banh, nuoc, t));
-  else { ds = banh.concat(nuoc); nhom = chipNhom(banh, nuoc, t); }
+  if (coMenu) ({nhom, ds} = theoMenu(chon.nhom_menu, banh, nuocHien, t));
+  else { ds = banh.concat(nuocHien); nhom = chipNhom(banh, nuocHien, t); }
   /* Combo bày ở gọi món tại bàn và (v670, Minh Vũ 17/11) ở tab Tại quầy đặt giao,
      mỗi kênh theo cờ máy chủ gửi (combo bán Giao khi mọi món thành phần tick Giao
      và luật bán cho phép nguồn phiếu của đơn giao). Số bộ của kênh Giao là con_giao.
@@ -413,10 +486,10 @@ export function dungQuayHien(S, G, t) {
      không còn món (đổi quầy, bán hết) thì coi như Tất cả. */
   const hai = chiaTang(ds, nhom, S.tangQuay || '', t);
   const chip = hai.nho.some(n => n.n === S.nhomQuay) ? S.nhomQuay : '';
-  const mon = ds.filter(m => (!hai.tangChon || tangCua(m) === hai.tangChon) && thuocChip(m, chip) && khopTim(m.ten, m.mo_ta, tim));
+  const mon = ds.filter(m => (!hai.tangChon || tangCua(m) === hai.tangChon) && thuocChip(m, chip) && khopTim(chuTimCua(m), m.mo_ta, tim));
   const rong = mon.length ? '' : (tim ? 'tim' : 'het');
   return {quay, chon, mon, tong: banhHien.reduce((a, m) => a + (m.con || 0), 0), soBanh: banhHien.length,
-    tang: hai.tang, tangChon: hai.tangChon, nhom: hai.nho, chip, tim, rong, topping: chon.topping || []};
+    tang: hai.tang, tangChon: hai.tangChon, nhom: hai.nho, chip, tim, rong, topping: chon.topping || [], hot: chon.hot || []};
 }
 
 /* v643 ưu đãi tại bàn (anh Việt duyệt mẫu 07/11/2026, "Máy tự trừ ngay").
@@ -454,6 +527,16 @@ export function chonSanUd(ds, hienTai) {
   return dung.length ? khoaUd(dung.slice().sort((a, b) => (Number(b.giam) || 0) - (Number(a.giam) || 0))[0]) : '';
 }
 
+/* Trang web không tự nối wifi được (iPhone, Android đều không cho). Android cho trình duyệt thật
+   mở thẳng trang Wifi của máy; trình duyệt nằm trong Zalo, Facebook thì không, bấm vào là ra trang lỗi. */
+export const LINK_CAI_DAT_WIFI = 'intent:#Intent;action=android.settings.WIFI_SETTINGS;end';
+export function mayVaoWifi(ua) {
+  const s = String(ua || '');
+  if (/iPhone|iPad|iPod/.test(s)) return 'ios';
+  if (/Android/.test(s) && /Chrome\//.test(s) && !/; wv\)|Version\/\d|Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|musical_ly|TikTok/i.test(s)) return 'android';
+  return 'khac';
+}
+
 export function taoGoiBan(moiTruong, S) {
   const {t, doc, ghi, luuTru = null, ngauNhien = null, hen = (f, ms) => setTimeout(f, ms), huyHen = id => clearTimeout(id),
     timKiem = () => '', toast = () => {}} = moiTruong;
@@ -465,19 +548,26 @@ export function taoGoiBan(moiTruong, S) {
     gy: {cfg: null, dangHoi: false, da: []},   // v668 gợi ý mua thêm: cấu hình máy chủ, mã đã thêm từ gợi ý
     chon: null,          // bảng chọn một món: {m, bt (biến thể đang chọn), tc, tp: {ma: 1}, sl}
     moGio: false,
-    ghiChu: '', ten: '', gt: '', gtHien: '',
+    ghiChu: [], ten: '', gt: '', gtHien: '',
     nonce: '', dangGui: false, loi: '',
     don: [],             // [{ma, token, tt}]
+    wifi: {mo: false, chep: ''},   // dòng Wifi trên trang quét QR: chep '' | 'xong' | 'loi'
     chuong: {mo: false, lyDo: '', chiTiet: '', dangGui: false, loi: '', xong: null, nonce: '', nonceNd: ''},
     moDon: false,        // v642: màn "Đơn của bàn"
-    tra: {mo: false, cach: '', hd: '', dangGui: false, loi: '', xong: null, nonce: '', nonceNd: '',
+    tra: {mo: false, cach: 'ck', khac: false, xemMon: false, dangGui: false, loi: '', xong: null, nonce: '', nonceNd: '',
       /* v678 chuyển khoản ngay: info từ ck_ban.thong_tin, tt 'cho' | 'da_tra' | 'da_chot' | 'huy'. */
-      ck: {info: null, dang: false, loi: '', tt: '', chep: '', them: false, lan: 0}},
+      ck: {info: null, dang: false, loi: '', tt: '', chep: '', them: false, lan: 0},
+      /* v1370 hoá đơn công ty khách tự khai: luu '' | 'dang' | 'xong'; tay: tra không ra, khách điền tên và địa chỉ. */
+      vat: {mo: false, mst: '', cty: '', dcCty: '', mail: '', mstBao: '', mstLoai: '', tay: false, luu: '', loi: '',
+        /* Đã ghi lên bill nào, ghi nhóm nào: bill khác thì phải lưu lại; khách xoá ô đã ghi thì báo máy chủ xoá. */
+        bill: '', da: {cty: false, mail: false}}},
     /* v643 ưu đãi tại bàn: buoc '' | 'dang' | 'sdt' | 'ma' | 'ds'. */
-    ud: {mo: false, buoc: '', sdt: '', ma: '', ds: [], chon: '', hienTai: null, sdtCo: '', coHoaDon: 0, dangGui: false, loi: '', bao: '', kenh: 'zalo'},
+    ud: {mo: false, buoc: '', sdt: '', ma: '', ds: [], chon: '', hienTai: null, sdtCo: '', ve: 'don', coHoaDon: 0, dangGui: false, loi: '', bao: '', kenh: 'zalo'},
     /* v677 tích điểm (tich_diem_ban): trang_thai '' chưa biết | 'cho' bàn chưa có
        hoá đơn | 'trong' hoá đơn còn đứng tên khách chung | 'gan' | 'khac'. */
     tv: {trang_thai: '', dangGan: false, loi: '', hoi: 0},
+    /* v1114 khách tự dùng điểm: the là {so_du, toi_da, da_tru, tien, ly_do} máy chủ báo, null thì ẩn ô. */
+    diem: {the: null, dangGui: false, loi: '', lan: 0},
     /* v662 WEBORDER: đặt từ tab Tại quầy trên trang chủ, quầy giao hoặc khách tự lấy.
        diem: quầy của giỏ (đổi quầy thì giỏ cũ bỏ). gia: số máy chủ báo lần gần nhất. */
     web: {diem: '', tuLay: false, ten: '', sdt: '', diaChi: '', lat: null, lng: null, goiY: [], ma: '', pt: 'bank',
@@ -513,6 +603,8 @@ export function taoGoiBan(moiTruong, S) {
     if (G.ban && G.ban.ok) return ds.find(q => q.ma === G.ban.diem) || null;
     return ds.find(q => q.ma === S.quayChon) || ds[0] || null;
   };
+  /* v1336: bản ảnh nhẹ máy chủ làm sẵn cho ảnh món tại quầy; chưa có thì '' (dùng ảnh gốc). */
+  const anhNhe = url => { const b = (S.STORE && S.STORE.anh_nhe) || {}; return Object.prototype.hasOwnProperty.call(b, url) ? b[url] : ''; };
   const toppingQuay = () => ((quayCua() || {}).topping) || [];
   /* Thanh giỏ hiện khi có món và không bảng nào đang mở (nút nổi Zalo, Grab
      nâng lên theo, xem KenhNoi). */
@@ -539,10 +631,12 @@ export function taoGoiBan(moiTruong, S) {
     return G.ban;
   }
 
-  /* Món còn thêm được bao nhiêu: bánh theo số "còn", đồ uống theo trần dòng. */
-  function conThem(m) {
-    const da = daCo(G.gio, m.ma);
-    return m.loai === 'nuoc' ? SL_TOI_DA - da : Math.min(SL_TOI_DA, Number(m.con) || 0) - da;
+  /* Món còn thêm được bao nhiêu: bánh theo số "còn", đồ uống theo trần dòng. Mỗi loại (đá, nóng, size)
+     là một mã nên đếm riêng; không nói loại nào thì lấy loại còn thêm được nhiều nhất. */
+  function conThem(m, bt) {
+    const tran = m.loai === 'nuoc' ? SL_TOI_DA : Math.min(SL_TOI_DA, Number(m.con) || 0);
+    const ma = bt ? [bt.ma] : (m.bienThe || []).length ? m.bienThe.map(b => b.ma) : [m.ma];
+    return Math.max(...ma.map(x => tran - daCo(G.gio, x)));
   }
   /* Dòng món đã có trong giỏ (size nào cũng tính): nút + tô đặc. */
   const daChon = m => G.gio.some(x => (m.bienThe || [{ma: m.ma}]).some(b => b.ma === x.ma));
@@ -555,10 +649,17 @@ export function taoGoiBan(moiTruong, S) {
   };
   /* Nhóm tuỳ chọn của đúng size đang chọn: quản lý có thể tắt riêng cho size L mà
      giữ cho size M (Codex PR #543). Món không gộp size dùng tc của chính món. */
-  const tcCho = (m, bt) => ((bt && Array.isArray(bt.tc)) ? bt.tc : (m.tc || []));
+  /* Ly nóng không hỏi mức đá; đơn giao thì ly nào cũng mang đi nên không hỏi Mang đi. */
+  const tcCho = (m, bt) => ((bt && Array.isArray(bt.tc)) ? bt.tc : (m.tc || []))
+    .filter(n => !(n.nhom === 'Đá' && nhietCua((bt && bt.ten) || m.ten) === 'nong') && !(n.gc && n.nhom === 'Mang đi' && cheDo.value === 'giao'));
   /* Mức mặc định của một nhóm tuỳ chọn ("Bình thường"): sáng sẵn, không ghi lên bill. */
   const macDinh = (m, nhom, bt) => ((tcCho(m, bt).find(n => n.nhom === nhom) || {}).mac_dinh || '');
   const coBangChon = m => m.loai === 'nuoc' && ((m.bienThe || []).length > 1 || (m.tc || []).length > 0 || toppingCho(m).length > 0);
+  function baoHetCon(m) {
+    toast(m.loai === 'nuoc' ? t('goi_ban_qua_nhieu', 'Mỗi lần gọi tối đa 20 ly một món.')
+      : (m.loai === 'combo' ? t('goi_ban_combo_het', 'Combo này hiện gọi được tối đa {so} bộ.', {so: Number(m.con) || 0})
+        : t('goi_ban_het_con', 'Món này trên tủ chỉ còn {so}.', {so: Number(m.con) || 0})));
+  }
   /* Bấm "+" trên dòng: đồ uống có size, đá đường hay topping thì mở bảng chọn, còn lại thêm luôn. */
   function bamThem(m) {
     if (!coGio()) return false;
@@ -569,17 +670,26 @@ export function taoGoiBan(moiTruong, S) {
       G.web.diem = ma;
     }
     if (conThem(m) <= 0) {
-      toast(m.loai === 'nuoc' ? t('goi_ban_qua_nhieu', 'Mỗi lần gọi tối đa 20 ly một món.')
-        : (m.loai === 'combo' ? t('goi_ban_combo_het', 'Combo này hiện gọi được tối đa {so} bộ.', {so: Number(m.con) || 0})
-          : t('goi_ban_het_con', 'Món này trên tủ chỉ còn {so}.', {so: Number(m.con) || 0})));
+      baoHetCon(m);
       return false;
     }
     if (coBangChon(m)) { moBangChon(m); return 'chon'; }
     them(m, {});
     return true;
   }
-  function moBangChon(m) {
-    const bt = (m.bienThe || [])[0] || {ma: m.ma, size: '', gia: Number(m.gia) || 0, ten: m.ten};
+  /* Số món này (mọi loại đá, nóng, size) đang nằm trong giỏ. */
+  const slCua = m => G.gio.reduce((a, x) => a + ((m.bienThe || [{ma: m.ma}]).some(b => b.ma === x.ma) ? x.sl : 0), 0);
+  /* Nút trừ trên ô món: bớt ở dòng vừa thêm sau cùng của món đó. */
+  function bot(m) {
+    for (let i = G.gio.length - 1; i >= 0; i--) if ((m.bienThe || [{ma: m.ma}]).some(b => b.ma === G.gio[i].ma)) { doiSl(i, -1); return true; }
+    return false;
+  }
+  /* Chạm ảnh: xem ảnh lớn, mô tả rồi chọn. Quầy đóng hay món hết thì vẫn xem được. */
+  function xemMon(m) { moBangChon(m); }
+  function moBangChon(m, btSan) {
+    /* Đang tìm "latte nóng" thì mở ra ở đúng loại khớp chữ tìm; không thì loại đầu. */
+    const loai = m.bienThe || [];
+    const bt = btSan || loai.find(b => khopTim(b.ten, m.mo_ta, S.timQuay)) || loai[0] || {ma: m.ma, size: '', gia: Number(m.gia) || 0, ten: m.ten};
     const tc = {}, nhomTc = tcCho(m, bt);
     nhomTc.forEach(n => { if (n.mac_dinh) tc[n.nhom] = n.mac_dinh; });
     G.chon = {m, bt, tc, nhomTc, tp: {}, sl: 1, topping: toppingCho(m, bt)};
@@ -587,6 +697,7 @@ export function taoGoiBan(moiTruong, S) {
   function chonBienThe(bt) {
     if (!G.chon) return;
     G.chon.bt = bt;
+    doiSlChon(0);
     /* Nhóm tuỳ chọn theo size mới: giữ mức đã chọn nếu size mới còn mức đó, nhóm
        mới thì sáng mặc định, nhóm size mới không có thì bỏ hẳn. */
     const nhomTc = tcCho(G.chon.m, bt), tc = {};
@@ -606,13 +717,27 @@ export function taoGoiBan(moiTruong, S) {
     const md = macDinh(G.chon.m, nhom, G.chon.bt);
     G.chon.tc[nhom] = G.chon.tc[nhom] === lc ? md : lc;
   }
+  /* Ghi chú của cả lượt gọi tại bàn: những câu khách và quầy hay ghi nhất (đếm trên bill 90
+     ngày), khách bấm chọn thay vì gõ (anh Việt 31/12/2026). Ghi chú của riêng một ly nằm trong
+     bảng chọn món, do máy chủ trả (bien_tap_menu.ghi_chu_pha). Việc khác thì gọi nhân viên. */
+  const ghiChuBan = () => [t('o2o_gc_mang_di', 'Mang đi cả đơn'), t('o2o_gc_cung_luc', 'Mang ra cùng lúc'), t('o2o_gc_nuoc_truoc', 'Đồ uống ra trước'),
+    t('o2o_gc_goi_rieng', 'Gói riêng từng món'), t('o2o_gc_nuoc_loc', 'Xin nước lọc'), t('o2o_gc_ly_da', 'Xin thêm ly đá')];
+  const GHI_CHU_TRAI = [1, 2];
+  /* Ghi chú của cả lượt gọi: bấm chọn, bấm lại thì bỏ; hai ý trái nhau thì ý sau thay ý trước. */
+  function chonGhiChu(chu) {
+    if (G.ghiChu.includes(chu)) { G.ghiChu = G.ghiChu.filter(x => x !== chu); return; }
+    const [a, b] = GHI_CHU_TRAI.map(i => ghiChuBan()[i]);
+    G.ghiChu = G.ghiChu.filter(x => !(chu === a && x === b) && !(chu === b && x === a)).concat(chu);
+  }
   function chonTp(ma) {
     if (!G.chon) return;
     if (G.chon.tp[ma]) { delete G.chon.tp[ma]; return; }
     if (Object.keys(G.chon.tp).length >= TOPPING_TOI_DA) { toast(t('goi_ban_tp_toi_da', 'Mỗi ly tối đa 5 topping.')); return; }
     G.chon.tp[ma] = 1;
   }
-  function doiSlChon(d) { if (G.chon) G.chon.sl = Math.max(1, Math.min(SL_TOI_DA, G.chon.sl + d)); }
+  const nhanNhiet = n => (n === 'nong' ? t('o2o_nong', 'Nóng') : (n === 'da' ? t('o2o_da', 'Đá') : ''));
+  const nhanBienThe = b => [nhanNhiet(b.nhiet), b.size ? 'Size ' + b.size : ''].filter(Boolean).join(' · ') || b.size || b.ten;
+  function doiSlChon(d) { if (G.chon) G.chon.sl = Math.max(1, Math.min(SL_TOI_DA, Math.max(1, conThem(G.chon.m, G.chon.bt)), G.chon.sl + d)); }
   /* Đơn giá đang chọn trong bảng (size + topping) và tổng theo số lượng. */
   const giaChon = computed(() => {
     if (!G.chon) return 0;
@@ -623,8 +748,11 @@ export function taoGoiBan(moiTruong, S) {
   function xongChon() {
     if (!G.chon) return;
     const c = G.chon;
+    if (!coGio()) { G.chon = null; return; }
+    if (conThem(c.m, c.bt) <= 0) { baoHetCon(c.m); return; }
     const tp = c.topping.filter(x => c.tp[x.ma]);
     them(c.m, c.tc, {bt: c.bt, tp, sl: c.sl});
+    if (c.goiY && !G.gy.da.includes(c.goiY)) G.gy.da.push(c.goiY);
     G.chon = null;
   }
   function them(m, tc, o = {}) {
@@ -639,13 +767,13 @@ export function taoGoiBan(moiTruong, S) {
     const sl = Math.max(1, Math.min(SL_TOI_DA, Number(o.sl) || 1));
     const k = khoaDong(bt.ma, sach, tp);
     const cu = G.gio.find(x => x.khoa === k);
-    const tenHien = m.ten + (bt.size ? ' (' + bt.size + ')' : '');
+    const tenHien = m.ten + (bt.nhiet ? ', ' + nhanNhiet(bt.nhiet) : '') + (bt.size ? ' (' + bt.size + ')' : '');
     if (cu) cu.sl = Math.min(SL_TOI_DA, cu.sl + sl);
     else G.gio.push({khoa: k, ma: bt.ma, ten: tenHien, gia: Number(bt.gia) || 0, sl, tc: sach, tp, nhom: nhomTc, loai: m.loai, con: m.con,
-      anh: m.anh || '', thanhPhan: m.loai === 'combo' ? (m.thanh_phan || []) : null});
+      anh: bt.anh || m.anh || '', thanhPhan: m.loai === 'combo' ? (m.thanh_phan || []) : null});
     if (!G.nonce) G.nonce = T.taoNonce(ngauNhien);
     G.loi = '';
-    toast(t('goi_ban_da_them', 'Đã thêm {ten}', {ten: tenHien}));
+    toast(t('goi_ban_da_them', 'Đã thêm {ten}', {ten: tenHien}), true);
   }
   function doiSl(i, d) {
     const x = G.gio[i]; if (!x) return;
@@ -680,7 +808,7 @@ export function taoGoiBan(moiTruong, S) {
     G.dangGui = true; G.loi = '';
     const than = {diem: G.ban.diem, ban: G.ban.ban, k: G.link.k, nonce: G.nonce,
       mon: JSON.stringify(G.gio.map(x => Object.assign({ma: x.ma, sl: x.sl, tc: x.tc}, (x.tp || []).length ? {tp: x.tp.map(y => y.ma)} : {}))),
-      ghi_chu: String(G.ghiChu || '').trim().slice(0, 300), ten: String(G.ten || '').trim().slice(0, 40), sdt_gioi_thieu: soGt()};
+      ghi_chu: G.ghiChu.join(', ').slice(0, 300), ten: String(G.ten || '').trim().slice(0, 40), sdt_gioi_thieu: soGt()};
     let m = null;
     try { m = await ghi('vagabond.goi_mon_ban.goi', than); } catch (e) { m = null; }
     G.dangGui = false;
@@ -696,7 +824,7 @@ export function taoGoiBan(moiTruong, S) {
       gia: giaDong(x), tien: giaDong(x) * x.sl}));
     if (!G.don.some(d => d.ma === m.ma)) G.don.push({ma: m.ma, token: m.token, tt: {trang_thai: 'Chờ nhận', mon: tam, ban: G.ban.ban, tam_tinh: tong.value, luc: ''}});
     luuDon();
-    G.gio.splice(0); G.ghiChu = ''; G.nonce = ''; G.moGio = false;
+    G.gio.splice(0); G.ghiChu = []; G.nonce = ''; G.moGio = false;
     hen(() => hoiTrangThai(true), 1500);
     return m;
   }
@@ -761,16 +889,23 @@ export function taoGoiBan(moiTruong, S) {
   /* ---------------- đơn của bàn và thanh toán (v642) ---------------- */
   function moDon() { if (cheDo.value !== 'goi' || !G.don.length) return false; G.moDon = true; void hoiTrangThai(true); void napUd(); return true; }
   function dongDon() { G.moDon = false; }
-  function moTra() {
-    if (cheDo.value !== 'goi' || !G.don.length) return false;
-    const c = G.tra;
-    G.moDon = false;
-    c.mo = true; c.loi = ''; c.xong = null;
+  /* Theo BÀN, không theo máy: máy chưa gọi món nào vẫn xem và trả được hoá đơn của bàn. */
+  function moTra(o) {
+    if (cheDo.value !== 'goi') return false;
+    const c = G.tra, tuDon = G.moDon;  /* Đơn của bàn vừa đọc ưu đãi rồi */
+    G.moDon = false; G.moGio = false; G.chuong.mo = false;
+    c.mo = true; c.loi = ''; c.xong = null; c.cach = 'ck'; c.khac = false; c.xemMon = false;
+    if (o && o.hoaDon) c.vat.mo = true;
     /* Mở lại bảng là đọc lại số tiền: bàn có thể vừa gọi thêm món. */
     c.ck.lan++; c.ck.info = null; c.ck.loi = ''; c.ck.tt = ''; c.ck.chep = ''; c.ck.dang = false;
     void hoiTrangThai(true);
+    void napCk();
+    /* Điểm và voucher dùng được thì bày ngay trước nút trả (anh Việt 01/01/2027). */
+    if (!tuDon && !(o && o.giuUd)) void napUd();
     return true;
   }
+  /* Mở, đóng phần tiền mặt và thẻ. Đóng thì về lại chuyển khoản. */
+  function traKhac(mo) { G.tra.khac = !!mo; chonCach(mo ? 'ban' : 'ck'); }
   function dongTra() { G.tra.mo = false; huyHen(henCk); henCk = null; }
   function chonCach(ma) {
     G.tra.cach = ma; G.tra.loi = '';
@@ -779,16 +914,14 @@ export function taoGoiBan(moiTruong, S) {
 
   /* ---------------- chuyển khoản ngay tại bàn (v678) ---------------- */
   let henCk = null;
-  async function napCk() {
+  async function napCk(hoaDon) {
     const c = G.tra, k = c.ck;
-    if (k.dang || cheDo.value !== 'goi') return null;
-    const hd = chuanHoaDon(c.hd);
-    if (!hd.ok) { k.loi = hd.cau; return null; }
+    if (cheDo.value !== 'goi') return null;
     /* Sổ mẫu lỗi loại 8: mỗi lần bấm một lượt; trả lời của lượt cũ đến muộn bị bỏ. */
     const lan = ++k.lan;
     k.dang = true; k.loi = '';
     let m = null;
-    try { m = await ghi('vagabond.ck_ban.thong_tin', Object.assign(thamBan(), {hd: hd.gt})); } catch (e) { m = null; }
+    try { m = await ghi('vagabond.ck_ban.thong_tin', Object.assign(thamBan(), hoaDon || {})); } catch (e) { m = null; }
     if (lan !== k.lan) return null;
     k.dang = false;
     if (!m || !m.ok) {
@@ -797,9 +930,59 @@ export function taoGoiBan(moiTruong, S) {
       return m;
     }
     k.info = m; k.tt = 'cho'; k.chep = '';
+    hdTheoBill(m.ma);
     henHoiCk();
     return m;
   }
+  /* Lưu hoá đơn công ty lên bill. Máy chủ kiểm lại mã số thuế, tên, địa chỉ, email. */
+  async function luuHd() {
+    const v = G.tra.vat;
+    if (v.luu === 'dang') return null;
+    const hd = chuanHoaDon(v.mst), mail = chuanHoaDon(v.mail);
+    v.loi = !hd.ok ? hd.cau : (!mail.ok || (mail.gt && !mail.gt.includes('@')) ? t('goi_ban_hd_mail_sai', 'Email chưa đúng dạng, ví dụ ketoan@congty.vn.')
+      : (!hd.gt && !mail.gt ? t('goi_ban_hd_trong', 'Quý khách vui lòng nhập mã số thuế hoặc email nhận hoá đơn.') : ''));
+    if (v.loi) return null;
+    v.luu = 'dang';
+    const xoa = [!hd.gt && v.da.cty ? 'cty' : '', !mail.gt && v.da.mail ? 'mail' : ''].filter(Boolean).join(',');
+    /* Nhớ trước khi gửi: mất mạng lúc nhận trả lời thì bill vẫn có thể đã ghi. */
+    const nho = () => { v.da.cty = v.da.cty || !!hd.gt; v.da.mail = v.da.mail || !!mail.gt; };
+    nho();
+    /* Khách sửa ô trong lúc đang gửi: thứ vừa sửa chưa lên bill, không được báo đã ghi. Tên máy tự tra về thì không tính là sửa. */
+    const chup = () => JSON.stringify([v.mst, v.mail].concat(v.tay ? [v.cty, v.dcCty] : ['', '']).map(x => String(x || '').trim()));
+    const daGui = chup();
+    const m = await napCk(Object.assign({hd: hd.gt, mail: mail.gt, ten: String(v.cty || '').trim(), dia_chi: String(v.dcCty || '').trim()}, xoa ? {xoa} : {}));
+    const ok = !!(m && m.ok && Number(m.hd_luu));
+    v.luu = ok && chup() === daGui ? 'xong' : '';
+    if (m && m.ok) { v.bill = m.ma; nho(); }
+    if (ok) v.da = {cty: !!hd.gt, mail: !!mail.gt};
+    if (ok && !v.luu) v.loi = t('goi_ban_hd_vua_doi', 'Thông tin vừa được sửa. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.');
+    else if (!v.luu) v.loi = (m && (m.hd_cau || m.cau)) || t('goi_ban_hd_loi', 'Chưa lưu được thông tin hoá đơn. Quý khách thử lại.');
+    return m;
+  }
+  /* Bàn sang hoá đơn khác (trả xong rồi gọi thêm): lời "đã ghi" của bill cũ không còn đúng. Giữ chữ khách đã gõ, bấm Lưu một lần. */
+  function hdTheoBill(ma) {
+    const v = G.tra.vat;
+    if (!v.bill || v.bill === ma) return;
+    v.bill = ''; v.da = {cty: false, mail: false};
+    if (v.luu === 'xong') { v.luu = ''; v.loi = t('goi_ban_hd_bill_moi', 'Đây là hoá đơn mới của bàn. Quý khách vui lòng bấm Lưu thông tin hoá đơn một lần nữa.'); }
+  }
+  /* Bỏ chọn Xuất hoá đơn cho công ty: thứ khách đã ghi lên bill cũng phải bỏ theo. */
+  async function doiVat() {
+    const v = G.tra.vat;
+    if (v.luu === 'dang') return null;
+    v.mo = !v.mo; v.loi = '';
+    const xoa = [v.da.cty ? 'cty' : '', v.da.mail ? 'mail' : ''].filter(Boolean).join(',');
+    if (v.mo || !xoa) return null;
+    v.luu = 'dang';
+    const m = await napCk({xoa});
+    v.luu = '';
+    if (m && m.ok && Number(m.hd_luu)) { v.da = {cty: false, mail: false}; v.bill = ''; return m; }
+    v.mo = true;
+    v.loi = (m && (m.hd_cau || m.cau)) || t('goi_ban_hd_loi', 'Chưa lưu được thông tin hoá đơn. Quý khách thử lại.');
+    return m;
+  }
+  /* Đang gửi thì giữ nguyên trạng thái đang gửi, để không có hai lượt lưu chồng nhau. */
+  function suaHd() { if (G.tra.vat.luu !== 'dang') G.tra.vat.luu = ''; G.tra.vat.loi = ''; }
   function henHoiCk() {
     huyHen(henCk); henCk = null;
     const c = G.tra;
@@ -833,6 +1016,27 @@ export function taoGoiBan(moiTruong, S) {
     toast(loai === 'stk' ? t('goi_ban_ck_da_chep_stk', 'Đã chép số tài khoản') : t('goi_ban_ck_da_chep_nd', 'Đã chép nội dung chuyển khoản'));
     return true;
   }
+  /* Dòng Wifi: một lần bấm là chép mật khẩu, mở phần chỉ cách vào và (Android) mở luôn trang Wifi của máy.
+     Chỉ báo Đã chép khi máy chép được thật; không được thì chỉ khách giữ vào mật khẩu để chép. */
+  const mayWifi = mayVaoWifi(moiTruong.ua ? moiTruong.ua() : (typeof navigator !== 'undefined' ? navigator.userAgent : ''));
+  async function chepWifi() {
+    const w = G.ban && G.ban.wifi;
+    if (!w || !w.mk) return false;
+    let ok = false;
+    try {
+      const kq = moiTruong.chep ? moiTruong.chep(String(w.mk)) : null;
+      if (kq) { await kq; ok = true; }
+    } catch (e) { ok = false; }
+    G.wifi.chep = ok ? 'xong' : 'loi';
+    return ok;
+  }
+  async function vaoWifi() {
+    if (!(G.ban && G.ban.wifi)) return false;
+    G.wifi.mo = true;
+    const ok = await chepWifi();
+    if (mayWifi === 'android' && (ok || !G.ban.wifi.mk) && moiTruong.diToi) moiTruong.diToi(LINK_CAI_DAT_WIFI);
+    return ok;
+  }
   /* App không tự điền thì chép sẵn nội dung trước khi mở, để khách dán vào. */
   function moApp(a) { if (a && !Number(a.tu_dien)) chepCk('nd'); return true; }
 
@@ -841,10 +1045,11 @@ export function taoGoiBan(moiTruong, S) {
     if (c.dangGui || cheDo.value !== 'goi') return null;
     if (c.cach === 'ck') return c.ck.info ? hoiCk() : napCk();
     if (!CACH_TRA.some(x => x.ma === c.cach)) { c.loi = t('goi_ban_tra_chon', 'Quý khách chọn cách thanh toán.'); return null; }
-    const hd = chuanHoaDon(c.hd);
+    const hd = c.vat.mo ? chuanHoaDon(c.vat.mst || c.vat.mail) : {ok: true, gt: ''};
     if (!hd.ok) { c.loi = hd.cau; return null; }
     const chiTiet = chiTietTra(c.cach, hd.gt);
     const nonce = nonceTheo(c, LY_DO_GOI[1] + '|' + chiTiet);
+    const cach = c.cach;
     c.dangGui = true; c.loi = '';
     const than = {diem: G.ban.diem, ban: G.ban.ban, k: G.link.k, nonce, ly_do: LY_DO_GOI[1], chi_tiet: chiTiet};
     let m = null;
@@ -854,7 +1059,7 @@ export function taoGoiBan(moiTruong, S) {
       c.loi = (m && m.cau) || t('goi_ban_loi', 'Chưa gửi được. Quý khách thử lại hoặc nhắn nhân viên gần nhất.');
       return m;
     }
-    c.xong = {ma: m.ma, cach: c.cach, luc: m.luc || ''};
+    c.xong = {ma: m.ma, cach, luc: m.luc || ''};
     c.nonce = ''; c.nonceNd = '';
     return m;
   }
@@ -868,7 +1073,7 @@ export function taoGoiBan(moiTruong, S) {
   const thamBan = () => ({diem: G.ban.diem, ban: G.ban.ban, k: G.link.k});
   const udHienTai = () => tom.value.uuDai;
   async function napUd() {
-    const c = G.ud;
+    const c = G.ud, lanDiem = G.diem.lan;
     c.buoc = 'dang'; c.loi = '';
     let m = null;
     try { m = await doc('vagabond.uu_dai_ban.ds', thamBan()); } catch (e) { m = null; }
@@ -881,6 +1086,8 @@ export function taoGoiBan(moiTruong, S) {
     /* v677 (anh Việt chọn phương án A 20/11/2026): đăng nhập Zalo rồi thì hoá
        đơn bàn còn đứng tên khách chung tự gắn số này để tích điểm. */
     G.tv.trang_thai = (m.tv && m.tv.trang_thai) || '';
+    /* Khách vừa bấm Dùng hay Bỏ trong lúc chờ: câu trả lời này đọc từ trước, không đè số mới. */
+    if (lanDiem === G.diem.lan) { G.diem.the = m.diem || null; G.diem.loi = ''; }
     if (G.tv.trang_thai === 'trong') void ganTv();
     return m;
   }
@@ -891,23 +1098,45 @@ export function taoGoiBan(moiTruong, S) {
     let m = null;
     try { m = await ghi('vagabond.tich_diem_ban.gan', thamBan()); } catch (e) { m = null; }
     v.dangGan = false;
-    if (m && m.ok) { v.trang_thai = 'gan'; return m; }
+    if (m && m.ok) { v.trang_thai = 'gan'; G.diem.the = m.diem || null; return m; }
     if (m && m.dang_nhap === 0) { v.trang_thai = ''; G.ud.sdtCo = ''; return m; }
     if (m && m.cho) v.trang_thai = 'cho';
     else if (m && m.tv && m.tv.trang_thai) v.trang_thai = m.tv.trang_thai;
     if (v.trang_thai !== 'cho' && v.trang_thai !== 'khac') v.loi = (m && m.cau) || t('goi_ban_club_loi', 'Chưa tích điểm được. Quý khách thử lại hoặc báo nhân viên.');
     return m;
   }
+  /* v1114 (anh Việt 27/12/2026): khách tự dùng điểm tích lũy trên hoá đơn của bàn.
+     Một lần bấm là máy chủ trừ số tối đa hoá đơn cho phép, bấm Bỏ thì trả lại. */
+  async function doiDiem() {
+    const c = G.diem;
+    if (c.dangGui || !c.the || cheDo.value !== 'goi') return null;
+    const dangDung = Number(c.the.da_tru) > 0;
+    if (!dangDung && !(Number(c.the.toi_da) > 0)) return null;
+    c.dangGui = true; c.loi = ''; c.lan++;
+    let m = null;
+    try { m = await ghi(dangDung ? 'vagabond.tich_diem_ban.bo_diem' : 'vagabond.tich_diem_ban.dung_diem', thamBan()); } catch (e) { m = null; }
+    c.lan++;
+    if (m && m.diem) c.the = m.diem;
+    if (m && m.ok) toast(dangDung ? t('goi_ban_diem_da_bo', 'Đã trả lại điểm vào tài khoản của quý khách.') : t('goi_ban_diem_da_dung', 'Đã trừ điểm vào hoá đơn của bàn.'));
+    else c.loi = (m && m.cau) || t('goi_ban_diem_loi', 'Chưa thực hiện được. Quý khách vui lòng thử lại hoặc báo nhân viên.');
+    /* Mất mạng giữa chừng: máy chủ có thể đã trừ, đọc lại trước khi cho bấm tiếp. */
+    if (!m) { const loi = c.loi; await napUd(); c.loi = loi; }
+    await hoiTrangThai(true);
+    if (G.tra.mo) await napCk();
+    c.dangGui = false;
+    return m;
+  }
+  /* Mở từ Đơn của bàn hoặc từ Thanh toán; đóng thì về đúng chỗ vừa mở. */
   function moUd() {
-    if (cheDo.value !== 'goi' || !G.don.length) return false;
-    G.moDon = false;
+    if (cheDo.value !== 'goi') return false;
     const c = G.ud;
+    c.ve = G.tra.mo ? 'tra' : 'don';
+    G.moDon = false; if (G.tra.mo) dongTra();
     c.mo = true; c.loi = ''; c.bao = ''; c.ma = '';
     void napUd();
     return true;
   }
-  /* Đóng thì về lại màn Đơn của bàn, nơi khách mở ưu đãi. */
-  function dongUd() { G.ud.mo = false; G.moDon = true; }
+  function dongUd() { G.ud.mo = false; if (G.ud.ve === 'tra') moTra({giuUd: true}); else G.moDon = true; }
   async function guiMaUd(kenh) {
     const c = G.ud;
     if (c.dangGui) return null;
@@ -956,8 +1185,9 @@ export function taoGoiBan(moiTruong, S) {
       return m;
     }
     c.hienTai = m.chon || null;
-    c.mo = false; G.moDon = true;
-    toast(t('goi_ban_ud_da_ap', 'Đã trừ ưu đãi vào hoá đơn của bàn.'));
+    dongUd();
+    G.diem.lan++; G.diem.the = m.diem || null; G.diem.loi = '';
+    toast(Number(m.tra_diem) > 0 ? t('goi_ban_ud_da_ap_diem', 'Đã trừ ưu đãi. Phần điểm vượt mức đã trả lại tài khoản của quý khách.') : t('goi_ban_ud_da_ap', 'Đã trừ ưu đãi vào hoá đơn của bàn.'));
     await hoiTrangThai(true);
     return m;
   }
@@ -970,7 +1200,7 @@ export function taoGoiBan(moiTruong, S) {
     c.dangGui = false;
     if (!m || !m.ok) { c.loi = (m && m.cau) || t('goi_ban_ud_chua_bo', 'Chưa bỏ được ưu đãi. Quý khách thử lại.'); return m; }
     c.hienTai = null; c.chon = '';
-    c.mo = false; G.moDon = true;
+    dongUd();
     await hoiTrangThai(true);
     return m;
   }
@@ -1022,9 +1252,10 @@ export function taoGoiBan(moiTruong, S) {
     G.gy.dangHoi = false;
   }
   const goiYQuayHien = computed(() => {
-    if (cheDo.value !== 'giao' || !G.gio.length || !G.gy.cfg) return {loai: '', ds: []};
-    const r = goiYQuay(G.gio.map(x => ({ma: x.ma, loai: x.loai})), monGiaoCuaQuay(quayCua()), G.gy.cfg);
-    return {loai: r.loai, ds: monBay(r.ds, G.gio.map(x => x.ma), Number(G.gy.cfg.toi_da) || 4)};
+    if (!coGio() || !G.gio.length || !G.gy.cfg) return {loai: '', ds: []};
+    const r = goiYQuay(G.gio.map(x => ({ma: x.ma, loai: x.loai})), cheDo.value === 'giao' ? monGiaoCuaQuay(quayCua()) : monBanCuaQuay(quayCua()), G.gy.cfg);
+    return {loai: r.loai, ds: monBay(r.ds, G.gio.map(x => x.ma), Number(G.gy.cfg.toi_da) || 4)
+      .map(u => (u.bt && u.bt.nhiet ? {...u, ten: u.m.ten + ', ' + nhanNhiet(u.bt.nhiet), anh: u.bt.anh || u.anh} : u)).map(u => ({...u, nhe: anhNhe(u.anh)}))};
   });
   const thanhMienPhiQuay = computed(() => (cheDo.value === 'giao' && G.gy.cfg && G.gio.length
     ? thanhMienPhi(tienTinhMienPhi(), G.gy.cfg.mien_phi_tu, !G.web.tuLay, !!Number(G.gy.cfg.thanh_mien_phi)) : null));
@@ -1034,9 +1265,14 @@ export function taoGoiBan(moiTruong, S) {
     return g && g.tien_hang !== undefined ? Math.max(0, (Number(g.tien_hang) || 0) - (Number(g.giam) || 0)) : tong.value;
   }
   function themGoiYQuay(u) {
-    /* Bấm + là thêm NGAY một cái, đúng size của cặp đã duyệt, tuỳ chọn mặc định. */
-    if (!u || !u.m || !coGio() || cheDo.value !== 'giao') return false;
-    if (conThem(u.m) <= 0) { toast(t('goi_ban_het_con', 'Món này trên tủ chỉ còn {so}.', {so: Number(u.m.con) || 0})); return false; }
+    /* Bánh và món không có gì để chọn thì thêm NGAY một cái. Ly nước có đá, đường, topping
+       thì mở bảng chọn ở đúng size của cặp đã duyệt (anh Việt 31/12/2026). */
+    if (!u || !u.m || !coGio()) return false;
+    if (conThem(u.m, u.bt) <= 0) { baoHetCon(u.m); return false; }
+    if (u.m.loai === 'nuoc' && (tcCho(u.m, u.bt).length || toppingCho(u.m, u.bt).length)) {
+      moBangChon(u.m, u.bt); G.chon.goiY = u.ma;
+      return 'chon';
+    }
     them(u.m, {}, {bt: u.bt, sl: 1});
     if (!G.gy.da.includes(u.ma)) G.gy.da.push(u.ma);
     return true;
@@ -1094,42 +1330,50 @@ export function taoGoiBan(moiTruong, S) {
   });
   /* Mở giỏ, đổi món, đổi số lượng ở chế độ giao: hỏi lại tổng của máy chủ. */
   if (typeof watch === 'function') {
-    watch(() => G.moGio, v => { if (v && cheDo.value === 'giao') { void xemGiaWeb(true); void napGoiYQuay(); } });
+    watch(() => G.moGio, v => { if (!v) return; if (cheDo.value === 'giao') void xemGiaWeb(true); if (coGio()) void napGoiYQuay(); });
     watch(() => G.gio.map(x => x.khoa + ':' + x.sl).join(','), () => { if (G.moGio && cheDo.value === 'giao') xemGiaWeb(); });
   }
   let luotDat = null;
   /* v727: gõ mã số thuế thì tra tên, địa chỉ công ty (cùng hàm máy chủ với trang Đặt bánh,
      vagabond.api.tra_mst). Lượt tra cũ về muộn sau khi khách đã gõ mã khác thì bỏ. */
-  let mstHenWeb = null, luotMstWeb = 0;
-  function traMstWeb() {
-    const w = G.web;
+  const mstTra = {hen: null, luot: 0}, mstWeb = {hen: null, luot: 0};
+  const traMstWeb = () => traMst(G.web, mstWeb);
+  const traMstBan = () => { suaHd(); G.tra.vat.tay = false; G.tra.vat.cty = ''; G.tra.vat.dcCty = ''; return traMst(G.tra.vat, mstTra); };
+  function traMst(w, o) {
     const raw = String(w.mst || '').replace(/[^0-9]/g, '');
     if (raw !== w.mst) w.mst = raw;
-    huyHen(mstHenWeb);
-    const luot = ++luotMstWeb;
+    huyHen(o.hen);
+    const luot = ++o.luot;
     if (raw.length !== 10 && raw.length !== 12 && raw.length !== 13) {
-      w.mstLoai = raw ? 'do' : '';
-      w.mstBao = raw ? t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.') : '';
+      w.mstLoai = T.soMst(raw) ? 'do' : '';
+      w.mstBao = T.soMst(raw) ? t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.') : '';
       return null;
     }
     w.mstLoai = ''; w.mstBao = t('dat_banh_6566710b9', 'Đang tra mã số thuế...');
     return new Promise(xong => {
-      mstHenWeb = hen(async () => {
+      o.hen = hen(async () => {
         let d = null;
         try { d = await doc('vagabond.api.tra_mst', {mst: raw}); } catch (e) { d = null; }
-        if (luot !== luotMstWeb) return xong(null);
+        if (luot !== o.luot) return xong(null);
         if (d && d.ok && d.ten) {
           w.cty = d.ten; w.dcCty = d.dia_chi || '';
-          w.mstLoai = 'ok'; w.mstBao = t('dat_banh_0f9188544', 'Đã tìm thấy') + ' ' + d.ten + '.';
+          /* Codex PR #1452: tên bị cổng thuế cắt, hay thiếu địa chỉ, thì máy chủ không nhận. Mở ô cho khách sửa và nói rõ thiếu gì. */
+          if (d.nghi_thieu) {
+            w.mstLoai = 'do'; w.tay = true; w.mstBao = t('dat_banh_d329d680f', 'Tên công ty tra về bị thiếu.') + ' ' + t('dat_banh_e929e0d93', 'Cổng thuế chỉ trả về "{gia_tri_a}". Quý khách xem giấy phép kinh doanh rồi gõ đủ tên vào ô Tên công ty.', {gia_tri_a: d.ten});
+          } else if (!w.dcCty) {
+            w.mstLoai = ''; w.tay = true; w.mstBao = t('goi_ban_mst_thieu_dc', 'Đã tìm thấy {ten} nhưng chưa có địa chỉ. Quý khách điền địa chỉ trên hoá đơn.', {ten: d.ten});
+          } else {
+            w.mstLoai = 'ok'; w.mstBao = t('dat_banh_0f9188544', 'Đã tìm thấy') + ' ' + d.ten + '.';
+          }
         } else {
-          w.mstLoai = ''; w.mstBao = t('dat_banh_179f87055', 'Không tra được mã số thuế này. Quý khách điền tay tên và địa chỉ công ty, kế toán sẽ kiểm tra lại.');
+          w.mstLoai = ''; w.tay = true; w.mstBao = t('dat_banh_179f87055', 'Không tra được mã số thuế này. Quý khách điền tay tên và địa chỉ công ty, kế toán sẽ kiểm tra lại.');
         }
         xong(d);
       }, 600);
     });
   }
   /* Khối hoá đơn gửi máy chủ: không tích thì null (máy chủ kiểm lại bằng don_quay.doc_hoa_don). */
-  const hoaDonWeb = () => (G.web.vat ? {tax_code: String(G.web.mst || '').replace(/[^0-9]/g, ''), name: String(G.web.cty || '').trim(),
+  const hoaDonWeb = () => (G.web.vat ? {tax_code: T.soMst(G.web.mst), name: String(G.web.cty || '').trim(),
     address: String(G.web.dcCty || '').trim(), email: String(G.web.mailCty || '').trim()} : null);
 
   function datWeb() {
@@ -1144,9 +1388,10 @@ export function taoGoiBan(moiTruong, S) {
     if (String(w.sdt || '').replace(/\D/g, '').length < 9) { w.loi = t('dat_banh_971b60e8f', 'Số điện thoại chưa đúng'); return null; }
     if (!w.tuLay && String(w.diaChi || '').trim().length < 8) { w.loi = t('dat_banh_147c2c4a9', 'Quý khách điền địa chỉ giao'); return null; }
     if (w.vat) {
-      const so = String(w.mst || '').replace(/[^0-9]/g, '').length;
-      if (so !== 10 && so !== 12 && so !== 13) { w.loi = t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'); return null; }
-      if (!String(w.cty || '').trim()) { w.loi = t('web_giao_thieu_cty', 'Quý khách điền tên công ty để xuất hoá đơn.'); return null; }
+      const thieu = T.thieuHoaDon(w.mst, w.cty, w.dcCty);
+      if (thieu === 'mst') { w.loi = t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'); return null; }
+      if (thieu === 'ten') { w.loi = t('web_giao_thieu_cty', 'Quý khách điền tên công ty để xuất hoá đơn.'); return null; }
+      if (thieu === 'dia_chi') { w.loi = t('web_giao_thieu_dc_cty', 'Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.'); return null; }
     }
     if (!w.dongY) { w.loi = t('dat_banh_ea9153cee', 'Quý khách chọn ô đồng ý ngay trên nút gửi.'); return null; }
     if (!w.gia) await xemGiaWeb(true);
@@ -1169,10 +1414,11 @@ export function taoGoiBan(moiTruong, S) {
     return m;
   }
 
-  return {G, cheDo, nhanBan, soMon, tong, barMo, quayCua, toppingQuay, macDinh, kiemLink, conThem, daChon, coBangChon, bamThem, moBangChon, chonBienThe,
-    xemGiaWeb, goiYDiaChiWeb, chonGoiYWeb, tongWeb, datWeb, traMstWeb, hoaDonWeb, goiYQuayHien, thanhMienPhiQuay, themGoiYQuay, napGoiYQuay,
-    chonTc, chonTp, doiSlChon, giaChon, tongChon, xongChon, them, doiSl, kiemGt, goiMon, hoiTrangThai, cauDon, chuTuyChon,
-    moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra,
+  return {G, cheDo, nhanBan, soMon, tong, barMo, quayCua, toppingQuay, macDinh, kiemLink, conThem, daChon, coBangChon, bamThem, moBangChon, xemMon, slCua, bot, nhanNhiet, nhanBienThe, chonBienThe,
+    xemGiaWeb, goiYDiaChiWeb, chonGoiYWeb, tongWeb, datWeb, traMstWeb, hoaDonWeb, goiYQuayHien, anhNhe, thanhMienPhiQuay, themGoiYQuay, napGoiYQuay,
+    chonTc, chonTp, chonGhiChu, ghiChuBan, doiSlChon, giaChon, tongChon, xongChon, them, doiSl, kiemGt, goiMon, hoiTrangThai, cauDon, chuTuyChon,
+    moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra, traKhac, luuHd, suaHd, doiVat, traMstBan,
     chonCach, napCk, hoiCk, chepCk, moApp,
-    moUd, dongUd, napUd, ganTv, guiMaUd, suaSoUd, xacThucUd, dungUd, boUd, udHienTai};
+    vaoWifi, chepWifi, mayWifi,
+    moUd, dongUd, napUd, ganTv, guiMaUd, suaSoUd, xacThucUd, dungUd, boUd, doiDiem, udHienTai};
 }

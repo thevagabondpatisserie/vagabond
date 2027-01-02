@@ -587,7 +587,9 @@ def _dung_phieu(ngay, ds_ycsx, cong_ty):
 			"material_request_date": frappe.db.get_value(
 				"Material Request", ten, "transaction_date"),
 		})
-	doc.get_items()
+	_nap_dong_yc(doc)
+	# v1133: một mã đã ngừng trên phiếu yêu cầu cũ làm hỏng cả phiếu kế hoạch (sau khi gộp mã sỉ).
+	doc.flags.vgb_ma_ngung = _sua_ma_ngung(doc)
 	# Ngày bắt đầu dự kiến của từng dòng là ngày bếp làm, không phải hôm nay.
 	for d in doc.po_items:
 		d.planned_start_date = getdate(ngay)
@@ -598,6 +600,103 @@ def _dung_phieu(ngay, ds_ycsx, cong_ty):
 	# Mot dong thua o day la ca phieu khong luu duoc.
 	doc.set("prod_plan_references", [])
 	return doc
+
+
+def _nap_dong_yc(doc):
+	"""`get_items()` của ERPNext, chịu được mã đã ngừng trên phiếu yêu cầu cũ.
+
+	add_items hỏi chi tiết món bằng get_item_details(throw=False); mã đã tắt thì hàm đó trả dict rỗng
+	thường, dòng phiếu yêu cầu không có mô tả là nổ AttributeError trước cả khi lưu (bench v1133). Bọc
+	thành frappe._dict để dòng đó vẫn vào bảng với đơn vị tính trống, rồi _sua_ma_ngung xử lý."""
+	from erpnext.manufacturing.doctype.production_plan import production_plan as pp
+
+	goc = pp.get_item_details
+
+	def chi_tiet(*a, **k):
+		return frappe._dict(goc(*a, **k) or {})
+	pp.get_item_details = chi_tiet
+	try:
+		doc.get_items()
+	finally:
+		pp.get_item_details = goc
+
+
+def chon_ma_thay(ma_ngung, anh_xa, mon_moi):
+	"""Mã đã ngừng trên phiếu yêu cầu cũ thì làm gì. Phép thuần.
+
+	`anh_xa`: {mã cũ: mã thay} (Anh Xa Ma Si đang áp dụng, như đơn Pancake về hoá đơn);
+	`mon_moi`: {mã: {"stock_uom", "bom", "description"}} của mã đang dùng, có công thức chạy.
+	Trả {mã ngừng: (mã thay hoặc None, câu lý do)}: có mã thay dùng được thì đổi dòng sang mã thay
+	(cùng công thức, chỉ đổi mã: anh Việt chốt 17/12 bánh sỉ chung công thức bánh lẻ), không thì bỏ RIÊNG
+	dòng đó, các dòng khác của phiếu vẫn lập được.
+	"""
+	ra = {}
+	for ma in sorted(ma_ngung):
+		moi = anh_xa.get(ma)
+		if moi and moi != ma and (mon_moi.get(moi) or {}).get("stock_uom") and (mon_moi.get(moi) or {}).get("bom"):
+			ra[ma] = (moi, "%s đã gộp vào %s" % (ma, moi))
+		elif moi and moi != ma:
+			ra[ma] = (None, "%s đã gộp vào %s nhưng %s chưa có công thức chạy" % (ma, moi, moi))
+		else:
+			ra[ma] = (None, "%s đã ngừng dùng, không có mã thay" % ma)
+	return ra
+
+
+def _sua_ma_ngung(doc):
+	"""Dòng thành phẩm mang mã đã ngừng (ERPNext để trống đơn vị tính, công thức: lưu phiếu là hỏng cả phiếu).
+
+	Đổi sang mã thay theo Anh Xa Ma Si, giữ nguyên tham chiếu dòng phiếu yêu cầu (lệnh sản xuất ra từ dòng
+	này vẫn trừ đúng phần còn phải làm của dòng phiếu đó); không có mã thay thì bỏ riêng dòng. Trả
+	{"doi": [câu], "bo": [câu]} để ghi lên phiếu và câu trả lời. Không sửa phiếu yêu cầu cũ."""
+	ma = sorted({d.item_code for d in (doc.po_items or []) if d.item_code})
+	if not ma:
+		return {"doi": [], "bo": []}
+	ngung = set(frappe.get_all("Item", filters={"name": ["in", ma], "disabled": 1}, pluck="name"))
+	ngung |= {d.item_code for d in doc.po_items if d.item_code and not d.get("stock_uom")}
+	if not ngung:
+		return {"doi": [], "bo": []}
+	from vagabond.vagabond.doctype.anh_xa_ma_si.anh_xa_ma_si import bang_anh_xa
+
+	anh_xa = {k: v for k, v in bang_anh_xa().items() if k in ngung}
+	mon_moi = {}
+	for m in frappe.get_all("Item", filters={"name": ["in", sorted(set(anh_xa.values())) or ["__khong__"]],
+			"disabled": 0}, fields=["name", "stock_uom", "description", "default_bom"]):
+		bom = m.default_bom if m.default_bom and frappe.db.get_value(
+			"BOM", {"name": m.default_bom, "is_active": 1, "docstatus": 1}, "name") else frappe.db.get_value(
+			"BOM", {"item": m.name, "is_active": 1, "is_default": 1, "docstatus": 1}, "name")
+		mon_moi[m.name] = {"stock_uom": m.stock_uom, "bom": bom, "description": m.description}
+	quyet = chon_ma_thay(ngung, anh_xa, mon_moi)
+	ghi, giu = {"doi": [], "bo": []}, []
+	for d in doc.po_items:
+		if d.item_code not in quyet:
+			giu.append(d)
+			continue
+		moi, ly_do = quyet[d.item_code]
+		cau = "%s (phiếu %s)" % (ly_do, d.get("material_request") or "?")
+		if moi:
+			m = mon_moi[moi]
+			d.item_code, d.stock_uom, d.bom_no = moi, m["stock_uom"], m["bom"]
+			d.description = m["description"] or d.description
+			giu.append(d)
+			ghi["doi"].append(cau)
+		else:
+			ghi["bo"].append(cau)
+	for i, d in enumerate(giu, 1):
+		d.idx = i
+	doc.set("po_items", giu)
+	return ghi
+
+
+def cau_ma_ngung(ghi):
+	"""Câu báo cho bếp và cho người bấm: dòng nào đổi mã, dòng nào bỏ. Phép thuần."""
+	ghi = ghi or {}
+	phan = []
+	if ghi.get("doi"):
+		phan.append("Đổi %d dòng mã cũ sang mã đang dùng: %s." % (len(ghi["doi"]), "; ".join(ghi["doi"])))
+	if ghi.get("bo"):
+		phan.append("Bỏ %d dòng mã đã ngừng, cửa hàng đặt lại bằng mã đang dùng nếu vẫn cần: %s."
+			% (len(ghi["bo"]), "; ".join(ghi["bo"])))
+	return " ".join(phan)
 
 
 def _nap_nvl(doc):
@@ -645,6 +744,7 @@ def lap(ngay=None, chay_that=0, gom_qua_han=1):
 
 	doc = _dung_phieu(ngay, ds, cong_ty)
 	_nap_nvl(doc)
+	ma_ngung = cau_ma_ngung(doc.flags.get("vgb_ma_ngung"))
 	ke = {
 		"ngay": str(ngay), "so_ycsx": len({d.name for d in ds}),
 		"so_tp": len(doc.po_items or []),
@@ -652,12 +752,15 @@ def lap(ngay=None, chay_that=0, gom_qua_han=1):
 		"so_nvl": len(doc.mr_items or []),
 		"qua_han": cint(doc.vgb_qua_han),
 		"chay_that": chay_that,
+		"ma_ngung": ma_ngung,
 	}
 	if not chay_that:
 		ke["ok"] = 0
 		ke["ghi_chu"] = ("Chạy thử, chưa ghi gì. Sẽ lập phiếu cho ngày %s: "
 			"%d thành phẩm, %d bán thành phẩm, %d nguyên liệu."
 			% (ngay.strftime("%d/%m/%Y"), ke["so_tp"], ke["so_btp"], ke["so_nvl"]))
+		if ma_ngung:
+			ke["ghi_chu"] += " " + ma_ngung
 		return ke
 
 	if not doc.po_items:
@@ -665,17 +768,23 @@ def lap(ngay=None, chay_that=0, gom_qua_han=1):
 		ke["ghi_chu"] = ("Các phiếu yêu cầu ngày %s không có mã nào đang có "
 			"công thức chạy, nên chưa lập được kế hoạch. Kiểm lại công thức "
 			"của các mã đó." % ngay.strftime("%d/%m/%Y"))
+		if ma_ngung:
+			ke["ghi_chu"] += " " + ma_ngung
 		return ke
 
 	doc.vgb_tu_dong = cint(frappe.flags.get("vgb_ke_hoach_tu_dong") or 0)
 	doc.flags.ignore_permissions = True
 	doc.insert()
+	if ma_ngung:
+		doc.add_comment("Comment", ma_ngung)
 	frappe.db.commit()
 	ke["ok"] = 1
 	ke["ten"] = doc.name
 	ke["ghi_chu"] = ("Đã lập phiếu %s cho ngày %s ở dạng NHÁP. Bếp đọc xong "
 		"bấm Chốt kế hoạch thì mới tạo được lệnh sản xuất."
 		% (doc.name, ngay.strftime("%d/%m/%Y")))
+	if ma_ngung:
+		ke["ghi_chu"] += " " + ma_ngung
 	return ke
 
 
@@ -1459,7 +1568,8 @@ def xin_chuyen_nvl(ten, bep=None, gui=None, may=0):
 	Tính lại lúc bấm, theo phần bánh CHƯA làm và tồn thật ở kho bếp, nên không phụ thuộc bảng
 	nguyên liệu chép lúc lập phiếu. Trừ phần đã có phiếu xin đang chờ: bấm hai lần không ra hai
 	phiếu. Một món máy không tính được (đã ngừng dùng, chưa khai bếp...) thì để riêng và nêu tên,
-	các món còn lại vẫn đi (v1026).
+	các món còn lại vẫn đi (v1026). Phiếu chỉ xin phần Kho tổng đang có (anh Việt 26/12/2026); phần
+	Kho tổng cũng hết thì 06:00 vào Gom yêu cầu mua (viec_tu_dong.lam_ycmh_tu_dong).
 
 	`gui` giữ trong chữ ký cho app cũ còn trong bộ đệm: phiếu luôn được gửi để kho thấy ngay.
 	`may`: phiếu do lịch tự động gửi, mang dấu Máy soạn."""
@@ -1473,10 +1583,11 @@ def xin_chuyen_nvl(ten, bep=None, gui=None, may=0):
 	bep = (bep or "").strip().lower()
 	if bep:
 		can = [d for d in can if d["bep"] == bep]
-	r = ksx.gui_xin_kho_tong(can, "kế hoạch %s" % ten, may=may)
+	r = ksx.gui_xin_kho_tong(can, "kế hoạch %s" % ten, may=may, chi_con_hang=1)
 	rieng += nlk.bi_chan(r["hong"])
 	cau = [r["ghi_chu"]] + ["Để riêng %s" % c for c in nlk.cau_rieng(rieng, ten_mon)]
-	return {"ok": 1 if r["phieu"] else 0, "phieu": r["phieu"], "rieng": nlk.cau_rieng(rieng, ten_mon), "ghi_chu": " ".join(cau)}
+	return {"ok": 1 if r["phieu"] else 0, "phieu": r["phieu"], "rieng": nlk.cau_rieng(rieng, ten_mon),
+		"het": ksx.cau_het(r.get("het")), "ghi_chu": " ".join(c for c in cau if c)}
 
 
 @frappe.whitelist()

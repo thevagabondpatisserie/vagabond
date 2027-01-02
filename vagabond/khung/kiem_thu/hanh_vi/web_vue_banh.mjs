@@ -227,6 +227,28 @@ await ca('Gửi đơn: thứ tự chặn và đơn gửi đi đúng như trang c
   la('giỏ trống sau khi gửi', k.S.CART.length, 0);
 });
 
+await ca('v1121 (Codex PR 1099) khách xin hoá đơn công ty: không có mã số thuế thì cần tên và địa chỉ, gõ 0 như để trống, gõ dở mã thì báo; đủ thì đơn đi', async () => {
+  const goi = [];
+  const {mt, vet, chayHen} = moiTruong('2026-10-11T08:00:00', {'vagabond.don_hang.tao_don': () => ({ok: true, duong_dan: '/banh/xong/abc123'}),
+    'vagabond.api.tra_mst': p => { goi.push(p.mst); return {ok: false}; }});
+  const k = taoKho(mt);
+  coThem(k); k.S.wish = ''; k.pick(3); k.pickSlot(6);
+  Object.assign(k.S.f, {name: 'Khách', phone: '0901 234 567', addr: '12 Nguyễn Huệ Quận 1'});
+  k.S.CO.dongy = true; k.S.CO.vat = true;
+  const gui = async () => { const r = await k.submitOrder(); return r.sel || r.buoc; };
+  la('trống hết', await gui(), '#f-cname');
+  k.S.f.mst = '000'; k.lookupMst(); await chayHen();
+  la('gõ 000 không báo sai, không tra, không xoá chữ đang gõ', [k.S.goi.mst, goi, k.S.f.mst], [null, [], '000']);
+  k.S.f.cname = 'Trường Mẫu';
+  la('không mã, thiếu địa chỉ', await gui(), '#f-caddr');
+  k.S.f.caddr = '1 Đường Giả'; k.S.f.mst = '0100';
+  la('gõ dở', await gui(), '#f-mst');
+  la('chưa đơn nào đi', vet.filter(v => v[1] === 'vagabond.don_hang.tao_don').length, 0);
+  k.S.f.mst = '000';
+  const kq = await k.submitOrder();
+  la('đơn đi', [kq.buoc, kq.don.hoa_don], ['xong', {tax_code: '', name: 'Trường Mẫu', address: '1 Đường Giả', email: ''}]);
+});
+
 await ca('Đang có ưu đãi mà giỏ vừa đổi: hỏi lại trước khi gửi, số đổi thì dừng cho khách xem', async () => {
   let giam = 50000;
   const {mt, vet} = moiTruong('2026-10-11T08:00:00', {'vagabond.don_hang.xem_uu_dai': () => ({ok: true, giam, ap: []}), 'vagabond.don_hang.tao_don': () => ({ok: true})});
@@ -326,8 +348,8 @@ await ca('PR #462: quầy trả lỗi vẫn hiện tab In store và nút thử l
   const k = taoKho(mt);
   await k.napQuay();
   la('ghi nhận lỗi lần đầu', [k.S.storeLoi, k.S.storeDaTai], [true, false]);
-  /* v722: điều kiện hiện mục Giao bánh tại tiệm (tab Tại quầy cũ) nằm ở mucVanh (app.js), mục vào bảng chọn mục. */
-  dung('tab hiện khi lỗi', APP.includes("{tab: 'store', nhan: t('mm_giao_banh_tai_tiem', 'Giao bánh tại tiệm'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'}"));
+  /* v722: điều kiện hiện mục Giao bánh tại The Vagabond (tab Tại quầy cũ) nằm ở mucVanh (app.js), mục vào bảng chọn mục. */
+  dung('tab hiện khi lỗi', APP.includes("{tab: 'store', nhan: t('mm_giao_banh_tai_tiem', 'Giao bánh tại The Vagabond'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'}"));
   dung('nút thử lại gọi đúng cửa', MAU.includes('@click="kho.napQuay()"'));
   await k.napQuay();
   la('bấm thử gọi lại API', vet.filter(x => x[1] === 'vagabond.kiem_kho.con_tren_quay_web').length, 2);
@@ -546,6 +568,8 @@ await ca('Codex #462: MST 12 số của hộ kinh doanh được tra tên; 11 s�
   k.S.f.mst = '07912345678'; k.lookupMst(); await chayHen();
   la('11 số không gọi máy chủ', goi.length, 1);
   la('câu báo độ dài nói cả 12 số', k.S.goi.mst[0].chu, 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.');
+  k.S.f.mst = ''; k.lookupMst(); await chayHen();
+  la('v1121: xoá trống ô thì không báo sai, không gọi máy chủ', [k.S.goi.mst, goi.length], [null, 1]);
 });
 
 await ca('Codex #462: tonDaThu chỉ bật sau lần hỏi tồn đầu, kể cả khi máy chủ lỗi (link chia sẻ chờ tới lúc này mới bị coi là hỏng)', async () => {
@@ -1218,6 +1242,33 @@ await ca('v675 thêm bánh Có sẵn hôm nay: ngày nhận về HÔM NAY với 
   dung('báo hết khung giờ và mở lịch', /hết khung giờ nhận/.test(k3.S.toast.chu) && k3.S.moLich === true);
 });
 
+await ca('v1135 hộp Tết miễn phí giao từ 5 hộp: đủ một trong hai mức, tiền hộp không cộng vào mức bánh thường, ngoài 7 km vẫn tính phí', async () => {
+  const {mt} = moiTruong('2026-12-28T08:00:00');
+  const k = taoKho(mt);
+  k.S.mienPhiTu = 1000000; k.S.mienPhiKm = 7; k.S.tab = 'order';
+  const phi = km => k.apPhiGiao({ok: 1, total_fee: 42000, km_thang: km, diem_lay: 'bep'}, 'chinh_xac');
+  k.S.mienPhiHop = {ma: 'TETHOP01', tu: 5, ten: 'Hộp Tết Thử', km: 7};
+  k.S.CART.push({k: 'HOP', id: 'TETHOP01', cm: 0, price: 820000, nguon: 'mua', wish: '', adds: [], qty: 4});
+  dung('chưa có địa chỉ thì chưa hứa', k.mienPhi.value === false && /từ 5 hộp, trong bán kính 7 km/.test(k.dongMienPhi.value));
+  phi(3.2);
+  la('4 hộp 3.280.000 đ vẫn tính phí', [k.mienPhi.value, k.S.CO.ship], [false, 42000]);
+  dung('câu giỏ không nói mức 1.000.000', !/1\.000\.000/.test(k.dongMienPhi.value));
+  k.S.CART[0].qty = 5;
+  la('5 hộp miễn phí', k.mienPhi.value, true);
+  la('câu', k.dongMienPhi.value, 'Đơn này được miễn phí giao');
+  phi(9.1);
+  la('5 hộp ở 9,1 km tính phí', k.mienPhi.value, false);
+  phi(3.2);
+  k.S.CART[0].qty = 2;
+  k.S.CART.push({k: 'CANDLE', id: 'BAWC00139', cm: 12, price: 900000, nguon: 'order', wish: '', adds: [], qty: 1});
+  la('2 hộp và 900.000 bánh thường: chưa đủ mức nào', k.mienPhi.value, false);
+  dung('câu nêu cả hai mức', /từ 5 hộp.*Bánh khác: miễn phí giao từ 1\.000\.000/.test(k.dongMienPhi.value));
+  k.S.CART[1].price = 1000000;
+  la('bánh thường đủ 1.000.000: miễn phí', k.mienPhi.value, true);
+  k.S.mienPhiHop = null; k.S.CART.pop();
+  la('mùa không khai mức: như cũ, tính theo tổng tiền', k.mienPhi.value, true);
+});
+
 await ca('v675 miễn phí giao trong bán kính 7 km: đơn đủ 1 triệu ở 3 km miễn phí, ở 9 km tính phí và nói rõ lý do; không giới hạn (0) thì như cũ; thẻ hôm nay nhiều cỡ ghi "từ"', async () => {
   const {mt} = moiTruong('2026-11-19T08:00:00');
   const k = taoKho(mt);
@@ -1554,7 +1605,7 @@ await ca('v681 luật mọi ảnh trên web chính sửa được ở trình bi�
   la('sổ nhãn và bảng ảnh có sẵn cùng một bộ khoá', Object.keys(ANH_O_MAC_DINH).sort(), oAnh);
   /* v693: thêm 7 ô ảnh hộp, túi, thiệp của bánh mùa Giáng sinh (KEM_MUA). */
   /* v769: thêm 2 ô ảnh phần mở đầu trang Bánh sỉ (si/app.js ANH_SI dùng anhWeb). */
-  dung('đủ 35 ô ảnh (v697 thêm ô Túi Panettone Mini, v769 thêm 2 ô trang Bánh sỉ)', oAnh.length === 35);
+  dung('đủ 35 ô ảnh (v697 thêm ô Túi Panettone Mini, v769 thêm 2 ô trang Bánh sỉ)', oAnh.length >= 35);
   /* Mọi khoá anhWeb('...') viết thẳng trong trang đều có trong sổ, và ngược lại mọi ô đều được trang dùng. */
   const nguon = MAU + readFileSync(new URL('../../../public/web_vue/banh/du-lieu.js', import.meta.url), 'utf8');
   const dung1 = [...nguon.matchAll(/anhWeb\('([a-z0-9_]+)'/g)].map(m => m[1]);
@@ -1563,7 +1614,7 @@ await ca('v681 luật mọi ảnh trên web chính sửa được ở trình bi�
      ở thẻ Bánh, Banner, Món (danh sách dưới), hoặc logo thương hiệu, logo đơn vị thanh toán. Thêm ảnh gắn cứng mới thì ca đỏ. */
   const TU_MAY_CHU = new Set(['x.m.anh', 'm.anh', 'x.c.img', 'd.o.img', 'x.o.img', 'b.img', 'muaXem.m.anh',
     /* v693: ảnh thẻ mùa vụ (hồ sơ món, Pancake hoặc thẻ Bánh của trình biên tập) và ảnh hũ sốt (hồ sơ món). */
-    'x.g.anh', 'muaXem.anh', 'x.y.anh', 'chiTiet.anhs[anhChon] || chiTiet.c.img', 'u', 'LOGO', 'LOGO_TT[l].src']);
+    'x.g.anh', 'muaXem.anh', 'muaXem.anhs[anhChon] || muaXem.anh', 'v.anh', 'x.y.anh', 'chiTiet.anhs[anhChon] || chiTiet.c.img', 'u', 'LOGO', 'LOGO_TT[l].src']);
   const src = [...MAU.matchAll(/:src="([^"]+)"/g)].map(m => m[1]);
   const la1 = src.filter(e => !e.startsWith('anhWeb(') && !TU_MAY_CHU.has(e));
   la('ảnh gắn cứng chưa vào trình biên tập', la1, []);

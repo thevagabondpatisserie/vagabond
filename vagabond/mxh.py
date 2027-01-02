@@ -98,16 +98,21 @@ class LoiDang(Exception):
 		self.ma = ma
 
 
+def ma_loi_meta(tra):
+	"""THUẦN: mã lỗi số trong phần error của Meta, không có thì None."""
+	loi = (tra or {}).get("error") if isinstance(tra, dict) else None
+	try:
+		return int(loi.get("code")) if isinstance(loi, dict) else None
+	except (TypeError, ValueError):
+		return None
+
+
 def loi_de_hieu(ten_kenh, tra):
 	"""THUẦN: câu lỗi tiếng Việt nói việc cần làm, từ phần error Meta trả về."""
 	loi = (tra or {}).get("error") if isinstance(tra, dict) else None
 	if not isinstance(loi, dict):
 		return "%s chưa nhận bài. Thử lại sau ít phút, vẫn lỗi thì đăng tay." % ten_kenh
-	ma = loi.get("code")
-	try:
-		ma = int(ma)
-	except (TypeError, ValueError):
-		ma = None
+	ma = ma_loi_meta(tra)
 	if ma in LOI_TOKEN:
 		return "Token %s hết hạn hoặc bị thu hồi. Quản trị hệ thống tạo token mới ở Cài đặt lõi và API, mục Đăng bài mạng xã hội." % ten_kenh
 	if ma in LOI_QUYEN:
@@ -317,13 +322,14 @@ GG_THONG_TIN = "https://mybusinessbusinessinformation.googleapis.com/v1"
 # được phép" khai trong ứng dụng OAuth ở Google Cloud (dự án Vagabond ERP).
 GG_VE = "https://app.thevagabondpatisserie.com/api/method/vagabond.mxh.gg_ket_noi_xong"
 GG_MAN_VE = "/bep/bai-dang-mang-xa-hoi"
-GG_LINK_DAT = "https://thevagabondpatisserie.com/banh"
+GG_NOI_VE = {"danh_gia": "/bep/danh-gia-google"}
+GG_LINK_DAT = "https://thevagabondpatisserie.com/"
 GG_CHO_TIEM = "tran cao van"
 GG_SONG_TOKEN_GIAY = 3000
 GG_SONG_TRANG_THAI_GIAY = 600
 # Số điện thoại Việt Nam: Google gỡ bài Google Posts có số điện thoại trong chữ.
 RE_SDT = re.compile(r"(?<!\d)(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){7,9}(?!\d)")
-CAU_NOI_LAI_GG = "Kết nối Google đã hết hiệu lực. Quản trị hệ thống mở Bài đăng, Kết nối kênh, bấm Kết nối Google lại."
+CAU_NOI_LAI_GG = "Kết nối Google đã hết hiệu lực. Quản trị hệ thống mở Bài đăng, Kết nối kênh hoặc Đánh giá Google, bấm Kết nối Google lại."
 
 
 def co_so_dien_thoai(chu):
@@ -447,9 +453,10 @@ def _khoa(c, o):
 		return ""
 
 
-def _goi(phuong_thuc, url, tok, data=None, files=None, params=None, cong_bo=False, ten_kenh="Meta"):
+def _goi(phuong_thuc, url, tok, data=None, files=None, params=None, cong_bo=False, ten_kenh="Meta", cau_loi=None):
 	"""Một lần gọi Meta. Trả dict khi thành công; ném LoiDang khi không.
-	cong_bo=True: đây là bước công bố, mất mạng giữa chừng thì không biết đã lên chưa."""
+	cong_bo=True: đây là bước công bố, mất mạng giữa chừng thì không biết đã lên chưa.
+	cau_loi(JSON Meta trả): câu lỗi riêng của nơi gọi (v1250 đọc bình luận, đọc số); trống thì câu của bài đăng."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiDang("Đang chạy kiểm thử: không đăng thật lên %s." % ten_kenh)
 	if requests is None:
@@ -469,7 +476,7 @@ def _goi(phuong_thuc, url, tok, data=None, files=None, params=None, cong_bo=Fals
 	except ValueError:
 		tra = {}
 	if r.status_code >= 400 or (isinstance(tra, dict) and tra.get("error")):
-		raise LoiDang(loi_de_hieu(ten_kenh, tra))
+		raise LoiDang(cau_loi(tra) if cau_loi else loi_de_hieu(ten_kenh, tra), ma=ma_loi_meta(tra))
 	return tra if isinstance(tra, dict) else {}
 
 
@@ -509,11 +516,16 @@ def _khoa_cache(hieu):
 	return KHOA_CACHE if chuan_hieu(hieu) == HIEU_VGB else KHOA_CACHE + ":" + chuan_hieu(hieu)
 
 
+def nguon_cua(c, hieu):
+	"""(token, mã Trang, lỗi) đang khai cho thương hiệu ở Cài đặt."""
+	h = HIEU[chuan_hieu(hieu)]
+	return nguon_fb(hieu, _khoa(c, h["tok"]), _khoa(c, h["tok_chung"]) if h["tok_chung"] else "",
+		c.get(h["trang"]), c.get("mxh_page_id"))
+
+
 def _trang_hieu(c, hieu):
 	"""Trang Facebook (kèm Instagram) của thương hiệu. Lỗi thì ném LoiDang."""
-	h = HIEU[chuan_hieu(hieu)]
-	tok, ma, loi = nguon_fb(hieu, _khoa(c, h["tok"]), _khoa(c, h["tok_chung"]) if h["tok_chung"] else "",
-		c.get(h["trang"]), c.get("mxh_page_id"))
+	tok, ma, loi = nguon_cua(c, hieu)
 	if not tok:
 		raise LoiDang(loi)
 	return _trang_cua_token(tok, ma)
@@ -992,9 +1004,9 @@ def _gg_co_cau_hinh(c):
 	return bool((c.get("gg_client_id") or "").strip() and _khoa(c, "gg_client_secret") and _khoa(c, "gg_refresh_token"))
 
 
-def _goi_gg(phuong_thuc, url, tok=None, than=None, params=None, data=None, cong_bo=False):
-	"""Một lần gọi Google. Trả dict khi thành công; ném LoiDang khi không."""
-	ten = "Google Posts"
+def _goi_gg(phuong_thuc, url, tok=None, than=None, params=None, data=None, cong_bo=False, ten="Google Posts", cau_loi=None):
+	"""Một lần gọi Google. Trả dict khi thành công; ném LoiDang khi không.
+	cau_loi(mã HTTP, JSON Google trả): câu lỗi riêng của nơi gọi (v1127 đánh giá Google); trống thì câu của bài đăng."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiDang("Đang chạy kiểm thử: không gọi thật Google.")
 	if requests is None:
@@ -1006,6 +1018,8 @@ def _goi_gg(phuong_thuc, url, tok=None, than=None, params=None, data=None, cong_
 		from vagabond.lib import giau_khoa
 		frappe.log_error(title="Bài đăng: lỗi mạng khi gọi Google", message=giau_khoa(frappe.get_traceback()))
 		if cong_bo:
+			if cau_loi:
+				raise LoiDang("Mất kết nối lúc gửi, chưa rõ Google đã nhận chưa.", ro=False)
 			raise LoiDang("Mất kết nối lúc công bố bài lên %s, chưa rõ bài đã lên chưa. Mở Google Business Profile của tiệm kiểm: đã có bài thì bấm Đã đăng, chưa có thì bấm Thử lại." % ten, ro=False)
 		raise LoiDang("Chưa gọi được %s (mất kết nối). Bấm Thử lại sau ít phút." % ten)
 	try:
@@ -1014,7 +1028,7 @@ def _goi_gg(phuong_thuc, url, tok=None, than=None, params=None, data=None, cong_
 		tra = {}
 	tra = tra if isinstance(tra, dict) else {}
 	if r.status_code >= 400 or tra.get("error"):
-		raise LoiDang(loi_gg_de_hieu(r.status_code, tra))
+		raise LoiDang((cau_loi or loi_gg_de_hieu)(r.status_code, tra), ma=r.status_code)
 	return tra
 
 
@@ -1044,22 +1058,23 @@ def _gg_token(c):
 	return tok
 
 
-def _gg_ds_dia_diem(tok):
+def _gg_ds_dia_diem(tok, cau_loi=None):
 	"""Mọi địa điểm các tài khoản Google này quản lý, dạng chon_dia_diem cần."""
 	ra = []
-	tk = _goi_gg("GET", GG_TAI_KHOAN, tok, params={"pageSize": 20}).get("accounts") or []
+	tk = _goi_gg("GET", GG_TAI_KHOAN, tok, params={"pageSize": 20}, cau_loi=cau_loi).get("accounts") or []
 	for a in tk:
 		trang = ""
 		for _ in range(5):
-			p = {"readMask": "name,title,storefrontAddress,metadata", "pageSize": 100}
+			p = {"readMask": "name,title,storefrontAddress,metadata,openInfo", "pageSize": 100}
 			if trang:
 				p["pageToken"] = trang
-			tra = _goi_gg("GET", "%s/%s/locations" % (GG_THONG_TIN, a["name"]), tok, params=p)
+			tra = _goi_gg("GET", "%s/%s/locations" % (GG_THONG_TIN, a["name"]), tok, params=p, cau_loi=cau_loi)
 			for l in tra.get("locations") or []:
 				dc = l.get("storefrontAddress") or {}
 				ra.append({"ma": "%s/%s" % (a["name"], l.get("name")), "ten": l.get("title") or "",
 					"dia_chi": " ".join((dc.get("addressLines") or []) + [dc.get("locality") or ""]),
-					"xac_minh": bool((l.get("metadata") or {}).get("hasVoiceOfMerchant"))})
+					"xac_minh": bool((l.get("metadata") or {}).get("hasVoiceOfMerchant")),
+					"da_dong": (l.get("openInfo") or {}).get("status") == "CLOSED_PERMANENTLY"})
 			trang = tra.get("nextPageToken") or ""
 			if not trang:
 				break
@@ -1084,6 +1099,7 @@ def _gg_dia_diem(c, lam_moi=False):
 
 def dang_gg(ma_bai, chu, anh, ct=None):
 	"""Đăng bài Google Posts lên Google Business Profile. Trả (mã bài, link)."""
+	from vagabond import nguon_den
 	c = _cfg()
 	if not _gg_co_cau_hinh(c):
 		raise LoiDang("Chưa nối Google Posts (quản trị hệ thống bấm Kết nối Google ở màn Bài đăng). Đăng tay bài này.")
@@ -1098,7 +1114,7 @@ def dang_gg(ma_bai, chu, anh, ct=None):
 	if anh:
 		a = anh[0]
 		url = url_cong_khai(ma_bai, anh_jpeg(a["url"], a["khung"] if a.get("cat") else None))
-	tra = _goi_gg("POST", "%s/%s/localPosts" % (GG_BAI, d["ma"]), tok, than=than_bai_gg(chu, url, ct=ct), cong_bo=True)
+	tra = _goi_gg("POST", "%s/%s/localPosts" % (GG_BAI, d["ma"]), tok, than=than_bai_gg(chu, url, link_dat=nguon_den.gan_dau(GG_LINK_DAT, nguon_den.dau_cua("gg", ma_bai)), ct=ct), cong_bo=True)
 	ma = str(tra.get("name") or "")
 	if not ma:
 		raise LoiDang("Google đã nhận bài nhưng không trả mã bài, chưa rõ bài đã lên chưa. Mở Google Business Profile của tiệm kiểm trước khi đăng lại.", ro=False)
@@ -1111,8 +1127,8 @@ def _gg_quan_tri():
 
 
 @frappe.whitelist(methods=["POST"])
-def gg_bat_dau():
-	"""Nút Kết nối Google: trả trang Google hỏi đồng ý. Mã trạng thái ngẫu nhiên gắn với
+def gg_bat_dau(ve=None):
+	"""Nút Kết nối Google: trả trang Google hỏi đồng ý. ve="danh_gia": nối xong về màn Đánh giá Google. Mã trạng thái ngẫu nhiên gắn với
 	người bấm, sống 10 phút, chặn trang giả gửi mã đồng ý của tài khoản khác vào."""
 	import secrets
 	_gg_quan_tri()
@@ -1122,36 +1138,54 @@ def gg_bat_dau():
 		frappe.throw("Chưa có Mã ứng dụng và Khoá ứng dụng Google. Dán ở Cài đặt lõi và API, mục Đăng bài Google Posts, rồi bấm lại.")
 	tt = secrets.token_urlsafe(24)
 	frappe.cache().set_value(GG_KHOA_TRANG_THAI + tt, frappe.session.user, expires_in_sec=600)
+	if ve in GG_NOI_VE:
+		frappe.cache().set_value(GG_KHOA_TRANG_THAI + "ve:" + tt, ve, expires_in_sec=600)
 	return {"url": url_duyet_gg(ma, tt)}
 
 
-def _ve_man(ket_qua):
+def _ve_man(ket_qua, ve=None):
 	from urllib.parse import quote
 	frappe.local.response["type"] = "redirect"
-	frappe.local.response["location"] = GG_MAN_VE + "?gg=" + quote(ket_qua)
+	frappe.local.response["location"] = GG_NOI_VE.get(ve, GG_MAN_VE) + "?gg=" + quote(ket_qua)
+
+
+def _luu_ma_gg(moi):
+	"""Cất mã kết nối dài hạn. v1127: phải ghi cả dấu sao vào ô trên Cài đặt. Frappe coi ô mật khẩu
+	trống là người dùng đã xoá, nên trước đây lần lưu Cài đặt kế tiếp (bất kỳ ô nào) xoá luôn mã Google."""
+	from frappe.utils.password import set_encrypted_password
+	set_encrypted_password("Vagabond Settings", "Vagabond Settings", moi, "gg_refresh_token")
+	frappe.db.set_single_value("Vagabond Settings", "gg_refresh_token", "*" * 12)
+
+
+def _doc_danh_gia_nen():
+	"""Nối xong thì đọc đánh giá Google ngay, không đợi nhịp 15 phút. Xếp không được thì nhịp sau đọc."""
+	try:
+		frappe.enqueue("vagabond.danh_gia_google.quet", queue="long", timeout=1200, job_id="vgb-danh-gia-google", deduplicate=True)
+	except Exception:
+		frappe.log_error(title="Đánh giá Google: xếp lượt đọc sau khi nối", message=frappe.get_traceback())
 
 
 @frappe.whitelist(methods=["GET"])
 def gg_ket_noi_xong(code=None, state=None, error=None, **kw):
 	"""Google trả người dùng về đây sau khi đồng ý. Đổi mã đồng ý lấy mã kết nối dài hạn,
 	lưu mã hoá, tìm hồ sơ tiệm, rồi đưa về màn Bài đăng."""
-	from frappe.utils.password import set_encrypted_password
 	_gg_quan_tri()
 	ai = frappe.cache().get_value(GG_KHOA_TRANG_THAI + str(state or "")) if state else None
 	if not ai or ai != frappe.session.user:
 		return _ve_man("Phiên kết nối Google đã hết hạn hoặc không phải của bạn. Bấm Kết nối Google lại.")
 	frappe.cache().delete_value(GG_KHOA_TRANG_THAI + str(state))
+	ve = frappe.cache().get_value(GG_KHOA_TRANG_THAI + "ve:" + str(state))
 	if error or not code:
-		return _ve_man("Chưa nối Google: bạn chưa đồng ý cho hệ thống đăng bài lên hồ sơ.")
+		return _ve_man("Chưa nối Google: bạn chưa đồng ý cho hệ thống quản lý hồ sơ của tiệm.", ve)
 	c = _cfg()
 	try:
 		tra = _gg_doi_ma(c, code=code, redirect_uri=GG_VE, grant_type="authorization_code")
 	except LoiDang as e:
-		return _ve_man(e.chu)
+		return _ve_man(e.chu, ve)
 	moi = tra.get("refresh_token")
 	if not moi:
-		return _ve_man("Google không trả mã kết nối dài hạn. Bấm Kết nối Google lại và bấm Cho phép ở mọi bước.")
-	set_encrypted_password("Vagabond Settings", "Vagabond Settings", moi, "gg_refresh_token")
+		return _ve_man("Google không trả mã kết nối dài hạn. Bấm Kết nối Google lại và bấm Cho phép ở mọi bước.", ve)
+	_luu_ma_gg(moi)
 	frappe.db.set_single_value("Vagabond Settings", "gg_dia_diem", "")
 	frappe.db.set_single_value("Vagabond Settings", "gg_ten_dia_diem", "")
 	frappe.db.commit()
@@ -1160,9 +1194,12 @@ def gg_ket_noi_xong(code=None, state=None, error=None, **kw):
 	except Exception:
 		pass
 	xoa_cache()
+	_doc_danh_gia_nen()
 	try:
 		d = _gg_dia_diem(_cfg(), True)
 		frappe.db.commit()
+		if ve == "danh_gia":
+			return _ve_man("Đã nối Google. Hệ thống đang đọc đánh giá, vài phút nữa sẽ hiện đủ.", ve)
 		return _ve_man("Đã nối Google Posts, hồ sơ %s." % d["ten"])
 	except LoiDang as e:
-		return _ve_man("Đã lưu kết nối Google nhưng chưa đọc được hồ sơ: %s" % e.chu)
+		return _ve_man("Đã lưu kết nối Google nhưng chưa đọc được hồ sơ: %s" % e.chu, ve)

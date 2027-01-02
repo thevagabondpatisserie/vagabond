@@ -61,7 +61,8 @@ def _():
 	for tep in ("mua_vu_web.py", "ton_don_web.py", "dat_ban.py"):
 		s = (APP / tep).read_text(encoding="utf-8")
 		la(tep + " còn câu mời gọi số tiệm", goi.findall(s), [])
-		dung(tep + " có câu mời nhắn Zalo", "nhắn Zalo cho chúng tôi" in s or "Nhắn Zalo cho chúng tôi" in s)
+		# v1096: cửa bánh đặt trước hướng khách chọn ngày khác trên web, không mời nhắn Zalo (luật C13).
+		dung(tep + " đúng cách hướng khách", ("hắn Zalo cho chúng tôi" in s) == (tep != "ton_don_web.py"))
 
 
 @ca("v722 tagline của tiệm: một nguồn chu.js, chân trang và bảng chọn mục dùng nguồn đó, hệ thiết kế cùng câu")
@@ -84,7 +85,7 @@ def _():
 @ca("v722 tên mục mới ở mọi chữ khách đọc: không còn In season, Tại quầy, Có sẵn hôm nay làm tên mục; trang Vue, trang in sẵn và sổ nhãn cùng chữ")
 def _():
 	so = json.loads((APP / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
-	moi = {"dat_banh_323acda9d": "00 / Đặt bánh của mùa", "dat_banh_289234b8c": "00 / Giao bánh tại tiệm",
+	moi = {"dat_banh_323acda9d": "00 / Đặt bánh của mùa", "dat_banh_289234b8c": "00 / Giao bánh tại The Vagabond",
 		"dat_banh_5e7da44cb": "Đặt bánh ổ trước", "can_banh_hom_nay": "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay"}
 	la("sổ nhãn", {k: so[k]["mac_dinh"] for k in moi}, moi)
 	cu = re.compile(r"In season|Tại quầy|Xem tab Có sẵn hôm nay|'Đặt bánh trước'|\"Đặt bánh trước\"")
@@ -132,9 +133,9 @@ def _():
 def _():
 	from vagabond import in_san_web as s
 	app = (APP / "public/web_vue/si/app.js").read_text(encoding="utf-8")
-	la("bốn lý do trùng trang in sẵn", re.findall(r"\['(bsi_ly_do_\d)', '([^']+)'\]", app), [tuple(x) for x in s.SI_LY_DO])
-	la("bốn lý do anh Việt đặt 06/12/2026", [x[1] for x in s.SI_LY_DO], ["Bánh chất lượng với tiêu chuẩn khắt khe",
-		"Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng", "Thời gian giao bánh linh hoạt"])
+	la("bốn lý do trùng trang in sẵn", re.findall(r"\['(bsi_ly_do_\d|bsi1188_ly_do_4)', '([^']+)'\]", app), [tuple(x) for x in s.SI_LY_DO])
+	la("bốn lý do anh Việt đặt 06/12/2026, lý do 4 đổi 29/12/2026", [x[1].replace("\xa0", " ") for x in s.SI_LY_DO], ["Bánh chất lượng với tiêu chuẩn khắt khe",
+		"Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng", "Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra"])
 	khoi = app[app.index("export const BIEU_TUONG"):app.index("export const LY_DO_SI")]
 	for k, net in s.SI_BIEU_TUONG.items():
 		dong = re.search(r"\b%s: \[(.*)\],?\n" % k, khoi)

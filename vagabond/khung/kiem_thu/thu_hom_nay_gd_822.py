@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import tinh_o
 """Ca kiểm v822: màn Hôm nay của giám đốc (phương án B, anh Việt chọn 15/12/2026) và chi phí AI có trần.
 
 Dữ liệu trong ca là dữ liệu giả.
@@ -195,9 +196,8 @@ def _bo_phan():
 	d = H.dau_trang({"tong": 7}, bp, vc)
 	la("đầu trang", d, {"cho_anh": 7, "dang_vuong": 1, "viec_xong": "12/20 việc xong"})
 	moi = [{"ma": "C%d" % i, "ngay": "2026-12-%02d" % (20 - i)} for i in range(9)]
-	c = H.cho_anh(moi, 9)
-	la("cũ nhất lên đầu, tối đa 6", [x["ma"] for x in c["ds"]], ["C8", "C7", "C6", "C5", "C4", "C3"])
-	la("còn nữa", c["con_nua"], 3)
+	c = H.cho_anh(moi)
+	la("cũ nhất lên đầu, đủ mọi việc, màn hiện 5", ([x["ma"] for x in c["ds"]], c["tong"], c["hien"]), (["C%d" % i for i in range(8, -1, -1)], 9, 5))
 	la("mọi màn mở được có trong bảng đường dẫn", sorted(set(x[3] for x in H.CHI_SO) - set(_khoa_duong())), [])
 
 
@@ -431,7 +431,7 @@ def _man():
 	s = (GOC / "vagabond/public/js/bep/02-trang-chu.js").read_text(encoding="utf-8")
 	dung("đường dẫn", "'hom-nay-giam-doc': 'HNGD'," in s)
 	dung("vgbGo", "if (k === 'HNGD') return go(scrHomNayGd);" in s)
-	dung("ô chỉ Giám đốc, AP Giám đốc", "(hasRole('Giám đốc') || hasRole('AP Giám đốc')) ? '<div class=\"gt vcl\" data-nhom=\"HNGD\">'" in s)
+	dung('ô chỉ Giám đốc, AP Giám đốc', all('HNGD' in tinh_o([v]) for v in ('Giám đốc', 'AP Giám đốc')) and 'HNGD' not in tinh_o(['Sales User']))
 	dung("bấm ô đi qua vgbGo", "if (t.dataset.nhom === 'HNGD') return vgbGo('HNGD');" in s)
 	c = (GOC / "vagabond/public/js/bep/58-crm.js").read_text(encoding="utf-8")
 	dung("gọi tong_hop", "api('vagabond.hom_nay_gd.tong_hop'" in c)

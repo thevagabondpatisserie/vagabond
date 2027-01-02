@@ -347,7 +347,7 @@ def _vd(bo, c, mang, doc):
 def _don():
 	d = Doi({"name": "VD-2026-00123", "ma_don": "91500", "khach": "Chị Lan", "sdt": "0901234567",
 		"dia_chi": "208 Nguyễn Hữu Cảnh", "tien_thu_ho": 0, "gio_giao": "14h - 16h", "diem_pickup": None,
-		"booking_id": None})
+		"booking_id": None, "trang_thai": "Chờ giao"})
 	return d
 
 

@@ -1,0 +1,156 @@
+{
+ "actions": [],
+ "creation": "2026-12-30 23:00:00.000000",
+ "description": "Tờ giấy bếp phải nộp trong ngày. Hệ thống ghi lúc bếp in, tự đánh dấu đã nộp khi đọc được ảnh trong nhóm Zalo bếp.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ngay",
+  "ngay_nhan",
+  "bep",
+  "loai",
+  "ma",
+  "ten",
+  "mon",
+  "khoa",
+  "nop_luc",
+  "nop_boi",
+  "giay",
+  "them",
+  "nhan_boi",
+  "nhan_ten",
+  "nhan_luc",
+  "bo_luc",
+  "bo_boi",
+  "bo_ly_do"
+ ],
+ "fields": [
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày làm",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_nhan",
+   "fieldtype": "Date",
+   "label": "Ngày nhận bánh in trên tờ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bep",
+   "fieldtype": "Data",
+   "label": "Bếp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Data",
+   "label": "Loại tờ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma",
+   "fieldtype": "Data",
+   "label": "Mã món",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Tên trên tờ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mon",
+   "fieldtype": "Long Text",
+   "label": "Các món trên tờ",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "nop_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc nộp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nop_boi",
+   "fieldtype": "Data",
+   "label": "Đánh dấu nộp tay",
+   "read_only": 1
+  },
+  {
+   "fieldname": "giay",
+   "fieldtype": "Data",
+   "label": "Lượt ảnh",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "them",
+   "fieldtype": "Check",
+   "label": "Ghi ngoài danh sách giao",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhan_boi",
+   "fieldtype": "Data",
+   "label": "Người xung phong",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhan_ten",
+   "fieldtype": "Data",
+   "label": "Tên người xung phong",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhan_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc xung phong",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bo_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc bỏ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bo_boi",
+   "fieldtype": "Data",
+   "label": "Người bỏ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bo_ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do bỏ",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 11:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond To Nop",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "in_create": 1
+}

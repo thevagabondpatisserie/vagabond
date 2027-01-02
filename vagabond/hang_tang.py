@@ -58,6 +58,8 @@ tiền xong sẽ thấy thiếu đúng bằng số hàng đã tặng, mà không
 
 import hashlib
 
+from vagabond.bo_loc_luu import khop_loc, tri_sach
+
 # --------------------------------------------------------------- phần thuần
 #
 # Đặt trên `import frappe` để bộ kiểm thử tầng khung chạy được ở CI tay
@@ -159,6 +161,7 @@ CHO_NGAY = 1
 # Manager hỏi 28/09/2026 chỗ xem lại các bill đã tặng thành công: đó chính là
 # chặng Hoàn tất, nên phải tách ra thành chip riêng.
 CHANG = (
+	("chua_khai", "Chưa khai xong", "✏️"),
 	("cho_quan_ly", "Chờ quản lý", "🙋"),
 	("cho_duyet", "Chờ duyệt", "⏳"),
 	("cho_ghi_so", "Chờ ghi sổ", "📝"),
@@ -214,7 +217,20 @@ def ql_chan(ql_tt):
 	return ""
 
 
-def chang_cua(tang_duyet, docstatus, ql_tt=""):
+def chua_khai_xong(don, so_anh=None):
+	"""Đơn tặng còn NHÁP mà người lập chưa khai xong. THUẦN (v1183).
+
+	Thiếu loại, lý do, ảnh bắt buộc, hoặc chưa chọn quản lý nào để xin duyệt. Đơn như vậy chưa phải việc của
+	quản lý hay Giám đốc: không vào hàng chờ duyệt, không tính vào số chờ. `so_anh` None là chưa đếm ảnh."""
+	d = don or {}
+	if _so(d.get("docstatus")) or chuoi(d.get("vgb_tang_duyet")) in (TT_DUYET, TT_TU_CHOI):
+		return False
+	if thieu_gi(d, so_anh=so_anh):
+		return True
+	return chuoi(d.get("vgb_tang_ql_tt")) == QL_CHO and not chuoi(d.get("vgb_tang_ql"))
+
+
+def chang_cua(tang_duyet, docstatus, ql_tt="", chua_khai=False):
 	"""Đơn tặng đang ở chặng nào. THUẦN.
 
 	Đã ghi sổ thì là Hoàn tất, bất kể ô duyệt: máy chủ chặn ghi sổ đơn chưa
@@ -232,6 +248,8 @@ def chang_cua(tang_duyet, docstatus, ql_tt=""):
 	tt = (tang_duyet or "").strip()
 	if tt == TT_TU_CHOI:
 		return "tu_choi"
+	if chua_khai and tt != TT_DUYET:
+		return "chua_khai"
 	if chuoi(ql_tt) == QL_CHO:
 		return "cho_quan_ly"
 	if tt == TT_DUYET:
@@ -361,6 +379,17 @@ def soan_ly_do(ma, them=""):
 		return r["loai"], "", "Điền %s cho lý do \"%s\"." % (
 			NHAN_CAN[can].lower(), r["nhan"])
 	return r["loai"], ("%s: %s" % (r["nhan"], t)) if t else r["nhan"], ""
+
+
+def ly_do_du(ma, ly_do):
+	"""Lý do đã lưu có phải lý do chọn sẵn và đủ phần điền kèm không. THUẦN (v1183). Trả (đủ, câu)."""
+	r = ly_do_theo_ma(ma)
+	ly = chuoi(ly_do)
+	if not r:
+		return False, "Lý do gõ tay, chưa chọn trong danh sách" if ly else "Chưa ghi lý do tặng"
+	them = ly[len(r["nhan"]) + 1:].strip() if ly.startswith(r["nhan"] + ":") else ""
+	loi = soan_ly_do(ma, them)[2]
+	return (False, loi) if loi else (True, ly)
 
 
 # Câu chặn khi một cửa lưu phương thức cố đặt Hàng tặng mà đơn chưa có lý do.
@@ -503,6 +532,8 @@ def cho_bao_lau(tt, lap_luc, hom_nay=None, nguong=CHO_NGAY):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, now_datetime, nowdate  # noqa: E402
 
+from vagabond import ten_ho_so as ths  # noqa: E402
+
 SI = "Sales Invoice"
 
 # Ai được duyệt. Giám đốc và quản trị hệ thống, hết. Cố ý KHÔNG mở cho
@@ -610,6 +641,20 @@ TRUONG_MOI = {
 			"hidden": 1,
 			"description": "Mã lý do chọn sẵn, để báo cáo cộng theo lý do.",
 		},
+		# v1183: dấu chứng cứ lúc Giám đốc duyệt (chung_cu_tang.goi_dau).
+		{
+			"fieldname": "vgb_tang_dau_cc",
+			"label": "Dấu chứng cứ lúc duyệt",
+			"fieldtype": "Data",
+			"insert_after": "vgb_tang_ql_dau",
+			"read_only": 1,
+			"hidden": 1,
+			"no_copy": 1,
+			"description": (
+				"Máy ghi lúc Giám đốc duyệt: khách, lý do, ảnh, quản lý, giá món, tiền khách đã trả. "
+				"Đổi một mục sau đó thì đơn phải xin duyệt lại."
+			),
+		},
 		# v838: quản lý duyệt tại quầy, trước khi giao hàng tặng.
 		{
 			"fieldname": "vgb_tang_ql_tt",
@@ -683,14 +728,46 @@ def _anh_cua_to(name):
 		for f in frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": SI, "attached_to_name": name},
-			fields=["file_url", "file_name"],
+			fields=["file_url", "file_name"] + ths.cot(),
 			order_by="creation asc", limit_page_length=0,
 		):
 			if la_anh(f.get("file_name")) or la_anh(f.get("file_url")):
-				ra.append({"url": f.get("file_url") or "", "ten": f.get("file_name") or ""})
+				ra.append({"url": f.get("file_url") or "", "ten": ths.ten_hien(f)})
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hang_tang: doc anh dinh kem")
 	return ra
+
+
+def dem_anh(ten):
+	"""{tên tờ: số ảnh đang đính}, đọc MỘT lượt cho cả danh sách. Đọc hỏng thì ném ra: nơi gọi quyết."""
+	ten = [t for t in (ten or []) if t]
+	ra = {t: 0 for t in ten}
+	if not ten:
+		return ra
+	for f in frappe.get_all("File", filters={"attached_to_doctype": SI, "attached_to_name": ["in", ten]},
+		fields=["attached_to_name", "file_url", "file_name"], limit_page_length=0):
+		if la_anh(f.get("file_name")) or la_anh(f.get("file_url")):
+			ra[f.get("attached_to_name")] = ra.get(f.get("attached_to_name"), 0) + 1
+	return ra
+
+
+def gan_chua_khai(dong):
+	"""Gắn `chua_khai`, `con_thieu` và `chang_tang` cho các dòng đơn tặng. MỘT nguồn cho màn duyệt, số chờ duyệt, việc cần
+	làm, màn Đơn còn treo và tin 23:55. Dòng cần đủ các ô thieu_gi, chua_khai_xong đọc. Chỉ đếm ảnh của đơn
+	thuộc loại bắt buộc ảnh; đọc ảnh hỏng thì không báo oan là thiếu ảnh.
+	`con_thieu` là các ô thiếu làm `duyet` từ chối: đơn chưa chọn quản lý vẫn là chua_khai nhưng con_thieu rỗng, Giám
+	đốc duyệt được (bench #1190: thẻ thu gọn lẫn hai điều này nên mất nút Duyệt)."""
+	can = [d.get("name") for d in dong if not _so(d.get("docstatus")) and can_anh(d.get("vgb_tang_loai"))]
+	try:
+		anh = dem_anh(can)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "hang_tang: dem anh don tang")
+		anh = {}
+	for d in dong:
+		d["con_thieu"] = thieu_gi(d, so_anh=anh.get(d.get("name")))
+		d["chua_khai"] = 1 if chua_khai_xong(d, so_anh=anh.get(d.get("name"))) else 0
+		d["chang_tang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"), d.get("vgb_tang_ql_tt"), d["chua_khai"])
+	return dong
 
 
 def _dong_cua_to(doc):
@@ -703,6 +780,16 @@ def _dong_cua_to(doc):
 
 def _dau_van_cua_to(doc):
 	return dau_van(flt(doc.get("grand_total")), _dong_cua_to(doc))
+
+
+def _dau_cc_cua_to(doc, anh=None):
+	from vagabond import chung_cu_tang
+
+	if anh is None:
+		anh = [a["url"] for a in _anh_cua_to(doc.name)] if doc.get("name") else []
+	return chung_cu_tang.dau(doc.get("customer"), chuoi(doc.get("vgb_tang_loai")), chuoi(doc.get("vgb_tang_ma_ly_do")),
+		chuoi(doc.get("vgb_tang_ly_do")), chuoi(doc.get("vgb_tang_ql")), anh,
+		[(d.get("item_code"), d.get("qty"), d.get("rate")) for d in (doc.get("items") or [])])
 
 
 def duoc_duyet(nguoi=None):
@@ -722,8 +809,90 @@ def _chan_neu_khong_duyet():
 # ------------------------------------------------------------------- hooks
 
 
+def truoc_khi_cong_tong(doc, method=None):
+	"""Hook before_validate (v1183): đơn tặng, quà theo đợt ghi ĐỦ giá bán ngay từ lần lưu đầu.
+
+	Đúng luật hàng biếu tặng: giá tính thuế là giá bán của hàng cùng loại tại thời điểm tặng. ERPNext cộng tổng SAU
+	bước này nên giảm giá phải bỏ ở đây. Đơn đang bán đổi sang tặng thì trả lại điểm, lượt, mã khách đã dùng.
+	Giá từng món lấy từ bảng giá của điểm rồi giá chung; món chưa có giá, combo, khách sỉ giữ nguyên và màn duyệt
+	báo Giá chưa xác minh. Đơn Giám đốc đã duyệt thì không đụng giá: đổi là phải duyệt lại."""
+	if cint(doc.get("docstatus")) != 0 or cint(doc.get("vgb_huy")):
+		return
+	tang = la_don_tang(doc)
+	if not tang and not chuoi(doc.get("vgb_phieu_qua")):
+		return
+	if tang and not doc.is_new():
+		_tra_uu_dai(doc)
+	for o in ("additional_discount_percentage", "discount_amount", "vgb_giam_diem", "vgb_giam_ud"):
+		if flt(doc.get(o)):
+			doc.set(o, 0)
+	if chuoi(doc.get("vgb_ud_ban")):
+		doc.set("vgb_ud_ban", "")
+	if tang and not chuoi(doc.get("vgb_phieu_qua")) and chuoi(doc.get("vgb_tang_duyet")) != TT_DUYET:
+		_dat_gia_ban(doc)
+	elif tang and getattr(frappe.local, "vgb_dong_bo", False):
+		_giu_gia_da_duyet(doc)
+
+
+def _giu_gia_da_duyet(doc):
+	"""Nhịp đồng bộ Pancake dựng lại dòng món theo giá Pancake. Đơn đã duyệt thì giữ đúng giá lúc duyệt cho món còn
+	nguyên, không thì đơn tự rơi về Chờ duyệt mỗi 30 phút dù không ai sửa. Đổi món, đổi số lượng vẫn phải duyệt lại."""
+	truoc = doc.get_doc_before_save()
+	gia = {}
+	for d in (truoc.get("items") or []) if truoc else []:
+		gia.setdefault(chuoi(d.get("item_code")), []).append(flt(d.get("rate")))
+	for d in doc.get("items") or []:
+		cu = gia.get(chuoi(d.get("item_code")))
+		if cu:
+			_dat_gia_dong(d, cu.pop(0))
+
+
+def _dat_gia_dong(d, gia):
+	d.rate = gia
+	for o in ("discount_percentage", "discount_amount", "margin_rate_or_amount"):
+		d.set(o, 0)
+
+
+def _tra_uu_dai(doc):
+	"""Trả điểm, lượt khuyến mãi, mã của bill nháp vừa đổi sang Hàng tặng. Lưu lại lần hai không trả thêm."""
+	if flt(doc.get("vgb_giam_diem")) > 0:
+		from vagabond import diem_otp
+
+		diem_otp._ha_diem(doc, lambda da_tru, ty_le: 0, "Đơn đổi sang Hàng tặng, trả lại điểm đã dùng")
+	if chuoi(doc.get("vgb_km")) or chuoi(doc.get("vgb_ud_ban")):
+		from vagabond import khuyen_mai
+
+		khuyen_mai.tra_luot_hoa_don(doc.name)
+		doc.set("vgb_km", "")
+
+
+def _dat_gia_ban(doc):
+	"""Đặt giá bảng giá cho từng món của đơn bán qua app (có nguồn đơn). Không đọc được bảng giá thì giữ nguyên."""
+	from vagabond import chung_cu_tang
+	from vagabond.ban_hang import DAU_COMBO
+	from vagabond.phi_giao import MA_PHI_GIAO
+
+	if not chuoi(doc.get("custom_nguon")):
+		return
+	dong = list(doc.get("items") or [])
+	try:
+		diem, chung, rieng = chung_cu_tang.gia_cua_don(doc, dong)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "hang_tang: doc bang gia don tang")
+		return
+	if rieng:
+		return
+	for d in dong:
+		ma = chuoi(d.get("item_code"))
+		if ma == MA_PHI_GIAO or DAU_COMBO in chuoi(d.get("description")) or flt(d.get("conversion_factor") or 1) != 1:
+			continue
+		g = chung_cu_tang.gia_dung(ma, diem, chung)
+		if g and abs(flt(d.get("rate")) - g) > 0.5:
+			_dat_gia_dong(d, g)
+
+
 def truoc_khi_luu(doc, method=None):
-	"""Hook validate: giữ nguyên giá, và đặt trạng thái duyệt.
+	"""Hook validate: đặt trạng thái duyệt. Giá và giảm giá đã xử ở `truoc_khi_cong_tong`.
 
 	VÌ SAO KHÔNG CHẶN CỨNG Ở ĐÂY dù loại tặng và lý do là bắt buộc.
 
@@ -753,19 +922,13 @@ def truoc_khi_luu(doc, method=None):
 
 	thieu = thieu_gi(doc)
 
-	# Hàng tặng ghi ĐỦ giá bán và thuế suất, đúng luật hàng biếu tặng: giá
-	# tính thuế phải là giá bán của hàng cùng loại tại thời điểm tặng. Xoá
-	# mọi khoản giảm để không ai vô tình kéo căn cứ tính thuế xuống 0.
-	for o in ("additional_discount_percentage", "discount_amount", "vgb_giam_diem", "vgb_giam_ud", "vgb_ud_ban"):
-		try:
-			doc.set(o, 0)
-		except Exception:
-			continue
-
 	moi = trang_thai_moi(
 		doc.get("vgb_tang_duyet"), thieu,
 		doc.get("vgb_tang_dau_van"), _dau_van_cua_to(doc),
 	)
+	# v1183: chứng cứ đổi sau khi duyệt thì cũng về Chờ duyệt. Lúc ghi sổ để truoc_khi_ghi_so nói đúng câu.
+	if moi == TT_DUYET and getattr(doc, "_action", "save") != "submit" and _chung_cu_doi(doc)[0]:
+		moi = TT_CHO
 	if chuoi(doc.get("vgb_tang_duyet")) != moi:
 		doc.vgb_tang_duyet = moi
 		if moi == TT_CHO:
@@ -774,6 +937,20 @@ def truoc_khi_luu(doc, method=None):
 			doc.vgb_tang_dau_van = ""
 			doc.vgb_tang_nguoi_duyet = None
 			doc.vgb_tang_luc_duyet = None
+			doc.vgb_tang_dau_cc = ""
+
+
+def _chung_cu_doi(doc):
+	"""(phải duyệt lại, câu) của đơn đã duyệt (v1183); câu rỗng là chứng cứ còn nguyên. Đơn duyệt trước v1183
+	không có dấu chứng cứ thì luôn rỗng."""
+	from vagabond import chung_cu_tang
+
+	goi = chuoi(doc.get("vgb_tang_dau_cc"))
+	if not goi or doc.is_new():
+		return False, ""
+	if chung_cu_tang.doi_tren_to(goi, _dau_cc_cua_to(doc)):
+		return True, "Khách, lý do, ảnh, quản lý hoặc giá món đã đổi sau khi Giám đốc duyệt."
+	return chung_cu_tang.doi_ngoai_to(goi, *chung_cu_tang.ngoai_to(doc.name))
 
 
 def _ql_khi_luu(doc):
@@ -838,6 +1015,15 @@ def truoc_khi_ghi_so(doc, method=None):
 			"một lần để nó quay về hàng chờ duyệt.",
 			title="Đơn tặng đã đổi ruột sau khi duyệt",
 		)
+	phai, cau = _chung_cu_doi(doc)
+	if phai:
+		from vagabond.chung_cu_tang import DoiSauDuyet
+
+		# Lệnh ghi sổ đang chạy sẽ bị lùi, nên việc đưa đơn về Chờ duyệt chạy riêng: đơn không kẹt mãi ở Đã duyệt.
+		frappe.enqueue("vagabond.hang_tang.ve_cho_duyet", queue="short", name=doc.name)
+		frappe.throw(cau + " Đơn quay về hàng chờ duyệt.", exc=DoiSauDuyet, title="Đơn tặng cần duyệt lại")
+	if cau:
+		frappe.throw(cau, title="Chưa kiểm lại được tiền của đơn tặng")
 	# v838: lớp chặn thứ hai. Giám đốc duyệt thì `_ghi_duyet` đã ghi luôn bậc quản lý,
 	# nên câu này chỉ hiện khi ô quản lý bị đặt lệch bằng đường khác.
 	cau = ql_chan(doc.get("vgb_tang_ql_tt"))
@@ -1443,6 +1629,7 @@ def ql_tu_choi(name, ly_do=""):
 		"vgb_tang_luc_duyet": now_datetime(),
 		"vgb_tang_y_kien": ly,
 		"vgb_tang_dau_van": "",
+		"vgb_tang_dau_cc": "",
 	}, update_modified=False)
 	_ghi_vet(name, "Quản lý từ chối hàng tặng: %s" % ly)
 	frappe.db.commit()
@@ -1463,6 +1650,22 @@ def nguoi_dat_tang(lich_su, chu_don):
 	return chu_don
 
 
+def nguoi_lap(name, chu_don):
+	"""Người đã đặt đơn sang Hàng tặng; đơn máy tự lập mà không ai đổi thì rỗng."""
+	ls = []
+	try:
+		for v in frappe.get_all(
+			"Version",
+			filters={"ref_doctype": SI, "docname": name},
+			fields=["owner", "data"], order_by="creation desc", limit_page_length=50,
+		):
+			ls.append({"owner": v.get("owner"), "data": frappe.parse_json(v.get("data") or "{}") or {}})
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "hang_tang: doc lich su don tang")
+	ai = nguoi_dat_tang(ls, chu_don)
+	return "" if ai in (None, "", "Administrator", "Guest") else ai
+
+
 @frappe.whitelist()
 def nhac_nguoi_lap(name):
 	"""Giám đốc nhắc người lập khai nốt đơn tặng còn thiếu (v607).
@@ -1478,18 +1681,8 @@ def nhac_nguoi_lap(name):
 	thieu = thieu_gi(si, so_anh=len(da_co))
 	if not thieu:
 		frappe.throw("Đơn %s đã khai đủ thông tin, không cần nhắc." % name)
-	ls = []
-	try:
-		for v in frappe.get_all(
-			"Version",
-			filters={"ref_doctype": SI, "docname": name},
-			fields=["owner", "data"], order_by="creation desc", limit_page_length=50,
-		):
-			ls.append({"owner": v.get("owner"), "data": frappe.parse_json(v.get("data") or "{}") or {}})
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "hang_tang: doc lich su don tang")
-	ai = nguoi_dat_tang(ls, si.owner)
-	if not ai or ai in ("Administrator", "Guest"):
+	ai = nguoi_lap(name, si.owner)
+	if not ai:
 		frappe.throw("Không tìm ra người lập đơn %s để nhắc." % name)
 	ma = chuoi(si.get("custom_pancake_display_id")) or name
 	frappe.get_doc({
@@ -1509,6 +1702,17 @@ def nhac_nguoi_lap(name):
 	return {"ok": 1, "nguoi": ai, "ten": ten_nguoi.ten(ai)}
 
 
+def don_cho_giam_doc(them=(), chi_don=None):
+	"""Đơn tặng còn nháp đang Chờ duyệt mà người lập ĐÃ khai xong (v1183). Gồm cả đơn chờ quản lý: giám đốc
+	duyệt thay được. Một nguồn cho số trên Trang chủ và Việc cần làm."""
+	loc = {"docstatus": 0, "vgb_huy": 0, "vgb_pt_thanh_toan": PT_TANG, "vgb_tang_duyet": TT_CHO}
+	if chi_don is not None:
+		loc["name"] = ["in", list(chi_don) or [""]]
+	ds = frappe.get_all(SI, filters=loc, fields=sorted({"name", "docstatus", "vgb_tang_duyet", "vgb_tang_loai",
+		"vgb_tang_ly_do", "vgb_tang_ql_tt", "vgb_tang_ql", *them}), order_by="creation asc", limit_page_length=0)
+	return [d for d in gan_chua_khai(ds) if not d["chua_khai"]]
+
+
 @frappe.whitelist()
 def dem_cho_duyet():
 	"""Số đơn tặng đang chờ duyệt, và bao nhiêu cái chờ quá hạn.
@@ -1518,16 +1722,7 @@ def dem_cho_duyet():
 	"""
 	_quyen()
 	try:
-		ds = frappe.get_all(
-			SI,
-			filters={
-				"docstatus": 0, "vgb_huy": 0,
-				"vgb_pt_thanh_toan": PT_TANG,
-				"vgb_tang_duyet": TT_CHO,
-			},
-			fields=["name", "creation"],
-			limit_page_length=0,
-		)
+		ds = don_cho_giam_doc(["creation"])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hang_tang: dem cho duyet")
 		return {"cho": 0, "qua_han": 0}
@@ -1558,7 +1753,7 @@ def _ten_diem():
 		return []
 
 
-def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""):
+def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai="", loc_doc=None, chi_doc=False):
 	"""Tập đơn tặng đã lọc và các số đếm chip. Màn và Excel dùng CHUNG hàm này.
 
 	BỐN HỌ CHIP: chặng, điểm bán, loại tặng, và ngày. Chặng, điểm, loại đếm
@@ -1573,10 +1768,10 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	"""
 	from vagabond.khung.cong_cu_ds import khoang_ky
 
-	loc = {"vgb_pt_thanh_toan": PT_TANG, "docstatus": ["<", 2]}
+	loc = {"vgb_pt_thanh_toan": PT_TANG, "docstatus": ["<", 2], **(loc_doc or {})}
 	ch = chuoi(chang)
 	tt_cu = ""
-	if ch not in KHOA_CHANG:
+	if not ch or tri_sach(ch, KHOA_CHANG) != ch:
 		ch = ""
 		# Bản app cũ lọc theo ô duyệt chứ không theo chặng. Giữ ĐÚNG phép
 		# lọc cũ (Codex #382): "Đã duyệt" là cả đơn chờ ghi sổ lẫn đơn đã
@@ -1616,13 +1811,14 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	hom_nay = nowdate()
 	nguoi = frappe.session.user
 	gd = duoc_duyet(nguoi)
+	gan_chua_khai(dong)
 	for d in dong:
 		d["diem_ban"] = _diem_cua_don(d.get("vgb_quay"))
 		d["nhan_loai"] = NHAN_LOAI.get(chuoi(d.get("vgb_tang_loai")), "Chưa chọn")
 		d["da_ghi_so"] = 1 if cint(d.get("docstatus")) == 1 else 0
-		d["chang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"), d.get("vgb_tang_ql_tt"))
+		d["chang"] = d["chang_tang"]
 		# v838: người đang xem quyết được bậc quản lý của dòng này không (nút trên màn).
-		d["ql_duoc"] = 1 if (d["chang"] == "cho_quan_ly" and nguoi != chuoi(d.get("vgb_tang_ql_nguoi_xin"))
+		d["ql_duoc"] = 1 if (not chi_doc and d["chang"] == "cho_quan_ly" and nguoi != chuoi(d.get("vgb_tang_ql_nguoi_xin"))
 			and (nguoi == chuoi(d.get("vgb_tang_ql")) or gd)) else 0
 		d["vgb_tang_ql_luc"] = str(d.get("vgb_tang_ql_luc") or "")[:16]
 		so_ngay, keu = cho_bao_lau(d.get("vgb_tang_duyet"), d.get("creation"), hom_nay)
@@ -1642,11 +1838,13 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 
 	dm = chuoi(diem).upper()
 	lo = chuoi(loai)
-	hop_diem = lambda r: not dm or r["diem_ban"] == dm
-	hop_loai = lambda r: not lo or chuoi(r.get("vgb_tang_loai")) == lo
-	hop_chang = lambda r: (not ch or r["chang"] == ch) and hop_trang_thai_cu(tt_cu, r.get("vgb_tang_duyet"))
+	hop_diem = lambda r: khop_loc(dm, r["diem_ban"])
+	hop_loai = lambda r: khop_loc(lo, chuoi(r.get("vgb_tang_loai")))
+	hop_chang = lambda r: khop_loc(ch, r["chang"]) and hop_trang_thai_cu(tt_cu, r.get("vgb_tang_duyet"))
 
 	dem_diem, dem_chang, dem_loai, dem_tt = {}, {}, {}, {}
+	# Tiền từng chặng cộng cùng phạm vi với số đơn, để ô số trên màn không ghép hai phạm vi (Codex #1190).
+	tien_chang = {}
 	for r in dong:
 		if hop_loai(r) and hop_chang(r):
 			k = r["diem_ban"] or "?"
@@ -1655,6 +1853,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 		if hop_diem(r) and hop_loai(r):
 			dem_chang[r["chang"]] = dem_chang.get(r["chang"], 0) + 1
 			dem_chang["tat_ca"] = dem_chang.get("tat_ca", 0) + 1
+			tien_chang[r["chang"]] = tien_chang.get(r["chang"], 0) + flt(r.get("grand_total"))
 			k = chuoi(r.get("vgb_tang_duyet")) or TT_CHO
 			dem_tt[k] = dem_tt.get(k, 0) + 1
 			dem_tt["tat_ca"] = dem_tt.get("tat_ca", 0) + 1
@@ -1669,19 +1868,27 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	return {
 		"ra": ra, "chang": ch, "tu": tu_ngay or "", "den": den_ngay or "",
 		"dem_diem": dem_diem, "dem_chang": dem_chang, "dem_loai": dem_loai, "dem": dem_tt,
+		"tien_chang": tien_chang,
 	}
 
 
 @frappe.whitelist()
 def ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", ky="", tu="", den=""):
+	_quyen_ql()
+	return _doc_ds_don(diem, trang_thai, loai, tim, so_dong, chang, ky, tu, den, loc_doc=_pham_vi_dtq())
+
+
+def _doc_ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", ky="", tu="", den="", loc_doc=None, chi_doc=False, cua_anh=""):
 	"""Danh sách đơn hàng tặng cho màn duyệt và sổ đơn tặng.
 
 	Phép lọc và đếm nằm ở `_tap`, dùng chung với Excel (`xuat_ds`). Phép cắt
 	dòng làm ở bước CUỐI, sau khi đã lọc và đã đếm xong.
 	"""
-	_quyen_ql()
-	t = _tap(diem, chang, loai, tim, ky, tu, den, trang_thai)
+	t = _tap(diem, chang, loai, tim, ky, tu, den, trang_thai, loc_doc, chi_doc)
 	ra = t["ra"]
+	duyet_duoc = not chi_doc and duoc_duyet()
+	if duyet_duoc:
+		_gan_chung_cu(cat_dong(ra, so_dong))
 	return {
 		"dong": cat_dong(ra, so_dong),
 		"tong_dong": len(ra),
@@ -1697,20 +1904,37 @@ def ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", ky=""
 		"dem_chang": t["dem_chang"],
 		"dem": t["dem"],
 		"dem_loai": t["dem_loai"],
-		"tien_cho": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_duyet"),
-		"tien_cho_ql": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_quan_ly"),
-		"tien_duyet": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_ghi_so"),
-		"duyet_duoc": 1 if duoc_duyet() else 0,
+		"tien_cho": t["tien_chang"].get("cho_duyet", 0),
+		"tien_cho_ql": t["tien_chang"].get("cho_quan_ly", 0),
+		"tien_duyet": t["tien_chang"].get("cho_ghi_so", 0),
+		"duyet_duoc": 1 if duyet_duoc else 0,
 		"thieu_tai_khoan": _thieu_tai_khoan(),
 		"nguong_cho": CHO_NGAY,
 	}
+
+
+def _gan_chung_cu(dong):
+	"""v1183: gắn `chung_cu` cho các đơn đang chờ Giám đốc hoặc quản lý, để màn duyệt chia Đủ chứng cứ và Cần xem.
+	Đọc hỏng cả lượt thì đơn nằm ở Cần xem, không bao giờ rơi vào Đủ."""
+	from vagabond import chung_cu_tang
+
+	cho = [r for r in dong if r.get("chang") in ("cho_duyet", "cho_quan_ly")]
+	if not cho:
+		return
+	try:
+		cc = chung_cu_tang.doc([r["name"] for r in cho])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "hang_tang: doc chung cu")
+		cc = {}
+	for r in cho:
+		r["chung_cu"] = cc.get(r["name"]) or {"du": 0, "can_xem": ["Chưa đọc được chứng cứ của đơn này"], "muc": []}
 
 
 # Cột Excel của sổ đơn tặng. Khai MỘT lần, adapter đọc thẳng.
 COT_XUAT = [
 	{"k": "posting_date", "nhan": "Ngày", "kieu": "ngay"},
 	{"k": "name", "nhan": "Mã đơn", "kieu": "chu"},
-	{"k": "custom_pancake_display_id", "nhan": "Mã Pancake", "kieu": "chu"},
+	{"k": "custom_pancake_display_id", "nhan": "Mã đơn", "kieu": "chu"},
 	{"k": "customer_name", "nhan": "Khách", "kieu": "chu"},
 	{"k": "ten_diem", "nhan": "Điểm bán", "kieu": "chu"},
 	{"k": "nhan_loai", "nhan": "Loại tặng", "kieu": "chu"},
@@ -1725,13 +1949,17 @@ COT_XUAT = [
 
 
 def xuat_ds(diem="", chang="", loai="", tim="", ky="", tu="", den="", **khac):
+	_quyen()
+	return _doc_xuat_ds(diem, chang, loai, tim, ky, tu, den, loc_doc=_pham_vi_dtq())
+
+
+def _doc_xuat_ds(diem="", chang="", loai="", tim="", ky="", tu="", den="", loc_doc=None, chi_doc=False, cua_anh=""):
 	"""Adapter Excel của sổ đơn tặng (khung/cong_cu_ds.MAN_XUAT). ĐỦ dòng.
 
 	Cùng cổng quyền với màn, cùng `_tap` với màn, nên tệp Excel và màn hình
 	không bao giờ lệch nhau. Khoá lọc lạ bị bỏ qua.
 	"""
-	_quyen()
-	t = _tap(diem, chang, loai, tim, ky, tu, den)
+	t = _tap(diem, chang, loai, tim, ky, tu, den, loc_doc=loc_doc, chi_doc=chi_doc)
 	ten_diem = {x["k"]: x["ten"] for x in _ten_diem()}
 	ten_chang = {k: ten for k, ten, _ in CHANG}
 	for r in t["ra"]:
@@ -1739,15 +1967,31 @@ def xuat_ds(diem="", chang="", loai="", tim="", ky="", tu="", den="", **khac):
 		r["ten_chang"] = ten_chang.get(r.get("chang"), "")
 	return ("So-don-hang-tang", COT_XUAT, cat_dong(t["ra"], 0, day_du=1))
 
-
 @frappe.whitelist()
 def chi_tiet(name):
+	_quyen_ql()
+	return _doc_chi_tiet(name, loc_doc=_pham_vi_dtq())
+
+
+def _gan_anh_mon(mon):
+	"""v1185: ảnh món cho phần chi tiết. Đọc ảnh hỏng thì vẫn hiện món, chỉ thiếu ảnh."""
+	from vagabond import phan_tich
+
+	try:
+		anh = phan_tich._anh_mon([m["item_code"] for m in mon if m.get("item_code")]) or {}
+	except Exception:
+		anh = {}
+	return [dict(m, anh=anh.get(m.get("item_code")) or "") for m in mon]
+
+
+def _doc_chi_tiet(name, loc_doc=None, chi_doc=False, cua_anh=""):
 	"""Từng dòng hàng của một đơn tặng, để giám đốc biết mình đang duyệt gì.
 
 	Duyệt mà không thấy món thì chỉ là bấm một cái nút. Đây là màn duyệt
 	chứ không phải màn xác nhận.
 	"""
-	_quyen_ql()
+	if loc_doc:
+		_kiem_phieu_tang(name, loc_doc)
 	d = frappe.db.get_value(
 		SI, name,
 		["name", "customer_name", "grand_total", "vgb_tang_loai",
@@ -1766,23 +2010,29 @@ def chi_tiet(name):
 		order_by="idx asc", limit_page_length=0,
 	)
 	d = dict(d)
-	d["mon"] = mon
-	d["anh"] = _anh_cua_to(name)
+	d["mon"] = _gan_anh_mon(mon)
+	d["anh"] = _anh_doc_tang(name, cua_anh) if chi_doc else _anh_cua_to(name)
 	d["can_anh"] = 1 if can_anh(d.get("vgb_tang_loai")) else 0
 	d["nhan_loai"] = NHAN_LOAI.get(chuoi(d.get("vgb_tang_loai")), "Chưa chọn")
 	# v607: nói ngay còn thiếu gì, để giám đốc khỏi bấm Duyệt rồi mới biết.
 	d["thieu"] = thieu_gi(d, so_anh=len(d["anh"]))
 	d["cau_thieu"] = [THIEU[m] for m in d["thieu"]]
 	d["creation"] = str(d.get("creation") or "")[:16]
+	# v1183: từng mục chứng cứ, chỉ đọc cho người duyệt và chỉ khi đơn còn chờ.
+	if not chi_doc and duoc_duyet() and chuoi(d.get("vgb_tang_duyet")) not in (TT_DUYET, TT_TU_CHOI):
+		mot = [{"name": name, "chang": "cho_duyet"}]
+		_gan_chung_cu(mot)
+		d["chung_cu"] = mot[0]["chung_cu"]
 	# Người lập này đã tặng bao nhiêu trong tháng. Con số để giám đốc nhìn
 	# trước khi bấm duyệt, không phải hàng rào cứng: đặt hạn mức bao nhiêu
 	# là quyết định của anh Việt, máy không tự đặt hộ.
-	d["thang_nay"] = _da_tang_thang(d.get("owner"))
+	d["thang_nay"] = _da_tang_thang(d.get("owner"), loc_doc) if loc_doc else _da_tang_thang(d.get("owner"))
 	ten_nguoi.gan(d, "owner", "vgb_tang_nguoi_duyet")
+	if chi_doc:
+		d.pop("custom_hddt_sobaomat", None)
 	return d
 
-
-def _da_tang_thang(nguoi):
+def _da_tang_thang(nguoi, loc_doc=None):
 	"""Tổng tiền hàng tặng người này đã lập trong tháng, kể cả chưa duyệt."""
 	nguoi = chuoi(nguoi)
 	if not nguoi:
@@ -1795,12 +2045,49 @@ def _da_tang_thang(nguoi):
 				"owner": nguoi, "vgb_pt_thanh_toan": PT_TANG,
 				"posting_date": [">=", dau], "docstatus": ["<", 2],
 				"vgb_huy": 0,
+				**(loc_doc or {}),
 			},
 			fields=["grand_total"], limit_page_length=0,
 		)
 	except Exception:
 		return {"so": 0, "tien": 0.0}
 	return {"so": len(ds), "tien": sum(flt(r["grand_total"]) for r in ds)}
+
+
+def khi_doi_cach_tra(doc, method=None):
+	"""Hook on_update Hoá đơn bán: người đổi qua lại Hàng tặng ở Doanh số thì đơn trong sổ đơn ERP đổi theo (hang_tang_don.theo_hoa_don).
+	Không bao giờ chặn lưu hoá đơn. Riêng lỗi khoá thì ném tiếp: máy chủ đã lùi cả lượt, nuốt đi là báo đã lưu mà mất hoá đơn."""
+	from vagabond import cua_don
+
+	ma = chuoi(doc.get("custom_pancake_id")).upper()
+	if not cua_don.la_ma(ma) or cint(doc.docstatus) or cint(doc.get("vgb_pt_do_may")) or getattr(frappe.local, "vgb_dong_bo", False):
+		return
+	frappe.db.savepoint("tang_theo_hoa_don")
+	try:
+		_don_theo_hoa_don(ma, doc)
+	except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
+		raise
+	except Exception:
+		frappe.db.rollback(save_point="tang_theo_hoa_don")
+		frappe.log_error(title="Hàng tặng: đơn chưa đổi theo hoá đơn", message=frappe.get_traceback())
+
+
+def _don_theo_hoa_don(ma, doc):
+	import json
+
+	from vagabond import cua_don, hang_tang_don, hop_thu_don, van_don
+
+	o = cua_don.doc(ma)
+	if not o:
+		return
+	pt = chuoi(doc.get("vgb_pt_thanh_toan"))
+	doi = hang_tang_don.theo_hoa_don(o, doc, bool(pt and pt != PT_TANG and van_don._pt_thu_tien_mat(pt)))
+	if not doi:
+		return
+	cua_don.sua(ma, {"hang_tang": doi[0]})
+	for d in frappe.get_all(hop_thu_don.DT, filters={"don_pancake": ma, "trang_thai": "Đã lên đơn"}, fields=["name", "du_lieu"]):
+		p = json.loads(d.du_lieu or "{}") or {}
+		frappe.db.set_value(hop_thu_don.DT, d.name, "du_lieu", json.dumps(dict(p, **doi[1]), ensure_ascii=False))
 
 
 def _ghi_vet(si, viec):
@@ -1815,8 +2102,10 @@ def _ghi_vet(si, viec):
 
 
 @frappe.whitelist()
-def duyet(name, y_kien=""):
+def duyet(name, y_kien="", chi_khi_du=0):
 	"""Giám đốc duyệt một đơn hàng tặng.
+
+	chi_khi_du=1: nút duyệt nhiều đơn cùng lúc (v1183). Máy chủ xét lại chứng cứ, không còn đủ thì không duyệt.
 
 	Ghi lại DẤU VÂN của đơn ngay lúc duyệt. Sửa ruột sau đó là đơn tự rơi
 	về Chờ duyệt, xem `truoc_khi_luu`.
@@ -1838,6 +2127,13 @@ def duyet(name, y_kien=""):
 			"<br>".join("- " + THIEU[m] for m in thieu),
 			title="Đơn còn thiếu thông tin, chưa duyệt được",
 		)
+	if cint(chi_khi_du):
+		from vagabond import chung_cu_tang
+
+		cc = chung_cu_tang.doc([name]).get(name) or {}
+		if not cc.get("du"):
+			frappe.throw("Đơn %s cần xem lại: %s." % (name, "; ".join(cc.get("can_xem") or ["chưa đọc được chứng cứ"])),
+				title="Đơn không còn đủ chứng cứ")
 
 	_ghi_duyet(si, y_kien)
 	# Quyết định đã duyệt tồn tại kể cả khi kho hoặc phát hành đang kẹt.
@@ -1860,10 +2156,30 @@ def _ghi_duyet(si, y_kien=""):
 	if chuoi(si.get("vgb_tang_ql_tt")) not in (QL_DUYET, QL_KHONG_CAN):
 		gt.update({"vgb_tang_ql_tt": QL_DUYET, "vgb_tang_ql": frappe.session.user,
 			"vgb_tang_ql_luc": now_datetime(), "vgb_tang_ql_dau": _dau_van_cua_to(si)})
+	# v1183: dấu chứng cứ, sau khi đã chốt ai là quản lý duyệt. Cùng hàm với lúc kiểm lại.
+	from vagabond import chung_cu_tang
+
+	si.vgb_tang_ql = gt.get("vgb_tang_ql", si.get("vgb_tang_ql"))
+	gt["vgb_tang_dau_cc"] = chung_cu_tang.goi_dau(_dau_cc_cua_to(si), *chung_cu_tang.ngoai_to(name))
 	frappe.db.set_value(SI, name, gt, update_modified=False)
 	_ghi_vet(name, "Duyệt đơn hàng tặng %s đ%s" % (
 		"{:,.0f}".format(flt(si.grand_total)),
 		(", ý kiến: " + chuoi(y_kien)) if chuoi(y_kien) else ""))
+
+
+def ve_cho_duyet(name):
+	"""Đưa đơn nháp đã duyệt về Chờ duyệt vì chứng cứ đổi (v1183). Xét lại dưới khoá, còn nguyên thì thôi."""
+	frappe.db.get_value(SI, name, "name", for_update=True)
+	si = frappe.get_doc(SI, name)
+	if cint(si.docstatus) != 0 or not la_don_tang(si) or chuoi(si.get("vgb_tang_duyet")) != TT_DUYET:
+		return False
+	phai, cau = _chung_cu_doi(si)
+	if not phai:
+		return False
+	frappe.db.set_value(SI, name, {"vgb_tang_duyet": TT_CHO, "vgb_tang_dau_van": "", "vgb_tang_dau_cc": "",
+		"vgb_tang_nguoi_duyet": None, "vgb_tang_luc_duyet": None}, update_modified=False)
+	_ghi_vet(name, "Đơn tặng quay về Chờ duyệt: " + cau)
+	return True
 
 
 def _ghi_so_sau_duyet(name):
@@ -1902,6 +2218,13 @@ def _ghi_so_sau_duyet(name):
 		for bo, cu in hang_doi:
 			bo._functions = cu
 		frappe.local.message_log = []
+		from vagabond.chung_cu_tang import DoiSauDuyet
+
+		if isinstance(e, DoiSauDuyet):
+			ket.update(trang_thai=TT_CHO, loi=ban_hang.giau_khoa(str(e))[:500])
+			ve_cho_duyet(name)
+			frappe.db.commit()
+			return ket
 		ket["loi"] = "Đã duyệt, đơn còn nháp. Chưa ghi sổ: %s" % ban_hang.giau_khoa(str(e))[:500]
 		return ket
 	frappe.db.commit()
@@ -1947,6 +2270,7 @@ def tu_choi(name, ly_do=""):
 		"vgb_tang_luc_duyet": now_datetime(),
 		"vgb_tang_y_kien": ly,
 		"vgb_tang_dau_van": "",
+		"vgb_tang_dau_cc": "",
 	}
 	# v838: giám đốc từ chối đơn còn chờ quản lý thì bậc quản lý cũng là Từ chối (giám đốc nằm trong VAI_QL),
 	# để quầy thấy hộp đỏ, chặng là Từ chối, và tin nhắc quản lý thôi gửi.
@@ -2003,13 +2327,17 @@ def gom_bao_cao(dong, ten_diem=None):
 
 @frappe.whitelist()
 def bao_cao(tu_ngay=None, den_ngay=None):
+	_quyen()
+	return _doc_bao_cao(tu_ngay, den_ngay, loc_doc=_pham_vi_dtq())
+
+
+def _doc_bao_cao(tu_ngay=None, den_ngay=None, loc_doc=None, chi_doc=False, cua_anh=""):
 	"""Tiệm đã tặng đi bao nhiêu, cho việc gì, ở điểm bán nào.
 
 	Anh Việt duyệt 31/08/2026. Mặc định lấy từ đầu năm tới hôm nay: hàng
 	tặng là con số cả năm mới nói lên chuyện, xem theo tuần thì tháng nào
 	cũng thấy nhỏ.
 	"""
-	_quyen()
 	den = chuoi(den_ngay) or nowdate()
 	tu = chuoi(tu_ngay) or (den[:4] + "-01-01")
 	ds = frappe.get_all(
@@ -2019,6 +2347,7 @@ def bao_cao(tu_ngay=None, den_ngay=None):
 			"posting_date": ["between", [tu, den]],
 			"docstatus": ["<", 2],
 			"vgb_huy": 0,
+			**(loc_doc or {}),
 		},
 		fields=["name", "posting_date", "docstatus", "grand_total",
 			"vgb_tang_loai", "vgb_quay"],
@@ -2040,3 +2369,118 @@ def bao_cao(tu_ngay=None, den_ngay=None):
 	ra["cho_so"] = sum(1 for d in dong if not d["da_ghi_so"])
 	ra["cho_tien"] = sum(d["tien"] for d in dong if not d["da_ghi_so"])
 	return ra
+
+def _pham_vi_dtq():
+	"""API chung cũ còn phục vụ DTQ: thu sổ/duyệt thì chỉ còn đơn xin mình duyệt tại quầy."""
+	from vagabond.quyen_vao import duoc_vao
+	# None là chưa có trong bản quyền: giữ phạm vi cũ, chỉ False mới là bị thu.
+	if duoc_vao("SOTANG") is not False and duoc_vao("DUYETTANG") is not False:
+		return None
+	return {"docstatus": 0, "vgb_huy": 0, "vgb_tang_ql_tt": QL_CHO,
+		"vgb_tang_ql": frappe.session.user, "vgb_tang_ql_nguoi_xin": ["!=", frappe.session.user]}
+
+
+def _chi_doc_tang():
+	from vagabond.ban_hang import QUYEN_BAN_VA_KE_TOAN
+	return not bool((QUYEN_BAN_VA_KE_TOAN | VAI_QL) & set(frappe.get_roles()))
+
+
+def _loc_tang_them():
+	if not _chi_doc_tang():
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return {"company": _cong_ty_doc()}
+
+
+def _kiem_phieu_tang(name, loc_doc):
+	loc = {"name": name, "vgb_pt_thanh_toan": PT_TANG, "docstatus": ["<", 2], **(loc_doc or {})}
+	if not frappe.db.exists(SI, loc):
+		frappe.throw("Đơn không thuộc phạm vi hàng tặng đang xem.", frappe.PermissionError)
+
+
+def _anh_doc_tang(name, cua):
+	from urllib.parse import urlencode
+	return [{"url": "/api/method/vagabond.hang_tang." + cua + "?" + urlencode({"name": name, "tep": f.name}),
+		"ten": ths.ten_hien(f)} for f in frappe.get_all("File",
+		filters={"attached_to_doctype": SI, "attached_to_name": name},
+		fields=["name", "file_name", "file_url"] + ths.cot(), order_by="creation asc", limit_page_length=0)
+		if la_anh(f.file_name) or la_anh(f.file_url)]
+
+
+def _tai_anh_tang(name, tep, loc_doc):
+	_kiem_phieu_tang(name, loc_doc)
+	f = frappe.get_doc("File", tep)
+	if f.attached_to_doctype != SI or f.attached_to_name != name or not (la_anh(f.file_name) or la_anh(f.file_url)):
+		frappe.throw("Ảnh không thuộc đơn tặng đang xem.", frappe.PermissionError)
+	frappe.local.response.filename = f.file_name
+	frappe.local.response.filecontent = f.get_content()
+	frappe.local.response.type = "download"
+	frappe.local.response.display_content_as = "inline"
+
+
+@frappe.whitelist()
+def ds_so_tang(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", ky="", tu="", den=""):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("SOTANG", _quyen_ql)
+	return _doc_ds_don(diem, trang_thai, loai, tim, so_dong, chang, ky, tu, den, loc_doc=_loc_tang_them(), chi_doc=_chi_doc_tang())
+
+
+@frappe.whitelist()
+def chi_tiet_so_tang(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("SOTANG", _quyen_ql)
+	return _doc_chi_tiet(name, loc_doc=_loc_tang_them(), chi_doc=_chi_doc_tang(), cua_anh="tai_anh_so_tang")
+
+
+@frappe.whitelist()
+def bao_cao_so_tang(tu_ngay=None, den_ngay=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("SOTANG", _quyen)
+	return _doc_bao_cao(tu_ngay, den_ngay, loc_doc=_loc_tang_them())
+
+
+def xuat_so_tang(diem="", chang="", loai="", tim="", ky="", tu="", den="", **khac):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("SOTANG", _quyen)
+	return _doc_xuat_ds(diem, chang, loai, tim, ky, tu, den, loc_doc=_loc_tang_them(), chi_doc=_chi_doc_tang())
+
+
+@frappe.whitelist()
+def tai_anh_so_tang(name, tep):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("SOTANG", _quyen_ql)
+	return _tai_anh_tang(name, tep, _loc_tang_them())
+
+
+@frappe.whitelist()
+def ds_duyet_tang(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", ky="", tu="", den=""):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUYETTANG", _quyen_ql)
+	return _doc_ds_don(diem, trang_thai, loai, tim, so_dong, chang, ky, tu, den, loc_doc=_loc_tang_them(), chi_doc=_chi_doc_tang())
+
+
+@frappe.whitelist()
+def chi_tiet_duyet_tang(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUYETTANG", _quyen_ql)
+	return _doc_chi_tiet(name, loc_doc=_loc_tang_them(), chi_doc=_chi_doc_tang(), cua_anh="tai_anh_duyet_tang")
+
+
+@frappe.whitelist()
+def bao_cao_duyet_tang(tu_ngay=None, den_ngay=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUYETTANG", _quyen)
+	return _doc_bao_cao(tu_ngay, den_ngay, loc_doc=_loc_tang_them())
+
+
+def xuat_duyet_tang(diem="", chang="", loai="", tim="", ky="", tu="", den="", **khac):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUYETTANG", _quyen)
+	return _doc_xuat_ds(diem, chang, loai, tim, ky, tu, den, loc_doc=_loc_tang_them(), chi_doc=_chi_doc_tang())
+
+
+@frappe.whitelist()
+def tai_anh_duyet_tang(name, tep):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUYETTANG", _quyen_ql)
+	return _tai_anh_tang(name, tep, _loc_tang_them())

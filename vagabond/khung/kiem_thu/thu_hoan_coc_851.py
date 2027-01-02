@@ -752,7 +752,7 @@ def _():
 	js = Path(hc.__file__).parent / "khung" / "kiem_thu" / "hanh_vi" / "hoan_coc_noi_sao_ke_1023.js"
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=60)
 	dung("node chạy đạt: " + (r.stdout + r.stderr)[-900:], r.returncode == 0)
-	la("đủ ca, không ca hỏng", json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else None, {"dat": 8, "hong": 0})
+	la("đủ ca, không ca hỏng", json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else None, {"dat": 11, "hong": 0})
 
 
 @ca("v1023 huỷ: đã chuyển trả một phần, lệnh mang mã phiếu, thì không cho huỷ")
@@ -807,3 +807,46 @@ def _():
 			kq = hc.chua_noi(tk_)
 			la("khai %s, xem %s, kế toán %s: tên khách chỉ kế toán thấy" % (sorted(tk_gd), tk_, kt),
 				(kq["so"], len(kq["phieu"])), (so, so if kt else 0))
+
+
+@ca("v1045 TK cá nhân Giám đốc: kế toán chọn trên phiếu; Sales, TK công ty, TK tắt, TK chưa nối SePay đều không lưu được")
+def _():
+	from vagabond import doi_soat_sepay
+
+	ds = [{"name": "MB GD", "account_name": "TK Mẫu", "is_company_account": 0, "disabled": 0},
+		{"name": "MB CTY", "is_company_account": 1, "disabled": 0}, {"name": "MB TAT", "is_company_account": 0, "disabled": 1},
+		{"name": "KHACH", "is_company_account": 0, "disabled": 0}]
+	chip = [{"ma": m, "nhan": m + " · 0000"} for m in ("MB GD", "MB CTY", "MB TAT")]
+	mong = {"ma": "MB GD", "nhan": "MB GD · 0000", "ten": "TK Mẫu"}
+	la("chỉ TK cá nhân, còn dùng, đã nối SePay", hc.tk_gd_chon_duoc(ds, chip), [mong])
+	luu, vai = [], {"kt": True}
+
+	class CaiDat(object):
+		def __init__(self):
+			self.o, self.flags = {}, NS(ignore_permissions=False)
+
+		def set(self, k, v):
+			self.o[k] = v
+
+		def save(self):
+			luu.append((dict(self.o), self.flags.ignore_permissions))
+	fr = NS(get_all=lambda *a, **k: ds, get_doc=lambda dt: CaiDat(), throw=_nem, db=NS(commit=lambda: None))
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_la_ke_toan", lambda: vai["kt"]), \
+			patch.object(doi_soat_sepay, "nhan_tai_khoan", lambda: ({}, chip, [])):
+		for ten in ("MB CTY", "MB TAT", "KHACH", "", "KHONG CO"):
+			try:
+				hc.luu_tk_gd(ten)
+				dung("%r phải bị chặn" % ten, False)
+			except Chan as e:
+				dung("nói rõ chọn được gì", "đã nối SePay" in str(e))
+		vai["kt"] = False
+		for ham in (hc.cac_tk_gd, lambda: hc.luu_tk_gd("MB GD")):
+			try:
+				ham()
+				dung("không phải kế toán phải bị chặn", False)
+			except Chan as e:
+				dung("chỉ kế toán", "Chỉ kế toán" in str(e))
+		la("chưa lưu gì", luu, [])
+		vai["kt"] = True
+		la("lưu đúng", hc.luu_tk_gd(" MB GD "), mong)
+	la("ghi đúng một ô", luu, [({"tk_nh_ca_nhan_gd": "MB GD"}, True)])

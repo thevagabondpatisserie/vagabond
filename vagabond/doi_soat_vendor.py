@@ -30,6 +30,11 @@ import frappe
 from vagabond import doi_soat_doc as tep_doc
 from vagabond import doi_soat_khop as khop
 from vagabond import doi_soat_mau as mau_bc
+from vagabond import ghi_moc
+from vagabond import so_don_erp_thuan
+
+from vagabond.bo_loc_luu import dieu_kien, qua, tri
+from vagabond.bo_loc_luu import khop_loc as khop_nhieu
 
 DT_NGUON = "Vagabond Doi Soat Nguon"
 DT_DONG = "Vagabond Doi Soat Dong"
@@ -376,6 +381,8 @@ def _da_nhan(cong_ty, kq):
 @frappe.whitelist()
 def xem_truoc(file_url=None, cong_ty=None):
 	"""Đọc tệp và nói sẽ nhận gì vào pháp nhân đã chọn; không ghi gì."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", lambda: None)
 	_chan()
 	cong_ty = _cong_ty_nhan(cong_ty)
 	ten, byte = _doc_file(file_url)
@@ -711,7 +718,8 @@ def doi_chieu_lai(name=None):
 	_chan_cong_ty(frappe.db.get_value(DT_NGUON, name, "company"))
 	with khoa_doi_chieu():
 		_doi_chieu(name)
-	return chi_tiet(name)
+	_chan()
+	return _doc_chi_tiet(name)
 
 
 @frappe.whitelist()
@@ -942,7 +950,7 @@ def _hd_theo_so(kieu, dong_ds, cong_ty):
 		loc["vgb_huy"] = 0
 	ra = {}
 	for i in range(0, len(so), 500):
-		for r in frappe.get_all("Sales Invoice", filters=dict(loc, custom_pancake_display_id=["in", so[i:i + 500]]),
+		for r in frappe.get_all("Sales Invoice", filters=dict(loc, custom_pancake_display_id=["in", [y for x in so[i:i + 500] for y in khop.cac_dang_so_don(x)]]),
 				fields=["name", "docstatus", "custom_pancake_display_id"], order_by="creation desc", limit_page_length=0):
 			k = khop.so_don_pancake(r.custom_pancake_display_id)
 			if k not in ra or (r.docstatus == 1 and ra[k]["docstatus"] != 1):
@@ -980,16 +988,18 @@ def ma_onepay_don_web(cac_so):
 	các số đơn Pancake này, để đọc dòng bảng kê của khoản trả thẻ trên web."""
 	from vagabond import thanh_toan_web_thuan as ttt
 
-	so = sorted({str(x) for x in cac_so or [] if str(x or "").strip()})
+	so = sorted({y for x in cac_so or [] for y in khop.cac_dang_so_don(x)})
+	# v1085: đơn trong sổ đơn ERP trả thẻ thì mã giao dịch là chính mã đơn, VGB2612E0001-<lần>.
+	erp = [x + "-" for x in so if so_don_erp_thuan.la_ma(x)]
 	if not so or not frappe.db.exists("DocType", DT_DON_WEB):
-		return []
+		return erp
 	ten = frappe.get_all(DT_DON_WEB, filters={"pancake_display_id": ["in", so]}, pluck="name", limit_page_length=0)
-	return sorted({ttt.ma_dw(t) + "-" for t in ten if ttt.ma_dw(t)})
+	return sorted({ttt.ma_dw(t) + "-" for t in ten if ttt.ma_dw(t)} | set(erp))
 
 
-def _kieu_nguon(ten):
+def _kieu_nguon(ten, cong_ty=None):
 	"""Kênh thanh toán (khop.KIEU_THEO_MAU) của một nguồn."""
-	return khop.KIEU_THEO_MAU.get(frappe.db.get_value(DT_NGUON, ten, "mau") or "")
+	return khop.KIEU_THEO_MAU.get(frappe.db.get_value(DT_NGUON, {"name": ten, "company": cong_ty} if cong_ty is not None else ten, "mau") or "")
 
 
 def _dk_hd(co_ngay_ban, co_huy):
@@ -1025,10 +1035,12 @@ def _ung_vien_hd(kieu, tu, den, cong_ty):
 	ra = []
 	tt = TIEN_TO_THEO_KIEU.get(kieu, {})
 	if kieu in NGUON_THEO_KIEU and meta.has_field("custom_nguon"):
-		for r in frappe.db.sql("select %s from `tabSales Invoice` s where %s and s.custom_nguon in %%(nguon)s limit 5000"
-				% (cot, dk), dict(tham, nguon=tuple(NGUON_THEO_KIEU[kieu])), as_dict=True):
+		ds = frappe.db.sql("select %s from `tabSales Invoice` s where %s and s.custom_nguon in %%(nguon)s limit 5000"
+			% (cot, dk), dict(tham, nguon=tuple(NGUON_THEO_KIEU[kieu])), as_dict=True)
+		ma_tt = _ma_dong_tt([r.name for r in ds])
+		for r in ds:
 			ra.append(dict(name=r.name, ngay=str(r.ngay), tien=int(round(r.rounded_total or r.grand_total or 0)),
-				tien_goc=int(round(r.total or 0)), ma=[r.get("vgb_ma_tham_chieu") or ""] + _ma_dong_tt(r.name),
+				tien_goc=int(round(r.total or 0)), ma=[r.get("vgb_ma_tham_chieu") or ""] + ma_tt.get(r.name, []),
 				tien_to=tt.get("nguon", ""), quay=r.get("vgb_quay") or ""))
 	pt = PT_THEO_KIEU.get(kieu, ())
 	if not pt:
@@ -1093,7 +1105,7 @@ def mau_theo_kieu(kieu):
 	return [m for m, k in khop.KIEU_THEO_MAU.items() if k == kieu]
 
 
-def du_lieu_bill(tu, den, cong_ty_ds, hom_nay=None):
+def du_lieu_bill(tu, den, cong_ty_ds, hom_nay=None, chi_doc=False):
 	"""Đối chiếu ngược từng bill thẻ/sàn trong [tu, den] với báo cáo đối tác.
 	Codex #550: mỗi pháp nhân một lượt riêng (báo cáo của pháp nhân A không phủ
 	bill của pháp nhân B). Đọc ba thứ rồi để khop.doi_chieu_bill kết luận:
@@ -1103,29 +1115,29 @@ def du_lieu_bill(tu, den, cong_ty_ds, hom_nay=None):
 	hom_nay = hom_nay or frappe.utils.nowdate()
 	ra = []
 	for ct in cong_ty_ds:
-		ra.extend(_du_lieu_bill_ct(tu, den, ct, hom_nay))
+		ra.extend(_du_lieu_bill_ct(tu, den, ct, hom_nay, chi_doc=True) if chi_doc else _du_lieu_bill_ct(tu, den, ct, hom_nay))
 	return ra
 
 
-def _du_lieu_bill_ct(tu, den, ct, hom_nay):
+def _du_lieu_bill_ct(tu, den, ct, hom_nay, chi_doc=False):
 	from vagabond import diem_ban
 
-	bill = []
+	bill, ma_quay = [], diem_ban.tra_ma_quay()
 	for kieu in KIEU_BILL:
 		for u in _ung_vien_hd(kieu, tu, den, ct):
 			bill.append(dict(name=u["name"], pe=u.get("pe") or "", kieu=kieu, ngay=u["ngay"], tien=u["tien"], tien_goc=u.get("tien_goc"), ma=u["ma"],
-				tien_to=u.get("tien_to") or "", diem=diem_ban.ma_theo_quay(u.get("quay") or ""), company=ct))
+				tien_to=u.get("tien_to") or "", diem=ma_quay(u.get("quay") or ""), company=ct))
 	if not bill:
 		return []
 	ten = list({b["name"] for b in bill})
 	noi = {}
 	for i in range(0, len(ten), 500):
 		# Dòng Đã thay (bản cũ vendor đã sửa) không thuộc tập vì trạng thái nằm ngoài ba trạng thái nối (khop.DA_THAY).
-		for r in frappe.get_all(DT_DONG, filters={"sales_invoice": ["in", ten[i:i + 500]],
+		for r in frappe.get_all(DT_DONG, filters={"sales_invoice": ["in", ten[i:i + 500]], **({"company": ct} if chi_doc else {}),
 				"trang_thai_khop": ["in", [t for t in ("Đã nối", "Lệch tiền", "Nối theo tiền") if t != khop.DA_THAY]]},
 				fields=["sales_invoice", "trang_thai_khop", "tien_hang", "giam_gia", "thuc_nhan", "ma_tham_chieu", "nguon", "vendor",
 				"payment_entry"], limit_page_length=0):
-			kieu = _kieu_nguon(r.nguon)
+			kieu = _kieu_nguon(r.nguon, cong_ty=ct) if chi_doc else _kieu_nguon(r.nguon)
 			if not kieu:
 				continue
 			tien = khop.tien_so_sanh(kieu, _tien_dong(r))
@@ -1147,14 +1159,14 @@ def _du_lieu_bill_ct(tu, den, ct, hom_nay):
 		nguon = [n for n in nguon if n.duong_vao != "Từ chối" and n.tu_ngay and n.den_ngay]
 		diem = {}
 		if nguon and kieu not in khop.KIEU_PHU_MOI_DIEM:
-			for r in frappe.get_all(DT_DONG, filters={"nguon": ["in", [n.name for n in nguon]], "diem_ban": ["is", "set"],
+			for r in frappe.get_all(DT_DONG, filters={"nguon": ["in", [n.name for n in nguon]], **({"company": ct} if chi_doc else {}), "diem_ban": ["is", "set"],
 					"trang_thai_khop": ["!=", khop.DA_THAY]},
 					fields=["nguon", "diem_ban"], group_by="nguon, diem_ban", limit_page_length=5000):
 				diem.setdefault(r.nguon, set()).add(r.diem_ban)
 			# Codex #550: giao dịch đã nhận ở nguồn trước (tệp gửi lại, tệp gộp
 			# nhiều cửa hàng) không có dòng riêng; phạm vi của nguồn là hợp của
 			# dòng riêng và cửa hàng của giao dịch gốc qua bảng Trùng.
-			for t, d in _diem_qua_trung([n.name for n in nguon]).items():
+			for t, d in (_diem_qua_trung([n.name for n in nguon], ct) if chi_doc else _diem_qua_trung([n.name for n in nguon])).items():
 				diem.setdefault(t, set()).update(d)
 		for n in nguon:
 			ds_diem = {"*"} if kieu in khop.KIEU_PHU_MOI_DIEM else set(diem.get(n.name) or ())
@@ -1171,7 +1183,7 @@ def _du_lieu_bill_ct(tu, den, ct, hom_nay):
 					phu.add((kieu, d, x))
 				d = frappe.utils.add_days(d, 1)
 		# Codex #550: giữ chính các dòng chưa phân định để chỉ bill là ứng viên của chúng mới chờ chọn.
-		for r in frappe.get_all(DT_DONG, filters={"nguon": ["in", [n.name for n in nguon] or [""]],
+		for r in frappe.get_all(DT_DONG, filters={"nguon": ["in", [n.name for n in nguon] or [""]], **({"company": ct} if chi_doc else {}),
 				"trang_thai_khop": ["in", [t for t in ("Nhiều chứng từ",) if t != khop.DA_THAY]], "ngay": ["between", [tu, den_phu]]},
 				fields=["ngay", "ma_tham_chieu"] + list(TRUONG_TIEN), limit_page_length=5000):
 			# Codex #551: dòng chờ chọn mang đủ ba con số tiền như chiều xuôi, để bill
@@ -1180,18 +1192,18 @@ def _du_lieu_bill_ct(tu, den, ct, hom_nay):
 	return khop.doi_chieu_bill(bill, noi, phu, cho_chon, hom_nay, dm)
 
 
-def _diem_qua_trung(ten_nguon):
+def _diem_qua_trung(ten_nguon, cong_ty=None):
 	"""{nguồn: tập điểm bán} đọc qua bảng Trùng tới dòng gốc cùng khoá."""
 	if not ten_nguon:
 		return {}
 	khoa = {}
-	for r in frappe.get_all(DT_TRUNG, filters={"nguon": ["in", ten_nguon]}, fields=["nguon", "khoa"],
+	for r in frappe.get_all(DT_TRUNG, filters={"nguon": ["in", ten_nguon], **({"company": cong_ty} if cong_ty is not None else {})}, fields=["nguon", "khoa"],
 			limit_page_length=20000):
 		if r.khoa:
 			khoa.setdefault(r.khoa, set()).add(r.nguon)
 	ra, ds = {}, list(khoa)
 	for i in range(0, len(ds), 500):
-		for r in frappe.get_all(DT_DONG, filters={"khoa": ["in", ds[i:i + 500]], "diem_ban": ["is", "set"]},
+		for r in frappe.get_all(DT_DONG, filters={"khoa": ["in", ds[i:i + 500]], "diem_ban": ["is", "set"], **({"company": cong_ty} if cong_ty is not None else {})},
 				fields=["khoa", "diem_ban"], limit_page_length=5000):
 			for t in khoa.get(r.khoa, ()):
 				ra.setdefault(t, set()).add(r.diem_ban)
@@ -1223,11 +1235,17 @@ BILL_NGAY_TOI_DA = 92
 
 @frappe.whitelist()
 def bill_doi_tac(ky=None, tu=None, den=None, diem=None, trang_thai=None, kieu=None, tim=None, trang=0, chi_dem=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", _chan)
+	ct = _cong_ty_doc()
+	return _doc_bill_doi_tac(ky=ky, tu=tu, den=den, diem=diem, trang_thai=trang_thai, kieu=kieu, tim=tim, trang=trang, chi_dem=chi_dem, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_bill_doi_tac(ky=None, tu=None, den=None, diem=None, trang_thai=None, kieu=None, tim=None, trang=0, chi_dem=0, cong_ty=None, chi_doc=False):
 	"""Màn "Bill chưa khớp đối tác": từng bill thu ngân chọn thẻ/sàn, đối chiếu
 	với báo cáo đối tác. ky là chip ngày dùng chung (khung/cong_cu_ds.khoang_ky);
 	Mọi ngày là 14 ngày tới hôm qua. Codex #550: phân trang, ô tìm theo mã bill
 	hoặc mã chuẩn chi, khoảng ngày dài quá BILL_NGAY_TOI_DA thì cắt và báo lại."""
-	_chan()
 	from vagabond.khung.cong_cu_ds import khoang_ky
 
 	hom = frappe.utils.nowdate()
@@ -1237,15 +1255,15 @@ def bill_doi_tac(ky=None, tu=None, den=None, diem=None, trang_thai=None, kieu=No
 	cat = 0
 	if tu < frappe.utils.add_days(den, -(BILL_NGAY_TOI_DA - 1)):
 		tu, cat = frappe.utils.add_days(den, -(BILL_NGAY_TOI_DA - 1)), 1
-	ds = du_lieu_bill(tu, den, _cong_ty_xem(), hom)
+	ds = du_lieu_bill(tu, den, [cong_ty], hom, chi_doc=True) if chi_doc else du_lieu_bill(tu, den, _cong_ty_xem(), hom)
 	dem = {}
 	for x in ds:
 		dem[x["trang_thai"]] = dem.get(x["trang_thai"], 0) + 1
 	can = sum(dem.get(t, 0) for t in khop.TT_BILL_CAN_XU_LY)
 	if frappe.utils.cint(chi_dem):
 		return dict(can_xu_ly=can, dem=dem, tu=tu, den=den)
-	hang = [x for x in ds if (not trang_thai and x["trang_thai"] in khop.TT_BILL_CAN_XU_LY) or x["trang_thai"] == trang_thai
-		or trang_thai == "tat_ca"]
+	hang = [x for x in ds if (not trang_thai and x["trang_thai"] in khop.TT_BILL_CAN_XU_LY)
+		or trang_thai == "tat_ca" or (trang_thai and khop_nhieu(trang_thai, x["trang_thai"]))]
 	t = (tim or "").strip().upper()
 	if t:
 		hang = [x for x in hang if t in x["name"].upper() or any(t in str(m).upper() for m in x.get("ma") or [])]
@@ -1253,7 +1271,7 @@ def bill_doi_tac(ky=None, tu=None, den=None, diem=None, trang_thai=None, kieu=No
 	for x in hang:
 		dem_diem[x["diem"]] = dem_diem.get(x["diem"], 0) + 1
 		dem_kieu[x["kieu"]] = dem_kieu.get(x["kieu"], 0) + 1
-	hang = [x for x in hang if (not diem or x["diem"] == diem) and (not kieu or x["kieu"] == kieu)]
+	hang = [x for x in hang if khop_nhieu(diem, x["diem"]) and khop_nhieu(kieu, x["kieu"])]
 	hang.sort(key=lambda x: (x["ngay"], x["name"]), reverse=True)
 	so = max(0, frappe.utils.cint(trang))
 	dau = so * BILL_MOI_TRANG
@@ -1264,11 +1282,18 @@ def bill_doi_tac(ky=None, tu=None, den=None, diem=None, trang_thai=None, kieu=No
 		ten_kieu=khop.TEN_KIEU, tu=tu, den=den, cat=cat, moi_trang=BILL_MOI_TRANG)
 
 
-def _ma_dong_tt(si):
-	if not frappe.db.table_exists("Vagabond Dong Thanh Toan"):
-		return []
-	return [m for m in frappe.get_all("Vagabond Dong Thanh Toan", filters={"parent": si, "parenttype": "Sales Invoice"},
-		pluck="ma_tham_chieu") if m]
+def _ma_dong_tt(ten):
+	"""{hoá đơn: [mã tham chiếu các dòng thanh toán]} đọc theo lô (v1146, trước đây mỗi bill một câu)."""
+	ra = {}
+	if not ten or not frappe.db.table_exists("Vagabond Dong Thanh Toan"):
+		return ra
+	ten = list(ten)
+	for i in range(0, len(ten), 500):
+		for r in frappe.get_all("Vagabond Dong Thanh Toan", filters={"parent": ["in", ten[i:i + 500]], "parenttype": "Sales Invoice"},
+				fields=["parent", "ma_tham_chieu"], limit_page_length=0):
+			if r.ma_tham_chieu:
+				ra.setdefault(r.parent, []).append(r.ma_tham_chieu)
+	return ra
 
 
 def _tien_ve(nguon):
@@ -1298,24 +1323,53 @@ def _tien_ve(nguon):
 		g = khop.con_hop_le(nguon.mau, chon.get("gd"), x["tu"], x["den"], x["gd"], x["da_dung"], **x["luat"])
 		if g:
 			tt, ghi = khop.ket_qua_chon(can_ve, g)
-			nguon.db_set({"trang_thai_tien": tt, "giao_dich_ngan_hang": g["name"]})
+			nguon.db_set({"trang_thai_tien": tt, "giao_dich_ngan_hang": "\n".join(g.get("ten") or [g["name"]])})
 			_ghi_them(nguon.name, tien_ve=ghi, lech_tien=dict(gd=g["name"], nhan=g["tien"], bao=can_ve)
 				if tt == "Lệch tiền về" else None)
 			return
 		bo_chon = "Giao dịch %s kế toán đã chọn không còn dùng được (đã gắn cho nguồn khác hoặc bị huỷ); máy đối chiếu lại. " % (
 			chon.get("gd") or "")
 		_ghi_them(nguon.name, tien_ve_chon=None)
+	ngay_ve = str(nguon.ngay_tien_ve or "")
 	tt, ds, ghi = khop.khop_ngan_hang(nguon.mau, can_ve, x["tu"], x["den"], x["gd"], x["da_dung"],
-		ly_do_tay=x["ly_do_tay"], **x["luat"])
+		ly_do_tay=x["ly_do_tay"], ngay_ve=ngay_ve, **x["luat"])
+	if nguon.mau == "grabfood" and tt in khop.CHO_TIEN_VE and not x["ly_do_tay"]:
+		gt = _voucher_lam_lai(nguon, can_ve, x, ngay_ve)
+		if gt:
+			tt, ds, ghi = gt
 	ghi = bo_chon + ghi
-	# Codex #450: chỉ khi khớp đúng một giao dịch mới ghi vào giao_dich_ngan_hang
+	# Codex #450: chỉ khi khớp chắc mới ghi vào giao_dich_ngan_hang (Shinhan một đợt có
+	# thể nhiều khoản, mỗi máy thẻ một khoản, mỗi tên một dòng)
 	# (trường này là danh sách giao dịch đã dùng cho mọi nguồn khác). Gợi ý của
 	# "Lệch tiền về" nằm trong ghi chú.
 	nguon.db_set({"trang_thai_tien": tt, "giao_dich_ngan_hang": "\n".join(ds) if tt == khop.GIU_GIAO_DICH else ""})
 	# v641: số của lần lệch (tin Zalo "Lệch tiền về" cần hai con số thật).
-	gan = next((g for g in x["gd"] if ds and g["name"] == ds[0]), None) if tt == "Lệch tiền về" else None
-	_ghi_them(nguon.name, tien_ve=ghi, lech_tien=dict(gd=gan["name"], nhan=gan["tien"], bao=int(round(nguon.thuc_nhan)))
-		if gan else None)
+	gan = [g for g in x["gd"] if g["name"] in ds] if tt == "Lệch tiền về" else []
+	_ghi_them(nguon.name, tien_ve=ghi, lech_tien=dict(gd=", ".join(g["name"] for g in gan), nhan=sum(g["tien"] for g in gan),
+		bao=int(round(nguon.thuc_nhan))) if gan else None)
+
+
+def _voucher_lam_lai(nguon, can_ve, x, ngay_ve):
+	"""v1383: tiền GrabFood thiếu đúng bằng lượt voucher Dine-Out bị làm lại
+	(khop.giai_thich_voucher). Đủ dấu thì nguồn tính là đã thấy tiền, lượt bỏ đi ghi
+	"Không áp dụng" kèm lý do, không bắt ai tìm bill cho nó. Chỉ đổi trạng thái đối
+	soát, không tạo chứng từ. Trả (trạng thái, [giao dịch], ghi chú) hoặc None."""
+	dung, khong, _m = khop._ung_vien_tien_ve(nguon.mau, x["tu"], x["den"], x["gd"], x["da_dung"], **x["luat"])
+	dong = [dict(name=r.name, ma=r.ma_don, gio=r.gio, nhan=int(round(r.thuc_nhan or 0)), bill=r.sales_invoice,
+		trong=r.trang_thai_khop in ("Không thấy chứng từ", "Không áp dụng"))
+		for r in frappe.get_all(DT_DONG, filters={"nguon": nguon.name, "loai": "ban", "ma_don": ["like", "GD-%"]},
+			fields=["name", "ma_don", "gio", "thuc_nhan", "sales_invoice", "trang_thai_khop"], limit_page_length=0)]
+	kq = khop.giai_thich_voucher(can_ve, dung + khong, dong, ngay_ve)
+	if not kq:
+		return None
+	g, bo = kq
+	for d in bo:
+		frappe.db.set_value(DT_DONG, d["name"], {"trang_thai_khop": "Không áp dụng", "ghi_chu_khop":
+			"Lượt voucher bị làm lại: lượt sau đã có bill, Grab ghi lượt này trong báo cáo nhưng không chuyển tiền."},
+			update_modified=False)
+	_dem_noi(nguon)
+	return khop.GIU_GIAO_DICH, [g["name"]], "Ngân hàng nhận %s, ít hơn báo cáo %s: đúng bằng %s lượt voucher Dine-Out (%s) bị làm lại, Grab không trả tiền lượt đó." % (
+		khop._vn(g["tien"]), khop._vn(can_ve - g["tien"]), len(bo), ", ".join(str(d["gio"])[:5] for d in bo))
 
 
 def _vao_tien_ve(nguon):
@@ -1344,8 +1398,17 @@ def _vao_tien_ve(nguon):
 	bi_thay = bool(frappe.db.count(DT_DONG, {"nguon_cu": nguon.name, "thay_bang": ["is", "set"]}))
 	return dict(tu=str(tu), den=str(den), gd=gd, da_dung=da_dung,
 		ly_do_tay=khop.ly_do_khong_tu_nhan(nguon.mau, co_tien_mat, bi_thay),
-		luat=dict(ky=(str(nguon.tu_ngay or ""), str(nguon.den_ngay or "")) if getattr(nguon, "tu_ngay", None) and nguon.den_ngay else None,
+		luat=dict(ky=_ky_tien_ve(nguon),
 			ma_chuyen=_ma_chuyen(nguon), tai_khoan=getattr(nguon, "tai_khoan", "") or ""))
+
+
+def _ky_tien_ve(nguon):
+	"""(từ, đến) để so với ngày ghi trong nội dung chuyển khoản. Shinhan ghi ngày TRẢ
+	TIỀN nên lấy ngày tiền về của báo cáo (v1383); đối tác khác ghi ngày của kỳ bán."""
+	if khop.nhom_tien_ve(nguon.mau or "") == "shinhan":
+		n = str(nguon.ngay_tien_ve or "")
+		return (n, n) if n else None
+	return (str(nguon.tu_ngay or ""), str(nguon.den_ngay or "")) if getattr(nguon, "tu_ngay", None) and nguon.den_ngay else None
 
 
 def _chon_tien_ve(nguon):
@@ -1378,6 +1441,8 @@ def _chon_duoc(nguon):
 @frappe.whitelist()
 def ung_vien_tien_ve(name=None):
 	"""v673: các giao dịch tiền vào kế toán được chọn cho một nguồn trùng số tiền."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", lambda: None)
 	_chan()
 	n = frappe.get_doc(DT_NGUON, name)
 	_chan_cong_ty(n.company)
@@ -1412,7 +1477,8 @@ def chon_tien_ve(name=None, gd=None):
 		from vagabond import doi_soat_thu
 
 		doi_soat_thu.kiem_xac_nhan(name)
-	return chi_tiet(name)
+	_chan()
+	return _doc_chi_tiet(name)
 
 
 @frappe.whitelist()
@@ -1430,7 +1496,8 @@ def bo_chon_tien_ve(name=None):
 		from vagabond import doi_soat_thu
 
 		doi_soat_thu.kiem_xac_nhan(name)
-	return chi_tiet(name)
+	_chan()
+	return _doc_chi_tiet(name)
 
 
 def _chan_ke_toan():
@@ -1444,9 +1511,13 @@ def _chan_ke_toan():
 
 def _ma_chuyen(nguon):
 	"""Mã đợt trả OnePay (PVS...) đọc từ tab Summary của thông báo tạm ứng, lưu
-	trong du_lieu.them.ma_chuyen lúc nhận tệp. Rỗng khi không có."""
+	trong du_lieu.them.ma_chuyen lúc nhận tệp. Shinhan (v1383): các máy thẻ (MID) có
+	trong báo cáo, cách nhau dấu phẩy. Rỗng khi không có."""
 	try:
-		return str(((json.loads(getattr(nguon, "du_lieu", None) or "{}") or {}).get("them") or {}).get("ma_chuyen") or "")
+		them = (json.loads(getattr(nguon, "du_lieu", None) or "{}") or {}).get("them") or {}
+		if khop.nhom_tien_ve(nguon.mau or "") == "shinhan":
+			return ",".join(str(m) for m in them.get("mid") or [])
+		return str(them.get("ma_chuyen") or "")
 	except (ValueError, TypeError, AttributeError):
 		return ""
 
@@ -1464,12 +1535,13 @@ def _ghi_them(name, **k):
 def _noi_chuyen(nguon, dong):
 	"""Chuyến giao hàng nối Vận đơn theo mã đặt chuyến; chuyến có số hoá đơn
 	riêng (Grab for Business) nối Hoá đơn mua theo ký hiệu + số."""
-	ma = [d.ma_su_kien for d in dong] + [d.ma_don for d in dong if d.ma_don]
-	vd = {}
-	if ma and frappe.db.table_exists("Van Don") and frappe.get_meta("Van Don").has_field("booking_id"):
-		for i in range(0, len(ma), 500):
-			for r in frappe.get_all("Van Don", filters={"booking_id": ["in", ma[i:i + 500]]}, fields=["name", "booking_id"]):
-				vd[r.booking_id] = r.name
+	# 01/01/2027: cuốc Sales đặt ở app của hãng rồi ghi lại (cuoc_ngoai.py). Nối theo mã, thiếu mã thì theo ngày và tiền.
+	from vagabond import cuoc_ngoai
+
+	ngay = sorted(str(d.ngay)[:10] for d in dong if d.get("ngay"))
+	vd = cuoc_ngoai.khop_cuoc([d for d in dong if d.loai in ("chuyen", "dieu_chinh")],
+		cuoc_ngoai.cuoc_cho_sao_ke(frappe.utils.add_days(ngay[0], -2), frappe.utils.add_days(ngay[-1], 2)),
+		cuoc_ngoai.HANG_THEO_MAU.get(nguon.mau)) if ngay else {}
 	pi_meta = frappe.get_meta("Purchase Invoice")
 	# v797: hoá đơn mua tự lên từ hoá đơn đầu vào giữ số hoá đơn ở ô Số hoá
 	# đơn nhà cung cấp (bill_no); custom_hddt_so là ô của hoá đơn bán, site
@@ -1481,9 +1553,9 @@ def _noi_chuyen(nguon, dong):
 		if d.loai not in ("chuyen", "phi_quan_ly", "dieu_chinh"):
 			continue
 		cap = {"van_don": None, "purchase_invoice": None}
-		v = vd.get(d.ma_su_kien) or vd.get(d.ma_don)
+		v = vd.get(d.name)
 		if v:
-			cap["van_don"] = v
+			cap["van_don"] = v[0]["don"][0]
 		if d.hoa_don_nguon and "#" in d.hoa_don_nguon:
 			ky, so = d.hoa_don_nguon.split("#", 1)
 			# Codex #450: chỉ hoá đơn mua của đúng người bán (số hoá đơn không
@@ -1499,6 +1571,8 @@ def _noi_chuyen(nguon, dong):
 				cap["purchase_invoice"] = ung[0].name
 		cap["trang_thai_khop"], cap["ghi_chu_khop"] = khop.chung_tu_chuyen(
 			d.giao_hang, d.hoa_don_nguon, cap["van_don"], cap["purchase_invoice"], hd_ky)
+		if v:
+			cap["ghi_chu_khop"] = " ".join(x for x in (cap["ghi_chu_khop"], cuoc_ngoai.ghi_chu_cuoc(d, *v)) if x)
 		# v797: lượt mỗi giờ đối chiếu lại cả nguồn chuyến (vài trăm dòng): chỉ
 		# ghi dòng có đổi.
 		if any((d.get(k) or None) != (v or None) for k, v in cap.items()):
@@ -1671,6 +1745,13 @@ def _tong_hop(nguon):
 
 @frappe.whitelist()
 def ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None, den=None, trang=0, duong=None, buoc=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", _chan)
+	ct = _cong_ty_doc()
+	return _doc_ds(nhom=nhom, trang_thai=trang_thai, vendor=vendor, tim=tim, ky=ky, tu=tu, den=den, trang=trang, duong=duong, buoc=buoc, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None, den=None, trang=0, duong=None, buoc=None, cong_ty=None, chi_doc=False):
 	"""Danh sách nguồn + số cho thẻ tóm tắt và ba hàng chip (máy chủ đếm).
 
 	v641: thêm chip Đường vào (duong: từ thư, chờ duyệt...) và lọc theo bước
@@ -1679,10 +1760,9 @@ def ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None, den=
 	ky là khoá chip ngày dùng chung (khung/cong_cu_ds.khoang_ky), lọc theo
 	ngày cuối kỳ của báo cáo. Nguồn lỗi chưa đọc ra kỳ chỉ hiện ở "Mọi ngày".
 	"""
-	_chan()
 	from vagabond.khung.cong_cu_ds import khoang_ky
 
-	ct = _cong_ty_xem()
+	ct = ([cong_ty] if cong_ty is not None else _cong_ty_xem())
 	# Codex #450: số trên thẻ, chip nhóm, chip nguồn đếm trong CÙNG phạm vi với
 	# danh sách (pháp nhân, kỳ, ô tìm), chỉ bỏ đúng tầng chip đó ra: thẻ trạng
 	# thái giữ nhóm và nguồn đang chọn, chip nhóm bỏ nhóm và nguồn, chip nguồn
@@ -1694,29 +1774,34 @@ def ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None, den=
 	or_loc = None
 	if tim:
 		t = "%%%s%%" % tim.strip()
-		or_loc = [["ten_tep", "like", t], ["vendor", "like", t], ["name", "like", t], ["tai_khoan", "like", t]]
+		or_loc = [["ten_tep", "like", t], ["vendor", "like", t], ["name", "like", t]] + ([] if chi_doc else [["tai_khoan", "like", t]])
 	from vagabond import doi_soat_thu as dst
 
 	loc = dict(loc_chung)
 	if nhom:
 		loc["nhom"] = nhom
 	if vendor:
-		loc["vendor"] = vendor
-	loc.update(loc_trang_thai(trang_thai))
+		loc["vendor"] = dieu_kien(vendor)
+	# Chọn nhiều hay loại trừ: mỗi mã là một bộ điều kiện trên nhiều cột, không ghép được vào một filters,
+	# nên tính ra danh sách tên như khi lọc theo bước.
+	nhieu = any(t[0] or len(t[1]) > 1 for t in (tri(trang_thai), tri(duong)))
+	if not nhieu:
+		loc.update(loc_trang_thai(trang_thai))
 	trang = int(trang or 0)
 	truong_tat_ca = ["name", "nhom", "vendor", "trang_thai", "trang_thai_tien", "so_chua_noi", "thuc_nhan",
-		"kenh_nhan", "duong_vao", "so_da_noi", "kiem_so_du", "phi_vuot", "xac_nhan_luc"]
-	loc.update(dst.loc_duong(duong))
-	if buoc:
+		"kenh_nhan", "duong_vao", "so_da_noi", "kiem_so_du", "phi_vuot", "xac_nhan_luc", "xac_nhan_boi"]
+	if not nhieu:
+		loc.update(dst.loc_duong(duong))
+	if buoc or nhieu:
 		# Lọc theo bước đang kẹt: tính ở máy chủ trên đúng phạm vi đang xem
 		# (lượt đọc thêm này chỉ chạy khi đang lọc theo bước).
 		pv = frappe.get_all(DT_NGUON, filters=loc, or_filters=or_loc, fields=truong_tat_ca, limit_page_length=0)
-		chon = [r["name"] for r in pv if buoc_ket(r, buoc)]
+		chon = [r["name"] for r in pv if (not buoc or buoc_ket(r, buoc)) and hop_trang_thai(r, trang_thai) and hop_duong(r, duong)]
 		loc["name"] = ["in", chon or [""]]
 	hang = frappe.get_all(DT_NGUON, filters=loc, or_filters=or_loc, fields=["name", "nhom", "vendor", "ten_mau",
 		"tu_ngay", "den_ngay", "ngay_tien_ve", "trang_thai", "trang_thai_tien", "thuc_nhan", "so_dong", "so_moi",
 		"so_trung", "so_loi", "so_da_noi", "so_chua_noi", "kenh_nhan", "ten_tep", "creation", "duong_vao", "kiem_so_du",
-		"phi_vuot", "xac_nhan_luc"],
+		"phi_vuot", "xac_nhan_luc", "xac_nhan_boi"],
 		# v584: Frappe v16 chỉ nhận tên trường trong order_by của get_all, không
 		# nhận hàm (coalesce làm màn Đối soát lỗi 417 trên site thật). Nguồn
 		# chưa đọc ra kỳ (den_ngay trống) xếp cuối; chip Cần xử lý vẫn lọc ra.
@@ -1727,18 +1812,18 @@ def ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None, den=
 		r["duong"] = dst.duong_vao(r)
 	tat_ca = frappe.get_all(DT_NGUON, filters=loc_chung, or_filters=or_loc, fields=truong_tat_ca, limit_page_length=0)
 	dem, dem_vendor = dem_nguon(tat_ca, nhom, vendor)
-	pham_vi = [r for r in tat_ca if khop_loc(r, {k: v for k, v in (("nhom", nhom), ("vendor", vendor)) if v})]
+	pham_vi = [r for r in tat_ca if (not nhom or r["nhom"] == nhom) and khop_nhieu(vendor, r["vendor"])]
 	dem_duong = {}
-	for r in [r for r in pham_vi if khop_loc(r, loc_trang_thai(trang_thai))]:
+	for r in [r for r in pham_vi if hop_trang_thai(r, trang_thai)]:
 		k = dst.duong_vao(r)
 		dem_duong[k] = dem_duong.get(k, 0) + 1
 	dem_duong["tat_ca"] = sum(dem_duong.values())
-	dem_b = dst.dem_buoc([r for r in pham_vi if khop_loc(r, dst.loc_duong(duong))])
+	dem_b = dst.dem_buoc([r for r in pham_vi if hop_duong(r, duong)])
 	# Codex #450 vòng 16: các pháp nhân được nhận tệp tải tay (màn Tải file
 	# hiện chip chọn khi có từ hai pháp nhân trở lên).
 	return dict(hang=hang[:50], con=len(hang) > 50, dem=dem, vendor=sorted(dem_vendor.keys() - {"tat_ca"}),
 		dem_duong=dem_duong, dem_buoc=dem_b,
-		dem_vendor=dem_vendor, tong=tong_tien(tat_ca, nhom, vendor, trang_thai, _tong_duy_nhat),
+		dem_vendor=dem_vendor, tong=tong_tien(tat_ca, nhom, vendor, trang_thai, (lambda ten: _tong_duy_nhat(ten, cong_ty)) if chi_doc else _tong_duy_nhat),
 		cong_ty_nhan=[c for c in ct if c],
 		nhan_cong_ty=nhan_ngan_cong_ty([(c.name, c.abbr) for c in frappe.get_all("Company",
 			filters={"name": ["in", [c for c in ct if c] or [""]]}, fields=["name", "abbr"])]))
@@ -1793,7 +1878,19 @@ def khop_loc(r, loc):
 	return True
 
 
-def _tong_duy_nhat(ten):
+def hop_trang_thai(r, trang_thai):
+	"""Nguồn r có qua bộ lọc trạng thái không, kể cả chọn nhiều và loại trừ. THUẦN."""
+	return qua(trang_thai, lambda k: khop_loc(r, loc_trang_thai(k)))
+
+
+def hop_duong(r, duong):
+	"""Như hop_trang_thai, cho chip Đường vào. THUẦN."""
+	from vagabond import doi_soat_thu as dst
+
+	return qua(duong, lambda k: khop_loc(r, dst.loc_duong(k)))
+
+
+def _tong_duy_nhat(ten, cong_ty=None):
 	"""Tổng thực nhận của tập nguồn ten, mỗi sự kiện một lần (Codex #450 vòng
 	14). Cùng nghĩa với khop.tong_duy_nhat: dòng hiệu lực của các nguồn trong
 	tập, cộng sự kiện các nguồn đó có trong báo cáo nhưng dòng hiệu lực nằm
@@ -1801,11 +1898,15 @@ def _tong_duy_nhat(ten):
 	if not ten:
 		return 0.0
 	t = frappe.db.sql("""select coalesce(sum(x.t), 0) from (
-			select d.thuc_nhan t from `tab%(dong)s` d where d.nguon in %%(n)s
+			select d.thuc_nhan t from `tab%(dong)s` d where d.nguon in %%(n)s%(dk_d)s
 			union all
-			select max(m.thuc_nhan) t from `tab%(trung)s` m where m.nguon in %%(n)s
-				and not exists (select 1 from `tab%(dong)s` d2 where d2.khoa = m.khoa and d2.nguon in %%(n)s)
-			group by m.khoa) x""" % dict(dong=DT_DONG, trung=DT_TRUNG), {"n": tuple(ten)})
+			select max(m.thuc_nhan) t from `tab%(trung)s` m where m.nguon in %%(n)s%(dk_m)s
+				and not exists (select 1 from `tab%(dong)s` d2 where d2.khoa = m.khoa and d2.nguon in %%(n)s%(dk_d2)s)
+			group by m.khoa) x""" % dict(dong=DT_DONG, trung=DT_TRUNG,
+			dk_d=" and d.company=%(ct)s" if cong_ty is not None else "",
+			dk_m=" and m.company=%(ct)s" if cong_ty is not None else "",
+			dk_d2=" and d2.company=%(ct)s" if cong_ty is not None else ""),
+		{"n": tuple(ten), **({"ct": cong_ty} if cong_ty is not None else {})})
 	return float(t[0][0] or 0)
 
 
@@ -1816,16 +1917,10 @@ def tong_tien(rows, nhom=None, vendor=None, trang_thai=None, tinh=None):
 	Vòng 14: tinh(tên các nguồn) trả tổng mỗi sự kiện một lần trên ĐÚNG tập
 	nguồn đang thấy (báo cáo ngày và tháng chồng nhau không cộng hai lần, chỉ
 	thấy báo cáo tháng thì vẫn ra đủ tổng báo cáo tháng)."""
-	loc = {}
-	if nhom:
-		loc["nhom"] = nhom
-	if vendor:
-		loc["vendor"] = vendor
-	chung = [r for r in rows if khop_loc(r, loc)]
+	chung = [r for r in rows if (not nhom or r.get("nhom") == nhom) and khop_nhieu(vendor, r.get("vendor"))]
 	ra = dict(tat_ca=float(tinh([r["name"] for r in chung])))
-	loc_tt = loc_trang_thai(trang_thai)
-	if loc_tt:
-		ra["theo_loc"] = float(tinh([r["name"] for r in chung if khop_loc(r, loc_tt)]))
+	if any(loc_trang_thai(k) for k in tri(trang_thai)[1]):
+		ra["theo_loc"] = float(tinh([r["name"] for r in chung if hop_trang_thai(r, trang_thai)]))
 	return ra
 
 
@@ -1838,7 +1933,7 @@ def dem_nguon(rows, nhom=None, vendor=None):
 		dem["nhom:" + nh] = dem.get("nhom:" + nh, 0) + 1
 		if (nhom or "Tiền bán") == nh:
 			dem_vendor[vd] = dem_vendor.get(vd, 0) + 1
-		if (nhom and nh != nhom) or (vendor and vd != vendor):
+		if (nhom and nh != nhom) or not khop_nhieu(vendor, vd):
 			continue
 		dem["tat_ca"] = dem.get("tat_ca", 0) + 1
 		if r.get("trang_thai") in ("Cần xử lý", "Lỗi tệp"):
@@ -1860,11 +1955,20 @@ def dem_nguon(rows, nhom=None, vendor=None):
 
 @frappe.whitelist()
 def chi_tiet(name=None, loc=None, trang=0):
-	_chan()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", _chan)
+	ct = _cong_ty_doc()
+	return _doc_chi_tiet(name=name, loc=loc, trang=trang, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_chi_tiet(name=None, loc=None, trang=0, cong_ty=None, chi_doc=False):
+	if chi_doc:
+		_kiem_nguon_doc(name, cong_ty)
 	n = frappe.get_doc(DT_NGUON, name)
-	_chan_cong_ty(n.company)
+	if not chi_doc:
+		_chan_cong_ty(n.company)
 	d = json.loads(n.du_lieu or "{}")
-	f = {"nguon": name}
+	f = {"nguon": name, **({"company": cong_ty} if chi_doc else {})}
 	if loc == "chua_noi":
 		f["trang_thai_khop"] = ["not in", list(khop.KHONG_TINH_CHUA_NOI)]
 	elif loc == "da_noi":
@@ -1875,20 +1979,32 @@ def chi_tiet(name=None, loc=None, trang=0):
 		"purchase_invoice", "van_don", "ghi_chu_khop", "diem_ban", "ma_su_kien"], order_by="ngay asc, gio asc",
 		start=trang * 100, page_length=101)
 	_co_soan_chi(n, dong)
-	return dict(nguon=dict((k, n.get(k)) for k in ("name", "nhom", "vendor", "ten_mau", "tai_khoan", "tu_ngay",
+	ra = dict(nguon=dict((k, n.get(k)) for k in ("name", "nhom", "vendor", "ten_mau", "tai_khoan", "tu_ngay",
 		"den_ngay", "ngay_tien_ve", "trang_thai", "ly_do", "kenh_nhan", "ten_tep", "tep", "so_dong", "so_moi",
 		"so_trung", "so_loi", "tien_hang", "phi", "thuc_nhan", "tong_tep", "trang_thai_tien", "giao_dich_ngan_hang",
 		"so_da_noi", "so_chua_noi", "creation", "communication", "duong_vao", "thu", "ly_do_tai_tay", "duyet_boi",
 		"duyet_luc", "ly_do_duyet", "xac_nhan_boi", "xac_nhan_luc", "kiem_so_du", "phi_vuot")),
-		buoc=_buoc_ct(n), can_cu=_can_cu(n), quyen=_quyen_ct(n), doc_lai_tep=1 if doc_lai_tep_duoc(n) else 0,
+		buoc=_buoc_ct(n), can_cu=_can_cu_doc(n, cong_ty) if chi_doc else _can_cu(n), quyen=_quyen_ct(n), doc_lai_tep=1 if doc_lai_tep_duoc(n) else 0,
 		them=dict(loi=d.get("loi") or [], canh_bao=d.get("canh_bao") or [], dong_loi=(d.get("dong_loi") or [])[:100],
 			tien_ve=d.get("tien_ve") or "", ky_the=d.get("ky_the"), doi_bien_ban=d.get("doi_bien_ban"),
 			tien_ve_chon=(d.get("tien_ve_chon") or {}).get("gd") or "" if isinstance(d.get("tien_ve_chon"), dict) else "",
 			chon_tien_ve=_chon_duoc(n),
 			hoa_don_ky=d.get("hoa_don_ky_ghi_chu") or "", ghi_chu_don_vi=d.get("ghi_chu_don_vi") or "",
-			dau_tep=(d.get("them") or {}).get("dau_tep") or [], ban_sua=_ban_sua_hien(n, d),
+			dau_tep=(d.get("them") or {}).get("dau_tep") or [], ban_sua=[] if chi_doc else _ban_sua_hien(n, d),
 			phi_vuot=_phi_vuot_ct(d)),
 		dong=dong[:100], con=len(dong) > 100)
+	if chi_doc:
+		from urllib.parse import urlencode
+		ra["nguon"]["tai_khoan"] = ""
+		ra["nguon"]["giao_dich_ngan_hang"] = ""
+		ra["nguon"]["communication"] = ""
+		ra["nguon"]["tep"] = ("/api/method/vagabond.doi_soat_vendor.tai_tep_nguon?" + urlencode({"name": name})) if n.tep else ""
+		ra["doc_lai_tep"] = 0
+		ra["quyen"] = dict(duyet=0, cua_minh=0, xac_nhan=0)
+		for k in ("tien_ve", "tien_ve_chon", "dau_tep", "dong_loi"):
+			ra["them"][k] = [] if k in ("dau_tep", "dong_loi") else ""
+		ra["them"]["chon_tien_ve"] = False
+	return ra
 
 
 def soan_chi_duoc(nhom, loai, ma_su_kien, mo_ta, trang_thai_khop, co_quyen):
@@ -1985,11 +2101,17 @@ def cua_hoa_don(si=None):
 
 @frappe.whitelist()
 def suc_khoe():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", _chan)
+	ct = _cong_ty_doc()
+	return _doc_suc_khoe(cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_suc_khoe(cong_ty=None, chi_doc=False):
 	"""Mỗi nguồn: lần nhận gần nhất, kỳ mới nhất, số nguồn cần xử lý, số chưa
 	thấy tiền về. Nguồn chưa từng nhận hiện "Chưa có", không hiện số 0."""
-	_chan()
 	ra = []
-	ct = _cong_ty_xem()
+	ct = ([cong_ty] if cong_ty is not None else _cong_ty_xem())
 	for vendor, nhom in mau_bc.nguon_suc_khoe():
 		r = frappe.db.sql("""select max(den_ngay), max(creation), sum(trang_thai in ('Cần xử lý','Lỗi tệp')),
 			sum(trang_thai_tien in %%(cho)s), count(*) from `tab%s`
@@ -2128,11 +2250,69 @@ def quet_email(so_ngay=3):
 def quet_moi_gio():
 	frappe.set_user("Administrator")
 	quet_email(2)
+	try:
+		may_doc_lai()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "Đối soát: máy đọc lại tệp")
 	do_lai_tien_ve()
 	try:
 		doi_chieu_lai_dong()
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "Đối soát: đối chiếu lại dòng chưa nối")
+	try:
+		from vagabond import doi_soat_thu
+
+		doi_soat_thu.may_xac_nhan()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "Đối soát: máy xác nhận nguồn đủ năm bước")
+
+
+# v1383 (anh Việt 01/01/2027 "máy lo hết mấy này đi chứ em"): bộ đọc tệp sửa xong thì
+# trước đây phải có người bấm Đọc lại từng nguồn, nên 55 báo cáo nằm lỗi từ tháng 10
+# dù mẫu đọc đã sửa từ tháng 11. Nay mỗi giờ máy tự đọc lại, mới nhất trước; mỗi nguồn
+# một lần cho mỗi phiên bản bộ đọc (ô phien_ban), nên không lặp mãi.
+TOI_DA_DOC_LAI = 15
+
+
+def may_doc_lai(toi_da=None, chi=None):
+	"""Đọc lại tệp ĐÃ LƯU của nguồn Lỗi tệp, Cần xử lý được đọc bằng bộ đọc cũ. Nội dung
+	tệp không đổi nên đường vào, kết luận duyệt giữ nguyên. chi: danh sách nguồn (ca bench)."""
+	loc = {"trang_thai": ["in", list(khop.CAN_DOC_LAI)], "phien_ban": ["!=", mau_bc.PHIEN_BAN],
+		"duong_vao": ["!=", "Từ chối"], "tep": ["is", "set"]}
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or [""]]
+	so, tot = 0, 0
+	for n in frappe.get_all(DT_NGUON, filters=loc, fields=["name", "company", "kenh_nhan", "trang_thai", "tep", "ten_tep",
+			"duong_vao", "sha256", "thu"], order_by="den_ngay desc, name desc", limit_page_length=toi_da or TOI_DA_DOC_LAI):
+		so += 1
+		try:
+			_doc_lai_tep_luu(n)
+			tot += frappe.db.get_value(DT_NGUON, n.name, "trang_thai") == "Đã nhận"
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(frappe.get_traceback(), "Đối soát: máy đọc lại tệp %s" % n.name)
+		# Đọc được hay không thì bộ đọc này cũng đã thử: lượt sau nhường nguồn khác.
+		frappe.db.set_value(DT_NGUON, n.name, "phien_ban", mau_bc.PHIEN_BAN, update_modified=False)
+		frappe.db.commit()
+	return dict(so=so, tot=tot)
+
+
+def _doc_lai_tep_luu(n):
+	"""Đọc lại đúng tệp đã lưu của nguồn n vào chính nguồn đó (cùng mã băm)."""
+	f = frappe.get_all("File", filters={"file_url": n.tep}, pluck="name", order_by="creation asc", limit_page_length=1)
+	if not f:
+		frappe.throw("Không còn tệp đã lưu của nguồn này. Tải lại tệp gốc bằng nút Tải file.")
+	doc = frappe.get_doc("File", f[0])
+	noi = doc.get_content()
+	noi = noi if isinstance(noi, bytes) else noi.encode("utf-8")
+	ten = n.ten_tep or doc.file_name
+	if n.get("sha256") and n.sha256 not in [t["sha256"] for t, _kq, _xt in _doc_va_xem(ten, noi, n.company)]:
+		# Tệp nén có tên khác tên tệp con: đọc theo tên tệp đã lưu.
+		ten = doc.file_name
+		if n.sha256 not in [t["sha256"] for t, _kq, _xt in _doc_va_xem(ten, noi, n.company)]:
+			frappe.throw("Tệp đã lưu không còn đúng tệp đã nhận. Tải lại tệp gốc bằng nút Tải file.")
+	them = dict(thu=n.get("thu"), duong_vao=n.duong_vao) if n.kenh_nhan == "Hộp thư đối soát" else None
+	return _nhan_byte(ten, noi, n.kenh_nhan, file_url=n.tep, cong_ty=n.company, **({"them": them} if them else {}))
 
 
 # v655 (13/11/2026): dòng bán chưa nối được lúc đọc báo cáo (OnePay khách trả
@@ -2240,7 +2420,7 @@ def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 		try:
 			with khoa_doi_chieu():
 				moi = ghi_lan_thu(_doc_lan_thu(), da_thu, str(frappe.utils.now_datetime()), [r.name for r in ds])
-				frappe.db.set_default(MOC_NOI_LAI, json.dumps(moi, sort_keys=True))
+				ghi_moc.ghi(MOC_NOI_LAI, json.dumps(moi, sort_keys=True), ghi_moc.MAC_DINH)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "Đối soát: ghi sổ xoay vòng đối chiếu lại")
 	return dict(so_nguon=len(chon), doi=doi)
@@ -2248,8 +2428,10 @@ def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 
 # v647 (10/11/2026): tiền về sau lúc đọc báo cáo (ShopeeFood về trưa hôm sau) thì
 # nguồn kẹt "Chưa thấy tiền về" vì _tien_ve chỉ chạy lúc đọc hay khi bấm đối
-# chiếu lại. Lượt mỗi giờ dò lại các nguồn còn chờ tiền trong 14 ngày gần đây.
-NGAY_DO_LAI = 14
+# chiếu lại. Lượt mỗi giờ dò lại các nguồn còn chờ tiền.
+# v1383: 120 ngày, để tiền đã về từ lâu mà máy chưa biết cách khớp (Shinhan trả hai
+# khoản) tự khớp được; nguồn khớp rồi thì ra khỏi hàng nên lượt sau nhẹ lại.
+NGAY_DO_LAI = 120
 TOI_DA_DO_LAI = 300
 
 
@@ -2257,9 +2439,7 @@ def do_lai_tien_ve(hom_nay=None):
 	"""Chạy lại _tien_ve cho nguồn Tiền bán còn chờ tiền về. Giữ nguyên mọi luật
 	của _tien_ve (giao dịch đã dùng, chỉ giữ khi khớp đúng một, lý do kế toán
 	phải tự chọn). Đổi sang "Đã thấy tiền về" thì chỉ đổi trạng thái, không gửi
-	tin; chỉ lệch thật mới qua tin "Lệch tiền về" một lần (doi_soat_thu)."""
-	from vagabond import doi_soat_thu
-
+	tin; lệch thật thì vào tin gom 08:30 (doi_soat_thu.nhac_sang)."""
 	hom = hom_nay or frappe.utils.nowdate()
 	ds = frappe.get_all(DT_NGUON, filters={"nhom": "Tiền bán", "trang_thai": "Đã nhận",
 		"trang_thai_tien": ["in", list(khop.CHO_TIEN_VE)], "den_ngay": [">=", frappe.utils.add_days(hom, -NGAY_DO_LAI)]},
@@ -2280,7 +2460,6 @@ def do_lai_tien_ve(hom_nay=None):
 				moi = frappe.db.get_value(DT_NGUON, r.name, "trang_thai_tien")
 			if moi != cu:
 				doi += 1
-				doi_soat_thu.bao_lech_tien(r.name, cu)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "Đối soát: dò lại tiền về %s" % r.name)
 	return dict(so_nguon=len(ds), doi=doi)
@@ -2290,23 +2469,45 @@ def do_lai_tien_ve(hom_nay=None):
 
 @frappe.whitelist()
 def hop_thu():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", _chan)
+	ct = _cong_ty_doc()
+	return _doc_hop_thu(cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_hop_thu(cong_ty=None, chi_doc=False):
 	"""Khối Hộp thư đối soát trên màn chính (trạng thái, đếm hôm nay)."""
-	_chan()
 	from vagabond import doi_soat_thu
 
-	return doi_soat_thu.hop_thu_tom_tat(_cong_ty_xem())
+	ra = doi_soat_thu.hop_thu_tom_tat(([cong_ty] if cong_ty is not None else _cong_ty_xem()))
+	if chi_doc:
+		for r in ra.get("thieu", []):
+			r["tai_khoan"] = ""
+	return ra
 
 
 @frappe.whitelist()
 def ds_thu(loai="chan"):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", _chan)
+	ct = _cong_ty_doc()
+	return _doc_ds_thu(loai=loai, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_ds_thu(loai="chan", cong_ty=None, chi_doc=False):
 	"""Ba thẻ: thư bị chặn, thư chưa về, nguồn chờ giám đốc duyệt."""
-	_chan()
 	from vagabond import doi_soat_thu
 
 	if loai not in ("chan", "chua_ve", "tai_tay"):
 		loai = "chan"
 	# Codex #544 F2: cùng phạm vi pháp nhân với danh sách nguồn.
-	return doi_soat_thu.ds_thu(loai, _cong_ty_xem())
+	ra = doi_soat_thu.ds_thu(loai, ([cong_ty] if cong_ty is not None else _cong_ty_xem()))
+	if chi_doc:
+		for r in ra.get("ds", []):
+			r["tai_khoan"] = ""
+			if loai == "chan":
+				r["nguon_doc"] = frappe.db.get_value(DT_NGUON, {"thu": r["name"], "company": cong_ty}, "name") or ""
+	return ra
 
 
 @frappe.whitelist()
@@ -2331,6 +2532,8 @@ def thu_ket_noi():
 @frappe.whitelist()
 def tai_thu_goc(name=None):
 	"""Tải bản gốc .eml của một thư để tự kiểm (chỉ đọc)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", lambda: None)
 	_chan()
 	from vagabond import doi_soat_thu
 
@@ -2370,20 +2573,14 @@ def doc_lai_tep(name=None):
 	của nguồn vào chính nguồn đó (cùng mã băm). Kết luận duyệt và lý do tải tay
 	giữ nguyên (giu_khi_doc_lai): nội dung không đổi nên không phải duyệt lại."""
 	_chan(True)
-	n = frappe.db.get_value(DT_NGUON, name, ["name", "company", "kenh_nhan", "trang_thai", "tep", "ten_tep", "duong_vao"],
+	n = frappe.db.get_value(DT_NGUON, name, ["name", "company", "kenh_nhan", "trang_thai", "tep", "ten_tep", "duong_vao", "sha256"],
 		as_dict=True) if name else None
 	if not n:
 		frappe.throw("Không thấy nguồn này. Tải lại màn hình.")
 	_chan_cong_ty(n.company)
 	if not doc_lai_tep_duoc(n):
 		frappe.throw("Nguồn này không cần đọc lại (đã đọc được, đã bị từ chối hoặc không còn tệp lưu).")
-	f = frappe.get_all("File", filters={"file_url": n.tep}, pluck="name", order_by="creation asc", limit_page_length=1)
-	if not f:
-		frappe.throw("Không còn tệp đã lưu của nguồn này. Tải lại tệp gốc bằng nút Tải file.")
-	doc = frappe.get_doc("File", f[0])
-	noi = doc.get_content()
-	ket = _nhan_byte(n.ten_tep or doc.file_name, noi if isinstance(noi, bytes) else noi.encode("utf-8"), n.kenh_nhan,
-		file_url=n.tep, cong_ty=n.company)
+	ket = _doc_lai_tep_luu(n)
 	return dict(ket=ket, trang_thai=frappe.db.get_value(DT_NGUON, n.name, "trang_thai"),
 		vendor=frappe.db.get_value(DT_NGUON, n.name, "vendor"))
 
@@ -2407,3 +2604,77 @@ def xac_nhan_nguon(name=None):
 	from vagabond import doi_soat_thu
 
 	return doi_soat_thu.xac_nhan(name)
+
+
+def _cong_ty_doc():
+	from vagabond.viec_can_lam import VAI_GIAM_DOC, VAI_KE_TOAN
+	if set(frappe.get_roles()) & (VAI_KE_TOAN | VAI_GIAM_DOC):
+		return None
+	from vagabond.ncc import _cong_ty_doc as cong_ty
+	return cong_ty()
+
+
+def _kiem_nguon_doc(name, cong_ty):
+	if frappe.db.get_value(DT_NGUON, name, "company") != cong_ty:
+		frappe.throw("Nguồn đối soát không thuộc công ty đang xem.", frappe.PermissionError)
+
+
+def _can_cu_doc(n, cong_ty):
+	from vagabond.doi_soat_thu import DT_THU
+	if not n.get("thu"):
+		return None
+	if frappe.db.get_value(DT_THU, n.thu, "company") != cong_ty:
+		return None
+	return _can_cu(n)
+
+
+@frappe.whitelist()
+def tai_thu_nguon(name):
+	"""Nhận mã nguồn, kiểm thư thuộc nguồn và cùng công ty trước metadata."""
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond import doi_soat_thu as thu
+	kiem_doc_o("DSVN", _chan)
+	ct = _cong_ty_doc()
+	if ct is not None:
+		_kiem_nguon_doc(name, ct)
+	n = frappe.db.get_value(DT_NGUON, name, ["company", "thu"], as_dict=True)
+	if not n or not n.thu:
+		frappe.throw("Nguồn đối soát không có thư gốc.", frappe.PermissionError)
+	if ct is None:
+		_chan_cong_ty(n.company)
+	if frappe.db.get_value(thu.DT_THU, n.thu, "company") != n.company:
+		frappe.throw("Thư không thuộc nguồn đối soát đang xem.", frappe.PermissionError)
+	return thu.thu_goc(n.thu)
+
+
+@frappe.whitelist()
+def tai_tep_nguon(name):
+	"""Chỉ tải tệp đã gắn đúng nguồn đối soát, không nhận URL từ máy khách."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSVN", _chan)
+	ct = _cong_ty_doc()
+	if ct is not None:
+		_kiem_nguon_doc(name, ct)
+	n = frappe.db.get_value(DT_NGUON, name, ["company", "tep", "thu", "communication", "kenh_nhan", "owner"], as_dict=True)
+	if not n or not n.tep:
+		frappe.throw("Nguồn đối soát không có tệp.", frappe.PermissionError)
+	if ct is None:
+		_chan_cong_ty(n.company)
+	from vagabond.doi_soat_thu import DT_THU
+	quan_he = [{"attached_to_doctype": DT_NGUON, "attached_to_name": name}]
+	if n.thu and frappe.db.get_value(DT_THU, n.thu, "company") == n.company:
+		quan_he.append({"attached_to_doctype": DT_THU, "attached_to_name": n.thu})
+	if n.communication and _cong_ty_cua_thu(n.communication) == n.company:
+		quan_he.append({"attached_to_doctype": "Communication", "attached_to_name": n.communication})
+	# Tệp tải tay cũ chưa gắn vào nguồn: URL do lúc nhận lưu, chủ tệp phải
+	# đúng người lập nguồn. Không đổi quyền hoặc gắn lại tệp quá khứ.
+	if n.kenh_nhan == "Tải tay" and n.owner:
+		quan_he.append({"owner": n.owner, "attached_to_doctype": ["is", "not set"], "attached_to_name": ["is", "not set"]})
+	for lien in quan_he:
+		ma_file = frappe.db.get_value("File", dict(file_url=n.tep, **lien), "name")
+		if ma_file:
+			break
+	else:
+		frappe.throw("Tệp không thuộc nguồn đối soát đang xem.", frappe.PermissionError)
+	f = frappe.get_doc("File", ma_file)
+	frappe.local.response.update(type="download", filename=f.file_name, filecontent=f.get_content())

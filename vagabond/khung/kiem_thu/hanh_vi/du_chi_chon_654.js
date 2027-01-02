@@ -106,6 +106,10 @@ function appMoi(kho, may) {
   vm.runInContext(KHUNG, g);
   vm.runInContext(TIM, g);
   vm.runInContext('S.user = "uyen@vagabond.vn"; S.roles = ["Purchase User"]; coQuyenMua = function () { return true; };', g);
+  vm.runInContext(fs.readFileSync(path.join(BEP, '../app_bep.js'), 'utf8').match(/var TC_DU_PHONG = [^\n]+/)[0], g);
+  const homeCu = g.scrHome, gomCu = g.vgbGomNhom;
+  vm.runInContext(doc('02-trang-chu.js'), g);
+  g.scrHome = homeCu; g.vgbGomNhom = gomCu;
   vm.runInContext(DCN, g);
   const boc = SOAN_DO.match(/^(\w+) = sdBoc(?:Hop)?\(/gm).map(x => x.split(' ')[0]);
   boc.forEach(t => { if (typeof g[t] !== 'function') vm.runInContext('function ' + t + '() {}', g); });

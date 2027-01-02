@@ -1,12 +1,12 @@
-/* Ca kiểm HÀNH VI #793 (Codex #823): màn Quản lý đơn hàng đặt trước tách số còn phải làm khỏi tổng của kỳ.
+/* Ca kiểm HÀNH VI #793 (Codex #823): màn Đơn hàng (trước là Quản lý đơn hàng đặt trước) tách số còn phải làm khỏi tổng của kỳ.
  *
  * NẠP THẬT vào node với DOM giả (dom_gia.js):
  *   - TOÀN BỘ 01-khung-app.js (frame, go, reset, vgbManNay);
  *   - TOÀN BỘ 15-khuon-danh-sach.js (dsCongCu, dsCongCuNoi, dsDemTheo, dsTrongKhoangToi);
- *   - TOÀN BỘ 63-don-dat-truoc.js (scrSoDonDatTruoc, sddTomTat, sddChuanBi, sddXemMon, sddVeDs);
+ *   - TOÀN BỘ 63-don-dat-truoc.js (scrSoDonDatTruoc, sddTomTat, sddXemMon, sddVeDs);
  *   - anhMon, money, dmy (00-nen.js), posChipNut (09-tinh-tien-quay.js) cắt nguyên văn.
  * Đi đúng đường người dùng: mở màn qua scrSoDonDatTruoc, máy chủ giả trả danh sách, BẤM chip ngày,
- * chip điểm, chip nguồn bằng sự kiện click thật, bấm "Xem đủ món", gõ ô tìm rồi Enter; đọc số
+ * chip điểm, chip nguồn bằng sự kiện click thật, bấm "Cần chuẩn bị", gõ ô tìm rồi Enter; đọc số
  * trên cây DOM thật của màn. Dữ liệu giả.
  *
  * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/so_don_con_lam_793.js
@@ -42,11 +42,13 @@ function dung(nhan, dk, them) { la(nhan + (dk ? '' : ' :: ' + JSON.stringify(the
 process.on('unhandledRejection', function (e) { noMuon.push(String(e && e.message || e)); });
 async function nghi() { for (var i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); }); }
 
+var NHOM = { cho_tt: 'tra', cho_giao: 'gan', can_xu: 'xu', da_giao: 'xong', da_huy: 'huy' };
+var TEN_NHOM = { xu: 'Cần xử lý', tra: 'Chờ trả tiền', gan: 'Cần phân công', lay: 'Khách tự lấy', dang: 'Đang giao', xong: 'Đã giao', huy: 'Đã huỷ' };
 var NHAN_TT = { cho_tt: 'Chờ thanh toán', cho_giao: 'Chờ giao', can_xu: 'Cần xử lý', da_giao: 'Đã giao', da_huy: 'Đã huỷ' };
 function don(i, tt, ngay, diem, nguon, mon, sl, thu) {
   return { khoa: nguon + ':G-' + i, nguon: nguon, nhan_nguon: nguon === 'chat' ? 'Chat' : 'Web', ma: 'G-' + i, ngay: ngay,
     gio: '9h - 11h', khach: 'Khách giả ' + i, sdt: '', mon: [{ ma: mon, ten: mon === 'M-A' ? 'Bánh A' : 'Bánh B', sl: sl }],
-    diem: diem, tu_lay: 1, dia_chi: '', tt: tt, nhan_tt: NHAN_TT[tt], mo: 'X', man: 'HTK', pancake_id: '', tien: null,
+    diem: diem, tu_lay: 1, dia_chi: '', tt: tt, nhom: NHOM[tt], nhan_tt: NHAN_TT[tt], mo: 'X', man: 'HTK', pancake_id: '', tien: null,
     ghi_chu: '', thu: thu, loi_chuc: '', sales: '', tre: 0 };
 }
 /* Hôm nay 20/11 tại điểm TCV, nguồn chat: 24 đơn = 16 đã giao (Bánh A x1, thu 100.000 đã thu xong
@@ -66,7 +68,7 @@ function rows() {
 var KQ = { rows: rows(), tu: '2026-11-13', den: '2027-01-19', hom_nay: '2026-11-20', diem_cua_toi: '',
   cac_diem: [{ ma: 'SALES', ten: 'D1' }, { ma: 'TCV', ten: '9TCV' }],
   nguon: [{ k: 'chat', ten: 'Chat' }, { k: 'web', ten: 'Web' }],
-  tt: Object.keys(NHAN_TT).map(function (k) { return { k: k, ten: NHAN_TT[k] }; }), an: [], diem_giao_web: '', sua_cai_dat: 0 };
+  nhom: Object.keys(TEN_NHOM).map(function (k) { return { k: k, ten: TEN_NHOM[k] }; }), an: [], diem_giao_web: '', sua_cai_dat: 0 };
 
 function napApp() {
   var tl = dg.taiLieuGia();
@@ -105,6 +107,9 @@ function napApp() {
   ].join('\n'), g);
   vm.runInContext(doc('01-khung-app.js'), g, { filename: '01-khung-app.js' });
   vm.runInContext(doc('15-khuon-danh-sach.js'), g, { filename: '15-khuon-danh-sach.js' });
+  /* Phần giao hàng nằm ở 12-van-don.js, có ca riêng (mot_man_don_hang_1090.js). */
+  vm.runInContext('var VD_HANG_XE = [], VD_GOI_XE = {}; function isSales() { return true; } function vdTuLamMoi() {} function vdBatViTri() {} function vdCoTheoDoi() { return false; } function vdDauXn() { return []; } function vdCanGoi() { return false; } function vdKhoiXn() { return ""; } function vdChipXn() { return ""; } function vdNhay() { return ""; } ' +
+    /var VD_GC_MAU = .*/.exec(doc('12-van-don.js'))[0] + ['vdGcHang', 'vdSoLuong', 'vdSl', 'vdGcKem', 'vdGcBanh', 'vdGcDau', 'vdGcCuoi', 'vdGcDu'].map(function (x) { return layHam(doc('12-van-don.js'), x); }).join('\n'), g);
   vm.runInContext(doc('63-don-dat-truoc.js'), g, { filename: '63-don-dat-truoc.js' });
   vm.runInContext('hasRole = function () { return true; };', g);
   return { g: g, tl: tl, goi: goi };
@@ -116,45 +121,51 @@ async function bamChip(a, gt) {
   if (!c) throw new Error('khong thay chip ' + gt);
   c.click(); await nghi();
 }
-function chuanBi(a) {
-  /* Khối Cần chuẩn bị: các cặp tên món, số lượng. */
-  var the = a.tl.querySelectorAll('.card').filter(function (c) { return (c.textContent || '').indexOf('CẦN CHUẨN BỊ') === 0; })[0];
-  if (!the) return null;
-  return the.querySelectorAll('div').filter(function (d) { return d.querySelectorAll('span').length === 1 && d.querySelectorAll('b').length === 1; })
-    .map(function (d) { return d.querySelector('span').textContent + '=' + d.querySelector('b').textContent; });
+/* DOM giả ghép chữ của thẻ con ra sau chữ của thẻ cha, nên đọc hai phần riêng. */
+function phamVi(a) { var c = chu(a, '[data-sddcon]'); return [c, chu(a, '[data-sddphamvi]').replace(c, '').trim()]; }
+async function chuanBi(a) {
+  /* Bấm dòng Cần chuẩn bị: bảng món mở ra, trả các cặp tên món, số lượng rồi đóng bảng. */
+  var nut = a.tl.querySelector('[data-sddmon]');
+  if (!nut) return null;
+  nut.click(); await nghi();
+  var sh = a.tl.querySelector('.sh');
+  var ra = sh.querySelectorAll('b').filter(function (x) { return /^[0-9]+ cái$/.test(x.textContent); })
+    .map(function (x) { return x.parentNode.querySelectorAll('div').pop().textContent + '=' + parseInt(x.textContent, 10); });
+  sh.remove();
+  return ra;
 }
 
 (async function () {
-  console.log('#793 hành vi: Quản lý đơn hàng đặt trước, số còn phải làm (nạp cả màn)');
+  console.log('#793 hành vi: màn Đơn hàng Madeleine, số còn phải làm (nạp cả màn)');
   var a = napApp();
   vm.runInContext('S.user = "sales@vi-du.test";', a.g);
   await a.g.reset(a.g.scrHome);
   a.g.go(a.g.scrSoDonDatTruoc); await nghi();
   dung('màn mở, có thẻ đầu màn', !!a.tl.querySelector('[data-sddcon]'), a.tl.getElementById('vgb').textContent.slice(0, 300));
-  /* Mặc định: mọi ngày tới, mọi điểm (29 đơn từ hôm nay: 24 + 3 + 2). */
+  /* v1097: mở màn là đơn hôm nay, mọi điểm (24 + 2). */
+  la('mở màn: phạm vi hôm nay', phamVi(a), ['9 đơn còn phải làm', 'trong 26 đơn hôm nay, mọi điểm']);
+  la('sáu ô số, không có ô Đã huỷ', a.tl.querySelectorAll('[data-sddso]').map(function (x) { return x.textContent; }),
+    ['2Cần xử lý', '1Chờ trả tiền', '6Cần phân công', '0Khách tự lấy', '0Đang giao', '16Đã giao']);
+  await bamChip(a, 'ngay|');
+  /* Mọi ngày tới, mọi điểm: 29 đơn từ hôm nay (24 + 3 + 2). */
   la('mọi ngày tới: còn phải làm', chu(a, '[data-sddcon]'), '12 đơn còn phải làm');
-  la('mọi ngày tới: tổng phạm vi', chu(a, '[data-sddphamvi]'), 'Tổng mọi ngày tới, mọi điểm: 29 đơn · 16 đã giao · 1 đã huỷ');
+  la('mọi ngày tới: tổng phạm vi', phamVi(a), ['12 đơn còn phải làm', 'trong 29 đơn mọi ngày tới, mọi điểm']);
 
   await bamChip(a, 'ngay|hom_nay');
   await bamChip(a, 'diem|TCV');
   await bamChip(a, 'nguon|chat');
   var vgb = a.tl.getElementById('vgb').textContent;
-  la('hôm nay, 9TCV, Chat: 8 đơn còn phải làm', chu(a, '[data-sddcon]'), '8 đơn còn phải làm · 9TCV');
-  la('tổng kỳ đúng phạm vi', chu(a, '[data-sddphamvi]'), 'Tổng hôm nay, 9TCV, Chat: 24 đơn · 16 đã giao');
+  la('hôm nay, 9TCV, Chat: 8 đơn còn phải làm', chu(a, '[data-sddcon]'), '8 đơn còn phải làm');
+  la('tổng kỳ đúng phạm vi', phamVi(a), ['8 đơn còn phải làm', 'trong 24 đơn hôm nay, 9TCV, Chat']);
   dung('không còn ghi 24 đơn cần làm', vgb.indexOf('24 đơn cần làm') < 0 && vgb.indexOf('đơn cần làm') < 0, vgb.slice(0, 400));
-  dung('tiền cần thu chỉ 8 đơn chưa giao', vgb.indexOf('Cần thu khi giao: 400.000đ') >= 0, vgb.slice(0, 600));
-  la('cần chuẩn bị chỉ đơn chưa giao, cả đơn cần xử lý', chuanBi(a), ['Bánh B=16']);
+  dung('tiền cần thu chỉ 8 đơn chưa giao', vgb.indexOf('Còn thu 400.000đ') >= 0, vgb.slice(0, 600));
+  la('cần chuẩn bị chỉ đơn chưa giao, cả đơn cần xử lý', await chuanBi(a), ['Bánh B=16']);
 
   /* Bấm chip trạng thái Đã giao: danh sách chỉ đơn đã giao, số còn phải làm vẫn theo cả phạm vi. */
-  await bamChip(a, 'tt|da_giao');
-  la('lọc Đã giao: thẻ đầu màn không đổi nghĩa', chu(a, '[data-sddcon]'), '8 đơn còn phải làm · 9TCV');
-  la('lọc Đã giao: không có gì cần chuẩn bị', chuanBi(a), null);
+  await bamChip(a, 'tt|xong');
+  la('lọc Đã giao: thẻ đầu màn không đổi nghĩa', chu(a, '[data-sddcon]'), '8 đơn còn phải làm');
   la('lọc Đã giao: danh sách 16 đơn', a.tl.querySelectorAll('[data-sddthe]').length, 16);
   await bamChip(a, 'tt|');
-
-  /* Xem đủ món chỉ đơn chưa giao. Thêm món thứ năm cho nút Xem đủ hiện. */
-  /* (nút chỉ hiện khi quá 4 món; phạm vi này có 1 món nên không có nút) */
-  dung('ít món thì không có nút Xem đủ', !a.tl.querySelector('[data-sddmon]'));
 
   /* Gõ ô tìm không ra ai, Enter: câu rỗng nói rõ phạm vi. */
   var o = a.tl.getElementById('sddDsTim');
@@ -173,14 +184,8 @@ function chuanBi(a) {
   b.g.go(b.g.scrSoDonDatTruoc); await nghi();
   await bamChip(b, 'ngay|hom_nay');
   await bamChip(b, 'diem|SALES');
-  var nut = b.tl.querySelector('[data-sddmon]');
-  dung('quá 4 món thì có nút Xem đủ (món chỉ ở đơn đã giao không tính)', !!nut && chuanBi(b).join(',').indexOf('M-C') < 0, chuanBi(b));
-  if (nut) {
-    nut.click(); await nghi();
-    var sh = b.tl.querySelector('.sh');
-    var t = sh ? sh.textContent : '';
-    dung('Xem đủ món: không có món chỉ nằm ở đơn đã giao', t.indexOf('Món M-C') < 0 && t.indexOf('Món M-D') >= 0 && t.indexOf('Cần chuẩn bị · 5 món') >= 0, t);
-  }
+  var cb = await chuanBi(b);
+  la('cần chuẩn bị: đủ 5 món, không có món chỉ nằm ở đơn đã giao', cb && cb.length === 5 && cb.join(',').indexOf('M-C') < 0, true);
 
   la('không có lời gọi nổ muộn', noMuon, []);
   console.log(dat + ' ca đạt, ' + hong + ' ca hỏng.');

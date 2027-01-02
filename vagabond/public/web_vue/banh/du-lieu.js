@@ -1,6 +1,7 @@
 /* Dữ liệu tĩnh của trang đặt bánh, chép nguyên từ banh.html cũ (nguồn gốc
    và lý do từng con số ghi ở bản cũ). Tên, giá, ảnh thật được làm tươi từ
-   máy chủ qua tronMon(); danh sách ở đây chỉ là nền khi máy chủ chưa trả. */
+   máy chủ qua tronMon(); danh sách ở đây chỉ là nền khi máy chủ chưa trả.
+   v1350: ảnh bánh chỉ lấy từ ERP, chưa có thì hiện ảnh nền của trang, không trỏ về kho ảnh Pancake. */
 import {ROSE, ANH_DUNG_CU, ANH_NEN_SO, ANH_PHU_KIEN} from './anh.js';
 
 export const CONFIG = {
@@ -12,7 +13,6 @@ export const CONFIG = {
 /* Thẻ Pancake shop 67355: xuất hoá đơn, bánh tặng. */
 export const THE_XUAT_HOA_DON = 74;
 export const THE_BANH_TANG = 68;
-const CDN = 'https://content.pancake.vn/';
 export const ANH_NEN = '/assets/vagabond/web_order/anh-bia.jpg';
 
 /* Khung giờ = thẻ Pancake, id = giờ bắt đầu + 76. */
@@ -26,12 +26,12 @@ export const SLOTS = [
 
 export function cakesGoc() {
   return [
-    {k: 'CANDLE', img: CDN + '2-2606/2026/6/30/139b1df386ce67703afce4788cf08cdef7a420be.png',
+    {k: 'CANDLE', img: ANH_NEN,
       desc: 'Nền 70% Callebaut Dark Chocolate Crunch giòn đậm vị, Extra Brute Cocoa Biscuit Sponge đắng sâu. Pistachio Chantilly Cream và Pistachio Praliné bùi béo tạo lớp tương phản. Mocha Ganache Montée cà phê chocolate phủ mượt trên cùng. Thổi bay đi rồi nếm.',
       layers: [['70% Callebaut Dark Chocolate Crunch', 'Lớp sô cô la đen 70% giòn'], ['Extra Brute Cocoa Biscuit Sponge', 'Cốt bánh bông lan ca cao đắng sâu'],
         ['Pistachio Chantilly Cream', 'Kem Chantilly hạt dẻ cười'], ['Pistachio Praliné', 'Praliné hạt dẻ cười'], ['Mocha Ganache Montée', 'Ganache đánh bông vị cà phê sô cô la']],
       sizes: [{cm: 12, p: 650000, id: 'BAWC00139'}, {cm: 16, p: 880000, id: 'BAWC00140'}, {cm: 18, p: 1100000, id: 'BAWC00141'}]},
-    {k: 'Phi Tử Tiếu', img: CDN + '2-2606/2026/6/15/91be1cf434f8adadd8782baab5422eee03463a84.png',
+    {k: 'Phi Tử Tiếu', img: ANH_NEN,
       desc: 'Phi Tử Tiếu, nụ cười Dương Quý Phi, cũng là giống vải thiều quý nhất. Almond Ladyfinger và Castella Sponge ẩm mềm, Butter Streusel giòn bùi. Earl Grey Chantilly thơm bergamot, Raspberry Lychee Confit và Pu Nhi Plum Compote chua ngọt.',
       layers: [['Almond Ladyfinger', 'Vòng bánh sâm-panh hạnh nhân'], ['Castella Sponge', 'Cốt bánh bông lan Castella'], ['Pure Butter Streusel', 'Lớp vụn bơ giòn'],
         ['Earl Grey Chantilly', 'Kem Chantilly vị trà Bá tước'], ['Raspberry & Lychee Confit', 'Vải hầm phúc bồn tử'], ['Pu Nhi Plum Compote', 'Mận hậu Pu Nhi nấu chậm'], ['Fresh Cherry', 'Cherry tươi theo mùa']],
@@ -41,18 +41,18 @@ export function cakesGoc() {
       layers: [['80% Dark Chocolate Biscuit', 'Bánh giòn sô cô la đen nguyên chất 80%'], ['Wild Cherry Compoté', 'Mứt quả cherry dại nấu chậm'],
         ['Raspberry Ganache Monteé', 'Kem mềm vị phúc bồn tử'], ['36% Milk Chocolate Cremeux', 'Kem mềm vị sô cô la sữa 36% cacao']],
       sizes: [{cm: 12, p: 660000, id: 'BAWC00066', serve: '2-4 người'}, {cm: 16, p: 880000, id: 'BAWC00067', serve: '6-8 người'}, {cm: 18, p: 1060000, id: 'BAWC00068', serve: '8-10 người'}]},
-    {k: 'Kankin', img: CDN + '2-2604/2026/4/16/17b4c63d0601ba527e237131c0860ad0f167cb8b.jpg',
+    {k: 'Kankin', img: ANH_NEN,
       desc: 'Avocado Mousse béo mịn bao trọn thân bánh hình dạng Saint-Honoré, nền Vanilla Sponge ẩm mềm. Pistachio Kataifi Crunch giòn sợi và 70% Dark Chocolate Crunch tạo lớp giòn tương phản. Avocado Chantilly mát nhẹ, điểm Craquelin Choux vỏ giòn rụm trên cùng.',
       layers: [['Avocado Mousse', 'Mousse bơ'], ['Vanilla Sponge', 'Cốt bánh bông lan vani'], ['Pistachio Kataifi Crunch', 'Sợi Kataifi hạt dẻ cười giòn'],
         ['70% Dark Chocolate Crunch', 'Lớp sô cô la đen 70% giòn'], ['Avocado Chantilly', 'Kem Chantilly bơ'], ['Craquelin Choux', 'Bánh su vỏ giòn']],
       sizes: [{cm: 12, p: 680000, id: 'BAWC00122'}, {cm: 16, p: 910000, id: 'BAWC00123'}, {cm: 18, p: 1090000, id: 'BAWC00124'}]},
-    {k: 'BOHOL Cheesecake', img: CDN + '2-2604/2026/4/8/85760695886bee709e8e23064b23c69891918140.jpg',
+    {k: 'BOHOL Cheesecake', img: ANH_NEN,
       sizes: [{cm: 12, p: 600000, id: 'BAWC00125'}, {cm: 16, p: 750000, id: 'BAWC00126'}, {cm: 18, p: 1060000, id: 'BAWC00120'}]},
-    {k: 'MEKONG Cheesecake', img: CDN + '2-2604/2026/4/14/9a782d9a301b7f2be3bfd2891f699943f786ffdf.png',
+    {k: 'MEKONG Cheesecake', img: ANH_NEN,
       sizes: [{cm: 12, p: 600000, id: 'BAWC00117'}, {cm: 16, p: 750000, id: 'BAWC00118'}, {cm: 18, p: 1060000, id: 'BAWC00119'}]},
-    {k: 'VERGER Cheesecake', img: CDN + '2-2605/2026/5/8/23464664f9a9f707557968343d22124a6f43a076.jpg',
+    {k: 'VERGER Cheesecake', img: ANH_NEN,
       sizes: [{cm: 12, p: 600000, id: 'BAWC00127'}, {cm: 16, p: 750000, id: 'BAWC00128'}, {cm: 18, p: 1060000, id: 'BAWC00129'}]},
-    {k: 'Meraki', img: CDN + '2-2604/2026/4/29/ef3303b65f4a7a68064cf6590eb223ad51a93be6.png',
+    {k: 'Meraki', img: ANH_NEN,
       sizes: [{cm: 16, p: 740000, id: 'BAWC00131'}, {cm: 18, p: 1060000, id: 'BAWC00132'}]}
   ];
 }
@@ -180,7 +180,12 @@ export const ANH_O_MAC_DINH = Object.fromEntries([
   ...NUMS.map(x => [x.ka, x.img]), ...ADDONS.map(x => [x.ka, x.img]),
   [THIEP_EP_KIM.ka, THIEP_EP_KIM.img], ['anh_co_mau', ANH_CO], ['anh_thiep_nho', ''],
   /* v769 (#704): hai ảnh phần mở đầu trang Bánh sỉ (si/app.js ANH_SI); chưa tải thì không có khối ảnh. */
-  ['anh_si_croissant', ''], ['anh_si_mat_cat', '']
+  ['anh_si_croissant', ''], ['anh_si_mat_cat', ''],
+  /* v1225 (#760): banner Birthday Concierge ở trang Thành viên (thanh-vien.js anhO). */
+  ['anh_tv_bellboy', '/assets/vagabond/web_order/hoa-tiet/bellboy.webp?v=1225'],
+  /* v1224 (#760): Hộ chiếu bánh ở trang Thành viên (thanh-vien.js anhO). */
+  ...['bia', 'troi', 'sao'].map(x => ['anh_hc_' + x, '/assets/vagabond/web_order/ho-chieu/' + x + '.webp?v=1224']),
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ['anh_hc_hanh_tinh_' + i, '/assets/vagabond/web_order/ho-chieu/hanh-tinh-' + i + '.webp?v=1224'])
 ]);
 /* v681 (BẢN 2 mục 2.7): logo cách thanh toán là tệp trong repo, không gọi link ngoài
    lúc chạy. Visa, Mastercard, JCB: payrexx/payment-logos (CC0). Napas, VietQR: logo chính
