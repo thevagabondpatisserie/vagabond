@@ -125,8 +125,7 @@ def _dong_man():
 	d = T.dong_man(_g("BT-1", 200000000, "2026-11-10", "CHUYEN TIEN  NOI BO\nMAU"), "vao", 200000000, NHAN)
 	la("dòng chuyển nội bộ", (d["nhom"], d["ten_nhom"], d["viec"], d["but_toan_duoc"], d["tk"], d["nhan_ngan_hang"], d["mo_ta"]),
 		("noi_bo", "Chuyển nội bộ giữa tài khoản công ty", "Kế toán lập bút toán chuyển tiền ở Bút toán rồi bấm Gắn sao kê.", 1, MB, "MB · 0000", "CHUYEN TIEN NOI BO MAU"))
-	la("tên nhóm và việc trùng tin", T.soan_vao([{"tien": 1, "ngay": "2026-11-10", "mo_ta": "NOI BO"}])[1][1],
-		"%s: 1 khoản, 1 đ. %s" % (d["ten_nhom"], d["viec"]))
+	la("mọi nhóm của màn đều có chữ ngắn cho tin (v1397)", sorted(T.CHU_TIN), sorted(k for b in (T.NHOM_VAO, T.NHOM_RA) for k, _t, _v, _m in b))
 	theo = lambda mo, chieu: T.dong_man(_g("X", 1000, "2026-11-10", mo), chieu, 1000, NHAN)
 	la("nhóm nào lập bút toán", [(theo(m, c)["nhom"], theo(m, c)["but_toan_duoc"]) for m, c in (
 		("GRAB KIEM THU", "vao"), ("S1O2T KIEM THU", "vao"), ("KHOAN LA", "vao"),

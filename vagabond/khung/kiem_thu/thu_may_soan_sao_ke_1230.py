@@ -36,9 +36,8 @@ def _toi_luc():
 	la("đơn đặt trước 14 và 15 ngày", [T.chua_toi_luc("pancake", n, "2026-12-30") for n in ("2026-12-16", "2026-12-15")], [True, False])
 	la("nhóm khác luôn nhắc", T.chua_toi_luc("khac", "2026-12-30", "2026-12-30"), False)
 	g = [{"tien": 6000000, "ngay": "2026-12-20", "mo_ta": META}, {"tien": 1000000, "ngay": "2026-12-20", "mo_ta": ZALO}]
-	dong = T.soan_ra(g, hom_nay="2026-12-30")[1]
-	dung("dòng tổng chỉ đếm khoản phải làm: %s" % dong[0], dong[0].startswith("1 khoản, tổng 1.000.000 đ"))
-	dung("khoản chưa tới lúc vẫn nêu số, không giấu: %s" % dong[-1], "Chưa tới lúc" in dong[-1] and "1 khoản, 6.000.000 đ" in dong[-1])
+	td, dong = T.soan_ra(g, hom_nay="2026-12-30")
+	la("chỉ đếm khoản phải làm, không nhắc khoản chưa tới lúc (v1397)", (td, len(dong)), ("Tiền ra chưa có chứng từ: 1 khoản, 1.000.000 đ", 1))
 	la("chỉ còn Meta tháng này", T.soan_ra(g[:1], hom_nay="2026-12-30"), None)
 	la("chỉ còn đơn đặt trước", T.soan_vao([{"tien": 700000, "ngay": "2026-12-29", "mo_ta": DON}], hom_nay="2026-12-30"), None)
 

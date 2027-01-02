@@ -736,14 +736,30 @@ def tin_gia_danh(nguon, nguoi_gui, luc, ly_do):
 		"Có thể là thư giả. Đừng mở tệp đính kèm, đừng làm theo nội dung thư."])
 
 
-def _gon_dong(dong, ten):
-	return dong[:8] + (["và %s %s nữa" % (len(dong) - 8, ten)] if len(dong) > 8 else [])
+def _gon_dong(dong, ten, toi_da=5):
+	return dong[:toi_da] + (["và %s %s nữa" % (len(dong) - toi_da, ten)] if len(dong) > toi_da else [])
+
+
+def gom_thieu_thu(ds):
+	"""THUẦN (v1397). Mỗi đối tác một dòng: một báo cáo thì ghi rõ, nhiều thì đếm và ghi từ ngày nào tới ngày nào.
+	Trước đó tin kê từng báo cáo, 10 dòng Shinhan giống hệt nhau (anh Việt 02/01/2027)."""
+	theo = {}
+	for x in ds:
+		theo.setdefault(x["vendor"], []).append(x)
+	ra = []
+	for v, cac in theo.items():
+		if len(cac) == 1:
+			ra.append("%s: %s" % (v, cac[0]["viec"]))
+			continue
+		ngay = sorted(m.group() for m in (re.search(r"\d{4}-\d{2}-\d{2}", str(x.get("khoa") or "")) for x in cac) if m)
+		ra.append("%s: %s báo cáo%s" % (v, len(cac), ", từ %s tới %s" % (_dm(ngay[0]), _dm(ngay[-1])) if len(ngay) == len(cac) else ""))
+	return ra
 
 
 def tin_thieu_thu(ds):
 	"""THUẦN. Tin 2 (v1383): thư đã quá hạn thật, mỗi thư chỉ nhắc một lần."""
-	return ("%s báo cáo đối tác quá hạn chưa về" % len(ds), _gon_dong(["%s: %s" % (x["vendor"], x["viec"]) for x in ds], "báo cáo") + [
-		"Tìm thư của đối tác trong hộp thư của tiệm rồi chuyển tiếp tới %s. Không có thì hỏi đối tác, hoặc tải tay tệp gốc." % HOP])
+	return ("Còn thiếu %s báo cáo của đối tác" % len(ds), _gon_dong(gom_thieu_thu(ds), "đối tác") + [
+		"Tìm trong hộp thư của tiệm rồi chuyển tiếp tới %s. Không có thì xin đối tác gửi lại." % HOP])
 
 
 def tin_hop_thu_loi(tu_luc, ly_do):
@@ -788,19 +804,15 @@ def tin_lech_tien(ds):
 	ds: [{vendor, ky, bao, nhan}]."""
 	def mot(x):
 		lech = int(x["nhan"]) - int(x["bao"])
-		return "%s, %s: báo %s, về %s, %s %s" % (x["vendor"], x["ky"], _tien(x["bao"]), _tien(x["nhan"]),
-			"thiếu" if lech < 0 else "dư", _tien(abs(lech)))
-	return ("Lệch tiền về: %s đợt cần hỏi đối tác" % len(ds), _gon_dong([mot(x) for x in ds], "đợt") + [
-		"Máy đã trừ đơn tiền mặt và voucher làm lại mà vẫn lệch. Mở nguồn xem chi tiết rồi hỏi đối tác phần chênh."])
+		return "%s, %s: %s %s" % (x["vendor"], x["ky"], "thiếu" if lech < 0 else "dư", _tien(abs(lech)))
+	return ("Đối tác trả lệch tiền: %s đợt" % len(ds), _gon_dong([mot(x) for x in ds], "đợt") + [
+		"Máy đã tìm mà chưa ra lý do. Mở từng đợt xem, rồi hỏi đối tác phần chênh."])
 
 
 def tin_chua_thay_tien(ds):
 	"""THUẦN. Tin 6: đợt đối tác báo đã chuyển mà ngân hàng chưa thấy tiền."""
-	dong = ["%s, %s: %s" % (x["vendor"], x["ky"], _tien(x["tien"])) for x in ds[:8]]
-	if len(ds) > 8:
-		dong.append("và %s đợt nữa" % (len(ds) - 8))
-	dong.append("Tổng chưa về: %s. Hỏi đối tác hoặc xem sao kê." % _tien(sum(x["tien"] for x in ds)))
-	return ("Chưa thấy tiền về: %s đợt đối tác báo đã chuyển" % len(ds), dong)
+	return ("Đối tác báo đã chuyển, chưa thấy tiền: %s đợt, %s" % (len(ds), _tien(sum(x["tien"] for x in ds))),
+		_gon_dong(["%s, %s: %s" % (x["vendor"], x["ky"], _tien(x["tien"])) for x in ds], "đợt") + ["Xem sao kê, chưa có thì hỏi đối tác."])
 
 
 def tin_phi_cao(vendor, ky, ct, thang):
@@ -818,26 +830,25 @@ def _so(x):
 
 def tin_don_thieu_erp(ds):
 	"""THUẦN. Tin 8: giao dịch đối tác đã thu mà ERP chưa có đơn."""
-	dong = ["%s %s%s: %s" % (x["vendor"], _dm(x["ngay"]), (" " + str(x["gio"])[:5]) if x.get("gio") else "",
-		_tien(x["tien"])) for x in ds[:8]]
-	if len(ds) > 8:
-		dong.append("và %s giao dịch nữa" % (len(ds) - 8))
-	dong.append("Cửa hàng kiểm đơn của các giờ này; có đơn thì kế toán bấm Đối chiếu lại.")
-	return ("%s giao dịch đối tác đã thu mà ERP chưa có đơn" % len(ds), dong)
+	return ("Đối tác đã thu tiền, app chưa có đơn: %s giao dịch" % len(ds), _gon_dong(["%s %s%s: %s" % (x["vendor"], _dm(x["ngay"]),
+		(" " + str(x["gio"])[:5]) if x.get("gio") else "", _tien(x["tien"])) for x in ds], "giao dịch") + [
+		"Hỏi cửa hàng đơn của các giờ này, có đơn thì bấm Đối chiếu lại."])
 
 
-def tin_bill_lech(ten_kieu, ngay, ds, ten_diem=None):
+def tin_bill_lech(nhom, ten_diem=None):
 	"""THUẦN. v647: bill thu ngân chọn thẻ/sàn mà báo cáo đối tác không khớp.
-	Mỗi tin một kênh, một ngày; ghi mã bill để điểm bán mở đúng bill sửa."""
+	nhom: [(tên kênh, ngày, [bill])]. v1397: mọi kênh, mọi ngày chung MỘT tin. Ít bill thì ghi rõ từng bill
+	kèm số đối tác ghi (v648, điểm bán so được ngay); nhiều thì mỗi kênh một ngày một dòng."""
 	ten_diem = ten_diem or {}
-	# v648: dòng lệch tiền ghi luôn số báo cáo đối tác, điểm bán so được ngay trên Zalo.
-	dong = ["%s %s %s: %s%s" % (ten_diem.get(x.get("diem"), x.get("diem") or ""), x["name"], _tien(x["tien"]),
-		x["trang_thai"].lower(), (", báo cáo ghi %s" % _tien(x["tien_bao_cao"])) if x.get("tien_bao_cao") is not None else "")
-		for x in ds[:8]]
-	if len(ds) > 8:
-		dong.append("và %s bill nữa" % (len(ds) - 8))
-	dong.append("Điểm bán kiểm phương thức và mã chuẩn chi trên bill; sửa xong kế toán bấm Đối chiếu lại báo cáo.")
-	return ("%s bill %s ngày %s không khớp báo cáo đối tác" % (len(ds), ten_kieu, _dm(ngay)), dong)
+	tong = sum(len(b) for _t, _n, b in nhom)
+	if tong <= 5:
+		dong = ["%s %s, %s %s: %s, %s%s" % (t, _dm(n), ten_diem.get(x.get("diem"), x.get("diem") or ""), x["name"], _tien(x["tien"]),
+			x["trang_thai"].lower(), (", báo cáo ghi %s" % _tien(x["tien_bao_cao"])) if x.get("tien_bao_cao") is not None else "")
+			for t, n, b in nhom for x in b]
+	else:
+		dong = _gon_dong(["%s %s: %s bill, %s" % (t, _dm(n), len(b), _tien(sum(x["tien"] for x in b))) for t, n, b in nhom], "dòng", 6)
+	return ("%s bill không khớp báo cáo đối tác" % tong, dong + [
+		"Kiểm cách trả và mã chuẩn chi trên bill, sửa xong bấm Đối chiếu lại."])
 
 
 def tin_tai_tay(nguoi, vendor, ky, so_dong, tien, ly_do, tu_thu=False):
@@ -1957,9 +1968,14 @@ def nhac_sang():
 	không tự xử được và đã quá hạn thật, mỗi việc nhắc một lần; thay hai lượt nhắc thư
 	12:30, 18:30 và tin lệch tiền gửi ngay."""
 	frappe = _frappe()
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nhip_nhac
 
+	nghi_vp = nhip_nhac.ham_nghi()
 	hom = frappe.utils.nowdate()
+	if nghi_vp(hom):
+		return
+	# Những ngày nghỉ vừa qua không có tin: đọc bù từ ngày làm việc gần nhất.
+	tu = str(nhip_nhac.ngay_lam_truoc(_d(hom), nghi_vp))
 
 	def gui_thu(ds, dau):
 		t, d = tin_thieu_thu(ds)
@@ -1982,9 +1998,9 @@ def nhac_sang():
 	try:
 		hqua = frappe.utils.add_days(hom, -1)
 		ds = [dict(vendor=x.vendor, ngay=str(x.ngay), gio=str(x.gio or ""), tien=float(x.tien_hang or 0))
-			for x in frappe.get_all("Vagabond Doi Soat Dong", filters={"ngay": hqua, "nhom": "Tiền bán", "loai": "ban",
+			for x in frappe.get_all("Vagabond Doi Soat Dong", filters={"ngay": ["between", [tu, hqua]], "nhom": "Tiền bán", "loai": "ban",
 				"trang_thai_khop": "Không thấy chứng từ", "nguon": ["is", "set"]},
-				fields=["vendor", "ngay", "gio", "tien_hang"], order_by="gio asc", limit_page_length=200)]
+				fields=["vendor", "ngay", "gio", "tien_hang"], order_by="ngay asc, gio asc", limit_page_length=0)]
 		if ds:
 			t, d = tin_don_thieu_erp(ds)
 			kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_thieu_erp:%s" % hqua,
@@ -1992,30 +2008,34 @@ def nhac_sang():
 	except Exception:
 		frappe.log_error(title="Đối soát hộp thư: nhắc giao dịch chưa có đơn")
 	try:
-		bao_bill_lech(hom)
+		bao_bill_lech(hom, tu)
 	except Exception:
 		frappe.log_error(title="Đối soát: nhắc bill không khớp báo cáo đối tác")
 
 
-def bao_bill_lech(hom):
-	"""v647: bill 7 ngày qua chọn thẻ/sàn mà báo cáo đối tác không có, sai mã hay
-	lệch tiền. Một tin cho mỗi kênh và ngày, khoá theo kênh và ngày: báo cáo về
-	muộn thì sáng hôm sau mới đủ căn cứ và tin của ngày đó đi lúc ấy, một lần."""
+def bao_bill_lech(hom, tu):
+	"""v647: bill chọn thẻ/sàn mà báo cáo đối tác không có, sai mã hay lệch tiền. v1397: một tin mỗi sáng cho
+	mọi kênh, mỗi kênh một ngày chỉ nhắc một lần: báo cáo về muộn thì ngày đó lên ở sáng đủ căn cứ.
+	tu: ngày làm việc gần nhất trước hôm nay, xét lùi thêm 6 ngày (ngày thường là 7 ngày qua)."""
 	frappe = _frappe()
 	from vagabond import diem_ban, doi_soat_khop as khop, doi_soat_vendor as V, kenh_zalo
 
-	ds = V.du_lieu_bill(frappe.utils.add_days(hom, -7), frappe.utils.add_days(hom, -1),
-		V.bo_demo(frappe.get_all("Company", pluck="name"), V._cong_ty_demo(),
-			frappe.defaults.get_global_default("company")), hom)
-	nhom = {}
-	for x in ds:
-		if x["trang_thai"] in khop.TT_BILL_CAN_XU_LY:
-			nhom.setdefault((x["kieu"], x["ngay"]), []).append(x)
-	ten_diem = diem_ban.ten_diem()
-	for (kieu, ngay), cac in sorted(nhom.items()):
-		t, d = tin_bill_lech(khop.TEN_KIEU.get(kieu, kieu), ngay, cac, ten_diem)
-		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_bill:%s:%s" % (kieu, ngay),
+	def doc():
+		ds = V.du_lieu_bill(frappe.utils.add_days(tu, -6), frappe.utils.add_days(hom, -1),
+			V.bo_demo(frappe.get_all("Company", pluck="name"), V._cong_ty_demo(),
+				frappe.defaults.get_global_default("company")), hom)
+		nhom = {}
+		for x in ds:
+			if x["trang_thai"] in khop.TT_BILL_CAN_XU_LY:
+				nhom.setdefault((x["kieu"], str(x["ngay"])), []).append(x)
+		return [dict(khoa="bill|%s|%s" % k, kieu=k[0], ngay=k[1], bill=b) for k, b in sorted(nhom.items())]
+
+	def gui(ds, dau):
+		t, d = tin_bill_lech([(khop.TEN_KIEU.get(x["kieu"], x["kieu"]), x["ngay"], x["bill"]) for x in ds], diem_ban.ten_diem())
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_bill:%s:%s" % (hom, dau), dau=dau,
 			ma_tin="kt_ds_bill_lech")
+
+	_nhac("nhắc bill không khớp báo cáo đối tác", doc, gui, "kt_ds_bill_lech")
 
 
 def thu_ket_noi():
