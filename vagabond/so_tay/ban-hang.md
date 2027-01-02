@@ -526,7 +526,8 @@ Một hành tinh tương đương 100.000 đ giá trị hoá đơn, phần lẻ 
 4. Vài ngày sau mở lại phiếu đọc số liệu. Giám đốc duyệt thì đổi sang [[Tự chạy]], bấm Lưu.
 
 **Hệ thống tự làm**
-- Đếm hành tinh từ hoá đơn đã ghi sổ có tên khách. Tính giá trị hoá đơn sau giảm giá, không gồm phí giao, nên quà tặng 0 đ không được tính.
+- Bill quầy vừa thu tiền thì hành tinh hiện mờ, ghi Chờ. Bill ghi sổ xong mới sáng và được chọn quà.
+- Đếm hành tinh từ hoá đơn đã ghi sổ có tên khách. Tính sau giảm giá, không gồm phí giao.
 - Ngân sách giữ theo giá vốn của món khách chọn. Mô phỏng thì tính theo món có giá vốn cao nhất.
 - Khách trả hàng, thiếu hành tinh thì thu hồi quà chưa dùng. Quà đã dùng thì ghi vào Cần xử lý trên phiếu.
 
@@ -548,7 +549,9 @@ Từ khoá: chưa có hành tinh, thiếu hành tinh, chọn quà, xem quà, t�
 | Hoá đơn không gắn khách | Gắn khách lúc tính tiền |
 | Khách chưa đăng nhập trang Thành viên | Khách đăng nhập một lần bằng số điện thoại |
 | Khách đủ hành tinh mà Ví chưa có quà | Khách bấm ngôi sao, chữ Chọn quà, và chọn 1 món |
-| Hoá đơn chưa ghi sổ | Hành tinh có sau khi hoá đơn ghi sổ |
+| Hành tinh mờ, ghi Chờ | Bill đã thu tiền, chờ ghi sổ. Khách mở lại trang sau vài giờ, không cần làm gì |
+| Vừa chuyển khoản mà chưa thấy hành tinh | Chờ ngân hàng báo đủ tiền rồi mở lại trang |
+| Đơn đặt qua web, Sales chưa có hành tinh | Hành tinh có sau khi hoá đơn ghi sổ |
 
 ## Khách dùng quà trong ví tại quầy và trên đơn đặt
 Từ khoá: dùng cho đơn kế tiếp, quà trong ví, khách dùng quà, ví quà, món quà tự vào hoá đơn, quà hết hàng, bỏ quà

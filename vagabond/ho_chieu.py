@@ -17,6 +17,8 @@ from vagabond import ho_chieu_thuan as T
 from vagabond import qua_qr as Q
 from vagabond import qua_qr_thuan as QT
 
+NGUON_QUAY = ("Tại chỗ", "Mang về", "QR tại bàn")  # bill quầy thu tiền trước, vài giờ sau mới ghi sổ
+
 SO_NGAY_XET = 3  # hoá đơn đổi trong bấy nhiêu ngày thì xét lại khách đó, nên lượt quét hỏng vài lần vẫn tự bù
 
 
@@ -44,6 +46,50 @@ def _hoa_don(khach, km):
 			and g.posting_date >= %(tu)s and ifnull(g.custom_nguon, '') not in %(bo)s and ifnull(g.vgb_pt_thanh_toan, '') != %(tang)s
 		group by g.name, g.posting_date""",
 		{"kh": khach, "phi": phi_giao.MA_PHI_GIAO, "tu": getdate(km.get("hc_tu_ngay") or nowdate()), "bo": tuple(NGUON_KHONG_GIAM_HANG), "tang": HANG_TANG}, as_dict=True)
+
+
+def _da_thu(si):
+	"""Bill quầy còn nháp này đã thu đủ tiền chưa. Cùng phép đếm tiền ngân hàng với cửa ghi sổ (ban_hang._chuan_bi_ghi_so)."""
+	from vagabond import ban_hang as B
+	from vagabond import ghi_so_dieu_kien as GS
+	from vagabond import pt_ck
+	from vagabond import thanh_toan_nhieu as ttn
+
+	dong = ttn.gom_dong([{"pt": d.get("pt"), "so_tien": d.get("so_tien")} for d in si.get(ttn.BANG) or []])
+	# Bill chia nhiều cách trả: ô phương thức chỉ mang dòng lớn nhất, nên phải xét từng dòng.
+	cac_pt = {(d.get("pt") or "").strip() for d in dong} | {(si.get("vgb_pt_thanh_toan") or "").strip()}
+	if cac_pt & {"", GS.HANG_TANG, GS.CONG_NO} or (dong and not ttn.khop_tong(dong, flt(si.grand_total))):
+		return False
+	if not any(pt_ck.la_ck(p) for p in cac_pt):
+		return True
+	g, _cau = B._bo_khoan_gan_noi_khac(si, B._sepay_cho_bill(si))
+	return flt((g or {}).get("nhan")) >= B._can_ck(si) - 1
+
+
+def _cho_ghi(khach, km):
+	"""Bill quầy của khách đã thu tiền mà CHƯA ghi sổ, cùng dạng với _hoa_don (v1409, anh Việt chọn 02/01/2027: tính tiền xong là hành tinh
+	hiện ngay). Chỉ cho_trang đọc để vẽ hành tinh chờ xác nhận. Cấp quà, chọn quà, thu hồi vẫn chỉ theo bill đã ghi sổ."""
+	from vagabond import phi_giao
+
+	if not khach:
+		return []
+	ra = []
+	for ten in frappe.get_all("Sales Invoice", filters={"customer": khach, "docstatus": 0, "is_return": 0, "vgb_huy": 0, "vgb_tam_tinh": 0,
+			"custom_nguon": ["in", NGUON_QUAY], "posting_date": ["between", [getdate(km.get("hc_tu_ngay") or nowdate()), nowdate()]]}, pluck="name", limit_page_length=0):
+		si = frappe.get_doc("Sales Invoice", ten)
+		if _da_thu(si):
+			ra.append({"hd": ten, "ngay": si.posting_date, "tien": flt(si.grand_total) - sum(flt(d.amount) for d in si.items if d.item_code == phi_giao.MA_PHI_GIAO)})
+	return ra
+
+
+def _so_cho(khach, km, can, xong):
+	"""Số hành tinh chờ xác nhận. Đọc hỏng thì coi như chưa có, hành tinh đã xác nhận vẫn hiện."""
+	try:
+		cho = _cho_ghi(khach, km)
+		return T.so_cho(_hoa_don(khach, km), cho, km.get("hc_moi_dau"), can, xong) if cho else 0
+	except Exception:
+		frappe.log_error(title="Hộ chiếu bánh: chưa đọc được bill chờ ghi sổ", message=frappe.get_traceback())
+		return 0
 
 
 def dau(khach, km):
@@ -215,7 +261,7 @@ def quet(chi=None):
 
 def cho_trang(khach):
 	"""Cuốn hộ chiếu trên Trang chính: {duong: [{can, co, ngay: [ngày từng dấu], qua, da_doi, moi_dau, het, ct, vong, tu_chon, mon: [{ma, ten, sl, anh, het}]}], cho}.
-	cho 1 là đủ dấu mà quà chưa vào ví và không cần khách chọn. vong khác 0 là chuyến đang chờ khách chọn quà.
+	cho_ghi là số hành tinh của bill quầy đã thu tiền, chờ ghi sổ. cho 1 là đủ dấu mà quà chưa vào ví và không cần khách chọn. vong khác 0 là chuyến đang chờ khách chọn quà.
 	None là không có gì để hiện. Chỉ đọc."""
 	from vagabond import khuyen_mai as K
 	from vagabond.gia_si_don import khach_si
@@ -243,7 +289,7 @@ def cho_trang(khach):
 			con_mon = {m[0]["ma"]: c for (_k, m, _v), c in zip(phan, con) if m}
 			for m in mon if tu_chon else []:
 				m["het"] = 0 if con_mon.get(m["ma"]) and Q._du_kho({m["ma"]: m["sl"]}) else 1
-			duong.append({"can": can, "co": co, "ngay": [ngay_vn(n) for n in ngay], "qua": QT.cau_qua(phan[0][1]), "da_doi": xong, "moi_dau": flt(km.get("hc_moi_dau")),
+			duong.append({"can": can, "co": co, "cho_ghi": 0 if het or co >= can else _so_cho(khach, km, can, xong), "ngay": [ngay_vn(n) for n in ngay], "qua": QT.cau_qua(phan[0][1]), "da_doi": xong, "moi_dau": flt(km.get("hc_moi_dau")),
 				"het": 1 if het else 0, "ct": ten, "vong": (_cho_cap(ten, khach, km, True) or [0])[0] if tu_chon and co >= can else 0, "tu_chon": 1 if tu_chon else 0, "mon": mon})
 		return {"duong": duong, "cho": 1 if any(d["co"] >= d["can"] and not d["het"] and not d["tu_chon"] for d in duong) else 0} if duong else None
 	except Exception:
