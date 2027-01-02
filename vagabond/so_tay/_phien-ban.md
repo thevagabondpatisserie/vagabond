@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1385
+- Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+- Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
+Mới: Trợ lý Madeleine biết chọn giúp khách hai mẫu, nói lý do thật khi khách chê giá, kể đúng hãng chocolate, trái cây của bánh, không giục. | Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+
 ## v1384
 - Xem KPI và hoa hồng của tôi
 - Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
@@ -341,7 +346,7 @@ Sửa: Ảnh trong tin Bánh có sẵn hôm nay hiện đủ. Trước đây nhi
 ## v1335
 - Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
-- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+- Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
 Sửa: Câu gợi ý trong Madeleine ngắn như Sales nhắn, không còn câu "em kiểm rồi báo lại"; câu cũ của tin đã trả lời tự ẩn. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 Việc Sales / Quầy: Đọc câu Gợi ý trả lời dưới tin khách, đúng thì bấm Gửi, cần thêm thì bấm Sửa. Thấy "Cần tra" thì xem điều đó rồi trả lời khách. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 
@@ -2980,7 +2985,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v816
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
-- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+- Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
 
 ## v815
 - Không đổi thao tác: thanh tiến độ trên trang xác nhận đơn web (Nhận đơn, Thanh toán, Nhận bánh) không còn gạch nối đâm vào vòng tròn đang chờ, gạch nằm đúng giữa chấm
