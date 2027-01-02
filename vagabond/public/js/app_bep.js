@@ -25356,7 +25356,8 @@ var inPhongCss = '', inPhongDang = null;
 function inPhong() {
   if (inPhongCss) return Promise.resolve(inPhongCss);
   if (!inPhongDang) {
-    inPhongDang = Promise.all(IN_PHONG_TEP.map(function (t) {
+    /* Gọi trong then: máy chặn fetch ngay tại chỗ gọi thì vẫn rơi vào catch, giấy vẫn ra. */
+    inPhongDang = Promise.resolve().then(function () { return Promise.all(IN_PHONG_TEP.map(function (t) {
       return fetch('/assets/vagabond/fonts/in/' + t[2] + '.woff2').then(function (r) {
         if (!r.ok) throw new Error('phông ' + r.status);
         return r.blob();
@@ -25370,7 +25371,7 @@ function inPhong() {
         document.fonts.add(await new FontFace(t[0], 'url(' + u + ')', { weight: String(t[1]), unicodeRange: vung }).load());
         return '@font-face{font-family:"' + t[0] + '";font-weight:' + t[1] + ';src:url(' + u + ') format("woff2");unicode-range:' + vung + '}';
       });
-    })).then(function (ds) { inPhongCss = ds.join(''); return inPhongCss; })
+    })); }).then(function (ds) { inPhongCss = ds.join(''); return inPhongCss; })
       .catch(function () { return ''; })
       .then(function (kq) { inPhongDang = null; return kq; });
   }
@@ -27503,6 +27504,8 @@ async function posInPhieuMon(d, wSan, imLang) {
   var K = inKhungBill(P, inKho('phieu_mon').rong, 3, 3, (Number(M.co_chu) || 14) / 14);
   var inToPhieu = ('<html><head><meta charset="utf-8"><title>Phiếu làm món ' + h(d.bill || d.name || '') + '</title><style>' + P +
     '@page{size:' + inKho('phieu_mon').css + ';margin:0}' + K.css +
+    /* In thử giấy thật 02/01/2027: 4mm thì dòng ghi chú nằm sát mép cắt, giữ 6mm như phiếu cũ. */
+    'body{padding-bottom:6mm}' +
     '.m{display:flex;margin:.6mm 0}.q{flex:none;font-size:' + K.px(51) + ';line-height:.9;margin-right:3mm}.tm{flex:1;min-width:0}' +
     '.t{font-size:' + K.px(26) + ';line-height:1}.tc{font-size:' + K.px(24) + ';line-height:1.05;margin-top:.6mm}' +
     '.gm{border:1px solid #000;padding:.6mm 1mm}' +

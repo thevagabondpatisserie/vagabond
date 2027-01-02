@@ -115,6 +115,12 @@ def _():
 	dung("tắt tuỳ chọn vẫn giữ ghi chú món", "Mang ra trước" in c)
 
 
+@ca("phiếu làm món v1390: chừa 6mm cuối tờ, in thử giấy thật 02/01/2027 dòng ghi chú nằm sát mép cắt")
+def _():
+	to = _phieu({"bill": "TCVMAU01", "mon": [{"ten": "Trà mẫu", "item_code": "NU1", "qty": 1}]})
+	la("lề cuối tờ", re.findall(r"body\{[^}]*padding-bottom:([\d.]+)mm", to)[-1:], ["6"])
+
+
 @ca("phông in v1390: nạp cho cả trang chính, tải một lần; hỏng thì trả rỗng và lần sau tải lại; treo quá 3 giây vẫn in")
 def _():
 	b = _js("10-bill-quay.js")
@@ -130,8 +136,11 @@ function fetch(u) { goi.push(u); return che === 'treo' ? new Promise(function ()
   var a = await inPhong(); che = 'tot';
   var c = await inPhong(), n = goi.length; await Promise.all([inPhong(), inPhong()]);
   inPhongCss = ''; che = 'treo'; cho = [];
+  fetch = (function (cu) { return function (u) { if (che === 'chan') throw new Error('chặn mạng'); return cu(u); }; })(fetch);
+  che = 'chan'; var chan = await inPhong(); che = 'treo'; cho = [];
   var p = inPhong(); cho.forEach(function (x) { if (x[1] === 3000) x[0](); });
-  console.log(JSON.stringify({a: a, c: c, them: them.length, themLan: goi.length - n, treo: await p, tep: goi.slice(-6)}));
+  var treo = await p;
+  console.log(JSON.stringify({a: a, c: c, them: them.length, themLan: goi.length - n, treo: treo, chan: chan, tep: goi.slice(-6)}));
   process.exit(0);
 })();""")
 	la("hỏng thì rỗng", ra["a"], "")
@@ -139,6 +148,7 @@ function fetch(u) { goi.push(u); return che === 'treo' ? new Promise(function ()
 	dung("kiểu tệp đúng", "data:font/woff2;base64,AA" in ra["c"])
 	la("sáu mặt chữ ở trang chính", ra["them"], 6)
 	la("treo thì vẫn in", ra["treo"], "")
+	la("trình duyệt chặn fetch tại chỗ gọi thì vẫn in", ra["chan"], "")
 	la("đã có thì không tải lại, chỉ lượt treo gọi 6 tệp", ra["themLan"], 6)
 	import os
 	goc = os.path.dirname(os.path.abspath(mau_in_quay.__file__))
