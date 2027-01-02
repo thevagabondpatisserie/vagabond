@@ -668,7 +668,7 @@ def _chup_lai_khi_chot():
 	la("không có mốc", kk.moc_dem(_PhieuKK(vgb_chup_luc=None)), None)
 	from vagabond import hooks
 	la("móc chạy khi lưu phiếu, sau bước giữ ảnh chụp cũ", hooks.doc_events["Phieu Kiem Ke"]["before_validate"],
-		["vagabond.kiem_ke.giu_anh_chup_ton", "vagabond.kiem_ke.chup_lai_khi_chot", "vagabond.kiem_ke.giu_dau_may_chia"])
+		["vagabond.kiem_ke.giu_anh_chup_ton", "vagabond.kiem_ke.chup_lai_khi_chot", "vagabond.kiem_ke.giu_dau_may_chia", "vagabond.kiem_ke.giu_dau_cua_hang"])
 
 
 @ca("v628 Codex #527 vòng 5: hai người cùng bấm Đếm hôm nay khi chưa có phiếu (REPEATABLE READ) thì người sau mở lại phiếu người trước, không tạo phiếu thứ hai")
