@@ -15,6 +15,18 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
 Sửa: Đặt xe trên app GreenSM, Be rồi dán link lúc xe đang chạy thì đơn tự đổi theo app của hãng: giao xong là Đã giao, không phải bấm tay. Link không khớp đơn thì vẫn chỉ nhắc. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
 Việc Sales / Quầy: Đặt xe xong dán link ngay vào Ghi cuốc xe, đừng đợi xe giao xong. Đơn nào hiện khung vàng thì kiểm rồi bấm Đã giao. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+## v1418
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+- Thưởng nhân viên cộng vào kỳ lương
+- Khoá kỳ tự động và gửi tệp tính lương
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+Sửa: Phiếu thưởng chuyển hẳn sang Nhân sự, Biến động nhân sự. Chỉ kế toán trưởng và giám đốc thấy, không còn hiện ở Thanh toán nội bộ. | Phiếu thưởng: lập từ màn Biến động nhân sự
+Sửa: Số tiền hoa hồng, tệp tính lương chỉ mở cho kế toán trưởng, giám đốc và chính người nhận. Quản lý vẫn chấm điểm, vẫn đổi người giới thiệu nhưng không thấy tiền. | Xem KPI và hoa hồng của tôi
+Việc Kế toán / Thu mua: Phiếu chi có khoản lương, thưởng nay do giám đốc duyệt bước đầu, kế toán trưởng duyệt bước chi. Người lập vẫn theo dõi được phiếu của mình. | Thưởng nhân viên cộng vào kỳ lương
+
+## v1414
+- Không đổi thao tác: sửa kiểu ô "Còn thiếu lúc máy xuất hoá đơn" để cập nhật site không hỏng (bảng Hoá đơn bán hàng đã chạm trần độ rộng).
 
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm
