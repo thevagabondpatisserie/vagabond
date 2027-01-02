@@ -66,9 +66,10 @@ async function scrKPI() {
   var html = '<div class="card" style="padding:13px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
     '<div style="font-size:12px;color:#0f766e">KỲ ' + h(kq.ky) + ' · ' +
     posNgayVn(kq.tu) + ' đến ' + posNgayVn(kq.den) + '</div>' +
-    '<div style="font-size:26px;font-weight:800;color:#0f766e;line-height:1.3">' +
+    (+kq.xem_tien ? '<div style="font-size:26px;font-weight:800;color:#0f766e;line-height:1.3">' +
     money(kq.tong_hoa_hong) + ' đ</div>' +
-    '<div style="font-size:12.5px;color:#0f766e">tổng hoa hồng của ' + kq.so_phieu + ' phiếu trong kỳ</div></div>';
+    '<div style="font-size:12.5px;color:#0f766e">tổng hoa hồng của ' + kq.so_phieu + ' phiếu trong kỳ</div>'
+      : '<div style="font-size:13px;color:#0f766e;line-height:1.6">' + kq.so_phieu + ' phiếu của người bạn quản lý trực tiếp. Số tiền chỉ kế toán trưởng, giám đốc và chính người nhận xem được.</div>') + '</div>';
 
   /* Bảng bậc có chỗ gợn thì nói ngay trên đầu màn, đừng để nó nằm im trong
      bảng cấu hình mà không ai mở. */
@@ -125,7 +126,7 @@ async function scrKPI() {
           (r.con_thieu ? ' · còn ' + r.con_thieu + ' tiêu chí chưa chấm' : '') +
           (r.thang_luong ? ' · lương ' + h(r.thang_luong.slice(5) + '/' + r.thang_luong.slice(0, 4)) : r.phieu_chi ? ' · ' + h(r.phieu_chi) : '') + '</div></div>' +
           '<div style="text-align:right">' +
-          '<div style="font-size:15px;font-weight:800">' + money(r.hoa_hong) + ' đ</div>' +
+          (r.hoa_hong == null ? '' : '<div style="font-size:15px;font-weight:800">' + money(r.hoa_hong) + ' đ</div>') +
           (+r.hh_gioi_thieu ? '<div style="font-size:11.5px;color:#0f766e">+ ' + money(r.hh_gioi_thieu) + ' đ giới thiệu</div>' : '') +
           (/^hh_/.test(r.bo || '') ? '' : '<div style="font-size:11.5px;color:#6b7280">' + (r.diem_tong || 0) + ' điểm</div>') + '</div></div>' +
           '<div style="margin-top:7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
@@ -225,7 +226,7 @@ async function scrKPICt() {
     kpiChipLoai(d.xep_loai) +
     '<span style="font-size:13px;color:#0f766e">' + (d.may ? h(d.ten_vai) : 'hệ số ' + (d.he_so || 0)) + '</span>' +
     (d.ky_truoc ? '<span style="font-size:13px;color:#6b7280">kỳ trước ' +
-      (d.may ? '' : (d.ky_truoc.diem_tong || 0) + ' điểm · ') + money(d.ky_truoc.hoa_hong) + ' đ</span>' : '') +
+      (d.may ? '' : (d.ky_truoc.diem_tong || 0) + ' điểm · ') + (d.ky_truoc.hoa_hong == null ? '' : money(d.ky_truoc.hoa_hong) + ' đ') + '</span>' : '') +
     '</div></div>';
 
   /* Phiếu do chính nhân viên tự khai. Kế toán phải NHÌN RA ngay đây là số
@@ -263,10 +264,11 @@ async function scrKPICt() {
     '<span style="color:#6b7280">Doanh thu tính hoa hồng</span><b>' + money(d.doanh_thu) + ' đ</b></div>' +
     (d.doanh_thu_gan_tay ? '<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0">' +
       '<span style="color:#98a2b3">trong đó quản lý gán tay</span><span>' + money(d.doanh_thu_gan_tay) + ' đ</span></div>' : '') +
+    (d.xem_tien === 0 ? '<div style="font-size:13px;color:#6b7280;line-height:1.6;padding:6px 0 0;border-top:1px dashed #e5e7eb">Số tiền chỉ kế toán trưởng, giám đốc và chính người nhận xem được.</div>' :
     '<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-top:1px dashed #e5e7eb">' +
     '<span style="color:#6b7280">Hoa hồng trước trần</span><span>' + money(d.hoa_hong_tho) + ' đ</span></div>' +
     '<div style="display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-top:1px solid #e5e7eb">' +
-    '<b style="color:#0f766e">Hoa hồng phải trả</b><b style="color:#0f766e">' + money(d.hoa_hong) + ' đ</b></div>' +
+    '<b style="color:#0f766e">Hoa hồng phải trả</b><b style="color:#0f766e">' + money(d.hoa_hong) + ' đ</b></div>') +
     /* v638: hoa hồng giới thiệu là khoản CỘNG THÊM, không nhân hệ số, không
        vào trần; vào bảng lương là một dòng riêng. */
     (+d.vgb_hh_gioi_thieu ? '<div data-kpigt="1" style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0">' +

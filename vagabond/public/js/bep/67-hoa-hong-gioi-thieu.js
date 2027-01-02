@@ -63,17 +63,19 @@ async function scrHhgt() {
 function hhgtDongDon(r, doiDuoc) {
   return '<div data-hhgtdon="' + h(r.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f2f4f7;min-height:44px">' +
     '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#101828;overflow-wrap:anywhere">' + h(r.hien) + '</div>' +
-    '<div style="font-size:12.5px;color:#667085;line-height:1.5">' + h(r.nhan_loai) + ' · ' + hhgtNgay(r.ngay) + ' · tiền hàng ' + money(r.tien_hang) + ' đ · ' + (+r.pt || 0) + '%' +
+    '<div style="font-size:12.5px;color:#667085;line-height:1.5">' + h(r.nhan_loai) + ' · ' + hhgtNgay(r.ngay) + ' · tiền hàng ' + money(r.tien_hang) + ' đ' + (r.pt == null ? '' : ' · ' + (+r.pt || 0) + '%') +
     (HHGT.che === 'tiem' && r.ten_nguoi ? ' · ' + h(r.ten_nguoi) : '') + '</div>' +
     (r.ghi_chu ? '<div style="font-size:12.5px;color:#b54708">' + h(r.ghi_chu) + '</div>' : '') +
     (r.doi_boi ? '<div style="font-size:12.5px;color:#98a2b3">Quản lý đổi người lúc ' + h(hhgtNgay(r.doi_luc) + String(r.doi_luc || '').slice(10)) + '</div>' : '') + '</div>' +
-    '<div style="flex:0 0 auto;text-align:right"><div style="font-size:14.5px;font-weight:800;color:#101828" data-hhgthh="' + (r.hoa_hong || 0) + '">' + money(r.hoa_hong) + ' đ</div>' + hhgtChipTt(r) + '</div>' +
+    '<div style="flex:0 0 auto;text-align:right"><div style="font-size:14.5px;font-weight:800;color:#101828" data-hhgthh="' + (r.hoa_hong || 0) + '">' + (r.hoa_hong == null ? '' : money(r.hoa_hong) + ' đ') + '</div>' + hhgtChipTt(r) + '</div>' +
     (doiDuoc && r.tt !== 'huy' && r.tt !== 'hoan' ? '<button class="btn gh" data-hhgtdoi="' + h(r.ma) + '" style="flex:0 0 auto;width:auto;margin:0;min-height:44px;padding:0 12px">Đổi</button>' : '') +
     '</div>';
 }
 
 function hhgtVe() {
   var tiem = HHGT.che === 'tiem', kq = (tiem ? HHGT.tiem : HHGT.kq) || {};
+  /* v1418: quản lý vẫn thấy đơn để đổi người giới thiệu, máy chủ không trả số tiền hoa hồng. */
+  var an = tiem && +kq.xem_tien !== 1;
   var rows = kq.ds || [], tong = kq.tong || {}, html = '';
   var xemTiem = tiem || +((HHGT.kq || {}).xem_toan_tiem) === 1;
   var hang = [{ ten: 'Tháng', ngay: 1, html: kmHangChip(hhgtCacKy(today()).map(function (x) {
@@ -91,11 +93,11 @@ function hhgtVe() {
   html += '<div class="card" data-hhgttong="1" style="padding:12px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
     '<div style="font-size:12.5px;color:#0f766e;font-weight:700">TẠM TÍNH ' + h(String(HHGT.ky).slice(5, 7) + '/' + String(HHGT.ky).slice(0, 4)) + (tiem ? ' · TOÀN TIỆM' : '') + '</div>' +
     '<div style="display:flex;flex-direction:row;justify-content:space-between;font-size:14px;padding:6px 0 2px"><span>Đã ghi sổ · ' + (gs.so_don || 0) + ' đơn</span>' +
-    '<b data-hhgtghiso="' + (gs.hoa_hong || 0) + '" style="color:#0f766e">' + money(gs.hoa_hong) + ' đ</b></div>' +
+    '<b data-hhgtghiso="' + (gs.hoa_hong || 0) + '" style="color:#0f766e">' + (an ? '' : money(gs.hoa_hong) + ' đ') + '</b></div>' +
     '<div style="display:flex;flex-direction:row;justify-content:space-between;font-size:13.5px;color:#b54708;padding:2px 0"><span>Đang chờ ghi sổ · ' + (ch.so_don || 0) + ' đơn</span>' +
-    '<span data-hhgtcho="' + (ch.hoa_hong || 0) + '">' + money(ch.hoa_hong) + ' đ</span></div>' +
+    '<span data-hhgtcho="' + (ch.hoa_hong || 0) + '">' + (an ? '' : money(ch.hoa_hong) + ' đ') + '</span></div>' +
     (hu.so_don ? '<div style="font-size:12.5px;color:#667085;padding-top:2px">' + hu.so_don + ' đơn huỷ hoặc hoàn tiền, không tính hoa hồng.</div>' : '') +
-    '<div style="font-size:12.5px;color:#475467;line-height:1.5;margin-top:6px">Chỉ đơn đã ghi sổ mới thành tiền. Số đang chờ là tạm tính, đổi theo hoá đơn khi ghi sổ.</div></div>';
+    '<div style="font-size:12.5px;color:#475467;line-height:1.5;margin-top:6px">' + (an ? 'Số tiền hoa hồng chỉ kế toán trưởng, giám đốc và chính người nhận xem được. ' : '') + 'Chỉ đơn đã ghi sổ mới thành tiền. Số đang chờ là tạm tính, đổi theo hoá đơn khi ghi sổ.</div></div>';
 
   if (tiem) {
     var bang = kq.bang || [];
@@ -105,7 +107,7 @@ function hhgtVe() {
         return '<div data-hhgtnv="' + h(o.nguoi) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f2f4f7;min-height:44px;cursor:pointer">' +
           '<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:700">' + h(o.ten_nguoi || o.nguoi) + '</div>' +
           '<div style="font-size:12.5px;color:#667085">' + o.so_don + ' đơn đã ghi sổ · tiền hàng ' + money(o.tien_hang) + ' đ' + (o.so_cho ? ' · ' + o.so_cho + ' đơn chờ' : '') + '</div></div>' +
-          '<div style="text-align:right"><div style="font-size:15px;font-weight:800;color:#0f766e" data-hhgtnvhh="' + o.hoa_hong + '">' + money(o.hoa_hong) + ' đ</div>' +
+          '<div style="text-align:right"><div style="font-size:15px;font-weight:800;color:#0f766e" data-hhgtnvhh="' + (o.hoa_hong || 0) + '">' + (an ? '' : money(o.hoa_hong) + ' đ') + '</div>' +
           (o.hoa_hong_cho ? '<div style="font-size:12.5px;color:#b54708">+ ' + money(o.hoa_hong_cho) + ' đ chờ</div>' : '') + '</div>' +
           '<span style="color:#98a2b3">' + (mo ? '▾' : '›') + '</span></div>' +
           (mo ? '<div data-hhgtmo="' + h(o.nguoi) + '" style="padding:0 0 6px 8px">' + hhgtLoc(rows, '', '', o.nguoi).map(function (r) { return hhgtDongDon(r, +kq.doi_duoc === 1); }).join('') + '</div>' : '');
@@ -122,7 +124,7 @@ function hhgtVe() {
     html += '<div style="font-size:12px;color:#98a2b3;margin:10px 16px 18px;line-height:1.5">Hoa hồng tính trên tiền hàng sau ưu đãi, không gồm phí giao. Đặt bánh web ' +
       (+kq.pt_web || 0) + '%, tại bàn ' + (+kq.pt_tai_ban || 0) + '%, % chốt lúc khách đặt. Cuối tháng quản lý đưa vào phiếu KPI của bạn.</div>';
   }
-  var footer = tiem ? '<div style="display:flex;flex-direction:row;gap:8px">' +
+  var footer = tiem && !an ? '<div style="display:flex;flex-direction:row;gap:8px">' +
     '<button class="btn gh" data-hhgtxuat="1" style="margin:0;flex:1">Xuất Excel</button>' +
     '<button class="btn" data-hhgtkpi="1" style="margin:0;flex:2">Đưa vào phiếu KPI tháng</button></div>' : '';
   var b = frame('Hoa hồng giới thiệu', html, footer ? { footer: footer } : null);

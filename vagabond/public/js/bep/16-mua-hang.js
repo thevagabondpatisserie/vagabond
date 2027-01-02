@@ -2263,8 +2263,10 @@ function dncTong(f) {
   }, 0);
 }
 
+/* Phiếu thưởng dùng khung nhập này nhưng mở từ Biến động nhân sự (v1418). */
+function dncTen() { return dncForm && dncForm.loai_nghiep_vu === DNC_THUONG ? 'Phiếu thưởng' : 'Đề nghị chi'; }
 async function scrDeNghiChi() {
-  frame('Đề nghị chi', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
+  frame(dncTen(), '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   if (!dncDm) {
     try { dncDm = await api('vagabond.de_nghi_chi.danh_muc', {}); }
     catch (e) {
@@ -2534,16 +2536,15 @@ async function dncDocBill(k, lichSu) {
   dncDocBill(k, lichSu);
 }
 
-/* ---------- v1041: loại Thưởng nhân viên (anh Việt chọn 25/12/2026, trong màn Đề nghị chi đang có) ----------
+/* ---------- v1041: loại Thưởng nhân viên. v1418 (anh Việt 02/01/2027): chỉ mở từ Biến động nhân sự ----------
    Không chuyển lẻ: duyệt xong thì vào cột Tiền thưởng của tệp tính lương. */
 function dncVeThuong(lichSu, chip) {
   var f = dncForm, dm = dncDm || {};
   f.nguoi = f.nguoi || [];   /* bản nháp lưu trên máy từ trước v1041 chưa có ô này */
   var ds = f.nguoi;
-  var html = chip('Loại nghiệp vụ', dm.loai_nghiep_vu, 'loai_nghiep_vu') +
-    '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
-    'Thưởng sự kiện, thưởng thêm cho nhiều người trong <b>một phiếu</b>. Không cần ảnh, không qua Mua hàng. ' +
-    'Tiền được cộng vào kỳ lương.</div>' +
+  var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
+    'Thưởng sự kiện, thưởng thêm cho nhiều người trong <b>một phiếu</b>. Không cần ảnh. Tiền được cộng vào kỳ lương. ' +
+    'Chỉ kế toán trưởng và giám đốc xem được phiếu.</div>' +
     '<div class="sec">Sự kiện</div><div class="card" style="padding:12px 14px">' +
     '<label for="dnc_dien_giai" style="display:block;font-size:13px;color:#4a5061;margin-bottom:4px">Thưởng cho việc gì</label>' +
     '<input class="tin" id="dnc_dien_giai" maxlength="120" placeholder="Ví dụ: phục vụ tiệc 24/12" value="' + h(f.dien_giai) + '" style="margin-bottom:10px">' +
@@ -2567,17 +2568,10 @@ function dncVeThuong(lichSu, chip) {
     '<div style="display:flex;align-items:baseline;gap:10px"><div style="flex:1;font-size:13.5px;font-weight:700;color:#0f766e">Tổng tiền thưởng</div>' +
     '<div id="dncTongSo" style="font-size:20px;font-weight:800;color:#0f766e">' + money(dncTong(f)) + ' đ</div></div>' +
     '<div id="dncTongCanh" style="font-size:13px;color:#0f766e;margin-top:5px;line-height:1.55">' + h(dncHuongDuyet(f)) + '</div></div>';
-  var b = frame('Đề nghị chi', html, {
+  var b = frame('Phiếu thưởng', html, {
     footer: '<div style="display:flex;gap:8px"><button class="btn" id="dntGui" style="margin:0;flex:2">' +
       (dm.gui_la_duyet ? 'Duyệt, cộng vào lương' : 'Gửi giám đốc duyệt') + '</button>' +
       '<button class="btn gh" id="dntNhap" style="margin:0;flex:1">Lưu nháp</button></div>'
-  });
-  b.querySelectorAll('[data-dnc]').forEach(function (n) {
-    n.onclick = function () {
-      dncDoc();
-      dncForm.loai_nghiep_vu = n.getAttribute('data-dnc').split('|')[1];
-      dncVe(lichSu);
-    };
   });
   b.querySelectorAll('input[id^="dnt_tien_"]').forEach(function (n) { n.oninput = dncNhayTong; });
   var oNgay = document.getElementById('dnc_ngay_su_kien');
@@ -2640,7 +2634,7 @@ function dncVeThuong(lichSu, chip) {
       busy(false);
       dncForm = dncMoi();
       toast('Đã lập phiếu ' + r.ma + ' · ' + r.nhan_trang_thai, 4000);
-      go(function () { return ttnbCt(r.ma); }, true);
+      go(function () { return ttnbCt(r.ma, false, true); }, true);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không lập được phiếu'); }
   };
   document.getElementById('dntGui').onclick = function () { gui(1); };
@@ -3323,9 +3317,15 @@ async function ttnbKhopTay(d, gd, tien) {
   ttnbCt(d.name, d._cuaDoc);
 }
 
-function ttnbGanNutVe() {
+function ttnbGanNutVe(thuong) {
   /* Chi tiết có thể mở từ thông báo, nên nút đầu trang cũng phải về danh
      sách TTNB. Giữ nguyên ttnbLoc để không mất chip, ngày và ô tìm. */
+  if (thuong) {
+    /* Phiếu thưởng không thuộc danh sách đó: về đúng màn vừa mở nó. */
+    var q = document.getElementById('ttnbVeDanhSach'), dau = document.getElementById('vgbBack');
+    if (q) q.onclick = function () { if (dau) dau.onclick(); };
+    return;
+  }
   ['vgbBack', 'ttnbVeDanhSach'].forEach(function (id) {
     var nut = document.getElementById(id);
     if (nut) nut.onclick = function () { go(scrTTNB, S.stack.length > 1); };
@@ -3357,18 +3357,21 @@ function ttnbKhoiTrung(ds) {
       : '') + '</div>';
 }
 
-async function ttnbCt(ma, cuaDoc) {
+async function ttnbCt(ma, cuaDoc, thuong) {
   if (cuaDoc && qvChan('DSTTNB')) return;
-  frame('Phiếu thanh toán nội bộ', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
-  ttnbGanNutVe();
+  var ten = thuong ? 'Phiếu thưởng' : 'Phiếu thanh toán nội bộ';
+  frame(ten, '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
+  ttnbGanNutVe(thuong);
   var d;
   try { d = await api(cuaDoc ? 'vagabond.de_nghi_chi.chi_tiet_dsttnb' : 'vagabond.de_nghi_chi.chi_tiet', { ma_phieu: ma }); }
   catch (e) {
-    frame('Phiếu thanh toán nội bộ', '<div class="emp"><div class="e1">⚠️</div><div>' +
+    frame(ten, '<div class="emp"><div class="e1">⚠️</div><div>' +
       h((e && e.message) || 'Không mở được phiếu') + '</div></div>');
-    ttnbGanNutVe();
+    ttnbGanNutVe(thuong);
     return;
   }
+  thuong = !!+d.la_thuong;
+  ten = thuong ? 'Phiếu thưởng' : 'Phiếu thanh toán nội bộ';
   d._cuaDoc = !!cuaDoc;
   var dong = function (n, g, dam) {
     return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f2f4f7">' +
@@ -3417,7 +3420,7 @@ async function ttnbCt(ma, cuaDoc) {
       return '<div style="padding:11px 14px;border-bottom:1px solid #f2f4f7">' +
         '<div style="display:flex;gap:10px">' +
         '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' + h(k.noi_dung || '') + '</b>' +
-        '<div style="font-size:11.5px;color:#98a2b3;margin-top:2px">' + h(k.phan_loai || '') +
+        (thuong ? '<div>' : '<div style="font-size:11.5px;color:#98a2b3;margin-top:2px">' + h(k.phan_loai || '')) +
         (k.loai_chung_tu ? ' · ' + h(k.loai_chung_tu) : '') +
         (k.so_hoa_don ? ' · HĐ ' + h(k.so_hoa_don) : '') + '</div></div>' +
         '<div style="text-align:right;font-weight:800;font-size:13.5px">' + money(k.so_tien) + ' đ</div></div>' +
@@ -3483,9 +3486,10 @@ async function ttnbCt(ma, cuaDoc) {
   if (d.huy_duoc) {
     html += '<div class="card" style="padding:12px 14px">' +
       '<button class="btn gh" id="ttnbHuy" style="width:100%;margin:0;color:#b3261e">🚫 Huỷ phiếu (giám đốc)</button>' +
+      (thuong ? '<div style="font-size:13px;color:#475467;margin-top:6px;line-height:1.6">Phiếu huỷ vẫn nằm lại để tra cứu, tiền không cộng vào lương.</div></div>' :
       '<div style="font-size:11.5px;color:#98a2b3;margin-top:6px;line-height:1.6">' +
       'Huỷ mềm: phiếu vẫn nằm nguyên trong hệ và vẫn tra cứu được, chỉ thôi đi tiếp trong chuỗi duyệt ' +
-      'và rời khỏi hộp việc của mọi người. Phiếu đã chi tiền thật thì không huỷ được nữa.</div></div>';
+      'và rời khỏi hộp việc của mọi người. Phiếu đã chi tiền thật thì không huỷ được nữa.</div></div>');
   }
 
   if (d.hoan_ung_cu && d.trang_thai === 'Cho ke toan' && d.duoc_duyet_buoc_nay) {
@@ -3494,14 +3498,14 @@ async function ttnbCt(ma, cuaDoc) {
   var chan = '';
   if (d.duoc_duyet_buoc_nay) {
     chan += '<button class="btn" id="ttnbDuyet" style="margin:0;flex:2">✅ ' +
-      (d.trang_thai === 'Cho ke toan' ? 'Duyệt và chi' : 'Duyệt thanh toán nội bộ') + '</button>' +
+      (thuong ? 'Duyệt, cộng vào lương' : d.trang_thai === 'Cho ke toan' ? 'Duyệt và chi' : 'Duyệt thanh toán nội bộ') + '</button>' +
       '<button class="btn" id="ttnbTra" style="margin:0;flex:1;background:#b3261e;border-color:#b3261e">Trả lại</button>';
   }
   if (d.gui_duoc) chan += '<button class="btn" id="ttnbGui" style="margin:0;flex:2">Gửi duyệt</button>';
   chan += '<button class="btn gh" id="ttnbVeDanhSach" style="margin:0;flex:1">← Quay lại</button>';
-  var b = frame('Phiếu thanh toán nội bộ', html, { footer: '<div style="display:flex;gap:8px">' + chan + '</div>' });
+  var b = frame(ten, html, { footer: '<div style="display:flex;gap:8px">' + chan + '</div>' });
 
-  ttnbGanNutVe();
+  ttnbGanNutVe(thuong);
 
   document.querySelectorAll('[data-ttnbtrung]').forEach(function (n) {
     n.onclick = function () { ttnbCt(n.getAttribute('data-ttnbtrung'), cuaDoc); };
@@ -3549,7 +3553,7 @@ async function ttnbCt(ma, cuaDoc) {
       }), null);
       if (!tkChi) return;
     }
-    if (!await hoiCo('Duyệt thanh toán nội bộ',
+    if (!await hoiCo(thuong ? 'Duyệt phiếu thưởng' : 'Duyệt thanh toán nội bộ',
       'Duyệt phiếu ' + h(d.name) + ' số tiền ' + money(d.tien) + ' đ?' +
       (tkChi ? '\n\nMáy soạn hồ sơ chi, đi thẳng Đã duyệt, chờ chuyển tiền (không qua giám đốc).' : ''), 'Duyệt')) return;
     busy(true);

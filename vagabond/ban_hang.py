@@ -1222,7 +1222,10 @@ TRUONG_MOI = {
 		{
 			"fieldname": "vgb_thieu_khi_ghi",
 			"label": "Còn thiếu lúc máy xuất hoá đơn",
-			"fieldtype": "Data",
+			# v1414: Small Text, KHÔNG Data. Bảng Sales Invoice đã chạm trần 65.535 byte
+			# mỗi dòng của MariaDB (113 cột varchar(140)); thêm một varchar nữa làm
+			# migrate 02/01/2027 hỏng. Ô chữ dài nằm ngoài dòng nên không tính trần.
+			"fieldtype": "Small Text",
 			"insert_after": "vgb_pt_thanh_toan",
 			"read_only": 1,
 			"no_copy": 1,
