@@ -5,6 +5,7 @@
   giam_diem   số tiền khách được giảm từ điểm (so_don_erp_thuan.tinh_tien trừ vào tổng);
   diem_tru    số điểm đang giữ trong sổ điểm cho đơn này;
   diem_khach  hồ sơ khách bị trừ điểm.
+Ô thứ tư, diem_cho_lai {diem, khach}: phần điểm máy đã trả vì SALES sửa đơn bớt tiền. Sửa nhầm rồi sửa lại thì giữ lại đúng phần đó.
 Luật điểm như trang đặt bánh (v652, anh Việt 12/11/2026): tối đa 50% tiền bánh sau ưu đãi khác, không trừ phí giao,
 tiền bánh còn lại không dưới mức tối thiểu."""
 
@@ -59,14 +60,48 @@ def con_giu(cu, moi, c):
 	return (diem if muc == tien else min(diem, int(math.ceil(muc / gia)))) if muc else 0, muc
 
 
+def chua_diem(o):
+	"""Tiền khách phải trả của đơn khi chưa trừ điểm."""
+	return tien_banh(o) + int(S.so(o.get("shipping_fee"))) + int(S.so(o.get("surcharge")))
+
+
+def cho_lai(o):
+	"""(số điểm, hồ sơ khách) máy đã trả vì Sales sửa đơn bớt tiền, còn có thể giữ lại."""
+	x = (o or {}).get("diem_cho_lai") or {}
+	return int(S.so(x.get("diem"))), str(x.get("khach") or "")
+
+
+def sales_bot_tien(cu, moi):
+	"""Điểm được trả lại vì nội dung đơn bớt tiền (không phải vì khách trả theo số cũ, cũng không phải đơn huỷ)."""
+	return moi.get("status") not in S.DA_HUY and (chua_diem(moi) < chua_diem(cu) or tien_banh(moi) < tien_banh(cu))
+
+
+def lay_lai(cu, moi, so_du, quay, c):
+	"""(điểm, tiền) đơn được giữ khi Sales sửa đơn tăng tiền trở lại. Khách đã đồng ý dùng số điểm đó cho chính đơn này trên
+	link; máy trả lại chỉ vì Sales sửa nhầm (anh Việt 02/01/2027: đơn đã trả đủ bỗng báo thiếu đúng số điểm). Không quá số đã
+	trả, số dư hiện có, mức tối đa và số khách còn thiếu. quay: tiền quầy đã thu hộ."""
+	diem, tien = dang_dung(moi)
+	nho = min(cho_lai(moi)[0], int(S.so(so_du)))
+	if nho <= 0 or moi.get("status") in S.DA_HUY or moi.get("hang_tang") or chua_diem(moi) <= chua_diem(cu):
+		return diem, tien
+	d2, t2 = duoc_dung(moi, diem + nho, chua_diem(moi) - int(S.so(moi.get("prepaid"))) - int(S.so(quay)), c)
+	return (d2, t2) if d2 > diem and t2 > tien else (diem, tien)
+
+
+def ban_sua(cu, tong):
+	"""Đơn nếu lưu bản đang sửa trên thẻ. tong: hop_thu_thuan.tinh_tong của bản đó, chưa trừ điểm."""
+	return dict(cu, items=[], total_price=tong["tien_mon"], total_discount=tong["giam"], shipping_fee=tong["phi_khach"])
+
+
 def sau_sua(cu, tong, c):
-	"""Số tiền điểm còn giảm nếu lưu bản đang sửa. tong: hop_thu_thuan.tinh_tong của bản đó, chưa trừ điểm."""
-	return con_giu(cu, dict(cu, items=[], total_price=tong["tien_mon"], total_discount=tong["giam"], shipping_fee=tong["phi_khach"]), c)[1]
+	"""Số tiền điểm còn giảm nếu lưu bản đang sửa, chưa xét phần giữ lại (diem_don.con_sau_sua)."""
+	return con_giu(cu, ban_sua(cu, tong), c)[1]
 
 
 def dat(o, diem, tien, khach):
-	"""Ghi ba ô điểm rồi tính lại tổng của đơn. Sửa thẳng o."""
+	"""Ghi ba ô điểm rồi tính lại tổng của đơn, bỏ phần chờ giữ lại. Sửa thẳng o."""
 	o.update({"diem_tru": int(diem), "giam_diem": int(tien), "diem_khach": khach if diem else ""})
+	o.pop("diem_cho_lai", None)
 	return S.tinh_tien(o)
 
 

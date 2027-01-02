@@ -8,7 +8,7 @@ nên làm ở trong cái link thanh toán." Trang: trang/tt.html, dữ liệu: t
   chưa xác thực thì không trả số dư.
 - Mọi lần đổi số điểm của đơn đi qua cua_don.sua (khoá dòng đơn), sổ điểm ghi cùng giao dịch: số điểm nằm trên đơn
   luôn bằng số đang giữ trong sổ, bấm hai lần hay chạy lại không trừ, không trả hai lần.
-- Đơn huỷ, bớt món, khách đã chuyển theo số cũ: can_lai tự trả điểm. Hoá đơn đã ghi sổ thì không đổi tổng của đơn nữa.
+- Đơn huỷ, bớt món, khách đã chuyển theo số cũ: can_lai tự trả điểm. Sales sửa nhầm rồi sửa lại thì tự giữ lại (v1404). Hoá đơn đã ghi sổ thì không đổi tổng của đơn nữa.
 Không bút toán: phần giảm vào hoá đơn nháp như giảm giá của đơn, kế toán chốt như trước."""
 
 import frappe
@@ -43,29 +43,58 @@ def _hoa_don_ghi_so(ma):
 
 # ---------------------------------------------------------------- móc trong cua_don.sua
 
+def con_sau_sua(ma, cu, o, khoa=False):
+	"""(điểm, tiền, hồ sơ khách) đơn giữ sau khi đổi từ cu sang o: MỘT nơi cho xem trước và lúc lưu. khoa: đang lưu, khoá hồ sơ
+	khách rồi mới đọc số dư."""
+	from vagabond import diem_otp, diem_web, thu_ho_quay
+
+	diem, tien = T.dang_dung(o)
+	khach = o.get("diem_khach") or ""
+	nho, khach_nho = T.cho_lai(o)
+	if (not diem and not nho) or _hoa_don_ghi_so(ma):
+		return diem, tien, khach
+	if diem:
+		n, t = T.con_giu(cu, o, _cd())
+		if n < diem:
+			return n, t, khach
+	if not nho or T.chua_diem(o) <= T.chua_diem(cu) or (khach and khach != khach_nho):
+		return diem, tien, khach
+	# Sales đổi người đặt, khách lên quán sỉ hay hết quyền dùng điểm thì thôi.
+	if (_khach_duoc(o.get("bill_phone_number")) or {}).get("name") != khach_nho:
+		return diem, tien, khach
+	if khoa:
+		frappe.db.sql("select name from `tabCustomer` where name=%s for update", (khach_nho,))
+	so_du = diem_web._so_du_khoa(khach_nho) if khoa else diem_otp._so_du(khach_nho)
+	quay = (thu_ho_quay.da_thu_theo_don([ma]).get(ma) or {}).get("so")
+	return T.lay_lai(cu, o, so_du, quay, _cd()) + (khach_nho,)
+
+
 def can_lai(ma, cu, o):
-	"""Đơn đang giữ điểm vừa đổi: trả lại phần điểm không còn được dùng, trong cùng giao dịch dưới khoá dòng đơn.
-	Trả số điểm đã trả lại cho khách."""
+	"""Đơn đang giữ điểm vừa đổi: trả lại phần điểm không còn được dùng; Sales sửa nhầm rồi sửa lại thì giữ lại đúng phần vừa
+	trả. Cùng giao dịch dưới khoá dòng đơn. Trả số điểm đã trả cho khách, số âm là vừa giữ lại."""
 	from vagabond import diem_otp
 	from vagabond.khach_hang import _ghi_so_diem
 
-	diem, _tien = T.dang_dung(o)
-	if diem <= 0:
+	diem = T.dang_dung(o)[0]
+	con, tien, khach = con_sau_sua(ma, cu, o, khoa=True)
+	if con == diem:
+		if o.get("status") in S.DA_HUY:
+			o.pop("diem_cho_lai", None)
 		return 0
-	con, tien = T.con_giu(cu, o, _cd())
-	if con >= diem or _hoa_don_ghi_so(ma):
-		return 0
-	khach = o.get("diem_khach")
 	frappe.db.sql("select name from `tabCustomer` where name=%s for update", (khach,))
-	_ghi_so_diem(khach, diem - con, diem_otp.LOAI_HOAN, None, GHI_CHU % ma)
+	_ghi_so_diem(khach, diem - con, diem_otp.LOAI_HOAN if con < diem else diem_otp.LOAI_TRU, None, GHI_CHU % ma)
+	nho = T.cho_lai(o)[0] + diem - con
+	giu_nho = nho > 0 and (con > diem or T.sales_bot_tien(cu, o))
 	T.dat(o, con, tien, khach)
+	if giu_nho:
+		o["diem_cho_lai"] = {"diem": nho, "khach": khach}
 	return diem - con
 
 
 def bao_tra_lai(ma, o, tra, khach):
-	"""Sau can_lai: ghi vết trên đơn, một dòng nội bộ cho Sales, cập nhật tổng trên thẻ đơn. Đơn huỷ thì báo khách."""
+	"""Sau can_lai (tra âm là vừa giữ lại): ghi vết trên đơn, một dòng nội bộ cho Sales, cập nhật tổng trên thẻ đơn. Đơn huỷ thì báo khách."""
 	huy = o.get("status") in S.DA_HUY
-	_ghi_vet(ma, "Hệ thống trả lại %s điểm cho khách: %s." % (_so(tra), "đơn đã huỷ" if huy else "tiền đơn thay đổi hoặc khách đã trả đủ"))
+	_ghi_vet(ma, "Hệ thống giữ lại %s điểm khách đã dùng cho đơn: tiền đơn được sửa tăng trở lại." % _so(-tra) if tra < 0 else "Hệ thống trả lại %s điểm cho khách: %s." % (_so(tra), "đơn đã huỷ" if huy else "tiền đơn thay đổi hoặc khách đã trả đủ"))
 	frappe.enqueue("vagabond.diem_don.dong_bo_tong", queue="short", enqueue_after_commit=True, ma=ma)
 	if huy:
 		_bao_khach(khach, ma, tra)
@@ -118,9 +147,9 @@ def tong_sua(ma, p):
 
 	tong = t.tong_don(p)
 	cu = json.loads(frappe.db.get_value(cua_don.DT, ma, "du_lieu") or "{}") if ma and cua_don.la_ma(ma) else {}
-	if not cu.get("diem_tru"):
+	if not cu.get("diem_tru") and not cu.get("diem_cho_lai"):
 		return tong
-	tien = T.sau_sua(cu, tong, _cd())
+	tien = con_sau_sua(ma, cu, T.ban_sua(cu, tong))[1]
 	return t.tong_don(p, tien)
 
 
