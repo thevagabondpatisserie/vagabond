@@ -9,7 +9,7 @@ import copy
 import re
 import unicodedata
 
-from vagabond import hoa_don_vat
+from vagabond import hoa_don_vat, xuat_khong_chan
 
 
 def chuoi(gia_tri):
@@ -37,13 +37,16 @@ def nguoi_mua(si):
 
 	v1391: tờ đã ghi sổ theo đường không chặn mà thông tin người mua sai (mã nguoi_mua ở ô vgb_thieu_khi_ghi) thì BỎ đúng
 	phần sai rồi xuất, không giữ tờ lại. Người sửa lại thông tin cho đúng thì phép kiểm qua, tờ mang đủ thông tin."""
+	mst, dia_chi, mail = chuoi(si.get("vgb_xhd_mst")), si.get("vgb_xhd_dia_chi"), chuoi(si.get("vgb_xhd_email"))
+	bo_sai = "nguoi_mua" in chuoi(si.get("vgb_thieu_khi_ghi")).split(",")
+	if bo_sai and xuat_khong_chan.mst_sai_so_kiem(mst):
+		mst = ""  # m-invoice chắc chắn từ chối mã này, gửi lên là tờ nằm kẹt
 	try:
-		return _nguoi_mua(si, chuoi(si.get("vgb_xhd_mst")), si.get("vgb_xhd_dia_chi"), chuoi(si.get("vgb_xhd_email")))
+		return _nguoi_mua(si, mst, dia_chi, mail)
 	except ValueError:
-		if "nguoi_mua" not in chuoi(si.get("vgb_thieu_khi_ghi")).split(","):
+		if not bo_sai:
 			raise
 	# Giữ được phần nào đúng thì giữ: thử bỏ email, rồi địa chỉ, cuối cùng mới tới mã số thuế.
-	mst, dia_chi, mail = chuoi(si.get("vgb_xhd_mst")), si.get("vgb_xhd_dia_chi"), chuoi(si.get("vgb_xhd_email"))
 	for m, d, e in ((mst, dia_chi, ""), (mst, "", mail), (mst, "", ""), ("", dia_chi, mail), ("", dia_chi, ""), ("", "", mail)):
 		try:
 			return _nguoi_mua(si, m, d, e)

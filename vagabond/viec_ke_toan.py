@@ -188,7 +188,7 @@ def hoa_don():
 def don_treo():
 	from vagabond import ban_hang, soat_tu_don
 
-	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON)) + gom_don_sot(soat_tu_don.ket_qua()[0])
+	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON)) + gom_don_sot(soat_tu_don.cho_viec())
 
 
 def but_toan():

@@ -397,7 +397,7 @@ def sau_khi_ghi_so(doc, method=None):
 	vi mot chung tu chua sinh duoc ma keo ca to ra. Ghi nhat ky de co nguoi
 	di sinh lai.
 	"""
-	if xuat_khong_chan.ds_thieu(doc):
+	if xuat_khong_chan.tien_chua_chac(doc):
 		return  # v1391: tờ xuất khi còn thiếu, chưa chắc tiền đã về đâu, không tự ghi thu.
 	try:
 		dong = gom_dong([

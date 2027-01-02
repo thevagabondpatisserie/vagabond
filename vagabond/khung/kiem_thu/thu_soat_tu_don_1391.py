@@ -12,7 +12,6 @@ from unittest.mock import patch
 import frappe
 from vagabond import don_chua_ghi, soat_tu_don as S, viec_ke_toan, xuat_khong_chan
 from vagabond.khung.kiem_thu.nen import ca, dung, la
-from vagabond.khung.kiem_thu.thu_su_co_290 import D
 
 NAY = "2027-01-02"
 
@@ -113,7 +112,7 @@ def _tin():
 def _chi_doc():
 	nguon = Path(S.__file__).read_text(encoding="utf-8")
 	truoc = nguon.split("def _ghi_dau(")[0]
-	for lenh in (".insert(", ".save(", ".submit(", ".cancel(", "set_value(", "delete_doc(", "db.sql(", "db.commit("):
+	for lenh in (".insert(", ".save(", ".submit(", ".cancel(", "db.set_value(", "db.set_single_value(", "delete_doc(", "db.sql(", "db.commit("):
 		dung("phần soát không có " + lenh, lenh not in truoc)
 
 	def nem(cau, *a, **k):

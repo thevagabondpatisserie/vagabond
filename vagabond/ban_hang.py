@@ -3118,6 +3118,8 @@ def _chuan_bi_ghi_so(si, sepay=None, cho_cho_duyet=False, chi_soat=False):
 		from vagabond.minvoice_an_toan import nguoi_mua
 
 		qua(si, "nguoi_mua", nguoi_mua, si)
+		if xuat_khong_chan.mst_sai_so_kiem(si.get("vgb_xhd_mst")):
+			chap_nhan(si, "nguoi_mua")
 	if pt == "Hàng tặng":
 		from vagabond import hang_tang
 		thieu = hang_tang.thieu_gi(si, so_anh=len(hang_tang._anh_cua_to(si.name)))

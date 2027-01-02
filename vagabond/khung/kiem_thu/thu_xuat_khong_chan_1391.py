@@ -65,6 +65,7 @@ THIEU = (
 	("thẻ thiếu mã", dict(vgb_pt_thanh_toan="Thẻ"), {"_chuan_ma_tham_chieu": _nem("thiếu mã")}, ["thieu_ma"]),
 	("công nợ khách lẻ", dict(vgb_pt_thanh_toan="Công nợ", customer="LE"), {}, ["thieu_khach_no"]),
 	("mã số thuế gõ sai", dict(vgb_xhd_ten="Công ty Giả Lập", vgb_xhd_mst="12345"), {}, ["nguoi_mua"]),
+	("mã số thuế sai số kiểm tra", dict(vgb_xhd_ten="Công ty TNHH Giả Lập Xanh", vgb_xhd_mst="0100000004"), {}, ["nguoi_mua"]),
 	("thiếu nhiều thứ cùng lúc", dict(vgb_pt_thanh_toan="", vgb_xhd_email="khong-phai-email", vgb_xhd_ten="Khách Giả"),
 		{"_soat_sepay": _nem("x"), "_chuan_ma_tham_chieu": _nem("y")}, ["chua_pt", "chua_ve_tien", "thieu_ma", "nguoi_mua"]),
 )
@@ -172,6 +173,8 @@ def _lech():
 			pass
 	with patch.object(thanh_toan_nhieu, "gom_dong", lambda *a: dung("không được đụng phiếu thu", False)):
 		thanh_toan_nhieu.sau_khi_ghi_so(d)
+	la("chỉ sai thông tin người mua thì phiếu thu vẫn sinh như thường", [xkc.tien_chua_chac(D(flags=D(vgb_thieu=t))) for t in (["nguoi_mua"], [], None, ["nguoi_mua", "chua_pt"])],
+		[False, False, False, True])
 
 
 @ca("v1391 chưa chắc ai giữ tiền thì hoá đơn để ở phải thu khách hàng, không ghi Nợ đối tác")
@@ -208,17 +211,21 @@ def _dau():
 @ca("v1391 người mua sai thông tin: chỉ bỏ phần sai rồi xuất; tờ thường vẫn báo sửa; đã sửa đúng thì giữ đủ")
 def _nguoi_mua():
 	def goi(co=True, **o):
-		return minvoice_an_toan.nguoi_mua(D(dict({"vgb_xhd_ten": "Công ty TNHH Giả Lập Xanh", "vgb_xhd_mst": "0100000000", "vgb_xhd_dia_chi": "1 Đường Thử, TP Giả",
+		return minvoice_an_toan.nguoi_mua(D(dict({"vgb_xhd_ten": "Công ty TNHH Giả Lập Xanh", "vgb_xhd_mst": "0100000003", "vgb_xhd_dia_chi": "1 Đường Thử, TP Giả",
 			"vgb_xhd_email": "ke@gia-lap.test", "vgb_thieu_khi_ghi": "chua_pt,nguoi_mua" if co else "chua_pt"}, **o)))
 
 	def o(r):
 		return r["inv_buyerTaxCode"], r["inv_buyerLegalName"] or r["inv_buyerDisplayName"], bool(r["inv_buyerAddressLine"]), r["inv_buyerEmail"]
 	ten = "Công ty TNHH Giả Lập Xanh"
-	la("đủ và đúng", o(goi()), ("0100000000", ten, True, "ke@gia-lap.test"))
-	la("email sai: giữ mã số thuế", o(goi(vgb_xhd_email="ke@@sai")), ("0100000000", ten, True, ""))
+	la("đủ và đúng", o(goi()), ("0100000003", ten, True, "ke@gia-lap.test"))
+	la("email sai: giữ mã số thuế", o(goi(vgb_xhd_email="ke@@sai")), ("0100000003", ten, True, ""))
 	la("mã số thuế sai: giữ tên, địa chỉ, email", o(goi(vgb_xhd_mst="12345")), ("", ten, True, "ke@gia-lap.test"))
 	la("cả hai sai", o(goi(vgb_xhd_mst="12345", vgb_xhd_email="sai")), ("", ten, True, ""))
 	la("có mã mà không tên", o(goi(vgb_xhd_ten=""))[:2], ("", "Bán cho người tiêu dùng"))
+	la("mã số thuế sai số kiểm tra: m-invoice sẽ từ chối nên bỏ mã, giữ tên", o(goi(vgb_xhd_mst="0100000000"))[:2], ("", ten))
+	la("tờ thường không tự bỏ mã của khách", o(goi(co=False, vgb_xhd_mst="0100000000"))[0], "0100000000")
+	for ma, sai in (("0100000003", False), ("0100000003-001", False), ("0100000004", True), ("001099000001", False), ("12345", False), ("", False)):
+		la("số kiểm tra " + ma, xkc.mst_sai_so_kiem(ma), sai)
 	try:
 		goi(co=False, vgb_xhd_mst="12345")
 		dung("tờ thường phải báo sửa", False)

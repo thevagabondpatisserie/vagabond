@@ -26,7 +26,9 @@ THIEU = {
 	"thieu_so_du": "số dư trả trước của khách không đủ",
 	"nguoi_mua": "thông tin người mua trên hoá đơn sai, tờ đã xuất bỏ phần sai",
 }
-# Những tờ máy vẫn không tự ghi sổ. Còn lại hết ngày là đi.
+# KHONG_VE_TIEN: thiếu mấy thứ này không làm lung lay việc tiền đã về đâu.
+# KHONG_GHI: những tờ máy vẫn không tự ghi sổ. Còn lại hết ngày là đi.
+KHONG_VE_TIEN = {"nguoi_mua", "thieu_nguon"}
 KHONG_GHI = {"tam_tinh", "tang_cho_duyet", "tang_tu_choi", "tang_chua_khai", "don_0_dong"}
 
 
@@ -34,6 +36,21 @@ def den_luc(gio, gio_chuoi, ngay_ban, hom_nay):
 	"""THUẦN: đơn đã tới lúc phải xuất dù thiếu chưa: đơn ngày trước, hoặc hôm nay từ giờ chuỗi cuối ngày."""
 	ngay_ban, hom_nay = str(ngay_ban or "")[:10], str(hom_nay)[:10]
 	return ngay_ban < hom_nay or (ngay_ban == hom_nay and str(gio) >= str(gio_chuoi or "23:00"))
+
+
+def mst_sai_so_kiem(mst):
+	"""THUẦN: mã số thuế 10 hay 13 số có số kiểm tra (số thứ mười) không khớp chín số đầu. m-invoice từ chối các mã này
+	nên tờ nằm kẹt (ba tờ ngày 31/12/2026). Mã 12 số là số định danh, không có số kiểm tra: không xét."""
+	so = "".join(c for c in str(mst or "") if c in "0123456789")
+	if len(so) not in (10, 13):
+		return False
+	con = sum(int(a) * b for a, b in zip(so[:9], (31, 29, 23, 19, 17, 13, 7, 5, 3))) % 11
+	return con > 0 and int(so[9]) != 10 - con
+
+
+def tien_chua_chac(doc):
+	"""Tờ đang đi đường không chặn và có điều thiếu dính tới tiền: không tự sinh chứng từ thu."""
+	return bool(set(ds_thieu(doc) or ()) - KHONG_VE_TIEN)
 
 
 def ds_thieu(doc):
@@ -87,7 +104,7 @@ def con_thieu(r, khach_le="", tien_ve=0):
 		"chua_ve_tien": bool((r.get("vgb_gd_sepay") or "").strip()) or float(tien_ve or 0) >= float(r.get("grand_total") or 0) - 1,
 		"thieu_nguon": bool((r.get("custom_nguon") or "").strip()),
 	}
-	return [m for m in str(r.get(O) or "").split(",") if m and not xong.get(m) and not (du and m not in ("nguoi_mua", "thieu_nguon"))]
+	return [m for m in str(r.get(O) or "").split(",") if m and not xong.get(m) and not (du and m not in KHONG_VE_TIEN)]
 
 
 def ghi_dau(doc, method=None):

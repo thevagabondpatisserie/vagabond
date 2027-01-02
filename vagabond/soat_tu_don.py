@@ -26,6 +26,7 @@ from frappe.utils import cint, flt
 from vagabond import ma_bill, so_don_erp_thuan as sdt, xuat_khong_chan
 
 DT = "Vagabond Don Da Soat"
+KHOA_NHO = "vgb_don_sot_cho_viec"
 # Trước 01/08/2026 tiệm xuất hoá đơn bằng Fabi, hệ không có đủ đơn để đối chiếu.
 MOC = "2026-08-01"
 # Hoá đơn nháp: tháng 08/2026 là bản chép từ Fabi; NVHTN chạy thử song song với Fabi tới hết 09/2026. Ghi sổ các tờ
@@ -303,6 +304,15 @@ def ket_qua(chi=None):
 	return tach_da_soat(rows, dau)
 
 
+def cho_viec():
+	"""Đơn còn phải xử cho dòng Việc cần làm. Nhớ 10 phút: màn đó mở liên tục mà lượt soát đọc mọi đơn, mọi khoản tiền từ MOC."""
+	nho = frappe.cache().get_value(KHOA_NHO)
+	if nho is None:
+		nho = [{"khoa": r["khoa"], "tien": r["tien"]} for r in ket_qua()[0]]
+		frappe.cache().set_value(KHOA_NHO, nho, expires_in_sec=600)
+	return nho
+
+
 def dong_tin():
 	"""Các dòng nối vào tin 23:55. Soát hỏng thì NÓI là chưa soát được, không im."""
 	from vagabond.hddt_bu import _tien_vn
@@ -345,7 +355,9 @@ def danh_dau(khoa, ly_do="", bo=0):
 	"""Kế toán ghi đã soát một đơn (bo=1: gỡ dấu). Số tiền, tình trạng lấy ở máy chủ, không tin trình duyệt."""
 	if not _quyen_soat():
 		frappe.throw("Chỉ Kế toán đánh dấu đã soát được.", frappe.PermissionError)
-	return _ghi_dau(str(khoa or "").strip(), str(ly_do or "").strip(), cint(bo))
+	kq = _ghi_dau(str(khoa or "").strip(), str(ly_do or "").strip(), cint(bo))
+	frappe.cache().delete_value(KHOA_NHO)
+	return kq
 
 
 def _ghi_dau(khoa, ly_do, bo=0, chi=None):
