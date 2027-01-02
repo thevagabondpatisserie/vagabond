@@ -57,6 +57,8 @@
   "ds_thu_may_chu",
   "ds_thu_cong",
   "ds_thu_thu_muc",
+  "ds_gmail_dia_chi",
+  "ds_gmail_mat_khau",
   "ds_mk_pdf_the",
   "ds_mk_zip_pos",
   "sec_ds_doi_tac",
@@ -595,6 +597,20 @@
    "fieldtype": "Data",
    "label": "Thư mục đọc",
    "description": "Để trống là Hộp thư đến (INBOX)."
+  },
+  {
+   "fieldname": "ds_gmail_dia_chi",
+   "fieldtype": "Data",
+   "label": "Gmail nhận thư gốc của đối tác",
+   "options": "Email",
+   "default": "thevagabondbakery@gmail.com",
+   "description": "Máy đọc thẳng Gmail này, chỉ tìm thư từ Người gửi tin cậy trong 45 ngày gần nhất, không đánh dấu, không xoá."
+  },
+  {
+   "fieldname": "ds_gmail_mat_khau",
+   "fieldtype": "Password",
+   "label": "Mật khẩu ứng dụng của Gmail",
+   "description": "Giám đốc tự dán: mở myaccount.google.com/apppasswords bằng Gmail này, tạo mật khẩu ứng dụng 16 chữ rồi dán vào đây. Không dùng mật khẩu đăng nhập Gmail. Để trống là không đọc Gmail."
   },
   {
    "fieldname": "ds_mk_pdf_the",
@@ -1922,7 +1938,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-30 23:45:00.000000",
+ "modified": "2027-01-02 09:45:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

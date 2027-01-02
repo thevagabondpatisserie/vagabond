@@ -35219,7 +35219,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1383';
+var APPVER = '1390';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -80508,6 +80508,16 @@ function dsvnDuongChip(k) {
     ';border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;white-space:nowrap">' + h(x[0]) + '</span>';
 }
 
+/* v1390: dòng Gmail gốc (Shinhan gửi thẳng vào đây). */
+function dsvnDongGmail(g) {
+  if (!g) return '';
+  var luc = String(g.doc_luc || '');
+  var chu = !g.noi ? 'Gmail của tiệm: chưa nối. Giám đốc khai mật khẩu ứng dụng ở Cài đặt lõi, mục Hộp thư đối soát.' :
+    g.loi ? 'Gmail của tiệm: không đọc được, ' + g.loi :
+    luc ? 'Gmail của tiệm: đọc lần cuối ' + luc.slice(11, 16) + ' ' + dmy(luc.slice(0, 10)).slice(0, 5) : 'Gmail của tiệm: đã nối, chờ lượt đọc đầu.';
+  return '<div style="font-size:13px;color:' + (g.noi && g.loi ? '#b42318' : '#667085') + ';margin-top:4px">' + h(chu) + '</div>';
+}
+
 /* Khối Hộp thư đối soát đầu màn chính. */
 function dsvnKhoiHop(ht) {
   if (!ht) return '';
@@ -80527,6 +80537,7 @@ function dsvnKhoiHop(ht) {
     h(ht.dia_chi || 'doisoat@') + '</b><span class="ui-dong-chon-trang-thai" style="background:' + trang[1] + ';color:' + trang[2] +
     ';border-radius:999px;padding:3px 9px;font-size:' + (typeof uiB === 'function' && uiB() ? '13' : '12') + 'px;font-weight:600;white-space:nowrap">' + h(trang[0]) + '</span></div>' +
     '<div style="font-size:13px;color:' + (ht.trang === 'loi' ? '#b42318' : '#667085') + ';margin-top:4px">' + h(dong) + '</div>' +
+    dsvnDongGmail(ht.gmail) +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
     o('ve', 'Thư về hôm nay', ht.ve_hom_nay, '#067647') + o('chua_ve', 'Thư chưa về', ht.chua_ve, '#b42318') +
     o('chan', 'Thư bị chặn (7 ngày)', ht.bi_chan, '#b42318') + o('tai_tay', 'Chờ giám đốc duyệt', ht.cho_duyet, '#b54708') + '</div>' +
@@ -80682,7 +80693,7 @@ async function scrDsvn() {
     busy(true);
     try {
       var r = await api('vagabond.doi_soat_vendor.thu_ket_noi', {});
-      if (r.ok) toast('Kết nối được. Thư mục đang có ' + money(r.so_thu || 0) + ' thư.');
+      if (r.ok) toast('Kết nối được. Thư mục đang có ' + money(r.so_thu || 0) + ' thư.' + (r.so_gmail == null ? '' : ' Gmail của tiệm có ' + money(r.so_gmail) + ' thư đối tác trong 45 ngày.'));
       else baoTin('Chưa kết nối được: ' + (r.loi || ''));
     } catch (e) { baoTin((e && e.message) || 'Chưa thử được kết nối.'); }
     finally { busy(false); }

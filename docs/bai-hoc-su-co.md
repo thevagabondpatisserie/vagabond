@@ -3414,3 +3414,10 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 - Luật: chỉ học mã NGƯỜI vừa chọn trong đúng lần lưu đó. Chỗ nào máy đặt mã lên dòng hoá đơn mua thì gọi `dung_lai_hddt.ghi_ma_may`, hoặc đặt cờ `vgb_may_dien_ma` nếu cả lượt lưu là của máy. Cờ nằm trên tay nên đọc lại tờ bằng `get_doc` là mất, chép dòng bằng `as_dict` cũng mất: xét theo cặp tên hàng và mã của cả tờ.
 - Lưu xong một bước giữa chừng rồi mới biết không nối được thì phải lùi về điểm lưu, không chỉ `return`. Lưu nháp có thể kéo giá về hoá đơn gốc, nên so khớp lại sau mỗi lần lưu.
 - Ca bench cần bản ghi kiểu cũ (ánh xạ đuôi `-001`) thì đặt bằng `db.set_value`: `insert()` chạy phép chuẩn hoá nên ca xanh hay đỏ đều không nói lên điều định kiểm.
+
+## 02/01/2027 (v1383, v1390): đối soát đối tác, máy tự lo
+
+- Chuyển tiếp thư là một mắt xích hỏng im lặng: Gmail nhận đủ báo cáo Shinhan, doisoat@ thiếu 10 ngày trong tháng 12 mà không ai biết. Nguồn gốc đọc được thì đọc thẳng nguồn gốc; bản chuyển tiếp chỉ là đường phụ. Phòng: đối chiếu số thư ở hộp gốc với số thư đã vào sổ.
+- Lựa chọn tay của người không được tắt phần máy tự giải thích. Kế toán chọn đúng giao dịch GrabFood nhưng nguồn kẹt Lệch vì nhánh chọn tay thoát sớm trước bước xét voucher.
+- Đánh dấu "đã nhắc" chỉ sau khi tin đã thật sự lưu vào hộp gửi, nếu không tin hỏng thì việc mất luôn (Codex #1458).
+- Ghép nhiều khoản tiền: tổng trùng chưa đủ, phải đủ từng máy thẻ. Giải thích theo giờ phải có hướng trước, sau và so tới giây (Codex #1458).

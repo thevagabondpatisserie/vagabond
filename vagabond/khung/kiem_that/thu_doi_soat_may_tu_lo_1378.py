@@ -96,6 +96,13 @@ def _():
 	_goi(ai, lambda: dv.doi_chieu_lai(name=ten))
 	la("đối chiếu lại ra cùng kết quả: xác nhận còn nguyên", (frappe.db.get_value(dv.DT_NGUON, ten, "trang_thai_tien"),
 		bool(frappe.db.get_value(dv.DT_NGUON, ten, "xac_nhan_luc"))), ("Đã thấy tiền về", True))
+	# v1390: kế toán đã chọn tay đúng giao dịch lúc nguồn còn lệch, máy vẫn tự giải thích.
+	dv._ghi_them(ten, tien_ve_chon=dict(gd=g.name, boi=ai, luc=str(frappe.utils.now_datetime())[:19]))
+	frappe.db.set_value(dv.DT_NGUON, ten, {"trang_thai_tien": "Lệch tiền về"})
+	_goi(ai, lambda: dv.doi_chieu_lai(name=ten))
+	n = frappe.get_doc(dv.DT_NGUON, ten)
+	la("chọn tay: vẫn hiểu voucher làm lại, giữ lựa chọn", (n.trang_thai_tien, n.giao_dich_ngan_hang,
+		(dv._chon_tien_ve(n) or {}).get("gd")), ("Đã thấy tiền về", g.name, g.name))
 	la("không thêm bút toán, phiếu, sổ cái", _so_sach(), truoc)
 
 
