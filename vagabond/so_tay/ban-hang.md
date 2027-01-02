@@ -2834,10 +2834,10 @@ Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán 
 | Việc | Cách làm |
 |---|---|
 | Đơn khách đã lấy mà vẫn bị tính là còn trong tủ | Quản lý Sales bấm [[Đã giao]] cạnh đơn đó ở phần Xem chỗ lệch |
-| Món ghi "chưa được tính" | Số lưu từ trước, lệch hẳn. Đếm lại rồi lưu |
-| Hộp bánh Tết | Không phải đếm, không nằm trong tấm Đếm bánh. Số còn bán là số nhà in giao trừ số khách đặt. Hộp hỏng, mất thì quản lý Sales sửa ô Tồn đầu ở Kiểm bánh theo mùa |
-| Lưu rồi mới thấy đếm sai | Gõ số đúng rồi lưu lại, lần sau thay lần trước |
-| Panettone, khúc cây còn bán sau Noel | Vẫn nằm trong tấm Đếm bánh. Lần đếm đầu là số bắt đầu. Đếm hết sạch thì thôi nhắc |
+| Món ghi "chưa được tính" | Số cũ lệch hẳn. Đếm lại rồi lưu |
+| Hộp bánh Tết | Không phải đếm. Còn bán bằng số nhà in giao trừ khách đặt. Hộp hỏng, mất: quản lý Sales sửa ô Tồn đầu ở Kiểm bánh theo mùa |
+| Đếm sai đã lưu | Gõ lại số đúng, lần sau thay lần trước |
+| Panettone, khúc cây còn bán sau Noel | Vẫn đếm. Lần đầu là số bắt đầu. Đếm hết thì thôi nhắc |
 | Bếp ghi thêm bánh sau lúc đếm | Món đó báo cần đếm lại |
 | Ô Tồn đầu đang mang số đếm mà cần sửa tay | Chỉ quản lý Sales sửa hoặc gỡ được |
 | Xin bếp làm thêm món số đếm đã cũ hoặc đang thừa | Hệ thống hỏi Đếm lại trước hay Vẫn gửi bếp, chọn cách nào cũng được |
