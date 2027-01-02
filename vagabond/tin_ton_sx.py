@@ -419,9 +419,7 @@ def nhac_thieu_nvl_ngay_mai():
 			hang = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", sorted(thanh) or [""]]},
 				fields=["name", "item_name", "is_stock_item"], limit_page_length=0)}
 			thay = {m: lo_hang.cac_ma_bu(m) for m in thanh}
-			ton = {b.item_code: flt(b.actual_qty) for b in frappe.get_all("Bin", filters={"warehouse": kho,
-				"item_code": ["in", sorted(thanh | {t for v in thay.values() for t in v}) or [""]]},
-				fields=["item_code", "actual_qty"], limit_page_length=0)}
+			ton = {m: lo_hang.ton_lay_duoc(m, kho) for m in thanh | {t for v in thay.values() for t in v}}
 			thieu, khong_ct = tinh_thieu_nvl(can, thanh_phan, ton, thay, {m: i.item_name for m, i in hang.items()},
 				{m for m, i in hang.items() if not cint(i.is_stock_item)})
 			if not thieu and not khong_ct:

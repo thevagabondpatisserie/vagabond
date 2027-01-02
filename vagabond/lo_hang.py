@@ -635,6 +635,15 @@ def cac_ma_bu(ma):
 	return [m for m in _cac_ma_thay_the(ma) if bool(_theo_lo(m)) == lo]
 
 
+def ton_lay_duoc(ma, kho):
+	"""Tồn một mã lấy ra được lúc này tại một kho. Theo lô thì cộng đúng các lô `gan_lo` lấy: lô còn hạn đã
+	trừ phần hoá đơn, đơn khác đang giữ, rồi lô tắt hoặc quá hạn; không theo lô thì tồn trong Bin."""
+	if not _theo_lo(ma):
+		return _ton_khong_lo(ma, kho)
+	con_han = _ton_tung_lo(ma, kho)
+	return sum(con_han.values()) + sum(_ton_lo_qua_han(ma, kho, con_han).values())
+
+
 def _ton_khong_lo(ma, kho, luc=None):
 	"""Tồn dùng được của một mã KHÔNG theo lô tại một kho, cho phiếu này.
 
