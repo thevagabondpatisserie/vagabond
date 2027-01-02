@@ -189,7 +189,7 @@ def _ve(d, them=""):
 	with open(os.path.join(os.path.dirname(vagabond.__file__), "public/js/bep/58-crm.js"), encoding="utf-8") as f:
 		s = f.read()
 	ma = s[s.index("var hngdSl = null;"):s.index("function hslVe() {")]
-	gia = "var APPVER='1',h=String,money=String,anhMon=function(){return ''},ccChip=function(c){return c},hngdTieuDe=function(t){return t},CC_MAU={g:['',''],y:['',''],r:['',''],x:['',''],b:['','']};"
+	gia = "var h=String,money=String,anhMon=function(){return ''},ccChip=function(c){return c},hngdTieuDe=function(t){return t},CC_MAU={g:['',''],y:['',''],r:['',''],x:['',''],b:['','']};"
 	kq = subprocess.run(["node", "-e", gia + ma + "hngdSl=" + json.dumps(d) + ";" + them + "console.log(hslKhoi())"], capture_output=True, text=True, timeout=30)
 	return kq.stdout if kq.returncode == 0 else kq.stderr
 

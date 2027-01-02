@@ -86980,7 +86980,7 @@ function hslBao(o) {
 function hslSo(v) { return v === '?' ? '?' : money(v); }
 function hslDau(d) {
   var b = hslBao(d.o), g = b.dau;
-  return '<div class="dau"><img class="hinh" src="/assets/vagabond/images/nhan_vien/eclair.webp?v=' + APPVER + '" alt="">' +
+  return '<div class="dau"><img class="hinh" src="/assets/vagabond/images/nhan_vien/eclair.webp" alt="">' +
     '<div class="ten">' + h(HSL_TEN) + '</div><div class="vai">' + h('Trưởng phòng Sales' + (d.luc ? ' · ' + d.luc : '')) + '</div>' +
     (d.che_do === 'tat' ? '<div class="gap"><span>Đang nghỉ. Bật lại ở Cách giao việc bên dưới.</span></div>' :
       g ? '<div class="gap" ' + hslNut(g.x.mo) + '><b>' + h(hslSo(g.x.so)) + '</b><span>' + h(g.chu) + '<br>' + h(g.phu) + '</span></div>' : '<div class="gap"><span>' + ((d.o || []).some(function (x) { return x.so === '?'; }) ? 'Chưa đủ số để báo, xem dòng có dấu hỏi.' : 'Hôm nay chưa có gì gấp.') + '</span></div>') +
