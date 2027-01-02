@@ -388,10 +388,10 @@ def tu_xu(toi_da=40, chi=None):
 		lap = {r["ma"]: r for r in con if r["may"] == "lap"}
 		# Trần đếm tờ LẬP ĐƯỢC, không đếm đơn đã thử: đơn cũ không lập được không chắn đơn sau (Codex #1489). Tờ nháp cũ
 		# thì nơi gọi có trần riêng, cũng đếm tờ chuyển được.
-		loi, moi = [], 0
-		for lo in _lo(lap, 40):
-			if moi >= toi_da:
-				break
+		loi, moi, cho = [], 0, list(lap)
+		while cho and moi < toi_da:
+			# Mỗi lô không quá số tờ còn được lập, nên lô hỏng một phần cũng không lập dư.
+			lo, cho = cho[:toi_da - moi], cho[toi_da - moi:]
 			don = [(cua_don.doc(m), frappe.utils.getdate(lap[m]["ngay"])) for m in lo]
 			kq = ban_hang._dong_bo_doanh_so(im_lang=True, don_san=[x for x in don if x[0]])
 			if kq.get("bo_qua"):
