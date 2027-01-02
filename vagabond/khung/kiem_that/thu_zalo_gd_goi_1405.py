@@ -61,6 +61,11 @@ def _():
 			la("mã hỏng thì nghỉ", (G.goi(Z._cd()), G.goi(Z._cd()), len(goi)), (0, 0, 2))
 			frappe.set_user(chu)
 			dung("màn báo lỗi", ((khong_nem("màn", Z.cho_man) or {}).get("goi") or {}).get("loi"))
+			frappe.set_user("Administrator")
+			frappe.db.set_single_value(Z.DT, "goi_tt", Z._dong(dict(G._tt(Z._cd()), luc=0, nghi=0, loi=""), chu), update_modified=False)
+			tra.append(dan_ma_moi)
+			la("dán mã mới lúc mã cũ đang gọi: lỗi của mã cũ không dính sang", (G.goi(Z._cd()), len(goi), G._tt(Z._cd()).get("loi"), G._ma(Z._cd())), (0, 3, "", ma + "9"))
+			frappe.set_user(chu)
 			khong_nem("ngừng", lambda: Z.luu(goi_bo=1))
 			la("xoá mã, giữ mã Pancake", (G._ma(Z._cd()), Z._cd().goi_dia_chi or "", Z._tok(Z._cd())), ("", "", "ma-gia-1405"))
 		finally:
