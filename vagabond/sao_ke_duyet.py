@@ -415,7 +415,7 @@ def _lap_thu(giao_dich, ds):
 	no, con = (sum(flt(co[x][k]) for x in ds) for k in ("no", "con"))
 	if flt(r["tien"]) > max(no, con) + K.LECH:
 		frappe.throw(K.cau_du(r["tien"], max(no, con)))
-	kq = K.lap_phieu(g, ds, "Kế toán chọn hoá đơn trên màn Sao kê chưa có chứng từ.", flt(r["tien"]) > no + K.LECH)
+	kq = K.lap_phieu(g, ds, "Kế toán chọn hoá đơn trên màn Sao kê chưa có chứng từ.", K.thu_ca_to([co[x] for x in ds], r["tien"]))
 	cau = "Đã lập phiếu thu nháp %s, chờ ảnh chuyển khoản khách gửi" % kq["pe"]
 	return {"ok": 1, "ma": kq["pe"], "nhan": cau, "loi_nhan": cau + "."}
 

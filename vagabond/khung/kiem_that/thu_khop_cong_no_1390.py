@@ -52,6 +52,7 @@ def _hon_hop():
 		ds = _phieu(g)
 		la("một phiếu thu nháp đúng khách, đúng số, đúng tờ", [(p.docstatus, p.party, flt(p.paid_amount), [(x.reference_name, flt(x.allocated_amount)) for x in p.references]) for p in ds],
 			[(0, kh, 300000.0, [(hd.name, 300000.0)])])
+		la("máy đánh dấu phiếu trả công nợ", ds[0].get(tt.O_TRA_NO), 1)
 		la("chưa vào sổ", (frappe.db.count("GL Entry", {"voucher_no": ds[0].name}), flt(frappe.db.get_value(SI, hd.name, "outstanding_amount"))), (0, 1000000.0))
 		r = _man(g)
 		dung("màn chỉ tới phiếu đã lập: %s" % r["viec"], r["may_soan"] == 0 and r.get("da_co_phieu") == ds[0].name and ds[0].name in r["viec"])

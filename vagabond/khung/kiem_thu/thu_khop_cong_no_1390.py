@@ -27,7 +27,7 @@ def _chac(ds, nd, tien, ngay="2026-12-20"):
 @ca("v1390: tờ trả ngay một phần, dư sổ cái còn cả tờ: khách trả đúng phần công nợ kèm số hoá đơn thì khớp; đúng phần trả ngay cũng khớp")
 def _phan_con_lai():
 	hd = [_hd("SI-1", 1000000, 300000, so="00001234")]
-	la("phần công nợ", _chac(hd, "THANH TOAN HD 1234", 300000), (["SI-1"], True))
+	la("phần công nợ", _chac(hd, "THANH TOAN HD 1234", 300000), (["SI-1"], False))
 	la("phần trả ngay", _chac(hd, "THANH TOAN HD 1234", 700000), (["SI-1"], True))
 	la("cả tờ", _chac(hd, "THANH TOAN HD 1234", 1000000), (["SI-1"], True))
 
@@ -35,9 +35,9 @@ def _phan_con_lai():
 @ca("v1390: trả một phần hay trả gộp theo số hoá đơn phải có thêm tên hay mã số thuế; chỉ có số thì không tự khớp, vì có thể là số hoá đơn của chính khách")
 def _so_kem_ten():
 	hd = [_hd("SI-1", 1000000, so="1234", ten=MAU, mst="0399999991"), _hd("SI-2", 500000, so="1235", ten=MAU, mst="0399999991")]
-	la("một phần, có tên", _chac(hd, "CTY PHONG TRA MAU DON TT HD 1234", 400000), (["SI-1"], True))
+	la("một phần, có tên", _chac(hd, "CTY PHONG TRA MAU DON TT HD 1234", 400000), (["SI-1"], False))
 	la("một phần, thiếu tên", _chac(hd, "TT HD 1234", 400000), ([], False))
-	la("hai tờ, có mã số thuế", _chac(hd, "MST 0399999991 TT HD 1234 HD 1235", 1500000), (["SI-1", "SI-2"], True))
+	la("hai tờ, có mã số thuế", _chac(hd, "MST 0399999991 TT HD 1234 HD 1235", 1500000), (["SI-1", "SI-2"], False))
 	la("trả dư thì không tự khớp", _chac(hd[:1], "CTY PHONG TRA MAU DON TT HD 1234", 1060000), ([], False))
 	dung("trả dư vẫn bày để người xem", K.de_xuat(hd[:1], "CTY PHONG TRA MAU DON TT HD 1234", 1060000)["goi_y"][0]["dau"] == ["so", "ten"])
 
@@ -80,8 +80,8 @@ def _to_hop():
 def _to_phat_hanh_sau():
 	cu, moi = _hd("SI-1", 1000000, so="1234", ten=MAU), _hd("SI-2", 500000, so="1234", ten=MAU, khach="KH-2", ngay="2027-01-01")
 	la("đúng số, đúng tiền nhưng phát hành sau", _chac([cu, moi], "TT HD 1234", 500000, "2026-12-15"), ([], False))
-	la("cùng khoản, chuyển sau ngày phát hành", _chac([cu, moi], "TT HD 1234", 500000, "2027-01-02"), (["SI-2"], True))
-	la("một phần kèm tên: nhận tờ năm trước", _chac([cu, moi], "CTY PHONG TRA MAU DON TT HD 1234", 400000, "2026-12-15"), (["SI-1"], True))
+	la("cùng khoản, chuyển sau ngày phát hành", _chac([cu, moi], "TT HD 1234", 500000, "2027-01-02"), (["SI-2"], False))
+	la("một phần kèm tên: nhận tờ năm trước", _chac([cu, moi], "CTY PHONG TRA MAU DON TT HD 1234", 400000, "2026-12-15"), (["SI-1"], False))
 	la("trả gộp kèm tên: không cộng tờ phát hành sau", _chac([cu, moi], "CTY PHONG TRA MAU DON TT HD 1234", 1500000, "2026-12-15"), ([], False))
 	r = K.de_xuat([cu, _hd("SI-3", 70000, ten=MAU), _hd("SI-4", 30000, ten=MAU, ngay="2027-01-01")], "CTY PHONG TRA MAU DON", 100000, "2026-12-15")
 	la("tổ hợp không tick tờ phát hành sau", ([h["name"] for h in r["goi_y"] if h["chon"]], len(r["goi_y"])), ([], 3))

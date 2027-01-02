@@ -110,6 +110,13 @@ def to_hop(ds, tien):
 	return ra[0] if ra else []
 
 
+def thu_ca_to(to, tien):
+	"""Tiền lớn hơn phần công nợ của các tờ thì thu cả phần khách trả ngay chưa có phiếu thu; không thì là trả công nợ.
+
+	THUẦN, một chỗ quyết cho cả máy soạn lẫn kế toán chọn: phiếu trả công nợ được đánh dấu để màn Công nợ thôi đòi."""
+	return _f(tien) > sum(_f(h.get("no")) for h in to) + LECH
+
+
 def de_xuat(ds, mo_ta, tien, ngay=""):
 	"""Khoản tiền vào này trả hoá đơn nào. THUẦN.
 
@@ -129,28 +136,28 @@ def de_xuat(ds, mo_ta, tien, ngay=""):
 	toi_ngay = [(h, d) for h, d in co if not ngay or str(h.get("ngay") or "")[:10] <= ngay]
 	ra = {"chac": [], "ca_to": False, "cau": "", "goi_y": []}
 
-	def chac(to, ca_to, cau):
-		ra.update(chac=[h["name"] for h in to], ca_to=ca_to, cau=cau)
+	def chac(to, cau):
+		ra.update(chac=[h["name"] for h in to], ca_to=thu_ca_to(to, tien), cau=cau)
 
 	khop = [h for h, d in toi_ngay if d["so"] and dung_tien(h, tien)]
 	if len(khop) == 1:
-		chac(khop, True, "Khách trả đúng số còn nợ của hoá đơn %s (số %s)." % (khop[0]["name"], khop[0].get("so")))
+		chac(khop, "Khách trả đúng số còn nợ của hoá đơn %s (số %s)." % (khop[0]["name"], khop[0].get("so")))
 	elif not khop:
 		du = [h for h, d in toi_ngay if d["so"] and (d["mst"] or d["ten"]) and _f(h.get("con")) > 0]
 		tong = sum(_f(h["con"]) for h in du)
 		if len(du) > 1 and _bang(tong, tien):
-			chac(du, True, "Khách trả đủ %d hoá đơn ghi trong nội dung: %s." % (len(du), ", ".join(h["name"] for h in du)))
+			chac(du, "Khách trả đủ %d hoá đơn ghi trong nội dung: %s." % (len(du), ", ".join(h["name"] for h in du)))
 		elif len(du) == 1 and tien < tong:
-			chac(du, True, "Khách trả một phần hoá đơn %s (số %s)." % (du[0]["name"], du[0].get("so")))
+			chac(du, "Khách trả một phần hoá đơn %s (số %s)." % (du[0]["name"], du[0].get("so")))
 	cua = [h for h, d in co if (d["mst"] or d["ten"]) and _f(h.get("no")) > 0]
 	toi = [h for h, d in toi_ngay if (d["mst"] or d["ten"]) and _f(h.get("no")) > 0]
 	if not so_hoa_don_trong(mo_ta) and cua and len({nguoi_mua(h) for h in cua}) == 1:
 		dung = [h for h in toi if _bang(h["no"], tien)]
 		ten = cua[0].get("ten_xhd") or cua[0].get("ten_khach") or ""
 		if len(dung) == 1:
-			chac(dung, False, "Nội dung có tên hay mã số thuế của %s, đúng số còn nợ của hoá đơn %s." % (ten, dung[0]["name"]))
+			chac(dung, "Nội dung có tên hay mã số thuế của %s, đúng số còn nợ của hoá đơn %s." % (ten, dung[0]["name"]))
 		elif not dung and len(toi) > 1 and _bang(sum(_f(h["no"]) for h in toi), tien):
-			chac(toi, False, "Khách %s trả đủ %d hoá đơn đang nợ." % (ten, len(toi)))
+			chac(toi, "Khách %s trả đủ %d hoá đơn đang nợ." % (ten, len(toi)))
 	san = set(ra["chac"]) or set(to_hop(toi, tien) if len({nguoi_mua(h) for h in cua}) == 1 else [])
 	for h, d in co:
 		dt = dung_tien(h, tien)
