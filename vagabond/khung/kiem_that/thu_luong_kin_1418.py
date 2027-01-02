@@ -45,7 +45,7 @@ def _tk(ten, vai):
 
 def _chi(ten, phan_loai, buoc, nguoi, them=None):
 	ma = dc.tao(json.dumps({"loai_nghiep_vu": dc.NV_CHI_PHI, "ngay_can_tt": today(), "hinh_thuc": dc.HT_NHAN_VIEN, "phuong_thuc": "Tiền mặt",
-		"cac_khoan": [{"noi_dung": ten, "so_tien": 320000, "phan_loai": phan_loai, "tep": [_tep(uuid.uuid4().hex)]}
+		"cac_khoan": [{"noi_dung": ten, "so_tien": 120000, "phan_loai": phan_loai, "tep": [_tep(uuid.uuid4().hex)]}
 			for ten in [ten] + ([them] if them else [])]}))["ma"]
 	_DA_TAO.append((dc.DT, ma))
 	frappe.db.set_value(dc.DT, ma, {"trang_thai": buoc, "nguoi_tao": nguoi, "owner": nguoi})
@@ -148,7 +148,8 @@ def _kpi():
 		return bool(_doc(lambda: frappe.get_list(kpi.DT, filters={"name": ma}))) or bool(
 			frappe.has_permission(kpi.DT, "read", doc=frappe.get_doc(kpi.DT, ma)))
 	try:
-		with patch.object(kpi, "_quan_ly_cua", lambda n: ql if n in (minh, cap_duoi) else ""):
+		# Số liệu bán hàng của kỳ đọc cột riêng của site, bench không có và ca này không kiểm phần đó.
+		with patch.object(kpi, "_quan_ly_cua", lambda n: ql if n in (minh, cap_duoi) else ""), patch.object(kpi, "so_lieu_tu_dong", lambda ky=None: {}):
 			for k, u in chan.items():
 				frappe.set_user(u)
 				la("%s không mở phiếu hoa hồng" % k, [_doc(lambda: kpi.chi_tiet(p)), api(p), api(cham.name)], [None, False, False])
