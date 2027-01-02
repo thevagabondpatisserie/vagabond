@@ -995,6 +995,8 @@ function mthNgay(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m
 function mthTien(x) { return x.tien == null ? '' : money(x.tien) + 'đ' + (x.thieu ? ', thiếu giá ' + x.thieu + ' dòng' : ''); }
 function mthNem(x) { return (x.nem || []).map(function (n) { return n.ten + ': ' + n.chon; }).join(' · '); }
 function mthSl(x) { return num(x.sl) + ' ' + (x.dvt_kho === 'Gram' || !x.dvt_kho ? 'g' : x.dvt_kho); }
+/* Sheet chọn tờ: các tờ cộng một mục Mới, quá 8 thì có ô tìm. */
+function mthTim(cac) { return cac.length + 1 > 8 ? 'tim' : ''; }
 function mthAnh(ten, i) { return '/api/method/vagabond.thu_mon.anh?ma=' + encodeURIComponent(ten) + '&i=' + i; }
 function mthLoi(td, e, lai) {
   var b = frame(td, '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e) || 'Chưa mở được. Kiểm mạng rồi thử lại.') +
@@ -1135,7 +1137,7 @@ async function scrMonThuLan(mon) {
       return { value: x.ten, label: 'In lại tờ lần ' + x.lan, phu: 'Đã in ngày ' + mthNgay(x.ngay) + ', chưa thấy giấy gửi về', icon: '🔁' };
     }).concat([{ value: '', label: 'In tờ mới, lần ' + lanSau, phu: 'Làm thêm một lần thử khác', icon: '📄' }]), null, function (it) {
       mthIn('vagabond.thu_mon.in_to', it.value ? { mon: mon, in_lai: it.value } : { mon: mon }).then(xong);
-    });
+    }, mthTim(d.to_cho));
   };
   var nm = document.getElementById('mthInMe');
   if (nm) nm.onclick = function () {
@@ -1150,7 +1152,7 @@ async function scrMonThuLan(mon) {
     }).concat([{ value: '', label: 'In phiếu mới', phu: 'Làm thêm một mẻ lớn khác', icon: '📄' }]), null, function (it) {
       if (!it.value) return chonNhan();
       mthIn('vagabond.thu_mon.in_me_lon', { mon: mon, in_lai: it.value }).then(xong);
-    });
+    }, mthTim(meCho));
   };
   var g = document.getElementById('mthGia');
   if (g) g.onclick = async function () {
@@ -1333,7 +1335,7 @@ async function mthXepTo(d, con) {
     if (!cac.length) return gui({ mon: it.value });
     sheet('Giấy này là lần nào', [{ value: '', label: 'Một lần thử mới', phu: 'Chưa có trong các lần bên dưới', icon: '➕' }].concat(cac.map(function (x) {
       return { value: x.ten, label: (x.me_lon ? 'Mẻ lớn ' : 'Lần ') + x.lan + ' · ' + mthNgay(x.ngay), phu: 'Chụp lại, hoặc ghi thêm vào tờ này', icon: '🔁' };
-    })), null, function (l) { return gui(l.value ? { lan_cu: l.value } : { mon: it.value }); });
+    })), null, function (l) { return gui(l.value ? { lan_cu: l.value } : { mon: it.value }); }, mthTim(cac));
   }, 'tim');
 }
 
