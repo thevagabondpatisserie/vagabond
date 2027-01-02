@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Chuẩn chung về bảo quản, hạn dùng, dị ứng cho mọi bánh (v1390).
+"""Chuẩn chung về bảo quản, hạn dùng, dị ứng cho mọi bánh (v1403).
 
 Anh Việt 02/01/2027: "phần dị ứng bảo quản hạn dùng thì em tự tra cứu các tài liệu lớn về bảo quản bánh
 ngọt đi, rồi làm tổng quát luôn cho bếp, áp hết lên luôn đi, chứ bếp cũng không có chuyên môn đâu về phần này."

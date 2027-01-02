@@ -4,7 +4,7 @@
    Vòng 3: tra giá và ghi sổ dùng CÙNG một mốc ngày giờ. */
 const fs=require('fs'), vm=require('vm'), assert=require('assert');
 const {taiLieuGia,ElementGia}=require('./dom_gia.js');
-async function canh(loiGia, demKhong=false, khongDoi=false, moc=null){
+async function canh(loiGia, demKhong=false, khongDoi=false, moc=null, kieu='hang_ngay', am=false){
  const document=taiLieuGia(),goi=[],toast=[],xacNhan=[];
  /* Codex #401 vong 3: moi lan goi hmOf ra mot gio KHAC, nen code nao goi hmOf
     hai lan (mot lan tra gia, mot lan ghi so) se lo ra gio lech. */
@@ -21,10 +21,11 @@ async function canh(loiGia, demKhong=false, khongDoi=false, moc=null){
   frame:(t,html,o={})=>{document.body.innerHTML='';const b=new ElementGia('div');b.setAttribute('id','vgbBody');b.innerHTML=html+(o.footer||'');b.parentNode=document.body;document.body.children.push(b);return b;},
   api:async(url,args)=>{
    goi.push({url,args});
-   if(url==='vagabond.kiem_ke.mo_phieu')return {name:'KK-1',kho:'Kho D1',pham_vi:'Tất cả',ngay_kiem:'2026-09-30',trang_thai:'Chờ duyệt',ly_do_lech:[],moc_ghi_so:moc||[],
+   if(url==='vagabond.kiem_ke.mo_phieu')return {name:'KK-1',kho:'Kho D1',pham_vi:'Tất cả',ngay_kiem:'2026-09-30',trang_thai:'Chờ duyệt',ly_do_lech:[],moc_ghi_so:moc||[],moc_kieu:moc?kieu:'',
      items:[{name:'R1',item_code:'M',item_name:'Món',dvt:'Gram',da_dem:1,so_luong:demKhong?0:5,ton_he_thong:demKhong?0:5},{name:'R2',item_code:'CHUA',item_name:'Chưa đếm',dvt:'Gram',da_dem:0,so_luong:0,ton_he_thong:11}]};
    if(url==='frappe.client.get_value')return {stock_adjustment_account:'632',cost_center:'CC'};
    if(url==='vagabond.gia_von_kiem_ke.goi_y_gia'){if(loiGia)throw Error('hết giờ');return {M:{gia:400,nguon:'so_kho'}};}
+   if(url==='vagabond.kiem_ke.ghi_so'&&am&&!JSON.parse(args.phieu).bo_mon_am){const e=Error('Chưa ghi sổ được');e.exc_type='NegativeStockError';e.day_du='Chưa ghi sổ được. 1 món\nMón: đếm 5';throw e;}
    if(url==='vagabond.kiem_ke.ghi_so')return khongDoi?{name:null,khong_doi:true}:{name:'PKK-1'};
    if(url==='frappe.client.save')return args.doc;
    if(url==='frappe.client.submit')return {};
@@ -68,7 +69,19 @@ async function canh(loiGia, demKhong=false, khongDoi=false, moc=null){
  }
  const xemLai=document.getElementById('vgbBody').innerHTML;
  await document.getElementById('kkpgo').onclick();
+ /* v1375: sổ kho từ chối vì âm: danh sách món đứng yên trên màn, có lối ghi các món còn lại. */
+ if(am){
+  const man=document.getElementById('vgbBody').innerHTML;
+  assert(man.includes('Món: đếm 5'),'danh sách món thiếu nằm trên màn');
+  assert(!toast.length,'không dùng toast tự tắt');
+  await document.getElementById('kkpboam').onclick();
+  const lan2=goi.filter(x=>x.url==='vagabond.kiem_ke.ghi_so');
+  assert.strictEqual(lan2.length,2);assert.strictEqual(JSON.parse(lan2[1].args.phieu).bo_mon_am,1,'báo máy chủ để riêng món âm');
+  assert(toast.some(x=>x.includes('PKK-1')),'ghi được thì báo số phiếu');
+  return;
+ }
  const gui=goi.find(x=>x.url==='vagabond.kiem_ke.ghi_so');
+ if(kieu==='cuoi_ngay'){assert(xemLai.includes('Ghi sổ theo tồn cuối ngày kiểm'),'nói rõ cuối ngày');assert.strictEqual(JSON.parse(gui.args.phieu).posting_time,'23:59:59');return;}
  const ins=gui&&{args:{doc:JSON.parse(gui.args.phieu)}};
  assert(!goi.some(x=>x.url==='frappe.client.submit'||x.url==='frappe.client.save'),'không đóng phiếu bằng giao dịch thứ hai');
  if(demKhong){assert(ins,'#472 dòng đã đếm 0 không được bỏ khỏi ghi sổ');assert.strictEqual(ins.args.doc.items[0].qty,0,'#472 số 0 đã đếm phải tới core');assert(xacNhan[0].includes('1 món đếm bằng 0'),'xác nhận nói số món về 0');}
@@ -90,4 +103,4 @@ async function canh(loiGia, demKhong=false, khongDoi=false, moc=null){
   assert(xemLai.includes('Ghi sổ theo giờ bếp chốt đếm')&&xemLai.includes('07:45 30/09/2026'),'màn nói giờ ghi sổ');
  }
 }
-(async()=>{await canh(false);await canh(true);await canh(false,true);await canh(false,true,true);await canh(false,false,false,['2026-09-30','07:45:12']);console.log('PASS 547: gia von tu goi_y_gia, mac dinh dieu chinh ton, tra gia loi thi chan');})().catch(e=>{console.error(e);process.exit(1);});
+(async()=>{await canh(false);await canh(true);await canh(false,true);await canh(false,true,true);await canh(false,false,false,['2026-09-30','07:45:12']);await canh(false,false,false,['2026-09-30','23:59:59'],'cuoi_ngay');await canh(false,false,false,['2026-09-30','23:59:59'],'cuoi_ngay',true);console.log('PASS 547: gia von tu goi_y_gia, mac dinh dieu chinh ton, tra gia loi thi chan');})().catch(e=>{console.error(e);process.exit(1);});

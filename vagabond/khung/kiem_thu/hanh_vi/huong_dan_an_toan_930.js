@@ -75,7 +75,7 @@ function sheet() { return document.body.children.filter(c => (c.getAttribute('cl
   await box.scrHuongDanSoan('TP1', 'Bánh Mẫu');
   const at = () => box.hdE.an_toan;
 
-  assert(than().querySelector('#hdDeXuat').innerHTML.indexOf('theo nhóm Canelé Mẫu') > 0, 'v1390: số của hệ thống phải ghi rõ là đề xuất');
+  assert(than().querySelector('#hdDeXuat').innerHTML.indexOf('theo nhóm Canelé Mẫu') > 0, 'v1403: số của hệ thống phải ghi rõ là đề xuất');
 
   /* 1. Gộp một dòng */
   assert(!than().querySelector('[data-atmoc]'), 'chưa bấm thì chip mốc chưa xổ');

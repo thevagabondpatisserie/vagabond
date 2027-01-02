@@ -712,7 +712,7 @@ def la_cua_cay(ma, ct):
 
 def la_nhieu_mon(cac_ma):
 	"""(công thức chung, {món: {mã lá cần nhãn: {ma, ten}}}). Đọc một lượt cho mọi món: trang khách hiện cả trăm bánh,
-	đọc từng món là hàng nghìn câu hỏi mỗi lần mở trang (v1390)."""
+	đọc từng món là hàng nghìn câu hỏi mỗi lần mở trang (v1403)."""
 	import frappe
 	from vagabond import de_xuat_cong_thuc as dx
 

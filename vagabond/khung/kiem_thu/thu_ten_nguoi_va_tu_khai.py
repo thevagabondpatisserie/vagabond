@@ -200,7 +200,7 @@ def _nguoi_ban():
 	dung("và ưu tiên ô tên chứ không phải ô mã", "d.nguoi_ban_ten" in js)
 
 	bq = _doc("vagabond", "public", "js", "bep", "10-bill-quay.js")
-	dung("bản in có dòng người bán", "'<div class=\"d\"><span>Người bán: '" in bq)
+	dung("bản in có dòng người bán", "maDon.push('Người bán: ' + h(d.nguoi_ban))" in bq)
 	# Tai quay nguoi ban va thu ngan thuong la mot nguoi. In hai dong cung
 	# mot cai ten tren to hoa don giay la thua.
 	dung("chỉ in khi khác thu ngân", "d.nguoi_ban !== d.thu_ngan" in bq)

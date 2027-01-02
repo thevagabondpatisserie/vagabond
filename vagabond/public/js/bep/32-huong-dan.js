@@ -35,7 +35,7 @@ var HD_TOI_HAN = [['', 'Bước thường'], ['OPRP', 'OPRP'], ['CCP', 'CCP']];
 /* v928: danh mục lựa chọn an toàn (máy chủ gửi, an_toan_mon.danh_muc) và dị ứng suy từ công thức. */
 var hdDm = null;
 var hdDu = null;
-/* v1390: tên nhóm bánh mà hệ thống đang đề xuất số theo, rỗng khi người đã tự chọn. */
+/* v1403: tên nhóm bánh mà hệ thống đang đề xuất số theo, rỗng khi người đã tự chọn. */
 var hdNhomChuan = '';
 var hdMo = {};       /* nhóm chip đang xổ ra (v928: gộp mỗi nhóm một dòng, anh Việt 21/12) */
 var hdKhacMo = {};   /* ô Khác đang mở của nhóm chọn nhiều, chặng giờ */

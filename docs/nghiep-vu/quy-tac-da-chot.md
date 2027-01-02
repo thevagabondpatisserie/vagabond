@@ -1046,6 +1046,14 @@
 - Câu gợi ý: một tới hai câu, hỏi một ý, trả lời thẳng. Không biết thì nói Sales cần tra gì, không viết câu hẹn suông cho khách. Câu đã bị cắt hoặc còn điều cần tra không bao giờ tự gửi.
 - Khung gợi ý không bày câu của tin đã trả lời. Tin đã gửi ghi tên Sales trước, AI chỉ là gợi ý.
 - Ca chốt `thu_skill_tra_loi_1334`.
+- 02/01/2027, v1385. Anh Việt: "Có cách nào theo marketing psychology để nói chuyện với khách khiến khách thấy thích và dễ mua hơn không? Thì liệt kê vào skill", và tập trung vào chăm sóc khách hàng ngành xa xỉ. Mục D của skill: mười cách nói, nguồn và cách đã loại ở `docs/nghiep-vu/cach-noi-voi-khach-xa-xi.md`. Câu giục khách, khoe điều không có số liệu, so với tiệm khác không bao giờ tự gửi. Ca chốt `thu_skill_xa_xi_1384`.
+- 02/01/2027 00:38, anh Việt sửa bốn câu mẫu, áp cho mọi câu nói với khách:
+  - "nói chuyện mà phủ định là dốt, phải để cửa cho khách tự lựa chọn". Thay "không hợp cho bé" bằng "em sợ là không hợp với bé".
+  - Khách chê đắt: nói nguyên liệu thật, "bên em cũng rất cố gắng để cân bằng giá bán rồi ạ", không vội đẩy size nhỏ.
+  - Khách hỏi người nhà: "Nếu anh chồng thích vị gì chị cứ báo em ạ", quan tâm tới người khách vừa nhắc.
+  - Chưa có món: "mùa này bên em chưa có dâu để làm bánh ạ", nói "chưa" kèm lý do thật.
+  - Rượu, dị ứng, hết bánh vẫn nói rõ sự thật, chỉ nói nhẹ đi.
+  - 00:40, hãng chocolate: "Dùng callebaut đấy em, em có thể tự link với dữ liệu mua hàng". Máy nối công thức đang dùng với đơn mua 180 ngày (`nguyen_lieu_mon.py`), chỉ nói hãng có trong đúng bánh đó. Nước là nước của hãng, không phải nơi trồng trái cây.
 
 ## Khách xin đổi giờ giao chỉ hiện trên màn (anh Việt 01/01/2027, v1342)
 - Ô đơn ở màn Đơn hàng, Vận đơn, Xếp tuyến nhấp nháy viền đỏ và nhãn nói đúng thứ khách xin đổi (giờ giao, địa chỉ), tới khi Sales bấm Đã báo lại khách. Tên nút phải nói được việc người bấm vừa làm. Không nhắn nhóm, không nhắn riêng từng người, không dựng chỗ chặn.
@@ -1113,6 +1121,13 @@
 - Việc chi tiền và việc ghi sổ không gắn nhãn "trễ hẹn", không đếm "đã quá hạn" ở Duyệt phiếu chi. Anh Việt 01/01/2027: "nhiều khi trễ hẹn mà không có đủ tiền hoặc là cần ưu tiên tiền cho chuyện khác thì tùy vào kế toán sắp xếp thôi chứ". Hạn trả vẫn xem được ở Hồ sơ thanh toán. Nhãn này còn cho việc có ngày hẹn thật: hàng về, chuyển kho, quà tặng.
 - Ca chốt `thu_viec_ke_toan_1348` (khung và bench).
 
+## Tiền về không rõ giờ của đơn cũ: máy tự kết luận, không báo từng đơn (anh Việt 01/01/2027, v1389)
+- Anh Việt (loạt chuông "Đơn ... cần soát tiền" lúc 23:00): "Cái mớ này là sao? Máy lo được không em". Máy tự quyết được thì không báo ai; phần thật sự cần người thì gom một dòng ở Việc cần làm của Kế toán, không rung máy, không tới giám đốc.
+- Một nguồn `so_don_erp_thuan.phai_hoi`: đơn hết nợ, Pancake chưa ghi khoản nào, hay tiền về nằm gọn trong số Pancake đã ghi thì máy tự kết luận. Chỉ hỏi khi đơn còn nợ mà tiền về nhiều hơn số đã ghi, hoặc đúng bằng số còn thiếu. Lúc chờ vẫn coi là khoản cũ, không cộng hai lần.
+- Kế toán ghi sổ được bấm Ghi đã trả phần chuyển khoản của đúng đơn đang có dấu này, không được sửa gì khác trên đơn.
+- Lượt chép hay quét hàng loạt không được bắn chuông theo từng bản ghi.
+- Ca chốt `thu_go_pancake_1338`, `thu_viec_ke_toan_1348` (khung và bench).
+
 ## Duyệt xong thì phiếu rời màn người duyệt (anh Việt 01/01/2027, v1374)
 - Anh Việt: "Mấy phiếu này là anh đã duyệt hết rồi mà sao nó vẫn nằm ở trong cái màn việc cần làm của anh nhỉ?". Việc cần làm của giám đốc chỉ giữ việc tới lượt giám đốc bấm, kể cả khi giám đốc mang thêm vai kế toán.
 - Nguồn việc có bước chờ bên khác phải ghi ô `ben_cho`. Một nguồn lọc: `viec_can_lam.tach_cho_giam_doc`, cùng luật với khối Anh cần quyết.
@@ -1136,16 +1151,22 @@
 - Mã số thuế lấy từ người mua trên chính hoá đơn (`vgb_xhd_mst`), không lấy từ hồ sơ khách. Mã sai dạng thì tính vào khách lẻ và báo rõ trên tờ đó.
 - Số còn nợ chỉ có một phép `cong_no.tinh_con_doi`; tổng theo công ty phải bằng `tong_ca_phieu`. Tờ đã nằm trong phiếu đề nghị thanh toán vẫn có mặt.
 - Một nguồn gom `gom_phap_nhan.gom_theo_mst`; ca chốt `thu_cong_no_cong_ty_1377` (khung và bench).
+- Anh Việt chọn 02/01/2027 (v1395): tiền khách đã trả mà sổ chưa trừ vào hoá đơn nào thì HIỆN trên dòng công ty và trong Excel, không tự trừ vào số nợ, không ghi sổ. Nối theo mã số thuế của khách đứng tên khoản tiền.
 
 ## Thưởng và hoa hồng trả cùng lương (anh Việt 01/01/2027, v1378)
 - Nguyên văn: "Không phải là làm phiếu chi thưởng nhé em", "toàn bộ tiền lương thưởng là đều phải qua Adecco hết, thì sẽ cộng vào bảng lương ở bên đó rồi bên đó chi". Thay điều cũ ngày 01/09/2026 (hoa hồng chuyển khoản tách khỏi lương).
 - Phiếu thưởng, phiếu phạt và phiếu hoa hồng là sổ ghi trong tháng. Cuối tháng máy tổng kết vào tệp tính lương, trả một lần. Không đi qua luồng chi của tiệm, không lập đề nghị chi.
 - Giám đốc duyệt phiếu hoa hồng xong là vào lương luôn. Phiếu của kỳ cũ hơn tháng trước thì người xem lại đã trả chưa rồi mới bấm Cộng vào lương, tránh trả hai lần.
 - Một nguồn: `ttnb_thuong.cua_thang` gộp phiếu thưởng và `kpi.khoan_luong`. Ca chốt `thu_kpi` (khung), `thu_kpi_tu_khai_1379` (bench).
+## Máy tự tính hoa hồng ba vị trí (anh Việt 01/01/2027, v1384)
+- Nguyên văn: "sau này máy phụ trách hết nhé"; chọn "3 vị trí trước, cả tiệm sau". Từ kỳ 01/2027 máy tự tính, tự lập phiếu cho Sales, Marketing, Quản lý cửa hàng. Kế toán chỉ soát, giám đốc duyệt. Bếp, quầy làm đợt sau.
+- Mức và luật lấy từ `docs/de-xuat-chinh-sach-hoa-hong-11-2026.md` (3.0 tới 3.3, 3.7, 3.8, 7.1). Một nguồn tính: `hoa_hong_may.py`.
+- Cách hiểu của người làm, sửa được: món bán kèm là mọi món trong đơn có bánh ổ trừ bánh ổ, bánh theo mùa, phí giao, hàng sỉ, tiệc; đơn nhận ở quầy nào cũng tính cho quầy; hàng của đơn bán trước 2027 trả lại sau không trừ theo luật mới.
+- Hàng trả (F2): kỳ chưa chốt thì tính lại phiếu; kỳ đã trả thì thu hoa hồng đã trả của đơn x tiền hoàn / tiền đơn, mỗi tờ trả một lần, không tính lại cả kỳ. Phần hoa hồng của từng đơn chia theo tiền trong tổng doanh thu của khoản đó. Số trên phiếu đứng yên từ lúc kế toán nhận, hàng trả sau lúc đó thu ở phiếu sau.
 
-## Chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027, v1390)
+## Chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027, v1403)
 - Nguyên văn: "phần dị ứng bảo quản hạn dùng thì em tự tra cứu các tài liệu lớn về bảo quản bánh ngọt đi, rồi làm tổng quát luôn cho bếp, áp hết lên luôn đi, chứ bếp cũng không có chuyên môn đâu về phần này."
 - Anh Việt chốt số (02/01/2027): croissant, chocolatine, bánh nướng nhân kem để tủ đông 30 ngày, khách ăn thì nướng lại thẳng từ tủ đông; cookie, biscotti trong hũ 45 ngày. Giữ số đã duyệt 27/12/2026: bánh ổ, bánh lạnh 3 ngày tủ mát, canelé 2 ngày.
 - Anh Việt 02/01/2027: "không phải là máy tự điền mà là máy đề xuất ở phần này. Nếu như không có ai sửa thì lấy theo số của máy luôn. Máy thấy chung nhóm thì máy đề xuất điền giúp." Màn phải ghi rõ số nào do hệ thống đề xuất (Hướng dẫn chế biến, phiếu Đề xuất món mới).
 - Một nguồn: `chuan_bao_quan.CHUAN`, ghi qua `an_toan_mon.ghi_mon` kèm dấu `chuan`. Món người đã tự chọn thì không ghi đè. Không đòi Bếp tra từng món nữa.
-- Dị ứng theo công thức; thiếu dữ liệu thì báo dư, không bao giờ nói "không có". Số và nguồn: [chuan-bao-quan-banh.md](chuan-bao-quan-banh.md). Ca chốt `thu_chuan_bao_quan_1390` (khung và bench).
+- Dị ứng theo công thức; thiếu dữ liệu thì báo dư, không bao giờ nói "không có". Số và nguồn: [chuan-bao-quan-banh.md](chuan-bao-quan-banh.md). Ca chốt `thu_chuan_bao_quan_1403` (khung và bench).

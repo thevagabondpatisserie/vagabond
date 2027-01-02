@@ -65,6 +65,7 @@ function dung(canh) {
       }
     },
     inMoCuaSoNeuCan: function () { return null; },
+    inPhong: function () { return Promise.resolve('@font-face{}'); },
     posCanInKemPhieuMon: function () { return false; },
     inMau: function () { return { qr_xhd: 1, co_chu: 12, chan_trang: 'Cảm ơn quý khách!', web: 'thevagabondpatisserie.com' }; },
     inKho: function () { return { css: '80mm auto', rong: 72 }; },
@@ -87,6 +88,7 @@ function dung(canh) {
     layBien(IN, 'IN_VENDOR') + '\nvar inDaNap = {};\n' + layHam(IN, 'inNapJs') + '\n' + layHam(IN, 'inQrAnh') + '\n' +
     /* v680: posInBill gọi thêm ba hàm thuần (lề, cỡ QR, tên khuyến mãi). */
     layHam(BILL, 'inSoMm') + '\n' + layHam(BILL, 'posTenKmIn') + '\n' + layHam(BILL, 'posLaKmGrab') + '\n' +
+    BILL.match(/var IN_CHU_KY = [\s\S]*?;\n/)[0] + layHam(BILL, 'inKhungBill') + '\n' + layHam(BILL, 'inDongCham') + '\n' +
     layHam(BILL, 'posInBill'), ctx, { filename: 'bill.js' });
   return { ctx: ctx, ket: ket };
 }
@@ -130,7 +132,7 @@ async function chayHet() {
     var m = dung();
     await m.ctx.posInBill(bill());
     var html = m.ket.html;
-    dungDk('co cau quet ma QR', html.indexOf('Quý khách vui lòng quét mã QR') >= 0);
+    dungDk('co cau quet ma QR', html.indexOf('Quý khách quét mã QR') >= 0);
     var the = html.match(/<div class="qr"><img src="(data:image\/gif;base64,[^"]+)">/);
     dungDk('cau quet ma di kem anh QR nhung data:', !!the);
     bang('khong con anh nao tai tu mang ngoai', anhNgoai(html).length, 0);

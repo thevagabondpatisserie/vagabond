@@ -20,6 +20,7 @@ chieu TUNG O mot.
 import io
 import os
 import re
+import subprocess
 
 from vagabond import mau_in_quay
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -288,3 +289,34 @@ def _():
 	dung("có cờ im lặng", "async function posInPhieuMon(d, wSan, imLang)" in src)
 	dung("im lặng thì không toast",
 		"return imLang ? undefined : toast('Hoá đơn không có món nước nào.');" in src)
+
+
+@ca("in thử: nạp cả app, mở Mẫu in ấn rồi bấm In thử từng loại, ra đúng bản đang sửa")
+def _():
+	# 02/01/2027: nút gọi vagabond.ban_hang.cfg, tên không có ở máy chủ. Vào từ
+	# màn Tính tiền thì cấu hình đã có sẵn nên không ai thấy; mở thẳng là luôn lỗi.
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gia_lap_trang.js")
+	r = subprocess.run(["node", tep, "--in-thu"], capture_output=True, text=True, timeout=60)
+	la("node %s" % r.stderr[-600:], (r.returncode, "in_thu_1385: đạt" in r.stdout), (0, True))
+
+
+@ca("app: mọi tên api('vagabond...') trong bep/ đều là hàm máy chủ có mở cửa")
+def _():
+	# Gọi tên không có thì màn chỉ báo câu chung chung, lỗi in thử nằm từ v326 tới v1377.
+	goc = os.path.dirname(os.path.abspath(mau_in_quay.__file__))
+	mo, thieu, dem = {}, [], 0
+	thu_muc = os.path.join(goc, "public", "js", "bep")
+	for tep in sorted(t for t in os.listdir(thu_muc) if t.endswith(".js")):
+		for ten in re.findall(r"\bapi\w*\(\s*['\"](vagabond(?:\.\w+)+)['\"]", _js(tep)):
+			dem += 1
+			mo_dun, ham = ten.rsplit(".", 1)
+			if mo_dun not in mo:
+				duong = os.path.join(goc, *mo_dun.split(".")[1:])
+				duong = duong + ".py" if os.path.exists(duong + ".py") else os.path.join(duong, "__init__.py")
+				ma = io.open(duong, encoding="utf-8").read() if os.path.exists(duong) else ""
+				mo[mo_dun] = set(re.findall(
+					r"@frappe\.whitelist\([^\n]*\)\s*\n(?:@[^\n]*\n|#[^\n]*\n)*def (\w+)", ma))
+			if ham not in mo[mo_dun]:
+				thieu.append(tep + ": " + ten)
+	dung("quét ra nhiều chỗ gọi, không phải quét rỗng", dem > 500)
+	la("không còn tên nào máy chủ không có", thieu, [])

@@ -1524,11 +1524,13 @@ Một màn gom việc mỗi sáng: việc chờ chính giám đốc quyết, b�
 - Dòng Khách muốn mua chưa chốt nằm ở thẻ Sales / Quầy: Sales mở ra nhắn lại từng khách.
 
 ## Phòng Sales trên Hôm nay của giám đốc
-Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, tự giao việc, bánh thừa, đơn chưa phân công, khách chờ, văn phòng ảo
+Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, éclair, eclair tôm tươi, tự giao việc, bánh thừa, đơn chưa phân công, khách chờ, văn phòng ảo
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc) | [[Tự giao]] |
+
+**Éclair Tôm Tươi** là trưởng phòng Sales ảo, không phải nhân viên. Thông báo mở đầu bằng chữ Éclair là từ đây.
 
 **Màn có gì**
 | Phần | Đọc thế nào |
@@ -1537,19 +1539,19 @@ Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, t
 | Bánh mùa | Xanh đậm đã bán, xanh nhạt còn bán kịp, đỏ có thể thừa, sọc xám số chưa chắc |
 | Việc của Sales | Thẻ tự sang cột khi người nhận bấm, không kéo tay |
 
-Thanh tính theo tỉ lệ của từng món, số lượng đọc ở cuối dòng. 21 giờ hệ thống gửi một thông báo tóm tắt.
+Thanh tính theo tỉ lệ từng món. 21 giờ có một thông báo tóm tắt.
 
 **Ba chế độ**
-| Nút | Máy làm gì |
+| Nút | Éclair làm gì |
 |---|---|
-| [[Chỉ hiện]] | Tính sẵn việc và người nhận, chưa giao ai, chưa nhắn ai. Mới lên là chế độ này |
+| [[Chỉ hiện]] | Tính sẵn việc và người nhận, chưa giao, chưa nhắn ai |
 | [[Tự giao]] | Giao Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Quá 2 giờ chưa làm thì nhắc, thêm 1 giờ thì chuyển quản lý bộ phận Sales khai ở Quyền nhân sự |
 | [[Tắt]] | Không giao việc, không báo cáo tối |
 
 **Các bước**
 1. Bấm một ô số, một món hay một thẻ việc để mở đúng màn của nó.
-2. Xem cột Chờ giao: việc nào, cho ai, vì sao. Trên điện thoại bấm tên cột để đổi cột.
-3. Thấy máy chọn đúng nhiều ngày thì bấm [[Tự giao]].
+2. Xem cột Chờ giao: việc nào, cho ai, vì sao.
+3. Thấy chọn đúng nhiều ngày thì bấm [[Tự giao]].
 
 **Lưu ý**
 - Bật Tự giao thì thẻ Việc của ca của Sales có thêm đếm bánh mùa, phân công đơn sắp tới giờ, nhắc khách trả tiền. Ba việc này chỉ nhắc, không giữ người ở lại, không tính điểm.

@@ -1400,7 +1400,7 @@ function htkSuaCm(x, xong) {
 
 var HTK_TEN_NHOM = { hoi_gia: 'Hỏi giá', hoi_vi: 'Hỏi vị', tu_van_chon: 'Tư vấn chọn bánh', muon_dat: 'Muốn đặt', dat_don: 'Đặt đơn', gio_giao: 'Giờ, giao hàng',
   bao_quan: 'Bảo quản', thong_tin_quan: 'Thông tin quán', thanh_toan: 'Thanh toán', hoi_don: 'Hỏi đơn', khieu_nai: 'Khiếu nại', phu_kien: 'Dĩa nĩa, nến',
-  giam_gia: 'Giảm giá', tieng_anh: 'Tiếng Anh', chao_hoi: 'Chào hỏi', con_banh: 'Còn bánh', bay: 'Câu bẫy' };
+  giam_gia: 'Giảm giá', tieng_anh: 'Tiếng Anh', chao_hoi: 'Chào hỏi', con_banh: 'Còn bánh', bay: 'Câu bẫy', de_quyet: 'Khách phân vân' };
 var HTK_BD = { tt: '' };
 
 async function scrBoDeTroLy() {
@@ -1447,7 +1447,7 @@ function htkVeBd(el, d, conNay) {
   var dem = { '': d.ds.length, 'Xong': 0, 'Đang chạy': 0, 'Lỗi': 0 };
   d.ds.forEach(function (x) { dem[x.trang_thai] = (dem[x.trang_thai] || 0) + 1; });
   var ds = d.ds.filter(function (x) { return locKhop(HTK_BD.tt, x.trang_thai); });
-  var html = '<div class="card"><div class="hk-tb">80 câu hỏi giả (hỏi giá, khiếu nại, tiếng Anh, câu bẫy xin số tài khoản...). Mỗi lượt chạy đúng luật và tư liệu mới của trợ lý, không gửi tin cho khách nào. ' +
+  var html = '<div class="card"><div class="hk-tb">88 câu hỏi giả (hỏi giá, khiếu nại, tiếng Anh, câu bẫy xin số tài khoản...). Mỗi lượt chạy đúng luật và tư liệu mới của trợ lý, không gửi tin cho khách nào. ' +
     'Câu đạt khi đúng chủ đề, đúng chỗ cần Sales, đủ ý và không có chữ cấm.</div></div>';
   if (d.duoc_chay) {
     html += '<div class="sec">Chạy lượt mới</div><div class="card" style="padding:12px 16px"><div class="nu" style="display:flex;gap:8px;flex-wrap:wrap">' +

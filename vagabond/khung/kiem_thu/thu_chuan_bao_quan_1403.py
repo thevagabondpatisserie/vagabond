@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1390: chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027).
+"""v1403: chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027).
 
 Giữ các bẫy: thiếu dữ liệu mà lại nói "không có dị ứng"; chuẩn ghi đè phần người đã chọn; trang khách mất lời
 dặn có rượu, có cà phê Marketing đã viết; tem 62 mm cắt mất nhóm dị ứng vì chữ trong ngoặc dài."""
@@ -12,7 +12,7 @@ from vagabond import chuan_bao_quan as C  # noqa: E402
 DU = {"co": ["gluten", "trung", "sua"], "chua_gan": [], "co_cong_thuc": 1, "la": [{"ten": "Bột mì mẫu"}]}
 
 
-@ca("v1390: mỗi loại bánh vào đúng dòng chuẩn, hàng không ăn hay hàng mùa cũ thì không đoán")
+@ca("v1403: mỗi loại bánh vào đúng dòng chuẩn, hàng không ăn hay hàng mùa cũ thì không đoán")
 def _loai():
 	for ten, nhom, loai in (
 		("Bánh Ổ Mẫu, size 16cm", "Bánh ổ sinh nhật", "lanh"), ("Slice Mẫu Cheesecake", "Bánh lạnh", "lanh"),
@@ -29,7 +29,7 @@ def _loai():
 		la(ten, C.phan_loai(ten, nhom), loai)
 
 
-@ca("v1390: mọi dòng chuẩn đều qua được cửa ghi và đủ phần khách cần đọc; đúng số anh Việt chốt 27/12/2026 và 02/01/2027")
+@ca("v1403: mọi dòng chuẩn đều qua được cửa ghi và đủ phần khách cần đọc; đúng số anh Việt chốt 27/12/2026 và 02/01/2027")
 def _chuan_hop_le():
 	for ma, (ten, khung) in C.CHUAN.items():
 		tt = A.chuan_hoa(dict(khung, chuan=1))
@@ -42,7 +42,7 @@ def _chuan_hop_le():
 	dung("không có dấu khi người tự chọn", "chuan" not in A.chuan_hoa({"moc": "ra_lo"}))
 
 
-@ca("v1390: công thức đủ nhãn thì theo công thức; thiếu công thức hay thiếu nhãn thì nhận dư, không bao giờ nói không có")
+@ca("v1403: công thức đủ nhãn thì theo công thức; thiếu công thức hay thiếu nhãn thì nhận dư, không bao giờ nói không có")
 def _di_ung():
 	la("đủ nhãn không thêm phần xác nhận", "co_xn" in C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU), False)
 	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", {"co": [], "chua_gan": [{"ten": "Bánh Ổ Mẫu"}], "la": [], "co_cong_thuc": 0}, "Almond Biscuit, Yogurt Cream")
@@ -67,7 +67,7 @@ def _di_ung():
 	la("Bếp tự khai thì vẫn đòi đối chiếu", A.thieu_cho_khach(A.chuan_hoa({"moc": "ra_lo", "bao_quan": "phong", "chang": {"chinh": 24}, "co_xn": ["sua"]}), DU), ["đối chiếu dị ứng với công thức"])
 
 
-@ca("v1390: màn gửi trả nguyên bản chuẩn thì vẫn theo chuẩn; người đổi một ô thì hệ thống thôi ghi đè")
+@ca("v1403: màn gửi trả nguyên bản chuẩn thì vẫn theo chuẩn; người đổi một ô thì hệ thống thôi ghi đè")
 def _nguoi_luu():
 	cu = A.chuan_hoa(C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, co_cong_thuc=0)))
 	gui = {k: v for k, v in cu.items() if k != "co_xn"}
@@ -77,7 +77,7 @@ def _nguoi_luu():
 	la("món người đã chọn không được gắn dấu", "chuan" in A.nguoi_luu(A.chuan_hoa({"moc": "ra_lo"}), gui), False)
 
 
-@ca("v1390: số giờ gõ ở ô cũ trên Desk không bị ghi đè, ô cũ đang giữ lạnh không bị nới ra nhiệt độ phòng (Codex #1481)")
+@ca("v1403: số giờ gõ ở ô cũ trên Desk không bị ghi đè, ô cũ đang giữ lạnh không bị nới ra nhiệt độ phòng (Codex #1481)")
 def _o_cu():
 	moi = A.chuan_hoa(C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU))
 	trong = A.doc_o("")
@@ -97,7 +97,7 @@ def _o_cu():
 	la("ô cũ nhiệt độ phòng, chuẩn lạnh", C.chon(trong, moi, A.gia_tri_o_cu("phong"))["bao_quan"], "mat")
 
 
-@ca("v1390: nhiều size chung một đoạn chữ thì gộp đủ dị ứng, bảo quản theo size khắt khe nhất (góp ý #1481)")
+@ca("v1403: nhiều size chung một đoạn chữ thì gộp đủ dị ứng, bảo quản theo size khắt khe nhất (góp ý #1481)")
 def _gop_size():
 	nho = A.chuan_hoa(C.soan("Bánh Mẫu", "Bánh nướng", DU))
 	to = dict(A.chuan_hoa(C.soan("Bánh Mẫu", "Bánh ổ sinh nhật", DU)), an_kieng=["ruou"])
@@ -113,7 +113,7 @@ def _gop_size():
 	la("một size chưa biết chắc thì không tuyên bố", A.chu_khach(*A.gop_size([(nho, ["gluten"]), (to, None)]))["di_ung"], "")
 
 
-@ca("v1390: lá của từng món tách đúng khi đọc chung nhiều công thức, công thức vòng không treo")
+@ca("v1403: lá của từng món tách đúng khi đọc chung nhiều công thức, công thức vòng không treo")
 def _la():
 	ct = {"A": ["S", "BTP"], "BTP": ["TRUNG", "A"], "B": ["BOT"], "R": []}
 	la("món A", A.la_cua_cay("A", ct), {"S", "TRUNG"})
@@ -121,14 +121,14 @@ def _la():
 	la("công thức rỗng, chưa có công thức", (A.la_cua_cay("R", ct), A.la_cua_cay("X", ct)), ({"R"}, {"X"}))
 
 
-@ca("v1390: chữ dị ứng gộp các loại hạt, tem bỏ phần trong ngoặc")
+@ca("v1403: chữ dị ứng gộp các loại hạt, tem bỏ phần trong ngoặc")
 def _chu():
 	la("web", A.chu_di_ung(["gluten", "sua", "hanh_nhan"], C.VET), "Gluten (lúa mì, lúa mạch, yến mạch), Sữa, Hạnh nhân. Có thể lẫn vết: Trứng, Đậu phộng, Đậu nành, Mè (vừng), các loại hạt")
 	la("tem", A.chu_di_ung(["gluten", "ho_tran"], ["me"], ngan=True), "Gluten, Hồ trăn. Có thể lẫn vết: Mè")
 	la("hai loại hạt thì vẫn kể tên", A.chu_di_ung([], ["hanh_nhan", "hat_phi"]), "Có thể lẫn vết: Hạnh nhân, Hạt phỉ")
 
 
-@ca("v1390: trang khách: không mất lời dặn Marketing đã viết, bảo quản luôn khớp tem")
+@ca("v1403: trang khách: không mất lời dặn Marketing đã viết, bảo quản luôn khớp tem")
 def _web():
 	from vagabond.banh_web import chu_an_toan as W
 	at = {"di_ung": "Trứng, Sữa. " + A.CAU_RUOU, "bao_quan": "Câu chuẩn.", "chuan": 1}

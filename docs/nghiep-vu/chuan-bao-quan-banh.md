@@ -1,4 +1,4 @@
-# Chuẩn chung bảo quản, hạn dùng, dị ứng của bánh (v1390, 02/01/2027)
+# Chuẩn chung bảo quản, hạn dùng, dị ứng của bánh (v1403, 02/01/2027)
 
 Nguồn số của `vagabond/chuan_bao_quan.py`. Đây là mức thận trọng suy từ tài liệu chung, CHƯA phải kết quả kiểm nghiệm vi sinh bánh của tiệm. Muốn kéo dài hạn nào thì phải kiểm nghiệm đúng món đó.
 
