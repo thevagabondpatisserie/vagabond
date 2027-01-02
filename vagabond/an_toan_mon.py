@@ -24,7 +24,6 @@ Phần đầu tệp là phép THUẦN (không chạm Frappe), phần sau đọc 
 """
 
 import json
-import re
 
 # ---------------------------------------------------------------- danh mục
 
@@ -399,21 +398,22 @@ HAT_CAY = ("hanh_nhan", "hat_phi", "oc_cho", "hat_dieu", "ho_tran", "mac_ca", "h
 
 
 def chu_di_ung(co, vet, en=False, vet_khac="", ngan=False):
-	"""Dòng dị ứng in tem, trang web, báo giá. THUẦN. vet_khac: chữ Khác Bếp gõ. ngan: bỏ phần trong ngoặc cho vừa tem."""
+	"""Dòng dị ứng in tem, trang web, báo giá. THUẦN. vet_khac: chữ Khác Bếp gõ. ngan: bỏ chú giải trong
+	ngoặc của TÊN NHÓM cho vừa tem; chữ Khác giữ nguyên văn, vì ngoặc ở đó có thể là tên chất (#1506)."""
 	cot = 2 if en else 1
+	ten = lambda m: _chu(DI_UNG, m, cot).split(" (")[0] if ngan else _chu(DI_UNG, m, cot)
 	co = [m for m in MA_DI_UNG if m in (co or [])]
 	vet = [m for m in MA_DI_UNG if m in (vet or []) and m not in co]
 	# Bếp dùng nhiều loại hạt thì nói gộp một câu, không kể tên từng loại.
 	hat = [m for m in vet if m in HAT_CAY]
 	gop = len(hat) > 2
-	ten_vet = [_chu(DI_UNG, m, cot) for m in vet if not (gop and m in hat)] + ([("tree nuts" if en else "các loại hạt")] if gop else []) + ([vet_khac] if vet_khac else [])
+	ten_vet = [ten(m) for m in vet if not (gop and m in hat)] + ([("tree nuts" if en else "các loại hạt")] if gop else []) + ([vet_khac] if vet_khac else [])
 	phan = []
 	if co:
-		phan.append(", ".join(_chu(DI_UNG, m, cot) for m in co))
+		phan.append(", ".join(ten(m) for m in co))
 	if ten_vet:
 		phan.append(("May contain traces of: " if en else "Có thể lẫn vết: ") + ", ".join(ten_vet))
-	chu = ". ".join(phan)
-	return re.sub(r" \([^)]*\)", "", chu) if ngan else chu
+	return ". ".join(phan)
 
 
 def vet_khac(tt):
