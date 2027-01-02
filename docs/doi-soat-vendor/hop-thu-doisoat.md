@@ -52,7 +52,8 @@ trên Mắt Bão và để máy chỉ nhận thư account@ có chữ ký.
 
 - Shinhan gửi báo cáo vào Gmail của tiệm; chuyển tiếp sang doisoat@ có ngày bị từ chối.
 - Sau mỗi lượt đọc doisoat@, máy đọc thư mục Tất cả thư của Gmail (cờ `\\All`), 45 ngày gần nhất,
-  chỉ tìm FROM các tên miền ở Người gửi tin cậy. Thư khác không tải về. Thư đối tác không có tệp
+  chỉ tìm FROM các tên miền ở Người gửi tin cậy. Câu tìm khớp cả tên hiển thị nên máy
+  lấy riêng dòng From trước; địa chỉ không thuộc đối tác thì không tải thân, không cất. Thư đối tác không có tệp
   hay bảng sao kê thì không cất.
 - Mốc đọc riêng (`vgb_ds_gmail`). Kiểm chữ ký, ARC, đọc tệp đi chung đường với doisoat@.
 - Cùng Message-ID, giờ gửi, tên miền mà bản kia đã xác thực xong thì bỏ qua.
