@@ -199,13 +199,28 @@ function nap() {
   /* Tối 02/01/2027 cả danh sách bị ghi 0 trong một phút: nút ghi 0 hàng loạt chỉ mời khi đã đếm, kê tên món, không gồm bánh mùa. */
   a = nap(); a.db.dong[2].mua = 1; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];
   la('chưa đếm món nào: KHÔNG có nút ghi 0 hàng loạt', !!a.lop().querySelector('[data-het]'), false);
-  la('bánh mùa đứng nhóm riêng, sau bánh trong tủ', a.lop().querySelectorAll('.db-nhom').map(function (n) { return n.textContent; }), ['Bánh trong tủ 2 món', 'Bánh mùa 1 món, đếm cả ở kho và bếp']);
+  la('bánh mùa đứng nhóm riêng, sau bánh trong tủ', a.lop().querySelectorAll('.db-nhom').map(function (n) { return n.textContent; }), ['Bánh trong tủ 2 món', 'Bánh mùa 1 món, gồm kho và bếp, không tính quầy']);
   await a.bam(a.mon('BA2').querySelector('[data-hetmon]'));
   la('nút Hết: một chạm ghi 0 đủ mọi ngày làm, đúng một món, không hỏi', [a.ghi(), a.hoi.length, /Thiếu 7/.test(a.kq('BA2'))], [[[{ ma: 'BA2', so: { dem_d1: 0, dem_sx: 0 } }]], 0, true]);
   la('tiến độ đếm', /1\D+3/.test(a.lop().querySelector('#db-tien').textContent), true);
   await a.bam(a.lop().querySelector('[data-het]'));
   la('ghi 0 hàng loạt: kê tên món, KHÔNG gồm bánh mùa', [a.ghi(), /- Bánh A/.test(a.hoi[0]), /Bánh B/.test(a.hoi[0]), a.kq('BA3')], [[[{ ma: 'BA1', so: { dem_sx: 0 } }]], true, false, '']);
   la('chỉ còn bánh mùa: hết nút ghi 0 hàng loạt', !!a.lop().querySelector('[data-het]'), false);
+  /* Codex #1516: số 0 của nút Hết, nút ghi 0 hàng loạt không được mất khi lưu hỏng. */
+  var oSo = function (ma) { return a.mon(ma).querySelectorAll('[data-o]').map(function (n) { return n.value; }); };
+  a = nap(); await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.hong = 'Mất mạng giả';
+  await a.bam(a.mon('BA2').querySelector('[data-hetmon]'));
+  la('Hết mà mất mạng: ô còn 0, có câu báo, có nút Lưu', [oSo('BA2'), /Mất mạng giả/.test(a.kq('BA2')), !!a.lop().querySelector('[data-luuhet]')], [['0', '0'], true, true]);
+  a.dongY = false; await a.bam(a.lop().querySelector('[data-dong]'));
+  la('đóng lúc số 0 chưa lưu thì hỏi', [a.hoi.length, !!a.lop()], [1, true]);
+  a.hong = ''; a.goi = []; a.dongY = true; await a.bam(a.lop().querySelector('[data-luuhet]'));
+  la('bấm Lưu thì số 0 vào sổ', [a.ghi(), !!a.lop().querySelector('[data-luuhet]')], [[[{ ma: 'BA2', so: { dem_d1: '0', dem_sx: '0' } }]], false]);
+  a.hong = 'Mất mạng giả'; await a.bam(a.lop().querySelector('[data-het]'));
+  la('ghi 0 hàng loạt mà mất mạng: mọi ô còn 0, còn nút Lưu', [oSo('BA1'), oSo('BA3'), a.lop().querySelector('[data-luuhet]').textContent], [['0'], ['0'], 'Lưu 2 món']);
+  a = nap(); a.db.dong[2].mua = 1; await a.g.DEM_BANH.mo('SALES', '2026-12-29', 'BA3'); await nghi();
+  la('mở riêng một bánh mùa: vẫn dặn đếm ở đâu', /Đếm cả ở kho và bếp, không tính bánh ở quầy/.test(a.mon('BA3').textContent), true);
+  await a.bam(a.lop().querySelector('[data-ke]'));
+  la('bánh trong tủ thì không có lời dặn đó', /kho và bếp/.test(a.lop().querySelector('#db-ds').textContent), false);
   a = nap(); a.lech = { BA1: 1 }; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
   await a.roi(a.go('BA3', 'dem_sx', '2')); a.goi = [];
   await a.bam(a.lop().querySelector('[data-het]'));

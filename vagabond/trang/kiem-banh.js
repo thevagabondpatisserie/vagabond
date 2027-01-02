@@ -2368,7 +2368,7 @@ window.DEM_BANH = (function () {
 	}
 	function veMon(x) {
 		return '<div class="db-mon' + (x.ket ? " dadem" : "") + '" data-mon="' + h(x.ma) + '"><div class="db-hang">' + (x.hinh ? '<img src="' + h(x.hinh) + '" loading="lazy" alt="">' : "<i></i>")
-			+ '<div class="db-ten"><b>' + h(x.ten) + "</b>" + (x.size ? "<span>" + h(x.size) + "</span>" : "") + "</div>"
+			+ '<div class="db-ten"><b>' + h(x.ten) + "</b>" + (x.size ? "<span>" + h(x.size) + "</span>" : "") + (x.mua && (MOT || !x.co) ? "<span>Đếm cả ở kho và bếp, không tính bánh ở quầy</span>" : "") + "</div>"
 			+ '<div class="db-o' + (x.lo.length > 1 ? " nhieu" : "") + '">' + x.lo.map(function (l) { return veO(x, l); }).join("") + "</div>" + (DL.sua ? '<button type="button" class="db-hetmon" data-hetmon aria-label="' + h("Hết " + x.ten + " " + x.size + ", ghi 0") + '">Hết</button>' : "") + '</div><div class="db-kq" aria-live="polite">' + chuKet(x) + "</div></div>";
 	}
 	function khongDau(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"); }
@@ -2439,7 +2439,7 @@ window.DEM_BANH = (function () {
 		var ds = dangXem(), chinh = ds.filter(function (x) { return x.co; }), phu = ds.filter(function (x) { return !x.co; }), o = el("db-ds");
 		if (MOT) { o.innerHTML = ds.map(veMon).join(""); return; }
 		var moPhu = !!TIM || !!(o.querySelector("details") || {}).open;
-		o.innerHTML = (chinh.length ? veNhom(chinh.filter(function (x) { return !x.mua; }), "Bánh trong tủ", "", "") + veNhom(chinh.filter(function (x) { return x.mua; }), "Bánh mùa", "đếm cả ở kho và bếp", " mua") : '<div class="db-rong">' + (DL.dong.length ? (LOC || TIM ? "Không có món nào khớp bộ lọc này." : "Hôm nay chưa món nào có số trong bảng.") : "Bảng của ngày này chưa có món nào. Thêm mã hoặc ghi đợt nhận trước rồi đếm.") + "</div>")
+		o.innerHTML = (chinh.length ? veNhom(chinh.filter(function (x) { return !x.mua; }), "Bánh trong tủ", "", "") + veNhom(chinh.filter(function (x) { return x.mua; }), "Bánh mùa", "gồm kho và bếp, không tính quầy", " mua") : '<div class="db-rong">' + (DL.dong.length ? (LOC || TIM ? "Không có món nào khớp bộ lọc này." : "Hôm nay chưa món nào có số trong bảng.") : "Bảng của ngày này chưa có món nào. Thêm mã hoặc ghi đợt nhận trước rồi đếm.") + "</div>")
 			+ (phu.length ? "<details" + (moPhu ? " open" : "") + "><summary>Món không có số hôm nay (" + phu.length + ")</summary>" + phu.map(veMon).join("") + "</details>" : "");
 	}
 	/* Sau khi lưu: chỉ thay dòng kết quả, và ô nào không ai đang gõ. */
@@ -2465,11 +2465,16 @@ window.DEM_BANH = (function () {
 	function conTrong() { return phaiDem().filter(function (x) { return !x.ket && !GO[x.ma] && !DANG[x.ma]; }); }
 	/* Món ảnh khay có thấy mà người chưa ghi số thì không được ghi 0 hàng loạt. */
 	function conHet() { return conTrong().filter(function (x) { return !x.mua && !coKhay(x.ma); }); }
+	function dienO(x) {
+		var n = nutMon(x.ma);
+		if (n) Array.prototype.forEach.call(n.querySelectorAll("[data-o]"), function (i) { i.value = GO[x.ma][i.getAttribute("data-o")]; });
+	}
 	function luuMon(ds, het) {
 		var gui = [], giu = {};
 		ds.forEach(function (x) {
 			var so = het ? {} : soGo(x);
-			if (het) x.lo.forEach(function (l) { so[l.o] = 0; });
+			/* Số 0 cũng là số đang gõ cho tới khi máy chủ nhận: lưu hỏng thì ô còn 0, còn nút Lưu, đóng tấm còn hỏi. */
+			if (het) { GO[x.ma] = {}; x.lo.forEach(function (l) { so[l.o] = 0; GO[x.ma][l.o] = "0"; }); dienO(x); }
 			if (so === null) return;
 			gui.push({ ma: x.ma, so: so || null }); giu[x.ma] = JSON.stringify(GO[x.ma] || {}); DANG[x.ma] = 1; delete CHO[x.ma];
 		});
@@ -2806,7 +2811,7 @@ window.DEM_BANH = (function () {
 				if (window.confirm("Ghi 0 cho " + ds.length + " món này?\n" + ds.map(function (y) { return "- " + y.ten + (y.size ? " " + y.size : ""); }).join("\n") + "\n\nChỉ bấm OK khi đã nhìn tủ và không còn cái nào.")) luuMon(ds, 1);
 				return;
 			}
-			if (n.hasAttribute("data-hetmon") && x) { delete GO[x.ma]; delete MAY[x.ma]; delete KD[x.ma]; Array.prototype.forEach.call(m.querySelectorAll("[data-o]"), function (i) { i.value = "0"; }); return luuMon([x], 1); }
+			if (n.hasAttribute("data-hetmon") && x) return luuMon([x], 1);
 			if (!x || !x.ket) return;
 			if (n.hasAttribute("data-molydo")) { LDMO[x.ma] = !LDMO[x.ma]; capNhat(); return; }
 			if (n.hasAttribute("data-cho")) return xemCho(m, x);
