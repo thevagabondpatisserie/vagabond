@@ -32,12 +32,12 @@ def _():
 	with _quyen(), patch.object(H, "cd", lambda: c), patch.object(H, "gui_bat", lambda *x: 1), \
 			patch.object(H, "_gui_kenh", lambda *x: "kiem-" + frappe.generate_hash(length=10)):
 		la("chưa ai trả lời", loc(), ([], 0))
-		la("trợ lý gửi", H.gui_trong_khoa(a, "Dạ em chào", "Trợ lý", None, "k1416a")["ok"], 1)
-		la("vào lọc, đếm bằng danh sách", loc(), ([("Máy đã trả lời", "Madeleine: Dạ em chào")], 1))
+		la("trợ lý gửi", H.gui_trong_khoa(a, "Dạ xin chào", "Trợ lý", None, "k1416a")["ok"], 1)
+		la("vào lọc, đếm bằng danh sách", loc(), ([("Máy đã trả lời", "Madeleine: Dạ xin chào")], 1))
 		la("máy tự tải lại: còn dấu, báo app còn tin chưa xem", (H.mo(ht=a, xem=0)["chua_doc"], dau()), (1, 1))
 		H.mo(ht=b)
 		la("nhân viên mở từ kênh kia của khách: hết dấu", (dau(), loc()), (0, ([], 0)))
-		H.gui_trong_khoa(a, "Dạ em chào lần hai", "Trợ lý", None, "k1416b")
+		H.gui_trong_khoa(a, "Dạ còn bánh ạ", "Trợ lý", None, "k1416b")
 		frappe.db.set_value(H.DT_HT, a, {"cho_tra_loi": 1, "so_chua_doc": 1})
 		la("khách nhắn tiếp: về Chưa trả lời", loc(), ([], 0))
 		H.gui_trong_khoa(a, "Dạ còn ạ", "Sales", "Administrator", "k1416c")

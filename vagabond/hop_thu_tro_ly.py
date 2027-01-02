@@ -382,6 +382,11 @@ def ten_de_hoi(ten):
 	return ten if len(ten) <= 40 else ""
 
 
+LUAT_HOI_XUNG = ('gọi khách theo cách khách tự xưng (anh hoặc chị). Chưa rõ mà khách chỉ mới chào thì hỏi đúng câu "Dạ em đang nói chuyện với '  # khong-hien-chu: lời dặn AI
+	'anh hay chị%s ạ?". Khách đã hỏi việc cụ thể, hoặc đã được hỏi câu đó rồi, thì trả lời thẳng việc khách hỏi bằng câu không kèm cách gọi. '
+	'Không gọi "quý khách", không bao giờ ghép chữ anh với chữ chị bằng dấu gạch chéo.')
+
+
 def cach_goi(xung, ten=""):
 	"""Câu dặn trợ lý cách gọi khách (v757, anh Việt 09/12: xưng anh/chị, không gọi "mình")."""
 	if xung in ("anh", "chị"):
@@ -389,9 +394,7 @@ def cach_goi(xung, ten=""):
 	# v930 (anh Việt 21/12/2026): không bao giờ gọi khách là "anh/chị". 02/01/2027 20:28 anh Việt: trong chat phải xưng đúng
 	# anh, chị, không gọi "quý khách"; chưa rõ thì hỏi kèm tên khách.
 	ten = ten_de_hoi(ten)
-	return ('gọi khách theo cách khách tự xưng (anh hoặc chị). Chưa rõ mà khách chỉ mới chào thì hỏi đúng câu "Dạ em đang nói chuyện với '  # khong-hien-chu: lời dặn AI, không hiện cho khách
-		'anh hay chị%s ạ?". Khách đã hỏi việc cụ thể, hoặc đã được hỏi câu đó rồi, thì trả lời thẳng việc khách hỏi bằng câu không kèm cách gọi. '
-		'Không gọi "quý khách", không bao giờ ghép chữ anh với chữ chị bằng dấu gạch chéo.') % (" " + ten if ten else "")
+	return LUAT_HOI_XUNG % (" " + ten if ten else "")
 
 
 def _gui_cau_hen(ht, c, bay_gio):
