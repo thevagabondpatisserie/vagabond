@@ -141,13 +141,13 @@ DON = {"ma_don": "VGB-GIA-001", "khach": "Khách Giả", "nguoi_nhan": "Người
 @ca("v1421 THUẦN: link dán đổi đơn theo ĐÚNG điểm giao của đơn đó; điểm khác xong, điểm khác hỏng, không ra đơn nào thì không tự đổi")
 def _():
 	k0 = g.doc_chuyen(_v("IN PROCESS"))
-	viec = lambda diem, viec="", don=DON: (lambda r: (r[0]["viec"], bool(r[1])))(g.theo_don(dict(k0, diem=diem, viec=viec), don))  # noqa: E731
+	viec = lambda diem, viec="", het=False: (lambda r: (r[0]["viec"], bool(r[1])))(g.theo_don(dict(k0, diem=diem, viec=viec, het=het), DON))  # noqa: E731
 	cua, khac = "9 Đường Giả", "8 Đường Khác"
 	la("một điểm", [viec([_diem(cua, x)], y) for x, y in (("", ""), ("xong", "xong"), ("hong", "hong"), ("", "huy"))], [("", True), ("xong", True), ("hong", True), ("huy", True)])
 	la("link của khách khác: giữ việc để nhắc, không tự đổi", [viec([_diem(khac, x)], x) for x in ("xong", "hong")] + [viec([_diem(khac)], "huy"), viec([], "xong")], [("xong", False), ("hong", False), ("huy", False), ("xong", False)])
 	la("nhiều điểm: điểm của đơn xong là xong, chưa xong thì chờ", [viec([_diem(cua, a), _diem(khac, b)]) for a, b in (("xong", ""), ("", "xong"))], [("xong", True), ("", True)])
-	la("nhiều điểm, có điểm hỏng", [viec([_diem(cua, a), _diem(khac, b)], "hong") for a, b in (("xong", "hong"), ("hong", "xong"), ("", "hong"))], [("xong", True), ("hong", True), ("hong", False)])
-	la("mang bánh về mà không rõ điểm nào: không phải đã giao", [viec([_diem(cua, "xong")], "hong"), viec([_diem(cua, "xong"), _diem(khac, "xong")], "hong")], [("hong", True), ("hong", False)])
+	la("nhiều điểm, có điểm hỏng", [viec([_diem(cua, a), _diem(khac, b)], "hong") for a, b in (("xong", "hong"), ("hong", "xong"), ("", "hong"))], [("xong", True), ("hong", True), ("", False)])
+	la("mang bánh về mà không rõ điểm nào: không phải đã giao", [viec([_diem(cua, "xong")], "hong"), viec([_diem(cua, "xong"), _diem(khac, "xong")], "hong"), viec([_diem(cua, "xong"), _diem(khac, "xong")], "hong", het=True)], [("hong", True), ("", False), ("hong", False)])
 	la("huỷ sau khi điểm của đơn đã xong", viec([_diem(cua, "xong"), _diem(khac)], "huy"), ("xong", True))
 	la("hai điểm cùng nơi phải cùng xong", viec([_diem(cua, "xong"), _diem(cua)]), ("", True))
 	la("số khách hơn địa chỉ", viec([_diem(khac, "xong", sdt="+84900000009"), _diem(cua)]), ("xong", True))
@@ -191,3 +191,27 @@ def _():
 		la("đơn kia đi chung cuốc thì không phải dán nhầm", lam("xong", ten="Khách Hai"), "xong")
 	finally:
 		pickup.ds, cn._don_trong_ngay = cu
+
+
+@ca("v1421: điểm khác hỏng mà xe còn chạy thì vẫn hỏi tiếp, điểm của đơn này giao xong sau đó vẫn tự đổi được (Codex #1520)")
+def _():
+	def v(tt, cua):
+		x = _v(tt, giao=("FAILED", cua))
+		x["path"][1]["address"], x["path"][2]["address"] = "8 Đường Khác", "9 Đường Giả"
+		return g.doc_chuyen(x)
+
+	vd, luc = {"kenh": "GreenSM", "cuoc_ngoai": "CX", "tracking_url": "G1"}, dt.datetime(2027, 1, 1, 9, 5, 30)
+	k = g.theo_don(v("IN PROCESS", "ARRIVING"), DON)[0]
+	sau = dict(vd, tai_xe=g.o_luu(k, vd, luc), tai_xe_luc=luc)
+	la("còn hỏi, còn dấu xe chạy", (k["viec"], g.den_luot(sau, luc + dt.timedelta(minutes=1)), g.da_thay_chay(sau)), ("", True, True))
+	k, muc = g.theo_don(v("COMPLETED", "COMPLETED"), DON)
+	la("rồi giao xong", (k["viec"], bool(muc)), ("xong", True))
+	la("chuyến hết mà điểm này chưa xong: nhắc", [(a["viec"], b) for a, b in [g.theo_don(v("COMPLETED", "ARRIVING"), DON)]], [("hong", 0)])
+
+
+@ca("v1421: Be chỉ trả nơi giao chính, chưa có bảng điểm, thì vẫn nhận ra đơn; xe huỷ là biết (Codex #1520)")
+def _():
+	for bang in (None, {"proof": {"deliveries": []}}, {"proof": {"deliveries": [{"unix_delivered_at": None}]}}):
+		k, muc = g.theo_don(g.doc_chuyen_be(_be(tt="Đơn hàng đã hủy", order_proof=bang)), DON)
+		la("nhận ra, đã huỷ", (k["viec"], muc >= 3), ("huy", True))
+	la("một cách lấy điểm giao cho cả hai nơi đọc", [x["dia_chi"] for x in g.doc_chuyen_be(_be(order_proof=None))["diem"]], [x["dia_chi"] for x in lc.doc_chuyen_be(_be(order_proof=None))["diem_giao"]])

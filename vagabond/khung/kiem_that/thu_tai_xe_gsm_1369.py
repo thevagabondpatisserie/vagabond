@@ -133,7 +133,10 @@ def _link_dan():
 		khoa = don("K", "19 Đường Thử", da_doi_soat=1, cuoc_da_ghi=1, cuoc_tong=30000, phi_giao=30000)
 		quay = don("M", "20 Đường Thử", diem_pickup=van_don.pickup.ds()[0]["ma"])
 		noi_quay = van_don.pickup.ds()[0]["dia_chi"]
-		ds = [dung_, muon, lech, hong, e1, e2, nha, be, khoa, quay]
+		p = {"cuoc_ngoai": "CXGIA1421P", "tracking_url": "https://tracking.greensm.com/GiaLP", "booking_id": "GIA1421P"}
+		p1, p2 = don("P1", "21 Đường Thử", **p), don("P2", "22 Đường Thử", **p)
+		ds = [dung_, muon, lech, hong, e1, e2, nha, be, khoa, quay, p1, p2]
+		dat("P", "IN PROCESS", ("21 Đường Thử", "ARRIVING", ""), ("22 Đường Thử", "CREATED", ""))
 		dat("A", "IN PROCESS", ("11 Đường Thử", "ARRIVING", ""))
 		dat("B", "COMPLETED", ("12 Đường Thử", "COMPLETED", ""))
 		dat("C", "IN PROCESS", ("99 Đường Khác", "ARRIVING", ""))
@@ -145,16 +148,17 @@ def _link_dan():
 		diem_be = {"address": "18 Đường Thử", "phone_no": "+84900000942", "unix_delivered_at": None}
 		link["GiaLH123"] = {"order": {"engagement_id": 1000000001, "status_text": "Tài xế đang giao hàng"}, "order_proof": {"proof": {"deliveries": [diem_be]}}}
 		tt = lambda *o: [_o(x, "trang_thai")[0] for x in o]  # noqa: E731
-		la("lượt đầu: hỏi đủ, không đơn nào tự đổi, kể cả link dán lúc xe đã giao", (tai_xe_gsm.quet(ds), tt(*ds), loi), (10, ["Đang giao"] * 10, []))
+		la("lượt đầu: hỏi đủ, không đơn nào tự đổi, kể cả link dán lúc xe đã giao", (tai_xe_gsm.quet(ds), tt(*ds), loi), (12, ["Đang giao"] * 12, []))
 		dat("A", "COMPLETED", ("11 Đường Thử", "COMPLETED", ""))
 		dat("C", "COMPLETED", ("99 Đường Khác", "COMPLETED", ""))
 		dat("D", "COMPLETED", ("14 Đường Thử", "FAILED", ""))
 		dat("E", "IN PROCESS", ("15 Đường Thử", "COMPLETED", ""), ("16 Đường Thử", "ARRIVING", ""))
+		dat("P", "IN PROCESS", ("21 Đường Thử", "FAILED", ""), ("22 Đường Thử", "ARRIVING", ""))
 		dat("F", "COMPLETED", ("17 Đường Thử", "COMPLETED", "Khách Hai"))
 		dat("K", "CANCELLED", ("19 Đường Thử", "CREATED", ""))
 		dat("M", "COMPLETED", (noi_quay, "COMPLETED", ""))
 		diem_be["unix_delivered_at"] = int((now_datetime() - datetime.datetime(1970, 1, 1)).total_seconds()) - 7 * 3600 - 60
-		la("lượt hai: link đã kết thúc từ đầu thì thôi hỏi", (tai_xe_gsm.quet(ds), loi), (9, []))
+		la("lượt hai: link đã kết thúc từ đầu thì thôi hỏi", (tai_xe_gsm.quet(ds), loi), (11, []))
 		la("đúng đơn, đã thấy chạy: Đã giao", tt(dung_, be), ["Đã giao"] * 2)
 		la("vừa dán mà xe đã giao, link khách khác, nhầm trong một toà nhà: chờ người bấm", tt(muon, lech, nha), ["Đang giao"] * 3)
 		la("vẫn có lời nhắc", [tai_xe_gsm.o_xem(frappe.get_doc("Van Don", x))["viec"] for x in (muon, lech, nha)], ["xong"] * 3)
@@ -162,11 +166,14 @@ def _link_dan():
 		la("nối hai điểm: điểm xong trước thì đơn đó xong trước", tt(e1, e2), ["Đã giao", "Đang giao"])
 		la("chở ra quầy", tt(quay), [van_don.pickup.TRANG_THAI])
 		la("huỷ mà cước đã đối soát: không đụng", _o(khoa, "trang_thai", "phi_giao", "cuoc_ngoai"), ["Đang giao", 30000, "CXGIA1421K"])
+		la("điểm khác hỏng: đơn còn lại chờ tiếp", tt(p1, p2), ["Không giao được", "Đang giao"])
+		dat("P", "COMPLETED", ("21 Đường Thử", "FAILED", ""), ("22 Đường Thử", "COMPLETED", ""))
 		dat("E", "CANCELLED", ("15 Đường Thử", "COMPLETED", ""), ("16 Đường Thử", "CREATED", ""))
 		tai_xe_gsm.quet(ds)
 		la("huỷ nửa chừng: đơn chưa giao về Chờ giao, gỡ cuốc", _o(e2, "trang_thai", "booking_id", "tracking_url", "cuoc_ngoai", "phi_giao"), ["Chờ giao", "", "", "", ""])
 		la("cả cước dồn về đơn đã giao, không mất đồng nào", _o(e1, "trang_thai", "phi_giao"), ["Đã giao", 50000])
-		la("nhắn khách đúng lúc, không nhắn khi huỷ", sorted(tin), sorted([(dung_, "giao_xong"), (be, "giao_xong"), (e1, "giao_xong"), (quay, "san_sang")]))
-		la("báo Sales", (sorted(bao), loi), (sorted(["hong:" + hong, "huy:" + e2]), []))
+		la("rồi giao xong thì tự đổi", tt(p2), ["Đã giao"])
+		la("nhắn khách đúng lúc, không nhắn khi huỷ", sorted(tin), sorted([(dung_, "giao_xong"), (be, "giao_xong"), (e1, "giao_xong"), (p2, "giao_xong"), (quay, "san_sang")]))
+		la("báo Sales", (sorted(bao), loi), (sorted(["hong:" + hong, "hong:" + p1, "huy:" + e2]), []))
 	finally:
 		(link_chuyen._goi, tin_tu_dong.sau_van_don, van_don._bao_tai_xe_huy, tai_xe_gsm._ghi_loi, frappe.db.commit, van_don._chuong_sales) = cu

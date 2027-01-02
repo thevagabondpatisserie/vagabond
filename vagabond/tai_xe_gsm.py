@@ -49,9 +49,9 @@ def _luc(v):
 
 
 def doc_chuyen(v):
-	"""Chi tiết chuyến của GreenSM ra {viec, tt, ten, sdt, bien, xe, xong_luc, diem}. THUẦN. None khi không phải một chuyến.
+	"""Chi tiết chuyến của GreenSM ra {viec, tt, ten, sdt, bien, xe, xong_luc, diem, het}. THUẦN. None khi không phải một chuyến.
 
-	diem: từng điểm giao, {ten, sdt, dia_chi, ghi_chu, tt: "xong", "hong" hoặc rỗng, luc}.
+	diem: từng điểm giao, {ten, sdt, dia_chi, ghi_chu, tt: "xong", "hong" hoặc rỗng, luc}. het: hãng đã khép chuyến.
 	viec: "xong", "hong", "huy" hoặc rỗng (chuyến còn chạy, hay chưa đủ chắc để đổi vận đơn)."""
 	if not isinstance(v, dict) or not v.get("status"):
 		return None
@@ -65,7 +65,7 @@ def doc_chuyen(v):
 	ra = {"viec": "", "tt": "", "ten": _chu(tx.get("name"))[:80], "sdt": _so(tx.get("phone_number")), "bien": _chu(xe.get("license_plate"))[:20],
 		"xe": " ".join(x for x in (_chu(xe.get("model")), _chu(xe.get("vehicle_color_name")).lower()) if x)[:60], "xong_luc": None,
 		"diem": [{"ten": p.get("name"), "dia_chi": p.get("address"), "ghi_chu": p.get("address_note"), "luc": _luc(p.get("complete_time")),
-			"tt": {"COMPLETED": "xong", "FAILED": "hong"}.get(cua(p), "")} for p in giao]}
+			"tt": {"COMPLETED": "xong", "FAILED": "hong"}.get(cua(p), "")} for p in giao], "het": tt == "COMPLETED"}
 	if "CANCEL" in tt:
 		return dict(ra, viec="huy", tt="Chuyến đã huỷ")
 	if any(cua(p) == "FAILED" for p in giao) or any(loai(p) == "RETURN" for p in diem) or phu in ("RETURNING", "RETURNED", "FAILED"):
@@ -84,7 +84,7 @@ def doc_chuyen(v):
 
 def doc_chuyen_be(v):
 	"""Một chuyến Be (đọc từ link) thành đúng dạng doc_chuyen. THUẦN. None khi không đọc được."""
-	from vagabond.link_chuyen import be_huy
+	from vagabond.link_chuyen import be_huy, giao_be
 
 	don = v.get("order") if isinstance(v, dict) and isinstance(v.get("order"), dict) else {}
 	chu = _chu(don.get("status_text"))
@@ -99,7 +99,7 @@ def doc_chuyen_be(v):
 	ra = {"viec": "", "tt": chu[:60], "ten": _chu(tx.get("name"))[:60], "sdt": _so(tx.get("phone")), "bien": _chu(tx.get("vehicle_no"))[:20],
 		"xe": " ".join(x for x in (_chu(xe.get("brand")).capitalize(), _chu(xe.get("model")).capitalize()) if x)[:60], "xong_luc": None,
 		"diem": [{"ten": p.get("name"), "sdt": p.get("phone_no") or p.get("phone"), "dia_chi": p.get("address"), "luc": _luc(p.get("unix_delivered_at")),
-			"tt": "xong" if _luc(p.get("unix_delivered_at")) else ""} for p in giao]}
+			"tt": "xong" if _luc(p.get("unix_delivered_at")) else ""} for p in giao_be(v)], "het": bool(luc) and all(luc)}
 	if be_huy(v):
 		return dict(ra, viec="huy")
 	if bc.get("returned"):
@@ -132,8 +132,10 @@ def theo_don(k, don):
 		luc = [d["luc"] for d in cua if d["luc"]]
 		return dict(k, viec="xong", tt="Đã giao", xong_luc=max(luc) if luc else None), cao
 	if k["viec"] == "hong":
-		# Nhiều điểm mà điểm hỏng là của đơn khác, hay không rõ của ai: chỉ nhắc.
-		return k, cao if "hong" in tt or len(k["diem"]) == 1 else 0
+		if "hong" in tt or len(k["diem"]) == 1:
+			return k, cao
+		# Điểm hỏng là của đơn khác, hay không rõ của ai: xe còn chạy thì hỏi tiếp, chuyến đã khép thì nhắc.
+		return (k if k["het"] else dict(k, viec="", tt="Có điểm giao khác không giao được")), 0
 	return k, cao
 
 
