@@ -23,11 +23,11 @@ import hashlib
 import re
 import unicodedata
 
-from vagabond import hang_tang_don, kenh_sonneto as SO, pancake_tin_thuan as P, trich_tin
+from vagabond import form_qc_ten as FQ, hang_tang_don, kenh_sonneto as SO, pancake_tin_thuan as P, trich_tin
 from vagabond.so_don_erp_thuan import la_ma as la_so_don
 
-KENH = ("facebook", "instagram", SO.FB, SO.IG, "tiktok", "zalo", "zalo_cn", "zalo_rieng", "whatsapp")
-TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", SO.FB: "Facebook Sonneto", SO.IG: "Instagram Sonneto", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "zalo_rieng": "Zalo riêng", "whatsapp": "WhatsApp"}
+KENH = ("facebook", "instagram", SO.FB, SO.IG, "tiktok", "zalo", "zalo_cn", "zalo_rieng", "whatsapp", FQ.KENH)
+TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", SO.FB: "Facebook Sonneto", SO.IG: "Instagram Sonneto", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "zalo_rieng": "Zalo riêng", "whatsapp": "WhatsApp", FQ.KENH: FQ.TEN}
 
 # Cửa sổ được nhắn tính từ tin cuối của KHÁCH (giờ).
 # - Messenger, Instagram: 24 giờ (chuẩn của Meta). Ngoài 24 giờ phải có thẻ
@@ -36,9 +36,16 @@ TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", SO.FB: "Facebook S
 # - TikTok: 48 giờ, tối đa 10 tin liền nhau khi khách chưa trả lời (v979, qua Pancake).
 # - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
 #   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
+# - Form quảng cáo: không nhắn được, 30 ngày là hạn nằm ở Chưa trả lời để Sales gọi (v1406).
 # - Zalo cá nhân: Zalo không đặt hạn; 30 ngày để khách cũ không nằm mãi ở Chưa trả lời (v1066).
-CUA_SO_GIO = {"facebook": 24, "instagram": 24, SO.FB: 24, SO.IG: 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720, "zalo_rieng": 720}
-MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, SO.FB: 24, SO.IG: 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720, "zalo_rieng": 720}
+CUA_SO_GIO = {"facebook": 24, "instagram": 24, SO.FB: 24, SO.IG: 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720, "zalo_rieng": 720, FQ.KENH: 720}
+MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, SO.FB: 24, SO.IG: 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720, "zalo_rieng": 720, FQ.KENH: 720}
+
+
+def may_im(kenh):
+	"""THUẦN: kênh mà trợ lý không đọc, không soạn, máy không tự gửi gì: hai kênh Sonneto và Form quảng cáo. MỘT nơi trả lời."""
+	return SO.la(kenh) or kenh == FQ.KENH
+
 
 GIAI_DOAN = ("Mới hỏi", "Tư vấn", "Lên đơn", "Thanh toán", "Đã nhận")
 GIAI_THICH_GIAI_DOAN = {
@@ -1617,7 +1624,7 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-O_KET_NOI_BAT = ("bat", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "fbso_nhan", "fbso_gui", "igso_nhan", "igso_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "zcr_nhan", "zcr_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_BAT = ("bat", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "fbso_nhan", "fbso_gui", "igso_nhan", "igso_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "zcr_nhan", "zcr_gui", "wa_nhan", "wa_gui", FQ.O_BAT)
 # v1144: các ô chủ Zalo riêng tự khai được dù không phải quản trị.
 O_RIENG = ("zcr_nhan", "zcr_gui", "zcr_chu", "pc_zcr_trang", "pc_zcr_ma")
 O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma", "pc_zcn_ma", "pc_zcr_ma")

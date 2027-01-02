@@ -1811,3 +1811,5 @@ scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("v
 scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vagabond.doi_chieu_tin.quet_ngay")
 scheduler_events.setdefault("cron", {}).setdefault("25 6 * * *", []).append("vagabond.doi_chieu_tin.quet_tuan")
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.khach_bo_quen.quet")
+# v1406 (anh Việt 02/01/2027): khách điền form quảng cáo mà không nhắn tin thì vào thẳng Chưa trả lời của Madeleine.
+scheduler_events.setdefault("cron", {}).setdefault("3-58/5 * * * *", []).append("vagabond.form_quang_cao.quet")

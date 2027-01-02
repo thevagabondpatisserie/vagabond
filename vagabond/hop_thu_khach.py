@@ -40,7 +40,7 @@ VAI_XEM = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý c�
 VAI_CAI = ("Sales Manager", "System Manager", "Giám đốc")
 VAI_KET_NOI = ("System Manager",)
 O_KENH = {"facebook": ("fb_nhan", "fb_gui"), "instagram": ("ig_nhan", "ig_gui"), SO.FB: SO.O_KENH[SO.FB], SO.IG: SO.O_KENH[SO.IG],
-	"tiktok": ("tt_nhan", "tt_gui"), "zalo": ("zl_nhan", "zl_gui"), "zalo_cn": ("zcn_nhan", "zcn_gui"), P.RIENG: ("zcr_nhan", "zcr_gui"), "whatsapp": ("wa_nhan", "wa_gui")}
+	"tiktok": ("tt_nhan", "tt_gui"), "zalo": ("zl_nhan", "zl_gui"), "zalo_cn": ("zcn_nhan", "zcn_gui"), P.RIENG: ("zcr_nhan", "zcr_gui"), "whatsapp": ("wa_nhan", "wa_gui"), t.FQ.KENH: (t.FQ.O_BAT, "")}  # Form quảng cáo chỉ nhận
 TRANG_DS = 50
 TRANG_TIN = 60
 SU_KIEN = "vgb_hop_thu"
@@ -85,7 +85,7 @@ def nhan_bat(c, kenh):
 
 
 def gui_bat(c, kenh):
-	return bool(cint(c.get("bat"))) and bool(cint(c.get(O_KENH[kenh][1]))) and _du_chu(c, kenh)
+	return bool(O_KENH[kenh][1]) and bool(cint(c.get("bat"))) and bool(cint(c.get(O_KENH[kenh][1]))) and _du_chu(c, kenh)
 
 
 # ---------------------------------------------------------------- thời gian
@@ -250,7 +250,7 @@ def ghi_tin(tin, nguon="Meta"):
 	# v1082 nhóm Zalo: nhiều người chung một khung, nên số điện thoại, xưng hô không đoán từ tin và trợ lý không đọc, không soạn.
 	# v1144 chat riêng cũng vậy: trợ lý không đọc, không đoán gì từ chữ trong tin.
 	# Kênh Sonneto: vẫn nhận số điện thoại khách gõ, nhưng trợ lý (soạn cho The Vagabond) không đọc, không soạn.
-	tro_ly = not nhom and not SO.la(tin["kenh"])
+	tro_ly = not nhom and not t.may_im(tin["kenh"])
 	try:
 		d.insert(ignore_permissions=True)
 	except frappe.DuplicateEntryError:
@@ -564,8 +564,8 @@ def ma_tin_khach():
 
 
 def tro_ly_doc(ht):
-	"""Trợ lý được đọc hội thoại này không: chat riêng và chat Sonneto thì không. MỘT nơi trả lời."""
-	return chat_rieng.chu_cua(ht) is None and not SO.la(frappe.db.get_value(DT_HT, ht, "kenh"))
+	"""Trợ lý được đọc hội thoại này không: chat riêng, chat Sonneto, form quảng cáo thì không. MỘT nơi trả lời."""
+	return chat_rieng.chu_cua(ht) is None and not t.may_im(frappe.db.get_value(DT_HT, ht, "kenh"))
 
 
 def _bao_chuong(ht, luc):
@@ -787,6 +787,8 @@ def kiem_truoc_gui(h, chu, c, bay_gio):
 	if so:
 		return ("Tin có dãy số %s giống số tài khoản ngân hàng nên hệ thống không gửi. Gửi mã QR hoặc link "
 			"thanh toán của đơn thay cho số tài khoản." % so)
+	if h.kenh == t.FQ.KENH:
+		return "Khách điền form quảng cáo chưa nhắn tin nên không trả lời ở đây được. Gọi điện cho khách."
 	if not gui_bat(c, h.kenh):
 		return ("Kênh %s chưa bật trả lời từ hệ thống (đang chạy song song với Pancake). Trả lời trên Pancake, "
 			"hoặc nhờ quản trị hệ thống bật ở Cài đặt Madeleine." % t.TEN_KENH[h.kenh])
@@ -1291,7 +1293,7 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 		nk = json.loads(h.get("tl_trang_thai") or "{}")
 	except ValueError:
 		nk = {}
-	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, 0 if chat_rieng.la_rieng(h) or SO.la(h.kenh) else cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
+	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, 0 if chat_rieng.la_rieng(h) or t.may_im(h.kenh) else cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
 	goi_y_gop = gop_kenh.goi_y(h)
 	from vagabond import khach_cho
 
@@ -1710,7 +1712,7 @@ def cai_dat():
 		# v761: mục Form đặt bánh gửi khách (tiêu đề, lời dặn, hạn link, ô hiện hay ẩn).
 		"form_khach": _form_cai_dat(c),
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if cint(c.get(O_KENH[k][0])) else 0,
-			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH if k != P.RIENG and not SO.la(k)],
+			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH if k != P.RIENG and not t.may_im(k)],
 		"tro_ly_bat": cint(c.get("tro_ly_bat")),
 		"goi_y_bat": cint(c.get("goi_y_bat")), "tu_dien_bat": cint(c.get("tu_dien_bat")),
 		"che_do": ma_che_do,
@@ -1772,6 +1774,8 @@ def _ket_noi(c):
 	trả chữ của khoá. Chỉ quản trị hệ thống sửa được (như quyền ghi trang Desk)."""
 	from vagabond.lib import cfg
 
+	from vagabond import form_quang_cao
+
 	s = cfg()
 	# Kênh Zalo riêng chỉ quản trị và chủ số Zalo thấy phần khai; nội dung tin thì chỉ chủ (chat_rieng.py).
 	thay = _co(VAI_KET_NOI) or chat_rieng.la_chu(c)
@@ -1781,8 +1785,9 @@ def _ket_noi(c):
 		"bat": cint(c.get("bat")),
 		"pancake": [_nguon_pancake(c, k) for k in P.KENH if k != P.RIENG or thay],
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
-			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH
+			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if O_KENH[k][1] and cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH
 			if k != P.RIENG or thay],
+		"form_qc": form_quang_cao.tinh_trang(),
 		"so_dang_ky": 1 if c.get(SO.O_TRANG) and c.get(SO.O_IG) else 0,
 		"khoa": {
 			"meta_verify_token": 1 if _khoa_cd(c, "meta_verify_token") else 0,
@@ -1951,7 +1956,7 @@ def luu_cai_dat(du_lieu=None):
 		qt = [m for m in d["quan_trong"] if m in t.MA_QUAN_TRONG]
 		c.quan_trong = json.dumps(sorted(set(qt) | set(t.QUAN_TRONG_LUON)))
 	if d.get("tu_dong_kenh") is not None:
-		c.tu_dong_kenh = json.dumps([k for k in d["tu_dong_kenh"] if k in t.KENH and k != P.RIENG and not SO.la(k)])
+		c.tu_dong_kenh = json.dumps([k for k in d["tu_dong_kenh"] if k in t.KENH and k != P.RIENG and not t.may_im(k)])
 	for o in ("gio_tu", "gio_den"):
 		if d.get(o) is not None:
 			v = str(d[o]).strip()

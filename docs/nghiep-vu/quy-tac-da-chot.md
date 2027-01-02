@@ -1163,3 +1163,8 @@
 - Mức và luật lấy từ `docs/de-xuat-chinh-sach-hoa-hong-11-2026.md` (3.0 tới 3.3, 3.7, 3.8, 7.1). Một nguồn tính: `hoa_hong_may.py`.
 - Cách hiểu của người làm, sửa được: món bán kèm là mọi món trong đơn có bánh ổ trừ bánh ổ, bánh theo mùa, phí giao, hàng sỉ, tiệc; đơn nhận ở quầy nào cũng tính cho quầy; hàng của đơn bán trước 2027 trả lại sau không trừ theo luật mới.
 - Hàng trả (F2): kỳ chưa chốt thì tính lại phiếu; kỳ đã trả thì thu hoa hồng đã trả của đơn x tiền hoàn / tiền đơn, mỗi tờ trả một lần, không tính lại cả kỳ. Phần hoa hồng của từng đơn chia theo tiền trong tổng doanh thu của khoản đó. Số trên phiếu đứng yên từ lúc kế toán nhận, hàng trả sau lúc đó thu ở phiếu sau.
+
+## Khách điền form quảng cáo (anh Việt 02/01/2027, v1406)
+
+- Anh Việt chọn "Vào thẳng Madeleine": nằm chung Chưa trả lời, nhãn Form quảng cáo, có số để Sales bấm gọi. Khách đã có chat thì nối vào chat cũ.
+- Cách hiểu của người làm, sửa được: chat cũ hết giờ nhắn thì thành dòng gọi điện; khách điền xong nhắn luôn thì không dựng dòng thứ hai; trợ lý không đọc, máy không tự gửi gì cho khách form.

@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1406
+- Madeleine: khách điền form quảng cáo
+Mới: Madeleine: khách điền form trong quảng cáo Facebook mà chưa nhắn tin tự vào Chưa trả lời, có sẵn số để Sales bấm gọi. | Madeleine: khách điền form quảng cáo
+Việc Sales / Quầy: Thấy khách có nhãn Form quảng cáo thì bấm Gọi, gọi xong bấm Đã gọi khách. Khách chưa nghe máy thì bấm Nhắc gọi lại. | Madeleine: khách điền form quảng cáo
+
 ## v1395
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

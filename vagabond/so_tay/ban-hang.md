@@ -4225,6 +4225,25 @@ Từ khoá: sót khách, mất tin nhắn, quên trả lời, trả lời story,
 - Thấy dòng "Khách gửi tin Madeleine không đọc được nội dung" thì mở Facebook, Instagram hoặc Zalo để xem tin đó.
 - Chưa đọc lại được: bình luận dưới bài, tin Facebook xếp vào mục Spam, cuộc chat ở mục Yêu cầu đã im quá 30 ngày, tin khách sửa lại sau khi gửi.
 
+## Madeleine: khách điền form quảng cáo
+Từ khoá: lead form, mẫu quảng cáo, khách hàng tiềm năng, điền form, gọi khách, form hộp Tết
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach) | [[Gọi]], [[Đã gọi khách]], [[Nhắc gọi lại]] |
+| Quản trị hệ thống | Cài đặt trợ lý trả lời khách, mục Kết nối kênh | [[Lưu kết nối]] |
+
+1. Khách điền form trong quảng cáo Facebook mà không nhắn tin thì tự vào [[Chưa trả lời]] trong khoảng 10 phút, nhãn Form quảng cáo. Mở ra thấy đủ các ô khách đã điền.
+2. Bấm [[Gọi]] để gọi bằng điện thoại. Gọi xong bấm [[Đã gọi khách]], khách rời danh sách.
+3. Khách chưa nghe máy: bấm [[Nhắc gọi lại]], chọn giờ.
+4. Khách chốt thì bấm [[Lên đơn]] như khách chat.
+
+**Lưu ý**
+- Form không gửi được tin nhắn, chỉ gọi.
+- Khách đã có chat còn giờ nhắn và trùng số: phiếu form nằm ngay trong chat đó. Khách điền xong nhắn luôn thì chỉ có một dòng.
+- Chỉ lấy form của trang The Vagabond, trong 14 ngày gần nhất.
+- Kênh này mới có thì đang tắt. Quản trị hệ thống tạo lại mã Facebook có quyền đọc form, rồi bật Nhận ở dòng Form quảng cáo. Ngay dưới công tắc có dòng lần lấy khách gần nhất, bị lỗi thì ghi rõ thiếu gì.
+
 ## Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 Từ khoá: sót khách, trôi tin nhắn, tin tự gửi, Shipping address, Enter address, thẻ tự động, câu chào tự động, khách biến mất khỏi danh sách
 

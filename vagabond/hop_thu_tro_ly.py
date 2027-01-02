@@ -190,7 +190,7 @@ def soan(ht, ep=0):
 	if not cint(c.get("tro_ly_bat")):
 		return ""
 	h = frappe.db.get_value(hop_thu.DT_HT, ht, "*", as_dict=True)
-	if not h or not (cint(h.cho_tra_loi) or cint(ep)) or la_nhom(h.get("ma_khach_kenh")) or chat_rieng.la_rieng(h) or hop_thu.SO.la(h.kenh):
+	if not h or not (cint(h.cho_tra_loi) or cint(ep)) or la_nhom(h.get("ma_khach_kenh")) or chat_rieng.la_rieng(h) or hop_thu.t.may_im(h.kenh):
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
 		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["name", "chieu", "noi_dung", "luc"],

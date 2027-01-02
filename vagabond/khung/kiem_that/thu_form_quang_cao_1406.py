@@ -1,0 +1,118 @@
+# -*- coding: utf-8 -*-
+"""Bench v1406: khách điền form quảng cáo vào Madeleine, chạy thật trên MariaDB. Khách, số, form đều giả; Cài đặt đọc ghi ở bản riêng; không gọi
+Meta; don_trung chỉ xét hội thoại của ca. Không ghi sổ, không kho."""
+
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import add_to_date, get_datetime, now_datetime
+
+from vagabond import form_quang_cao as F, hop_thu_khach as H
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_gop_kenh_1060 import _ht, _khach, _quyen, _so
+
+
+def _x(so, phut, ma=None):
+	return {"ma": ma or "kt1406" + frappe.generate_hash(length=12), "luc_ms": _ms(phut), "ten": "Khách Kiểm Form", "sdt": so,
+		"chu": "Khách điền form quảng cáo:\nSố điện thoại: %s" % so}
+
+
+def _ms(phut):
+	from vagabond.doi_chieu_tin import _ms_site
+
+	return _ms_site(H, add_to_date(now_datetime(), minutes=-phut).replace(microsecond=0))
+
+
+def _rieng():
+	from contextlib import ExitStack
+
+	s = ExitStack()
+	s.enter_context(nen.singles_rieng(H.DT_CD))
+	for p in (patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None),
+			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(H, "_graph", side_effect=AssertionError("ca không được gọi Meta"))):
+		s.enter_context(p)
+	s.enter_context(_quyen())
+	for o in ("bat", F.O_BAT, "fb_nhan", "fb_gui", "tro_ly_bat", "goi_y_bat"):
+		frappe.db.set_single_value(H.DT_CD, o, 1, update_modified=False)
+	return s
+
+
+def _cua(so, kenh=F.KENH):
+	return frappe.get_all(H.DT_HT, filters={"sdt": so, "kenh": kenh}, fields=["name", "khach", "cho_tra_loi", "so_chua_doc", "khach_nhan_cuoi", "sales", "giai_doan",
+		"hua_nhan_lai", "goi_y_cho", "han_nhan"])
+
+
+@ca("1406 khách điền form: một dòng ở Chưa trả lời, bấm Đã gọi thì rời; đọc lại không ghi hai lần; đúng một hồ sơ trùng số thì nối")
+def _moi():
+	so, so2 = _so(), _so()
+	k = _khach(so2)
+	with _rieng():
+		x = _x(so, 30)
+		la("ghi, đọc lại", (F.ghi(x), F.ghi(x)), ("moi", ""))
+		la("điền form thứ hai", F.ghi(_x(so, 20)), "moi")
+		h = _cua(so)
+		la("một dòng, hai tin mới, trợ lý không đọc", (len(h), h[0].cho_tra_loi, h[0].so_chua_doc, h[0].goi_y_cho), (1, 1, 2, None))
+		dung("đúng giờ khách điền", abs((get_datetime(h[0].khach_nhan_cuoi) - add_to_date(now_datetime(), minutes=-20)).total_seconds()) < 90)
+		ht = h[0].name
+		la("danh sách Chưa trả lời, lọc đúng kênh", [r["name"] for r in H.danh_sach(tt="chua_tra_loi", kenh=F.KENH, so_ngay=0, tim=so)["ds"]], [ht])
+		m = H.mo(ht)
+		la("khung chat: không có ô gửi, đủ hai phiếu", (m["gui_bat"], len(m["tin"]), m["ht"]["sdt"]), (0, 2, so))
+		try:
+			H.gui_trong_khoa(ht, "Chào", "Sales", frappe.session.user, "kt" + frappe.generate_hash(length=8))
+			dung("gửi tin phải bị chặn", False)
+		except frappe.ValidationError as e:
+			dung("câu chặn bảo gọi điện", "Gọi điện" in str(e))
+		la("đã gọi, bấm hai lần", (F.da_goi(ht)["ok"], F.da_goi(ht)["ok"]), (1, 1))
+		h = _cua(so)[0]
+		la("rời Chưa trả lời, có người phụ trách", (h.cho_tra_loi, h.so_chua_doc, h.sales, h.giai_doan), (0, 0, frappe.session.user, "Tư vấn"))
+		la("một dòng ghi lại", frappe.db.count(H.DT_TIN, {"hoi_thoai": ht, "chieu": "Nội bộ"}), 1)
+		F.ghi(_x(so2, 15))
+		la("nối hồ sơ trùng số", _cua(so2)[0].khach, k)
+		try:
+			F.da_goi(_ht("facebook", _so(), 5))
+			dung("Đã gọi ở kênh khác phải bị chặn", False)
+		except frappe.ValidationError:
+			dung("Đã gọi ở kênh khác bị chặn", True)
+
+
+@ca("1406 khách đã có chat: điền xong nhắn luôn thì không thành dòng thứ hai, không dựng lại Chưa trả lời; chat còn giờ nhắn thì nối vào và báo; hết giờ thì thành dòng gọi")
+def _chat_cu():
+	a, b, c, d = _so(), _so(), _so(), _so()
+	with _rieng():
+		fa = _ht("facebook", a, 10, cho=0)
+		frappe.db.set_value(H.DT_TIN, {"hoi_thoai": fa}, "noi_dung", "Tôi đã điền mẫu. Số %s" % a)
+		frappe.db.set_value(H.DT_HT, fa, "so_chua_doc", 0)
+		la("đã nhắn", F.ghi(_x(a, 11)), "chat_cu")
+		la("không dựng lại", (frappe.db.get_value(H.DT_HT, fa, ["cho_tra_loi", "so_chua_doc"]), _cua(a)), ((0, 0), []))
+		fb = _ht("facebook", b, 600, cho=0)
+		moc = frappe.db.get_value(H.DT_HT, fb, "khach_nhan_cuoi")
+		la("chat còn giờ", F.ghi(_x(b, 20)), "chat_cu")
+		la("báo Sales, không dời giờ nhắn của Facebook", frappe.db.get_value(H.DT_HT, fb, ["cho_tra_loi", "khach_nhan_cuoi", "tin_cuoi"]), (1, moc, "Vừa điền form quảng cáo"))
+		dung("phiếu nằm trong khung chat", any("form quảng cáo" in (x["noi_dung"] or "") for x in H.mo(fb)["tin"]))
+		_ht("facebook", c, 3000, cho=0)
+		la("chat hết giờ nhắn", (F.ghi(_x(c, 20)), len(_cua(c))), ("moi", 1))
+		_ht("facebook_so", d, 30, cho=0)
+		la("chat Sonneto không đụng tới", (F.ghi(_x(d, 20)), len(_cua(d))), ("moi", 1))
+
+
+@ca("1406 khách điền form, lát sau mới nhắn: dòng form tự rời Chưa trả lời; khách chưa nhắn hay chỉ trùng số thì giữ")
+def _muon():
+	a, b = _so(), _so()
+	with _rieng():
+		for so in (a, b):
+			F.ghi(_x(so, 60))
+		for so, chu in ((a, "Mình vừa điền form, số %s" % a), (b, "Bánh còn không")):
+			f = _ht("facebook", so, 5)
+			frappe.db.set_value(H.DT_TIN, {"hoi_thoai": f}, "noi_dung", chu)
+		ten = [_cua(a)[0].name, _cua(b)[0].name]
+		that = frappe.get_all
+
+		def chi_cua_ca(dt, *v, **k):
+			fl = k.get("filters")
+			if dt == H.DT_HT and isinstance(fl, dict) and fl.get("kenh") == F.KENH and "cho_tra_loi" in fl:
+				k["filters"] = dict(fl, name=["in", ten])
+			return that(dt, *v, **k)
+		with patch.object(frappe, "get_all", chi_cua_ca):
+			la("một dòng rời", (F.don_trung(), F.don_trung()), (1, 0))
+		la("đúng dòng", (_cua(a)[0].cho_tra_loi, _cua(b)[0].cho_tra_loi), (0, 1))
