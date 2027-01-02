@@ -64,7 +64,7 @@ TEN_MIEN_GIA = ("example.com", "example.org", "example.net", "kiem.thu", "test",
 # tên miền doanh nghiệp (ketoan@..., admin@ngân hàng) không coi là dữ liệu cá nhân.
 MIEN_CA_NHAN = ("gmail.com", "yahoo.com", "yahoo.com.vn", "hotmail.com", "outlook.com", "icloud.com", "live.com")
 # Định danh công khai của chính công ty (in trên hoá đơn, trên trang web), không phải dữ liệu cá nhân.
-DINH_DANH_CONG_KHAI = ("0318561568", "0931224334")  # mã số thuế, hotline in trên web
+DINH_DANH_CONG_KHAI = ("0318561568", "0773122743", "0931224334")  # mã số thuế, hotline in trên web, hotline cũ bỏ 01/01/2027
 
 # C11. Khai ngay trên chỗ định nghĩa màn, trong chú thích:
 #   Màn mới: đã so với scrGanNhat, anh Việt chọn 24/12/2026

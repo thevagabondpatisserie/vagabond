@@ -35,12 +35,12 @@ def _so_don(an):
 
 def _mon(ten, con, **k):
 	return dict({"mua": "MUA", "ten_mua": "Mùa thử", "ma": "MA-" + ten, "ten": ten, "hinh": "", "con": con, "nhip": 5.0, "thua": 0, "ngay_con": 5,
-		"den_ngay": "2026-12-24", "dem_cu": "", "cho_chot": 0, "tren_web": 1}, **k)
+		"den_ngay": "2026-12-24", "dem_cu": "", "lech_han": 0, "tren_web": 1}, **k)
 
 
-@ca("v1229 bốn luật bánh mùa: số chưa chắc thì chỉ báo đếm lại hay chờ nhận số, không báo thừa; lệch và đếm cũ gom một việc cho cả mùa")
+@ca("v1229 bốn luật bánh mùa: số chưa chắc thì chỉ báo đếm lại, không báo thừa; lệch hẳn và đếm cũ gom một việc cho cả mùa")
 def _luat():
-	nd = pt.nhan_dinh_mua([_mon("A", 80, thua=55), _mon("B", 80, thua=55, dem_cu="đã 3 ngày chưa đếm lại"), _mon("C", 80, thua=55, cho_chot=1, dem_cu="x"),
+	nd = pt.nhan_dinh_mua([_mon("A", 80, thua=55), _mon("B", 80, thua=55, dem_cu="đã 3 ngày chưa đếm lại"), _mon("C", 80, lech_han=1),
 		_mon("D", 30, tren_web=0), _mon("E", 9, tren_web=0), _mon("F", 20), _mon("G", 7, dem_cu="chưa đếm lần nào")])
 	la("đúng các luật", sorted((x["luat"], x["doi"]["ma"]) for x in nd), [("mua_dem_cu", "MUA"), ("mua_lech", "MUA"), ("mua_thua", "MA-A"), ("mua_web_dong", "MA-D")])
 	cu = [x for x in nd if x["luat"] == "mua_dem_cu"][0]
@@ -53,9 +53,9 @@ def _luat():
 
 @ca("v1229 nhắc trước khi xin làm gấp: chỉ món đang xin; món đếm mới, khớp, không thừa thì im")
 def _xin():
-	ds = [_mon("A", 40, thua=30), _mon("B", 3), _mon("C", 9, dem_cu="chưa đếm lần nào"), _mon("D", 9, cho_chot=1), _mon("E", 90, thua=80)]
+	ds = [_mon("A", 40, thua=30), _mon("B", 3), _mon("C", 9, dem_cu="chưa đếm lần nào"), _mon("D", 9, lech_han=1), _mon("E", 90, thua=80)]
 	kq = D.cau_truoc_xin(ds, ["MA-A", "MA-B", "MA-C", "MA-D", "LA"])
-	la("ba câu", [k.split(":")[0] for k in kq], ["A", "C", "D"])
+	la("hai câu", [k.split(":")[0] for k in kq], ["A", "C"])
 	dung(kq[0], "còn 40 cái" in kq[0] and "thừa 30" in kq[0])
 	la("không xin món mùa nào", D.cau_truoc_xin(ds, []), [])
 
@@ -63,7 +63,7 @@ def _xin():
 @ca("v1229 Marketing: hết hay web tắt thì ngưng, số chưa chắc thì chờ, đang thừa thì đẩy, sắp hết trong ngày thì ngưng")
 def _dang():
 	for ten, d, mong in (("hết", _mon("A", 0), "ngung"), ("web tắt dù thừa", _mon("A", 50, thua=40, tren_web=0), "ngung"), ("đếm cũ dù thừa", _mon("A", 50, thua=40, dem_cu="x"), "dem"),
-			("lệch", _mon("A", 50, cho_chot=1), "dem"), ("thừa", _mon("A", 50, thua=40), "day"), ("còn ít hơn một ngày bán", _mon("A", 4), "ngung"),
+			("thừa", _mon("A", 50, thua=40), "day"), ("còn ít hơn một ngày bán", _mon("A", 4), "ngung"),
 			("bán đều", _mon("A", 20), "ban"), ("chưa đủ ngày để biết nhịp", _mon("A", 4, nhip=None), "ban")):
 		la(ten, D.nen_dang(d), mong)
 
@@ -76,6 +76,25 @@ def _chia():
 	la("đủ ba việc thì sang quản lý", [x["nguoi"] for x in T.chia(v(2), ["a"], ["q"], {"a": 2})], ["a", "q"])
 	la("số lệch", [(x["nguoi"], x["vi"]) for x in T.chia(v(1, "mua_lech"), ["a"], ["q"], {})], [("q", "việc của quản lý")])
 	la("không ai cả", [x["nguoi"] for x in T.chia(v(1), [], [], {})], [""])
+
+
+@ca("v1330 quản lý Sales là người quản phòng Sales, không phải ai có vai quản lý Sales trên app")
+def _quan_ly():
+	bp = {"an": "Marketing - X", "ke": "Kế toán - X", "ban": "Sales - X", "truong": "Sales - X", "khong": ""}
+	vai = sorted(bp)
+	la("người của phòng Sales đang quản phòng này", T.quan_ly_that(vai, bp, {"ke", "truong"}), ["truong"])
+	la("chưa khai ai quản thì người có vai trong phòng", T.quan_ly_that(vai, bp, set()), ["ban", "truong"])
+	la("phòng chưa có ai thì người quản từ bộ phận khác", T.quan_ly_that(["an", "ke"], bp, {"ke"}), ["ke"])
+	la("không ai thì để trống, không giao đại", T.quan_ly_that(["an", "khong"], bp, {"la"}), [])
+	from vagabond import cham_cong as cc, ho_so_nhan_su as hs
+	cd = {"bo_phan": {"Sales - X": {"phu_trach": ["ke"]}}, "diem": [], "quyen": {"truong": {"bang_cong": 1, "bo_phan": ["Sales - X"]}}}
+	vai_that = {"Sales Manager": set(vai) | {"gd"}, "Sales User": {"ban", "truong", "nv"}}
+	with um.patch.object(S, "_theo_vai", lambda v: set().union(*[vai_that.get(x, {"gd"} if x != "Sales User" else set()) for x in v])), um.patch.object(cc, "_cd", lambda: cd), \
+			um.patch.object(hs, "bo_phan_cua_tk", lambda u: bp.get(u, "")), um.patch.object(S, "_dang_ca", lambda b: ["nv", "ban", "truong"]):
+		la("Sales có vai mà không quản phòng vẫn nhận việc như thường", S.nguoi(_t("11:00")), (["nv", "ban"], ["truong"]))
+		cd = {"bo_phan": {}, "diem": [], "quyen": {"an": {"bang_cong": 1, "bo_phan": ["Sales - X"]}}}
+		bp = {"an": "Marketing - X", "ke": "Kế toán - X"}
+		la("chỉ khai ở Quyền nhân sự, người quản ở bộ phận khác, phòng Sales chưa ai có vai", S._quan_ly_sales({"gd"}), ["an"])
 
 
 @ca("v1229 nhắc một lần rồi chuyển quản lý một lần; người đã ra ca thì chuyển luôn; ngoài giờ không nhắn")
@@ -99,7 +118,7 @@ def _dong():
 	thieu = T.nam_dong({"don": {"tong": 0, "gan": 0, "tra": 0, "thieu": ["Web", "Sỉ"]}})[2]
 	la("nguồn đơn đọc hỏng thì nói thiếu, không ghi số 0 như số đủ", (thieu["chu"], thieu["mau"]), ("Chưa đọc đủ, thiếu đơn Web, Sỉ. Mới thấy 0 đơn, 0 chưa phân công, 0 chưa trả tiền", "x"))
 	with um.patch.object(vagabond, "so_don", _so_don(an=[{"nguon": "web", "ly_do": "chưa đọc được"}]), create=True), um.patch.object(S, "nowdate", lambda: str(NAY)):
-		la("đọc đúng nguồn thiếu từ màn Đơn hàng", S.don_hom_nay(), {"thieu": ["Web"], "tong": 1, "gan": 1, "tra": 0})
+		la("đọc đúng nguồn thiếu từ màn Đơn hàng Madeleine", S.don_hom_nay(), {"thieu": ["Web"], "tong": 1, "gan": 1, "tra": 0})
 	with um.patch.object(vagabond, "so_don", _so_don(an=[]), create=True), um.patch.object(S, "nowdate", lambda: str(NAY)):
 		la("đủ nguồn", S.don_hom_nay()["thieu"], [])
 	la("số âm không kéo tổng xuống", "còn bán 9 cái" in T.nam_dong({"mua": [_mon("A", -5), _mon("C", 9)]})[0]["chu"], True)
@@ -107,7 +126,7 @@ def _dong():
 
 @ca("v1229 màn Phòng Sales: ô số, thanh bánh mùa, bảng cột; số chưa chắc không nói thừa, đọc hỏng không ghi 0, việc nào cũng có một cột")
 def _bang_man():
-	mua = [_mon("On", 20, da_ban=80), _mon("Thua", 50, thua=40, da_ban=50), _mon("Cu", 30, thua=20, da_ban=10, dem_cu="x"), _mon("Cho", 5, da_ban=5, cho_chot=1),
+	mua = [_mon("On", 20, da_ban=80), _mon("Thua", 50, thua=40, da_ban=50), _mon("Cu", 30, thua=20, da_ban=10, dem_cu="x"), _mon("Cho", 5, da_ban=5, dem_cu="lần đếm 01/01 chưa được tính"),
 		_mon("Am", -3, da_ban=9), _mon("Tat", 12, da_ban=0, tren_web=0), _mon("Het", 0, da_ban=0, tren_web=0)]
 	o = T.o_so({"mua": mua, "don": {"tong": 12, "gan": 0, "tra": 4}, "khach": 0})
 	la("bốn ô", [(x["so"], x["phu"], x["mau"]) for x in o], [(117, "2 món cần đếm lại", "y"), (40, "1 món", "r"), (12, "4 chưa trả tiền", "y"), (0, "Không ai chờ lâu", "g")])
@@ -115,7 +134,7 @@ def _bang_man():
 	la("hết mùa khác với hỏng", T.o_so({"mua": []})[0]["phu"], "Không có mùa nào")
 	la("thiếu nguồn đơn thì nói thiếu", T.o_so({"don": {"tong": 0, "gan": 0, "tra": 0, "thieu": ["Web"]}})[2]["phu"], "Thiếu đơn Web")
 	th = T.thanh_banh(mua)
-	la("món cần xử đứng trước", [(x["ten"], x["chip"]) for x in th], [("Am", "Bán quá 3"), ("Thua", "Có thể thừa 40"), ("Cu", "Cần đếm lại"), ("Cho", "Chờ nhận số"), ("Tat", "Web đang tắt"), ("On", "Ổn"), ("Het", "Đã hết")])
+	la("món cần xử đứng trước", [(x["ten"], x["chip"]) for x in th], [("Am", "Bán quá 3"), ("Thua", "Có thể thừa 40"), ("Cu", "Cần đếm lại"), ("Cho", "Cần đếm lại"), ("Tat", "Web đang tắt"), ("On", "Ổn"), ("Het", "Đã hết")])
 	la("ba đoạn của món thừa", [th[1][k] for k in ("p_ban", "p_con", "p_thua")], [50.0, 10.0, 40.0])
 	la("số chưa chắc không có đoạn thừa", (th[2]["thua"], th[2]["p_thua"], th[2]["ngo"]), (0, 0, 1))
 	la("chưa bán chưa còn thì không chia cho 0", (th[6]["p_ban"], th[6]["p_con"]), (0, 0))
@@ -158,11 +177,11 @@ def _chua_so():
 	la("ô số không báo xanh", [(x["so"], x["phu"], x["mau"]) for x in o[:2]], [(0, "1 món cần đếm lại", "y"), ("?", "Còn 1 món chưa đếm", "y")])
 	la("có món chắc rồi thì nói thêm món chưa đếm", [(x["so"], x["phu"], x["mau"]) for x in T.o_so({"mua": [pan, _mon("A", 9)]})[1:2]], [(0, "Còn 1 món chưa đếm", "y")])
 	la("tin tối cũng vậy", (T.nam_dong({"mua": [pan]})[1]["chu"], T.nam_dong({"mua": [pan]})[1]["mau"]), ("Chưa chắc, còn 1 món cần đếm", "y"))
-	th = T.thanh_banh([pan, dict(pan, ten="Cho", cho_chot=1)])
-	la("thanh sọc xám, không nói bán quá", [(x["ten"], x["chip"], x["p_ban"], x["p_con"], x["ngo"], x["chua_so"]) for x in th], [("Pan", "Cần đếm", 0, 100, 1, 1), ("Cho", "Chờ nhận số", 0, 100, 1, 1)])
+	th = T.thanh_banh([pan, dict(pan, ten="Cho", dem_cu="lần đếm 01/01 chưa được tính")])
+	la("thanh sọc xám, không nói bán quá", [(x["ten"], x["chip"], x["p_ban"], x["p_con"], x["ngo"], x["chua_so"]) for x in th], [("Pan", "Cần đếm", 0, 100, 1, 1), ("Cho", "Cần đếm", 0, 100, 1, 1)])
 	html = _ve({"che_do": T.HIEN, "o": o, "quyet": [], "chon": [], "thanh": th, "cot": T.cot_viec([], [])})
 	dung("màn ghi dấu hỏi và số đã bán", html.count(">?</div>") == 5 and "Đã bán 34" in html and "còn chưa rõ" in html)
-	la("Marketing khoan đăng, không phải hết bánh", (D.nen_dang(pan), D.nen_dang(dict(pan, cho_chot=1))), ("dem", "dem"))
+	la("Marketing khoan đăng, không phải hết bánh", D.nen_dang(pan), "dem")
 	la("xin bếp làm thêm thì nhắc", D.cau_truoc_xin([pan], ["MA-Pan"]), ["Pan: chưa đếm lần nào, chưa biết còn bao nhiêu"])
 	la("gom vào việc đếm lại", [x["luat"] for x in pt.nhan_dinh_mua([pan])], ["mua_dem_cu"])
 
@@ -183,7 +202,7 @@ def _cd():
 	la("mặc định", [T.lay(x)["che_do"] for x in (None, {}, "x", {"che_do": "la"}, {"che_do": "tat"})], ["hien"] * 4 + ["tat"])
 	from vagabond import cong_viec as cv
 	cu = {"dieu_hanh_sales": {"che_do": "giao", "tu": "2026-12-01 08:00:00"}}
-	loi, kq = cv.kiem_khoi({"cai_dat": {"chan_ra": 1}}, cu, {}, "2026-12-20")
+	loi, kq = cv.kiem_khoi({"cai_dat": {"chan_dem": 1}}, cu, {}, "2026-12-20")
 	la("còn nguyên công tắc", (loi, kq and kq.get("dieu_hanh_sales")), ("", cu["dieu_hanh_sales"]))
 
 
@@ -210,7 +229,7 @@ def _may():
 	la("ngoài giờ bán", _quet(T.GIAO, gio="21:10")[0], [])
 	la("9 giờ chưa Sales nào vào ca: chờ, không dồn cho quản lý", _quet(T.GIAO, gio="09:00", ca=())[0], [])
 	la("10 giờ vẫn không ai: quản lý nhận", {x[1] for x in _quet(T.GIAO, gio="10:00", ca=())[0]}, {"q"})
-	la("số lệch thì giao quản lý ngay từ sáng", _quet(T.GIAO, gio="09:00", viec=[_mon("C", 5, cho_chot=1)])[0], [("mua_lech", "q", 1)])
+	la("lệch hẳn đã xác nhận thì báo quản lý ngay từ sáng", _quet(T.GIAO, gio="09:00", viec=[_mon("C", 5, lech_han=1)])[0], [("mua_lech", "q", 1)])
 
 
 @ca("v1229 trần ba việc là trần cả ngày: xong ba việc rồi thì người đó không nhận việc thứ tư")
@@ -222,18 +241,17 @@ def _tran_ngay():
 
 @ca("v1229 việc chỉ tự đóng khi điều kiện thật sự hết, không phải khi nhận định bị một nhận định khác che")
 def _tu_dong():
-	khoa = {x["luat"]: x["khoa"] for x in pt.nhan_dinh_mua([_mon("D", 50, tren_web=0), _mon("E", 5, dem_cu="x"), _mon("F", 5, cho_chot=1)])}
+	khoa = {x["luat"]: x["khoa"] for x in pt.nhan_dinh_mua([_mon("D", 50, tren_web=0), _mon("E", 5, dem_cu="x"), _mon("F", 5, lech_han=1)])}
 	xong = lambda luat, *mon: T.vi_sao_xong(khoa[luat], list(mon), pt.CON_NHIEU)
 	la("web tắt, còn 50, số đếm vừa cũ: chưa xong", xong("mua_web_dong", _mon("D", 50, tren_web=0, dem_cu="đã 2 ngày")), "")
-	la("web tắt, vừa có số lệch: chưa xong", xong("mua_web_dong", _mon("D", 50, tren_web=0, cho_chot=1)), "")
 	la("còn ít nhưng số chưa chắc: chưa xong", xong("mua_web_dong", _mon("D", 2, tren_web=0, dem_cu="x")), "")
 	la("mở lại web", xong("mua_web_dong", _mon("D", 50, dem_cu="x")), "web đã mở lại")
 	la("gần hết, số chắc", xong("mua_web_dong", _mon("D", 2, tren_web=0)), "bánh gần hết")
 	la("món khác mở web không tính", xong("mua_web_dong", _mon("D", 50, tren_web=0), _mon("G", 50)), "")
-	la("đếm cũ bị số lệch che: chưa xong", xong("mua_dem_cu", _mon("E", 5, dem_cu="x", cho_chot=1)), "")
+	la("đếm cũ bị số lệch che: chưa xong", xong("mua_dem_cu", _mon("E", 5, dem_cu="x", lech_han=1)), "")
 	la("đếm lại hết", xong("mua_dem_cu", _mon("E", 5), _mon("F", 5)), "đã đếm lại")
-	la("còn một món lệch", xong("mua_lech", _mon("E", 5), _mon("F", 5, cho_chot=1)), "")
-	la("nhận hết", bool(xong("mua_lech", _mon("F", 5, dem_cu="x"))), True)
+	la("còn một món lệch", xong("mua_lech", _mon("E", 5), _mon("F", 5, lech_han=1)), "")
+	la("đếm lại hết lệch", bool(xong("mua_lech", _mon("F", 5, dem_cu="x"))), True)
 	la("mùa hết bán", [xong(x) for x in T.LUAT_TU_XONG], ["mùa đã hết bán", "mùa đã hết bán", "món không còn trong mùa đang bán"])
 
 
@@ -252,7 +270,7 @@ def _ca_sales():
 	for ten, bp, con in (("bộ phận khác", False, False), ("còn đồng nghiệp ở lại", True, True)):
 		with um.patch.object(ht, "_la_bp", lambda b, x: bp), um.patch.object(ht, "_con_nguoi", lambda b, moi_diem=False: con):
 			la(ten, [ht.NGUON[m](b, "") for m in ht.MA_SALES], [None] * 3)
-	dung("không khoá được việc nào", not set(ht.MA_SALES) & set(ht.KHOA_DUOC))
+	dung("cài mới không khoá việc nào", not set(ht.MA_SALES) & set(ht.MAC_KHOA))
 
 
 @ca("v1229 chuyển việc và công tắc: chỉ quản lý chuyển được, chỉ Giám đốc đổi được chế độ")

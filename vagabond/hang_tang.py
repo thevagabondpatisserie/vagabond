@@ -1934,7 +1934,7 @@ def _gan_chung_cu(dong):
 COT_XUAT = [
 	{"k": "posting_date", "nhan": "Ngày", "kieu": "ngay"},
 	{"k": "name", "nhan": "Mã đơn", "kieu": "chu"},
-	{"k": "custom_pancake_display_id", "nhan": "Mã Pancake", "kieu": "chu"},
+	{"k": "custom_pancake_display_id", "nhan": "Mã đơn", "kieu": "chu"},
 	{"k": "customer_name", "nhan": "Khách", "kieu": "chu"},
 	{"k": "ten_diem", "nhan": "Điểm bán", "kieu": "chu"},
 	{"k": "nhan_loai", "nhan": "Loại tặng", "kieu": "chu"},
@@ -2052,6 +2052,42 @@ def _da_tang_thang(nguoi, loc_doc=None):
 	except Exception:
 		return {"so": 0, "tien": 0.0}
 	return {"so": len(ds), "tien": sum(flt(r["grand_total"]) for r in ds)}
+
+
+def khi_doi_cach_tra(doc, method=None):
+	"""Hook on_update Hoá đơn bán: người đổi qua lại Hàng tặng ở Doanh số thì đơn trong sổ đơn ERP đổi theo (hang_tang_don.theo_hoa_don).
+	Không bao giờ chặn lưu hoá đơn. Riêng lỗi khoá thì ném tiếp: máy chủ đã lùi cả lượt, nuốt đi là báo đã lưu mà mất hoá đơn."""
+	from vagabond import cua_don
+
+	ma = chuoi(doc.get("custom_pancake_id")).upper()
+	if not cua_don.la_ma(ma) or cint(doc.docstatus) or cint(doc.get("vgb_pt_do_may")) or getattr(frappe.local, "vgb_dong_bo", False):
+		return
+	frappe.db.savepoint("tang_theo_hoa_don")
+	try:
+		_don_theo_hoa_don(ma, doc)
+	except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
+		raise
+	except Exception:
+		frappe.db.rollback(save_point="tang_theo_hoa_don")
+		frappe.log_error(title="Hàng tặng: đơn chưa đổi theo hoá đơn", message=frappe.get_traceback())
+
+
+def _don_theo_hoa_don(ma, doc):
+	import json
+
+	from vagabond import cua_don, hang_tang_don, hop_thu_don, van_don
+
+	o = cua_don.doc(ma)
+	if not o:
+		return
+	pt = chuoi(doc.get("vgb_pt_thanh_toan"))
+	doi = hang_tang_don.theo_hoa_don(o, doc, bool(pt and pt != PT_TANG and van_don._pt_thu_tien_mat(pt)))
+	if not doi:
+		return
+	cua_don.sua(ma, {"hang_tang": doi[0]})
+	for d in frappe.get_all(hop_thu_don.DT, filters={"don_pancake": ma, "trang_thai": "Đã lên đơn"}, fields=["name", "du_lieu"]):
+		p = json.loads(d.du_lieu or "{}") or {}
+		frappe.db.set_value(hop_thu_don.DT, d.name, "du_lieu", json.dumps(dict(p, **doi[1]), ensure_ascii=False))
 
 
 def _ghi_vet(si, viec):

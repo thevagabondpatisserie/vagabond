@@ -110,7 +110,7 @@ def _tao():
 			la("bảng chỉ gồm hai ảnh làm được", sorted(b), ["/files/to.jpg", "/files/trong.png"])
 			nho = {u: os.path.join(g, "public", v.lstrip("/")) for u, v in b.items()}
 			with Image.open(nho["/files/to.jpg"]) as i:
-				la("cạnh dài về 144, giữ tỉ lệ", i.size, (144, 108))
+				la("cạnh dài về 360, giữ tỉ lệ", i.size, (360, 270))
 			with Image.open(nho["/files/trong.png"]) as i:
 				dung("nền trong thành trắng", min(i.getpixel((5, 5))) > 250)
 			la("chạy lại không làm lại", an.tao_thieu()[0], 0)
@@ -124,6 +124,53 @@ def _tao():
 				la("ảnh gốc %s nguyên" % ten, f.read() == b0, True)
 		la("không sót tệp tạm", [t for t in os.listdir(os.path.join(tep, an.THU_MUC)) if t.endswith(".tam")], [])
 	dung("thu nhỏ ra nhẹ hẳn", len(an.thu_nho(_anh("PNG", (2000, 2000)))) < 5000 and Image.open(BytesIO(an.thu_nho(_anh("PNG", (50, 40))))).size == (50, 40))
+
+
+@ca("v1336 ảnh nhẹ trang khách: giữ nền trong, chỉ bày ảnh đã có bản, lỗi thì về ảnh gốc, chỉ dọn bản cũ quá hạn")
+def _khach():
+	from importlib.util import find_spec
+
+	from vagabond import anh_nho as an
+	if not find_spec("PIL"):
+		return  # CI thuần không có Pillow; máy làm việc và bench có.
+	from PIL import Image
+	with tempfile.TemporaryDirectory() as g:
+		tep = os.path.join(g, "public", "files")
+		os.makedirs(tep)
+		for ten, b in {"to.jpg": _anh("JPEG", (1600, 1200)), "trong.png": _anh("PNG", (900, 900), "RGBA", (0, 0, 0, 0)), "hong.jpg": b"x"}.items():
+			with open(os.path.join(tep, ten), "wb") as f:
+				f.write(b)
+		nho, loi = {}, []
+		kho = types.SimpleNamespace(get_value=nho.get, set_value=nho.__setitem__)
+		fr = types.SimpleNamespace(get_site_path=lambda *a: os.path.join(g, *a), cache=kho, get_traceback=lambda: "",
+			log_error=lambda *a, **k: loi.append(a))
+		ngoai = "https://content.pancake.vn/a.jpg"
+		with um.patch.object(an, "frappe", fr):
+			la("chưa trang nào hỏi: không làm, không dọn", an.tao_khach(), (0, 0, 0))
+			urls = ["/files/to.jpg", "/files/trong.png", "/files/hong.jpg", ngoai, "", None, "/files/to.jpg"]
+			la("lần đầu chưa có bản nhẹ: bảng rỗng", an.cho_khach(urls), {})
+			la("làm hai, bỏ ảnh hỏng", an.tao_khach(), (2, 1, 0))
+			b = an.cho_khach(urls)
+			la("bảng chỉ gồm ảnh đã có bản nhẹ", sorted(b), ["/files/to.jpg", "/files/trong.png"])
+			duong = {u: os.path.join(g, "public", v.lstrip("/")) for u, v in b.items()}
+			with Image.open(duong["/files/to.jpg"]) as i:
+				la("WebP cạnh 800", [i.format, i.size], ["WEBP", (800, 600)])
+			with Image.open(duong["/files/trong.png"]) as i:
+				la("nền trong còn trong, không thành miếng trắng", i.convert("RGBA").getpixel((5, 5))[3], 0)
+			an.cho_khach(["/files/to.jpg"])
+			la("món vừa hết bày: chưa dọn", an.tao_khach(), (0, 0, 0))
+			cu = os.stat(duong["/files/trong.png"]).st_mtime - an.NGAY_GIU_KHACH * 86400 - 60
+			for d in duong.values():
+				os.utime(d, (cu, cu))
+			la("quá hạn: dọn bản không còn bày, giữ bản đang bày", [an.tao_khach(), os.path.exists(duong["/files/to.jpg"])], [(0, 0, 1), True])
+			kho.set_value = lambda *a: (_ for _ in ()).throw(RuntimeError("redis"))
+			la("kho nhớ hỏng: bảng rỗng, có ghi lỗi", [an.cho_khach(urls), len(loi)], [{}, 1])
+
+
+@ca("v1336 trang khách: ảnh nhẹ trước, hỏng về ảnh gốc rồi ảnh nền; khối gợi ý cũng vậy")
+def _khach_js():
+	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "anh_nhe_1336.mjs")], capture_output=True, text=True, timeout=60)
+	la("node đạt " + (r.stdout + r.stderr)[-600:], r.returncode, 0)
 
 
 class _Kho:

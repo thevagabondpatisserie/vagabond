@@ -18,7 +18,7 @@ from vagabond import cham_cong as cc, giay_nop_thuan as T
 DT, DT_TH, DT_GIAY = "Vagabond To Nop", "Vagabond Thuong Giay", "Vagabond Giay Bep"
 KHOA_TH = "vgb_thuong_giay"
 TRUONG_MOI = {"Material Request": [{"fieldname": "vgb_luc_gui", "label": "Lúc gửi phiếu", "fieldtype": "Datetime", "insert_after": "vgb_don_dat", "read_only": 1, "no_copy": 1, "hidden": 1}]}
-O_TO = ["name", "ngay", "bep", "loai", "ten", "mon", "nop_luc", "nop_boi", "nhan_boi", "nhan_ten", "bo_luc"]
+O_TO = ["name", "ngay", "bep", "loai", "ten", "mon", "nop_luc", "nop_boi", "nhan_boi", "nhan_ten", "bo_luc", "them"]
 
 
 def _ten_bep(bp):
@@ -70,7 +70,7 @@ def _mon_phieu(ngay):
 
 def lap_mon():
 	"""Soạn món phải ghi, bánh chỉ đếm số, món không cần ghi của từng bếp hôm nay. Phiếu tới thêm trong ngày thì soạn lại, từ 17 giờ thì thôi."""
-	from vagabond import giay_bep
+	from vagabond import can_ba_lan, giay_bep
 
 	bay, moi = now_datetime(), cac_bep()
 	nay = bay.date()
@@ -82,6 +82,9 @@ def lap_mon():
 	ghi = [{"ma": x["ma"], "ten": T.ten_gon(x["ten"].split(" (bán thành phẩm, chưa")[0]) + " (chưa có công thức)", "moi": 1, "me": 0} for x in k["khong_mon"]]
 	ghi += [{"ma": b["ma"], "ten": T.ten_gon(b["ten"]), "moi": 0, "me": flt(b["can"]) / flt(b["me"]) if flt(b["me"]) else 0} for b in k["chac"]]
 	nho = [{"ma": b["ma"], "ten": T.ten_gon(b["ten"])} for b in k["nho"]]
+	# Món đã cân đủ 3 lần thì thôi đòi giấy, chuyển sang phần không cần ghi.
+	du = can_ba_lan.da_du([x["ma"] for x in ghi])
+	nho, ghi = nho + [{"ma": x["ma"], "ten": x["ten"]} for x in ghi if x["ma"] in du], [x for x in ghi if x["ma"] not in du]
 	banh = [{"ma": x["ma"], "ten": x["ten"]} for x in giay_bep._mon_so_lenh(k["mon"]) if x["ma"] not in chua]
 	cua = {m: T.ghep_bep(b, moi) for m, b in _bep_cua_mon({x["ma"] for x in ghi + nho + banh}).items()}
 	to = cac_to(min(T.dau_tuan(nay), nay - datetime.timedelta(days=1)), nay, moi) if moi else []
@@ -123,7 +126,7 @@ def _them(ngay, bep, ma, ten, nop_luc=None, giay=None):
 	if frappe.db.exists(DT, {"khoa": khoa}):
 		return None
 	d = frappe.get_doc({"doctype": DT, "ngay": ngay, "bep": bep, "loai": T.MON, "ten": ten[:140], "mon": json.dumps([{"ma": ma}]), "khoa": khoa,
-		"nop_luc": nop_luc, "giay": giay})
+		"nop_luc": nop_luc, "giay": giay, "them": 1 if nop_luc else 0})
 	d.flags.vgb_to_nop = True
 	d.insert(ignore_permissions=True)
 	return d.name
@@ -187,12 +190,13 @@ def cho_bang():
 	mon = lambda t: {"ma": t.name, "ten": t.ten, "xong": 1 if t.nop_luc else 0, "nhan": t.nhan_ten or "", "cua_toi": 1 if t.nhan_boi == toi else 0}  # noqa: E731
 	for b in bep:
 		cua, tay = [t for t in ds if t.bep == b], (soan.get("bep") or {}).get(b) or {}
-		tu = T.tuan(cua, dau, bay, cd["so_ngay_dat"])
+		tu, hom, truoc = T.tuan(cua, dau, bay, cd["so_ngay_dat"]), T.dem_ngay(cua, nay, bay), T.dem_ngay(cua, qua, bay)
 		ra.append({"bep": b, "sua": _sua_duoc(b), "chua": 0 if soan.get("ngay") == str(nay) else 1, "cau": T.cau_tuan(tu["so"], cd["so_ngay_dat"] if cd["bat"] else 0),
 			"tuan": tu["ngay"] if doc else [dict(x, **{"in": 0}) for x in tu["ngay"]],
-			"phai": [mon(t) for t in sorted(cua, key=lambda t: 1 if t.nop_luc else 0) if t.ngay == nay and not t.bo_luc],
+			# Ghi đủ số món rồi thì món chưa ghi thôi hiện, để bếp không phải ghi thêm.
+			"can": hom["can"], "con": hom["con"], "phai": [mon(t) for t in hom["thieu"]] + [mon(t) for t in cua if t.ngay == nay and t.nop_luc and not t.bo_luc],
 			# Giấy hôm qua còn nộp được tới trưa nay thì vẫn nằm trên bảng.
-			"tre": [mon(t) for t in T.dem_ngay(cua, qua, bay)["thieu"]] if bay <= T.han_nop(qua) else [],
+			"tre": [mon(t) for t in truoc["thieu"]] if bay <= T.han_nop(qua) else [], "tre_con": truoc["con"],
 			"banh": tay.get("banh") or [], "khong": tay.get("khong") or []})
 	return ra
 
@@ -246,11 +250,13 @@ def danh_dau(ma=None, viec=None, ly_do=None):
 def quet():
 	if frappe.flags.get("vagabond_kiem_that"):
 		return
+	from vagabond import can_ba_lan
+
 	khoa = ("vgb_giay_nop:%s" % frappe.local.site)[:64]
 	if not cint((frappe.db.sql("select get_lock(%s, 0)", (khoa,)) or [[0]])[0][0]):
 		return
 	try:
-		for viec in (khop_gan_day, lap_mon, nhac):
+		for viec in (khop_gan_day, lap_mon, nhac, can_ba_lan.doc_giay):
 			try:
 				viec()
 				frappe.db.commit()
@@ -261,13 +267,19 @@ def quet():
 		frappe.db.sql("select release_lock(%s)", (khoa,))
 
 
-def _danh_muc(to):
-	"""Danh mục tra tên viết tay: mọi bán thành phẩm cân gram đang dùng, cộng món đang có trên sổ (thành phẩm chưa có công thức)."""
+def _ma_thanh_pham(giay):
+	"""Mã bánh in trên các phiếu cân mẻ THÀNH PHẨM của một lượt ảnh."""
+	return {str(g["ma_btp"]).strip().upper() for g in giay if isinstance(g, dict) and g.get("loai") == "can_me" and g.get("thanh_pham") and g.get("ma_btp")}
+
+
+def _danh_muc(to, banh=()):
+	"""Danh mục tra tên viết tay: mọi bán thành phẩm cân gram đang dùng, cộng món đang có trên sổ (thành phẩm chưa có công thức)
+	và bánh có mã in trên phiếu cân mẻ thành phẩm bếp gửi."""
 	from vagabond.giay_bep_thuan import la_btp_can
 
 	ds = {i.name: i.item_name for i in frappe.get_all("Item", filters={"name": ["like", "BTP%"], "disabled": 0}, fields=["name", "item_name", "stock_uom"], limit_page_length=0)
 		if la_btp_can(i.name, i.item_name, i.stock_uom, 0)}
-	con = {T.ma_cua(t) for t in to} - set(ds)
+	con = ({T.ma_cua(t) for t in to} | set(banh)) - set(ds)
 	ds.update({i.name: i.item_name for i in frappe.get_all("Item", filters={"name": ["in", sorted(con) or [""]]}, fields=["name", "item_name"], limit_page_length=0)})
 	return T.danh_muc([{"ma": m, "ten": t or m} for m, t in ds.items()])
 
@@ -284,12 +296,14 @@ def khop_gan_day(chi_giay=None):
 		return 0
 	moi, dau = cac_bep(), T.dau_tuan(tu - datetime.timedelta(days=1))
 	to = cac_to(dau, nay, moi)
-	dm, n = _danh_muc(to), 0
+	doc = []
 	for g in cac:
 		try:
-			giay = json.loads(g.kq or "[]")
+			doc.append((g, json.loads(g.kq or "[]") or []))
 		except ValueError:
 			continue
+	dm, n = _danh_muc(to, {m for _g, giay in doc for m in _ma_thanh_pham(giay)}), 0
+	for g, giay in doc:
 		luc = get_datetime(g.luc)
 		xong, them = T.khop(giay, luc, to, dm)
 		for ten in xong:
@@ -308,16 +322,18 @@ def khop_gan_day(chi_giay=None):
 
 def _dang_ca(bay):
 	"""Nhân viên bếp đang trong ca: [{u, bep, bd, kt}]."""
+	from vagabond.ho_so_nhan_su import tai_khoan_nv
+
 	ds = cc.dong_lich({"ngay": ["between", [bay.date() - datetime.timedelta(days=1), bay.date()]], "trang_thai": cc.DA_GUI, "vao_luc": ["is", "set"], "ra_luc": ["is", "not set"]})
-	tk = {e.name: e for e in frappe.get_all("Employee", filters={"name": ["in", [r.nhan_vien for r in ds] or [""]], "status": "Active"},
-		fields=["name", "user_id", "department"], limit_page_length=0)}
-	ra = []
+	nv = {e.name: e for e in frappe.get_all("Employee", filters={"name": ["in", [r.nhan_vien for r in ds] or [""]], "status": "Active"},
+		fields=["name", "department"], limit_page_length=0)}
+	tk, ra = tai_khoan_nv(list(nv)), []
 	for r in ds:
-		e = tk.get(r.nhan_vien)
-		b = _ten_bep(e.department) if e and e.user_id else ""
+		u = tk.get(r.nhan_vien)
+		b = _ten_bep(nv[r.nhan_vien].department) if u else ""
 		if b and r.gio_vao and r.gio_ra:
 			bd, kt = cc.khung_ca(r.ngay, r.gio_vao, r.gio_ra)
-			ra.append({"u": e.user_id, "bep": b, "bd": bd, "kt": kt})
+			ra.append({"u": u, "bep": b, "bd": bd, "kt": kt})
 	return ra
 
 
@@ -327,10 +343,11 @@ def nhac():
 	if not dang_doc_anh():
 		return 0
 	bay = now_datetime()
-	thieu = {}
-	for t in cac_to(bay.date(), bay.date()):
-		if not t.nop_luc and not t.bo_luc:
-			thieu.setdefault(t.bep, []).append(t.ten)
+	ds, thieu, con = cac_to(bay.date(), bay.date()), {}, {}
+	for b in {t.bep for t in ds}:
+		d = T.dem_ngay([t for t in ds if t.bep == b], bay.date(), bay)
+		if d["con"]:
+			thieu[b], con[b] = [t.ten for t in d["thieu"]], d["con"]
 	if not thieu:
 		return 0
 	hom_qua = str(bay.date() - datetime.timedelta(days=1))
@@ -346,7 +363,7 @@ def nhac():
 	frappe.db.commit()
 	for _k, u in gui:
 		ten = thieu[bep[u]]
-		thong_bao.gui(u, *T.cau_nhac(len(ten), ten), "/bep/phan-he-nhan-su", "giaybep")
+		thong_bao.gui(u, *T.cau_nhac(con[bep[u]], ten), "/bep/phan-he-nhan-su", "giaybep")
 	return len(gui)
 
 

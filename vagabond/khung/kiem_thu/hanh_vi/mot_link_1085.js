@@ -29,6 +29,17 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang đượ
   c.tl = Object.assign({}, c.tl, {hanh: hanh({tieu: 'Đơn hàng đang được giao', the: {dau: 'A', ten: 'Tài xế Ahamove', phu: '', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})});
   c.nhip(); await nghi();
   ra.tai_xe = chu().includes('href="https://hang.vi-du.test/x"') && chu().includes('Theo dõi tài xế');
+  /* v1360: vị trí xe đổi thì chỉ dời bản đồ, không vẽ lại trang; hết vị trí thì bỏ bản đồ, còn nút. */
+  const xe = (b, them) => Object.assign({}, c.tl, {hanh: hanh(Object.assign({tieu: 'Đơn hàng đang được giao', the: Object.assign({dau: 'G', ten: 'Tài xế GreenSM', phu: b ? 'Vị trí cập nhật lúc ' + b.luc : '', link: 'https://hang.vi-du.test/x', nut: 'Mở trang'}, b ? {ban_do: b} : {})}, them))});
+  const bd = () => c.document.getElementById('ttBanDo');
+  c.tl = xe({lat: 10.5, lng: 106.5, luc: '14:10'}); c.nhip(); await nghi();
+  const cu = bd(), s1 = cu && cu.getAttribute('src');
+  c.tl = xe({lat: 10.6, lng: 106.6, luc: '14:11'}); c.nhip(); await nghi();
+  ra.ban_do_doi = /q=10\.5,106\.5&/.test(s1) && bd() === cu && /q=10\.6,106\.6&/.test(cu.getAttribute('src')) && c.document.getElementById('ttXePhu').textContent === 'Vị trí cập nhật lúc 14:11';
+  c.tl = xe({lat: 10.6, lng: 106.6, luc: '14:11'}, {tieu: 'Tiêu đề khác'}); c.nhip(); await nghi();
+  ra.ban_do_trang_doi = chu().includes('Tiêu đề khác');
+  c.tl = xe(null); c.nhip(); await nghi();
+  ra.het_vi_tri = !chu().includes('ttBanDo') && chu().includes('Mở trang');
   /* v1223 Le Petit Cadeau: khối quà dùng chữ máy chủ gửi (nhãn Marketing sửa được). */
   c.tl = Object.assign({}, c.tl, {hanh: hanh({}), qua_qr: {link: 'https://x.vi-du.test/q/abc', qua: '1 Quà mẫu', han: '29/01/2027', chu: {qua: 'Tiêu đề mới', han: 'Hạn mới ', nhan: 'Nút <mới>'}}});
   c.nhip(); await nghi();

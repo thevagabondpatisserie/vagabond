@@ -31,6 +31,12 @@ def link(ma, ngay=""):
 	return "%s?mo=%s%s" % (DUONG, ma, "&ngay=" + str(ngay)[:10] if ngay else "")
 
 
+def link_don_web(ma, ngay, ten_phieu):
+	"""THUẦN: đường trong tin báo đơn web. Có mã đơn thì mở thẳng đơn đó ở màn Đơn hàng Madeleine (anh Việt 01/01/2027); chưa có mã thì
+	trả đường phiếu đơn web, cửa gửi tin đổi sang màn danh sách."""
+	return link(ma, ngay) if str(ma or "").strip() else "/app/vagabond-don-web/%s" % ten_phieu
+
+
 def nen_bao(o):
 	"""THUẦN: đơn còn hiệu lực, có tiền vào và không còn thiếu."""
 	return bool(o) and o.get("status") not in t.DA_HUY and t.so(o.get("prepaid")) > 0 and t.so(o.get("con_thu")) <= 0

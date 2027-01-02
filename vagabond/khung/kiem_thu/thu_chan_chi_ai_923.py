@@ -177,6 +177,8 @@ def _mot_nguon():
 				continue  # _goi nhận viec từ người gọi; mặc định tra_loi_khach chốt ở ca dưới.
 			elif isinstance(v, ast.Name) and v.id == "viec" and p.name == "bai_dang.py":
 				continue  # v954: _goi_ai nhận viec từ người gọi; mặc định và người gọi chốt ở dưới.
+			elif isinstance(v, ast.Name) and v.id == "viec" and p.name == "bao_tri.py":
+				continue  # v1344: ai_doc_anh nhận viec từ người gọi; mọi người gọi chốt ở dưới.
 			else:
 				loi.append("%s:%d viec không đọc được" % (p.name, n.lineno))
 				continue
@@ -187,11 +189,24 @@ def _mot_nguon():
 	dung("đã quét đủ các chỗ gọi (>= 8, được %d)" % so_cho, so_cho >= 8)
 	la("chỉ mo_hinh_ai đặt tiêu đề khoá Anthropic", tieu_de, [])
 	dung("_goi_ai mặc định soạn bài", 'def _goi_ai(doc, noi, hieu, he=None, viec="soan_bai"' in (goc / "bai_dang.py").read_text(encoding="utf-8"))
-	for ten in ("bai_dang.py", "chu_len_hinh.py"):
+	for ten in ("bai_dang.py", "chu_len_hinh.py", "kich_ban_video.py"):
 		for n in ast.walk(ast.parse((goc / ten).read_text(encoding="utf-8"))):
 			if isinstance(n, ast.Call) and getattr(n.func, "attr", getattr(n.func, "id", "")) == "_goi_ai":
 				ma = [k.value.value for k in n.keywords if k.arg == "viec"] or (["soan_bai"] if ten == "bai_dang.py" else ["thiếu"])
 				dung("%s:%d mã việc có tên" % (ten, n.lineno), ma[0] in T.TEN_VIEC and ma[0] != "khac")
+	goi_anh = []
+	for p in sorted(goc.glob("*.py")):
+		s = p.read_text(encoding="utf-8")
+		if "ai_doc_anh" not in s:
+			continue
+		cay = ast.parse(s)
+		hang = _ten_hang(cay)
+		for n in ast.walk(cay):
+			if isinstance(n, ast.Call) and getattr(n.func, "attr", getattr(n.func, "id", "")) == "ai_doc_anh":
+				v = n.args[3]
+				goi_anh.append(v.value if isinstance(v, ast.Constant) else hang.get(getattr(v, "id", "")))
+	la("v1344 mọi nơi gọi ai_doc_anh truyền mã việc có tên", sorted(str(x) for x in goi_anh), ["doc_anh_xe", "doc_tem_may"])
+	dung("mã đọc ảnh có tên", all(x in T.TEN_VIEC for x in goi_anh))
 	s = (goc / "hop_thu_tro_ly.py").read_text(encoding="utf-8")
 	dung("_goi mặc định trả lời khách", 'viec="tra_loi_khach"' in s)
 	for ten in ("hop_thu_tro_ly.py", "hop_thu_goi_y.py", "hop_thu_don.py", "tro_ly_bo_de.py"):

@@ -395,7 +395,7 @@ def _goi(ma, bo=None, ton=None, cap=None, cd=None, dot=None):
 	with um.patch.object(g, "cai_dat", lambda: g.chuan_cai_dat(cd or {})), um.patch.object(g, "_mon_nhom", lambda nhom: mon), \
 			um.patch.object(g, "_ton", lambda ma, kho: dict(ton or {})), um.patch.object(g, "_khoa_cua_ma", lambda ma: {"BAWC00139": "candle"}), \
 			um.patch.object(g, "_cap_duyet", lambda: list(cap or [])), um.patch.object(g, "_snap_moi", lambda n=60: []), \
-			um.patch.object(g, "_hom_nay", lambda: HOM_NAY), um.patch.object(g, "_co_ma_pancake", lambda ds: ds), \
+			um.patch.object(g, "_hom_nay", lambda: HOM_NAY), \
 			um.patch.object(g.frappe, "get_all", lambda *a, **k: [], create=True):
 		if dot is not None:
 			from vagabond import dac_biet_tuan as dbt

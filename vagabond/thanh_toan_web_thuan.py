@@ -290,7 +290,7 @@ def tin_ck_nhieu_don(ten, did, ma_khac):
 	ma = str(did or "").strip() or str(ten or "")
 	return ("Đơn web %s: một lần chuyển khoản ghi mã của nhiều đơn" % ma, [
 		"Nội dung chuyển khoản có cả mã %s." % ", ".join(ma_khac),
-		"Máy không tự ghi đơn nào đã thu. Sales kiểm sao kê, hỏi khách khoản này trả cho đơn nào rồi ghi tay trên Pancake.",
+		"Máy không tự ghi đơn nào đã thu. Sales kiểm sao kê, hỏi khách khoản này trả cho đơn nào rồi ghi tay trong sổ đơn.",
 	])
 
 
@@ -553,15 +553,15 @@ def the_vao_tien_mat(truoc, sau, than):
 
 
 CAU_PANCAKE = {
-	"da_ghi": "Đã ghi số đã trả lên đơn Pancake, COD giảm tương ứng.",
-	"tien_mat": ("Đã ghi số đã trả lên đơn Pancake (COD giảm đúng) nhưng Pancake xếp vào Tiền mặt: "
-		"Sales đổi hình thức thanh toán của đơn sang OnePay trên Pancake."),
-	"da_co": "Đơn Pancake đã có sẵn số đã trả.",
-	"cho_ngan_hang": ("Pancake đang tự ghi khoản chuyển khoản từ ngân hàng. Máy kiểm lại sau 15 phút và chỉ ghi "
-		"phần Pancake chưa ghi, Sales không cần ghi tay."),
-	"tat": "Cài đặt đang tắt ghi lên Pancake: Sales ghi tay số đã trả trên đơn Pancake.",
-	"cho_ma_don": "Đơn chưa vào Pancake: khi tạo hoặc ghép đơn, Sales ghi số đã trả để người giao không thu lại.",
-	"loi": "CHƯA ghi được lên Pancake: Sales ghi tay số đã trả trên đơn Pancake để người giao không thu lại.",
+	"da_ghi": "Đã ghi số đã trả lên đơn, COD giảm tương ứng.",
+	"tien_mat": ("Đã ghi số đã trả lên đơn (COD giảm đúng) nhưng sổ đơn xếp vào Tiền mặt: "
+		"Sales đổi hình thức thanh toán của đơn sang OnePay trong sổ đơn."),
+	"da_co": "Đơn đã có sẵn số đã trả.",
+	"cho_ngan_hang": ("Sổ đơn đang tự ghi khoản chuyển khoản từ ngân hàng. Máy kiểm lại sau 15 phút và chỉ ghi "
+		"phần sổ đơn chưa ghi, Sales không cần ghi tay."),
+	"tat": "Cài đặt đang tắt ghi lên sổ đơn: Sales ghi tay số đã trả trên đơn.",
+	"cho_ma_don": "Đơn chưa vào sổ đơn: khi tạo hoặc ghép đơn, Sales ghi số đã trả để người giao không thu lại.",
+	"loi": "CHƯA ghi được lên sổ đơn: Sales ghi tay số đã trả trên đơn để người giao không thu lại.",
 }
 
 
@@ -574,7 +574,7 @@ def tin_da_tra(ten, ma_don, cach_thu, phi_sau, ket_qua_pancake):
 	trả nằm trên bản ghi đơn web và trên đơn Pancake (COD đã giảm)."""
 	tieu_de = "Đơn web %s đã thanh toán online" % (ma_don or ten)
 	cach = NHAN_CACH_THU.get(cach_thu, cach_thu or "")
-	dong = ["Mã yêu cầu %s%s." % (ten, (", đơn Pancake %s" % ma_don) if ma_don else "")]
+	dong = ["Mã yêu cầu %s%s." % (ten, (", đơn %s" % ma_don) if ma_don else "")]
 	if phi_sau:
 		dong.append("Khách đã trả tiền bánh qua %s; phí giao khách trả khi nhận." % cach)
 	else:

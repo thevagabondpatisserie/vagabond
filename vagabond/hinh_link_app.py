@@ -16,7 +16,7 @@ HINH = {
 	# Kho
 	"nhap-kho": ("RCV", "PH:NK"),
 	"chuyen-kho": ("NHANDC", "XKD", "PTCH"),
-	"xuat-kho": ("XKNB", "XKPV", "XKTRA", "TRUKHO", "PH:XK"),
+	"xuat-kho": ("XKNB", "HTHU", "XKPV", "XKTRA", "TRUKHO", "PH:XK"),
 	"xuat-huy": ("XKH",),
 	"kiem-ke": ("KK", "PH:KK"),
 	"ton-kho": ("STOCK", "TONCHANG", "BCHH"),
@@ -25,7 +25,7 @@ HINH = {
 	"kiem-banh": ("KBM",),
 	"san-xuat": ("KIT", "Manufacture", "MFG", "INGIAY", "BILLBEP", "KHSX", "PH:SX"),
 	"cong-thuc": ("CTBOM", "CTNHATKY", "DXCT", "HDCB", "RND"),
-	"mon-moi": ("DXMON",),
+	"mon-moi": ("DXMON", "MTHU", "PH:RD"),
 	# Mua hàng
 	"mua-hang": ("PO", "GOMMUA", "KHMUA", "BGIA", "PH:TM", "PH:DH"),
 	"nha-cung-cap": ("NCC", "NCCTAO"),
@@ -33,7 +33,7 @@ HINH = {
 	"don-hang": ("QLDT", "DTREO", "DHUY", "DDT", "DS", "PH:BH"),
 	"ban-tai-quay": ("POS", "GMBQR", "PH:TN"),
 	"dat-ban": ("DATBAN",),
-	"banh-si": ("BSI", "BSIKH", "BGSI", "GHDSI", "TIMSI", "XKSI"),
+	"banh-si": ("BSI", "BSIKH", "BGSI", "GHDSI", "TIMSI"),
 	"don-event": ("EVT", "EVSAP", "TIEC"),
 	"hang-tang": ("DUYETTANG", "DTQ", "TQV"),
 	"chat-khach": ("HTK",),
@@ -55,7 +55,7 @@ HINH = {
 	"marketing": ("KHMKT", "KM", "PH:MKT"),
 	"quang-cao": ("QCMETA", "GRABLAI", "GIAMGIA"),
 	"danh-gia": ("DGGOOG",),
-	"menu": ("BTM", "MONDK", "CDWEB"),
+	"menu": ("BTM", "MONDK"),
 	# Nhân sự
 	"cham-cong": ("NSCC", "NSBC", "NSCDC"),
 	"lich-lam-viec": ("NSLV", "NSXL", "NSDK"),
@@ -82,7 +82,12 @@ TRANG = {
 	"kho-moi": ("ton-kho", "Kho"),
 	"kho-v2": ("ton-kho", "Kho"),
 	"in-tem": ("san-xuat", "In tem"),
+	"man-hinh-khach": (CHUNG, "Màn hình quay ra khách"),
+	"bien-tap-web": (CHUNG, "Biên tập website"),
 }
+
+# Trang nội bộ mở được cả trên tên miền khách. Frappe lưu đệm theo ĐƯỜNG, không theo tên miền, nên mở ở đâu cũng đặt cùng một thẻ.
+NOI_BO = ("/man-hinh-khach", "/bien-tap-web")
 
 _CUA_MAN = {khoa: hinh for hinh, ds in HINH.items() for khoa in ds}
 

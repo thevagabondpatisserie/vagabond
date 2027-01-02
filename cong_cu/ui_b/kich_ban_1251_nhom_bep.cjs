@@ -1,7 +1,7 @@
 /* v1251 Cài đặt Tin Zalo của giám đốc, phần Nhóm bếp gửi giấy. Dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1251_nhom_bep.cjs --che-do bat --khung 390x844 --ra /tmp/anh1251 */
 'use strict';
-var goc = require('./kich_ban_1222_zalo_hen.cjs')[2];
+var goc = require('./kich_ban_1222_zalo_hen.cjs')[1];
 function mo(them) {
   return async function (t) {
     await goc.mo(t); await t.click('[data-hzlcai]'); await t.waitForSelector('[data-hzgmo]');

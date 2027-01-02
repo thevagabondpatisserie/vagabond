@@ -18,8 +18,8 @@ LECH = 1  # đồng: lệch làm tròn giữa tổng đơn và tiền đã trả
 PANCAKE_SUA_DUOC = (0, 1)
 
 # Ô không đổi được khi sửa đơn: cách trả quyết định đường tiền (mã QR, link thẻ, tiền mặt) đã
-# gửi cho khách; muốn đổi cách trả thì huỷ đơn, lên đơn mới.
-O_GIU = ("thanh_toan", "don_web")
+# gửi cho khách; đơn trong sổ đơn ERP đổi cách trả bằng don_erp.doi_cach, đơn khác thì huỷ, lên đơn mới.
+O_GIU = ("thanh_toan", "don_web", "tang_ma", "tang_them")
 
 TRAN_LICH_SU = 20
 
@@ -62,23 +62,30 @@ def ly_do_khoa(nguon_don, tt):
 		return ""
 	ma = tt.get("pancake_tt")
 	if ma is None:
-		return "Chưa đọc được đơn trên Pancake. Chờ một phút rồi bấm lại."
+		return "Chưa đọc được đơn trong sổ đơn. Chờ một phút rồi bấm lại."
 	try:
 		ma = int(ma)
 	except (TypeError, ValueError):
-		return "Chưa đọc được trạng thái đơn trên Pancake. Chờ một phút rồi bấm lại."
+		return "Chưa đọc được trạng thái đơn trong sổ đơn. Chờ một phút rồi bấm lại."
 	if ma not in PANCAKE_SUA_DUOC:
-		return "Đơn trên Pancake đã qua bước xác nhận (đang gửi, đã giao hay đã huỷ), không sửa ở đây."
+		return "Đơn trong sổ đơn đã qua bước xác nhận (đang gửi, đã giao hay đã huỷ), không sửa ở đây."
 	return ""
 
 
-def doi_khong_duoc(p_cu, p_moi, nguon_don):
-	"""Các thay đổi không cho phép khi sửa đơn. Trả danh sách câu (rỗng là được)."""
+def doi_khong_duoc(p_cu, p_moi, nguon_don, tam=0, so_erp=True):
+	"""Các thay đổi không cho phép khi sửa đơn. Trả danh sách câu (rỗng là được). Đơn Tạm lưu được khi chưa chọn cách trả,
+	chưa điền lý do tặng, nên lúc sửa phải điền tiếp được, không thì đơn kẹt ở Tạm (Codex #1347)."""
 	p_cu, p_moi = p_cu or {}, p_moi or {}
 	ra = []
-	if str(p_cu.get("thanh_toan") or "") != str(p_moi.get("thanh_toan") or ""):
-		ra.append("Không đổi cách thanh toán khi sửa đơn. Cần đổi thì huỷ đơn rồi lên đơn mới.")
-	if nguon_don == "ERP" and _so(p_cu.get("giam")) != _so(p_moi.get("giam")):
+	tt_cu, tt_moi = str(p_cu.get("thanh_toan") or ""), str(p_moi.get("thanh_toan") or "")
+	if tam and not tt_cu:
+		if tt_moi == "hang_tang" and not so_erp:
+			ra.append("Hàng tặng chỉ dùng cho đơn nằm trong ERP. Chọn cách trả khác.")
+	elif tt_cu != tt_moi:
+		ra.append("Không đổi cách trả ở thẻ Sửa đơn. Đổi ở màn Đơn hàng Madeleine, mở đơn, mục Thanh toán." if so_erp else "Không đổi cách thanh toán khi sửa đơn. Cần đổi thì huỷ đơn rồi lên đơn mới.")
+	if not tam and tt_cu == tt_moi == "hang_tang" and _ly_do_tang(p_cu) != _ly_do_tang(p_moi):
+		ra.append("Đơn tặng đã xác nhận thì đổi lý do tặng ở Doanh số, không đổi khi sửa đơn.")
+	if nguon_don == "ERP" and _so(p_cu.get("giam")) + _giam_combo(p_cu) != _so(p_moi.get("giam")) + _giam_combo(p_moi):
 		# Update Items của ERPNext không đổi chiết khấu trên tổng của phiếu đặt đã ghi sổ.
 		ra.append("Đơn ERP không đổi giảm giá khi sửa. Cần đổi thì huỷ đơn rồi lên đơn mới.")
 	return ra
@@ -132,21 +139,46 @@ def _vnd(x):
 def cau_tien(c, thanh_toan, nguon_don="ERP"):
 	"""Câu cho Sales sau khi cập nhật, theo chênh lệch tiền. Đơn Pancake khách đã trả một phần:
 	mã QR do Pancake tính theo tiền Pancake ghi đã trả (có thể chưa biết khoản khách chuyển),
-	nên không gửi QR tự động, Sales kiểm trên Pancake POS trước."""
+	nên không gửi QR tự động, Sales kiểm trong sổ đơn trước."""
 	loai, so = c.get("loai"), c.get("so")
+	if thanh_toan == "hang_tang" and loai in ("thu_them", "chua_tra"):
+		return "Đơn hàng tặng, không thu tiền khách."
 	if loai == "tra_du":
 		return "Khách đã trả dư %s. Đã ghi để kế toán hoàn tiền cho khách." % _vnd(so)
 	if loai == "thu_them":
 		if thanh_toan == "tien_mat":
 			return "Khách trả thêm %s khi nhận bánh." % _vnd(so)
 		if nguon_don != "ERP":
-			return "Khách còn phải trả thêm %s. Kiểm tiền đã trả trên Pancake POS rồi mới gửi mã phần còn thiếu." % _vnd(so)
+			return "Khách còn phải trả thêm %s. Kiểm tiền đã trả trong sổ đơn rồi mới gửi mã phần còn thiếu." % _vnd(so)
 		return "Khách còn phải trả thêm %s. Bấm Gửi QR để gửi khách mã phần còn thiếu." % _vnd(so)
 	if loai == "du":
 		return "Khách đã trả đủ theo tổng mới."
 	if thanh_toan == "tien_mat":
 		return "Khách trả %s khi nhận bánh." % _vnd(so)
 	return "Khách chưa trả. Bấm Gửi QR để gửi khách mã theo tổng mới."
+
+
+def _ly_do_tang(p):
+	"""Câu lý do tặng của đơn, chưa đủ thì ghép phần đã chọn, đã gõ. Rỗng khi đơn không phải hàng tặng."""
+	from vagabond import hang_tang, hang_tang_don
+
+	if (p or {}).get("thanh_toan") != "hang_tang":
+		return ""
+	du = hang_tang_don.cau_ly_do(p.get("tang_ma"), p.get("tang_them"))
+	nhan = (hang_tang.ly_do_theo_ma(p.get("tang_ma")) or {}).get("nhan")
+	return du or ": ".join(x for x in (nhan, str(p.get("tang_them") or "").strip()) if x)
+
+
+def _giam_combo(p):
+	from vagabond import combo_don
+
+	return combo_don.giam_cua(p)
+
+
+def _ten_cach_tra(ma):
+	from vagabond import hop_thu_thuan
+
+	return {x[0]: x[1] for x in hop_thu_thuan.THANH_TOAN}.get(str(ma or ""), "")
 
 
 def _ten_mon(m):
@@ -201,7 +233,11 @@ def thay_doi(p_cu, p_moi, ten_cua_hang=None, ten_sales=None):
 		ra.append("Phí giao: %s thành %s" % (_vnd(phi(p_cu)), _vnd(phi(p_moi))))
 	if _so(p_cu.get("giam")) != _so(p_moi.get("giam")):
 		ra.append("Giảm giá: %s thành %s" % (_vnd(p_cu.get("giam")), _vnd(p_moi.get("giam"))))
+	if _giam_combo(p_cu) != _giam_combo(p_moi):
+		ra.append("Giảm theo combo: %s thành %s" % (_vnd(_giam_combo(p_cu)), _vnd(_giam_combo(p_moi))))
 	doi("Lý do giảm", p_cu.get("ly_do_giam"), p_moi.get("ly_do_giam"))
+	doi("Cách trả", _ten_cach_tra(p_cu.get("thanh_toan")), _ten_cach_tra(p_moi.get("thanh_toan")))
+	doi("Lý do tặng", _ly_do_tang(p_cu), _ly_do_tang(p_moi))
 	doi("Lời chúc", p_cu.get("loi_chuc"), p_moi.get("loi_chuc"))
 	doi("Ghi chú", p_cu.get("ghi_chu"), p_moi.get("ghi_chu"))
 	# Codex #722: mọi ô còn mở trên thẻ sửa đều phải được nhận là thay đổi, không thì bấm
@@ -332,7 +368,7 @@ def lech_pancake(ma_http, don, body, hang):
 	Pancake trả mã lỗi thì coi là chưa nhận, kể cả khi đơn đọc về trùng (đơn cũ trùng món).
 	Ô bắt buộc phải có và đúng; ô khác so khi Pancake có trả ô đó."""
 	if not (200 <= int(ma_http or 0) < 300):
-		return ["Pancake trả mã %s" % (ma_http or "mạng")]
+		return ["Sổ đơn trả mã %s" % (ma_http or "mạng")]
 	if not isinstance(don, dict):
 		return ["không đọc lại được đơn"]
 	ra = [] if khop_pancake(don, hang) else ["món, số lượng"]

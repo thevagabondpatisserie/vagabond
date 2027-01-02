@@ -199,6 +199,8 @@ input:is([data-otim],[type=search],[placeholder*="Tìm"],[placeholder*="tìm"],[
 .lcg-m{flex:none;transition:transform .15s}
 .lcg-cap{flex:0 0 auto;display:inline-flex;align-items:stretch}
 #vgb .lcg-cap .posc.lcg-n,.sh .lcg-cap .posc.lcg-n,html.ui-b .lcg-cap .posc.lcg-n{border-top-right-radius:0!important;border-bottom-right-radius:0!important;border-right:0!important;padding-right:8px!important}
+/* v1374: điện thoại hẹp thì chip đang lọc bỏ mũi xổ, nhường chỗ cho dấu X cạnh nó hiện đủ. */
+@media(max-width:430px){.lcg-cap .lcg-m{display:none}#vgb .posc.lcg-x,.posc.lcg-x{padding:0 9px!important;gap:3px}}
 .lcg-dx{flex:none;width:44px;min-height:44px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #0d9488;border-left:1px solid rgba(255,255,255,.55);border-radius:0 999px 999px 0;background:#0d9488;color:#fff;cursor:pointer}
 html.ui-b .lcg-dx{background:var(--ui-ink,#0d9488);border-color:var(--ui-ink,#0d9488);border-left-color:rgba(255,255,255,.35)}
 #vgb .posc.lcg-l,html.ui-b .posc.lcg-l{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:220px;padding:0 12px!important;border:1.5px dashed #98a2b3;border-radius:999px;background:#fff;color:#0b2a33;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap!important}
@@ -322,6 +324,14 @@ html.ui-b .sdd-sap{margin:4px 0 0}
 .sdd-sap>button.on{background:#fff;color:#0b2a33;box-shadow:0 1px 4px rgba(16,24,40,.18)}
 .sdd-tre{box-sizing:border-box;width:calc(100% - 32px)!important;margin:12px 16px}
 html.ui-b .sdd-tre{width:100%!important;margin:0 0 12px}
+/* v1342 (anh Việt 01/01/2027): ô đơn khách đang xin đổi giờ, địa chỉ nhấp nháy viền cho tới khi Sales bấm Đã báo lại khách. */
+.xd-nhay{position:relative}
+.xd-nhay::after{content:"";position:absolute;inset:0;border:2.5px solid #e5484d;border-radius:inherit;background:rgba(229,72,77,.07);pointer-events:none;animation:xdNhay 1.6s ease-in-out infinite}
+.vdhub.xd-nhay::after{inset:3px;border-radius:22px}
+.xd-nhay [data-xdlac]{animation:xdLac 3.2s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes xdNhay{0%,100%{opacity:1}50%{opacity:.12}}
+@keyframes xdLac{0%,76%,100%{transform:rotate(0)}80%,88%{transform:rotate(-3deg)}84%,92%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.xd-nhay::after,.xd-nhay [data-xdlac]{animation:none}}
 @media (max-width:1000px){#sddCt{display:none}}
 @media (min-width:1001px){.sdd-so{grid-template-columns:repeat(6,minmax(0,1fr))}
 .sdd-tong{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -1164,7 +1174,7 @@ function srvErr(status, body) {
 }
 /* Hạn giờ cho MỌI lời gọi máy chủ (anh Việt báo 18/08/2026).
 
-   Triệu chứng: bấm Đồng bộ Pancake thì màn đứng im ở khung chờ, mãi mãi.
+   Triệu chứng: bấm Kéo đơn ngay thì màn đứng im ở khung chờ, mãi mãi.
    Đọc bản ghi thì thấy máy chủ chạy xong cả ba lần anh bấm, mà màn vẫn nằm
    ở khung chờ. Nguyên nhân: fetch KHÔNG có hạn giờ mặc định, nên một lần
    mạng chập giữa chừng là lời hứa treo vĩnh viễn, không thành công cũng

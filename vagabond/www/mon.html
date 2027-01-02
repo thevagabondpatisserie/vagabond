@@ -8,6 +8,7 @@
 <meta property="og:type" content="product"><meta property="og:title" content="{{ tieu_de }}"><meta property="og:description" content="{{ mo_ta_ngan }}"><meta property="og:image" content="{{ anh }}"><meta property="og:url" content="{{ duong }}">
 <link rel="stylesheet" href="/assets/vagabond/web_order/nen.css?v=234ed2861905">
 <link rel="stylesheet" href="/assets/vagabond/web_order/trang-khach.css?v=9dc7bfa1d37a">
+<link rel="stylesheet" href="/assets/vagabond/web_vue/banh/the-vi.css?v=102426f0a1d5">
 <script type="application/ld+json">{{ json_ld }}</script>
 <script type="application/ld+json">{{ json_ld_duong }}</script>
 <style>
@@ -26,6 +27,23 @@
 .mon-khung{display:grid;gap:20px}
 @media(min-width:860px){.mon-khung{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}}
 .mon-anh{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:20px;background:#111}
+/* 01/01/2027: bộ ảnh vuốt ngang, dải ảnh nhỏ như trang đặt bánh. */
+.mon-bo-anh{min-width:0}
+@media(min-width:860px){.mon-bo-anh{position:sticky;top:76px}}
+.mon-vuot{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;scrollbar-width:none}
+.mon-vuot::-webkit-scrollbar,.thumbs::-webkit-scrollbar{display:none}
+.mon-vuot .mon-anh{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0;scrollbar-width:none}
+.th{flex:0 0 auto;width:62px;height:62px;padding:0;border:1px solid var(--line,#333);border-radius:12px;overflow:hidden;background:#111;cursor:pointer}
+.th.on{border:2px solid var(--cyan,#4fdbf2)}
+.th img{display:block;width:100%;height:100%;object-fit:cover}
+.mon-lich{list-style:none;margin:0 0 18px;padding:12px 16px;border:1px solid rgba(79,219,242,.35);border-radius:14px;background:rgba(79,219,242,.06);font-size:15px;line-height:1.5;color:var(--paper,#fff)}
+.mon-lich li+li{margin-top:6px}
+.mon-chu{min-width:0}
+.mon .h-sec{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:28px;line-height:1.1;text-transform:uppercase;margin:24px 0 0;color:var(--cyan,#4fdbf2)}
+.mon .h-sec em{font-family:var(--serif);font-style:normal;text-transform:none;color:var(--paper,#fff);margin-left:.3em;font-size:.72em}
+.mon .vi-ds{grid-template-columns:1fr;margin-bottom:28px}
+.mon-tt-them p{margin:8px 0 22px;font-size:15px;line-height:1.65;color:var(--fog,#ccc)}
 .mon-chip{display:flex;flex-wrap:wrap;gap:8px}
 .mon-nhom,.mon-tt{display:inline-flex;align-items:center;min-height:30px;font-size:13px;font-weight:700;border-radius:999px;padding:0 12px}
 .mon-nhom{color:var(--cyan-bright,#8eeaf8);border:1px solid rgba(79,219,242,.5);background:rgba(79,219,242,.06)}
@@ -53,15 +71,20 @@
 <main class="mon">
 <nav class="mon-duong" aria-label="{{ chu_duong_dan }}"><a href="/">{{ chu_trang_chu }}</a>{% if ten_nhom_cha %}<a href="{{ duong_nhom_cha }}">{{ ten_nhom_cha }}</a>{% endif %}</nav>
 <div class="mon-khung">
-<img class="mon-anh" src="{{ anh }}" alt="{{ ten }}" width="720" height="720">
-<div class="mon-chu">
+{% if cac_anh %}<div class="mon-bo-anh"><div class="mon-vuot" id="mon-vuot" role="group" tabindex="0" aria-label="{{ ten }}">
+{% for u in cac_anh %}<img class="mon-anh" src="{{ u }}" alt="{{ nhan_anh[loop.index0] }}" width="720" height="720"{% if not loop.first %} loading="lazy"{% endif %}>
+{% endfor %}</div>{{ dai_anh }}</div>
+{% else %}<img class="mon-anh" src="{{ anh }}" alt="{{ ten }}" width="720" height="720">
+{% endif %}<div class="mon-chu">
 <div class="mon-chip">{% if nhom %}<span class="mon-nhom">{{ nhom }}</span>{% endif %}<span class="mon-tt {{ con }}">{{ tinh_trang }}</span></div>
 <h1>{{ ten }}</h1>
 <p class="mon-gia">{{ gia }}</p>
 {% if cac_co %}<div class="mon-co"><h2>{{ chu_chon_co }}</h2><ul>
 {% for x in cac_co %}<li><a href="{{ x.duong }}"{% if x.on %} aria-current="page"{% endif %}><b>{{ x.gia }}</b>{% if x.nhan %}<span>{{ x.nhan }}</span>{% endif %}</a></li>
 {% endfor %}</ul></div>{% endif %}
+{{ khoi_lich }}
 <p class="mon-mt">{{ mo_ta }}</p>
+{{ khoi_vi }}
 <a class="mon-nut" href="{{ duong_dat }}">{{ chu_nut_dat }}</a>
 </div>
 </div>
@@ -70,4 +93,13 @@
 {% endfor %}</ul></section>{% endif %}
 </main>
 {{ chan_trang }}
+{% if cac_anh %}<script>
+(function(){
+  var v=document.getElementById('mon-vuot'),n=[].slice.call(document.querySelectorAll('#mon-thumbs .th'));
+  if(!v||!n.length)return;
+  function danh(){var i=Math.round(v.scrollLeft/v.clientWidth);n.forEach(function(x,k){x.classList.toggle('on',k===i);if(k===i)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current');});}
+  n.forEach(function(x,k){x.addEventListener('click',function(){v.scrollTo({left:k*v.clientWidth,behavior:'smooth'});});});
+  v.addEventListener('scroll',danh,{passive:true});danh();
+})();
+</script>{% endif %}
 </body></html>

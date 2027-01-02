@@ -27,6 +27,9 @@ export const ICON = {
   /* v678: chuyển khoản ngay (ngân hàng: mái và cột). */
   theNganHang: [['path', {d: 'M3.5 9L12 4l8.5 5'}], ['path', {d: 'M5 9.5h14'}],
     ['path', {d: 'M6.5 10v7M10 10v7M14 10v7M17.5 10v7'}], ['path', {d: 'M4 19.5h16'}]],
+  wifi: [['path', {d: 'M3 9.5a13 13 0 0 1 18 0M6.2 13a8.4 8.4 0 0 1 11.6 0M9.3 16.3a4 4 0 0 1 5.4 0'}], ['circle', {cx: '12', cy: '19.3', r: '1', fill: 'currentColor', stroke: 'none'}]],
+  kinhLup: [['circle', {cx: '11', cy: '11', r: '6.5'}], ['path', {d: 'M20 20l-4.2-4.2'}]],
+  /* Đá, nóng trên thẻ món của trang gọi món tại bàn: bông tuyết, ngọn lửa. */
   cong: [['path', {d: 'M12 5v14M5 12h14'}]],
   tru: [['path', {d: 'M5 12h14'}]],
   dong: [['path', {d: 'M6 6l12 12M18 6L6 18'}]],

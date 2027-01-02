@@ -22,7 +22,7 @@ import secrets
 from datetime import timedelta
 
 import frappe
-from frappe.utils import flt, get_datetime, now_datetime
+from frappe.utils import cint, flt, get_datetime, now_datetime
 
 from vagabond import chat_rieng
 from vagabond import hop_thu_khach as hop_thu
@@ -217,9 +217,11 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 	x = frappe.db.get_value(DT_DON, don, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True, for_update=True)
 	if not x or x.get("tam") or hop_thu_don.da_huy(x, khoa=True):
 		return False
-	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id", "pancake_id"], as_dict=True, for_update=True)
+	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id", "pancake_id", "giao_lai"], as_dict=True, for_update=True)
 	if not v:
 		return False
+	if ma != "tai_xe_huy" and khoa_van_don(ma, v)[:60] != khoa:
+		return False  # việc xếp từ lượt giao trước (hay chuyến xe trước) chạy muộn
 	if ma == "san_sang":
 		diem = ten_cua_hang(v.diem_pickup)
 		return v.trang_thai == "Chờ khách lấy" and bool(v.diem_pickup) and (not diem or diem == (gia_tri or {}).get("[Cửa hàng]"))
@@ -229,7 +231,7 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 		if ma != "sap_toi" and tin_giao_web.zalo_da_bao(v, khoa=True):
 			return False  # v1141: khách đã nhận link này qua Zalo
 		if ma == "goi_xe":
-			return khoa_van_don(ma, v)[:60] == khoa and (v.kenh or "") == (gia_tri or {}).get("[Hãng xe]")
+			return (v.kenh or "") == (gia_tri or {}).get("[Hãng xe]")
 		return bool(v.shipper) and v.kenh not in T.KENH_HANG_XE
 	return True
 
@@ -378,12 +380,18 @@ def don_cua_van_don(vd):
 	return None
 
 
+def ma_luot(vd):
+	"""Vận đơn kèm lượt giao trong mọi khoá tin gửi khách: hẹn giao lại thì khách nhận tin của lượt mới, tin lượt cũ không tính."""
+	n = cint(vd.get("giao_lai"))
+	return "%s:L%d" % (vd.get("name"), n) if n else vd.get("name")
+
+
 def khoa_van_don(ma, vd):
 	if ma == "goi_xe":
-		return "td:gx:%s:%s" % (vd.name, str(vd.get("booking_id") or "")[-16:])
+		return "td:gx:%s:%s" % (ma_luot(vd), str(vd.get("booking_id") or "")[-16:])
 	if ma == "tai_xe_huy":
 		return "td:th:%s:%s" % (vd.name, get_datetime(vd.get("modified") or now_datetime()).strftime("%y%m%d%H%M%S"))
-	return "td:%s:%s" % ({"giao_xong": "gg", "san_sang": "ss", "dang_giao": "dg", "sap_toi": "st"}[ma], vd.name)
+	return "td:%s:%s" % ({"giao_xong": "gg", "san_sang": "ss", "dang_giao": "dg", "sap_toi": "st"}[ma], ma_luot(vd))
 
 
 def sau_van_don(vd, ma):
@@ -438,7 +446,7 @@ def quet_giao(chi=None):
 	if chi is not None:
 		loc["name"] = ["in", list(chi)]
 	vds = frappe.get_all("Van Don", filters=loc, fields=["name", "ma_don", "pancake_id", "ngay_giao", "trang_thai", "kenh", "shipper", "diem_pickup",
-		"booking_id", "tag_gio", "la_dieu_chuyen"], limit_page_length=0)
+		"booking_id", "tag_gio", "ghi_chu", "ghi_chu_in", "la_dieu_chuyen", "giao_lai"], limit_page_length=0)
 	so = 0
 	for v in vds:
 		try:

@@ -136,6 +136,99 @@ def _don_qua():
 	la("đơn gốc xoá số người đặt thì xoá theo, phản hồi thiếu ô thì giữ", ["sdt_dat" in V._giu_truong_thieu(o, {"sdt_dat": ""}, False) for o in ({"bill_phone_number": ""}, {})], [True, False])
 
 
+@ca("hỏi trước giao (anh Việt 31/12/2026): đơn tặng để số người đặt ở ô người nhận, người nhận gõ trong ô địa chỉ thì vận đơn lấy đúng người nhận; tin vẫn chỉ tới người đặt; đơn không rõ thì giữ nguyên")
+def _nhan_trong_dia_chi():
+	from vagabond import van_don as V
+
+	DAT, NHAN = "0900000001", "0900000002"
+	NHOM = "Chị Mẫu Hãng Thử x Vagabond"
+
+	def tu_don(dia_chi, dat=DAT, ten_nhan=NHOM, nhan=DAT):
+		xt = types.SimpleNamespace(buoi_tu_khung=lambda g: "Chiều")
+		with um.patch.dict(sys.modules, {"vagabond.xep_tuyen": xt}), um.patch.object(V, "_tach_the", lambda o: ("14h - 16h", [])), \
+				um.patch.object(V, "_phuong", lambda sa: ""):
+			return _vd(**dict(V._tu_pancake({"bill_full_name": NHOM, "bill_phone_number": dat,
+				"shipping_address": {"full_name": ten_nhan, "phone_number": nhan, "full_address": dia_chi}}), dia_chi=dia_chi))
+
+	def nhan(*a, **k):
+		v = tu_don(*a, **k)
+		return v.nguoi_nhan, v.sdt_nhan
+
+	for dc, nen in (("Người nhận: Thử Duyên - 0900000002, Số nhà 9 Đường Mẫu", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, người nhận Thử Duyên (SĐT: 0900 000 002)", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, Phường Thử +84 900.000.002", (NHOM, NHAN)),
+			("NN: Thử Duyên 0900000002, gọi lại 0900000002", ("Thử Duyên", NHAN)),
+			("9 Đường Mẫu, Phường Thử", (NHOM, DAT)), ("", (NHOM, DAT)), (None, (NHOM, DAT)),
+			("9 Đường Mẫu, gọi 0900000001", (NHOM, DAT)),
+			("9 Đường Mẫu 0900000002 hoặc 0900000003", (NHOM, DAT)),
+			("Căn hộ 09000000021234, Đường Mẫu", (NHOM, DAT))):
+		la("địa chỉ %r" % dc, nhan(dc), nen)
+	la("ô người nhận đã có số riêng thì giữ", nhan("9 Đường Mẫu 0900000003", nhan=NHAN, ten_nhan="Thử Duyên"), ("Thử Duyên", NHAN))
+	la("ô số người nhận trống thì lấy", nhan("Người nhận: Thử Duyên 0900000002", nhan=""), ("Thử Duyên", NHAN))
+	v = tu_don("9 Đường Mẫu 0900000002", dat="", nhan="")
+	la("đơn không ghi số người đặt thì không đoán", (v.sdt, v.sdt_dat, v.sdt_nhan), ("", "", ""))
+	v = tu_don("Người nhận: Thử Duyên - 0900000002, 9 Đường Mẫu")
+	with Moi(v, chat=None) as m:
+		la("chỉ nhắn số người đặt", (G.gui("VD-1", LUC_HOI, True, "M1"), [x[0] for x in m.gui_zalo]), ("gui", ["84900000001"]))
+	la("dặn người đặt chuyển link", H.khac_nguoi_nhan(v), True)
+
+	# Codex #1347: Sales đã tự chọn "Người nhận là người đặt" thì vận đơn không đoán lại theo số trong ô địa chỉ.
+	hoi = []
+
+	def chon(luu, co_ma=True, **sa):
+		o = {"bill_full_name": "Khách Thử", "bill_phone_number": DAT,
+			"shipping_address": dict({"full_name": "Khách Thử", "phone_number": DAT, "full_address": "9 Đường Mẫu, bảo vệ 0900000002"}, **sa)}
+		if co_ma:
+			o["id"] = 101
+		with um.patch.object(V.frappe.db, "get_value", lambda dt_, loc, cot: hoi.append(loc) or luu, create=True):
+			return V._nguoi_nhan(o)
+	CHON, GIU, DOAN = ["nguoi_nhan_la_nguoi_dat"], ("Khách Thử", DAT), ("Khách Thử", NHAN)
+	la("Sales tự chọn trên thẻ thì giữ người đặt", chon(json.dumps({"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": CHON})), GIU)
+	la("tìm đúng đơn", hoi, [{"don_pancake": "101"}])
+	la("dấu trên sổ đơn ERP thì giữ, không tìm thẻ", (chon(None, nhan_chac=1), len(hoi)), (GIU, 1))
+	for ten, luu in (("chưa tự chọn", {"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": []}), ("chọn mục khác", {"nguoi_nhan_la_nguoi_dat": 1, "sales_chon": ["tai_quay"]}),
+			("chọn người nhận riêng", {"nguoi_nhan_la_nguoi_dat": 0, "sales_chon": CHON})):
+		la(ten + ": vẫn lấy người trong địa chỉ", chon(json.dumps(luu)), DOAN)
+	la("đơn không lên từ thẻ, thẻ hỏng, đơn chưa có mã", [chon(None), chon("{hỏng"), chon("", co_ma=False)], [DOAN] * 3)
+	n = len(hoi)
+	la("địa chỉ không có số lạ thì không phải tìm thẻ", (chon(None, full_address="9 Đường Mẫu"), len(hoi)), (GIU, n))
+
+
+@ca("Tạo đơn (anh Việt chọn 31/12/2026): dán địa chỉ có tên, số khác thì chuyển sang ô người nhận; thẻ Quà tặng tự mở ô người nhận; lựa chọn Sales đã bấm và người nhận đã điền thì giữ (hanh_vi/nguoi_nhan_1292.js)")
+def _tao_don_nhan():
+	D9 = "9 Đường Mẫu, Phường Thử"
+	bo = (("Người nhận: Thử Duyên - 0900000002, " + D9, {}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + ", người nhận Thử Duyên (SĐT: 0900 000 002)", {}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + " +84 900.000.002", {}, [0, "", "0900000002", D9 + " +84 900.000.002"]),
+		("Người nhận: Thử Duyên - 0900000002, " + D9, {"sdt": ""}, [0, "Thử Duyên", "0900000002", D9]),
+		(D9 + " 0900000002", {"sdt": ""}, [1, "", "", D9 + " 0900000002"]),
+		(D9 + " 0900000001", {}, [1, "", "", D9 + " 0900000001"]),
+		(D9 + " 0900000002 hoặc 0900000003", {}, [1, "", "", D9 + " 0900000002 hoặc 0900000003"]),
+		(D9, {}, [1, "", "", D9]),
+		(D9 + " 0900000003", {"nguoi_nhan_la_nguoi_dat": 0, "ten_nhan": "Có Sẵn", "sdt_nhan": "0900000002"}, [0, "Có Sẵn", "0900000002", D9 + " 0900000003"]),
+		(D9 + " 0900000002", {"sales_chon": ["nguoi_nhan_la_nguoi_dat"]}, [1, "", "", D9 + " 0900000002"]),
+		(D9 + " 0900000002", {"tai_quay": 1}, [1, "", "", D9 + " 0900000002"]))
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nguoi_nhan_1292.js")
+	r = subprocess.run(["node", tep, json.dumps([x[:2] for x in bo])], capture_output=True, text=True, timeout=60)
+	kq = json.loads(r.stdout or "{}")
+	la("chạy được", r.stderr[-400:], "")
+	for (dc, co, nen), ra in zip(bo, kq["dc"]):
+		la("%r, sẵn có %r" % (dc, co), ra, nen)
+	la("thẻ Quà tặng: gắn, gắn rồi bỏ, bỏ khi đã điền, Sales đã chọn, nhận tại quầy", kq["qua"], [0, 1, 0, 1, 1])
+	la("Điền từ chat cũng tách; trợ lý đọc được người nhận thì theo trợ lý", kq["ai"], [["dia_chi", "ten_nhan", "sdt_nhan"],
+		[0, "Thử Duyên", "0900000002", "9 Đường Mẫu"], [0, "Anh Nhận", "0900000003", "9 Đường Mẫu 0900000003"]])
+
+
+@ca("tên khách trong tin (anh Việt 31/12/2026): tên nhóm chat có Vagabond không dùng để gọi khách, ở mọi tin Zalo; tên người thì giữ")
+def _ten_nhom():
+	from vagabond import tin_giao_web as W
+	from vagabond import zalo_kich_ban as Z
+
+	for ten, nhom in (("Chị Mẫu Hãng Thử x Vagabond", 1), ("VGB - Công ty Thử", 1), ("the vagabond hỗ trợ", 1), ("Chị Mẫu", 0), ("Công ty Thử", 0), ("Avgbert", 0)):
+		la(ten, [H.gia_tri_zalo(_vd(khach=ten), MA)["ten_khach"], W._o_mau(ten, "1", _vd(), MA)["ten_khach"], Z.ten_goi(ten)],
+			["Quý khách", "thân mến", "Quý khách"] if nhom else [ten] * 3)
+
+
 @ca("hỏi trước giao (Codex #1151): đơn khách tự điền mà Sales chưa xác nhận thì chưa hỏi, kể cả khi đơn chưa ghi được vào khung chat; xác nhận rồi thì hỏi")
 def _cho_sales():
 	from vagabond.thanh_toan_web_thuan import CHO_XN, DA_XN
@@ -220,7 +313,7 @@ def _dau():
 	la("khác thì đổi dấu", [H.dau(_vd(**k)) != a for k in ({"tag_gio": "15h - 17h"}, {"ngay_giao": dt.date(2026, 12, 30)}, {"dia_chi": "13 Đường Mẫu"})], [True] * 3)
 
 
-@ca("hỏi trước giao: đơn đổi giờ thì câu trả lời cũ hết hiệu lực và máy hỏi lại; RIÊNG khách xin đổi thì giữ tới khi Sales bấm Đã sắp xếp")
+@ca("hỏi trước giao: đơn đổi giờ thì câu trả lời cũ hết hiệu lực và máy hỏi lại; RIÊNG khách xin đổi thì giữ tới khi Sales bấm Đã báo lại khách")
 def _hieu_luc():
 	v = _tl(_vd(), H.DUNG_GIO)
 	la("còn hiệu lực", H.tinh_trang(v), "dung_gio")
@@ -257,7 +350,21 @@ def _tra_loi():
 	la("việc lạ", H.kiem_tra_loi("xoa")[0], None)
 	la("số sai", [bool(H.kiem_tra_loi("nguoi_khac", ten="Nguyễn Mẫu", sdt=s)[1]) for s in ("123", "", "0900 000 009", "+84900000009")], [True, True, False, False])
 	la("chuẩn số", H.kiem_tra_loi("nguoi_khac", ten="Nguyễn Mẫu", sdt="+84 900 000 009")[0]["xn_sdt"], "0900000009")
-	la("cắt dài", len(H.kiem_tra_loi("xin_doi", "a" * 999)[0]["xn_noi_dung"]), 300)
+	la("cắt dài", len(H.kiem_tra_loi("xin_doi", "a" * 999)[0]["xn_noi_dung"]), H.TRAN_NOI_DUNG)
+
+
+@ca("v1342 (anh Việt 01/01/2027): nhãn nói đúng thứ khách xin đổi: giờ giao, địa chỉ, cả hai hay yêu cầu khác; khách gõ gì cũng không giả được đầu dòng")
+def _chu_doi():
+	ghi = lambda **o: H.kiem_tra_loi("xin_doi", **o)[0]["xn_noi_dung"]  # noqa: E731
+	la("giờ", (ghi(gio=" sau 17h "), H.chu_doi(ghi(gio="sau 17h"))), ("Giờ giao mới: sau 17h", "Khách xin đổi giờ giao"))
+	la("địa chỉ", H.chu_doi(ghi(dia_chi="1 Đường Giả")), "Khách xin đổi địa chỉ")
+	la("cả hai", H.chu_doi(ghi(gio="17h", dia_chi="1 Đường Giả", khac="để lễ tân")), "Khách xin đổi giờ, địa chỉ")
+	la("yêu cầu khác", H.chu_doi(ghi(khac="để lễ tân\nĐịa chỉ mới: giả")), "Khách có yêu cầu khác")
+	la("trang mở từ trước, một ô chung: không đoán", H.chu_doi(ghi(noi_dung="Giao sau 17h")), "Khách xin đổi giao")
+	dung("ba ô trống thì báo khách", H.kiem_tra_loi("xin_doi", gio=" ", dia_chi="", khac=None)[1])
+	dung("ba ô đầy không quá trần", len(ghi(gio="a" * 999, dia_chi="b" * 999, khac="c" * 999)) <= H.TRAN_NOI_DUNG)
+	gop = H.giu_xin_doi({"xn_tt": H.XIN_DOI, "xn_noi_dung": ghi(gio="17h")}, {"xn_tt": H.NGUOI_KHAC, "xn_ten": "Mẫu", "xn_sdt": "0900000009"})
+	la("thêm người nhận hộ vẫn là xin đổi giờ", H.chu_doi(gop["xn_noi_dung"]), "Khách xin đổi giờ giao")
 
 
 @ca("hỏi trước giao: app nhận một ô xn máy chủ tính; đơn xong không hiện; thiếu số điện thoại thì báo")
@@ -310,7 +417,7 @@ class Moi:
 			self.cho_luu = False
 
 		db = types.SimpleNamespace(get_value=gv, set_value=sv, commit=luu, rollback=lambda: None)
-		gia = types.SimpleNamespace(db=db, get_all=lambda *a, **k: [D(v) for v in self.ds.values()], utils=types.SimpleNamespace(add_days=lambda d, n: d + dt.timedelta(days=n)), log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
+		gia = types.SimpleNamespace(db=db, get_all=lambda *a, **k: [D({o: v.get(o) for o in k["fields"]}) for v in self.ds.values()], utils=types.SimpleNamespace(add_days=lambda d, n: d + dt.timedelta(days=n)), log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
 			enqueue=lambda m, **k: self.viec.append((m, k["name"])), throw=td757.frappe.throw)
 
 		def chat(ma, ht, gt, khoa):
@@ -422,6 +529,11 @@ def _quet_nhieu():
 			la("lượt sau không gửi thêm", (G.quet(None, LUC_HOI), len(m.gui_zalo)), (0, 5))
 	with Moi(_vd(), kq="loi") as m, um.patch.object(van_don, "loc_don_khach", lambda x: x), um.patch.object(G, "_tin_bat", lambda: True), um.patch.object(G, "_mau", lambda: "M1"):
 		la("không rõ thì chỉ thử một lần", (G.quet(None, LUC_HOI), G.quet(None, LUC_HOI), len(m.gui_chat)), (0, 0, 1))
+	# Khung 14h - 16h, 13h10: tin đang giao đã tới lượt nên thôi hỏi; khách hẹn 16h thì tin đó chờ tới 15h, vẫn hỏi.
+	for ghi, mong in (("", 0), ("Nhận 16h", 1)):
+		with Moi(_vd(trang_thai="Đang giao", shipper="giao@thu.vn", ghi_chu=ghi)) as m, um.patch.object(van_don, "loc_don_khach", lambda x: x), \
+				um.patch.object(G, "_tin_bat", lambda: True), um.patch.object(G, "_mau", lambda: ""):
+			la("13h10, ghi chú %r" % ghi, G.quet(None, LUC_HOI.replace(hour=13, minute=10)), mong)
 
 
 @ca("hỏi trước giao: khách trả lời đúng lúc máy đang gửi hỏng thì câu trả lời còn nguyên")
@@ -459,7 +571,7 @@ def _bam():
 		la("không ghi gì", m.vd.xn_tt, None)
 
 
-@ca("hỏi trước giao: Đã sắp xếp chỉ Sales bấm, đúng yêu cầu đang hiện; khách vừa gửi yêu cầu khác thì chưa ghi")
+@ca("hỏi trước giao: Đã báo lại khách chỉ Sales bấm, đúng yêu cầu đang hiện; khách vừa gửi yêu cầu khác thì chưa ghi")
 def _xep():
 	from vagabond import van_don
 
@@ -492,7 +604,7 @@ def _trang_node():
 	la("node: " + (r.stderr or "")[-600:], r.returncode, 0)
 
 
-@ca("hỏi trước giao: app vẽ đúng dấu theo ô xn, chữ khách gõ được thoát HTML, chỉ Sales có nút Đã sắp xếp")
+@ca("hỏi trước giao: app vẽ đúng dấu theo ô xn, chữ khách gõ được thoát HTML, chỉ Sales có nút Đã báo lại khách")
 def _dau_app():
 	from vagabond.khung.kiem_thu import thu_ui_b_sua_707 as u
 
@@ -504,7 +616,7 @@ def _dau_app():
 		"thieu:vdDauXn({k:'',thieu_sdt:1}).length,qua:[vdDauXn({k:'khong_nhan',thieu_dat:1}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join(),vdKhoiXn({k:'khong_nhan',thieu_dat:1},false),vdKhoiXn({k:'khong_nhan'},false)],trong:vdDauXn(null).length,goi:['da_hoi','khong_nhan','dung_gio','xin_doi'].map(function(k){return vdCanGoi({k:k})}),"
 		"sales:vdKhoiXn({k:'xin_doi',nd:'<b>17h',luc:'L1'},true),giao:vdKhoiXn({k:'xin_doi',nd:'x',luc:'L1'},false),ho:vdKhoiXn({k:'nguoi_khac',ten:'Mẫu',sdt:'0900000009'})}))")
 	k = u._node(ma)
-	la("chữ trên dấu", k["chu"], ["Khách đồng ý giao", "Nhờ nhận hộ", "Đã sắp xếp", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
+	la("chữ trên dấu", k["chu"], ["Khách đồng ý giao", "Nhờ nhận hộ", "Đã báo lại khách", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
 	la("chip không ghi kênh (anh Việt 28/12/2026 23:58)", ["Khách đồng ý giao<" in k["chip"], k["trong_chip"]], [True, ""])
 	la("đơn chỉ có số người nhận", (k["qua"][0], "đừng gọi người nhận" in k["qua"][1], k["qua"][2]), ("Cần gọi khách,Chỉ có số nhận", True, ""))
 	la("dài tối đa 16 ký tự", [x for x in k["chu"][1:] if len(x) > 16], [])
@@ -512,3 +624,21 @@ def _dau_app():
 	dung("thoát HTML, có nút cho Sales", "&lt;b>17h" in k["sales"] and 'data-xnxong="L1"' in k["sales"])
 	dung("nhân viên giao hàng không có nút", "data-xnxong" not in k["giao"])
 	dung("số nhận hộ bấm gọi được", 'href="tel:0900000009"' in k["ho"])
+
+
+@ca("v1342 (anh Việt 01/01/2027): ô đơn khách xin đổi nhấp nháy ở Đơn hàng Madeleine và Vận đơn, ghi luôn khách muốn gì; dòng đếm đầu màn bấm lọc, bấm lại bỏ; sắp xếp rồi thì thôi nháy (hanh_vi/o_don_nhap_nhay_1341.js)")
+def _nhap_nhay():
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "o_don_nhap_nhay_1341.js")
+	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
+	la("node: " + (r.stderr or "")[-600:], r.returncode, 0)
+	k = json.loads(r.stdout)
+	la("chỉ đơn xin đổi nháy", k["nhay"], ["web:X1"])
+	dung("ghi khách muốn gì, thoát HTML", len(k["nd"]) == 1 and "10:30" in k["nd"][0])
+	dung("nhãn nói rõ đổi giờ giao", k["chip"].endswith("Khách xin đổi giờ giao"))
+	la("dòng đếm", ("1" in k["dong"] and "khách xin đổi giờ, địa chỉ" in k["dong"], k["du"]), (True, 4))
+	la("bấm là lọc, không đọc lại máy chủ", (k["loc"][0], "Xem hết" in k["loc"][1], k["loc"][2]), (1, True, 0))
+	la("bấm lại đủ đơn", k["bo"], 4)
+	la("đang lọc trạng thái, cờ, gõ tìm: bấm Xem vẫn ra đủ đơn đã báo", k["lech"], [[False, True, 1]] * 3)
+	la("lọc hết đơn vẫn có lối ra", k["het"], [0, True])
+	la("đã sắp xếp: không nháy, không dòng đếm", k["xep"], [2, False, []])
+	la("nhân viên giao hàng cũng thấy", k["giao"], [["V1"], 1, 2])

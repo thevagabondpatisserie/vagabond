@@ -1249,6 +1249,12 @@ def _tra_ma_hang(x, goc_mst, ncc):
 	if goc_mst:
 		from vagabond.quy_cach_ncc import tim_mon
 		mapped = tim_mon(goc_mst, x.get("ma"), x.get("ten"))
+		# Bảng ghi nhớ chính có tên này mà ô món để trống: người đã xoá món sai. Không lấy lại
+		# món cũ từ bảng học cũ, không thì xoá bao nhiêu lần cũng sai lại (01/01/2027).
+		if not mapped:
+			from vagabond.quy_cach_ncc import da_bo_trong
+			if da_bo_trong(goc_mst, x.get("ten")):
+				return None, uom if uom and frappe.db.exists("UOM", uom) else None, 1
 	if not mapped and x["ten"]:
 		mapped = frappe.db.get_value("Anh Xa Mat Hang NCC", {
 			"nha_cung_cap": ncc, "ten_hang_ncc": x["ten"]}, "ma_hang")

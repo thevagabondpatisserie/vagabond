@@ -71,10 +71,10 @@ var VGB_ZALO_TIN_GOP = {
 	v1_kt: ['Hoá đơn, kế toán', 'Phiếu chi, đề nghị chi tới lượt bạn', 'Gồm: Đề nghị chi chờ duyệt hoặc bị trả lại; Hồ sơ thanh toán chờ kế toán kiểm; Hồ sơ thanh toán giám đốc đã duyệt, chờ chuyển tiền; Phiếu chi giám đốc đã duyệt, chờ chuyển tiền; Phiếu chi bị trả lại; Phiếu chi đã chuyển tiền và ghi sổ; Đề nghị chi đã chi xong.', 'Việc cần làm', ['kt_de_nghi_chi', 'kt_hstt_cho_kiem', 'kt_hstt_da_duyet', 'kt_app_da_duyet', 'kt_app_tra_lai', 'kt_app_da_chi', 'kt_de_nghi_chi_da_chi']],
 	v2_kt: ['Hoá đơn, kế toán', 'Hoàn tiền cho khách', 'Gồm: Yêu cầu hoàn tiền chờ chi; Đã hoàn cọc cho khách, đã ghi sổ.', 'Việc cần làm', ['kt_hoan_tien', 'kt_hoan_coc_xong']],
 	v3_kt: ['Hoá đơn, kế toán', 'Đề xuất món, công thức tới lượt bạn', 'Gồm: Phiếu đề xuất công thức chờ lên mã; Đề xuất món mới chờ tạo mã.', 'Việc cần làm', ['kt_cong_thuc_cho', 'kt_mon_moi_cho']],
-	v15_kt: ['Hoá đơn, kế toán', 'Việc kế toán buổi sáng (09:00)', 'Gồm: Hoá đơn đầu vào m-invoice tắc nhịp hoặc trùng; Điểm khách hết hạn: máy tự dừng vì chạm trần; Hoá đơn mua đã ghi sổ mà hết hiệu lực; Tiền vào tài khoản công ty chưa gắn chứng từ (08:00); Tiền ra khỏi tài khoản công ty chưa có chứng từ (08:00); Tiền mặt đã nộp ngân hàng chưa thấy về (08:10); Chưa thấy tiền đối tác chuyển về (08:30); Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30); Bill thẻ, sàn không khớp báo cáo đối tác (08:30).', 'Việc cần làm', ['hd_dau_vao', 'kt_diem_het_han', 'kt_hd_mua_thay_the', 'kt_tien_chua_gan', 'kt_tien_ra_chua_gan', 'kt_nop_nh_chua_khop', 'kt_ds_chua_thay_tien', 'kt_ds_don_thieu_erp', 'kt_ds_bill_lech']],
-	v16_kt: ['Hoá đơn, kế toán', 'Việc kế toán trong ngày', 'Gồm: Khoản trả trước chờ duyệt; Giá hợp đồng sỉ chờ duyệt; Phiếu trả trước chờ kiểm; Hợp đồng vừa điều chỉnh; Phiếu sản xuất thiếu bao bì so với công thức; Khách trả thẻ OnePay cho phiếu đề nghị thanh toán; Quầy cà thẻ cho hoá đơn trong phiếu đòi nợ; Thư đối soát chưa về (12:30, nhắc 18:30).', 'Việc cần làm', ['kt_tra_truoc_erp', 'kt_gia_hd_si_cho', 'kt_tra_truoc_kiem', 'kt_hop_dong_dc', 'kt_sx_thieu_bao_bi', 'kt_the_onepay', 'kt_tnq_phieu', 'kt_ds_thieu_thu']],
+	v15_kt: ['Hoá đơn, kế toán', 'Việc kế toán buổi sáng (09:00)', 'Gồm: Hoá đơn đầu vào m-invoice tắc nhịp hoặc trùng; Điểm khách hết hạn: máy tự dừng vì chạm trần; Hoá đơn mua đã ghi sổ mà hết hiệu lực; Tiền vào tài khoản công ty chưa gắn chứng từ (08:00); Tiền ra khỏi tài khoản công ty chưa có chứng từ (08:00); Tiền mặt đã nộp ngân hàng chưa thấy về (08:10); Báo cáo đối tác quá hạn chưa về (08:30); Tiền về lệch số đối tác báo chuyển (08:30); Chưa thấy tiền đối tác chuyển về (08:30); Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30); Bill thẻ, sàn không khớp báo cáo đối tác (08:30).', 'Việc cần làm', ['hd_dau_vao', 'kt_diem_het_han', 'kt_hd_mua_thay_the', 'kt_tien_chua_gan', 'kt_tien_ra_chua_gan', 'kt_nop_nh_chua_khop', 'kt_ds_thieu_thu', 'kt_ds_lech_tien', 'kt_ds_chua_thay_tien', 'kt_ds_don_thieu_erp', 'kt_ds_bill_lech']],
+	v16_kt: ['Hoá đơn, kế toán', 'Việc kế toán trong ngày', 'Gồm: Khoản trả trước chờ duyệt; Giá hợp đồng sỉ chờ duyệt; Phiếu trả trước chờ kiểm; Hợp đồng vừa điều chỉnh; Phiếu sản xuất thiếu bao bì so với công thức; Khách trả thẻ OnePay cho phiếu đề nghị thanh toán; Quầy cà thẻ cho hoá đơn trong phiếu đòi nợ.', 'Việc cần làm', ['kt_tra_truoc_erp', 'kt_gia_hd_si_cho', 'kt_tra_truoc_kiem', 'kt_hop_dong_dc', 'kt_sx_thieu_bao_bi', 'kt_the_onepay', 'kt_tnq_phieu']],
 	c1_kt: ['Hoá đơn, kế toán', 'Cuối ngày chưa chốt sổ, hoá đơn', 'Gồm: Kẹt ghi sổ, kẹt hoá đơn cuối ngày; Đơn chưa ghi sổ còn sót lúc 23:55; Đã ghi sổ mà chưa xuất hoá đơn điện tử; Hoá đơn ngày cũ bị giữ lại, không phát hành; Đơn có hoá đơn trùng (doanh thu tính đôi).', 'Cảnh báo khẩn', ['hd_ket_ghi_so', 'hd_don_chua_ghi_so', 'hd_hddt_sot', 'hd_giu_ngay_cu', 'hd_trung']],
-	c3_kt: ['Hoá đơn, kế toán', 'Tiền đối tác lệch, thư giả danh', 'Gồm: Thư đối soát giả danh đối tác bị chặn; Tiền về khác số đối tác báo chuyển; Đối tác thu phí cao hơn biểu phí hợp đồng.', 'Cảnh báo khẩn', ['kt_ds_thu_gia_danh', 'kt_ds_lech_tien', 'kt_ds_phi_cao']],
+	c3_kt: ['Hoá đơn, kế toán', 'Thư giả danh đối tác, phí cao hơn hợp đồng', 'Gồm: Thư đối soát giả danh đối tác bị chặn; Đối tác thu phí cao hơn biểu phí hợp đồng.', 'Cảnh báo khẩn', ['kt_ds_thu_gia_danh', 'kt_ds_phi_cao']],
 	b2_kt: ['Hoá đơn, kế toán', 'Nhật ký kho cuối ngày, kèm giá vốn và chênh lệch (22:00)', 'Gồm: Đơn hôm trước máy đã tự chuyển sang hôm nay để ghi sổ; Xuất huỷ đã ghi sổ, kèm giá vốn; Kiểm kê đã ghi sổ, kèm giá trị chênh lệch.', 'Bản tin', ['kt_don_hom_truoc', 'kt_xuat_huy_gia_von', 'kt_kiem_ke_lech']],
 	b5_kt: ['Hoá đơn, kế toán', 'Dữ liệu tính hao hụt (Thứ Hai)', 'Gồm: Dữ liệu để tính hao hụt (thứ Hai 08:00).', 'Bản tin', ['kt_du_lieu_hao_hut']],
 	v2_bh: ['Bán hàng, cửa hàng', 'Đã hoàn tiền cho khách', 'Gồm: Đã hoàn tiền cho khách.', 'Việc cần làm', ['bh_hoan_tien_xong']],
@@ -86,11 +86,11 @@ var VGB_ZALO_TIN_GOP = {
 	v8_bh: ['Bán hàng, cửa hàng', 'Khách tại bàn cần quầy', 'Gồm: Khách gọi món tại bàn qua QR; Bàn đã chuyển khoản, bill tự chốt; Khách cần trợ giúp tại bàn; Hàng tặng chờ quản lý duyệt tại quầy; Đơn tặng chưa khai xong hoặc bị từ chối.', 'Việc cần làm', ['bh_goi_mon_tai_ban', 'bh_ban_da_chuyen_khoan', 'bh_khach_can_tro_giup', 'bh_tang_cho_ql', 'bh_tang_can_khai']],
 	v9_bh: ['Bán hàng, cửa hàng', 'Bánh khách đặt: ngày mai còn thiếu, menu đặt trước chờ duyệt', 'Gồm: Bánh khách đặt ngày mai còn thiếu; Menu đặt trước trên web chờ duyệt.', 'Việc cần làm', ['bh_banh_thieu_ngay_mai', 'bh_menu_dat_truoc']],
 	v14_bh: ['Bán hàng, cửa hàng', 'Hàng cửa hàng xin đã đặt mà trễ hẹn', 'Gồm: Hàng cửa hàng xin đã đặt mà trễ hẹn (08:00).', 'Việc cần làm', ['bh_hang_cho_ve']],
-	v16_bh: ['Bán hàng, cửa hàng', 'Đơn web treo chưa vào Pancake', 'Gồm: Đơn web treo quá 30 phút chưa vào Pancake.', 'Việc cần làm', ['bh_don_web_treo']],
-	c4_bh: ['Bán hàng, cửa hàng', 'Sales cần kiểm đơn ngay', 'Gồm: Lỗi kiểm tồn khi khách đặt web; Thông tin xuất hoá đơn sai, đơn chưa ghi sổ; Đơn web lệch tổng tiền trên Pancake; Không lấy được phí giao Ahamove.', 'Cảnh báo khẩn', ['bh_ton_web_loi', 'bh_thong_tin_hd_sai', 'bh_pancake_lech_tong', 'bh_ahamove_phi']],
+	v16_bh: ['Bán hàng, cửa hàng', 'Đơn web treo chưa vào Đơn hàng Madeleine', 'Gồm: Đơn web treo quá 30 phút chưa vào Đơn hàng Madeleine.', 'Việc cần làm', ['bh_don_web_treo']],
+	c4_bh: ['Bán hàng, cửa hàng', 'Sales cần kiểm đơn ngay', 'Gồm: Lỗi kiểm tồn khi khách đặt web; Thông tin xuất hoá đơn sai, đơn chưa ghi sổ; Đơn web lệch tổng tiền trong sổ đơn; Không lấy được phí giao Ahamove.', 'Cảnh báo khẩn', ['bh_ton_web_loi', 'bh_thong_tin_hd_sai', 'bh_pancake_lech_tong', 'bh_ahamove_phi']],
 	c7_bh: ['Bán hàng, cửa hàng', 'Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh', 'Gồm: Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh.', 'Cảnh báo khẩn', ['bh_bao_tri']],
 	b3_bh: ['Bán hàng, cửa hàng', 'Bánh có sẵn hôm nay', 'Gồm: Bánh có sẵn hôm nay, kèm ảnh bánh.', 'Bản tin', ['bh_banh_co_san']],
-	b4_bh: ['Bán hàng, cửa hàng', 'Đơn web từng đơn', 'Gồm: Đơn web khách đã thanh toán online; Đơn web mới đã vào Pancake.', 'Bản tin', ['bh_don_web_da_tra', 'bh_don_web_moi']],
+	b4_bh: ['Bán hàng, cửa hàng', 'Đơn web từng đơn', 'Gồm: Đơn web khách đã thanh toán online; Đơn web mới đã vào Đơn hàng Madeleine.', 'Bản tin', ['bh_don_web_da_tra', 'bh_don_web_moi']],
 	v3_bep: ['Bếp', 'Đề xuất món, công thức của Bếp: đã có mã hoặc bị trả lại', 'Gồm: Kế toán trả lại phiếu đề xuất công thức; Đề xuất món mới: đã có mã hoặc bị trả lại.', 'Việc cần làm', ['bep_cong_thuc_tra_lai', 'bep_mon_moi']],
 	v4_bep: ['Bếp', 'Đơn thiết kế riêng đã cọc, đơn event cho bếp', 'Gồm: Đơn thiết kế riêng đã cọc, lên lịch bếp; Đơn event mới, đổi món, huỷ; đơn đặt trước huỷ.', 'Việc cần làm', ['bep_tkr_da_coc', 'bep_event']],
 	v5_bep: ['Bếp', 'Đơn sỉ web cần làm', 'Gồm: Đơn sỉ web cần làm.', 'Việc cần làm', ['bep_si_don']],
@@ -103,9 +103,9 @@ var VGB_ZALO_TIN_GOP = {
 	b2_bep: ['Bếp', 'Nhật ký bếp cuối ngày: lệnh đã xuất nguyên liệu (22:00)', 'Gồm: Lệnh sản xuất đã xuất nguyên liệu.', 'Bản tin', ['bep_lenh_sx_xuat_nvl']],
 	b3_bep: ['Bếp', 'Sản lượng cuối ngày từng bếp (21:00)', 'Gồm: Sản lượng cuối ngày từng bếp, kèm ảnh bảng (21:00).', 'Bản tin', ['bep_san_luong_ngay']],
 	b5_bep: ['Bếp', 'Dữ liệu sản xuất cần ghi đủ (Thứ Hai)', 'Gồm: Dữ liệu sản xuất cần ghi đủ (thứ Hai 08:00).', 'Bản tin', ['bep_du_lieu_hao_hut']],
-	v14_tm: ['Thu mua', 'Việc thu mua', 'Gồm: Yêu cầu mua hàng mới; Đơn mua trễ hẹn chưa về đủ (08:00); Hàng về quá 3 ngày chưa có hoá đơn (08:25); Báo giá in chờ duyệt; Yêu cầu mua chờ gom thành đơn mua; Hồ sơ thanh toán của bạn bị từ chối; Hồ sơ đã chuyển tiền nhưng thư báo chưa gửi; Nhà cung cấp trả lời đối chiếu công nợ; Nhà cung cấp trả lời đơn mua, báo lịch nghỉ; Bộ phận hỏi hàng đã đặt chưa về; Dự chi công nợ đợt 10 và 20 đã soạn; Nhà cung cấp giao dư, chờ duyệt; Hoá đơn mua lệch hàng đã nhận (08:50).', 'Việc cần làm', ['tm_yeu_cau_mua', 'tm_don_mua_tre_hen', 'tm_hang_ve_chua_hoa_don', 'tm_gia_in', 'tm_gom_mua', 'tm_hstt_tra_lai', 'tm_hstt_thu_loi', 'tm_ncc_doi_chieu', 'tm_ncc_don_mua', 'tm_bo_phan_hoi_hang', 'tm_du_chi', 'tm_hang_giao_du', 'tm_lech_phieu_giao']],
+	v14_tm: ['Thu mua', 'Việc thu mua', 'Gồm: Yêu cầu mua hàng mới; Đơn mua trễ hẹn chưa về đủ (08:00); Báo giá in chờ duyệt; Yêu cầu mua chờ gom thành đơn mua; Hồ sơ thanh toán của bạn bị từ chối; Hồ sơ đã chuyển tiền nhưng thư báo chưa gửi; Nhà cung cấp trả lời đối chiếu công nợ; Nhà cung cấp trả lời đơn mua, báo lịch nghỉ; Bộ phận hỏi hàng đã đặt chưa về; Dự chi công nợ đợt 10 và 20 đã soạn; Nhà cung cấp giao dư, chờ duyệt; Hàng bạn đặt đã nhập kho; Hoá đơn mua lệch hàng đã nhận (08:50).', 'Việc cần làm', ['tm_yeu_cau_mua', 'tm_don_mua_tre_hen', 'tm_gia_in', 'tm_gom_mua', 'tm_hstt_tra_lai', 'tm_hstt_thu_loi', 'tm_ncc_doi_chieu', 'tm_ncc_don_mua', 'tm_bo_phan_hoi_hang', 'tm_du_chi', 'tm_hang_giao_du', 'tm_hang_da_nhap', 'tm_lech_phieu_giao']],
 	b2_tm: ['Thu mua', 'Nhật ký thu mua cuối ngày: đơn mua vừa đặt, hồ sơ đã chuyển tiền (22:00)', 'Gồm: Đơn mua hàng vừa đặt; Hồ sơ thanh toán của bạn đã chuyển tiền.', 'Bản tin', ['tm_don_mua_moi', 'tm_hstt_da_chi']],
-	v11_kho: ['Kho', 'Việc kho đầu ngày (06:00)', 'Gồm: Yêu cầu điều chuyển treo quá 2 ngày (08:00); Phiếu chuyển nguyên liệu máy soạn cho kế hoạch; Phiếu chuyển nguyên liệu quá giờ chưa soạn; Lô sắp hết hạn trong 3 ngày (07:00); Tồn kho dưới mức tối thiểu (07:00); Tồn âm trên máy (08:00); Kiểm kê sáng Kho tổng: 10 món cần đếm (07:30); Máy cần vệ sinh, sửa hôm nay (06:00).', 'Việc cần làm', ['kho_ycdc_treo', 'kho_chuyen_nvl_may_soan', 'kho_chuyen_nvl_chua_soan', 'kho_lo_sap_het_han', 'kho_ton_duoi_muc', 'kho_ton_am', 'kho_kiem_ke_sang', 'kho_bao_tri_sang']],
+	v11_kho: ['Kho', 'Việc kho đầu ngày (06:00)', 'Gồm: Yêu cầu điều chuyển treo quá 2 ngày (08:00); Phiếu chuyển nguyên liệu máy soạn cho kế hoạch; Phiếu chuyển nguyên liệu quá giờ chưa soạn; Lô sắp hết hạn trong 3 ngày (07:00); Tồn kho dưới mức tối thiểu (07:00); Tồn âm trên máy (08:00); Kiểm kê sáng Kho tổng: 10 món cần đếm (07:30); Máy cần vệ sinh, sửa hôm nay (06:00); Xe giao hàng tới hạn thay nhớt, kiểm tra, giấy tờ (07:40).', 'Việc cần làm', ['kho_ycdc_treo', 'kho_chuyen_nvl_may_soan', 'kho_chuyen_nvl_chua_soan', 'kho_lo_sap_het_han', 'kho_ton_duoi_muc', 'kho_ton_am', 'kho_kiem_ke_sang', 'kho_bao_tri_sang', 'kho_xe_giao']],
 	v12_kho: ['Kho', 'Phiếu kho chờ đếm, ghi sổ, xác nhận', 'Gồm: Phiếu nhập chờ kho đếm và ghi sổ; Hàng chuyển tới quá 2 giờ chưa xác nhận; Yêu cầu điều chuyển mới; Phiếu xuất huỷ chờ ghi sổ; Trả nhà cung cấp phần giao dư.', 'Việc cần làm', ['kho_nhap_cho_kiem', 'kho_chuyen_chua_nhan', 'kho_ycdc_moi', 'kho_huy_cho_ghi_so', 'kho_tra_hang_du']],
 	v13_kho: ['Kho', 'Kiểm kê chờ duyệt', 'Gồm: Phiếu kiểm kê chờ duyệt; Phiếu kiểm kê chờ duyệt quá hạn.', 'Việc cần làm', ['kho_kiem_ke_cho_duyet', 'kho_kiem_ke_qua_han']],
 	c5_kho: ['Kho', 'Hàng nhận thiếu, kho xuất thiếu', 'Gồm: Nhận hàng không được vì kho xuất chưa đủ hàng.', 'Cảnh báo khẩn', ['kho_nhan_thieu_ton']],
@@ -176,14 +176,14 @@ var VGB_ZALO_TIN = {
 	kt_the_onepay: ['Hoá đơn, kế toán', 'Khách trả thẻ OnePay cho phiếu đề nghị thanh toán', 'Khách quét mã trên phiếu và trả thẻ thành công; máy đã ghi sổ phiếu thu. Trả dư thì tin ghi số cần hoàn.'],
 	kt_tnq_phieu: ['Hoá đơn, kế toán', 'Quầy cà thẻ cho hoá đơn trong phiếu đòi nợ', 'Quầy cà thẻ POS cho hoá đơn đang nằm trong phiếu đòi nợ; máy đã trừ số đã cà vào phiếu.'],
 	kt_ds_thu_gia_danh: ['Hoá đơn, kế toán', 'Thư đối soát giả danh đối tác bị chặn', 'Ngay khi hộp thư doisoat@ nhận thư tự xưng đối tác mà không có chữ ký số đúng tên miền: không nhận số liệu.'],
-	kt_ds_thieu_thu: ['Hoá đơn, kế toán', 'Thư đối soát chưa về (12:30, nhắc 18:30)', '12:30 mỗi ngày: thư đối tác dự kiến đã quá hạn mà chưa về; 18:30 nhắc lại nếu vẫn chưa về.'],
-	kt_ds_lech_tien: ['Hoá đơn, kế toán', 'Tiền về khác số đối tác báo chuyển', 'Ngay khi tiền về ngân hàng (SePay) khác số đối tác báo chuyển, từ ngưỡng khai trong Cài đặt.'],
-	kt_ds_chua_thay_tien: ['Hoá đơn, kế toán', 'Chưa thấy tiền đối tác chuyển về (08:30)', '08:30 mỗi sáng: đợt đối tác báo đã chuyển, quá ngày tiền về mà ngân hàng chưa thấy tiền.'],
+	kt_ds_thieu_thu: ['Hoá đơn, kế toán', 'Báo cáo đối tác quá hạn chưa về (08:30)', '08:30 mỗi sáng: báo cáo quá 2 tới 3 ngày làm việc chưa về. Mỗi báo cáo nhắc một lần.'],
+	kt_ds_lech_tien: ['Hoá đơn, kế toán', 'Tiền về lệch số đối tác báo chuyển (08:30)', '08:30 mỗi sáng: tiền về lệch từ ngưỡng trong Cài đặt mà máy không tìm ra lý do. Mỗi đợt nhắc một lần.'],
+	kt_ds_chua_thay_tien: ['Hoá đơn, kế toán', 'Chưa thấy tiền đối tác chuyển về (08:30)', '08:30 mỗi sáng: đối tác báo đã chuyển quá 2 ngày làm việc mà chưa thấy tiền. Mỗi đợt nhắc một lần.'],
 	kt_ds_phi_cao: ['Hoá đơn, kế toán', 'Đối tác thu phí cao hơn biểu phí hợp đồng', 'Ngay khi báo cáo Shinhan POS có giao dịch bị thu phí cao hơn biểu phí khai trong Cài đặt.'],
 	kt_ds_don_thieu_erp: ['Hoá đơn, kế toán', 'Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30)', '08:30 mỗi sáng: giao dịch bán trong báo cáo đối tác ngày hôm qua chưa nối được với đơn hay bill nào.'],
 	kt_ds_bill_lech: ['Hoá đơn, kế toán', 'Bill thẻ, sàn không khớp báo cáo đối tác (08:30)', '08:30 mỗi sáng: bill chọn thẻ, sàn mà báo cáo đối tác không có, sai mã chuẩn chi hoặc lệch tiền.'],
-	bh_don_web_treo: ['Bán hàng, cửa hàng', 'Đơn web treo quá 30 phút chưa vào Pancake', 'Đơn đặt bánh trên web quá 30 phút mà chưa tạo được trên Pancake.'],
-	bh_don_web_da_tra: ['Bán hàng, cửa hàng', 'Đơn web khách đã thanh toán online', 'Khách trả web xong (chuyển khoản hoặc thẻ): mã đơn, cách trả, COD trên Pancake đã giảm chưa.'],
+	bh_don_web_treo: ['Bán hàng, cửa hàng', 'Đơn web treo quá 30 phút chưa vào Đơn hàng Madeleine', 'Đơn đặt bánh trên web quá 30 phút mà chưa tạo được trong sổ đơn.'],
+	bh_don_web_da_tra: ['Bán hàng, cửa hàng', 'Đơn web khách đã thanh toán online', 'Khách trả web xong (chuyển khoản hoặc thẻ): mã đơn, cách trả, COD trong sổ đơn đã giảm chưa.'],
 	bh_ton_web_loi: ['Bán hàng, cửa hàng', 'Lỗi kiểm tồn khi khách đặt web', 'Phép kiểm tồn bánh lỗi lúc khách đặt; Sales kiểm lại tồn trước khi xác nhận.'],
 	bh_ahamove_huy: ['Bán hàng, cửa hàng', 'Tài xế Ahamove huỷ hoặc giao thất bại', 'Tài xế huỷ hoặc giao không được, vận đơn về Chờ giao để phân công lại.'],
 	bh_goi_mon_tai_ban: ['Bán hàng, cửa hàng', 'Khách gọi món tại bàn qua QR', 'Khách quét QR trên bàn và gọi món; quầy nhận đơn trên màn Tính tiền trong 10 phút.'],
@@ -207,13 +207,13 @@ var VGB_ZALO_TIN = {
 	bh_si_da_tt: ['Bán hàng, cửa hàng', 'Đơn sỉ web đã nhận tiền', 'Tiền đơn sỉ trả trước đã về, máy lập phiếu thu chờ kế toán ghi sổ; Sales xác nhận ngày giao.'],
 	bh_si_gia_hd: ['Bán hàng, cửa hàng', 'Giá hợp đồng sỉ đã duyệt hoặc bị trả lại', 'Kế toán đã duyệt hoặc trả lại giá hợp đồng Sales gửi cho một quán sỉ.'],
 	bh_si_hd_het_han: ['Bán hàng, cửa hàng', 'Giá hợp đồng sỉ sắp hết hạn', '15 ngày trước khi giá hợp đồng của quán hết hạn; hết hạn thì quán trả giá bảng được gán.'],
-	bh_pancake_lech_tong: ['Bán hàng, cửa hàng', 'Đơn web lệch tổng tiền trên Pancake', 'Tổng tiền trên Pancake khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.'],
+	bh_pancake_lech_tong: ['Bán hàng, cửa hàng', 'Đơn web lệch tổng tiền trong sổ đơn', 'Tổng tiền trong sổ đơn khác số máy chủ chốt; Sales kiểm trước khi gửi mã QR.'],
 	bh_ahamove_phi: ['Bán hàng, cửa hàng', 'Không lấy được phí giao Ahamove', 'Trang đặt bánh không tính được phí giao vì Ahamove không trả lời.'],
-	bh_don_web_moi: ['Bán hàng, cửa hàng', 'Đơn web mới đã vào Pancake', 'Khách vừa đặt trên web: giờ nhận, món, tổng tiền, miễn phí giao hay không.'],
+	bh_don_web_moi: ['Bán hàng, cửa hàng', 'Đơn web mới đã vào Đơn hàng Madeleine', 'Khách vừa đặt trên web: giờ nhận, món, tổng tiền, miễn phí giao hay không.'],
 	bh_hoan_tien_xong: ['Bán hàng, cửa hàng', 'Đã hoàn tiền cho khách', 'Kế toán đã chuyển xong tiền hoàn, Sales báo khách.'],
 	bh_banh_thieu_ngay_mai: ['Bán hàng, cửa hàng', 'Bánh khách đặt ngày mai còn thiếu', '17:00 và 21:00 (sửa được): món khách đặt ngày mai mà tồn và bếp đã lên chưa đủ.'],
 	bh_mon_moi: ['Bán hàng, cửa hàng', 'Đề xuất món mới: đã có mã hoặc bị trả lại', 'Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.'],
-	bh_menu_dat_truoc: ['Bán hàng, cửa hàng', 'Menu đặt trước trên web chờ duyệt', '08:40, từ ngày 20 mỗi tháng, 3 ngày một lần: menu bánh khách đặt trước của tháng sau chưa duyệt.'],
+	bh_menu_dat_truoc: ['Bán hàng, cửa hàng', 'Menu đặt trước trên web chờ duyệt', '08:40, trước mỗi nửa tháng 7 ngày, 3 ngày một lần: menu bánh khách đặt trước của nửa tháng tới chưa duyệt.'],
 	bh_banh_co_san: ['Bán hàng, cửa hàng', 'Bánh có sẵn hôm nay, kèm ảnh bánh', 'Nhiều nhất 2 tin mỗi ngày, từ 09:00 và từ 15:00, khi số bán được đổi: ảnh từng bánh, số còn.'],
 	bh_bao_tri: ['Bán hàng, cửa hàng', 'Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh', 'Ngay khi có người báo hỏng tủ, máy lạnh của cửa hàng; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).'],
 	bh_hang_cho_ve: ['Bán hàng, cửa hàng', 'Hàng cửa hàng xin đã đặt mà trễ hẹn (08:00)', '08:00 mỗi sáng: món cửa hàng đã xin, Thu mua đã đặt nhà cung cấp mà quá ngày hẹn chưa về.'],
@@ -240,7 +240,6 @@ var VGB_ZALO_TIN = {
 	tm_yeu_cau_mua: ['Thu mua', 'Yêu cầu mua hàng mới', 'Bộ phận vừa lập yêu cầu mua: tên hàng, số lượng, ngày cần.'],
 	tm_don_mua_moi: ['Thu mua', 'Đơn mua hàng vừa đặt', 'Đơn mua vừa ghi sổ: nhà cung cấp, ngày hẹn về, tên hàng, tổng tiền.'],
 	tm_don_mua_tre_hen: ['Thu mua', 'Đơn mua trễ hẹn chưa về đủ (08:00)', '08:00 mỗi sáng, đơn mua đã qua ngày hẹn mà hàng chưa về đủ.'],
-	tm_hang_ve_chua_hoa_don: ['Thu mua', 'Hàng về quá 3 ngày chưa có hoá đơn (08:25)', '08:25 mỗi sáng, phiếu nhập đã ghi sổ quá 3 ngày mà chưa có hoá đơn mua.'],
 	tm_gia_in: ['Thu mua', 'Báo giá in chờ duyệt', 'Có báo giá của nhà in cho bao bì, ấn phẩm: gửi riêng Thu mua để duyệt giá.'],
 	tm_gom_mua: ['Thu mua', 'Yêu cầu mua chờ gom thành đơn mua', '09:00 và 15:00 (sửa được): còn yêu cầu mua các bộ phận đã gửi mà thu mua chưa gom.'],
 	tm_hstt_tra_lai: ['Thu mua', 'Hồ sơ thanh toán của bạn bị từ chối', 'Kế toán hoặc giám đốc từ chối hồ sơ thanh toán, gửi đúng người lập kèm lý do.'],
@@ -251,6 +250,7 @@ var VGB_ZALO_TIN = {
 	tm_bo_phan_hoi_hang: ['Thu mua', 'Bộ phận hỏi hàng đã đặt chưa về', 'Ngay khi bộ phận bấm Nhắc Thu mua trên phiếu xin mua: món, đơn đã đặt, nhà cung cấp, ngày hẹn.'],
 	tm_du_chi: ['Thu mua', 'Dự chi công nợ đợt 10 và 20 đã soạn', 'Ngày 7 và 17 (giờ sửa được): máy soạn sẵn đợt trả nhà cung cấp, thu mua thương lượng rồi gửi duyệt.'],
 	tm_hang_giao_du: ['Thu mua', 'Nhà cung cấp giao dư, chờ duyệt', 'Kho nhận hàng dư quá mức cho phép: món, số dư. Chọn nhập kho phần dư hoặc trả lại.'],
+	tm_hang_da_nhap: ['Thu mua', 'Hàng bạn đặt đã nhập kho', 'Ngay khi Kho ghi sổ phiếu nhập, báo riêng người đặt trong app: số nhận, phần còn thiếu, ảnh phiếu giao.'],
 	tm_lech_phieu_giao: ['Thu mua', 'Hoá đơn mua lệch hàng đã nhận (08:50)', '08:50 mỗi sáng, chỉ món lệch: phiếu giao, kho nhận, hoá đơn. Mỗi hoá đơn báo một lần.'],
 	kho_nhap_cho_kiem: ['Kho', 'Phiếu nhập chờ kho đếm và ghi sổ', 'Phiếu nhập còn nháp chờ kho đếm hàng rồi ghi sổ, gom một tin lúc 10:00 và 16:00.'],
 	kho_da_nhap: ['Kho', 'Đã nhập hàng vào kho', 'Phiếu nhập vừa ghi sổ: tên hàng, số lượng, lệch so với đơn mua, hạn lô.'],
@@ -278,6 +278,7 @@ var VGB_ZALO_TIN = {
 	kho_hang_nam_im: ['Kho', 'Hàng nằm im 30 ngày (Thứ Hai 08:05)', 'Thứ Hai hằng tuần: nguyên liệu, bao bì còn tồn mà 30 ngày không xuất lần nào.'],
 	kho_bao_tri_sang: ['Kho', 'Máy cần vệ sinh, sửa hôm nay (06:00)', '06:00 (sửa được) khi việc bảo trì máy đang bật: máy hỏng, quá hạn, còn 7 ngày tới hạn.'],
 	kho_bao_tri: ['Kho', 'Máy báo hỏng, máy của kho quá hạn vệ sinh', 'Ngay khi có người báo hỏng bất kỳ tủ, máy lạnh nào; hoặc máy của kho quá hạn vệ sinh quá 24 giờ (sửa được).'],
+	kho_xe_giao: ['Kho', 'Xe giao hàng tới hạn thay nhớt, kiểm tra, giấy tờ (07:40)', '07:40 mỗi sáng, nhắn riêng người đang giữ xe: sắp tới hạn nhắc một lần, trễ thì mỗi tuần một lần.'],
 	ns_ung_vien_moi: ['Nhân sự', 'Hồ sơ ứng tuyển mới', 'Có người vừa nộp hồ sơ (web, mã QR hoặc quản lý thêm tay): tên, số điện thoại, vị trí, ca rảnh.'],
 	ns_ung_vien_qua_han: ['Nhân sự', 'Hồ sơ quá 24 giờ chưa ai gọi', 'Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 24 giờ, mỗi hồ sơ nhắc một lần.'],
 	ns_quen_cham: ['Nhân sự', 'Nhắc quên chấm công', 'Tới giờ ca mà chưa chấm vào, hoặc hết ca chưa chấm ra: tên người và ca, mỗi ca nhắc một lần cho mỗi đầu.'],
@@ -330,7 +331,7 @@ var VGB_CD = (function () {
 	Object.keys(ZALO_TIN_GOP).forEach(function (g) { ZALO_TIN_GOP[g][4].forEach(function (m) { ZALO_GOP[m] = g; }); });
 	// v817: mã gom của một mã nguồn (kenh_zalo.GOP); mã gom thì trả chính nó.
 	// Bản sao kenh_zalo.CHI_KHI_TICH (ca thu_gom_tin_zalo_817 chốt hai bên trùng).
-	var ZALO_CHI_KHI_TICH = { bgd_ung_vien_qua_han: 1 };
+	var ZALO_CHI_KHI_TICH = { bgd_ung_vien_qua_han: 1, tm_hstt_da_chi: 1, kt_don_hom_truoc: 1, kt_xuat_huy_gia_von: 1, kt_kiem_ke_lech: 1, bep_lenh_sx_xuat_nvl: 1, tm_don_mua_moi: 1, kho_da_nhap: 1, kho_da_chuyen: 1, kho_da_nhan_chuyen: 1, kho_da_huy: 1, kho_xuat_noi_bo: 1, kho_giao_si: 1, kho_kiem_ke_da_ghi_so: 1 };
 	function maGom(ma) { return ZALO_TIN_GOP[ma] ? ma : (ZALO_GOP[ma] || null); }
 	function boDau(s) {
 		return String(s == null ? '' : s).toLowerCase()
@@ -394,7 +395,7 @@ var VGB_CD = (function () {
 		{ hau: 'Tiền chuyển khoản không tự về app, phải đối chiếu tay.', ten: 'SePay ngân hàng', canMot: [['sepay_khoa'], ['sepay_khoa_2'], ['sepay_hmac'], ['sepay_hmac_2'], ['sepay_hmac_3']], bat: 'sepay_bat', toi: 'sepay_bat', muc: 'sec_sepay' },
 		// v633 onepay.dung_duoc: bật và đủ cổng, Merchant ID, Access Code, Hash code.
 		{ hau: 'Phiếu đề nghị thanh toán chưa có mã trả bằng thẻ.', ten: 'Thẻ OnePay', can: ['onepay_cong', 'onepay_merchant', 'onepay_access_code', 'onepay_hash_code'], bat: 'onepay_bat', toi: 'onepay_bat', muc: 'sec_onepay' },
-		{ hau: 'Không kéo được đơn Pancake về doanh số.', ten: 'Pancake', can: ['pancake_api_key', 'pancake_shop_id'], toi: 'pancake_api_key', muc: 'sec_pancake' },
+		{ hau: 'Không kéo được đơn về doanh số.', ten: 'Sổ đơn cũ', can: ['pancake_api_key', 'pancake_shop_id'], toi: 'pancake_api_key', muc: 'sec_pancake' },
 		// Codex #433 vòng 3: "đã khai" phải đủ MỌI ô máy chủ đòi, không thì chip xanh
 		// cho một cấu hình chắc chắn hỏng. Mỗi dòng ghi chỗ máy chủ kiểm.
 		// van_don.py: key(ahamove_api_key) and ahamove_base and ahamove_mobile
@@ -671,7 +672,7 @@ var VGB_CD = (function () {
 		dong.push(demDs('vgb_mau_in_quay', 'Mẫu in của quầy', 'mẫu', '/mau-in'));
 		dong.push(demDs('vgb_can_tem', 'Cân in tem', 'cân'));
 		var nhip = docJson(doc.vgb_pancake_nhip);
-		var nhipDong = { ten: 'Nhịp kéo đơn Pancake', duong: '/phan-he-cai-dat', o: 'vgb_pancake_nhip' };
+		var nhipDong = { ten: 'Nhịp kéo đơn', duong: '/phan-he-cai-dat', o: 'vgb_pancake_nhip' };
 		if (nhip && typeof nhip === 'object') {
 			nhipDong.ghi = co(nhip.loi) ? 'Lần gần nhất báo lỗi' : ('Kéo được lần cuối ' + (nhip.ok_luc_nao || '?'));
 			if (co(nhip.loi)) nhipDong.loi = 1;

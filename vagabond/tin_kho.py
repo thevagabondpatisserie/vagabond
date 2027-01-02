@@ -30,10 +30,6 @@ from vagabond import kenh_zalo
 
 TOI_DA_MON = 5
 NGAY_SAP_HET_HAN = 3
-NGAY_CHO_HOA_DON = 3
-# Tin nhắc hàng về chưa có hoá đơn chỉ xét phiếu nhập từ ngày này (anh Việt chốt
-# 23/11/2026, #610): phiếu cũ hơn không nhắc nữa, dữ liệu phiếu giữ nguyên.
-NHAC_HOA_DON_TU = "2026-11-01"
 # Giờ tin tổng yêu cầu ngày mai, khớp lịch nhac_ycsx_ngay_mai trong hooks.py.
 GIO_TONG_YCSX = "20:30"
 GIO_CHUA_NHAN_TU = 2
@@ -41,22 +37,6 @@ GIO_CHUA_NHAN_DEN = 48
 MUC_DICH_PHUC_VU_BAN = "phuc_vu_ban"
 
 # ----------------------------------------------------------------- THUẦN
-
-
-def khoang_nhac_hoa_don(hom_nay, tu=None):
-	"""Khoảng ngày nhập của phiếu cần nhắc hoá đơn: (từ, đến) hoặc None. THUẦN.
-
-	Từ: NHAC_HOA_DON_TU. Đến: hôm nay lùi NGAY_CHO_HOA_DON ngày. Chưa có phiếu nào
-	vừa đủ mới vừa đủ quá hạn thì None (không gửi tin)."""
-	tu = str(getdate(tu or NHAC_HOA_DON_TU))
-	den = str(add_days(getdate(hom_nay), -NGAY_CHO_HOA_DON))
-	return None if den < tu else (tu, den)
-
-
-def tieu_de_nhac_hoa_don(so_phieu, tu=None):
-	"""Tiêu đề tin nhắc. THUẦN."""
-	return "%d phiếu nhập từ %s quá %d ngày chưa có hoá đơn" % (
-		so_phieu, ngay_vn(tu or NHAC_HOA_DON_TU), NGAY_CHO_HOA_DON)
 
 
 def ten_kho(kho):
@@ -229,7 +209,7 @@ def soan_don_web_moi(ten, ngay_nhan, tu_lay, diem_lay, dia_chi, mon, sau_giam, p
 	dong += dong_don_web(mon)
 	dong.append(dong_tien_don_web(sau_giam, phi))
 	if ma_pancake:
-		dong.append("Đã vào Pancake, mã %s" % ma_pancake)
+		dong.append("Đã vào Đơn hàng Madeleine, mã %s" % ma_pancake)
 	return dong
 
 
@@ -343,27 +323,6 @@ def nhac_don_mua_tre_hen():
 		_ghi_loi("đơn mua trễ hẹn")
 
 
-def nhac_hang_ve_chua_hoa_don():
-	"""Lịch 08:25: phiếu nhập từ NHAC_HOA_DON_TU, đã ghi sổ quá NGAY_CHO_HOA_DON ngày mà chưa có hoá đơn mua."""
-	try:
-		hom_nay = nowdate()
-		khoang = khoang_nhac_hoa_don(hom_nay)
-		if not khoang:
-			return
-		ds = frappe.get_all("Purchase Receipt", filters={"docstatus": 1, "is_return": 0, "per_billed": ["<", 99.99],
-			"posting_date": ["between", list(khoang)], "status": ["!=", "Closed"]}, fields=["name", "supplier_name", "posting_date"],
-			order_by="posting_date asc", limit_page_length=0)
-		if not ds:
-			return
-		dong = ["%s: %s, nhập %s" % (d.name, d.supplier_name or "", ngay_vn(d.posting_date)) for d in ds]
-		dong = kenh_zalo.cat_dong(dong, 8, "phiếu")
-		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", tieu_de_nhac_hoa_don(len(ds), khoang[0]), dong,
-			link=_url("/app/purchase-receipt?status=To%20Bill"), khoa="pnk-chua-hd:%s" % hom_nay,
-			ma_tin="tm_hang_ve_chua_hoa_don", nguon="Purchase Receipt")
-	except Exception:
-		_ghi_loi("hàng về chưa hoá đơn")
-
-
 def bao_hang_giao_du(po):
 	"""v1053: Kho vừa nhận hàng dư quá mức cho phép (nhan_du.soan_don), Thu mua bấm duyệt."""
 	try:
@@ -457,6 +416,84 @@ def khi_ghi_so_phieu_nhap(doc, method=None):
 		if kenh_zalo.chet_giao_dich(e):
 			raise
 		_ghi_loi("đã nhập hàng")
+
+
+def tin_nguoi_dat(dong, con, ncc, van_de="", so_anh=0):
+	"""THUẦN, v1308: tin cho người đặt hàng khi Kho ghi sổ phiếu nhập. Trả (tiêu đề, các dòng).
+
+	dong: dòng phiếu nhập thuộc đơn của người đó, [{"goc", "ten", "sl", "dvt", "loai"}].
+	con: mọi dòng của các đơn đó SAU khi ghi sổ, [{"goc", "ten", "dvt", "con"}]; con âm là nhận dư.
+	Tiêu đề iPhone chỉ hiện khoảng 20 chữ nên thiếu hay đủ đứng đầu, tên nhà cung cấp theo sau."""
+	con_theo = {d["goc"]: d for d in con}
+	gom = {}
+	for d in dong:
+		g = gom.setdefault(d["goc"], dict(d, sl=0.0, loai=0.0))
+		g["sl"] += flt(d["sl"])
+		g["loai"] += flt(d.get("loai"))
+	thieu = [d for d in con if flt(d["con"]) > 0.0005]
+
+	def duoi(d):
+		c = con_theo.get(d["goc"])
+		phan = ["không nhận %s" % so(d["loai"]) if d["loai"] > 0.0005 else "", cau_lech_don(d, flt(c["con"]) if c else None)]
+		return ", ".join(p for p in phan if p)
+	ds = sorted(gom.values(), key=lambda d: -flt((con_theo.get(d["goc"]) or {}).get("con")))
+	ra = dong_hang(ds, them=duoi)
+	chua = [d for d in thieu if d["goc"] not in gom]
+	if chua:
+		ra.append("Chưa giao: " + "; ".join("%s %s" % (d["ten"], " ".join(x for x in (so(d["con"]), d["dvt"]) if x)) for d in chua[:3])
+			+ ("; +%d món khác" % (len(chua) - 3) if len(chua) > 3 else ""))
+	if van_de:
+		ra.append("Kho ghi vấn đề: %s" % van_de)
+	ra.append("Có %d ảnh phiếu giao, mở đơn để xem" % so_anh if so_anh else "Kho chưa chụp phiếu giao")
+	if thieu:
+		dau = "Thiếu %d món" % len(thieu)
+	elif van_de or any(d["loai"] > 0.0005 for d in gom.values()):
+		dau = "Hàng có vấn đề"
+	else:
+		dau = "Nhận đủ"
+	return "%s: %s" % (dau, ncc), ra
+
+
+def bao_nguoi_dat_da_nhap(doc, method=None):
+	"""Hook Purchase Receipt on_submit, v1308 (anh Việt 31/12/2026): báo NGAY, riêng cho người đặt hàng. Chỉ thông báo
+	điện thoại và chuông trong app, không vào nhóm Zalo nào. Tin kho_da_nhap của Kho giữ nguyên lịch 22:00.
+
+	Người đặt tự ghi sổ thì thôi. Đơn phần giao dư do chính Thu mua duyệt nên không báo lại. Người đặt đã nghỉ hoặc đơn
+	do máy lập thì tin nằm ở chuông của Thu mua (kenh_zalo._ghi_hop_thu)."""
+	try:
+		if cint(doc.get("is_return")):
+			return
+		don = sorted({r.get("purchase_order") for r in doc.get("items") or [] if r.get("purchase_order")})
+		if not don:
+			return
+		from vagabond import bao_bi, nhan_du
+
+		o_du = [nhan_du.O_TU_PHIEU] if nhan_du.co_o("Purchase Order", nhan_du.O_TU_PHIEU) else []
+		theo = {}
+		for p in frappe.get_all("Purchase Order", filters={"name": ["in", don]}, fields=["name", "owner"] + o_du, order_by="name", limit_page_length=0):
+			if p.owner != frappe.session.user and not (o_du and p.get(o_du[0])):
+				theo.setdefault(p.owner, []).append(p.name)
+		if not theo:
+			return
+		dat = frappe.get_all("Purchase Order Item", filters={"parent": ["in", [x for ds in theo.values() for x in ds]]},
+			fields=["name", "parent", "item_name", "item_code", "uom", "qty", "received_qty"], order_by="parent, idx", limit_page_length=0)
+		van_de = "; ".join(str(doc.get(o) or "").strip() for o in (bao_bi.O_VUONG, bao_bi.O_VUONG_GHI) if str(doc.get(o) or "").strip())
+		so_anh = len([o for o in nhan_du.O_ANH if doc.get(o)])
+		ncc = doc.get("supplier_name") or doc.get("supplier") or ""
+		for u, ds in sorted(theo.items()):
+			con = [{"don": r.parent, "goc": r.name, "ten": r.item_name or r.item_code, "dvt": r.uom or "", "con": flt(r.qty) - flt(r.received_qty)}
+				for r in dat if r.parent in ds]
+			dong = [{"goc": r.get("purchase_order_item") or r.get("name"), "ten": r.get("item_name") or r.get("item_code"), "sl": r.get("qty"),
+				"dvt": r.get("uom") or r.get("stock_uom") or "", "loai": r.get("rejected_qty")} for r in doc.get("items") if r.get("purchase_order") in ds]
+			td, than = tin_nguoi_dat(dong, con, ncc, van_de, so_anh)
+			mo = next((r["don"] for r in con if r["con"] > 0.0005), ds[0])
+			kenh_zalo.bao("thong_bao", "kho", td, ["Đơn %s, phiếu nhập %s" % (", ".join(ds), doc.name)] + than, link=_app("/don-mua-hang?mo=%s" % mo),
+				khoa="pnk-dat:%s:%s" % (doc.name, u), nguon=doc.name, ma_tin="tm_hang_da_nhap", chi_app=1, day=(td, ". ".join(than)),
+				nguoi_giu=None if u in ("Administrator", "Guest") else [[u]])
+	except Exception as e:
+		if kenh_zalo.chet_giao_dich(e):
+			raise
+		_ghi_loi("báo người đặt hàng đã nhập")
 
 
 def khi_lap_phieu_kho(doc, method=None):
@@ -855,7 +892,6 @@ def khi_ghi_so_giao_si(doc, method=None):
 	"""Hook Delivery Note on_submit: hàng xuất giao khách sỉ."""
 	try:
 		# Codex #495 vòng 5: phiếu khách trả hàng (is_return) là hàng VỀ, không báo xuất giao
-		# (cùng điều kiện xuat_ban.ds_phieu đang lọc).
 		if cint(doc.get("is_return")):
 			return
 		dong = ["Phiếu %s, khách %s, từ kho %s%s" % (doc.name, doc.get("customer_name") or doc.get("customer") or "",
@@ -1066,9 +1102,11 @@ def nhac_ton_duoi_muc():
 def bao_don_web_moi(ten_don, ten, ngay_nhan, tu_lay, diem_lay, dia_chi, mon, sau_giam, phi, ma_pancake):
 	"""Gọi từ don_hang.tao_don sau khi Pancake đã nhận đơn. Không bao giờ làm hỏng đơn."""
 	try:
+		from vagabond import bao_du_tien
+
 		dong = soan_don_web_moi(ten, ngay_nhan, tu_lay, diem_lay, dia_chi, mon, sau_giam, phi, ma_pancake)
 		kenh_zalo.bao("thong_bao", "don_web", "Đơn web mới", dong,
-			link=_url("/app/vagabond-don-web/%s" % ten_don), khoa="don-web-moi:%s" % ten_don, ma_tin="bh_don_web_moi")
+			link=_url(bao_du_tien.link_don_web(ma_pancake, ngay_nhan, ten_don)), khoa="don-web-moi:%s" % ten_don, ma_tin="bh_don_web_moi")
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise

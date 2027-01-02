@@ -128,7 +128,7 @@ function appMoi(tuy) {
       if (ham === 'ds_bien_tap') return tra(JSON.parse(JSON.stringify(BL)));
       if (ham === 'luu_bai') {
         var bai = Object.assign({}, a.bai, {name: a.bai.name || 'BL-MOI', dau: 'd2'});
-        bai.tt = bai.trang_thai !== 'Đăng' ? 'nhap' : (bai.ngay_dang > '2027' ? 'hen_gio' : 'da_dang');
+        bai.tt = bai.trang_thai !== 'Đăng' ? 'nhap' : (bai.ngay_dang > new Date(Date.now() + 7 * 3600e3).toISOString().replace('T', ' ') ? 'hen_gio' : 'da_dang');
         BL.bai = BL.bai.filter(function (x) { return x.name !== bai.name; }).concat([bai]);
         return tra({name: bai.name, bang: JSON.parse(JSON.stringify(BL))});
       }
@@ -830,6 +830,23 @@ function appMoi(tuy) {
     var dong = app.mot('[data-muc="' + m.id + '"]');
     dung('dong co ten cho dat va link: ' + dong.textContent, String(dong.textContent).indexOf('Đặt xong') >= 0 && String(dong.textContent).indexOf('/thanh-vien') >= 0);
     dung('dong co nhan Dang hien', String(dong.textContent).indexOf('Đang hiện') >= 0);
+  });
+
+  await ca('v1369 Banner: dat o Man hinh quay thi form chi con o anh vuong, bo o anh dien thoai va o link, xem truoc mot khung', async function () {
+    var app = appMoi(); await nghi();
+    await app.the('banner');
+    await app.bam(app.mot('[data-them="banner"]'));
+    await app.go(app.oTen('tieu_de'), 'Hộp mẫu');
+    await app.bam(app.mot('[data-chip="Màn hình quầy"]'));
+    bang('ten da go con nguyen', app.oTen('tieu_de').value, 'Hộp mẫu');
+    bang('khong con o anh dien thoai, o link', [app.tim('[data-tep-anh="anh_dt"]').length, app.tim('[data-tep-anh="anh"]').length, app.tim('[name="lien_ket"]').length], [0, 1, 0]);
+    var tep = app.mot('[data-tep-anh="anh"]');
+    tep.files = [{ name: 'vuong.png', size: 400000 }];
+    await tep.onchange(); await nghi();
+    bang('xem truoc mot khung', app.tim('.bt-xem-banner-o').length, 1);
+    await app.luu();
+    var m = app.cuoi('luu_muc').muc;
+    bang('luu dung cho', [m.loai, m.vi_tri, m.anh, m.hien], ['banner', 'man_quay', '/files/web-moi.png', true]);
   });
 
   await ca('v647 Banner: bat hien ma chua co anh thi chan tai may, khong goi luu; bo chon cho cung chan', async function () {

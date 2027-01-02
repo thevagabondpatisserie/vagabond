@@ -3394,3 +3394,23 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 
 - Hai đơn cùng món ghi sổ cùng lúc: đơn sau chờ khoá Bin rồi đọc tồn bằng `get_stock_balance`, vẫn thấy số bánh đơn trước vừa lấy. Giao dịch REPEATABLE READ giữ ảnh chụp từ câu đọc đầu tiên; chỉ câu `for update` mới thấy số vừa ghi. ERPNext từ chối phiếu xuất nên kho không âm, nhưng đơn phải chờ lượt trừ bù mỗi giờ. Bench `dong_thoi` xanh nhiều lần chỉ vì deadlock làm rớt đơn sau rồi ghi lại từ đầu.
 - Luật: khoá dòng nào thì lấy luôn số cần dùng từ chính câu khoá đó (`hach_toan_kho.ton_sau_khoa`). Số không lấy được từ câu khoá thì so dòng vừa khoá với bản đọc thường, lệch nhau là có lượt khác chen vào (`tru_kho_bu.luot_khac_vua_tru`).
+
+## Giấy A4 dựng PDF khác hẳn bản xem trên trình duyệt (31/12/2026, v1329)
+
+- Bộ dựng PDF trên site co trang còn 80%, bỏ qua `@page`, bỏ qua `page-break-after: avoid` (tiêu đề nằm trơ cuối trang) và làm méo SVG không ghi `width`, `height`. Xem trên Chromium thì không thấy lỗi nào.
+- Luật: giấy mới dựng từ khuôn `mau_giay` (đã chữa sẵn bốn chỗ), dùng bảng và khối thường, không flex, không grid. Trước khi bàn giao phải dựng thử bằng đúng bộ dựng của site rồi mở ra nhìn từng trang.
+- Khối cuối nằm sát đáy nhờ ước chiều cao phần trên. Ước theo số chữ trung bình thì số chứng từ viết hoa dài và dòng phụ nhiều mục bị thiếu dòng, ô ký rơi sang trang hai. `mau_giay.so_dong`, `cao_hang` nay đo theo bề ngang thật của phông; đổi phông hay cỡ chữ thì đo lại và thử tờ 1 tới 5 dòng. Máy chủ chưa chép phông thì chữ rơi về DejaVu, rộng hơn và cũng tràn trang: `mau_giay.logo_uri` tự chép phông trước mỗi tờ. Bộ in của site co trang còn 80%, bộ in của bench giữ đúng cỡ: `mau_giay.phong_to` tự đo bằng một tờ thử, đừng viết cứng 1,25.
+
+## Màn bày hoá đơn mà cửa gom từ chối (31/12/2026, v1292)
+- Màn Công nợ quét hai đường (cờ, dòng thanh toán công nợ), cửa lập phiếu tự đọc riêng một ô nên tờ trả hỗn hợp bị chặn. Danh sách và cửa ghi phải hỏi chung một hàm: `thu_tien.loc_hd_cong_no`.
+- Tờ trả hỗn hợp có hai khoản: phần trả ngay (phiếu thu nháp khoá `ghi_so|`) và phần nợ. Trừ tiền đã về hay đọc dư nợ sổ cái mà không tách hai khoản là đòi thiếu hoặc đòi lại. Nhận từng phiếu thu theo dấu `vgb_thu_luc_ghi_so` hay phiếu đòi nợ của nó (`tach_phieu_thu`), không suy từ chênh lệch sổ cái: phiếu phần trả ngay có khi chưa từng lập được.
+
+## Hoá đơn đơn sỉ mang mã "SALES" nên lượt xuất hoá đơn điện tử bỏ sót, cảnh báo cũng im (31/12/2026, v1292)
+- Đơn online để TRỐNG ô `vgb_quay` trên hoá đơn; "SALES" là mã điểm bán, chỉ dùng tra tài khoản nhận tiền và trên phiếu thu. Hoá đơn ghi "SALES" thì bộ lọc điểm bán (dấu @ là quầy trống) loại cả lúc xuất lẫn lúc đếm tờ sót. Ca của mọi đường lập hoá đơn mới phải hỏi `hddt_cho_xuat.thuoc_diem_dang_xuat`.
+
+## Máy tự nhớ món cho tên hàng nên ghi nhớ sai sửa hoài không hết (01/01/2027, v1356)
+
+- Mỗi lần lưu hoá đơn mua, hệ học mọi mã đang nằm trên tờ. Xoá một ghi nhớ sai xong, tờ nháp cũ lưu lại là ghi nhớ sai sống dậy. Mã do máy điền, máy đổi theo phiếu nhập hay dựng lại tờ cũng tự thành "đã có người chọn".
+- Luật: chỉ học mã NGƯỜI vừa chọn trong đúng lần lưu đó. Chỗ nào máy đặt mã lên dòng hoá đơn mua thì gọi `dung_lai_hddt.ghi_ma_may`, hoặc đặt cờ `vgb_may_dien_ma` nếu cả lượt lưu là của máy. Cờ nằm trên tay nên đọc lại tờ bằng `get_doc` là mất, chép dòng bằng `as_dict` cũng mất: xét theo cặp tên hàng và mã của cả tờ.
+- Lưu xong một bước giữa chừng rồi mới biết không nối được thì phải lùi về điểm lưu, không chỉ `return`. Lưu nháp có thể kéo giá về hoá đơn gốc, nên so khớp lại sau mỗi lần lưu.
+- Ca bench cần bản ghi kiểu cũ (ánh xạ đuôi `-001`) thì đặt bằng `db.set_value`: `insert()` chạy phép chuẩn hoá nên ca xanh hay đỏ đều không nói lên điều định kiểm.

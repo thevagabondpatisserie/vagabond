@@ -27,7 +27,7 @@ def nghi_duoc(r, bay_gio):
 	return bool(kt and r.get("vao_luc") and not r.get("ra_luc") and not r.get("nghi_tu") and not int(r.get("phat_sinh") or 0) and cc.luc(bay_gio) < kt)
 
 
-def cau_hoi(nut, dong, bay_gio, cd):
+def cau_hoi(nut, dong, bay_gio, cd, bo_phan=None):
 	"""THUẦN: số liệu để màn tự biết lúc bấm có phải hỏi không. Màn cộng thêm số phút đã mở, vì điện thoại chỉ mở máy ảnh
 	ngay trong lượt bấm, không chờ hỏi máy chủ được. con: số phút tới giờ hết ca (âm là đã quá). sau: số phút nữa thì
 	lượt Vào ca có thể là lúc về. Không có gì để hỏi thì None."""
@@ -41,7 +41,7 @@ def cau_hoi(nut, dong, bay_gio, cd):
 		if int(ca.get("phat_sinh") or 0):
 			return None
 		_bd, kt = cc.khung_ca(ca.get("ngay"), ca.get("gio_vao"), ca.get("gio_ra"))
-		return {"noi": 1 if sau else 0, "k": "ra", "ma": ca.get("name"), "ten": ca.get("ten_ca") or "Ca", "het": ca.get("gio_ra"), "con": int((kt - bg).total_seconds() // 60), "tc": 1 if cd.get("tang_ca") else 0}
+		return {"noi": 1 if sau else 0, "k": "ra", "ma": ca.get("name"), "ten": ca.get("ten_ca") or "Ca", "het": ca.get("gio_ra"), "con": int((kt - bg).total_seconds() // 60), "tc": 1 if cc.co_tang_ca(cd, bo_phan) else 0}
 	if nut["viec"] == "vao" and not [r for r in dong if int(r.get("phat_sinh") or 0) and r.get("vao_luc") and not r.get("ra_luc")]:
 		bd, kt = cc.khung_ca(ca.get("ngay"), ca.get("gio_vao"), ca.get("gio_ra"))
 		return {"k": "vao", "ten": ca.get("ten_ca") or "Ca", "bd": ca.get("gio_vao"), "sau": int((bd + (kt - bd) / 2 - bg).total_seconds() // 60)}
@@ -142,7 +142,7 @@ def sau_ra(hs, cd, ma, y):
 	"""Sau khi đã ghi Ra ca: "tôi làm thêm" thì gửi tăng ca luôn, "chỉ về trễ" thì thôi hỏi ca này. Gửi tăng ca hỏng không
 	được làm mất lượt Ra ca. Trả câu nối vào biên nhận."""
 	from vagabond import tang_ca as tc
-	if y not in ("lam_them", "ve_tre") or not cd.get("tang_ca"):
+	if y not in ("lam_them", "ve_tre") or not cc.co_tang_ca(cd, hs.get("bo_phan")):
 		return ""
 	r = cc.dong_lich({"name": ma})[0]
 	phut = tc.phut_o_lai(r, cd)

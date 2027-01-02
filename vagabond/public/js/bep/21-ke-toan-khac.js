@@ -859,11 +859,11 @@ async function scrSaoKeCho() {
 
 /* THUẦN: nhãn gọn của nhóm việc cho chip (tối đa khoảng 16 ký tự); tên đầy đủ ở title và màn chi tiết. */
 function skcNhanNhom(ma, ten) {
-  return { noi_bo: 'Chuyển nội bộ', doi_tac: 'Đối tác', pancake: 'Đơn Pancake', meta_the: 'Meta thẻ Visa', the: 'Thẻ Visa', tra_no_the: 'Trả nợ thẻ', lo_chi: 'Lô chi MB', thue: 'Thuế, phí', ncc: 'Nhà cung cấp', khac: 'Chưa rõ' }[ma] || String(ten || '').slice(0, 16);
+  return { noi_bo: 'Chuyển nội bộ', doi_tac: 'Đối tác', pancake: 'Đơn đặt', meta_the: 'Meta thẻ Visa', the: 'Thẻ Visa', tra_no_the: 'Trả nợ thẻ', lo_chi: 'Lô chi MB', thue: 'Thuế, phí', ncc: 'Nhà cung cấp', khac: 'Chưa rõ' }[ma] || String(ten || '').slice(0, 16);
 }
 
 /* THUẦN: chữ nút duyệt theo việc máy làm. Phiếu thu chỉ là bản nháp nên không ghi "ghi sổ". */
-function skcNutDuyet(r) { return r.cach === 'thu' ? 'Lập phiếu thu nháp' : (r.cach === 'lo' || r.cach === 'ho_so') ? 'Ghi nhận đã thanh toán' : 'Duyệt và ghi sổ'; }
+function skcNutDuyet(r) { return r.cach === 'gan' ? 'Gắn vào bút toán đó' : r.cach === 'thu' ? 'Lập phiếu thu nháp' : (r.cach === 'lo' || r.cach === 'ho_so') ? 'Ghi nhận đã thanh toán' : 'Duyệt và ghi sổ'; }
 
 function skcGhiDau(ten, kq) { if (kq.nhan) skcDaXong[ten] = kq.nhan; else skcDaGan[ten] = kq.ma; }
 
@@ -906,7 +906,7 @@ function scrSaoKeChoXem(r) {
         '<span class="vxtag ' + (+x.no ? 'd">Nợ' : 'c2">Có') + '</span>' +
         '<div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(x.nhan || x.tk) + '<div style="font-size:13px;color:#475467">' + h(x.tk) + '</div></div>' +
         '<b style="white-space:nowrap">' + money(+x.no || +x.co) + ' đ</b></div>';
-    }).join('') + (r.cach === 'the' || r.cach === 'lai'
+    }).join('') + (['the', 'lai', 'phi_nh', 'hd_mua'].indexOf(r.cach) >= 0
       ? '<div style="font-size:13px;color:#475467;padding:10px 0">' + h(r.may_viec || '') + '</div></div>'
       : r.nhom === 'tra_no_the'
       ? '<div style="font-size:13px;color:#475467;padding:10px 0">Ngân hàng tự trừ đúng số Đến hạn thanh toán của ' + h(r.nhan_ky_the || 'kỳ sao kê thẻ') + '. Không lập hồ sơ thanh toán cho khoản này.</div></div>'
@@ -1648,14 +1648,23 @@ function nqKyTay(tuaDe) {
       '<button class="btn gh" data-nqxoa style="flex:1;margin:0">Ký lại</button>' +
       '<button class="btn" data-nqok style="flex:2;margin:0">Xong, lưu chữ ký</button>');
     var cv = document.getElementById('nqCv'), cx = cv.getContext('2d');
-    cx.lineWidth = 3; cx.lineCap = 'round'; cx.strokeStyle = '#101828';
+    /* v1329: khung vẽ đúng tỉ lệ khung nhìn (trước đây 560 x 200 cố định nên chữ ký bị kéo dẹt), nét cong mềm. */
+    var kr = cv.getBoundingClientRect();
+    if (kr.width > 0) { cv.width = Math.round(kr.width * 2.5); cv.height = Math.round(kr.height * 2.5); }
+    cx.lineWidth = Math.max(3, cv.height / 58); cx.lineCap = cx.lineJoin = 'round'; cx.strokeStyle = '#101828';
+    var truoc = null, giua = null;
     var dang = false, coNet = false;
     function toa(e) {
       var r = cv.getBoundingClientRect();
       return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
     }
-    cv.onpointerdown = function (e) { dang = true; coNet = true; var t = toa(e); cx.beginPath(); cx.moveTo(t[0], t[1]); cv.setPointerCapture(e.pointerId); };
-    cv.onpointermove = function (e) { if (!dang) return; var t = toa(e); cx.lineTo(t[0], t[1]); cx.stroke(); };
+    cv.onpointerdown = function (e) { dang = true; coNet = true; truoc = giua = toa(e); cx.beginPath(); cx.moveTo(truoc[0], truoc[1]); cx.lineTo(truoc[0] + 0.1, truoc[1]); cx.stroke(); cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = function (e) {
+      if (!dang) return;
+      var t = toa(e), g = [(truoc[0] + t[0]) / 2, (truoc[1] + t[1]) / 2];
+      cx.beginPath(); cx.moveTo(giua[0], giua[1]); cx.quadraticCurveTo(truoc[0], truoc[1], g[0], g[1]); cx.stroke();
+      truoc = t; giua = g;
+    };
     cv.onpointerup = cv.onpointercancel = function () { dang = false; };
     k.box.onclick = function (e) {
       if (e.target.closest('.x') || e.target.closest('[data-nqx]')) { k.dong(); return xong(null); }

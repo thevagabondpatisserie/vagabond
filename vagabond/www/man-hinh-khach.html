@@ -12,13 +12,25 @@
      nay quay ra cho dong nguoi qua lai nen khong bao gio bay so dien
      thoai, ma khach, hang the, diem tich luy hay cong no.
 
-     Keo cua so nay sang man hinh phu roi bam nut mo rong la xong. -->
+     Keo cua so nay sang man hinh phu roi bam nut mo rong la xong.
+
+     QUẢNG CÁO (anh Việt 01/01/2027): "Lúc mà tính tiền thì bill hiện một bên,
+     rồi một bên nữa thì chạy chương trình quảng cáo, hộp bánh Tết, rồi món
+     mới." Bốn bố cục, chọn bằng body[data-che]:
+       ranh  : không có khách đang tính tiền, quảng cáo cả màn;
+       don   : bill bên trái, quảng cáo bên phải;
+       qr    : bill, mã QR, quảng cáo; màn hẹp thì bỏ quảng cáo cho mã QR to;
+       loi   : lời chào (chưa có quảng cáo) hoặc lời cảm ơn, cả màn.
+     #qc nằm NGOÀI #man: bill vẽ lại mỗi nhịp tim mà quảng cáo không giật.
+     Danh sách quảng cáo cũng do tab tính tiền phát sang (tin 'quang_cao'), nhớ
+     trong localStorage để sáng mở máy là chạy ngay. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Vagabond</title>
+{{ vgb_xem_truoc or "" }}
 <style>
 /* MAU THUONG HIEU (anh Viet 26/08/2026): *"Nen mau xanh robin egg cua
    thuong hieu, them logo nua"*.
@@ -29,6 +41,8 @@
 
    Nen sang thi chu phai dam va phai nam tren the trang, khong duoc do chu
    nhat mau len nen nhat mau. */
+@font-face { font-family: "Vagabond Sans"; src: url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype"); font-display: swap; }
+@font-face { font-family: "Qualy Text"; src: url("/assets/vagabond/web_order/phong/qualy-dau-ro.otf") format("opentype"); font-display: swap; }
 :root {
   --nen: #50DBF2;
   --muc: #05323C;
@@ -40,17 +54,64 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: "Qualy Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   background: var(--nen); color: var(--muc); overflow: hidden;
   -webkit-user-select: none; user-select: none;
 }
-#man { height: 100%; display: flex; flex-direction: column; }
+#khung { height: 100%; display: flex; }
+#man { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+#qc { display: none; position: relative; min-width: 0; overflow: hidden; }
+body[data-che="ranh"] #man { display: none; }
+body[data-che="ranh"] #qc { display: block; flex: 1; }
+body[data-qc="1"][data-che="don"] #man { flex: 43; }
+body[data-qc="1"][data-che="don"] #qc { display: block; flex: 57; margin: 3vh 3vh 3vh 0; border-radius: 22px; background: var(--the); box-shadow: 0 10px 30px rgba(5, 50, 60, .12); }
+body[data-qc="1"][data-che="qr"] #man { flex: 70; }
+body[data-qc="1"][data-che="qr"] #qc { display: block; flex: 30; margin: 3vh 3vh 3vh 0; border-radius: 22px; background: var(--the); box-shadow: 0 10px 30px rgba(5, 50, 60, .12); }
+/* Có quảng cáo thì cách trả nằm ngay trong bill, không cần ô riêng bên phải. */
+body[data-qc="1"][data-che="don"] .phai { display: none; }
+body:not([data-qc="1"]) .ptDong, body[data-che="qr"] .ptDong { display: none; }
+body[data-qc="1"] .than { padding-right: 2vw; }
+
+/* ---- một trang quảng cáo: hình trên chữ dưới; màn rảnh thì hình trái chữ phải ---- */
+.qcTo { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transition: opacity .9s ease; }
+.qcTo.hien { opacity: 1; }
+.qcHinh { flex: 1; min-height: 0; min-width: 0; position: relative; overflow: hidden; }
+.qcHinh > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.qcTo.hinh .qcHinh > img, .qcTo.uu_dai .qcHinh > img { object-fit: contain; }
+.qcTo .qcHinh > img.mo, .qcTo.uu_dai .qcHinh > img.mo { object-fit: cover; filter: blur(28px); transform: scale(1.15); opacity: .55; }
+.qcChu { flex: none; padding: 2.6vh 2.2vw 3vh; }
+.qcLogo { display: none; }
+.qcChu .nhanQc { font-size: clamp(13px, 1.15vw, 18px); color: var(--muc); opacity: .7; }
+.qcChu h2 { font-family: "Vagabond Sans", "Qualy Text", sans-serif; font-weight: 400; font-size: clamp(30px, 3.7vw, 64px); line-height: 1.08; margin-top: .8vh; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.qcChu .cum { display: inline-block; }
+.qcChu p { font-size: clamp(13px, 1.25vw, 26px); line-height: 1.45; margin-top: 1vh; text-wrap: balance; }
+.qcChu .giaQc { font-size: clamp(20px, 2vw, 34px); margin-top: 1.2vh; white-space: nowrap; }
+.qcVi { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 3px; background: var(--the); }
+.qcVi figure { position: relative; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--the); }
+.qcVi img { flex: 1; min-height: 0; width: 100%; object-fit: cover; display: block; }
+.qcVi figcaption { flex: none; padding: .9vh .6vw 1.1vh; font-size: clamp(13px, 1.1vw, 18px); line-height: 1.25; text-align: center; text-wrap: balance; }
+body[data-che="qr"] .qcVi { grid-template-columns: repeat(2, 1fr); }
+body[data-che="qr"] .qcChu { padding: 2vh 1.5vw 2.4vh; }
+body[data-che="qr"] .qcChu h2 { font-size: clamp(26px, 2.6vw, 46px); }
+body[data-che="ranh"] .qcTo { flex-direction: row; background: var(--nen); }
+/* Ảnh bánh của tiệm phần lớn là ảnh vuông: để ô vuông thì không mất góc nào. */
+body[data-che="ranh"] .qcHinh { flex: none; width: min(100vh, 62vw); }
+body[data-che="ranh"] .qcTo.hinh .qcHinh { width: 100%; }
+body[data-che="ranh"] .qcChu { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; position: relative; padding: 4vh 3.4vw; }
+body[data-che="ranh"] .qcLogo { display: block; position: absolute; top: 5vh; left: 3.4vw; }
+.qcLogo img { height: clamp(44px, 5.4vw, 84px); width: auto; display: block; }
+body[data-che="ranh"] .qcChu h2 { font-size: clamp(42px, 5.6vw, 104px); line-height: 1.04; -webkit-line-clamp: 4; margin-top: 1.4vh; }
+body[data-che="ranh"] .qcChu .nhanQc { font-size: clamp(15px, 1.5vw, 25px); }
+body[data-che="ranh"] .qcChu p { font-size: clamp(16px, 1.6vw, 27px); margin-top: 2vh; }
+body[data-che="ranh"] .qcChu .giaQc { font-size: clamp(26px, 2.9vw, 50px); margin-top: 2.6vh; }
+body[data-che="ranh"] .qcTo.hinh .qcChu { display: none; }
+
 .giua { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4vh 4vw; }
 
 .dau { padding: 2.2vh 3vw; display: flex; align-items: center; gap: 16px; }
 .dau img { height: clamp(38px, 4.6vw, 62px); width: auto; display: block; }
 .dau b { font-size: clamp(16px, 1.8vw, 23px); letter-spacing: .3px; display: block; }
-.dau span { font-size: clamp(11px, 1.15vw, 15px); color: var(--nhat); }
+.dau span { font-size: clamp(13px, 1.15vw, 15px); color: var(--nhat); }
 
 .than { flex: 1; display: flex; min-height: 0; gap: 2vw; padding: 0 3vw 3vh; }
 .trai, .phai {
@@ -59,9 +120,11 @@ body {
   display: flex; flex-direction: column; min-width: 0;
 }
 .trai { flex: 1.15; }
+body[data-che="qr"] .trai { flex: 1.1; }
 .phai { flex: 1; align-items: center; justify-content: center; }
 
-.nhan { font-size: clamp(11px, 1.1vw, 15px); color: var(--nhat); letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 1.4vh; }
+.nhan { font-size: clamp(13px, 1.1vw, 15px); color: var(--nhat); letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 1.4vh; }
+.trai, #dsMon { min-height: 0; }
 #dsMon { flex: 1; overflow: hidden; align-content: start; }
 
 /* MOT DONG MON = ANH + TEN + SO LUONG + TIEN (anh Viet 01/09/2026).
@@ -78,10 +141,10 @@ body {
    chua lam xong. Nhung o tron van phai co: 192 tren 506 mon dang ban chua
    co anh trong ho so, bo han o di thi anh nao hong se ra bieu tuong anh vo
    cua trinh duyet ngay truoc mat khach, con xau hon. */
-.mon { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); padding: 1.25vh 0; border-bottom: 1px solid var(--vien); font-size: clamp(15px, 1.7vw, 23px); }
+.mon { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); padding: 1.25vh 0; border-bottom: 1px solid var(--vien); font-size: clamp(15px, 1.7vw, 34px); }
 .mon:last-child { border-bottom: none; }
 .mon .anh {
-  flex: none; width: clamp(44px, 4.6vw, 76px); aspect-ratio: 1; border-radius: 14px;
+  flex: none; width: clamp(44px, 4.6vw, 92px); aspect-ratio: 1; border-radius: 14px;
   object-fit: cover; background: rgba(5, 50, 60, .06); display: block;
 }
 .mon .chu {
@@ -92,29 +155,34 @@ body {
 .mon .ten { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.28; }
 .mon .sl { flex: none; font-weight: 800; color: var(--nhat); white-space: nowrap; }
 .mon .tien { flex: none; font-weight: 700; white-space: nowrap; min-width: 4.2em; text-align: right; }
-.them { padding: 1.2vh 0 0; font-size: clamp(12px, 1.2vw, 17px); color: var(--nhat); }
+.them { padding: 1.2vh 0 0; font-size: clamp(13px, 1.2vw, 17px); color: var(--nhat); }
 .cong { padding-top: 1.8vh; }
-.dong { display: flex; justify-content: space-between; font-size: clamp(13px, 1.3vw, 18px); color: var(--nhat); padding: .5vh 0; }
+.dong { display: flex; justify-content: space-between; font-size: clamp(13px, 1.3vw, 26px); color: var(--nhat); padding: .5vh 0; }
 .tong { display: flex; justify-content: space-between; align-items: baseline; margin-top: 1vh; border-top: 2px solid var(--muc); padding-top: 1.2vh; }
 .tong span { font-size: clamp(14px, 1.5vw, 20px); color: var(--nhat); }
-.tong b { font-size: clamp(30px, 4.4vw, 62px); letter-spacing: -1px; }
+.tong b { font-size: clamp(30px, 4.2vw, 84px); white-space: nowrap; }
+.tong span { white-space: nowrap; }
+body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); }
 
 /* Ma QR khong duoc bo them vien mau: may quet doc bang do tuong phan, va
    vung trang quanh ma la mot phan cua ma. */
-#qrAnh { width: min(40vh, 88%); aspect-ratio: 1; background: #fff; border-radius: 12px; display: block; }
-.qrTien { font-size: clamp(24px, 3.2vw, 46px); font-weight: 800; margin-top: 2vh; }
+#qrAnh { width: min(47vh, 92%); aspect-ratio: 1; background: #fff; border-radius: 12px; display: block; }
+.qrTien { font-size: clamp(22px, 2.5vw, 42px); font-weight: 800; margin-top: 2vh; white-space: nowrap; }
 /* So tien nam TREN ma QR chu khong duoi: khach cam dien thoai len la mat
    nhin thang vao ma, doc so tien truoc khi quet moi yen tam. */
 .qrDau { font-size: clamp(13px, 1.35vw, 19px); color: var(--nhat); margin-bottom: 1.6vh; text-align: center; }
-.qrDau b { display: block; font-size: clamp(28px, 3.6vw, 52px); color: var(--muc); letter-spacing: -1px; margin-top: .3vh; }
-.qrNd { font-size: clamp(12px, 1.2vw, 17px); color: var(--nhat); margin-top: .6vh; text-align: center; }
-.qrTk { font-size: clamp(11px, 1.05vw, 15px); color: var(--nhat); margin-top: .4vh; text-align: center; }
+.qrDau b { display: block; font-size: clamp(28px, 3.6vw, 52px); color: var(--muc); white-space: nowrap; margin-top: .3vh; }
+.qrNd { font-size: clamp(13px, 1.2vw, 17px); color: var(--nhat); margin-top: .6vh; text-align: center; text-wrap: balance; }
+.qrTk { font-size: clamp(13px, 1.05vw, 15px); color: var(--nhat); margin-top: .4vh; text-align: center; }
 .xanh { color: var(--xanh); }
+/* Dấu đã nhận tiền, vẽ bằng nét thay cho biểu tượng cảm xúc. */
+  .tich { position: relative; display: block; width: clamp(64px, 13vh, 120px); aspect-ratio: 1; margin: 0 auto 2vh; border-radius: 50%; background: #00B3AF; }
+  .tich::after { content: ''; position: absolute; left: 37%; top: 22%; width: 20%; height: 40%; border: 0 solid #fff; border-right-width: clamp(4px, 1vh, 9px); border-bottom-width: clamp(4px, 1vh, 9px); transform: rotate(45deg); }
 
 .chao h1 { font-size: clamp(34px, 5.6vw, 84px); letter-spacing: -1px; }
 .chao p { font-size: clamp(14px, 1.7vw, 24px); color: var(--nhat); margin-top: 1.6vh; }
 .chao img { height: clamp(90px, 12vw, 190px); width: auto; margin-bottom: 3.4vh; }
-.chao p.diem { color: var(--xanh); font-weight: 700; margin-top: .8vh; }
+.chao p.diem { color: var(--muc); font-weight: 700; margin-top: .8vh; }
 .to { font-size: clamp(40px, 7vw, 110px); }
 
 #nutTo {
@@ -123,10 +191,30 @@ body {
   border-radius: 10px; padding: 8px 13px; font-size: 13px; cursor: pointer; opacity: .3;
 }
 #nutTo:hover { opacity: 1; }
+:fullscreen #nutTo { display: none; }
+/* Màn hẹp: mã QR phải to, nhường chỗ của quảng cáo. */
+@media (max-width: 1100px) {
+  body[data-qc="1"][data-che="qr"] #qc { display: none; }
+}
+/* Màn dựng đứng: quảng cáo trên, bill dưới. */
+@media (max-aspect-ratio: 1/1) {
+  #khung { flex-direction: column-reverse; }
+  #man { height: auto; min-height: 0; }
+  body[data-qc="1"][data-che="don"] #qc { margin: 3vw 3vw 0; flex: 45; }
+  body[data-qc="1"][data-che="don"] #man { flex: 55; }
+  body[data-qc="1"][data-che="qr"] #qc { display: none; }
+  body[data-che="qr"] .than { flex-direction: column; }
+  body[data-che="qr"] .phai { flex: none; }
+  #qrAnh { width: min(32vh, 70%); }
+  body[data-che="ranh"] .qcTo { flex-direction: column; }
+  body[data-che="ranh"] .qcHinh { width: 100%; flex: 1; }
+  body[data-che="ranh"] .qcLogo { position: static; margin-bottom: 2vh; }
+  body[data-che="ranh"] .qcChu { flex: none; }
+}
 </style>
 </head>
 <body>
-<div id="man"></div>
+<div id="khung"><div id="man"></div><aside id="qc" aria-label="Giới thiệu bánh"></aside></div>
 <button id="nutTo" type="button">Toàn màn hình</button>
 <script src="/assets/vagabond/js/vendor/qrcode.js?v=79ec86f82856"></script>
 <script src="/assets/vagabond/js/qr_chuyen_khoan.js?v=d8fa08b7d482"></script>
@@ -177,13 +265,28 @@ body {
       .replace(/"/g, '&quot;');
   }
 
+  /* Dấu tích vẽ bằng khung CSS: trang này không có hình vẽ tay nào (ca kiểm canh chữ logo). */
+  var TICH = '<div class="tich" aria-hidden="true"></div>';
+
+  /* Chỉ đụng màn khi nội dung thật sự đổi. Nhịp tim ba giây gửi lại đúng gói
+     cũ: vẽ lại là ảnh món nháy và mã QR chớp trong lúc khách đang quét. */
+  var daVe = null, khoaDon = '';
+  function dat(che, html) {
+    document.body.setAttribute('data-che', che);
+    if (che !== 'don' && che !== 'qr') khoaDon = '';
+    if (html === daVe) return false;
+    daVe = html;
+    man.innerHTML = html;
+    return true;
+  }
+
   function veChao() {
-    man.innerHTML =
+    dat(qcCo() ? 'ranh' : 'loi',
       '<div class="giua"><div class="chao">' +
       theLogo() +
       '<h1>The Vagabond Pâtisserie</h1>' +
-      '<p>Kính chào quý khách</p>' +
-      '</div></div>';
+      '<p>Kính chào Quý khách</p>' +
+      '</div></div>');
   }
 
   function veCamOn(g) {
@@ -192,21 +295,32 @@ body {
        nay ai nhin cung suy ra duoc tu tong tien tren man truoc do, nen
        khong lo them gi ve khach. */
     var diem = g && Number(g.diem) > 0 ? Math.round(Number(g.diem)) : 0;
-    man.innerHTML =
+    dat('loi',
       '<div class="giua"><div class="chao">' +
-      '<div class="to">✅</div>' +
-      '<h1 class="xanh">Cảm ơn quý khách</h1>' +
+      TICH +
+      '<h1>Cảm ơn Quý khách</h1>' +
       '<p>' + (g && g.tra ? 'Đã thanh toán ' + so(g.tra) + ' đ. ' : '') + 'Hẹn gặp lại</p>' +
       (diem ? '<p class="diem">Đã cộng <b>' + so(diem) + '</b> điểm vào thẻ thành viên</p>' : '') +
-      '</div></div>';
+      '</div></div>');
   }
 
   function veDon(g) {
+    /* Màn cao thấp mỗi nơi mỗi khác: bắt đầu từ tám dòng rồi bớt tới khi vừa. */
+    var khoa = JSON.stringify([Object.assign({}, g, { luc: 0 }), window.innerWidth, window.innerHeight, qcCo()]);
+    if (khoa === khoaDon) return;
+    khoaDon = khoa;
+    for (var n = 8; n >= 1; n--) {
+      veDonVua(g, n);
+      var ds = document.getElementById('dsMon');
+      if (!ds || !(ds.scrollHeight > ds.clientHeight + 1)) return;
+    }
+  }
+
+  function veDonVua(g, TRAN) {
     /* Chi bay so dong VUA DU man, phan con lai gop thanh mot dong dem.
        Danh sach dai hon man hinh thi truoc day bi cat cut o giua, khach
        nhin thay mot dong bi xen doi. */
     var cac = g.mon || [];
-    var TRAN = 6;
     var hien = cac.slice(0, TRAN);
     var mon = hien.map(function (m) {
       var ten = ch(m.ten);
@@ -229,9 +343,9 @@ body {
     var phai;
     if (g.qr && g.qr.du) {
       phai = '<div style="text-align:center">' +
-        '<div class="to">✅</div>' +
-        '<div class="qrTien xanh">Đã nhận ' + so(g.qr.nhan) + ' đ</div>' +
-        '<div class="qrNd">Cảm ơn quý khách, thu ngân đang hoàn tất hoá đơn</div></div>';
+        TICH +
+        '<div class="qrTien">Đã nhận ' + so(g.qr.nhan) + ' đ</div>' +
+        '<div class="qrNd">Cảm ơn Quý khách, thu ngân đang hoàn tất hoá đơn</div></div>';
     } else if (g.qr) {
       var qrVe = typeof VgbQr !== 'undefined' ? VgbQr.tao({bin:g.qr.bin,stk:g.qr.stk,tien:g.qr.tien,noi_dung:g.qr.nd}) : {loi:'Chưa tải được thư viện mã QR. Vui lòng chuyển tay.'};
       phai = '<div class="qrDau">Quét mã để chuyển khoản<b>' + so(g.tra) + ' đ</b></div>' +
@@ -242,17 +356,17 @@ body {
       phai = '<div style="text-align:center">' +
         '<div class="nhan">Thanh toán</div>' +
         '<div class="qrTien">' + ch(g.pt || 'Tại quầy') + '</div>' +
-        '<div class="qrNd">Mời quý khách thanh toán tại quầy</div></div>';
+        '<div class="qrNd">Mời Quý khách thanh toán tại quầy</div></div>';
     }
 
-    man.innerHTML =
+    dat(g.qr ? 'qr' : 'don',
       /* Logo da mang ten tiem roi, nen canh no chi de ten diem ban. Truoc
          day viet lai "The Vagabond Patisserie" mot lan nua ngay canh logo,
          doc thanh hai lan cung mot cau. */
       '<div class="dau">' + theLogo() +
-      '<div><span>Kính chào quý khách</span><br><b>' + ch(g.quay || '') + '</b></div></div>' +
+      '<div><span>Kính chào Quý khách</span><br><b>' + ch(g.quay || '') + '</b></div></div>' +
       '<div class="than">' +
-      '<div class="trai"><div class="nhan">Đơn của quý khách</div>' +
+      '<div class="trai"><div class="nhan">Đơn của Quý khách</div>' +
       '<div id="dsMon">' + mon + '</div>' +
       '<div class="cong">' +
       /* Noi ro phan giam den TU DAU. Anh Viet 01/09/2026 chot: man nay
@@ -263,9 +377,10 @@ body {
         '<div class="dong"><span>Giảm giá' + (g.giam_vi ? ' ' + ch(g.giam_vi) : '') +
         '</span><span class="xanh">&minus;' + so(g.giam) + ' đ</span></div>' : '') +
       '<div class="tong"><span>Tổng cộng</span><b>' + so(g.tra) + ' đ</b></div>' +
+      '<div class="dong ptDong"><span>' + (g.pt ? 'Thanh toán' : 'Mời Quý khách thanh toán tại quầy') + '</span><span>' + ch(g.pt) + '</span></div>' +
       '</div></div>' +
       '<div class="phai">' + phai + '</div>' +
-      '</div>';
+      '</div>');
   }
 
   function ve() {
@@ -274,8 +389,98 @@ body {
     veDon(goi);
   }
 
+  /* ------------------------------------------------------- quảng cáo */
+  var qc = document.getElementById('qc');
+  var QC_NHO = 'vgbManKhachQc';
+  var QC_GIU = 8000;               /* mỗi trang tám giây */
+  var QC_HAN = 3 * 86400000;       /* quá ba ngày không ai phát lại thì coi là cũ, giá có thể đã đổi */
+  var qcDs = [], qcVi = -1, qcLuc = 0, qcHong = {}, qcChu = '', qcDangHien = null;
+
+  function homNay() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function anhOn(u) { return /^(\/(files|assets)\/|https:\/\/)[^\s"'<>\\]+$/.test(String(u || '')); }
+  function qcLoc() {
+    if (!qcLuc || Date.now() - qcLuc > QC_HAN) return [];
+    var nay = homNay();
+    return qcDs.filter(function (x) { return x && anhOn(x.anh) && !qcHong[x.anh] && !(x.den && x.den < nay); });
+  }
+  function qcCo() { return !!qc && qcLoc().length > 0; }
+
+  function qcNhan(ds, luc) {
+    if (!Array.isArray(ds)) return;
+    var chu = JSON.stringify(ds);
+    qcLuc = Number(luc) || 0;
+    if (chu !== qcChu) { qcChu = chu; qcDs = ds.slice(0, 20); qcHong = {}; qcVi = -1; qcTiep(); }
+    try { localStorage.setItem(QC_NHO, JSON.stringify({ luc: qcLuc, ds: qcDs })); } catch (e) { }
+    qcDoiChe();
+  }
+  /* Có hay hết quảng cáo thì bố cục đổi theo ngay, không đợi bill kế. */
+  function qcDoiChe() {
+    document.body.setAttribute('data-qc', qcCo() ? '1' : '0');
+    ve();
+  }
+
+  /* Xuống dòng đúng cụm: tên trong ngoặc kép đi liền một khối, số đi liền chữ
+     đứng trước ("Tết 2027"), không để máy cắt đôi. */
+  function qcTen(t) {
+    return ch(t).replace(/ (?=\d)/g, '\u00a0').replace(/&quot;.+?&quot;/g, '<span class="cum">$&</span>');
+  }
+  function qcHtml(x) {
+    var gia = Number(x.gia) > 0 ? '<div class="giaQc">' + (x.gia_tu ? 'Từ ' : '') + so(x.gia) + ' đ</div>' : '';
+    var vi = x.loai === 'vi' ? (x.vi || []).filter(function (v) { return v && anhOn(v.anh); }) : [];
+    var hinh = vi.length
+      ? '<div class="qcVi">' + vi.map(function (v) { return '<figure><img src="' + ch(v.anh) + '" alt=""><figcaption>' + ch(v.ten) + '</figcaption></figure>'; }).join('') + '</div>'
+      : (x.loai === 'hinh' || x.loai === 'uu_dai' ? '<img class="mo" src="' + ch(x.anh) + '" alt="">' : '') + '<img src="' + ch(x.anh) + '" alt="' + ch(x.ten) + '">';
+    return '<div class="qcHinh">' + hinh + '</div>' + (x.loai === 'hinh' ? '' :
+      '<div class="qcChu"><div class="qcLogo">' + theLogo() + '</div>' +
+      (x.nhan ? '<div class="nhanQc">' + ch(x.nhan) + '</div>' : '') +
+      '<h2>' + qcTen(x.ten) + '</h2>' + (x.mo_ta ? '<p>' + ch(x.mo_ta) + '</p>' : '') + gia + '</div>');
+  }
+  function qcBay(x) {
+    qcDangHien = x;
+    var to = document.createElement('div');
+    to.className = 'qcTo ' + (/^[a-z_]+$/.test(x.loai || '') ? x.loai : '');
+    to.innerHTML = qcHtml(x);
+    var cu = Array.prototype.slice.call(qc.children || []);
+    qc.appendChild(to);
+    setTimeout(function () { to.className += ' hien'; }, 30);
+    setTimeout(function () { cu.forEach(function (o) { if (o.parentNode === qc) qc.removeChild(o); }); }, 1000);
+  }
+  /* Tải xong hình mới đổi trang. Hình hỏng thì bỏ trang đó, khách không bao
+     giờ thấy khung trống hay biểu tượng ảnh vỡ. */
+  var qcDangTai = false;
+  function qcTiep() {
+    if (!qc || qcDangTai || typeof Image === 'undefined') return;
+    var ds = qcLoc();
+    if (!ds.length) { qcDoiChe(); return; }
+    /* So đúng trang đang hiện, không so vị trí: trang đang hiện có thể vừa hết hạn. */
+    if (ds.length === 1 && ds[0] === qcDangHien && qc.children.length) return;
+    qcVi = (qcVi + 1) % ds.length;
+    var x = ds[qcVi], anh = new Image(), xong = false;
+    qcDangTai = true;
+    function het(tot) {
+      if (xong) return;
+      xong = true; qcDangTai = false;
+      if (tot && qcLoc().indexOf(x) >= 0) { qcBay(x); return; }
+      if (!tot) { qcHong[x.anh] = 1; qcVi--; qcDoiChe(); }
+      setTimeout(qcTiep, 50);
+    }
+    anh.onload = function () { het(true); };
+    anh.onerror = function () { het(false); };
+    /* Mạng quầy chập chờn: quá mười lăm giây chưa tải xong thì coi như hỏng. */
+    setTimeout(function () { het(false); }, 15000);
+    anh.src = x.anh;
+  }
+  /* Hình hỏng vì rớt mạng thì mười phút sau cho thử lại. */
+  setInterval(function () { qcHong = {}; qcDoiChe(); }, 600000);
+  setInterval(qcTiep, QC_GIU);
+
   function nhan(m) {
-    if (!m || m.gt !== GT || m.loai !== 'trang_thai') return;
+    if (!m || m.gt !== GT) return;
+    if (m.loai === 'quang_cao') { qcNhan(m.ds, m.luc); return; }
+    if (m.loai !== 'trang_thai') return;
     /* Hai tab tinh tien cung mo thi bam theo mot tab thoi, khong nhay qua
        nhay lai. Tab dang nghe im qua lau thi moi nhuong cho tab khac. */
     var im = Date.now() - nhanLuc;
@@ -306,6 +511,10 @@ body {
 
   kenh.onmessage = function (e) { nhan(e && e.data); };
 
+  try {
+    var nho = JSON.parse(localStorage.getItem(QC_NHO) || 'null');
+    if (nho) qcNhan(nho.ds, nho.luc);
+  } catch (e) { }
   veChao();
 
   /* CHE DO THU: mo /man-hinh-khach?thu=1 la ra don mau.
@@ -405,6 +614,9 @@ body {
     } catch (e) { khoaSang = null; }
   }
   giuSang();
+  window.addEventListener('resize', ve);
+  /* Phông tải xong thì chữ cao thấp khác đi: đo lại số dòng món vừa màn. */
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { khoaDon = ''; ve(); });
   document.addEventListener('visibilitychange', giuSang);
   setInterval(giuSang, 60000);
 })();

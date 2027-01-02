@@ -147,7 +147,7 @@ NHAN_LOAI_HOAN = {
 	LOAI_TRA_HANG: "Trả hàng",
 	LOAI_TIEN_DU: "Tiền nộp thừa",
 	LOAI_HUY_NHAP: "Huỷ đơn chưa ghi sổ",
-	LOAI_HUY_PANCAKE: "Huỷ đơn Pancake",
+	LOAI_HUY_PANCAKE: "Huỷ đơn",
 }
 NHAN_TRANG_THAI = {
 	"Cho chi": "Chờ chi",
@@ -362,10 +362,10 @@ def _sdt_don_pancake(ma_don):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not (k and c.pancake_shop_id):
-		frappe.throw("Chưa điền khoá Pancake nên chưa kiểm được đơn cũ.")
+		frappe.throw("Thiếu khoá sổ đơn cũ nên chưa kiểm được đơn cũ.")
 	o = thanh_toan._don_pancake(c, k, ma_don)
 	if not o:
-		frappe.throw("Không tìm thấy đơn %s bên Pancake. Kiểm lại số đơn cũ." % ma_don)
+		frappe.throw("Không tìm thấy đơn %s trong sổ đơn. Kiểm lại số đơn cũ." % ma_don)
 	return (o.get("shipping_address") or {}).get("phone_number") or o.get("bill_phone_number") or ""
 
 
@@ -425,7 +425,7 @@ def _kiem_don_cu(si, don_cu, khoa=False):
 	# Đúng khách: số điện thoại đơn cũ bên Pancake khớp khách trên hoá đơn.
 	sdt_hd = _khach_tren_don(si.name, si.get("customer")).get("sdt")
 	if not cung_khach(sdt_hd, _sdt_don_pancake(so)):
-		frappe.throw("Đơn %s bên Pancake không cùng số điện thoại với khách của hoá đơn này, "
+		frappe.throw("Đơn %s trong sổ đơn không cùng số điện thoại với khách của hoá đơn này, "
 			"không lấy tiền của đơn đó được." % so)
 	return so
 
@@ -571,10 +571,10 @@ TRUONG_MOI = {
 			# don phai co cho dung cua no. Chi Dung chot 21/08/2026 dieu 4:
 			# theo doi 131 theo SO DON, vi don online do chung vao mot ma
 			# khach "Khach le Online".
-			"fieldname": "ma_don_pancake", "label": "Mã đơn Pancake",
+			"fieldname": "ma_don_pancake", "label": "Mã đơn",
 			"fieldtype": "Data", "insert_after": "hoa_don", "read_only": 1,
 			"description": (
-				"Điền khi phiếu thuộc loại Huỷ đơn Pancake. Đơn đó chưa bao giờ "
+				"Điền khi phiếu thuộc loại Huỷ đơn. Đơn đó chưa bao giờ "
 				"có hoá đơn trong ERPNext nên không có gì để liên kết."
 			),
 		},
@@ -595,7 +595,7 @@ TRUONG_MOI = {
 			"read_only": 1,
 			"description": (
 				"Suy từ quầy trên hoá đơn gốc lúc lập phiếu. Phiếu huỷ đơn "
-				"Pancake luôn thuộc Sales Online vì đơn Pancake không có quầy."
+				"đặt trước luôn thuộc Sales Online vì đơn không có quầy."
 			),
 		},
 		{
@@ -603,10 +603,10 @@ TRUONG_MOI = {
 			# Pancake cũ 97615 (2 bánh), huỷ 1 bánh thì bánh còn lại sang số
 			# đơn mới. Phiếu tiền nộp thừa ghi số đơn cũ đó: là căn cứ tiền về
 			# (bảng kê OnePay) và là dấu đã dùng, một khoản không trả hai lần.
-			"fieldname": "don_tra_tien", "label": "Đơn Pancake khách đã trả tiền",
+			"fieldname": "don_tra_tien", "label": "Đơn khách đã trả tiền",
 			"fieldtype": "Data", "insert_after": "diem_ban", "read_only": 1,
 			"description": (
-				"Chỉ có khi khách trả OnePay ở một số đơn Pancake khác với đơn "
+				"Chỉ có khi khách trả OnePay ở một số đơn khác với đơn "
 				"của hoá đơn này (đơn bị tách hoặc làm lại sau khi huỷ bớt món)."
 			),
 		},
@@ -620,7 +620,7 @@ TRUONG_MOI = {
 			"fieldtype": "Link", "options": "Payment Entry",
 			"insert_after": "phieu_chi", "read_only": 1,
 			"description": (
-				"Chỉ có ở phiếu thuộc loại Huỷ đơn Pancake. Đơn đó chưa từng ghi "
+				"Chỉ có ở phiếu thuộc loại Huỷ đơn. Đơn đó chưa từng ghi "
 				"doanh thu nên khoản khách chuyển vào là tiền giữ hộ, phải ghi "
 				"nhận trước khi trả lại."
 			),
@@ -1360,7 +1360,7 @@ def _tao_tien_du(si_name, ly_do, dien_giai, so_tien, ten_tk, so_tk, ngan_hang, s
 		"don_tra_tien": (don_cu or None) if co_o_don_tra_tien() else None,
 		"ly_do": "Khac",
 		"dien_giai": ("[Tiền nộp thừa] %s. %s%s" % (ly_do, (dien_giai or "").strip(),
-			(" Khách trả OnePay ở đơn Pancake %s." % don_cu) if don_cu else "")).strip(),
+			(" Khách trả OnePay ở đơn %s." % don_cu) if don_cu else "")).strip(),
 		"trang_thai": "Cho chi",
 		"ten_tk": (ten_tk or "").strip(),
 		"so_tk": tk,
@@ -2268,7 +2268,7 @@ def _lap_cap_phieu_huy_don(ho_so):
 				"hoan_tien: lap phieu %s cho huy don loi" % loai)
 			return None
 
-	mo_ta = "đơn Pancake %s đã huỷ" % (ma_don or ho_so.name)
+	mo_ta = "đơn %s đã huỷ" % (ma_don or ho_so.name)
 	thu = _mot("Receive", da_nhan,
 		"Khách chuyển trước cho %s. Đơn đã huỷ, chưa từng ghi doanh thu nên khoản "
 		"này là tiền công ty giữ hộ, KHÔNG phải doanh thu. Chứng từ gốc: giấy báo "
@@ -2283,6 +2283,12 @@ def _lap_cap_phieu_huy_don(ho_so):
 	if chi:
 		_chep_bang_chung_sang_phieu(ho_so.name, chi.name)
 	return thu, chi
+
+
+def _bo_unc(ds):
+	"""Bỏ tờ uỷ nhiệm chi khỏi danh sách tệp của phiếu. THUẦN. Tờ này do lô chi đính tạm vào
+	phiếu khi chưa có phiếu chi, không phải ảnh bằng chứng của Sales."""
+	return [f for f in ds if f.get(ths.O_LOAI) != "uy-nhiem-chi"]
 
 
 def _chep_bang_chung_sang_phieu(ten_ho_so, ten_pe):
@@ -2302,13 +2308,13 @@ def _chep_bang_chung_sang_phieu(ten_ho_so, ten_pe):
 		ds = frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ten_ho_so},
-			fields=["name", "file_name", "file_url"],
+			fields=["name", "file_name", "file_url"] + ths.cot(),
 			limit_page_length=0,
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hoan_tien: doc bang chung cua ho so")
 		return
-	for f in ds:
+	for f in _bo_unc(ds):
 		try:
 			ban = frappe.get_doc({
 				"doctype": "File",
@@ -2713,6 +2719,10 @@ def _sinh_va_ghi_loi(ten):
 		if not kq.get("bo_qua"):
 			frappe.db.set_value(DT, ten, "loi_sinh_ct", "")
 			kq["ho_so"] = ten
+			# Uỷ nhiệm chi tải từ MB cho lô chi có thể về trước lúc có phiếu chi.
+			from vagabond.lo_chi_hoan_tien import chuyen_unc
+
+			chuyen_unc(ten, kq["phieu_chi"])
 		frappe.db.commit()
 		return None if kq.get("bo_qua") else kq
 	except Exception as e:
@@ -2840,6 +2850,10 @@ def sepay_tien_ra(mo_ta="", so_tien=0, ma_gd=""):
 			"noi_dung_ck", "ma_don_pancake"],
 		limit_page_length=0,
 	)
+	# Lệnh đi từ lô chi mang thêm mã phiếu: hai phiếu cùng hoá đơn thì theo đúng mã phiếu.
+	from vagabond.lo_chi import ma_hoan
+	rieng = ma_hoan(mo_ta)
+	cho = [c for c in cho if not rieng or c["name"] in rieng]
 	# Dò theo cùng một phép với đường chạy theo giờ. Xem ghi chú ở
 	# `chon_ma_khop` về việc hai đường lệch nhau đã tốn của tiệm một ngày.
 	for c in cho:
@@ -3359,12 +3373,12 @@ def _doc_ds(trang_thai="", so_dong=100, tim="", cong_ty=None, chi_doc=False):
 	# anh Sales chup. Tra thang duong dan de man ve thanh o anh bam xem to.
 	anh = {}
 	if ds_:
-		for f in frappe.get_all(
+		for f in _bo_unc(frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ["in", [d["name"] for d in ds_]]},
 			fields=["name", "attached_to_name", "file_url", "file_name"] + ths.cot(),
 			limit_page_length=0,
-		):
+		)):
 			anh.setdefault(f["attached_to_name"], []).append(
 				{"url": f["file_url"], "ten": ths.ten_hien(f), "tep": f["name"]}
 			)
@@ -3546,6 +3560,12 @@ def chi_tiet_ht(ho_so):
 	return _doc_chi_tiet(ho_so=ho_so, cong_ty=ct, chi_doc=ct is not None)
 
 
+def _lo_cua(ho_so):
+	from vagabond.lo_chi import _lo_khac
+
+	return _lo_khac(ho_so) or ""
+
+
 def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	"""Mot phieu hoan tien, du thu de ke toan quyet chi hay tu choi.
 
@@ -3583,12 +3603,12 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	# tro ve cung mot duong.
 	ra["anh"] = [
 		{"url": f["file_url"], "ten": ths.ten_hien(f), "tep": f["name"]}
-		for f in frappe.get_all(
+		for f in _bo_unc(frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DT, "attached_to_name": ho_so},
 			fields=["name", "file_url", "file_name"] + ths.cot(),
 			limit_page_length=0,
-		)
+		))
 	]
 
 	# Hoa don goc: ke toan can biet don nay ban gi, bao nhieu tien, da thu
@@ -3656,6 +3676,8 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	ra["con_tu_choi_duoc"] = (
 		1 if (d.trang_thai == "Cho chi" and not cint(d.da_doi_soat) and not d.phieu_chi) else 0
 	)
+	# Phiếu đang đi chung lô chi thì màn nói rõ, để không ai chuyển lẻ thêm một lần.
+	ra["lo_chi"] = "" if chi_doc else _lo_cua(d.name)
 	ra["kho_huy"] = _cd()["kho_huy"]
 	ra["tk_chi"] = "" if chi_doc else _cd()["tk_chi"]
 
@@ -3982,11 +4004,14 @@ def tu_choi(ho_so, ly_do=None):
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hoan_tien: ghi vet tu choi")
 	frappe.db.commit()
+	lo = _lo_cua(ho_so)
 	return {
 		"ok": 1,
 		"ho_so": ho_so,
+		"lo_chi": lo,
 		"ghi_chu": "Đã từ chối phiếu %s. Phiếu chuyển sang Đã huỷ và không "
-		"còn được máy tự đối soát nữa." % ho_so,
+		"còn được máy tự đối soát nữa.%s" % (ho_so, (" Phiếu đang nằm trong lô %s: mở lô bỏ phiếu này ra. "
+			"Tệp lô đã tải lên MB thì huỷ lệnh này trên MB trước khi duyệt OTP." % lo) if lo else ""),
 	}
 
 

@@ -1,0 +1,187 @@
+{
+ "actions": [],
+ "autoname": "format:TM{YY}{MM}-{###}",
+ "creation": "2027-01-01 08:30:00.000000",
+ "description": "Một lần thử món của R&D, đọc từ giấy bếp chụp. Mã bản ghi là mã in trên tờ. Xem và xác nhận ở ô Món đang thử trên app.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "mon",
+  "ten_giay",
+  "lan",
+  "trang_thai",
+  "vi_sao",
+  "ngay",
+  "nguoi",
+  "lay_o",
+  "kho",
+  "chot",
+  "nem",
+  "cach_lam",
+  "ra_duoc",
+  "bo_di",
+  "nhan_xet",
+  "in_san",
+  "dong",
+  "anh",
+  "phieu",
+  "lech",
+  "loi_phieu"
+ ],
+ "fields": [
+  {
+   "fieldname": "mon",
+   "fieldtype": "Link",
+   "label": "Món thử",
+   "read_only": 1,
+   "options": "Vagabond Gia Thu",
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ten_giay",
+   "fieldtype": "Data",
+   "label": "Tên món ghi trên giấy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lan",
+   "fieldtype": "Int",
+   "label": "Lần thử",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Đã in\nĐã đọc\nChờ xem lại\nĐã bỏ",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "vi_sao",
+   "fieldtype": "Small Text",
+   "label": "Vì sao chờ xem lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày thử",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Người thử",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lay_o",
+   "fieldtype": "Data",
+   "label": "Ô Lấy ở đã đánh dấu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kho",
+   "fieldtype": "Link",
+   "label": "Kho lấy hàng",
+   "read_only": 1,
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "chot",
+   "fieldtype": "Data",
+   "label": "Bếp trưởng chốt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nem",
+   "fieldtype": "Long Text",
+   "label": "Các ô nếm",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "cach_lam",
+   "fieldtype": "Small Text",
+   "label": "Cách làm khác lần trước",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ra_duoc",
+   "fieldtype": "Data",
+   "label": "Ra được",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bo_di",
+   "fieldtype": "Data",
+   "label": "Bỏ đi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhan_xet",
+   "fieldtype": "Small Text",
+   "label": "Nhận xét",
+   "read_only": 1
+  },
+  {
+   "fieldname": "in_san",
+   "fieldtype": "Long Text",
+   "label": "Dòng in sẵn trên tờ",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "dong",
+   "fieldtype": "Long Text",
+   "label": "Nguyên liệu đọc được",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Long Text",
+   "label": "Ảnh giấy",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "phieu",
+   "fieldtype": "Long Text",
+   "label": "Phiếu xuất kho",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "lech",
+   "fieldtype": "Small Text",
+   "label": "Chỗ lệch khi bếp gửi lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loi_phieu",
+   "fieldtype": "Small Text",
+   "label": "Vì sao chưa soạn được phiếu xuất",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 08:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Lan Thu",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

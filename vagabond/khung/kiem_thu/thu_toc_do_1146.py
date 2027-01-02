@@ -166,4 +166,4 @@ def _moc():
 	from vagabond import hooks
 	la("trước", hooks.before_request[0], "vagabond.ten_mien.truoc_request")
 	dung("có trả bản nhớ", "vagabond.may_quet.truoc_request" in hooks.before_request)
-	la("sau", hooks.after_request, ["vagabond.may_quet.sau_request"])
+	dung("sau", "vagabond.may_quet.sau_request" in hooks.after_request)

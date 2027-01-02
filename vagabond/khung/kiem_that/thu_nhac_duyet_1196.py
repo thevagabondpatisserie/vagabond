@@ -78,6 +78,8 @@ def _hop():
 				r = nd.cua_toi(chi_ma=[a, cua_ql])
 				return r["nhan"], [(x["ma"], x["duyet"], x["han"]["tre"]) for x in r["dong"]]
 			try:
+				dem = lambda u: (frappe.set_user(u), nd.dem_cua_toi(chi_ma=[a, cua_ql]))[1]
+				la("v1310 đếm cho Hôm nay của giám đốc cùng luật", (dem(ql), dem(gd), dem(nv)), ({"bo_sung": 1}, {"bo_sung": 1}, {}))
 				la("quản lý: đơn cũ, đã quá hạn, không có đơn của mình", cua(ql), (1, [(a, 1, 1)]))
 				la("giám đốc: chỉ đơn của quản lý gửi", cua(gd), (1, [(cua_ql, 1, 0)]))
 				la("người thường", cua(nv), (0, []))
@@ -112,7 +114,7 @@ def _ghim():
 				nen._DA_TAO.append((cc.DT_TB, t2.name))
 				la("cookie của người khác", cc.chon_ma_tb(moi, cu, frappe.get_all(cc.DT_TB, filters={"nhan_vien": h.nv[1]}, fields=["ma", "trang_thai"]))[2], "moi")
 			h.xep(1)
-			la("không có cookie: chờ duyệt như cũ", (h.bam(1, "06:00").get("cho_tb"), dem()), (1, (2, 1)))
+			la("không có cookie: chờ duyệt như cũ", (h.bam(1, "06:00").get("ly_do"), dem()), (cc.LY_DO_TB, (2, 1)))
 		for t in (cc.DT_TB, yc.DT):
 			nen._DA_TAO.extend((t, x) for x in frappe.get_all(t, filters={"nhan_vien": ["in", h.nv]}, pluck="name"))
 		la("không có lượt gọi web thì không vỡ", (cc._ck_tb() if not getattr(frappe.local, "request", None) else "", cc._dat_ck_tb("")), ("", None))

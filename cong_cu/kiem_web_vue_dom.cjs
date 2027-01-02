@@ -35,6 +35,11 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
 (async()=>{try {
   for(let i=0;i<60;i++){try{await fetch(url+'/banh');break;}catch(e){await sleep(100);}}
   browser=await chromium.launch({headless:true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH} : {})});
+  /* Đóng ngữ cảnh khi còn yêu cầu giả đang chạy dở thì r.fetch() ném "Request context disposed" và cả bộ dừng
+     dù ca đã đạt (F42, 31/12/2026). Gỡ mọi route trước khi đóng, một chỗ cho mọi ca. */
+  const moNguCanh=browser.newContext.bind(browser);
+  browser.newContext=async(...a)=>{const c=await moNguCanh(...a), dong=c.close.bind(c);
+    c.close=async(...b)=>{for(const p of c.pages()) await p.unrouteAll({behavior:'ignoreErrors'}); await c.unrouteAll({behavior:'ignoreErrors'}); return dong(...b);}; return c;};
   const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
   await context.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   const page=await context.newPage();
@@ -2070,6 +2075,27 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     for (const rong of [320,390]) { const p=await mo(rong,toi); assert.ok(await tran(p),rong+' tràn'); const x=await o(p,'.si-mon',0),y=await o(p,'.si-mon',1); assert.equal(x.x,y.x); assert.ok(y.y>x.y,'mỗi món một dòng');
       await p.locator('[data-si-sl=A0]').fill('60'); await p.waitForTimeout(100); assert.deepEqual(await p.locator('.si-mon .sz.has').allInnerTexts(),['Từ 50 cái 30.000 đ']); assert.equal(await p.locator('[data-si-tam]').innerText(),'1.800.000 đ');
       const s=await p.locator('.si-mon').evaluateAll(ds=>ds.flatMap(d=>[...d.querySelectorAll('.si-qty button')].map(e=>e.getBoundingClientRect())).every(r=>r.width>=44&&r.height>=44)); assert.ok(s,'nút 44'); await p.context().close(); }
+  });
+  await test('F105 v1336 ảnh nhẹ trên trang quét QR (anh Việt 01/01/2027): thẻ món, bảng chọn, giỏ tải bản nhẹ, không tải ảnh gốc; bản nhẹ mất thì về ảnh gốc; món chưa có bản nhẹ dùng ảnh gốc',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
+    const tai=[],anh=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64');
+    await c.route('**/files/**',r=>{const u=new URL(r.request().url()).pathname;tai.push(u);return /mat\.webp$/.test(u)?r.fulfill({status:404}):r.fulfill({body:anh,contentType:'image/png'});});
+    const J=m=>r=>r.fulfill({json:{message:m}}), mon=(ma,ten,a)=>({ma,ten,anh:a,gia:50000,con:9,nhom:'Bánh nướng',tai_ban:1,giao:1});
+    await c.route('**/api/method/vagabond.kiem_kho.con_tren_quay_web*',J({anh_nhe:{'/files/a.jpg':'/files/vgb_khach/a.webp','/files/b.jpg':'/files/vgb_khach/mat.webp'},quay:[{ma:'TCV',ten:'Quầy Một',ten_ngan:'Một',
+      mon:[mon('A','Bánh thử A','/files/a.jpg'),mon('B','Bánh thử B','/files/b.jpg'),mon('C','Bánh thử C','/files/c.jpg')],do_uong:[],topping:[],combo:[],hot:[]}]}));
+    await c.route('**/api/method/vagabond.goi_mon_ban.mo_ban*',J({ok:1,diem:'TCV',ten:'Quầy Một',ban:'1',mo_cua:1,gio:'7:00 - 22:00',gioi_thieu:0}));
+    const p=await c.newPage(); await p.goto(url+'/web_moi/banh?diem=TCV&ban=1&k=0123456789abcdef#/in-store');
+    const src=ma=>p.locator('.oo-the[data-ma="'+ma+'"] img').first().getAttribute('src');
+    await p.locator('.oo-the[data-ma="C"] img').first().waitFor();
+    for(const ma of ['A','B','C'])await p.locator('.oo-the[data-ma="'+ma+'"]').first().scrollIntoViewIfNeeded();
+    await p.waitForFunction(()=>{const i=document.querySelector('.oo-the[data-ma="B"] img');return i.getAttribute('src')==='/files/b.jpg'&&i.naturalWidth>0;},null,{timeout:5000});
+    assert.deepEqual([await src('A'),await src('B'),await src('C')],['/files/vgb_khach/a.webp','/files/b.jpg','/files/c.jpg']);
+    await p.locator('.oo-the[data-ma="A"] .oo-anh').first().tap(); await p.locator('#gbChon.open').waitFor();
+    assert.equal(await p.locator('#gbChon .gb-anh img').getAttribute('src'),'/files/vgb_khach/a.webp','bảng chọn');
+    await p.locator('#gbThemLy').tap(); await p.locator('#gbXemGio').tap(); await p.locator('#gbGio.open').waitFor();
+    assert.equal(await p.locator('#gbGio .gb-dong-anh img').getAttribute('src'),'/files/vgb_khach/a.webp','giỏ');
+    assert.ok(!tai.includes('/files/a.jpg'),'không tải ảnh gốc khi đã có bản nhẹ '+tai.join());
+    await c.close();
   });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);

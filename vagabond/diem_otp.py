@@ -90,7 +90,7 @@ TRUONG_MOI = {
 			"read_only": 1,
 			"description": (
 				"Phần giảm giá đến TỪ ĐIỂM của khách. Tách riêng khỏi "
-				"discount_amount vì nhịp đồng bộ Pancake ghi đè discount_amount "
+				"discount_amount vì nhịp đồng bộ đơn ghi đè discount_amount "
 				"vô điều kiện mỗi 30 phút; ghi thẳng vào đó thì giảm giá từ điểm "
 				"biến mất trong khi bút trừ điểm vẫn nằm trong sổ."
 			),
@@ -462,8 +462,18 @@ def _kiem_don_con_tru_duoc(si, tu_bill=0):
 		)
 
 
+def _chan_si(khach):
+	"""Câu lý do khi khách sỉ định dùng điểm, rỗng khi được. Điểm cũ vẫn nằm trong sổ."""
+	from vagabond.gia_si_don import LY_SI, khach_si
+
+	return LY_SI if khach_si(khach) else ""
+
+
 def _kiem_khach_tieu_duoc(khach):
 	"""Hang cua khach co duoc tieu diem khong."""
+	ly = _chan_si(khach)
+	if ly:
+		frappe.throw(ly)
 	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
 	if hang.upper() in HANG_CAM_TIEU:
 		frappe.throw(
@@ -891,6 +901,9 @@ def tinh_trang(si_name=None):
 	if not khach:
 		ra["vi_sao"] = "Đơn chưa gắn khách hàng thân thiết."
 		return ra
+	ra["vi_sao"] = _chan_si(khach)
+	if ra["vi_sao"]:
+		return ra
 	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
 	if hang.upper() in HANG_CAM_TIEU:
 		ra["vi_sao"] = "Hạng %s nhận giảm giá thẳng nên không dùng điểm." % hang
@@ -1267,6 +1280,9 @@ def tinh_trang_quay(khach=None, tong=0):
 	}
 	if not khach:
 		ra["vi_sao"] = "Chưa chọn khách hàng thân thiết."
+		return ra
+	ra["vi_sao"] = _chan_si(khach)
+	if ra["vi_sao"]:
 		return ra
 	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
 	if hang.upper() in HANG_CAM_TIEU:

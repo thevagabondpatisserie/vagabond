@@ -30,7 +30,7 @@ def _bo(so, khoa, don=None, **vd):
 	return _luu(w).name, _luu(frappe.get_doc(d)).name
 
 
-@ca("1141 thật: đơn web đã phân công thì người đặt nhận đúng một tin Zalo có mã theo dõi của Vận đơn; đi BE cũng có; đơn huỷ, tự lấy, chưa phân công, chờ Sales xác nhận thì không; quét lại không gửi thêm")
+@ca("1141 thật: đơn web đã phân công thì người đặt nhận đúng một tin Zalo có mã theo dõi của Vận đơn; đi BE, hẹn tự lấy rồi đổi sang giao cũng có; đơn huỷ, tự lấy, chưa phân công, chờ Sales xác nhận thì không; quét lại không gửi thêm")
 def _():
 	khoa = nen.ma_chu()
 	goi = []
@@ -41,22 +41,23 @@ def _():
 
 	def luc(gio):
 		return get_datetime("%s %s" % (nowdate(), gio))
-	bo = [_bo(1, khoa), _bo(2, khoa, kenh="BE", shipper=None), _bo(3, khoa, {"trang_thai": "Da huy"}), _bo(4, khoa, {"tu_lay": 1}),
-		_bo(5, khoa, trang_thai="Chờ giao", shipper=None), _bo(6, khoa, {"vgb_cho_xn": "Cho xac nhan"})]
+	bo = [_bo(1, khoa), _bo(2, khoa, kenh="BE", shipper=None), _bo(3, khoa, {"trang_thai": "Da huy"}), _bo(4, khoa, {"tu_lay": 1}, kenh="Khách tự lấy", trang_thai="Chờ khách lấy", shipper=None),
+		_bo(5, khoa, trang_thai="Chờ giao", shipper=None), _bo(6, khoa, {"vgb_cho_xn": "Cho xac nhan"}),
+		_bo(7, khoa, {"tu_lay": 1}, kenh="BE", shipper=None)]  # hẹn tự lấy rồi đổi sang giao tận nơi
 	cua_ca = [v for _w, v in bo]
 	with patch.object(W, "_mau", lambda: "700001"), patch.object(zalo, "gui_mau", gui_gia), \
 			patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}):
 		with patch.object(W, "_bay_gio", lambda: luc("07:30:00")):
 			la("chưa tới giờ", (khong_nem("quét sớm", lambda: W.quet(cua_ca)), goi), (0, []))
 		with patch.object(W, "_bay_gio", lambda: luc("08:30:00")):
-			la("hai tin", khong_nem("quét", lambda: W.quet(cua_ca)), 2)
-			la("quét lại không gửi thêm", (W.quet(cua_ca), len(goi)), (0, 2))
+			la("ba tin", khong_nem("quét", lambda: W.quet(cua_ca)), 3)
+			la("quét lại không gửi thêm", (W.quet(cua_ca), len(goi)), (0, 3))
 			la("bản mới trong bộ nhớ không đổi trạng thái đơn", frappe.db.get_value(X.DT, bo[0][0], "trang_thai"), "Da nhan")
 	la("đúng số người đặt, đã ghi Đang gửi trước khi gọi", sorted({(a, c) for a, _b, c in goi}), [("84900001141", "Dang gui")])
 	la("mã theo dõi là của đúng Vận đơn", sorted(b["ma_theo_doi"] for _a, b, _c in goi),
-		sorted(frappe.db.get_value("Van Don", v, "ma_theo_doi") for v in cua_ca[:2]))
+		sorted(frappe.db.get_value("Van Don", v, "ma_theo_doi") for v in cua_ca[:2] + cua_ca[6:]))
 	dung("khung giờ có ngày", all(b["khung_gio"].startswith("9h - 11h, ") for _a, b, _c in goi))
-	la("trạng thái từng đơn", [frappe.db.get_value(X.DT, w, W.O_TT) or "" for w, _v in bo], ["Da gui", "Da gui", "", "", "", ""])
+	la("trạng thái từng đơn", [frappe.db.get_value(X.DT, w, W.O_TT) or "" for w, _v in bo], ["Da gui", "Da gui", "", "", "", "", "Da gui"])
 	dung("có giờ gửi", frappe.db.get_value(X.DT, bo[0][0], W.O_LUC))
 	dung("dữ liệu tin đọc được", json.dumps(goi[0][1], ensure_ascii=False))
 
@@ -158,3 +159,17 @@ def _():
 		la("dấu trên Vận đơn", [frappe.db.get_value("Van Don", v, W.VD_TT) or "" for v in hai], ["", "Da gui"])
 		dung("Sales thấy dòng ghi trong khung chat", frappe.db.exists(H.DT_TIN, {"hoi_thoai": chan[1], "khoa_gui": "td:zl:" + chan[0], "chieu": "Nội bộ"}))
 		la("việc nền của chat", [TD._con_giao("dang_giao", b[0], b[2], "td:dg:" + b[0]) for b in (cho, chan)], [True, False])
+		# Codex #1367: hẹn giao lại thì tin lượt cũ không tính cho lượt mới, ở cả khung chat, Zalo dự phòng lẫn tin hỏi trước giao.
+		v, ht, d = cho
+		tin = lambda khoa_gui, **o: _luu(frappe.get_doc(dict({"doctype": H.DT_TIN, "hoi_thoai": ht, "noi_dung": "Tin giả", "luc": gio, "nguon": "Hệ thống",  # noqa: E731
+			"khoa_gui": khoa_gui}, **o)))
+		doc = lambda: frappe.db.get_value("Van Don", v, W.O_VD, as_dict=True)  # noqa: E731
+		tin("td:dg:" + v, chieu="Ra", trang_thai="Đã gửi")
+		tin("td:gx:%s:XE1" % v, chieu="Ra", trang_thai="Đã gửi")
+		la("lượt đầu đã nhận", W.tin_chat(doc(), gio), "da_gui")
+		frappe.db.set_value("Van Don", v, "giao_lai", 1, update_modified=False)
+		la("việc nền xếp từ lượt trước chạy muộn thì thôi, việc của lượt này thì gửi", [TD._con_giao(m, v, d, k) for m, k in (("dang_giao", "td:dg:" + v),
+			("sap_toi", "td:st:" + v), ("dang_giao", "td:dg:%s:L1" % v), ("sap_toi", "td:st:%s:L1" % v))], [False, False, True, True])
+		la("lượt giao lại: khung chat còn sẽ gửi", W.tin_chat(doc(), gio), "cho")
+		tin("td:dg:%s:L1" % v, chieu="Nội bộ", trang_thai="Đã nhận")
+		la("khung chat hết hạn: Zalo gửi đúng một tin mới", (W.quet([v]), W.quet([v]), len(goi)), (1, 0, 2))

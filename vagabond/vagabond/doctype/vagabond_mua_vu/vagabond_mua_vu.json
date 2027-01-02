@@ -96,7 +96,7 @@
   {
    "fieldname": "dong_bo_luc",
    "fieldtype": "Datetime",
-   "label": "Dong bo Pancake luc",
+   "label": "Đồng bộ đơn lúc",
    "read_only": 1
   },
   {
@@ -338,7 +338,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-30 09:30:00.000000",
+ "modified": "2027-01-01 11:20:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu",

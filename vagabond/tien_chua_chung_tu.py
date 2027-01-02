@@ -31,8 +31,8 @@ NHOM_VAO = (
 		"Máy soạn sẵn bút toán: kế toán mở Sao kê chưa có chứng từ, kiểm rồi bấm Duyệt và ghi sổ.",
 		re.compile(r"GRAB|SHOPEE|AIRPAY|ONEPAY|\bGSM\b|XANH\s*SM|GREEN\s*SM|BEFOOD|BE\s*GROUP|PAYOO|"
 			r"SHINHAN\s*THANH\s*TOAN\s*CHO\s*MID", re.I)),
-	("pancake", "Khách chuyển cho đơn Pancake chưa có bill",
-		"Sales tạo bill hoặc gắn ở Đối soát chuyển khoản.",
+	("pancake", "Khách chuyển cho đơn chưa có hoá đơn",
+		"Đơn đặt trước: chờ tới ngày giao. Đơn đã giao: Sales bấm Đã giao, máy tự lập hoá đơn trong 30 phút.",
 		re.compile(r"S\d+O\d+T", re.I)),
 )
 NHOM_RA = (
@@ -41,10 +41,10 @@ NHOM_RA = (
 		"Kế toán mở Sao kê chưa có chứng từ, bấm Duyệt: máy ghi nhận các hồ sơ của lô đã đủ duyệt và uỷ nhiệm chi.",
 		re.compile(r"LC[\s.\-_/]{0,2}\d{6}[\s.\-_/]{0,2}\d{3}(?!\d)", re.I)),
 	("meta_the", "Quảng cáo Meta trừ thẻ Visa MB",
-		"Máy gom vào bút toán Meta sau cuối tháng; kế toán ghi sổ ở Đối soát chi phí Meta.",
+		"Máy soạn sẵn bút toán cả tháng; kế toán mở Đối soát chi phí Meta, kiểm rồi bấm Ghi sổ bút toán.",
 		re.compile(r"RETAIL.*(FACEBK|FACEBOOK)", re.I)),
 	("the", "Trừ thẻ Visa (Meta, phần mềm, phí ngoại tệ)",
-		"Máy soạn sẵn bút toán: kế toán kiểm tài khoản rồi bấm Duyệt. Lập bút toán tay thì nhớ bấm Gắn sao kê.",
+		"Kế toán mở Sao kê chưa có chứng từ: khoản máy soạn sẵn thì bấm Duyệt, khoản còn lại lập bút toán rồi bấm Gắn sao kê.",
 		re.compile(r"RETAIL\s*VISA|VISADN|MASTERCARD|\bPOS\b|POS\s*RETAIL", re.I)),
 	("thue", "Nộp thuế, phí nhà nước",
 		"Kế toán lập phiếu chi nộp thuế.",
@@ -266,7 +266,12 @@ def soan_ra(ds, gio=24, moc=MOC_NHAC, hom_nay=""):
 		return None
 	dong = ["%d khoản, tổng %s, ra khỏi tài khoản công ty từ %s, quá %d giờ chưa có chứng từ" % (
 		len(ds), tien(sum(_f(g.get("tien")) for g in ds)), ngay_dm(moc) + "/" + moc[:4], gio)]
-	dong += gom(ds, NHOM_RA, KHAC_RA) + ([cho] if cho else [])
+	# Khoản máy đã soạn thì chỉ còn một lần bấm: gom một dòng, không liệt kê lại từng nhóm.
+	san = [g for g in ds if g.get("may_soan")]
+	if san:
+		dong.append("Máy đã soạn sẵn %d khoản, %s. Kế toán mở Sao kê chưa có chứng từ, bấm Duyệt %d khoản máy soạn sẵn." % (
+			len(san), tien(sum(_f(g.get("tien")) for g in san)), len(san)))
+	dong += gom([g for g in ds if not g.get("may_soan")], NHOM_RA, KHAC_RA) + ([cho] if cho else [])
 	return "Tiền ra khỏi tài khoản công ty chưa có chứng từ", dong
 
 

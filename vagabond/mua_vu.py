@@ -1155,14 +1155,14 @@ def _loi_pancake(e):
 	chuoi = giau_khoa(e)
 	if "403" in chuoi or "Forbidden" in chuoi:
 		return (
-			"Pancake đang từ chối lượt gọi (mã 403), thường là do gọi quá dày. "
+			"Sổ đơn đang từ chối lượt gọi (mã 403), thường là do gọi quá dày. "
 			"Số của mùa vụ đang là số của lần kéo được gần nhất."
 		)
 	if "401" in chuoi or "Unauthorized" in chuoi:
-		return "Pancake không nhận khoá API. Vào Cài đặt dán lại khoá Pancake."
+		return "Sổ đơn cũ không nhận khoá. Báo quản trị hệ thống."
 	if "429" in chuoi:
-		return "Pancake chặn vì gọi quá dày (mã 429). Đợi vài phút rồi thử lại."
-	return "Chưa kéo được đơn mùa vụ từ Pancake: %s" % chuoi[:120]
+		return "Sổ đơn chặn vì gọi quá dày (mã 429). Đợi vài phút rồi thử lại."
+	return "Chưa kéo được đơn mùa vụ từ sổ đơn: %s" % chuoi[:120]
 
 
 @frappe.whitelist()
@@ -1187,7 +1187,7 @@ def _keo_ve(mua=None):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k or not c.pancake_shop_id:
-		frappe.throw("Chưa điền khoá Pancake trong Cài đặt. Báo bộ phận kỹ thuật để kiểm tra lại.")
+		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 
 	if not _gianh_khoa(mua):
 		# Da co luot keo khac dang chay. Doi no thi cho lau ma khong duoc
@@ -1617,7 +1617,7 @@ def _chot_ton_tu_doc(doc, trong_khoang=None):
 		ng = str(getdate(x.ngay))
 		if trong_khoang is not None and ng not in trong_khoang:
 			continue
-		# v1229: số đếm đang lệch, chờ quản lý Sales chốt thì chưa đổi số nào.
+		# v1368: dòng cũ chưa được tính (lệch hẳn, chưa đếm lại) thì không đổi số nào.
 		if cint(x.get("cho_chot")):
 			continue
 		ra[(x.ma_hang, ng)] = cint(x.so_luong)
@@ -1950,7 +1950,7 @@ def luu_o(mua=None, ma_hang=None, truong=None, gia_tri=None):
 	_kiem_quyen()
 	if truong not in SUA_DUOC:
 		frappe.throw(
-			"Cột này máy tự đếm từ đơn Pancake nên không sửa tay được. Chỉ sửa được "
+			"Cột này máy tự đếm từ đơn nên không sửa tay được. Chỉ sửa được "
 			"ô Số lượng sản xuất, Trần mỗi ngày, Nhãn ngắn, Không đặt trần, Ghi chú "
 			"và ba ô của web: Nhóm trên web, Nhãn size, Loại trên web."
 		)
@@ -2097,7 +2097,7 @@ def xoa_dong(mua=None, ma_hang=None, dong_y_go=0):
 	don_that = cint(thay.da_dat) + cint(thay.cho_chot)
 	if don_that:
 		frappe.throw(
-			"Sản phẩm %s đang có %d đơn Pancake nên không bỏ khỏi mùa được. "
+			"Sản phẩm %s đang có %d đơn nên không bỏ khỏi mùa được. "
 			"Muốn ngừng bán thì đặt số Bếp làm và Tổng nhà in giao về 0."
 			% (ma_hang, don_that)
 		)
@@ -2857,29 +2857,15 @@ def _ruot_cua_hop(dinh_muc, ten_theo_ma):
 	return {k: ", ".join(v) for k, v in ra.items()}
 
 
-def _anh_danh_muc_pancake(cac_ma):
-	"""{ma: anh dau tien ben danh muc Pancake}, qua bo nho dem nua tieng
-	cua kiem_banh. Thieu khoa hay Pancake hong thi tra rong, ben goi lui
-	ve anh trong dong."""
-	ra = {}
+def _anh_ho_so_mon(cac_ma):
+	"""{mã: ảnh đầu tiên đính kèm hồ sơ món trong ERP}. Đọc hỏng thì trả rỗng, bên gọi lùi về ảnh trong dòng."""
 	try:
 		from vagabond import kiem_banh
-		from vagabond.lib import cfg as _cfg, key as _key
 
-		c = _cfg()
-		k = _key(c, "pancake_api_key")
-		if not (k and c.pancake_shop_id):
-			return ra
-		for m in cac_ma or []:
-			try:
-				anhs = kiem_banh._anh_pancake(c, k, m) or []
-			except Exception:
-				anhs = []
-			if anhs and anhs[0]:
-				ra[m] = anhs[0]
+		return {m: x["anhs"][0] for m, x in kiem_banh.ho_so_mon(cac_ma).items() if x["anhs"]}
 	except Exception:
-		pass
-	return ra
+		frappe.log_error(title="Mùa vụ: chưa đọc được ảnh đính kèm món", message=frappe.get_traceback())
+		return {}
 
 
 def mua_cho_web():
@@ -2938,7 +2924,7 @@ def hang_theo_mua():
 		limit_page_length=0,
 	)
 	it = {x["item_code"]: x for x in ds}
-	anh_pancake = _anh_danh_muc_pancake([d.ma_hang for d in doc.dong if not cint(d.khong_tran)])
+	anh_kem = _anh_ho_so_mon([d.ma_hang for d in doc.dong if not cint(d.khong_tran)])
 
 	mon = []
 	for d in doc.dong:
@@ -2957,7 +2943,7 @@ def hang_theo_mua():
 		# 03/09/2026 tab nay chi doc anh trong dong, ma dong chi duoc ghi luc
 		# keo DON ve, nen Minh Vu doi anh ben Pancake ma web dung im. Thu tu
 		# nam o MOT noi cho moi tab, xem vagabond/anh_web.py.
-		anh = chon_anh(x.get("image"), [anh_pancake.get(d.ma_hang)], d.hinh,
+		anh = chon_anh(x.get("image"), [anh_kem.get(d.ma_hang)], d.hinh,
 			ma_hang=d.ma_hang)[0]
 		con = cint(d.con_thuc_te)
 		mon.append(

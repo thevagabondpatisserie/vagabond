@@ -1036,7 +1036,7 @@ def _():
 def _():
 	t = don_web.soan_tin_sales({"name": "DW-1", "ho_ten": "An", "dien_thoai": "0931224334",
 		"tien_banh": 650000, "ngay_nhan": "2026-09-26 13:00:00"}, "https://erp/app/x")
-	for chu in ("DW-1", "0931224334", "Thứ 7, 26/09 13h - 15h", "mã đơn Pancake", "https://erp/app/x"):
+	for chu in ("DW-1", "0931224334", "Thứ 7, 26/09 13h - 15h", "điền mã đơn vào bản ghi", "https://erp/app/x"):
 		dung("có " + chu, chu in t)
 	# v613 (anh Việt 27/10/2026): tin đơn hàng không hiện tiền nữa.
 	dung("không có tiền bánh", "650.000" not in t)
@@ -1125,21 +1125,18 @@ def _():
 		la("không nhận " + ten, anh_web.la_anh_pancake_da_chep("/files/" + ten), False)
 
 
-@ca("#367 I nhánh Hôm nay và Đặt trước: ảnh ERP thắng ảnh Pancake, kể cả khi chưa có khoá Pancake")
+@ca("#367 I nhánh Hôm nay và Đặt trước: ảnh hồ sơ món đứng trước, ảnh đính kèm món và mô tả đọc ở ERP (v1350)")
 def _():
-	for co_khoa in (True, False):
-		g = dict(cfg=lambda: D(pancake_shop_id="67355" if co_khoa else ""), key=lambda c, f: "k" if co_khoa else "",
-			_sp_pancake=lambda c, k, ma: {"anhs": ["https://pc/%s.jpg" % ma], "mo_ta": "Giới thiệu\nLớp một"},
-			chon_anh=anh_web.chon_anh)
-		ham = nap("kiem_banh.py", "_bo_anh_mo_ta", g)
-		nhom = [{"ten": "Candle", "anh": "", "sizes": [
-			{"ma": "A12", "_anh_erp": "", "_anh_dong": "https://pc/dong.jpg"},
-			{"ma": "A16", "_anh_erp": "/files/candle16.jpg", "_anh_dong": ""}]}]
-		ham(nhom)
-		la("ảnh chính là ảnh ERP (khoá Pancake %s)" % co_khoa, nhom[0]["anh"], "/files/candle16.jpg")
-		dung("không lộ khoá riêng ra khách", all("_anh_erp" not in s and "_anh_dong" not in s for s in nhom[0]["sizes"]))
-		if not co_khoa:
-			la("không khoá Pancake vẫn có ảnh dòng làm ảnh phụ", nhom[0]["anhs"], ["/files/candle16.jpg", "https://pc/dong.jpg"])
+	ham = nap("kiem_banh.py", "_bo_anh_mo_ta", dict(chon_anh=anh_web.chon_anh,
+		ho_so_mon=lambda ds: {m: {"anhs": ["/files/mon-%s.jpg" % m], "mo_ta": "Giới thiệu\nLớp một"} for m in ds}))
+	nhom = [{"ten": "Candle", "anh": "", "sizes": [
+		{"ma": "A12", "_anh_erp": "", "_anh_dong": "/files/dong.jpg"},
+		{"ma": "A16", "_anh_erp": "/files/candle16.jpg", "_anh_dong": ""}]}]
+	ham(nhom)
+	la("ảnh chính là ảnh hồ sơ món", nhom[0]["anh"], "/files/candle16.jpg")
+	dung("có ảnh đính kèm của món", "/files/mon-A12.jpg" in nhom[0]["anhs"])
+	la("mô tả", (nhom[0]["mo_ta"], nhom[0].get("tang")), ("Giới thiệu", ["Lớp một"]))
+	dung("không lộ khoá riêng ra khách", all("_anh_erp" not in s and "_anh_dong" not in s for s in nhom[0]["sizes"]))
 
 
 @ca("#367 I không nhánh ảnh web nào còn tự chọn thứ tự riêng")

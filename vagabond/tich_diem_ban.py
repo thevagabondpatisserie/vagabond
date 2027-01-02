@@ -67,11 +67,12 @@ CAU_UD_KHAC = ("Bill đang dùng ưu đãi của số %s. Bấm Bỏ ưu đãi n
 
 
 def doi_khach_tren_don(si, khach):
-	"""Đổi khách của hoá đơn nháp, KHÔNG lưu. Mọi cửa đổi khách gọi hàm này: liên
+	"""Đổi khách của hoá đơn nháp, phiếu đặt nháp, KHÔNG lưu. Mọi cửa đổi khách gọi hàm này: liên
 	hệ, địa chỉ của khách cũ để lại thì ERPNext chặn lưu ("Contact Person does not
 	belong to"). ERPNext tự lấy lại theo khách mới."""
 	if (si.get("customer") or "") != (khach or ""):
-		for o in ("contact_person", "contact_display", "contact_mobile", "contact_email", "customer_address", "address_display"):
+		for o in ("contact_person", "contact_display", "contact_mobile", "contact_email", "customer_address", "address_display",
+			"shipping_address_name", "shipping_address"):
 			setattr(si, o, None)
 	si.customer = khach
 
@@ -182,6 +183,9 @@ def _xet_diem(si, khach, khoa=False):
 	da_tru = diem_otp._diem_da_tru(si.get("name"), khoa=khoa)
 	if da_tru > 0:
 		return the_diem(so_du, 0, da_tru, si.get("vgb_giam_diem")), c["quy_doi"]
+	ly_si = diem_otp._chan_si(khach)
+	if ly_si:
+		return the_diem(so_du, 0, 0, 0, ly_si), c["quy_doi"]
 	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
 	if hang.upper() in diem_otp.HANG_CAM_TIEU:
 		return the_diem(so_du, 0, 0, 0, "Hạng %s nhận giảm giá thẳng nên không dùng điểm." % hang), c["quy_doi"]

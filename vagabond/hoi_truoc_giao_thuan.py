@@ -11,7 +11,7 @@ Luật:
     trang đơn hàng.
   - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ khách đã thấy (xn_dau).
     Ba thứ đó đổi thì câu trả lời cũ hết hiệu lực và máy hỏi lại. Riêng "Xin đổi"
-    thì giữ tới khi Sales bấm Đã sắp xếp, để yêu cầu của khách không bị rơi.
+    thì giữ tới khi Sales bấm Đã báo lại khách, để yêu cầu của khách không bị rơi.
   - Zalo chỉ gửi tới `sdt_dat`, số NGƯỜI ĐẶT chép nguyên từ đơn gốc. Ô `sdt` của Vận đơn có khi là số người
     nhận (đơn không ghi số người đặt thì lấy tạm) hoặc số gõ tay, không dùng để tự nhắn: bánh có thể là quà.
   - Chỉ nhắc, không chặn: chưa trả lời vẫn phân công, vẫn giao như thường.
@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 
 from vagabond import theo_doi_giao_thuan as TD
 from vagabond import tin_tu_dong_thuan as TT
+from vagabond.ten_goi import la_ten_nhom
 
 O_MAU = "zns_template_hoi_truoc_giao"
 TRUONG_MOI = {
@@ -60,7 +61,9 @@ PHUT_CON_LAI = 45  # sát khung hơn mức này thì thôi, để người gọi
 GIO_HOI_KHONG_KHUNG = 8  # đơn không có khung giờ thì hỏi từ giờ này
 GIO_CUOI_KHONG_KHUNG = 12  # đơn không có khung giờ thì chỉ hỏi tới trưa ngày giao
 GIO_SAU_KHI_DAT = 3  # khách vừa đặt xong thì chưa hỏi lại
-TRAN_NOI_DUNG, TRAN_TEN = 300, 60
+TRAN_NOI_DUNG, TRAN_TEN = 500, 60
+# Khách ghi riêng từng thứ muốn đổi, để nhãn trên đơn nói rõ đổi gì (anh Việt 01/01/2027): (khoá, đầu dòng lưu, chữ trên nhãn, trần chữ).
+MUC_DOI = (("gio", "Giờ giao mới: ", "giờ giao", 80), ("dia_chi", "Địa chỉ mới: ", "địa chỉ", 200), ("khac", "Yêu cầu khác: ", "", 160))
 
 _KHUNG = re.compile(r"^\s*(\d{1,2})\s*(?:h|:|g)?\s*(\d{2})?\s*h?\s*(?:-|\u2013|đến|tới)\s*(\d{1,2})\s*(?:h|:|g)?\s*(\d{2})?\s*h?\s*$", re.I)
 
@@ -201,13 +204,30 @@ def _gon(s, n):
 	return re.sub(r"[ \t]+", " ", str(s or "").replace("\r", "")).strip()[:n]
 
 
-def kiem_tra_loi(viec, noi_dung="", ten="", sdt=""):
+def ghep_doi(gio="", dia_chi="", khac=""):
+	"""Ba ô khách ghi -> nội dung lưu, mỗi thứ một dòng có đầu dòng cố định. Xuống dòng trong ô gộp lại để không giả được đầu dòng."""
+	o = {"gio": gio, "dia_chi": dia_chi, "khac": khac}
+	ds = [(dau_dong, re.sub(r"\s+", " ", _gon(o[k], tran))) for k, dau_dong, _t, tran in MUC_DOI]
+	return "\n".join(d + v for d, v in ds if v)
+
+
+def chu_doi(noi_dung):
+	"""Chữ trên nhãn: khách xin đổi ĐÚNG thứ gì. Yêu cầu ghi trước bản này không có đầu dòng thì không đoán."""
+	dong = str(noi_dung or "").split("\n")
+	co = [t for _k, d, t, _n in MUC_DOI if t and any(x.startswith(d) for x in dong)]
+	if co:
+		return "Khách xin đổi " + ("giờ, địa chỉ" if len(co) > 1 else co[0])
+	return "Khách có yêu cầu khác" if any(x.startswith(MUC_DOI[2][1]) for x in dong) else "Khách xin đổi giao"
+
+
+def kiem_tra_loi(viec, noi_dung="", ten="", sdt="", gio="", dia_chi="", khac=""):
 	"""(giá trị ghi vào Vận đơn, câu lỗi cho khách). Câu lỗi rỗng là ghi được."""
 	if viec not in VIEC:
 		return None, "Quý khách vui lòng tải lại trang và chọn lại."
 	ra = {"xn_tt": VIEC[viec], "xn_noi_dung": "", "xn_ten": "", "xn_sdt": ""}
 	if viec == "xin_doi":
-		ra["xn_noi_dung"] = _gon(noi_dung, TRAN_NOI_DUNG)
+		# noi_dung: trang khách mở từ trước bản này chỉ có một ô chung.
+		ra["xn_noi_dung"] = ghep_doi(gio, dia_chi, khac) or _gon(noi_dung, TRAN_NOI_DUNG)
 		if len(ra["xn_noi_dung"]) < 3:
 			return None, "Quý khách vui lòng ghi giờ hoặc địa chỉ mới."
 	if viec == "nguoi_khac":
@@ -234,7 +254,7 @@ CHU_DA = {  # \u00a0: không để máy cắt đôi từ ghép khi xuống dòng
 	"dung_gio": "Quý khách đã xác nhận nhận bánh đúng thời gian và địa chỉ này. Trân\u00a0trọng cảm\u00a0ơn Quý\u00a0khách.",
 	"xin_doi": "The Vagabond đã ghi nhận yêu cầu thay đổi và sẽ liên hệ lại. Lịch giao chỉ thay đổi sau khi The Vagabond xác nhận với Quý khách.",
 	"nguoi_khac": "The Vagabond đã ghi nhận người nhận bánh.",
-	"da_xep": "The Vagabond đã sắp xếp theo yêu cầu của Quý khách.",
+	"da_xep": "The Vagabond đã liên hệ lại với Quý khách về yêu cầu này.",
 }
 
 
@@ -271,7 +291,7 @@ def kem_xn(vd):
 	if thieu_dat:
 		ra["thieu_dat"] = 1
 	if k == "xin_doi":
-		ra.update({"nd": vd.get("xn_noi_dung") or "", "luc": str(vd.get("xn_luc") or "")})
+		ra.update({"nd": vd.get("xn_noi_dung") or "", "chu": chu_doi(vd.get("xn_noi_dung")), "luc": str(vd.get("xn_luc") or "")})
 	if k == "nguoi_khac":
 		ra.update({"ten": vd.get("xn_ten") or "", "sdt": vd.get("xn_sdt") or ""})
 	return ra
@@ -284,6 +304,32 @@ def _so9(vd, o):
 def chi_so_nhan(vd):
 	"""Đơn chỉ có số người nhận: số đang hiện trên Vận đơn cũng là số đó. Gọi xác nhận là báo trước cho người được tặng."""
 	return bool(_so9(vd, "sdt_nhan")) and not _so9(vd, "sdt_dat") and _so9(vd, "sdt") in ("", _so9(vd, "sdt_nhan"))
+
+
+_SO_DD = re.compile(r"(?<!\d)(?:\+?84[ .-]?|0)[35789](?:[ .-]?\d){8}(?!\d)")
+_TEN_NHAN = re.compile(r"(?:người nhận|\bnn)\s*:?\s*([^\d,;:\n]{2,60}?)[\s\-.(:]*(?:sđt|sdt|đt)?[\s\-.:(]*$", re.I)
+
+
+def nguoi_trong_dia_chi(dia_chi, sdt_dat, ten_nhan, sdt_nhan):
+	"""(tên, số) người nhận THẬT khi Sales để số người đặt ở ô người nhận còn người nhận gõ trong ô địa chỉ
+	(đơn quà ngày 31/12/2026: nhân viên giao hàng thấy số người tặng thay vì số người nhận). Chỉ nhận khi ô địa chỉ có đúng
+	MỘT số di động khác số người đặt; ô người nhận đã có số riêng, hay đơn không ghi số người đặt, thì giữ nguyên."""
+	so9 = lambda s: re.sub(r"\D", "", str(s or ""))[-9:]  # noqa: E731
+	giu = (ten_nhan, sdt_nhan)
+	dat = so9(sdt_dat)
+	if len(dat) != 9 or so9(sdt_nhan) not in ("", dat):
+		return giu
+	s = unicodedata.normalize("NFC", str(dia_chi or ""))
+	ds = [m for m in _SO_DD.finditer(s) if so9(m.group()) != dat]
+	if len({so9(m.group()) for m in ds}) != 1:
+		return giu
+	m = _TEN_NHAN.search(s[:ds[0].start()])
+	return (m.group(1).strip() if m else ten_nhan), "0" + so9(ds[0].group())
+
+
+def sales_da_chon(p):
+	"""Sales đã tự bấm "Người nhận là người đặt" trên thẻ Tạo đơn (Codex #1347): số lạ trong ô địa chỉ không phải người nhận."""
+	return isinstance(p, dict) and bool(p.get("nguoi_nhan_la_nguoi_dat")) and "nguoi_nhan_la_nguoi_dat" in (p.get("sales_chon") or [])
 
 
 def khac_nguoi_nhan(vd):
@@ -307,11 +353,11 @@ def gia_tri_zalo(vd, ma):
 	d = _ngay(vd)
 	# Đơn không ghi tên người đặt thì ô khach là tên người nhận: không gọi người đặt bằng tên đó.
 	ten = "" if khac_nguoi_nhan(vd) and vd.get("khach") == vd.get("nguoi_nhan") else vd.get("khach")
-	return {"ten_khach": cat(ten or "Quý khách", 30), "ma_don": str(vd.get("ma_don") or vd.get("name") or ""),
+	return {"ten_khach": cat("Quý khách" if la_ten_nhom(ten) else ten or "Quý khách", 30), "ma_don": str(vd.get("ma_don") or vd.get("name") or ""),
 		"ngay_giao": d.strftime("%d/%m/%Y") if d else "", "khung_gio": chu_khung(vd) or "Trong ngày", "ma_theo_doi": ma}
 
 
 def tin_sales(vd):
 	"""(tiêu đề, thân) chuông báo Sales. Tiêu đề iPhone chỉ hiện khoảng 20 chữ."""
 	than = "%s, %s, %s: %s" % (vd.get("khach") or "Khách", vd.get("ma_don") or vd.get("name"), chu_thoi_gian(vd), vd.get("xn_noi_dung") or "")
-	return "Khách xin đổi giao", than if len(than) <= 180 else than[:179].rstrip() + "…"
+	return chu_doi(vd.get("xn_noi_dung")), than if len(than) <= 180 else than[:179].rstrip() + "…"

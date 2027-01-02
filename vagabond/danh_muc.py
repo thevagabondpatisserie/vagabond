@@ -33,7 +33,7 @@ from frappe.model.naming import getseries
 from frappe.utils import cint, flt
 
 from vagabond import bao_bi as mua_bao_bi
-from vagabond import diem_ban, ma_trung
+from vagabond import diem_ban, ma_theo_set, ma_trung, size_mon
 
 QUYEN_TAO = {
 	"System Manager",
@@ -231,7 +231,8 @@ def _ten_day_du(loai, ten, quy_cach):
 	ten = " ".join(str(ten or "").split())
 	qc = " ".join(str(quy_cach or "").split())
 	if qc and loai["ban"]:
-		return "%s, %s" % (ten, qc)
+		# v1307: "12cm" viết về "size 12cm", kiểu chữ web đọc ra cỡ bánh.
+		return "%s, %s" % (ten, size_mon.chuan_quy_cach(qc))
 	return ten
 
 
@@ -332,6 +333,11 @@ def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None, thuong_hieu=None):
 	kq = ma_trung.tim(ten_moi, nhom) if len(chuan_ten(ten_moi)) >= 3 else {"trung": [], "gan": []}
 	chan, gan = kq["trung"], kq["gan"]
 	loi = _loi_ten_loai(nhom, ten_moi, thuong_hieu) if len(chuan_ten(ten_moi)) >= 3 else ""
+	if not loi and l["ban"] and size_mon.nhieu_size(qc):
+		loi = size_mon.cau_gop(qc)
+	theo_set = ma_theo_set.xet(nhom, ten_moi) if l["ban"] and not loi else None
+	if theo_set:
+		loi = theo_set["cau"]
 	if loi:
 		canh_bao.append(loi)
 	if gan:
@@ -489,13 +495,15 @@ def mo_ma(
 	anh=None,
 	thuong_hieu=None,
 	bao_bi=None,
+	tu_combo=False,
 ):
 	"""Than mo mot ma hang moi, MOT nguon cho moi duong cap ma thanh pham.
 
 	Khong kiem vai va khong commit: noi goi tu kiem vai cua minh (tao o tren:
 	ke toan, thu mua, giam doc; v732 de_xuat_mon.duyet: Ke toan duyet de xuat
 	mon moi) va de giao dich cua minh quyet. anh (v732): anh mon nguoi de xuat
-	da tai len, gan vao o image cua ma."""
+	da tai len, gan vao o image cua ma. tu_combo: chỉ khuyen_mai.luu_combo dùng, mở mã
+	KMCB cho combo đã khai đủ món."""
 	nhom = str(nhom or "").strip()
 	if not nhom:
 		frappe.throw("Chưa chọn nhóm món.")
@@ -512,7 +520,13 @@ def mo_ma(
 	if len(ten) < 3:
 		frappe.throw("Tên mặt hàng ngắn quá, vui lòng gõ đủ tên.")
 	qc = " ".join(str(quy_cach or "").split())
+	# v1307: mỗi size một mã một giá. Ô gộp "12, 14, 16cm" ra đúng một mã sai.
+	if l["ban"] and size_mon.nhieu_size(qc):
+		frappe.throw(size_mon.cau_gop(qc))
 	day_du = _ten_day_du(l, ten, qc)
+	theo_set = ma_theo_set.xet(nhom, day_du) if l["ban"] and not tu_combo else None
+	if theo_set:
+		frappe.throw(theo_set["cau"])
 
 	# v992: cùng phép kiểm với hook của Item, chạy sớm để chưa cấp số đã báo.
 	ly_do = str(ly_do or "").strip()
@@ -605,6 +619,7 @@ def mo_ma(
 	for o, v in khai_bb.items():
 		doc.set(o, v)
 	doc.flags.ignore_permissions = True
+	doc.flags.vgb_tu_combo = bool(tu_combo)
 	doc.insert()
 	if flt(gia_ban):
 		_dat_gia_chung(doc, flt(gia_ban))
@@ -629,55 +644,13 @@ def mo_ma(
 	}
 
 
-@frappe.whitelist(methods=["POST"])
-def day_sang_pancake(item_code, cho_phep_gia_0=0):
-	"""Nut Dong bo Pancake tren man Danh muc san pham."""
-	_kiem_quyen()
-	if not _duoc_tao():
-		frappe.throw("Chỉ kế toán, thu mua hoặc giám đốc mới đẩy mã sang Pancake được.")
-	from vagabond import pancake_sp
-
-	return pancake_sp.tao_tren_pancake(item_code, cho_phep_gia_0=cho_phep_gia_0)
-
-
-@frappe.whitelist(methods=["POST"])
-def kiem_ma_tren_pancake(item_code):
-	"""Nút "Kiểm lại": tra tình trạng một mã bên Pancake, KHÔNG tạo gì.
-
-	Có cửa này vì bản gia cố 05/09/2026 trả về trạng thái "chưa rõ" khi lệnh
-	tạo đã gửi mà không nghe được trả lời. Lúc đó việc đúng là đi kiểm, chứ
-	không phải bấm tạo lần nữa.
-	"""
-	_kiem_quyen()
-	if not _duoc_tao() or not frappe.has_permission("Item", "write"):
-		frappe.throw("Chỉ người có quyền đẩy mã được kiểm và ghi kết quả đối soát Pancake.")
-	from vagabond import pancake_sp
-
-	return pancake_sp.trang_thai_tren_pancake(item_code)
-
-
 @frappe.whitelist()
 def gan_day(so_dong=30, tim="", trang=1):
-	"""Tìm mã để đẩy sang Pancake. Mặc định là mấy mã vừa mở gần đây.
+	"""Tìm một mã đã có để đưa lên web hay sửa thông tin mua. Trống ô tìm thì là mấy mã vừa mở gần đây; có phân trang.
 
-	VÌ SAO PHẢI CÓ Ô TÌM (Codex nêu 05/09/2026)
-	--------------------------------------------
-	Bản cũ chỉ trả về mấy mã mới nhất, trần 200. Mã cũ hơn thì không có
-	đường nào mở lại để đẩy.
-
-	Và bản cũ chưa được màn hình nào gọi tới, nên trên app chỉ đẩy được đúng
-	cái mã VỪA tạo trong phiên đó: tải lại trang là nút biến mất. Uyên tạo
-	mã hôm trước, hôm sau muốn đẩy thì không có cửa nào.
-
-	Nay: gõ mã hoặc gõ tên để tìm bất kỳ mã nào, có phân trang.
-
-	Mã ngừng dùng hoặc không phải hàng bán vẫn hiện ra để người ta biết nó
-	tồn tại, nhưng mang cờ `day_duoc = 0`. Máy chủ chốt cờ đó chứ không để
-	màn hình tự đoán, và `pancake_sp` chặn lần nữa lúc đẩy thật.
-	"""
+	Mã ngừng dùng hoặc không phải hàng bán vẫn hiện để người ta biết nó tồn tại, nhưng cờ `ban_duoc` = 0: máy chủ chốt
+	cờ đó chứ không để màn hình tự đoán."""
 	_kiem_quyen()
-	from vagabond import pancake_ket_qua as pkq
-
 	moi_trang = max(1, min(200, cint(so_dong) or 30))
 	trang = max(1, cint(trang) or 1)
 	tu = (tim or "").strip()
@@ -695,7 +668,7 @@ def gan_day(so_dong=30, tim="", trang=1):
 
 	duoc_day = _duoc_tao() and frappe.has_permission("Item", "write")
 	for r in rows:
-		r["day_duoc"] = 1 if duoc_day and pkq.duoc_xuat_ban(r.get("disabled"), r.get("is_sales_item")) else 0
+		r["ban_duoc"] = 1 if duoc_day and not cint(r.get("disabled")) and cint(r.get("is_sales_item")) else 0
 	# v644: trạng thái trên web của bánh chứa mã này (Chờ ảnh, Đang hiện, Đã ẩn, rỗng
 	# là chưa đưa lên web), để nút Đưa lên web biết mã nào còn thiếu.
 	from vagabond import banh_web

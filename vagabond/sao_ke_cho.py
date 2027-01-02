@@ -81,7 +81,7 @@ def tien_vao(gio=0, tk=None, cong_ty=None):
 def tien_ra(gio=0, tk=None):
 	"""Khoản tiền ra khỏi tài khoản công ty còn tiền chưa gắn chứng từ, lớn trước.
 
-	Trả [{"ten","tk","ra","con","ngay","mo_ta"}]."""
+	Trả [{"ten","tk","ra","con","ngay","mo_ta","tham_chieu"}]."""
 	from vagabond.tin_tai_chinh import loc_tien_ra
 
 	tk = tk_cong_ty() if tk is None else tk
@@ -89,14 +89,14 @@ def tien_ra(gio=0, tk=None):
 		return []
 	moc = _moc_tao(gio)
 	rows = frappe.db.sql(
-		"""select name, bank_account, withdrawal, unallocated_amount, date, description
+		"""select name, bank_account, withdrawal, unallocated_amount, date, description, reference_number
 		from `tabBank Transaction` where docstatus = 1 and withdrawal > 0 and date >= %s"""
 		+ (" and creation <= %s" if moc else "")
 		+ " and ifnull(unallocated_amount, withdrawal) > 1 and bank_account in %s",
 		(tcc.MOC_NHAC,) + ((moc,) if moc else ()) + (tuple(tk),), as_dict=True)
 	gds = [{"ten": r.name, "tk": r.bank_account, "ra": r.withdrawal,
 		"con": r.unallocated_amount if r.unallocated_amount is not None else r.withdrawal,
-		"ngay": str(r.date), "mo_ta": r.description} for r in rows]
+		"ngay": str(r.date), "mo_ta": r.description, "tham_chieu": (r.reference_number or "").strip()} for r in rows]
 	return loc_tien_ra(gds, tk)
 
 
@@ -175,6 +175,20 @@ def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None, chi_doc=F
 	return may_soan_sao_ke.bo_sung(r, cty, cho, g.get("tham_chieu") or "")
 
 
+def danh_dau_may_soan(ds, chieu):
+	"""Các khoản kèm cờ may_soan của đúng phép soạn trên màn, cho tin 08:00. Một khoản đọc lỗi thì coi như
+	chưa soạn, không làm mất cả tin."""
+	nhan, cty_tk, cho, ra = _nhan_tk(), cong_ty_cua_tk(), {}, []
+	for g in ds:
+		try:
+			co = dong_cua(g, chieu, nhan, cty_tk, cho).get("may_soan")
+		except Exception:
+			co = 0
+			frappe.log_error(frappe.get_traceback(), "sao_ke_cho: đếm khoản máy soạn sẵn")
+		ra.append(dict(g, may_soan=1 if co else 0))
+	return ra
+
+
 NHOM_THE = "Thẻ tín dụng"
 
 
@@ -242,6 +256,17 @@ def danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa=""):
 	return _doc_danh_sach(chieu, nhom, so_ngay, tu_khoa, cong_ty=ct, chi_doc=ct is not None)
 
 
+def moi_khoan(nhan=None, cty_tk=None, cho=None, tk=None):
+	"""Mọi khoản chưa có chứng từ kèm việc máy soạn sẵn, CHƯA lọc, CHƯA cắt: một nguồn cho màn này và
+	cho màn Việc cần làm của Kế toán (viec_ke_toan)."""
+	nhan = _nhan_tk() if nhan is None else nhan
+	cty_tk = cong_ty_cua_tk() if cty_tk is None else cty_tk
+	cho = {} if cho is None else cho
+	tk = tk_cong_ty() if tk is None else tk
+	return [dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
+		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]
+
+
 def _doc_danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa="", cong_ty=None, chi_doc=False):
 	"""Màn "Sao kê chưa có chứng từ": đúng các khoản tin 08:00 nhắc, cộng khoản mới dưới 24 giờ."""
 	from vagabond import but_toan as bt
@@ -252,8 +277,7 @@ def _doc_danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa="", cong_ty=None, chi_d
 	# v839: khoản tiền vào mang mã đơn web DW ghi rõ "Đơn web DW-...". Codex #812: khoản vào tài
 	# khoản ảo (VAGABOND1 và tài khoản ảo điểm bán) KHÔNG vào màn này (tien_vao chỉ lấy tài khoản
 	# chính, các khoản đó đối chiếu theo đơn), nên không truyền bảng tài khoản ảo.
-	tho = ([dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
-		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]) if not chi_doc else []
+	tho = moi_khoan(nhan, cty_tk, cho, tk) if not chi_doc else []
 	if chi_doc:
 		tho = [dong_cua(g, VAO, nhan, cty_tk, cho, chi_doc=True) for g in tien_vao(0, tk, cong_ty)] + \
 			[dong_cua(g, RA, nhan, cty_tk, cho, chi_doc=True) for g in tien_ra(0, tk)]

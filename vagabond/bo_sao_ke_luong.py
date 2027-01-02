@@ -128,6 +128,12 @@ def tu_dong_mot(loai, ma, cac_gd):
     doc=frappe.get_doc(b["doctype"],ma)
     code=b["ma_do"](doc)
     ds=[r for r in cac_gd if co_ma(r.get("description") or r.get("mo_ta"),code) or co_ma(r.get("reference_number"),code)]
+    if loai=="hoan_tien":
+        # Lệnh đi từ lô chi mang thêm mã phiếu: dòng của phiếu hoàn khác thì không
+        # tự khớp vào phiếu này dù cùng hoá đơn, cùng số tiền.
+        from vagabond.lo_chi import ma_hoan
+        khac=lambda r:ma_hoan(r.get("description") or r.get("mo_ta"))|ma_hoan(r.get("reference_number"))
+        ds=[r for r in ds if not khac(r) or ma in khac(r)]
     if not ds:
         return None
     rows=[];loi_bo=[];chi_tiet=[]

@@ -5,8 +5,9 @@ Anh Việt 22/12/2026: "Anh muốn bỏ qua Pancake luôn", chuyển toàn bộ 
 Cách dùng: chỗ nào gọi API đơn của Pancake thì gọi qua `qua(requests)` thay cho `requests`.
   - Công tắc tắt và ERP chưa có đơn nào: trả lại đúng thư viện mạng, không đổi gì.
   - Công tắc bật: tạo đơn thì ghi vào sổ đơn ERP (Vagabond So Don), không ra mạng.
-  - Đọc danh sách: gộp đơn ERP với đơn cũ còn bên Pancake (tới khi tắt "Vẫn đọc đơn cũ").
-  - Đọc, sửa một đơn: theo mã. Mã VGB...E... là đơn ERP, còn lại là đơn Pancake.
+  - Lúc máy còn đang chép đơn cũ (chuyen_pancake.py): đọc danh sách gộp đơn ERP với đơn cũ bên Pancake, đơn mang mã
+    số vẫn là của Pancake, bản chép trong ERP chưa ai thấy.
+  - Chép xong thì ô pancake_doc_cu về 0: đơn cũ giữ nguyên mã số, đọc và sửa ở sổ đơn ERP, không câu nào ra mạng nữa.
 Tắt công tắc lại thì đơn ERP đã lập vẫn được đọc và sửa tới khi giao xong.
 
 Không bút toán, không kho: hoá đơn bán vẫn do nhịp đồng bộ của ban_hang lập nháp và kế toán chốt
@@ -21,7 +22,6 @@ from vagabond import so_don_erp_thuan as t
 
 DT = t.DT
 CD = "Vagabond Cai Dat Hop Thu"
-la_ma = t.la_ma
 # Đơn giao quá số ngày này thì thôi tự dò tiền: đơn trả tiền mặt không bao giờ có dòng sao kê, giữ mãi thì
 # mỗi nhịp phải dò lại cả sổ. Tiền tới muộn hơn vẫn nằm ở màn Sao kê chưa có chứng từ cho kế toán.
 NGAY_DO_TIEN = 45
@@ -42,6 +42,36 @@ def _cai_dat():
 def quen():
 	"""Gọi sau khi lưu cài đặt."""
 	frappe.local.vgb_cua_don = None
+	frappe.local.vgb_don_cu = None
+
+
+def _don_cu():
+	"""Mã số của các đơn lên từ hồi còn Pancake, đã chép về sổ đơn ERP. Còn đọc Pancake thì chưa có đơn nào."""
+	if doc_pancake():
+		return frozenset()
+	cu = getattr(frappe.local, "vgb_don_cu", None)
+	if cu is None:
+		cu = frozenset(str(r[0]) for r in frappe.db.sql("select name from `tab%s` where name < 'A'" % DT))
+		frappe.local.vgb_don_cu = cu
+	return cu
+
+
+def la_ma(ma):
+	"""Đơn này nằm ở sổ đơn ERP. Mã số thì phải CÓ trong sổ: không phải dãy số nào cũng là đơn."""
+	if t.la_ma(ma):
+		return True
+	s = str(ma or "").strip()
+	return s.isdigit() and s.isascii() and s in _don_cu()
+
+
+def noi_dung_ck(ma):
+	"""Nội dung chuyển khoản của một đơn. Mã số trần (100736) thì không máy nào dò ra trong sao kê, nên đơn cũ giữ
+	đúng dạng S<shop>O<số đơn>T mà mọi chỗ khớp tiền đang đọc."""
+	if t.la_ma(ma):
+		return str(ma).strip().upper()
+	from vagabond.lib import cfg
+
+	return "S%sO%sT" % (str(cfg().pancake_shop_id or "0").strip(), str(ma).strip())
 
 
 def bat():
@@ -110,7 +140,7 @@ class _Cua:
 
 	def get(self, url, params=None, **k):
 		loai, ma = _tach(url)
-		if loai == "don" and la_ma(ma):
+		if loai == "don" and (la_ma(ma) or not doc_pancake()):
 			o = doc(ma)
 			return TraLoi(200, {"success": True, "data": o}) if o else TraLoi(404, {"success": False, "message": "Không có đơn %s." % ma})
 		if loai == "ds" and la_ma((params or {}).get("search")):
@@ -136,7 +166,7 @@ class _Cua:
 
 	def put(self, url, params=None, json=None, **k):
 		loai, ma = _tach(url)
-		if loai == "don" and la_ma(ma):
+		if loai == "don" and (la_ma(ma) or not doc_pancake()):
 			return _tra(lambda: sua(ma, json))
 		return self._mang.put(url, params=params, json=json, **k)
 
@@ -213,7 +243,7 @@ def _than(than):
 
 
 def _ghi(d, o, giao):
-	d.update(dict(t.o_tim(o), giao_luc=giao, du_lieu=json.dumps(o, ensure_ascii=False)))
+	d.update(dict(t.o_tim(o), giao_luc=giao, cu_nguyen=0, du_lieu=json.dumps(o, ensure_ascii=False)))
 	d.flags.qua_cua_don = True
 	d.flags.ignore_permissions = True
 	d.save() if d.name and not d.is_new() else d.insert()
@@ -321,8 +351,15 @@ def sua(ma, than, ly_do=None, diem=None):
 		if not than:
 			return _doi(d)
 	than = _than(than)
+	if (cu.get("cu_pancake") or {}).get("nguyen"):
+		from vagabond import chuyen_pancake
+
+		cu = chuyen_pancake.doi_dang(ma, cu)
 	o, giao = _dung(cu, than, get_datetime(d.giao_luc) if d.giao_luc else None)
-	if "items" in than or "status" in than:
+	if o.get("cu_pancake"):
+		# Từ đây ERP là bản đúng: lượt đọc nốt Pancake không được chép đè lên.
+		o["cu_pancake"]["da_sua"] = 1
+	if t.la_ma(ma) and ("items" in than or "status" in than):
 		# Đổi món, huỷ hay mở lại đơn thì xét lại quà. Ghi tiền, đổi địa chỉ thì không.
 		o, _luot = _dat_qua(o, get_datetime(d.creation), ma)
 	if diem and not diem(o):
@@ -393,9 +430,13 @@ def tim(p):
 	q = str(p.get("search") or "").strip()
 	if q:
 		so = "".join(c for c in q if c.isdigit())
-		if la_ma(q):
+		if t.la_ma(q):
 			dk.append("name = %s")
 			gt.append(q.upper())
+		elif " " not in q and frappe.db.sql("select name from `tab%s` where name=%%s or find_in_set(%%s, ma_cu) limit 1" % DT, (q, q.upper())):
+			# Đơn cũ: mã số, mã khách cầm (WOO2749) hay mã hệ thống bên Pancake.
+			dk.append("(name = %s or find_in_set(%s, ma_cu))")
+			gt += [q, q.upper()]
 		elif len(so) >= 8 and not any(c.isalpha() for c in q):
 			dk.append("(sdt like %s or sdt_nhan like %s)")
 			gt += ["%" + so[-9:]] * 2
@@ -404,6 +445,8 @@ def tim(p):
 			gt.append("%" + q.replace("%", "") + "%")
 	if not dk:
 		return []
+	if doc_pancake():
+		dk.append("name >= 'A'")  # bản chép đơn cũ chưa bàn giao: Pancake đang trả đơn đó
 	# Tìm theo chữ thì đủ một trang; theo khoảng ngày thì lấy hết, thiếu một đơn là bếp thiếu một bánh.
 	gioi_han = " limit %d" % max(1, min(cint(p.get("page_size") or 100), 200)) if q else ""
 	return [_doi(r) for r in frappe.db.sql("select name, du_lieu, creation, modified from `tab%s` where %s order by creation desc%s"
@@ -420,13 +463,17 @@ def quet_tien(chi=None):
 	from vagabond.ban_hang import _sepay_theo_don
 	from vagabond.lib import cfg
 
-	loc = {"trang_thai": ["not in", list(t.DA_HUY)], "giao_luc": [">=", add_days(nowdate(), -NGAY_DO_TIEN)]}
+	loc = [["trang_thai", "not in", list(t.DA_HUY)], ["cu_nguyen", "=", 0]]
+	if doc_pancake():
+		loc.append(["name", ">=", "A"])
 	if chi is not None:
-		loc["name"] = ["in", list(chi) or [""]]
+		loc.append(["name", "in", list(chi) or [""]])
 	# Đơn đã trả đủ bằng thẻ vẫn dò: trang của đơn có cả hai cách, khách chuyển khoản thêm lần nữa thì kế toán phải biết để hoàn.
 	# Đơn đủ tiền nhờ điểm cũng vẫn dò: khách có thể đã chuyển theo mã QR trước lúc dùng điểm, tiền về thì ghi và trả lại điểm (Codex #1098).
 	giu = set(diem_don.ma_dang_giu(chi))
-	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra", "onepay_gd"], order_by="creation desc",
+	# Đơn cũ thời Pancake có thể chưa ghi ngày giao: còn mở là còn dò.
+	con_do = [["giao_luc", ">=", add_days(nowdate(), -NGAY_DO_TIEN)], ["giao_luc", "is", "not set"]]
+	ds = [r.name for r in frappe.get_all(DT, filters=loc, or_filters=con_do, fields=["name", "phai_tra", "da_tra", "onepay_gd"], order_by="creation desc",
 		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5 or "da_ghi" in str(r.onepay_gd or "") or r.name in giu]
 	ra = 0
 	for i in range(0, len(ds), 100):
@@ -449,14 +496,19 @@ def quet_tien(chi=None):
 
 
 def _ghi_tien(ma, ten_gd):
-	gd = [{"name": r.name, "tien": (r.deposit or 0) - (r.withdrawal or 0), "luc": str(r.creation)[:19]} for r in frappe.get_all("Bank Transaction",
-		filters={"name": ["in", ten_gd or [""]]}, fields=["name", "deposit", "withdrawal", "creation", "description"],
-		order_by="creation asc", limit_page_length=0) if not t.nhieu_ma(r.description)]
+	from vagabond.chiem_sao_ke import ghi_nhieu_ma  # gồm cả mã bill quầy
+
+	gd = [{"name": r.name, "tien": (r.deposit or 0) - (r.withdrawal or 0), "luc": str(r.creation)[:19], "gio": str(r.get("vgb_gio_gd") or "")[:19],
+		"ngay": str(r.get("date") or "")[:10]} for r in frappe.get_all("Bank Transaction",
+		filters={"name": ["in", ten_gd or [""]]}, fields=["name", "deposit", "withdrawal", "creation", "date", "vgb_gio_gd", "description"],
+		order_by="creation asc", limit_page_length=0) if not ghi_nhieu_ma(r.description)]
 	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,))
 	o = doc(ma)
 	than = t.ghi_ngan_hang(o or {}, gd)
 	if not o or not than:
 		return 0
+	if t.can_soat(o, gd):
+		bao_soat_tien(ma)
 	tay = t.so(o.get("transfer_money"))
 	o_truoc = o
 	o = sua(ma, than)
@@ -468,6 +520,17 @@ def _ghi_tien(ma, ten_gd):
 		xong_tien(ma, bao=t.so(o_truoc.get("con_thu")) > 0)
 	_bao_tra_hai_lan(ma, o)
 	return 1
+
+
+def bao_soat_tien(ma):
+	"""Đơn cũ từ Pancake có dòng sao kê thiếu giờ: máy không cộng hai lần, nhờ người xem khách trả mới hay là khoản cọc cũ."""
+	from vagabond import chuong_chat
+
+	try:
+		chuong_chat.bao_ca("Đơn %s cần soát tiền" % ma, "Sao kê vừa về không ghi giờ nên chưa rõ là khoản cọc cũ hay khách trả thêm. Máy đang tính là khoản cọc cũ. "
+			"Khách trả thêm thì bấm Ghi đã trả, nhập tổng khách đã chuyển.", "/bep", "pc-tien-" + ma)
+	except Exception:
+		frappe.log_error(title="Sổ đơn ERP: báo soát tiền", message=frappe.get_traceback())
 
 
 def _thu_ngay(o):

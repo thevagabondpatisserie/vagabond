@@ -135,6 +135,34 @@ def _sua_hom_sau():
 		la("xác nhận thì ghi sổ", _phieu(pid).docstatus, 1)
 
 
+@ca("v1326 đơn còn nháp đổi số điện thoại sang khách khác: phiếu đặt nhận khách mới, bỏ người liên hệ của khách cũ, nhận món mới, vẫn một phiếu")
+def _doi_khach():
+	ma, pid = _mon(None), "THU1326-" + frappe.generate_hash(length=10)
+
+	def co_lien_he():
+		kh = _khach()
+		d = frappe.get_doc({"doctype": "Contact", "first_name": "Kiểm 1326 " + frappe.generate_hash(length=6), "is_primary_contact": 1,
+			"links": [{"link_doctype": "Customer", "link_name": kh}]})
+		d.flags.ignore_permissions = True
+		d.insert(ignore_permissions=True)
+		return kh, d.name
+
+	(cu, lh_cu), (moi, lh_moi) = co_lien_he(), co_lien_he()
+	with _Canh(ma):
+		with patch("vagabond.nhap_khach.khach_cho_don", lambda *a: cu):
+			_lam(_don(pid, ma))
+		so = _phieu(pid)
+		la("phiếu đầu mang người liên hệ của khách cũ", (so.customer, so.contact_person, so.docstatus), (cu, lh_cu, 0))
+		o = dict(_don(pid, ma, sl=3), bill_phone_number="0900001326")
+		with patch("vagabond.nhap_khach.khach_cho_don", lambda *a: moi):
+			_lam(o)
+			s2 = _phieu(pid)
+			la("cùng phiếu, khách mới, liên hệ mới, món mới", (s2.name, s2.customer, s2.contact_person, flt(s2.items[0].qty),
+				frappe.db.count("Sales Order", {"vgb_pc_id": pid})), (so.name, moi, lh_moi, 3.0, 1))
+			_lam(dict(o, status=1))
+		la("xác nhận thì ghi sổ được", _phieu(pid).docstatus, 1)
+
+
 def _chia_theo_so(ma, ngay, a, b, dau):
 	"""Codex #948: đơn a cần 5, đơn b cần 4, danh sách gợi ý có cả hai."""
 	ds = {_phieu(a).name: [ma], _phieu(b).name: [ma]}

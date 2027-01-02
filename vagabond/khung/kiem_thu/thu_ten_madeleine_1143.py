@@ -59,4 +59,4 @@ def _tim():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "tim_madeleine_1143.js"),
 		os.path.join(GOI, "public", "js", "bep", "02-trang-chu.js")], capture_output=True, text=True, timeout=30)
 	dung("node chạy được: " + r.stderr[-300:], r.returncode == 0)
-	la("kết quả", json.loads(r.stdout), {"cu": ["HTK"], "khong_dau": ["HTK"], "moi": ["HTK"], "ten": "Ô chưa có tên", "ic": "*"})
+	la("kết quả", json.loads(r.stdout), {"cu": ["HTK"], "khong_dau": ["HTK"], "moi": ["HTK", "QLDT"], "ten": "Ô chưa có tên", "ic": "*"})

@@ -49,6 +49,8 @@ export const MAU = `
 </main>
 
 <main id="store" :hidden="tab!=='store'">
+  <man-o2o v-if="laO2O" :kho="kho" :qh="quayHien" :logo="LOGO" :tab="tab"/>
+  <template v-else>
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="store"><khoi-noi-dung vi-tri="store"/></div>
   <section class="wrap">
     <div class="store-hd">
@@ -56,12 +58,7 @@ export const MAU = `
       <h1 class="h1"><tieu-de-muc vi-tri="store" :dong="['Bánh trên tủ','tại quầy']"/></h1>
     </div>
     <div id="storeBody">
-      <div class="gb-dau" id="gbDau" v-if="gbDauHien">
-        <b>{{ kho.goiBan.nhanBan.value }}</b>
-        <span v-if="kho.goiBan.cheDo.value==='goi'">{{ t('goi_ban_huong_dan','Bấm + trên món để thêm vào giỏ, rồi bấm Gọi món. Thanh toán tại quầy khi dùng xong.') }}</span>
-        <span v-else>{{ t('goi_ban_ngoai_gio','Quầy đang ngoài giờ mở cửa ({gio}). Quý khách xem món, quầy mở cửa thì gọi được.',{gio: kho.goiBan.G.ban.gio || ''}) }}</span>
-      </div>
-      <div class="gb-dau gb-nhac" id="gbNhacQr" v-else-if="nhacQrHien">
+      <div class="gb-dau gb-nhac" id="gbNhacQr" v-if="nhacQrHien">
         <b>{{ t('goi_ban_nhac_qr','Đang ngồi tại quầy? Quét mã QR dán trên bàn để gọi món') }}</b>
         <span>{{ t('goi_ban_nhac_qr_phu','Trang này chỉ xem bánh còn trên tủ. Gọi món cần mã của đúng bàn để quầy mang ra đúng chỗ. Chưa có mã trên bàn thì nhắn nhân viên gần nhất.') }}</span>
       </div>
@@ -80,7 +77,7 @@ export const MAU = `
         <div v-else-if="quayHien.rong" class="store-empty" :id="kho.goiBan.cheDo.value==='giao' ? 'webGiaoRong' : null">{{ kho.goiBan.cheDo.value==='giao' ? t('web_giao_rong','Quầy này hiện chưa có món nào đặt giao được. Quý khách ghé quầy hoặc đặt qua ứng dụng giao hàng.') : t('dat_banh_a85783ffc','Quầy này đã bán hết bánh trong tủ. Bánh mới lên tủ theo từng đợt trong ngày.') }}</div>
         <div v-else-if="kho.goiBan.cheDo.value" class="gb-ds" id="storeLuoi">
           <div class="gb-mon" v-for="m in quayHien.mon" :key="m.loai + m.ma" :data-ma="m.ma">
-            <div class="gb-mon-anh"><anh-mon :src="m.anh"/></div>
+            <div class="gb-mon-anh"><anh-mon :src="m.anh" :nhe="kho.goiBan.anhNhe(m.anh)"/></div>
             <div class="gb-mon-chu">
               <b>{{ m.loai==='banh' ? tMon(m.ma,'ten',m.ten) : m.ten }}</b>
               <small class="gb-mon-mo" v-if="m.mo_ta">{{ m.mo_ta }}</small>
@@ -95,7 +92,7 @@ export const MAU = `
         </div>
         <div v-else class="grid" id="storeLuoi">
           <div class="card-o" v-for="m in quayHien.mon" :key="m.loai + m.ma" :data-ma="m.ma"><div class="card">
-            <div class="ph"><i class="tagline">{{ m.loai==='nuoc' ? t('quay_chip_nuoc','Đồ uống') : (quayHien.chon.ten_ngan || quayHien.chon.ten) }}</i><anh-mon :src="m.anh"/></div>
+            <div class="ph"><i class="tagline">{{ m.loai==='nuoc' ? t('quay_chip_nuoc','Đồ uống') : (quayHien.chon.ten_ngan || quayHien.chon.ten) }}</i><anh-mon :src="m.anh" :nhe="kho.goiBan.anhNhe(m.anh)"/></div>
             <div class="c-body">
               <div class="c-name">{{ m.loai==='nuoc' ? m.ten : tMon(m.ma,'ten',m.ten) }}</div>
               <div class="c-price" v-if="m.gia"><b>{{ tienTom(m.gia) }}</b></div>
@@ -109,6 +106,7 @@ export const MAU = `
     </div>
     <div class="store-note">{{ t('quay_ghi_chu_980','Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này.') }}</div>
   </section>
+  </template>
 </main>
 
 <main id="today" :hidden="tab!=='today'">
@@ -184,7 +182,7 @@ export const MAU = `
 </div></div>
 <div class="toast" id="toast" :class="{on: S.toast.on, xong: S.toast.xong}">{{ S.toast.chu }}</div>
 <goi-tai-ban-noi v-if="kho.goiBan.cheDo.value" :kho="kho" :tab="tab"/>
-<kenh-noi :chuong="chuongQuay" :nang="(kho.goiBan.barMo.value || kho.goiBan.barDon.value) ? 82 : 0"/>
+<kenh-noi v-if="!laO2O" :nang="kho.goiBan.barMo.value ? 82 : 0"/>
 
 <section class="co" id="checkout" :class="{open: gioMo}" role="dialog" aria-modal="true" aria-labelledby="co-title">
   <div class="co-top"><div class="wrap in">

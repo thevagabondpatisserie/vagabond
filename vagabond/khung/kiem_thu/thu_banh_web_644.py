@@ -230,7 +230,7 @@ def _():
 	dung("mã bánh sỉ bị chặn", "bánh sỉ" in loi_si)
 
 
-@ca("v644 quyền Đưa lên web: người Đồng bộ Pancake được (kế toán, thu mua, giám đốc) hoặc Marketing; thu ngân thì không")
+@ca("v644 quyền Đưa lên web: người Kéo đơn ngay được (kế toán, thu mua, giám đốc) hoặc Marketing; thu ngân thì không")
 def _():
 	danh_muc = _danh_muc()
 	for vai, duoc in ((["Accounts Manager"], True), (["Purchase User"], True), (["Marketing"], True), (["Sales User"], False)):

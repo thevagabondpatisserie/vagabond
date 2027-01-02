@@ -84,8 +84,15 @@ def cfg_o(ten):
 
 def key(doc, field):
 	"""Doc truong Password ra dang chu."""
-	val = doc.get_password(field, raise_exception=False)
-	return (val or "").strip()
+	val = (doc.get_password(field, raise_exception=False) or "").strip()
+	if not val and field == "pancake_api_key":
+		from vagabond import cua_don
+
+		# v1350: đơn đã nằm hết ở ERP. Nhiều chỗ còn kiểm "có khoá Pancake không" trước khi gọi cửa đơn; khoá để trống thì
+		# trả chữ giữ chỗ cho qua, vì cửa đơn không ra mạng nữa.
+		if not cua_don.doc_pancake():
+			return "khong-dung"
+	return val
 
 
 # Khoa API cua Pancake, Goong, SePay deu di trong DUONG DAN chu khong phai
@@ -203,7 +210,9 @@ def og_theo_ten_mien(context=None):
 		return context
 	from vagabond import hinh_link_app, xem_truoc_link
 
-	if not host.startswith("app.") or xem_truoc_link.la_trang_404(context):
+	# 01/01/2027 anh Việt: "link nào mà nhỏ nhặt quá thì dùng cái thumbnail dare to know mới": thêm tên miền erp và hai trang tự viết <head>.
+	noi_bo = host.startswith(("app.", "erp.")) or "/" + str(req.path or "").strip("/") in hinh_link_app.NOI_BO
+	if not noi_bo or xem_truoc_link.la_trang_404(context):
 		return context
 
 	try:
@@ -225,6 +234,7 @@ def og_theo_ten_mien(context=None):
 	tags["twitter:description"] = OG_APP_MOTA
 	tags["description"] = OG_APP_MOTA
 	context["metatags"] = tags
+	context["vgb_xem_truoc"] = xem_truoc_link.danh_dau(xem_truoc_link.doan(tags))  # trang www tự viết <head>; trang khách thì ngu_canh đè lại
 	context["meta_image"] = anh
 	context["meta_title"] = tua
 	context["meta_description"] = OG_APP_MOTA

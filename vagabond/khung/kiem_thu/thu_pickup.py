@@ -297,7 +297,7 @@ def _nut_hoan_tat():
 	dung("chu tren nut noi dung viec", "Khách đã lấy" in JS)
 	# Nut book xe PHAI con, va noi ro cho ra dau.
 	dung("khong giau nut book xe", "!d.booking_id && !laPickup" not in JS)
-	dung("nut book noi ro cho ra dau", "Book xe chở ra" in JS)
+	dung("nut book noi ro cho ra dau", "Xe hãng chở ra" in JS)
 	dung("chu rieng cho ban shipper bo hang xuong quay", "Đã bỏ hàng xuống" in JS)
 
 

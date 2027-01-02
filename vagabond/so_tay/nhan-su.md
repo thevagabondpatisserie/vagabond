@@ -544,7 +544,7 @@ Từ khoá: bổ sung hồ sơ, 30 ngày, hồ sơ còn thiếu, nhắc hồ sơ
 
 **Nhân viên**
 1. Thiếu các mục này vẫn bấm được [[Gửi duyệt]] và đi làm.
-2. Mở Chấm công, bấm thẻ Hồ sơ còn thiếu ở đầu màn.
+2. Mở Chấm công, bấm thẻ Hồ sơ còn thiếu ngay dưới nút chấm.
 3. Bấm phần có nhãn Bổ sung sau, điền hoặc tải tệp, bấm [[Lưu phần này]]. Đủ hết thì thẻ tự mất.
 
 **Lưu ý**
@@ -766,18 +766,34 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 
 **Các bước**
 1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].
-2. Nối Wifi của tiệm, bấm nút hình cánh cửa [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]]. Màn báo "Chưa vào Wifi công ty" thì nối Wifi rồi bấm [[Kiểm lại]]; bấm [[Vẫn chấm]] thì lượt chờ quản lý duyệt.
+2. Nối Wifi của tiệm, bấm nút cánh cửa đầu màn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]]. Màn báo "Chưa vào Wifi công ty" thì nối Wifi rồi bấm [[Kiểm lại]]; bấm [[Vẫn chấm]] thì lượt chờ quản lý duyệt.
 3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
 
 **Lưu ý**
-- Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu cửa đổi mỗi ngày.
+- Cửa mở: chưa vào ca. Cửa đóng: đang trong ca. Mẫu đổi mỗi ngày.
 - Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
-- Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
+- Báo thiết bị mới thì cứ bấm, giờ vẫn được ghi.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
 - Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm.
 - Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
-- Quên bấm thì không chọn lại giờ được. Ca thiếu giờ đến hoặc giờ về không có công, đầu màn Chấm công báo ca đó.
+- Quên bấm thì không chọn lại giờ được. Ca thiếu giờ đến hoặc giờ về không có công, thẻ dưới nút báo ca đó.
+
+## App ngưng đúng giờ vào ca
+Từ khoá: app ngưng, app lỗi, 502, không mở được app, không chấm công được, trễ vì app lỗi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Vào ca]] |
+
+**Các bước**
+1. Tới ca mà app báo lỗi, không mở được: đợi một chút rồi mở lại.
+2. App chạy lại thì bấm [[Vào ca]] ngay, trong 10 phút. Hệ thống tự tính đúng giờ vào ca, màn báo "App ngưng 04:58 tới 05:04 nên giờ vào tính 05:00, không bị trễ."
+
+**Lưu ý**
+- Chỉ áp cho ca có trong lịch và bắt đầu đúng lúc app ngưng. Bấm trễ hơn 10 phút thì tính theo giờ bấm.
+- Máy chủ tự ghi lúc ngưng và lúc chạy lại. Lúc app cập nhật bản mới cũng được tính.
+- Không ai phải sửa giờ. Người phụ trách xem lại ở Bảng chấm công, Chi tiết ca, dòng Hệ thống tự ghi.
 
 ## Làm thêm, nghỉ giữa ca, quên bấm: màn Chấm công hỏi một câu
 Từ khoá: làm thêm, ở lại trễ, ra ca rồi vào lại, vào lại, nghỉ giữa ca, ăn trưa, bấm nhầm, về sớm, quên ra ca, quên vào ca, mất công
@@ -796,7 +812,7 @@ Mỗi ngày bấm hai lần: Vào ca lúc đến, Ra ca lúc về thật. Lượ
 **Lưu ý**
 - Lỡ ra ca mà còn làm tiếp: trong 2 giờ sau giờ hết ca nút là [[Vào lại]], ca cũ được nối tiếp, không thành Ca phát sinh.
 - Nghỉ giữa ca tới 30 phút không trừ giờ công. Ca có khai phút nghỉ thì theo số đó. Nghỉ lâu hơn thì chỉ trừ phần dư.
-- Nghỉ mà quên bấm [[Vào lại]] thì lượt Ra ca chờ người phụ trách duyệt.
+- Nghỉ mà quên bấm [[Vào lại]] thì lượt Ra ca chờ người phụ trách duyệt (trừ bộ phận chấm công bằng 4G).
 - Từ v1057 không chọn lại giờ đến, giờ về. Giờ công chỉ lấy từ lúc bấm [[Vào ca]], [[Ra ca]]. Ca thiếu một giờ thì không có công, đầu màn báo ca đó.
 - Làm thêm chỉ được hỏi khi Kế toán đã bật Tăng ca. Về trễ dưới 30 phút không tính làm thêm.
 
@@ -841,7 +857,7 @@ Nhân viên bấm [[Vào ca]] hay [[Ra ca]] là điện thoại báo ngay. Dòng
 - Nghỉ giữa ca rồi vào lại thì không báo. Đã báo Ra ca mà nhân viên vào lại thì có báo.
 
 ## Chấm công bằng 4G cho nhân viên giao hàng
-Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm, ra ca ở ngoài, định vị
+Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm, ra ca ở ngoài, định vị, giao hàng tăng ca
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -849,15 +865,15 @@ Từ khoá: 4G, nhân viên giao hàng chấm công, chấm công ngoài tiệm,
 | Kế toán, giám đốc | Cài đặt chấm công, Bộ phận và người phụ trách | [[Lưu bộ phận]] |
 
 **Các bước**
-1. Kế toán mở bộ phận Giao hàng ở Cài đặt chấm công, bật Chấm công bằng 4G, bấm [[Lưu bộ phận]].
-2. Nhân viên giao hàng cho phép app dùng định vị.
-3. Giao xong đơn cuối thì bấm [[Ra ca]] ngay tại chỗ, không phải về tiệm bắt Wifi.
+1. Kế toán mở bộ phận Giao hàng ở Cài đặt chấm công, bật Chấm công bằng 4G và Chỉ tính giờ trong ca, không tăng ca, bấm [[Lưu bộ phận]].
+2. Vào ca ở điểm làm: dùng Wifi tiệm, hoặc 4G có bật định vị.
+3. Giao xong đơn cuối thì bấm [[Ra ca]] ngay tại chỗ. Hệ thống ghi luôn, không chờ duyệt, không có định vị cũng được.
 
 **Lưu ý**
 - Vào ca bằng 4G thì phải đang ở điểm làm. Ở xa thì lượt chấm chờ người phụ trách duyệt.
-- Điện thoại không gửi được định vị thì lượt chấm chờ duyệt.
-- Vẫn cần ảnh và đúng điện thoại đã đăng ký.
-- Bộ phận khác vẫn chỉ dùng Wifi tiệm.
+- Công tính theo giờ của ca. Ra ca trễ vẫn đủ công, app không hỏi làm thêm, không gửi tăng ca.
+- Vẫn cần ảnh và đúng điện thoại đã đăng ký. Điện thoại mới thì lượt chấm chờ duyệt.
+- Bộ phận khác Ra ca ở ngoài, ví dụ bán ở hội chợ, thì lượt chấm chờ người phụ trách duyệt.
 
 ## Chưa chấm công được vì hồ sơ chưa xong
 Từ khoá: chưa có hồ sơ nhân viên, nút vào ca mờ, chưa nối hồ sơ, không chấm công được, nhầm tài khoản, đổi tài khoản
@@ -915,7 +931,7 @@ Từ khoá: bạn đồng hành, thú cưng, nhân vật, chú tiểu, bé sen, 
 |---|---|---|
 | Mọi nhân viên | Chấm công (/cham-cong) | [[Đổi bạn]] |
 
-Đầu thẻ chấm công có một bạn nhỏ đi cùng bạn mỗi ca. Có 8 bạn: Chú tiểu, Bé Sen, Mèo mướp, Bánh Sừng Bò, Rùa Chậm Rãi, Gấu Trúc, Thần Đèn, Cánh Cụt Đầu Bếp. Bạn lớn dần qua 3 cỡ theo số ca bạn đã đi làm: Mới gặp (từ 0 ca), Thân quen (từ 20 ca), Tri kỷ (từ 60 ca). Dưới hình có thanh cho biết còn bao nhiêu ca nữa thì lên cỡ.
+Ngay dưới nút chấm có một bạn nhỏ đi cùng bạn mỗi ca. Có 8 bạn: Chú tiểu, Bé Sen, Mèo mướp, Bánh Sừng Bò, Rùa Chậm Rãi, Gấu Trúc, Thần Đèn, Cánh Cụt Đầu Bếp. Bạn lớn dần qua 3 cỡ theo số ca bạn đã đi làm: Mới gặp (từ 0 ca), Thân quen (từ 20 ca), Tri kỷ (từ 60 ca). Dưới hình có thanh cho biết còn bao nhiêu ca nữa thì lên cỡ.
 
 **Các bước**
 1. Mở Chấm công. Lần đầu, bấm khung "Chọn một bạn đồng hành".
@@ -1008,6 +1024,7 @@ Một chương trình học chung cho mọi nhân viên, không chia theo bộ p
 
 **Lưu ý**
 - Chưa có bài thi lên bậc, chưa có thưởng. Hiện ai cũng học bộ Dễ.
+- Có món mới thì mục Món mới nằm ngay đầu màn, bấm vào để trả lời ba câu về món đó.
 - Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì về 0 rồi bắt đầu lại. Không xếp hạng.
 - Câu đúng 14 ngày sau mới hỏi lại, câu sai được hỏi lại sớm hơn.
 - Chưa thấy câu hỏi: kho câu đang được soạn và duyệt.
@@ -1042,14 +1059,15 @@ Từ khoá: đăng ký ca, báo ngày bận, chọn ca, ca muốn làm, đăng k
 **Các bước**
 1. Nhân viên mở Đăng ký ca (hoặc nút Đăng ký ca ở màn Chấm công, Lịch làm việc). Màn mở sẵn tuần sau.
 2. Ở Ngày bạn không làm được, chạm ngày bận rồi bấm báo, trễ nhất hết Thứ Sáu tuần trước. Tuần nào cũng rảnh thì bấm [[Tôi làm được cả tuần]].
-3. Chạm các ca muốn làm, bấm [[Gửi đăng ký]]. Gửi lại thì danh sách mới thay danh sách cũ.
-4. Người phụ trách mở Xếp lịch: ca nhân viên đăng ký hiện ở mục ĐĂNG KÝ, CHƯA NHẬN. Bấm [[Nhận]] từng người hoặc [[Nhận hết]] cả tuần.
+3. Chạm các ca muốn làm, bấm [[Gửi đăng ký]]. Một ngày chọn được nhiều ca, kể cả ca trùng giờ (ví dụ ca sáng và ca chiều) để người phụ trách chọn. Gửi lại thì danh sách mới thay danh sách cũ.
+4. Người phụ trách mở Xếp lịch: ca nhân viên đăng ký hiện ở mục ĐĂNG KÝ, CHƯA NHẬN. Bấm [[Nhận]] từng người hoặc [[Nhận hết]] cả tuần. Ai đăng ký ca trùng giờ thì có dòng Chọn một ca: nhận một ca, ca kia tự hết chờ.
 5. Bấm [[Gửi lịch cả tuần]]. Nhân viên thấy ca trong Lịch làm việc và chấm công theo ca đó.
 
 **Lưu ý**
 - Đăng ký chưa phải lịch: chưa nhận và gửi lịch thì chưa chấm công theo ca đó.
 - Đăng ký trước ngày làm ít nhất 1 ngày (Kế toán đổi ở Cài đặt chấm công, nhóm Yêu cầu và duyệt, mục Đăng ký ca). Ngày qua hạn có chip Qua hạn.
 - Ngày đã được duyệt nghỉ, ngày báo bận hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
+- [[Nhận hết]] không chọn thay giữa các ca trùng giờ. Bỏ ca đã nhận thì đăng ký kia hiện lại để chọn. [[Đề xuất lịch]] tự xếp vào ca đang thiếu người hơn, vẫn là nháp.
 
 ## Nhân viên tự nhận ca, nhường ca
 Từ khoá: tự lo lịch, tự nhận ca, nhận ca, nhường ca, thôi nhường, đổi người, bận đột xuất, giờ chuẩn tuần, đủ 48 giờ, nhận thêm ca
@@ -1130,7 +1148,7 @@ Từ khoá: tăng ca, làm thêm giờ, OT, overtime, hệ số 1,5, ngày lễ,
 - Ngày lễ 2026, 2027 điền sẵn, gồm Tết, 27/7 từ 2027 và 24/11. Nghỉ Tết khác ngày thì bấm [[Bỏ]] rồi [[+ Thêm ngày lễ]].
 - Lỡ bấm [[Không làm thêm]] hoặc bị từ chối thì gửi lại ở mục Gần đây, trong 7 ngày và trước khi khoá kỳ.
 - Mỗi ca tính tới 10 giờ làm thêm và không quá 4 giờ sáng, mỗi năm tối đa 200 giờ. Quá 4 giờ một ngày thì thẻ duyệt có dòng nhắc. Tăng ca chưa duyệt thì không tính.
-- Ca phát sinh tính theo giờ tháng nên không gửi tăng ca.
+- Ca phát sinh tính theo giờ tháng nên không gửi tăng ca. Bộ phận bật Chỉ tính giờ trong ca (Giao hàng) cũng không gửi.
 
 ## Lịch làm việc và gửi yêu cầu
 Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
@@ -1209,6 +1227,8 @@ Từ khoá: thiết bị mới, đổi thiết bị, ghim app, màn hình chính
 **Lưu ý**
 - iPhone nhận lại được máy cũ từ iOS 17.2. iPhone cũ hơn, hoặc đổi trình duyệt (ví dụ từ Zalo sang Safari), thì vẫn phải duyệt một lần.
 - Hệ thống không tự duyệt khi chỉ giống loại máy, vì hai người có thể dùng cùng loại điện thoại.
+- Trong lúc chờ duyệt, nhân viên vẫn bấm [[Vào ca]], [[Ra ca]] bình thường, giờ bấm được giữ. Duyệt điện thoại xong thì lượt đúng Wifi tự được tính, không phải bấm lại.
+- Từ chối điện thoại thì các lượt đang chờ của điện thoại đó bị bỏ. Sai Wifi thì nối Wifi rồi bấm lại.
 
 ## Lượt chấm chờ duyệt, hệ thống tự duyệt
 Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi lạ, máy dùng chung, bằng chứng chấm công
@@ -1271,23 +1291,48 @@ Từ khoá: lịch cả tuần, xếp lịch tổng thể, từng giờ, số ng
 - Muốn giờ thiếu người tô đỏ: vào Cài đặt chấm công, mở điểm làm, khai Số người cần lúc 10h, 15h, 19h. Để trống thì chỉ đếm. Số này tính cho cả điểm nên chỉ so khi chọn Tất cả và người xem được xếp mọi bộ phận ở điểm đó.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
-Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công
+Từ khoá: bảng chấm công, bảng công tháng, bảng chấm công theo ngày, sửa giờ chấm, khoá kỳ, xuất bảng công, lọc chi nhánh, lọc bộ phận, lọc ca, tìm nhân viên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý, Kế toán, giám đốc | Nhân sự, Bảng chấm công (/bang-cham-cong) | [[Khoá kỳ tháng]], [[Xuất Excel]] |
 
 **Các bước**
-1. Chip Hôm nay: bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
+1. Chip Ngày: xem hôm nay, hôm qua hay chọn ngày. Bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
 2. Chạm một ca để mở màn Chi tiết ca (giờ máy chấm, giờ công, số công, nhật ký sửa giờ). Cần sửa thì chọn lý do ở thẻ Điều chỉnh giờ, sửa giờ vào, giờ ra, bấm [[Lưu điều chỉnh]]. Giờ sửa dùng để tính công.
 3. Chip Tháng: mặc định chỉ người Cần xem. Hàng Kỳ công chọn tháng (tháng này và ba tháng trước), đầu tháng mới vẫn khoá được tháng trước. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất Excel]] để gửi Phòng Nhân sự.
-4. Chip Hôm nay cũng có [[Xuất Excel]]: mỗi ca một dòng, có giờ chấm và giờ đã sửa.
+4. Lọc thêm: Chi nhánh, Bộ phận, Loại nhân viên, tìm tên. Ở Ngày có Ca làm; ở Tuần, Tháng có Vấn đề (đi muộn, quên chấm, tăng ca...).
+5. [[Xuất Excel]] có ở Ngày, Tuần, Tháng, chỉ gồm phần đang lọc; đầu tệp ghi bộ lọc. Tuần, Tháng ra từng ngày.
 
 **Lưu ý**
-- Khoá kỳ xong máy tự gửi tệp tính lương cho Phòng Nhân sự: xem mục Khoá kỳ tự động và gửi tệp tính lương.
-- Tệp xuất có công, giờ, đi muộn, về sớm, quên chấm, nghỉ; không có ảnh, vị trí, lương.
+- Khoá kỳ xong máy tự gửi tệp tính lương, luôn đủ người, không theo bộ lọc.
+- Tệp xuất không có ảnh, vị trí, lương.
 - Ai xem được bảng thì xuất được, tệp chỉ gồm người trong phạm vi của người đó. Khoá kỳ vẫn chỉ Kế toán, giám đốc.
 - Tháng chưa khoá kỳ thì dòng đầu tệp ghi Chưa khoá kỳ: số còn có thể đổi.
+- Người làm nhiều chi nhánh: lọc nơi nào chỉ cộng ca nơi đó.
+
+## Tệp Excel bảng chấm công theo từng ngày
+Từ khoá: bảng chấm công theo ngày, xuất theo ngày, mẫu Phòng Nhân sự, mẫu Adecco, AL, PH, KP, quên chấm, công chuẩn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, quản lý | Nhân sự, Bảng chấm công (/bang-cham-cong), chip Tuần, Tháng | [[Xuất Excel]] |
+
+**Trước đây** tệp chỉ có số tổng; bản theo ngày phải chờ khoá kỳ mới tải được.
+
+**Từ nay** (v1352) trang đầu mỗi nhân viên một dòng, mỗi ngày một cột: số giờ làm hoặc mã nghỉ, cuối dòng là các cột tổng. Trang Tong hop giữ bảng số tổng. Tải được khi chưa khoá kỳ.
+
+**Các bước**
+1. Chọn chip Tháng, chọn tháng, bấm [[Xuất Excel]].
+2. Ô đỏ dấu ? là quên chấm vào hoặc ra: sửa giờ trước khi khoá kỳ.
+3. Ô vàng KP là có ca mà không đi làm, chưa có đơn nghỉ: nhắc nhân viên gửi đơn.
+4. Ô tím CD là lượt chấm công chờ duyệt, số còn có thể đổi: nhắc quản lý duyệt.
+5. Ngày làm nhiều ca mà một ca như vậy: ô ghi số giờ đã làm, màu nền vẫn báo.
+
+**Lưu ý**
+- PH là ngày lễ khai ở Cài đặt chấm công, chỉ ghi cho người toàn thời gian không có ca ngày đó.
+- Người nghỉ phép cả tháng chỉ có dòng khi người xem cả công ty xuất mà không lọc.
+- Cột chưa có số để trống cho Kế toán điền: tổng công tính lương, tiền ăn giữa ca, tiền gửi xe, PC Service Charge, Incentive.
 
 ## Ca phát sinh theo giờ tháng và nhật ký sửa giờ
 Từ khoá: ca phát sinh, chấm khi chưa có lịch, giờ tháng, làm bù, làm từ xa, số công, sửa giờ chấm công, nhật ký sửa giờ, chi tiết ca, lý do sửa giờ
@@ -1298,7 +1343,7 @@ Từ khoá: ca phát sinh, chấm khi chưa có lịch, giờ tháng, làm bù, 
 
 **Các bước**
 1. Chấm khi chưa có lịch: bấm nút chấm như thường. Ca phát sinh ghi nhận ngay, không chờ duyệt.
-2. Ở Bảng chấm công, chip Hôm nay, mỗi ca có dòng giờ công và số công; Ca phát sinh chỉ ghi số giờ. Chip Tháng ghi giờ phát sinh.
+2. Ở Bảng chấm công, chip Ngày, mỗi ca có dòng giờ công và số công; Ca phát sinh chỉ ghi số giờ. Chip Tháng ghi giờ phát sinh.
 3. Quản lý chạm một ca để mở Chi tiết ca: thấy giờ máy chấm, giờ đang dùng tính công; Nhật ký sửa giờ nằm cuối màn, bấm [[Xem]] để mở.
 4. Cần sửa giờ: ở thẻ Điều chỉnh giờ chọn lý do (Quên chấm, Máy chấm lỗi, Mạng lỗi, Khác), sửa giờ vào hoặc giờ ra, ghi chú (lý do Khác bắt buộc ghi), bấm [[Lưu điều chỉnh]].
 
@@ -1569,13 +1614,11 @@ Thẻ chỉ hiện khi Kế toán hoặc giám đốc đã tạo cấu hình ở
 - Xong muộn, không xong hay lý do không được chấp nhận có thể ghi vi phạm; vi phạm trừ vào thưởng hoặc KPI, không trừ lương.
 
 ## Việc trên hệ thống trước khi Ra ca
-Từ khoá: việc hệ thống, chốt két, đã nhận hàng, đơn đang giao, còn sót, không ra ca được, khoá ra ca
+Từ khoá: việc hệ thống, đếm bánh, chốt két, đã nhận hàng, đơn đang giao, còn sót, khoá ra ca
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên có việc | Chấm công (/cham-cong), thẻ Việc của ca trước khi Ra ca | Bấm vào dòng việc |
-
-Máy tự xem phiếu của bạn đã xử lý xong chưa.
 
 **Các bước**
 1. Trước khi về, mở [[Chấm công]], xem thẻ VIỆC CỦA CA TRƯỚC KHI RA CA.
@@ -1583,35 +1626,39 @@ Máy tự xem phiếu của bạn đã xử lý xong chưa.
 3. Có phiếu nhập mà hàng chưa tới: bấm dòng Đếm phiếu nhập kho, chọn [[Hàng chưa về]]. Không trừ điểm, Thu mua được báo, mai hỏi lại.
 4. Kẹt thật (máy treo, hàng chuyển chưa tới) thì bấm dòng đó, chọn [[Không làm được]], ghi lý do, bấm [[Gửi]] rồi Ra ca.
 
-**Phải xong mới Ra ca được**
-- Chốt két: người về sau cùng ở quầy. Còn đồng nghiệp làm tiếp thì bạn về bình thường.
+**Phải xong mới Ra ca được** (đổi ở [[Giao việc tự động]])
+- Chốt két, đếm hết bánh ở tấm Đếm bánh: người về sau cùng ở quầy. Ở Sales chỉ đếm bánh. Còn đồng nghiệp đếm được thì bạn về bình thường.
 - Nhận hàng chuyển tới: Kho D1, Kho NVHTN, phiếu tới đã quá 2 giờ.
 - Kết thúc đơn đang giao: đơn của bạn còn ghi Đang giao.
+- Công thức món mới: có mục riêng trong sổ tay.
 
-**Chỉ nhắc, vẫn Ra ca được:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
+**Chỉ nhắc:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
 
 **Lưu ý**
 - Nút Ra ca ghi việc đang giữ, như "Còn: Chốt két".
 - Việc đếm phiếu nhập chỉ giao người có quyền.
-- Xong trước khi về 10 điểm. Còn sót 0 điểm. Xử lý xong trong 24 giờ sau đó 5 điểm.
+- Xong trước khi về 10 điểm, còn sót 0 điểm, xử lý trong 24 giờ sau đó 5 điểm.
 - Báo Không làm được vẫn 0 điểm tới khi quản lý chấp nhận lý do.
-- Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca. Phiếu lập sau giờ đó không trừ điểm bạn.
+- Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca.
 
 ## Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
-Từ khoá: tắt khoá ra ca, công tắc việc, cài đặt việc hệ thống, còn sót, nhân viên khiếu nại
+Từ khoá: tắt khoá ra ca, thêm việc, việc tự thêm, gửi giấy bếp, công tắc việc, còn sót, nhân viên khiếu nại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán, giám đốc, người có vai Cài đặt nhân sự | Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]] | [[Khoá Ra ca]], [[Chỉ nhắc]], [[Tắt]] |
 
 **Các bước**
-1. Mở [[Giao việc tự động]], kéo tới thẻ VIỆC TRÊN HỆ THỐNG TRƯỚC KHI RA CA.
-2. Mỗi việc chọn một trong ba: [[Khoá Ra ca]], [[Chỉ nhắc]], [[Tắt]]. Có tác dụng ngay.
+1. Mở [[Giao việc tự động]]. Việc quản lý tự thêm nằm trên, việc trên hệ thống nằm dưới.
+2. Mỗi việc bấm một trong ba: [[Khoá Ra ca]], [[Chỉ nhắc]], [[Tắt]]. Có tác dụng ngay, kể cả việc đã giao hôm nay.
+3. Cần việc mới: bấm [[+ Thêm việc mới]], ghi tên, các việc, Giao cho, chọn một trong ba nút rồi [[Lưu]].
 
 **Lưu ý**
-- Năm việc chỉ có Chỉ nhắc và Tắt.
-- Tắt rồi bật lại thì máy chỉ tính phiếu phát sinh từ lúc bật lại.
-- Các công tắc này không theo công tắc Xong việc mới được Ra ca.
+- Việc tự thêm thì nhân viên bấm Đã xong, cần thì kèm ảnh. Việc trên hệ thống thì hệ thống tự biết xong.
+- Gửi giấy bếp đang Tắt. Hệ thống đọc ảnh bếp gửi nhóm Zalo, khoảng 10 phút một lượt. Xem ở Bảng thông báo thấy giấy được ghi nhận đúng rồi mới bấm [[Khoá Ra ca]].
+- Kẹt thật thì nhân viên chọn Không làm được, ghi lý do rồi Ra ca. Riêng Đếm 10 món hôm nay chỉ có Khoá và Tắt.
+- Tắt rồi bật lại thì máy chỉ tính phiếu phát sinh từ lúc bật lại. Đếm bánh tính từ ca vào làm sau lúc bật.
+- Người đứng quầy nào lấy ở Cài đặt điểm bán. Quầy chưa khai người thì máy không giữ ai đếm.
 - Thông báo Ra ca trên điện thoại của quản lý có dòng "Còn sót", ghi việc nào, mấy phiếu. Mở việc đó ở màn Công việc để thấy mã phiếu và xét lý do.
 
 ## Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
@@ -1641,10 +1688,10 @@ Từ khoá: công việc, giao việc tự động, chấm điểm việc, đi�
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Người phụ trách bộ phận, quầy, người được gán Quyền nhân sự, Kế toán, giám đốc | Nhân sự > Công việc (/cong-viec) | [[Lưu điểm]], [[Lưu xét lý do]], [[Xuất Excel]], [[Đưa vào đánh giá]] |
-| Kế toán, giám đốc | Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]] | [[+ Thêm cấu hình]], [[Lưu]], [[Mẫu công việc]] |
+| Kế toán, giám đốc | Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]] | [[+ Thêm việc mới]], [[Lưu]], [[Mẫu công việc]] |
 
 **Các bước**
-1. Kế toán, giám đốc: [[Giao việc tự động]], [[+ Thêm cấu hình]]: tên, các việc (chọn Ảnh hoặc Video nếu cần), Giao cho, Lặp lại, Khung giờ, vi phạm, rồi [[Lưu]]. Bộ việc hay dùng thì lưu thành [[Mẫu công việc]].
+1. Kế toán, giám đốc: [[Giao việc tự động]], [[+ Thêm việc mới]]: tên, các việc (chọn Ảnh hoặc Video nếu cần), Giao cho, Lặp lại, Khung giờ, chưa xong thì sao, vi phạm, rồi [[Lưu]]. Bộ việc hay dùng thì lưu thành [[Mẫu công việc]].
 2. Quản lý mở [[Công việc]], bấm một việc để xem người làm, ảnh, video; chấm 10, 8, 5 hay 0 rồi [[Lưu điểm]]. Việc Không làm được thì Chấp nhận hoặc Không chấp nhận lý do.
 3. Cuối tháng mở [[Điểm hoàn thành việc]]: chip Dưới mức (mặc định dưới 8). [[Xuất Excel]] hoặc [[Đưa vào đánh giá]] gửi nhóm Nhân sự trên Zalo.
 
@@ -1733,7 +1780,26 @@ Từ khoá: phiếu phạt, ghi lỗi, vi phạm, kỷ luật, đi muộn, ngh�
 - Chạm một phiếu thấy số phiếu đã duyệt trong năm của người đó, dùng khi đánh giá và xét thưởng Tết.
 - Kế toán, giám đốc tự lập thì phiếu được ghi nhận ngay. Không ai lập, duyệt hay huỷ phiếu của chính mình.
 - Quên Ra ca, quên Vào ca có luật riêng ở phần Chấm công, không lập phiếu phạt.
-- Thẻ lỗi giờ giấc chỉ hiện khi 14 ngày qua có người đi muộn, về sớm hoặc nghỉ mà không có đơn. Ca còn đơn chờ duyệt thì chưa hiện.
+- Thẻ lỗi giờ giấc chỉ hiện khi 14 ngày qua có người đi muộn trên 5 phút, về sớm, hoặc có lịch mà không chấm công, và không có đơn. Ca còn đơn chờ duyệt thì chưa hiện. Có thể do lịch ca chưa sửa: xem lại lịch trước khi lập phiếu.
+
+## Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Từ khoá: cài đặt phiếu phạt, thêm lỗi phạt, danh sách lỗi, đi muộn bao nhiêu phút, tắt gợi ý, sửa tên lỗi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt nhân sự (/cai-dat-nhan-su), nhóm Phiếu phạt | [[+ Thêm lỗi]] [[Lưu cài đặt]] |
+
+**Các bước**
+1. Vào Cài đặt nhân sự, nhóm Phiếu phạt, chạm Danh sách lỗi và gợi ý lập phiếu.
+2. Thêm lỗi: bấm [[+ Thêm lỗi]], ghi tên và một câu giải thích ngắn.
+3. Sửa hoặc tắt lỗi: chạm lỗi đó, sửa chữ hoặc gạt Đang dùng.
+4. Đổi mức gợi ý: ghi số phút ở ô đi muộn, về sớm. Gạt tắt nếu không muốn gợi ý người có lịch mà không chấm công.
+5. Bấm [[Lưu cài đặt]]. Áp dụng ngay cho phiếu lập sau đó.
+
+**Lưu ý**
+- Phiếu đã lập giữ nguyên tên lỗi cũ.
+- Bốn lỗi Đi muộn không xin phép, Về sớm không xin phép, Nghỉ không phép, Lỗi khác không đổi tên, không xoá được vì hệ thống dùng tên này. Ba lỗi đầu tắt được.
+- Mức mặc định: đi muộn trên 5 phút, về sớm trên 0 phút. Phút cho phép của ca và đơn đã duyệt được trừ trước.
 
 ## Phiếu phạt: nhân viên xem và gửi ý kiến
 Từ khoá: xem phiếu phạt của tôi, ý kiến về phiếu phạt, bị ghi lỗi, phiếu phạt sai
@@ -1904,23 +1970,95 @@ Giám đốc hoặc Chủ công ty bấm [[Áp dụng]], xem người thêm/bớ
 Trong [[Lịch sử]], chọn [[Quay lại bản này]] hoặc [[Tắt áp dụng]], xem trước rồi xác nhận. Tắt trở về quyền theo gói, máy vẫn không cấp lại quyền đã gỡ. Không thay quyền lập, duyệt, chi. Người khác nhận quyền khi mở lại app.
 
 ## Bảng thông báo ở phân hệ Nhân sự
-Từ khoá: bảng thông báo, ghim tin, tin công ty, nhắc nhở, việc riêng, thông báo chung, gỡ tin
+Từ khoá: bảng thông báo, tin công ty, nhắc nhở, việc riêng, thông báo chung, tờ ghim lắc, đã làm xong, chưa rõ, hỏi lại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên; ghim tin: giám đốc, quản lý bộ phận | Nhân sự, dưới nút Chấm công | [[Ghim tin]] |
+| Mọi nhân viên | Nhân sự, dưới nút Chấm công | [[Đã làm xong]] |
 
 **Các bước**
 1. Mở phân hệ Nhân sự. Hệ thống tự ghim việc của bạn: ca sắp tới, hồ sơ còn thiếu, đơn chờ bạn duyệt, lịch mới, ngày lễ sắp tới.
 2. Bấm vào tờ nào thì mở đúng màn để làm việc đó. Làm xong thì tờ tự gỡ.
-3. Bảng hiện tối đa 5 tờ, việc gấp ở trên. Bấm Xem tất cả để thấy phần còn lại.
-4. Giám đốc, quản lý bấm [[Ghim tin]], chọn Thông báo hay Nhắc nhở, chọn ai thấy tin, ghi tiêu đề, chọn ngày cuối còn hiện rồi bấm [[Ghim lên bảng]].
+3. Tờ Thông báo chỉ hiện tiêu đề. Bấm vào để đọc đủ. Khung vàng trên cùng là việc bạn phải làm và hạn.
+4. Làm xong thì bấm [[Đã làm xong]]. Chưa hiểu thì bấm [[Chưa rõ, hỏi lại]], câu hỏi tới thẳng người đăng, câu trả lời hiện ngay trong thông báo đó.
 
 **Lưu ý**
-- Chỉ ghim điều app không tự biết. Tin tự gỡ sau ngày cuối đã chọn, tối đa 60 ngày.
-- Nhắc nhở chỉ hiện vào những thứ đã chọn.
-- Quản lý ghim trong bộ phận mình phụ trách. Tin cho cả công ty do giám đốc ghim.
-- Tin chọn Một nhân viên thì chỉ người đó và người ghim thấy, app báo lên điện thoại của họ. Không ghi tiền, lương lên bảng.
+- Tờ lắc nhẹ là bạn chưa đọc. Tờ lắc mạnh, có nhãn đỏ là việc còn tối đa một ngày tới hạn mà chưa xong. Mỗi lúc chỉ một tờ lắc.
+- Còn một ngày tới hạn mà chưa xong thì 9 giờ sáng điện thoại của bạn được nhắc một lần.
+- Bấm nhầm Đã làm xong thì mở lại thông báo, bấm Bấm nhầm, chưa xong.
+- Bảng hiện tối đa 5 tờ, việc gấp ở trên. Bấm Xem tất cả để thấy phần còn lại.
+
+## Soạn thông báo, giao việc và nhắc người chưa làm
+Từ khoá: ghim tin, soạn thông báo, chữ đậm, chữ nghiêng, việc cần làm, hạn, ai chưa đọc, nhắc nhân viên, gỡ tin, sửa thông báo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản lý bộ phận | Nhân sự, Bảng thông báo | [[Ghim tin]] |
+
+**Các bước**
+1. Bấm [[Ghim tin]], ghi tiêu đề và nội dung. Bôi đen chữ rồi bấm nút trên thanh để làm đậm, nghiêng, đổi màu, tạo danh sách, gắn liên kết, thêm hình.
+2. Ghi một việc vào ô Việc cần làm, chọn hạn. Bấm [[Viết gọn giúp]] thì hệ thống đọc nội dung và điền sẵn hai ô này, bạn đọc lại. Việc làm trên app thì bấm [[Chọn màn]] để gắn nút mở thẳng màn đó.
+3. Chọn ai nhận, có báo lên điện thoại không, ngày cuối còn hiện. Bấm Xem trước rồi [[Ghim lên bảng]].
+4. Mở lại thông báo, bấm [[Ai đã đọc, đã làm]] để xem ai chưa đọc, ai chưa xong, ai đang hỏi. Bấm nút Nhắc để báo điện thoại đúng những người đó.
+
+**Lưu ý**
+- Tin chỉ để biết thì bỏ trống Việc cần làm. Theo thứ trong tuần thì mỗi ngày hiện là một lượt đọc, làm mới; bật Báo lên điện thoại thì hệ thống báo lúc 9 giờ sáng ngày đó.
+- Sửa chữ thì người nhận không bị báo lại. Đổi việc hay đổi hạn thì mọi người phải đọc và làm lại.
+- Mỗi người được nhắc cách nhau ít nhất 3 giờ, tính cả lượt tự nhắc 9 giờ sáng. Tin tối đa 60 ngày.
+- Quản lý ghim trong bộ phận mình phụ trách, tin cả công ty do giám đốc ghim. Không ghi tiền, lương lên bảng.
+
+## Món mới: thẻ món, ba câu hỏi và việc mở bán
+Từ khoá: món mới, thẻ món, thuộc món, ba câu hỏi, mã món, thành phần, ngày mở bán, ra mắt món
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Nhân sự, Bảng thông báo, tờ Món mới, hoặc Pâtisserie University | [[Trả lời 3 câu hỏi]] |
+
+**Các bước**
+1. Kế toán duyệt mã xong, tờ Món mới tự lên bảng. Bấm vào để xem hình, mã, giá từng size, thành phần.
+2. Bấm [[Trả lời 3 câu hỏi]] để sang Pâtisserie University: chọn tên và mã, chọn thành phần, chọn giá. Đúng cả ba thì tờ thôi lắc. Sai thì xem đáp án, ngày mai trả lời lại.
+3. Kéo xuống mục Việc để mở bán: việc nền vàng là việc của bạn.
+
+**Lưu ý**
+- Người đề xuất, Kế toán bấm [[Dời ngày]] để đổi ngày mở bán, hạn các việc chưa xong đổi theo.
+- Phiếu có mã từ trước: mở phiếu, bấm [[Báo món này cho cả công ty]].
+
+## Việc mở bán món mới: từng bước và phiếu phải mở
+Từ khoá: việc mở bán, hộp đế tem, yêu cầu mua hộp, đưa món lên web, soạn bài món mới, nếm thử, mở bán GrabFood
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Thu mua, Marketing, Sales | Thẻ Món mới, mục Việc để mở bán | Nút ở từng bước |
+
+**Các bước**
+1. Dấu chấm than đỏ là bước còn phải làm, dấu tích xanh là xong. Bấm nút ở bước nào thì phiếu của bước đó mở ra, món đã điền sẵn; soát lại rồi gửi.
+2. Thu mua: mỗi hộp, đế, túi ghi nên đặt thêm bao nhiêu, trễ nhất ngày nào, lần trước mua của ai. Bấm [[Lập yêu cầu mua]] để xin một lần các thứ đang thiếu.
+3. Làm xong bấm [[Đã xong]]. Muốn nhận thì bấm [[Nhận việc này]], quản lý bấm [[Giao cho]]. Món không cần việc đó thì bấm [[Không cần]] và ghi lý do.
+
+**Lưu ý**
+- Công thức, dị ứng, ảnh, web, bài đăng: hệ thống tự đánh dấu, không có nút Đã xong.
+- Hệ thống không tự gửi phiếu nào. [[Soạn bài]] tạo bài nháp, [[Đưa vào web]] tạo bánh trong trình biên tập, khách chưa thấy.
+- Dòng ghi Tên ghi cùng số đo thì mở hàng xem có vừa bánh không rồi mới đặt.
+- 9 giờ sáng nhắc người phụ trách từ hai ngày trước hạn. Trễ 1 ngày thêm quản lý, trễ 3 ngày thêm giám đốc. Không chặn bán.
+- Người phụ trách là người lần trước đã làm việc đó, chưa có thì quản lý bộ phận.
+- Món thêm size: công thức, ảnh, hộp đế tem, mở bán trên app mở lại để làm cho mã mới.
+
+## Món mới chưa có công thức thì chưa Ra ca
+Từ khoá: công thức món mới, chưa ra ca được, giữ ra ca, chụp phiếu công thức, duyệt công thức, khoá ra ca
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Kế toán giá thành | Nhân sự, thẻ Việc của ca, dòng Công thức món mới | Chạm vào dòng đó |
+
+**Các bước**
+1. Bếp: chạm dòng Công thức món mới, mở thẻ món, bấm [[Lập phiếu]]. Chụp trang sổ công thức, soát số gram, bấm Gửi Kế toán. Đủ mọi size là Ra ca được.
+2. Kế toán giá thành: chạm dòng đó để mở phiếu Bếp gửi từ hôm trước, duyệt hoặc trả lại là Ra ca được.
+3. Kẹt thật thì bấm Không làm được, ghi lý do, vẫn Ra ca. Quản lý xem lý do.
+
+**Lưu ý**
+- Chỉ giữ người phụ trách: người đã nhận, được giao, người lần trước làm, hoặc quản lý Bếp. Không giữ cả bếp.
+- Chỉ giữ từ ngày hạn, tức một ngày trước ngày mở bán, sau buổi R&D hướng dẫn Bếp. Phiếu gửi trong ngày thì chưa giữ Kế toán.
+- Quản lý tắt ở Giao việc tự động, mục Việc trên hệ thống trước khi Ra ca, dòng Công thức món mới.
 
 ## Giấy bếp hôm nay: món nào phải ghi, món nào không
 Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, nộp giấy, phiếu cân mẻ, sổ tay, giấy trắng, bếp thiếu giấy
@@ -1930,21 +2068,22 @@ Từ khoá: giấy bếp, món phải ghi giấy, không cần ghi, xung phong, 
 | Nhân viên bếp, quản lý bếp | Nhân sự, Bảng thông báo | [[Xung phong]] |
 
 **Các bước**
-1. Đầu ca mở Nhân sự, xem Bảng thông báo. Phần Phải ghi là các món cả bếp cần ghi giấy hôm nay. Danh sách dài thì bấm Xem thêm.
+1. Đầu ca mở Nhân sự, xem Bảng thông báo. Phần Phải ghi là các món cả bếp cần ghi giấy hôm nay.
 2. Bấm [[Xung phong]] ở món bạn làm để mọi người biết. Bận quá thì bấm Thôi nhận.
 3. Ghi vào phiếu cân mẻ, sổ tay hay giấy trắng đều được, không cần chờ in: tên món, số cân từng thứ và mẻ ra bao nhiêu.
-4. Chụp gửi nhóm Zalo của bếp. Khoảng 20 phút sau, món đó tự hiện Đã ghi.
+4. Chụp, hoặc quét thành PDF, gửi nhóm Zalo bếp. Khoảng 20 phút sau, món đó tự hiện Đã ghi.
 5. Gửi rồi mà vẫn báo thiếu, hoặc hôm nay không làm: quản lý bếp bấm nút ⋯, chọn Đã ghi rồi hoặc Hôm nay không làm món này.
 
 **Lưu ý**
-- Danh sách tự soạn từ phiếu Yêu cầu sản xuất đã gửi. Mỗi món ghi một lần một tuần, từ thứ Hai tới thứ Bảy, mỗi bếp tối đa 15 món một ngày.
-- Món cần dưới 30% một mẻ thì không bắt ghi.
+- Danh sách tự soạn từ Yêu cầu sản xuất đã gửi. Mỗi món ghi một lần mỗi tuần, T2 tới T7, mỗi bếp tối đa 15 món một ngày.
+- Món cần dưới 30% một mẻ, món đã cân đủ 3 lần: không bắt ghi.
 - Phiếu gửi từ 17 giờ là việc của ngày mai.
-- Viết tên món đúng như trên bảng, tiếng Anh hay tiếng Việt đều được. Tên giống hai món thì hệ thống không đoán, quản lý bếp đánh dấu tay.
-- Một ngày đủ giấy khi mọi món phải ghi được nộp trước 12 giờ trưa hôm sau.
+- Viết tên món như trên bảng, tiếng Anh hay tiếng Việt. Tên giống hai món thì quản lý bếp đánh dấu tay.
+- Làm món khác danh sách thì ghi món đó, tính thay một món. Phiếu cân mẻ thành phẩm cũng tính.
+- Một ngày đủ giấy khi đủ số món phải ghi được nộp trước 12 giờ trưa hôm sau.
 - Hàng T2 tới T7: dấu tích là đủ giấy, dấu chéo là còn thiếu, gạch ngang là ngày đó không tính.
 - Mỗi ca app nhắc hai lần, không nêu tên ai. Thiếu giấy không chặn Ra ca.
-- Hệ thống chỉ tự đánh dấu khi giám đốc đã chọn nhóm bếp ở Cài đặt của Tin Zalo.
+- Giám đốc chọn nhóm bếp ở Tin Zalo thì mới tự đánh dấu.
 
 ## Thưởng bếp nộp đủ giấy
 Từ khoá: thưởng nộp giấy, thưởng bếp, thưởng tuần, mức trần thưởng, dự trù thưởng

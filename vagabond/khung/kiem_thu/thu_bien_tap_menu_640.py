@@ -94,11 +94,38 @@ def _ap():
 	la("nhóm lên web", [(x["ma"], x["loai"]) for x in nhom], [("banh", "banh"), ("n-tra", "nuoc")])
 	la("món theo thứ tự trong nhóm", [x["ma"] for x in uong], ["NUTR00040", "NUTR00090"])
 	kom = uong[1]
-	la("Kombucha: Đá, Đường; tắt riêng Tuỳ chọn khác; chỉ Trân châu; mô tả riêng", [[t["nhom"] for t in kom["tc"]], kom["tc"][0]["mac_dinh"], kom["tp"], kom["mo_ta"], kom["nhom_hien"]],
+	la("Kombucha: Đá, Đường; tắt riêng Tuỳ chọn khác; chỉ Trân châu; mô tả riêng", [[t["nhom"] for t in kom["tc"] if not t.get("gc")], kom["tc"][0]["mac_dinh"], kom["tp"], kom["mo_ta"], kom["nhom_hien"]],
 		[["Đá", "Đường"], "Bình thường", ["TPNC00001"], "Cherry chín mọng", "n-tra"])
 	la("chai: không tuỳ chọn, không topping", [uong[0]["tc"], uong[0]["tp"]], [[], []])
 	la("món chưa xếp", btm.mon_chua_xep(m, UONG), ["NUTR00031"])
 	la("món chưa xếp: màn Tính tiền vẫn hỏi theo nhóm gốc", [t["nhom"] for t in btm.tc_cua_mon(m, "NUTR00031", "Trà")], ["Đá", "Đường", "Tuỳ chọn khác"])
+
+
+@ca("v1321 chip ghi chú pha chế: theo nhóm món và tên món, hai ý trái nhau chung một nhóm; chai, món tắt hết tuỳ chọn thì không có; trùng mức đã khai thì bỏ; cửa nhận đơn nhận đúng chip, chặn chữ lạ; màn Tính tiền không đổi")
+def _ghi_chu():
+	tc = [{"nhom": "Đá", "lua_chon": ["Bình thường", "50% đá"], "mac_dinh": "Bình thường"}]
+	muc = lambda ten, goc, t=tc: [n["lua_chon"] for n in btm.ghi_chu_pha(ten, goc, t)]
+	la("cà phê", muc("Latte", "Cà phê"), [["Ít cà phê", "Nhiều cà phê"], ["Đường riêng"], ["Mang đi"]])
+	la("trà sữa trân châu", muc("Trà Sữa Trân Châu", "Trà"), [["Ít trà", "Đậm trà"], ["Không trân châu"], ["Đường riêng"], ["Mang đi"]])
+	la("kem", muc("Kem Vani", "Ice Cream - Kem"), [["Đường riêng"], ["Mang đi"]])
+	la("không hỏi tuỳ chọn nào thì không có ghi chú", muc("Trà chai", "Trà", []), [])
+	la("quản lý đã khai Đường riêng thì không hiện hai lần", [n["lua_chon"] for n in btm.ghi_chu_pha("Latte", "Cà phê", tc, [{"ten": "Đường", "muc": ["Đường riêng"]}])],
+		[["Ít cà phê", "Nhiều cà phê"], ["Mang đi"]])
+	# Codex #1386: nhóm đã khai ở Biên tập menu thì Biên tập menu quyết, tắt riêng cho món hay bỏ áp cho nhóm đều không được hiện lại.
+	for cach in ("tắt riêng món", "không áp nhóm nào"):
+		c = _menu()
+		c["tuy_chon"].append({"ten": "Cà phê đậm nhạt", "muc": ["Ít cà phê", "Nhiều cà phê"], "mac_dinh": "", "ap": ["n-ca-phe"] if cach == "tắt riêng món" else []})
+		if cach == "tắt riêng món":
+			c["mon"] = {"NUCF00003": {"tat_tc": ["Cà phê đậm nhạt"]}}
+		y = [u for u in btm.ap_menu(c, UONG)[1] if u["ma"] == "NUCF00003"][0]
+		la("nhóm quản lý đã tắt không hiện lại: " + cach, [t["nhom"] for t in y["tc"] if t.get("gc")], ["Đường để riêng", "Mang đi"])
+	_nhom, uong = btm.ap_menu(_menu(), UONG)
+	x = [u for u in uong if u["ma"] == "NUCF00003"][0]
+	bang = {"NUCF00003": {"ten": x["ten"], "gia": 50000, "loai": "nuoc", "nhom_goc": "Cà phê", "tc": x["tc"]}}
+	dong, tam = g.chuan_gio([{"ma": "NUCF00003", "sl": 1, "tc": {"Cà phê đậm nhạt": "Ít cà phê", "Mang đi": "Mang đi"}}], bang)
+	la("ghi vào đúng dòng ly, giá không đổi", [g.dong_hoa_don(dong)[0]["tuy_chon"], tam], ["Ít cà phê, Mang đi", 50000])
+	nem("chữ lạ", lambda: g.chuan_gio([{"ma": "NUCF00003", "sl": 1, "tc": {"Mang đi": "Miễn phí"}}], bang), ValueError)
+	la("màn Tính tiền không có chip này", [t for v in btm.tc_cho_quay(_menu(), UONG)["mon"].values() for t in v if t.get("gc")], [])
 
 
 @ca("v640 màn Tính tiền đọc menu của quầy: mỗi đồ uống một danh sách nhóm (có mặc định), danh sách theo nhóm gốc cho món lạ; nhóm tuỳ chọn không áp nhóm nào thì bỏ hẳn (rỗng ở bản cũ là mọi nhóm)")
@@ -358,7 +385,7 @@ def _rieng_ba_nac():
 	la("món đóng sẵn vẫn không hỏi gì dù có bật riêng", btm.tc_cua_mon(c, "NUTR00040", "Trà", khong_pha=True), [])
 	_nhom, uong = btm.ap_menu(c, UONG)
 	kom = next(x for x in uong if x["ma"] == "NUTR00090")
-	la("trang bàn (ap_menu) dùng cùng phép", ([t["nhom"] for t in kom["tc"]], kom["tp"]), (["Đá", "Tuỳ chọn khác", "Nhiệt độ"], ["TPNC00005"]))
+	la("trang bàn (ap_menu) dùng cùng phép", ([t["nhom"] for t in kom["tc"] if not t.get("gc")], kom["tp"]), (["Đá", "Tuỳ chọn khác", "Nhiệt độ"], ["TPNC00005"]))
 	la("màn Tính tiền (tc_cho_quay) dùng cùng phép", [t["nhom"] for t in btm.tc_cho_quay(c, UONG)["mon"]["NUTR00090"]],
 		["Đá", "Tuỳ chọn khác", "Nhiệt độ"])
 	# Dữ liệu sửa tay ghi cùng mục ở cả hai nấc: Không thắng.

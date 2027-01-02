@@ -11,10 +11,610 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1319
+## v1390
 - Mẫu bill mới: tên Vagabond xếp bằng ký tự
 Sửa: Hoá đơn, phiếu tạm tính và phiếu làm món in theo mẫu mới, số bàn và số tiền in to, giấy không dài hơn mẫu cũ. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
 Việc Sales / Quầy: Tải lại app ở máy quầy, vào Cài đặt, Mẫu in ấn, bấm In thử hoá đơn cho khách và In thử phiếu làm món để xem lề trước khi bán; nhập Tên wifi cho khách và Mật khẩu wifi của điểm bán. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+## v1383
+- Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+- Đối chiếu tiền về của đối tác giao đồ ăn
+Mới: Báo cáo Shinhan POS, GrabFood tự khớp với tiền ngân hàng, kể cả Shinhan trả hai khoản và GrabFood thiếu tiền vì voucher làm lại. Đủ bước thì hệ thống tự xác nhận. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Mới: Tệp đối soát còn lỗi được tự đọc lại mỗi khi cách đọc được sửa, không cần bấm Đọc lại tệp từng nguồn. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Sửa: Bỏ tin thư đối soát chưa về lúc 12:30 và 18:30, bỏ tin lệch tiền gửi ngay. Việc thật sự quá hạn nằm trong tin buổi sáng của Kế toán, mỗi việc nhắc một lần. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Việc Kế toán / Thu mua: Mở Đối soát nhà cung cấp, chỉ xem các nguồn còn Lệch tiền về hoặc Cần xử lý. Nguồn đủ bước không cần bấm xác nhận nữa. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+
+## v1382
+- Tin Zalo gộp theo giờ và nhật ký cuối ngày
+Sửa: Nhóm Zalo không còn nhận Nhật ký kho, kế toán, bếp, thu mua lúc 22:00. Cần xem phiếu đã ghi sổ thì mở chuông trong app. | Tin Zalo gộp theo giờ và nhật ký cuối ngày
+
+## v1381
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Khoản khai chi phí xe cần xem lại chỉ còn ở Việc cần làm của Kế toán, Thu mua, không hiện ở phần của giám đốc. Câu Nên làm của việc xe ghi đúng từng việc: nhớt, số km, bảo hiểm, kiểm định. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
+## v1380
+- Đơn hàng: lịch sử thanh toán của đơn
+Mới: khách đặt và quẹt thẻ trên web thì Lịch sử thanh toán có ngày giờ quẹt thẻ, trước đây ghi Chưa rõ ngày. | Đơn hàng: lịch sử thanh toán của đơn
+
+## v1379
+- Đếm bánh mùa cuối ngày
+Mới: Đếm hộp bánh Tết ra 0 thì hệ thống nhắc đếm cả hộp chưa xếp bánh, và báo trước là web sẽ ngưng bán hộp. Vẫn lưu được. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm hộp Tết thì đếm cả hộp chưa xếp bánh, kể cả hộp để trong kho. | Đếm bánh mùa cuối ngày
+
+## v1378
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+
+## v1377
+- Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Mới: Công nợ phải thu có cách xem Theo công ty: gộp theo mã số thuế trên hoá đơn, khách lẻ một dòng, vẫn thấy người đặt từng tờ. Excel có hai trang: theo công ty và từng hoá đơn. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Việc Kế toán / Thu mua: Mở Công nợ phải thu, bấm Theo công ty. Cần bảng thì chọn ngày rồi bấm Xuất Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+
+## v1376
+- Gợi ý bài từ câu khách hỏi trong chat
+Sửa: Khối Khách đang hỏi trong chat đếm theo cuộc chat, chỉ tính đơn có đúng món khách hỏi, và ghi rõ số chat chỉ bấm nút có sẵn của quảng cáo. | Gợi ý bài từ câu khách hỏi trong chat
+
+## v1375
+- Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+- Madeleine: không để mất, không để sót tin khách
+Mới: Máy tự đọc lại tin trên Facebook, Instagram, Zalo OA, kể cả trả lời story và tin nhắn chờ. Tin nào chưa vào Madeleine thì tự ghi bù, đúng giờ khách nhắn. | Madeleine: không để mất, không để sót tin khách
+Mới: Đã mở đọc mà 30 phút chưa ai trả lời thì khách tự về lại Chưa trả lời, tối đa hai lần. Khách chỉ cảm ơn, nhắn ok thì không nhắc. | Madeleine: không để mất, không để sót tin khách
+Mới: Chuông khách nhắn nhắc lại 30 phút một lần, từ 7 giờ tới 22 giờ, tới khi có người trả lời. | Madeleine: không để mất, không để sót tin khách
+Sửa: Facebook, Zalo tự bật thẻ xin địa chỉ hay câu chào thì khách vẫn nằm ở Chưa trả lời, chuông vẫn nhắc. Trước đây khách biến mất khỏi danh sách chờ. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+Việc Sales / Quầy: Mở Madeleine, xem lọc Chưa trả lời và Hết giờ nhắn: có khách mấy ngày qua bị ẩn nay hiện lại. Hết giờ nhắn thì gọi điện. | Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+
+## v1374
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Việc cần làm của giám đốc chỉ còn phiếu chờ giám đốc bấm. Duyệt xong phiếu chuyển sang Việc cần làm của Kế toán. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Trên điện thoại, hàng chip lọc không còn nút mũi tên che chip. Vuốt ngang để xem chip phía sau. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
+## v1373
+- Đơn hàng: lịch sử phân công của vận đơn
+Mới: Chi tiết vận đơn và đơn mã VGB có dòng Lịch sử phân công: ai gắn người giao, xe, điểm lấy, lúc nào. Đơn bị sửa làm thẻ đổi theo thì ghi tên người sửa đơn. | Đơn hàng: lịch sử phân công của vận đơn
+
+## v1372
+- Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Mới: Chấm Ra ca xong, màn Tính tiền tự đăng xuất trong khoảng nửa phút. Thu ngân ca sau đăng nhập tài khoản của mình, giỏ đang làm dở còn nguyên. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Sửa: Chỉ thu ngân và quản lý cửa hàng tính tiền được ở quầy. Sales chỉ vào điểm bán online. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Sửa: Máy tính tiền màn gần vuông hay màn thấp: hàng thẻ phía trên thu gọn, thấy nhiều món và nhiều dòng hoá đơn hơn. | Màn Tính tiền trên máy tính, iPad để ngang
+Việc Sales / Quầy: Đổi ca thì người về chấm Ra ca, người vào đăng nhập bằng tài khoản của mình trên máy quầy. Không dùng chung tài khoản. | Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+
+## v1371
+- Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+- Ghi cuốc xe đặt trên app của hãng
+Mới: Dán link Be là tự có mã cuốc, cước, số tiền được giảm và nơi giao, không cần gõ hay chụp màn hình. Khách thấy xe Be trên bản đồ ngay trong trang đơn. | Ghi cuốc xe đặt trên app của hãng
+Mới: Gọi xe GreenSM từ đơn hoặc dán link Be thì đơn hiện tên, biển số và nút gọi điện cho tài xế. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Sửa: GreenSM báo giao xong thì đơn tự sang Đã giao. Trước đây đơn đứng ở Đang giao dù khách đã nhận bánh. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Việc Sales / Quầy: Cần gặp tài xế GreenSM thì mở đơn, bấm Gọi tài xế. Xe gọi từ đơn không cần bấm Đã giao; xe đặt trên app của hãng thì thấy khung vàng Hãng báo đã giao là kiểm rồi bấm. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+
+## v1370
+- Khách chuyển khoản ngay tại bàn, bill tự chốt
+- Nhận đơn khách gọi món tại bàn qua QR
+- Trang khách quét QR trên bàn để chọn món
+Mới: Khách quét QR bấm Tính tiền là tự xem hoá đơn và trả ngay trên điện thoại, dùng luôn điểm và voucher. Gọi nhân viên là nút phụ. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Mới: Khách tự nhập mã số thuế và email tại bàn, hệ thống tra tên công ty rồi ghi vào bill. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Sửa: Chỗ báo bàn cần trợ giúp vẽ lại: mỗi việc một chip màu riêng, một bàn một thẻ, không còn tô đỏ cả thẻ. | Nhận đơn khách gọi món tại bàn qua QR
+Việc Sales / Quầy: Khách hỏi tính tiền thì chỉ khách bấm Tính tiền trên trang quét QR. Khách muốn trả tiền mặt hoặc thẻ mới mang bill, máy thẻ ra bàn. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+
+## v1369
+- Màn hình khách ở quầy: bill, mã QR và quảng cáo
+- Đặt hình quảng cáo trên màn hình quầy
+Mới: Màn hình phụ ở quầy hiện bill một bên, một bên chạy hộp bánh mùa, món mới, ưu đãi. Quầy trống khách thì quảng cáo chạy cả màn. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Sửa: Khách ăn tại bàn ra quầy trả tiền: mở hoá đơn của bàn là màn khách hiện bill, chọn Chuyển khoản là hiện mã QR. Trước đây màn khách trống. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Mới: Marketing thêm được hình tự thiết kế cho màn hình quầy ở thẻ Banner. | Đặt hình quảng cáo trên màn hình quầy
+Việc Sales / Quầy: Mở màn hình khách một lần bằng nút Mở ở màn Tính tiền. Những hôm sau, cú chạm đầu tiên tự mở lại. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Việc Marketing: Muốn chạy hình riêng thì vào thẻ Banner, chọn chỗ đặt Màn hình quầy, tải ảnh vuông. | Đặt hình quảng cáo trên màn hình quầy
+
+## v1368
+- Đếm bánh mùa cuối ngày
+Sửa: Sales lưu số đếm bánh mùa là vào số ngay, kể cả khi lệch. Bỏ nút Nhận số đếm này, không ai phải duyệt. | Đếm bánh mùa cuối ngày
+Mới: Số đếm lệch hẳn so với hệ thống thì hỏi lại người đếm một câu trước khi lưu. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh, lưu là xong. Hỏi lại thì nhìn tủ lần nữa rồi bấm OK, hoặc bấm Huỷ và gõ số đúng. | Đếm bánh mùa cuối ngày
+
+## v1367
+- Gợi ý bài từ câu khách hỏi trong chat
+Mới: Mục Ý tưởng có thêm khối Khách đang hỏi trong chat: món nhiều khách hỏi mà ít người mua, câu hỏi lặp lại, kèm cách làm bài. | Gợi ý bài từ câu khách hỏi trong chat
+Việc Marketing: Mở Kế hoạch marketing, mục Ý tưởng, xem khối Khách đang hỏi trong chat rồi bấm Viết bài ở ý muốn làm. | Gợi ý bài từ câu khách hỏi trong chat
+
+## v1366
+- Màn Tính tiền trên máy tính, iPad để ngang
+Mới: Cột hoá đơn ở màn Tính tiền có nút Mở rộng màn: cột rộng hơn nửa màn, chữ và nút to hơn. Bấm Thu nhỏ màn để về cỡ cũ. | Màn Tính tiền trên máy tính, iPad để ngang
+Sửa: Bảng chọn món ở quầy bỏ bánh sỉ, không bày vé lớp học, món chưa có giá; nhóm bán chạy đứng trước. | Màn Tính tiền trên máy tính, iPad để ngang
+Việc Sales / Quầy: Cột hoá đơn nhỏ thì bấm Mở rộng màn. Không thấy món thì gõ tên vào ô tìm. | Màn Tính tiền trên máy tính, iPad để ngang
+
+## v1365
+- Lên đơn có combo ở thẻ Tạo đơn
+- Bán theo set: mở mã một cái rồi khai combo
+Mới: Thẻ Tạo đơn, Sửa đơn thêm được combo: chọn vị theo ý khách, đơn tự ra đúng bánh và đúng giá combo. | Lên đơn có combo ở thẻ Tạo đơn
+Sửa: Bảng chọn món của combo có ảnh bánh ở thẻ Tạo đơn, chữ to hơn. | Lên đơn có combo ở thẻ Tạo đơn
+Việc Sales / Quầy: Khách đặt combo thì bấm Thêm món, combo, chọn combo và vị. Đừng tự gõ tiền giảm. | Lên đơn có combo ở thẻ Tạo đơn
+
+## v1364
+- Ghi cuốc xe đặt trên app của hãng
+Mới: Dán nhầm link chuyến xe của khách khác, máy báo đỏ xe giao cho ai và có nút chuyển sang đúng đơn. Link máy chưa đọc được thì hỏi lại tên khách trước khi lưu. | Ghi cuốc xe đặt trên app của hãng
+Sửa: Dán link GreenSM chép thẳng từ app (có đoạn vnm-vi) là đọc được mã cuốc, cước và điểm giao. | Ghi cuốc xe đặt trên app của hãng
+Việc Sales / Quầy: Dán link xe mà thấy khung đỏ Nhầm khách thì bấm Chuyển sang đơn đúng, không cần dán lại. Link Be, Grab thì đọc tên khách máy hỏi rồi mới bấm Đúng, lưu. | Ghi cuốc xe đặt trên app của hãng
+
+## v1363
+- Đăng ký ca
+Mới: Một ngày đăng ký được nhiều ca, kể cả ca trùng giờ như ca sáng và ca chiều, để người phụ trách chọn một. | Đăng ký ca
+Việc Sales / Quầy: Người phụ trách mở Xếp lịch, chỗ có dòng Chọn một ca thì bấm Nhận ca cần người; ca kia tự hết chờ. | Đăng ký ca
+
+## v1362
+- Bán theo set: mở mã một cái rồi khai combo
+- Đề xuất món mới và Kế toán tạo mã
+Mới: Không mở được mã kiểu "set 10 cái", "hộp 6 cái" ở mọi chỗ tạo mã. Câu báo chỉ mã một cái đang có và cách khai combo. | Bán theo set: mở mã một cái rồi khai combo
+Mới: Combo cần mã để bán trên web, trang quét QR thì chọn Cấp mã mới khi lưu ngay trong combo. | Bán theo set: mở mã một cái rồi khai combo
+Sửa: Chọn Mã hàng combo trong màn Khuyến mãi - combo lưu đúng mã đã chọn. | Bán theo set: mở mã một cái rồi khai combo
+Việc Bếp / Kho: Đề xuất món bán theo set thì đề xuất mã cho một cái. Hộp bánh theo mùa vẫn đề xuất như cũ. | Đề xuất món mới và Kế toán tạo mã
+Việc Sales / Quầy: Muốn bán nhiều cái với giá rẻ hơn thì quản lý mở Khuyến mãi - combo, chọn mã một cái và ghi số lượng. | Bán theo set: mở mã một cái rồi khai combo
+
+## v1361
+- Việc của Kế toán hiện trong Việc cần làm
+Mới: Việc cần làm của Kế toán có thêm sao kê, hoá đơn mua, đơn bán, khoản 242, bút toán tháng đang chờ. Bấm dòng mở đúng chỗ, làm xong thì dòng tự mất. | Việc của Kế toán hiện trong Việc cần làm
+Việc Kế toán / Thu mua: Mỗi sáng mở Việc cần làm, làm lần lượt từ trên xuống. Khoản chi không còn nhãn trễ hẹn, trả khoản nào trước do Kế toán sắp xếp. | Việc của Kế toán hiện trong Việc cần làm
+
+## v1360
+- Ghi cuốc xe đặt trên app của hãng
+- Gọi xe GreenSM hoặc Ahamove cho vận đơn
+- Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
+Mới: Đặt Be, Grab, Green trên app của hãng rồi chụp màn hình: hệ thống đọc mã cuốc, mã giảm giá, cước, tự chia cho từng đơn khi cuốc có nhiều điểm. | Ghi cuốc xe đặt trên app của hãng
+Mới: Dán link chia sẻ chuyến xe vào đơn, trang đơn của khách hiện nút Theo dõi tài xế cả với Be, Grab. | Ghi cuốc xe đặt trên app của hãng
+Mới: Dán link chuyến GreenSM là tự có mã cuốc, cước và các đơn đi chung, không cần chụp màn hình. Khách thấy xe GreenSM trên bản đồ ngay trong trang đơn. | Ghi cuốc xe đặt trên app của hãng
+Mới: Chọn Grab, Lalamove thì có nút mở thẳng trang đặt xe của hãng, đặt xong quay lại dán link bằng một nút. | Ghi cuốc xe đặt trên app của hãng
+Sửa: Màn Gọi xe hết bị cắt chữ, chọn được lấy hàng tại 307/1, 9TCV hay NVHTN. | Gọi xe GreenSM hoặc Ahamove cho vận đơn
+Việc Sales / Quầy: Đặt xe trên app của hãng xong thì bấm Ghi cuốc xe, dán link chia sẻ chuyến, đưa ảnh chụp màn hình vào, xem lại rồi bấm Lưu cuốc xe. Cuốc nhiều đơn chỉ ghi một lần. | Ghi cuốc xe đặt trên app của hãng
+Việc Kế toán / Thu mua: Mở Đối soát nhà cung cấp, xem ghi chú cạnh từng chuyến: chở đơn nào, lệch cước bao nhiêu. | Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
+
+## v1359
+- Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+Mới: Madeleine có Tìm trong cuộc chat: gõ chữ cần tìm, bấm kết quả là tới đúng tin đó, không phải đọc lại cả cuộc chat. | Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+Sửa: Ô tìm của Madeleine gõ được mã đơn, và tìm trong mọi ngày. Trước đây chỉ tìm tên, số điện thoại trong khoảng ngày đang chọn. | Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+Việc Sales / Quầy: Cần xem lại khách đã nhắn gì thì mở cuộc chat, bấm dấu ba chấm, chọn Tìm trong cuộc chat. Có mã đơn thì gõ mã vào ô tìm ở danh sách. | Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
+
+## v1358
+- Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+
+## v1357
+- Đơn hàng: lịch sử thanh toán của đơn
+- Đơn hàng: khách đổi cửa hàng lấy bánh
+Mới: Mở đơn mã VGB ở màn Đơn hàng, mục Thanh toán có Lịch sử thanh toán: từng khoản khách trả kèm ngày giờ, cách trả. | Đơn hàng: lịch sử thanh toán của đơn
+Mới: Phân công khác nơi khách hẹn lấy thì hệ thống hỏi lại một lần, đơn và phân công lệch nhau thì thẻ đơn có dòng đỏ. | Đơn hàng: khách đổi cửa hàng lấy bánh
+Sửa: Khách đặt web đổi cửa hàng lấy bánh thì thẻ đơn, bảng phân công và biên nhận của khách ghi cửa hàng mới. Trước đây vẫn ghi cửa hàng lúc đặt. | Đơn hàng: khách đổi cửa hàng lấy bánh
+Việc Sales / Quầy: Thấy dòng đỏ Đơn ghi lấy tại nơi này, đang phân công ở nơi khác thì gọi khách hỏi lại, rồi bấm Phân công giao hàng chọn đúng điểm. | Đơn hàng: khách đổi cửa hàng lấy bánh
+
+## v1356
+- Máy tự nối phiếu nhập với hoá đơn mua
+- Hàng về chưa có hoá đơn: xem ở đâu
+Mới: Hoá đơn mua vừa về hoặc Kho vừa ghi sổ phiếu nhập thì hệ thống nối ngay nếu khớp đủ số lượng và tiền, không chờ nhịp mỗi giờ. Kế toán vẫn là người ghi sổ. | Máy tự nối phiếu nhập với hoá đơn mua
+Mới: Gắn mã hàng một lần, hoá đơn khác có cùng tên hàng được điền mã theo nếu khớp phiếu nhập của đúng món đó. Không khớp thì để trống cho Thu mua chọn. | Máy tự nối phiếu nhập với hoá đơn mua
+Sửa: Hệ thống chỉ nhớ món cho một tên hàng khi có người chọn. Ghi nhớ sai đã xoá thì không tự quay lại. | Máy tự nối phiếu nhập với hoá đơn mua
+Sửa: Phiếu nhập cách hoá đơn quá 30 ngày chỉ được gợi ý, không tự nối. | Máy tự nối phiếu nhập với hoá đơn mua
+Sửa: Tắt tin Zalo phiếu nhập quá 3 ngày chưa có hoá đơn. Phiếu đủ hoá đơn mà giá rẻ hơn không còn bị đếm là thiếu. | Hàng về chưa có hoá đơn: xem ở đâu
+Việc Kế toán / Thu mua: Mở Đối chiếu mua, nhóm Chờ ghi sổ là các tờ hệ thống đã nối. Kế toán kiểm rồi ghi sổ. Tờ còn lại xem phiếu đã tích sẵn, đúng thì bấm nối. | Máy tự nối phiếu nhập với hoá đơn mua
+
+## v1355
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Sửa: Bếp quét giấy thành tệp PDF gửi nhóm Zalo thì hệ thống cũng đọc được, không chỉ ảnh chụp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Sửa: Bếp ghi món khác danh sách, hoặc ghi phiếu cân mẻ thành phẩm, vẫn được tính vào số món phải ghi trong ngày. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+Việc Bếp / Kho: Hôm nay làm món nào thì ghi giấy món đó, chụp hoặc quét PDF gửi nhóm Zalo của bếp. | Giấy bếp hôm nay: món nào phải ghi, món nào không
+
+## v1354
+- Món mới tự lên web đúng ngày mở bán
+- Món mới chưa có công thức thì chưa Ra ca
+- Đề xuất món mới và Kế toán tạo mã
+- Kế toán duyệt đề xuất món mới
+- Việc mở bán món mới: từng bước và phiếu phải mở
+- Món mới: thẻ món, ba câu hỏi và việc mở bán
+- Pâtisserie University: học 3 câu mỗi ca
+- Soạn thông báo, giao việc và nhắc người chưa làm
+- Bảng thông báo ở phân hệ Nhân sự
+Mới: Món mới có mã là tự lên Bảng thông báo của cả công ty, kèm hình, giá, thành phần. Mỗi người trả lời ba câu hỏi nhanh để thuộc món. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Mới: Hệ thống chia việc mở bán cho từng bộ phận theo ngày mở bán, bấm nút là mở đúng phiếu điền sẵn, tự đánh dấu việc đã xong. | Việc mở bán món mới: từng bước và phiếu phải mở
+Mới: Món mới đủ ảnh, giá, mô tả, dị ứng, hạn dùng, bảo quản thì tự hiện trên web đúng ngày mở bán. | Món mới tự lên web đúng ngày mở bán
+Mới: Món mới tới hạn mà chưa gửi phiếu công thức thì người phụ trách chưa Ra ca được, có công tắc tắt. | Món mới chưa có công thức thì chưa Ra ca
+Mới: Thông báo soạn được chữ màu, hình, nút mở màn, Việc cần làm và Hạn. Người đăng xem ai chưa đọc, chưa xong rồi nhắc riêng. | Soạn thông báo, giao việc và nhắc người chưa làm
+Việc Bếp / Kho: Mở thẻ Món mới, bấm Xác nhận để chốt dị ứng, hạn dùng, bảo quản. Chụp phiếu công thức gửi Kế toán trước hạn. | Món mới chưa có công thức thì chưa Ra ca
+Việc Marketing: Tải ảnh, sửa mô tả món mới ở trình biên tập web, không cần canh ngày để bật. | Món mới tự lên web đúng ngày mở bán
+Việc Kế toán / Thu mua: Duyệt phiếu công thức món mới Bếp gửi từ hôm trước trước khi Ra ca. | Món mới chưa có công thức thì chưa Ra ca
+Việc Sales / Quầy: Mở thẻ Món mới trên Bảng thông báo, trả lời 3 câu hỏi. Nếm thử, mở bán trên GrabFood và ShopeeFood rồi bấm Đã xong. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Việc Bếp / Kho: Mở thẻ Món mới, trả lời 3 câu hỏi. Lập phiếu đề xuất thì chọn thêm Ngày mở bán. Nhập đủ công thức là hệ thống tự đánh dấu. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Việc Marketing: Mở thẻ Món mới, trả lời 3 câu hỏi. Có ảnh, bật bánh trên web, lên bài đăng là hệ thống tự đánh dấu. | Món mới: thẻ món, ba câu hỏi và việc mở bán
+Việc Kế toán / Thu mua: Thu mua mở thẻ Món mới, bấm Lập yêu cầu mua cho hộp, đế còn thiếu, hàng về thì bấm Đã xong. Kế toán duyệt mã như cũ, thẻ tự ghim. | Việc mở bán món mới: từng bước và phiếu phải mở
+Việc Sales / Quầy: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Bếp / Kho: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Marketing: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+Việc Kế toán / Thu mua: Thấy tờ ghim lắc thì bấm đọc. Có Việc cần làm thì làm rồi bấm Đã làm xong, chưa hiểu thì bấm Chưa rõ, hỏi lại. | Bảng thông báo ở phân hệ Nhân sự
+
+## v1353
+- Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+- Tin tự động: Zalo không gửi được thì gửi WhatsApp
+Mới: Khách không dùng Zalo nhận tin mời thêm ngày sinh, nhắc sinh nhật, đặt sớm hộp Tết qua WhatsApp. | Tin tự động: Zalo không gửi được thì gửi WhatsApp
+Mới: Đơn web hẹn tự lấy rồi đổi sang giao tận nơi, khách cũng tự nhận link theo dõi giao hàng. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+Sửa: Đơn nhân viên giao hàng của tiệm đi, ghi chú có giờ hẹn như 16h thì khách nhận tin đang giao lúc 15h, không nhận từ 13h. | Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
+
+## v1352
+- Tệp Excel bảng chấm công theo từng ngày
+Mới: Xuất Excel ở Bảng chấm công ra từng ngày: mỗi nhân viên một dòng, mỗi ngày một cột, tải được khi chưa khoá kỳ. | Tệp Excel bảng chấm công theo từng ngày
+Việc Kế toán / Thu mua: Mở Bảng chấm công, chọn Tháng, bấm Xuất Excel. Sửa giờ các ô đỏ dấu ? trước khi khoá kỳ. | Tệp Excel bảng chấm công theo từng ngày
+
+## v1351
+- Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+- Việc trên hệ thống trước khi Ra ca
+- Công việc: theo dõi, chấm điểm, điểm tháng
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: Việc nào ở Giao việc tự động cũng có ba nút Khoá Ra ca, Chỉ nhắc, Tắt, kể cả việc quản lý tự thêm. Bấm là có tác dụng ngay. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Mới: Có thêm việc Gửi giấy bếp, hệ thống tự biết xong từ ảnh gửi nhóm Zalo bếp. Đang để Tắt. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Việc Kế toán / Thu mua: Muốn thêm việc bắt buộc trước khi về thì bấm + Thêm việc mới, chọn Khoá Ra ca. | Công việc: theo dõi, chấm điểm, điểm tháng
+Mới: Người về sau cùng ở quầy và ở Sales phải đếm hết bánh trong tủ mới Ra ca được. Bấm việc là mở thẳng tấm Đếm bánh. | Việc trên hệ thống trước khi Ra ca
+Sửa: Bấm Chốt ngày khi còn món chưa đếm thì hệ thống báo còn bao nhiêu món. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Trước khi về, đếm hết bánh ở tấm Đếm bánh rồi mới bấm Chốt ngày và Ra ca. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
+## v1350
+- Đơn lên từ Pancake đã chép về ERP
+- Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
+- Lên đơn đặt bánh ngay trong ERP
+Mới: Đơn hàng, danh mục món và ảnh món nằm hẳn trong ERP. Đơn cũ chưa giao tự chép về, giữ nguyên số, sửa, huỷ, gửi mã QR như đơn mới. | Đơn lên từ Pancake đã chép về ERP
+Mới: Món tạo ở Danh mục là lên đơn được ngay, đưa ra web bằng nút Đưa lên web. Không còn nút Sang Pancake. | Đơn lên từ Pancake đã chép về ERP
+Sửa: Ô và màn Đơn hàng đổi tên thành Đơn hàng Madeleine. Bấm vào tin báo đơn web là mở thẳng đúng đơn đó. | Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
+Việc Sales / Quầy: Không lên đơn bên Pancake nữa, bấm + Tạo đơn ở màn Đơn hàng hoặc thẻ Tạo đơn trong Madeleine. Thấy chuông báo đơn vừa lên bên Pancake thì mở đơn kiểm lại. | Đơn lên từ Pancake đã chép về ERP
+Sửa: Đơn bấm Đã giao trễ hơn ngày giao vẫn có hoá đơn nháp, trước đây bị sót. Tin báo và màn hình về đơn không còn ghi Pancake. | Đơn lên từ Pancake đã chép về ERP
+Việc Marketing: Đổi ảnh, mô tả bánh thì sửa ở thẻ Bánh hoặc hồ sơ món trong ERP, web tự theo. | Đơn lên từ Pancake đã chép về ERP
+
+## v1349
+- App ngưng đúng giờ vào ca
+Mới: App ngưng đúng giờ vào ca thì hệ thống tự tính đúng giờ cho người bấm Vào ca trong 10 phút sau khi app chạy lại, không ai phải sửa giờ. | App ngưng đúng giờ vào ca
+Việc Bếp / Kho: Tới ca mà app báo lỗi, không mở được thì đợi rồi mở lại, bấm Vào ca ngay. Màn báo "App ngưng ... không bị trễ" là giờ đã tính đúng. | App ngưng đúng giờ vào ca
+
+## v1348
+- Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
+- Đối soát chi phí quảng cáo Meta và bút toán tháng
+Mới: Tiền ra chưa có chứng từ: máy soạn sẵn phí ngân hàng, khoản trả đúng một hoá đơn mua, và gắn giúp bút toán đã ghi tay. | Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
+Mới: Hết tháng, máy soạn sẵn bút toán nháp chi phí Meta. Phí thẻ Visa MB vào phải trả ngân hàng, không tính chi phí hai lần. | Đối soát chi phí quảng cáo Meta và bút toán tháng
+Sửa: Nhập sao kê: sổ phụ MB không có cột Số dư mà khớp đủ với SePay thì báo đủ dòng và chốt được số dư. | Sổ phụ ngân hàng: xem app thiếu khoản nào, số dư lệch chỗ nào
+Việc Kế toán / Thu mua: Mở Sao kê chưa có chứng từ, bấm Duyệt N khoản máy soạn sẵn. Đầu tháng mở Đối soát chi phí Meta, kiểm nháp tháng trước rồi bấm Ghi sổ bút toán. | Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
+
+## v1346
+- Bán thành phẩm chỉ cân 3 lần
+- In giấy cho bếp
+- In thành bộ theo bánh
+- Giấy bếp hôm nay: món nào phải ghi, món nào không
+Mới: Mỗi bán thành phẩm chỉ cân 3 lần, ở 3 ngày khác nhau. Phiếu ghi sẵn Lần cân 1, 2 hay 3 trên 3. | Bán thành phẩm chỉ cân 3 lần
+Mới: Món đã đủ 3 lần thì hệ thống tự thôi in phiếu cân và thôi đòi giấy. | Bán thành phẩm chỉ cân 3 lần
+Mới: Màn In giấy cho bếp có nút Tiến độ cân 3 lần, xem món nào đủ, món nào còn thiếu, số trung bình một mẻ. | Bán thành phẩm chỉ cân 3 lần
+Việc Bếp / Kho: Cân ngày nào thì ghi đủ ô ★ bằng gram. Bỏ trống ô này thì lần cân không được tính, phải cân lại. Món không còn phiếu nghĩa là đã đủ, cứ làm theo công thức. | Bán thành phẩm chỉ cân 3 lần
+
+## v1345
+- Chấm công: vào ca, ra ca
+- Ghim app ra màn hình chính bị báo điện thoại mới
+- Chấm công bằng 4G cho nhân viên giao hàng
+Sửa: Nhân viên giao hàng Ra ca ở đâu cũng được ghi ngay, không chờ duyệt. Công tính theo giờ của ca, không hỏi tăng ca. | Chấm công bằng 4G cho nhân viên giao hàng
+Sửa: Hệ thống báo thiết bị mới thì bấm Vào ca, Ra ca vẫn giữ giờ. Quản lý duyệt điện thoại xong, lượt đúng Wifi tự được tính, không phải bấm lại. | Chấm công: vào ca, ra ca
+
+## v1344
+- Khai chi phí xăng xe, sửa xe, phí book app
+- Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Mới: Chụp hoá đơn xăng, chụp đồng hồ xe là app tự điền số tiền, số lít, số km. Chọn đúng xe thì khoản chi vào lịch sử của xe. | Khai chi phí xăng xe, sửa xe, phí book app
+Mới: Mỗi xe giao hàng có lịch sử sửa, mức xăng, tiền mỗi km. Máy nhắc riêng người giữ xe khi tới hạn thay nhớt, bảo hiểm. | Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Việc Bếp / Kho: Thêm từng xe ở Thiết bị và bảo trì, nhóm Xe giao hàng, chụp xe, cà vẹt, bảo hiểm, ghi chỗ cất giấy, rồi Bàn giao cho người giữ xe. | Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Việc Kế toán / Thu mua: Khoản có dòng cảnh báo màu nâu thì xem ảnh hoá đơn, ảnh đồng hồ trước khi duyệt. Máy chỉ nhắc, không chặn. | Khai chi phí xăng xe, sửa xe, phí book app
+
+## v1343
+- Món thử của R&D: ghi giấy rồi chụp
+- Xem các lần thử món và xuất kho hàng dùng thử
+- In giấy cho bếp
+Mới: Phân hệ R&D: bếp ghi tờ thử món rồi chụp gửi nhóm Zalo, hệ thống lưu từng lần thử và soạn sẵn phiếu xuất kho. | Món thử của R&D: ghi giấy rồi chụp
+Việc Bếp / Kho: Thử món thì in Tờ thử món, ghi số ở cột Cân thật, đánh dấu Lấy ở, chụp gửi nhóm Zalo. | Món thử của R&D: ghi giấy rồi chụp
+Việc Bếp / Kho: Quản lý kho mở R&D, Hàng dùng thử, so với hàng đã lấy rồi bấm Ghi sổ. | Xem các lần thử món và xuất kho hàng dùng thử
+Việc Bếp / Kho: Giấy bếp in mới có chữ chìm lớn dưới nền để xếp nhanh từng loại. | In giấy cho bếp
+
+## v1342
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Khách xin đổi thì ô đơn nhấp nháy đỏ, nhãn ghi rõ đổi giờ giao hay địa chỉ. Trang khách có ô riêng cho giờ và địa chỉ. Đầu màn Đơn hàng bấm Xem là lọc các đơn đó. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Thấy ô đơn nhấp nháy thì mở đơn, sửa giờ hoặc địa chỉ, gọi hay nhắn khách rồi bấm Đã báo lại khách (trước là Đã sắp xếp). | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1341
+- Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
+Mới: Trang bánh theo mùa mà Google dẫn khách tới có đủ bộ ảnh vuốt được, thẻ vị có hình, lịch nhận và mức miễn phí giao, giống trang đặt bánh. | Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
+Việc Marketing: Sửa ảnh, mô tả, thẻ vị ở Biên tập web, mục Bánh, một lần là đổi cả trang đặt bánh và trang từng bánh. | Trang từng bánh trên Google đủ ảnh, vị, ngày nhận
+
+## v1340
+- Không đổi thao tác: mở trang web, màn Công nợ phải thu nhẹ máy hơn; màn Đơn hàng để không thì ba phút mới đọc lại một lần. Để không chạm trần giờ máy mỗi ngày của Frappe Cloud.
+
+## v1339
+- Tin Zalo Bánh có sẵn hôm nay
+Sửa: Ảnh trong tin Bánh có sẵn hôm nay hiện đủ. Trước đây nhiều bánh đã có ảnh mà tin vẫn ghi Chưa có ảnh. | Tin Zalo Bánh có sẵn hôm nay
+
+## v1338
+- Không đổi thao tác: link app, link ERP từng gửi trên Zalo đổi sang hình xem trước mới; màn quay ra khách, Biên tập website có hình khi dán link.
+
+## v1337
+- Không đổi thao tác: thư gửi khách, tin tuyển dụng và thông tin gửi Google lấy số hotline từ thẻ Liên hệ của Biên tập web, không ghi cứng số cũ nữa.
+
+## v1336
+- Không đổi thao tác: ảnh món trên trang khách quét QR trên bàn tải bản nhẹ, hệ thống tự làm từ ảnh gốc, hiện nhanh hơn trên điện thoại.
+
+## v1335
+- Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+- Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+Sửa: Câu gợi ý trong Madeleine ngắn như Sales nhắn, không còn câu "em kiểm rồi báo lại"; câu cũ của tin đã trả lời tự ẩn. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Việc Sales / Quầy: Đọc câu Gợi ý trả lời dưới tin khách, đúng thì bấm Gửi, cần thêm thì bấm Sửa. Thấy "Cần tra" thì xem điều đó rồi trả lời khách. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+
+## v1334
+- Duyệt menu bánh đặt trước của tháng
+
+## v1333
+- Nhập tệp sao kê ngân hàng
+Sửa: Nhập sao kê chỉ còn tài khoản của công ty và tài khoản tạm ứng, không lẫn tài khoản nhà cung cấp, không chọn sẵn tài khoản nào. | Nhập tệp sao kê ngân hàng
+
+## v1332
+- Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+- Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
+Mới: Tự thêm, sửa, tắt lỗi trong phiếu phạt ở Cài đặt nhân sự, lưu xong là áp dụng ngay. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Sửa: Hệ thống chỉ gợi ý lập phiếu khi đi muộn trên 5 phút. Số phút đổi được trong Cài đặt nhân sự. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+Việc Kế toán: Mở Cài đặt nhân sự, nhóm Phiếu phạt, xem lại danh sách lỗi cho đúng nội quy. | Cài đặt phiếu phạt: thêm, sửa, tắt lỗi và mức gợi ý
+
+## v1331
+- Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Sửa: Hoá đơn đã huỷ không còn tự lập lại sau 30 phút. Phiếu thu nháp của đơn đặt trước đã huỷ không còn tính là tiền đã nhận. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Sales / Quầy: Huỷ một lần là đủ, không phải huỷ lại. Huỷ nhầm thì báo kế toán. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Kế toán / Thu mua: Doanh số, mở đơn đã huỷ nhầm, bấm Gỡ dấu huỷ. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+Việc Kế toán / Thu mua: Phiếu thu đơn đặt trước đã ghi sổ mà huỷ thì hệ thống không tự lập lại. Cần lập lại: mở phiếu trên máy tính, bấm Amend. | Huỷ đơn chưa ghi sổ bên Doanh thu Sales, kể cả khi khách đã chuyển tiền
+
+## v1330
+- Phòng Sales trên Hôm nay của giám đốc
+Sửa: Việc Sales để quá giờ nay chuyển đúng quản lý phòng Sales theo Nhân sự, không vào người bộ phận khác có vai quản lý Sales trên app. | Phòng Sales trên Hôm nay của giám đốc
+
+## v1329
+- Tạo chữ ký của bạn để in trên phiếu
+- Giấy tờ A4: bản để in và bản để gửi
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Ký trên màn hình hoặc chụp chữ ký một lần, app tự đặt chữ ký vào phiếu bạn lập và duyệt. | Tạo chữ ký của bạn để in trên phiếu
+Sửa: Mọi giấy tờ A4 theo một mẫu mới, bản gửi có khối xanh, bản in nền trắng. | Giấy tờ A4: bản để in và bản để gửi
+Sửa: Phiếu trả trước in ra Giấy đề nghị thanh toán cùng mẫu với mọi hồ sơ thanh toán khác, không còn mẫu Chứng từ thanh toán riêng. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Việc Kế toán: Vào Cài đặt, Tài khoản, tạo chữ ký của bạn. | Tạo chữ ký của bạn để in trên phiếu
+Việc Sales / Quầy: Xem trước một báo giá và một hợp đồng trước khi gửi khách. | Giấy tờ A4: bản để in và bản để gửi
+Việc Kế toán / Thu mua: Mở một đơn mua, xem lại địa chỉ giao trên bản in. | Giấy tờ A4: bản để in và bản để gửi
+Việc Bếp / Kho: Quản lý vào Cài đặt, Tài khoản, tạo chữ ký của bạn. | Tạo chữ ký của bạn để in trên phiếu
+Việc Kế toán: Mở phiếu trả trước, bấm Xem tờ đề nghị để in. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+
+## v1328
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Tên hoặc cỡ viết trên Sổ lệnh khác với mã bánh hệ thống nhận ra thì món hiện chữ cam, không tích sẵn. | Số từ giấy bếp: món hiện chữ cam
+
+## v1327
+- Không đổi thao tác: bộ lọc Ca làm ở Bảng chấm công hiện đủ tên ca trong danh sách chọn, chip giữ phần phân biệt; trước đây tên dài bị cắt chỉ còn mẩu giờ.
+
+## v1326
+- Không đổi thao tác: đơn chưa xác nhận mà Sales đổi số điện thoại sang khách khác thì phiếu đặt trong ERP tự nhận khách mới, trước đây bị kẹt ở nội dung cũ.
+
+## v1325
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Mới: Rà hồ sơ chờ duyệt ghi rõ "Thu mua đã duyệt lệch giá" kèm ngày khi chỗ lệch với phiếu nhập đã được duyệt lúc nối phiếu. Hồ sơ vẫn ở nhóm Cần xem. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+
+## v1324
+- Tin Zalo của giám đốc: máy tự trả lời nhân viên
+
+## v1323
+- Chụp đơn app, bill thẻ: hệ thống tự điền
+Mới: Màn Tính tiền có nút Chụp đơn app: chụp đơn Grab, ShopeeFood là hệ thống điền nguồn, mã đơn, từng món. Xem lại rồi lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+Mới: Trả bằng thẻ thì bấm Chụp bill thẻ, hệ thống điền mã và so số tiền trên bill với số phải thu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+Sửa: Quầy không còn hiện Thẻ - Payoo đã tắt, Sales vẫn dùng. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Bill Tại chỗ gõ mã GrabFood thì nút Đổi sang đổi luôn cả nguồn đơn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Đơn Tại chỗ, Mang về không còn nút GrabFood, BeFood, ShopeeFood, GreenSM ở phần cách trả. Đơn app thì chọn Nguồn đơn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Sửa: Đang lưu mà hoá đơn đổi nguồn, cách trả hay món thì hệ thống dừng lại để kiểm, không lưu khác với hộp xác nhận. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Việc Sales / Quầy: Đơn app từ 2 món trở lên và bill cà thẻ thì bấm Chụp thay vì gõ. Điền xong so lại từng món, mã với đơn rồi mới lưu. | Chụp đơn app, bill thẻ: hệ thống tự điền
+
+## v1322
+- Bánh nổi bật và bánh theo mùa lên Google
+Sửa: Hệ thống gửi Google đủ bộ ảnh của từng bánh (tối đa 5 ảnh), trước đây chỉ gửi một ảnh. | Bánh nổi bật và bánh theo mùa lên Google
+Việc Marketing: Thẻ Bánh nào chưa đủ 5 ảnh nét thì thêm ảnh ở Biên tập web. | Bánh nổi bật và bánh theo mùa lên Google
+
+## v1321
+- Trang khách quét QR trên bàn để chọn món
+Mới: Khách gọi món tại bàn chạm chọn ghi chú (Ít cà phê, Đậm trà, Đường riêng, Mang đi, Xin nước lọc), không phải gõ. Món nước trong khối gợi ý cũng cho chọn đá, đường. | Trang khách quét QR trên bàn để chọn món
+Việc Sales / Quầy: Đọc ghi chú của từng ly trên phiếu làm món, cùng dòng với mức đá, mức đường, ví dụ Ít cà phê, Đường riêng. | Trang khách quét QR trên bàn để chọn món
+
+## v1320
+- Trang khách quét QR trên bàn để chọn món
+Mới: Khách quét QR trên bàn thấy dòng wifi, chạm một cái là chép sẵn mật khẩu. Máy Android mở thẳng trang Wifi. | Trang khách quét QR trên bàn để chọn món
+Việc Sales / Quầy: Nhập tên và mật khẩu wifi của từng điểm bán ở màn Mẫu in ấn. Chưa nhập thì khách chưa thấy dòng wifi. | Trang khách quét QR trên bàn để chọn món
+
+## v1319
+- Hướng dẫn máy có hình từng bước
+Mới: Cân, tủ đông, tủ mát, lò, máy trộn bột, máy cán bột có bài hướng dẫn từng bước kèm hình. Người nhận xem ngay lúc Nhận tài sản. | Hướng dẫn máy có hình từng bước
+Việc Bếp / Kho: Mở máy, xem khung Hướng dẫn máy. Chỗ khó lau thì chụp ảnh thật thay hình vẽ; máy nào chưa có bài cách dùng thì bấm Sửa hướng dẫn, Thêm bài mới. | Hướng dẫn máy có hình từng bước
+
+## v1318
+- Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Sửa: Bàn giao thiết bị chọn được người nhận. Trước đây danh sách người nhận trống nên không lập được phiếu. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+Việc Bếp / Kho: Giao máy, cân, laptop cho ai thì mở máy, bấm Bàn giao, chọn người nhận. Người nhận mở Việc cần làm, bấm Nhận tài sản. | Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+
+## v1317
+- Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Mới: Gõ mã của cách trả khác, tiền đã về mà chọn cách khác, đơn app lưu lần hai, khách đang có bill tạm tính: hệ thống nhắc, có nút đổi giúp, không chặn. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Mới: Màn Tính tiền không chọn sẵn Tiền mặt, Nhập đơn tay không chọn sẵn GrabFood. Chưa chọn mà bấm lưu thì hệ thống hỏi. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+Việc Sales / Quầy: Mỗi bill bấm đúng cách khách trả. Thấy hộp Có chọn nhầm không, Có lưu trùng không thì đọc câu nhắc rồi bấm Đổi sang, đừng bấm Không nhầm theo thói quen. | Hệ thống nhắc khi chọn nhầm cách trả hoặc nguồn đơn
+
+## v1316
+- Chụp khay bánh, hệ thống điền số đếm
+Mới: Đếm bánh cuối ngày bằng ảnh: chụp từng khay, hệ thống nhận ra món và điền số, người đếm xem lại rồi lưu. | Chụp khay bánh, hệ thống điền số đếm
+Việc Sales / Quầy: Mở Đếm bánh, bấm Chụp khay bánh, chụp thẳng từ trên xuống, mỗi khay một ảnh. So lại từng số rồi bấm Lưu. | Chụp khay bánh, hệ thống điền số đếm
+
+## v1314
+- Nhận brief, nộp bản thiết kế
+- Nhận brief quay video, ghi góc quay
+- Góp ý và duyệt bản thiết kế
+Sửa: Brief đã duyệt không còn khoá: người làm nộp thêm ảnh gốc, video gốc để đăng ngay trong brief, bản đã duyệt giữ nguyên. | Nhận brief, nộp bản thiết kế
+Mới: Tạo bài đăng tự lấy ảnh gốc nếu brief đã có. | Góp ý và duyệt bản thiết kế
+Việc Marketing: Duyệt mẫu xong, Designer mở lại đúng brief, bấm Chọn tệp ở khung Ảnh gốc để đăng, không gửi ảnh gốc qua Zalo. | Nhận brief, nộp bản thiết kế
+
+## v1313
+- Đổi cách trả của đơn đã lên
+Mới: Lên nhầm cách trả thì mở đơn, khối Thanh toán, bấm Đổi. Không phải huỷ đơn lên lại, link gửi khách giữ nguyên. | Đổi cách trả của đơn đã lên
+Việc Sales / Quầy: Khách đổi ý cách trả thì đổi trên đơn, không huỷ đơn. | Đổi cách trả của đơn đã lên
+
+## v1312
+- Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+- Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+- Tạo vận đơn và giao bánh cho khách
+Mới: Đơn không giao được thì Sales trong ca nhận chuông, bấm Hẹn giao lại là đơn sang ngày mới. Nhân viên giao hàng thấy số phải thu chưa đúng thì bấm Nhờ Sales kiểm lại tiền. | Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+Mới: Trước khi tạo đơn, bảng nhắc thêm năm chỗ hay nhầm: quà chưa có người nhận, quà mà thu tiền khi giao, phí giao 0, khác ngày khách nhắn, khách nhiều công ty. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
+Việc Sales / Quầy: Nhận chuông "không giao được" thì gọi khách rồi bấm Hẹn giao lại, không lên đơn mới. | Đơn không giao được, hẹn giao lại; nhờ Sales kiểm lại tiền
+
+## v1311
+- Kho story: tìm story đã đăng và Dùng lại
+- Ghi món và hạn dùng cho story
+- Đăng tay story để gắn sticker
+- Soạn và duyệt bài đăng mạng xã hội
+Mới: Story đã đăng nằm lại trong app, lọc theo món và hạn dùng, bấm Dùng lại là có bản nháp mới. | Kho story: tìm story đã đăng và Dùng lại
+Mới: Story cần sticker link, nhạc thì bật Đăng tay; tới giờ có tin nhắc mở thẳng story, link chép sẵn. | Đăng tay story để gắn sticker
+Việc Marketing: Từ nay đăng story qua màn Bài đăng để hình nằm lại. Mỗi story chạm Món và Hạn dùng lại một lần. | Ghi món và hạn dùng cho story
+
+## v1310
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+- Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+- Tin Zalo của giám đốc: máy tự trả lời nhân viên
+Sửa: Khối Anh cần quyết chỉ còn việc tới lượt giám đốc bấm, hồ sơ duyệt được gom một dòng, mỗi việc và mỗi con số vàng, đỏ của bộ phận kèm câu Nên làm. | Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Bỏ danh sách tin Zalo chờ duyệt và chuông gọi vào duyệt khỏi màn Hôm nay của giám đốc. Máy vẫn đọc tin, tự trả lời chat nhân viên đã chọn. | Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
+Sửa: Máy tự trả lời nhân viên từ 7 giờ tới 19 giờ, chat chưa chọn thì không đưa AI đọc. | Tin Zalo của giám đốc: máy tự trả lời nhân viên
+
+## v1309
+- Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ: tên trên hoá đơn khác tên quán
+- Khách sỉ không dùng điểm, hạng, quà của khách lẻ
+Mới: Hoá đơn khách trả ngay một phần, còn lại công nợ, giờ gom được vào phiếu yêu cầu thanh toán; phiếu và QR chỉ đòi phần còn nợ. | Công nợ phải thu: gom hoá đơn và gửi QR đòi tiền khách
+Mới: Giao đơn sỉ không phải chọn kho, mỗi món tự trừ ở kho của nó. Hàng về kho nào thì món chờ ở kho đó tự trừ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Hoá đơn của đơn sỉ tự xuất hoá đơn điện tử lúc 23:00 cùng đơn online, tờ sót thì có cảnh báo. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Khai tên công ty hay hộ kinh doanh đứng tên hoá đơn riêng cho từng quán, tên quán giữ nguyên. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Việc Sales / Quầy: Mở Khách sỉ web, quán nào ghi Chưa khai ở dòng Hoá đơn đứng tên thì bấm vào khai mã số thuế. | Đơn sỉ: tên trên hoá đơn khác tên quán
+Mới: Khách sỉ không tích điểm, không xét hạng, không nhận quà và voucher thành viên. Điểm đã có giữ nguyên trong sổ. Khách sỉ mới mang mã KS. | Khách sỉ không dùng điểm, hạng, quà của khách lẻ
+
+## v1308
+- Hàng bạn đặt đã nhập kho: app báo ngay
+Mới: Kho ghi sổ phiếu nhập thì điện thoại người đặt hàng báo ngay: đủ hay thiếu, số nhận, phần còn thiếu. Chi tiết đơn mua có ảnh phiếu giao từng đợt. | Hàng bạn đặt đã nhập kho: app báo ngay
+Việc Kế toán / Thu mua: Bấm vào thông báo để mở đúng đơn, xem số nhận và ảnh. Muốn điện thoại rung thì bật thông báo của app. | Hàng bạn đặt đã nhập kho: app báo ngay
+Việc Bếp / Kho: Chụp phiếu giao lúc nhận hàng rồi ghi sổ như mọi ngày. Hàng nhập từ đơn mua thì không cần nhắn tay "đã nhận đủ" vào nhóm. | Hàng bạn đặt đã nhập kho: app báo ngay
+
+## v1307
+- Đề xuất món mới và Kế toán tạo mã
+- Kế toán duyệt đề xuất món mới
+Mới: Một đề xuất ghi được nhiều size, mỗi size một giá, duyệt ra mỗi size một mã. Size chọn bằng nút, hệ thống gợi ý nhóm, size, giá và thành phần từ các món tương tự đang bán. | Đề xuất món mới và Kế toán tạo mã
+Việc Bếp / Kho: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
+Việc Marketing: Món có nhiều size thì chạm đủ các size sẽ bán rồi ghi giá từng dòng, không lập nhiều đề xuất. | Đề xuất món mới và Kế toán tạo mã
+Việc Kế toán / Thu mua: Xem giá từng size cạnh giá gợi ý, bấm Duyệt và tạo mã một lần cho mọi size. Phiếu cũ ghi gộp nhiều size thì Trả lại. | Kế toán duyệt đề xuất món mới
+
+## v1306
+- Madeleine: phân biệt khách Vagabond, khách Sonneto
+- Madeleine: trả lời khách Sonneto
+Mới: Mỗi khách trong Madeleine có nhãn dọc cạnh trái ghi Vagabond hoặc Sonneto. Đầu hàng lọc có hai chip kèm số khách, bấm để xem riêng từng hiệu. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+Việc Sales / Quầy: Nhìn nhãn dọc trước khi trả lời. Muốn trả lời riêng khách Sonneto thì bấm chip Sonneto. | Madeleine: phân biệt khách Vagabond, khách Sonneto
+
+## v1305
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+Mới: Bảng chấm công xem được ngày, tuần bất kỳ; lọc theo bộ phận, ca làm, loại nhân viên, từng vấn đề và tìm tên; Xuất Excel theo đúng bộ lọc, có thêm tệp tuần. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
+## v1304
+- Đặt in: hệ thống soát báo giá giúp Thu mua
+- Đổi file, kích thước khi đang xin báo giá in
+- Gửi nhà in và ghi báo giá in
+- Đặt in: duyệt giá, in lại
+- Đặt in: đơn mua, hàng in để tặng
+Mới: Báo giá in chờ duyệt có sẵn điểm bất thường, giá các lần mua trước, mức nên đề nghị và lời nhắn thương lượng để gửi nhà in. | Đặt in: hệ thống soát báo giá giúp Thu mua
+Mới: Mẫu in đã duyệt mà cần đổi file hay kích thước thì bấm Đổi file, kích thước, khỏi tạo lại brief; link đã gửi giữ nguyên, bấm Chia sẻ link để chọn Zalo. | Đổi file, kích thước khi đang xin báo giá in
+Mới: Thu mua duyệt giá in xong thì đơn mua soạn sẵn hiện ngay, xem lại rồi bấm Xác nhận đơn mua là xong. | Đặt in: đơn mua, hàng in để tặng
+Mới: Tờ rơi, decal, thiệp tặng kèm hộp bánh chọn In để tặng: ghi thẳng chi phí 6418, Kho không phải nhập kho. | Đặt in: đơn mua, hàng in để tặng
+Mới: Đơn mua và hoá đơn mua của việc đặt in ghi rõ in cho ai, mục đích gì. | Đặt in: đơn mua, hàng in để tặng
+Việc Kế toán: Đối chiếu hoá đơn nhà in thì đọc khung Đặt in trên cùng để biết in cho tiệm hay cho đơn khách nào. | Đặt in: đơn mua, hàng in để tặng
+Việc Kế toán: Hoá đơn nhà in của đồ tặng kèm hộp bánh: gắn mã In ấn để tặng cho dòng hàng, tài khoản tự về 6418, kiểm rồi ghi sổ. | Đặt in: đơn mua, hàng in để tặng
+Việc Thu mua: Mở báo giá in chờ duyệt, đọc các dòng nhắc, bấm So giá ở đúng mặt hàng đã từng mua nếu mẫu chưa có giá cũ. | Đặt in: hệ thống soát báo giá giúp Thu mua
+
+## v1303
+- Lô chi MB cho phiếu hoàn tiền khách
+Mới: Phiếu hoàn tiền khách đi chung Lô chi MB với hồ sơ nhà cung cấp. Tiền ra thì hệ thống khớp, ghi sổ từng phiếu. | Lô chi MB cho phiếu hoàn tiền khách
+Việc Kế toán: Lập lô chi mới, chọn Loại hồ sơ Hoàn tiền, tích phiếu, rồi duyệt và xuất tệp như lô thường. | Lô chi MB cho phiếu hoàn tiền khách
+
+## v1302
+- Số từ giấy bếp: món hiện chữ cam
+Sửa: Phiếu cân mẻ thành phẩm chỉ ghi vỏ lấy ra nên không còn hiện để cộng vào BTP sẵn. Bếp ghi tên bánh vào cột Mã món thì dòng đó vẫn được đọc. | Số từ giấy bếp: món hiện chữ cam
+
+## v1301
+- Bảng thông báo ở phân hệ Nhân sự
+Sửa: Ghim tin, chọn Một nhân viên nay có đủ tên người đang làm có tài khoản app. | Bảng thông báo ở phân hệ Nhân sự
+Sửa: Nhân viên bếp đang trong ca nhận được lời nhắc giấy còn thiếu trên điện thoại. | Bảng thông báo ở phân hệ Nhân sự
+
+## v1300
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+Sửa: Bảng chấm công lọc được theo chi nhánh ở Hôm nay, Tuần, Tháng; Xuất Excel chỉ gồm ca ở chi nhánh đang chọn. | Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
+## v1299
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Từ 20:00, món chưa đếm ở quầy không hiện số Còn. Đếm món nào hiện món đó. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Sau 20:00 đếm bánh trong tủ, gõ số từng món. Vẫn bán và chốt ngày bình thường. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
+## v1298
+- Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+Mới: Thẻ Thu tại quầy có nút Khách đã lấy trên từng đơn khách tự lấy, bấm xong màn Đơn hàng của Sales thấy ngay. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+Việc Sales / Quầy: Khách tới lấy bánh đặt trước: mở Đơn giao của quầy, thẻ Thu tại quầy, chọn Nhận hôm nay, đối chiếu rồi bấm Khách đã lấy. Không cần sang màn Đơn hàng. | Khách tới quầy lấy bánh: bấm Khách đã lấy ở thẻ Thu tại quầy
+
+## v1297
+- Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Mới: Đơn tặng đánh dấu Hàng tặng ngay lúc lên đơn: chọn loại, lý do, người nhận. Khách không nhận tin đòi tiền, nhân viên giao hàng không thu tiền, hoá đơn tự vào Hàng tặng chờ duyệt. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+Việc Sales / Quầy: Đơn The Vagabond tặng thì bấm Hàng tặng ở mục Thanh toán, không chọn tạm Tiền mặt nữa. | Đơn đặt trước là hàng tặng: đánh dấu lúc tạo đơn
+
+## v1296
+- Màn Tính tiền trên máy tính, iPad để ngang
+- Trang khách quét QR trên bàn để chọn món
+Mới: Màn Tính tiền trên máy tính, iPad để ngang có lưới món ảnh lớn bên trái, hoá đơn và nút Thu tiền luôn nằm bên phải. Điện thoại giữ như cũ. | Màn Tính tiền trên máy tính, iPad để ngang
+Mới: Trang khách quét QR trên bàn dạng thẻ ảnh, có mục Được gọi nhiều, ô tìm món, chọn Đá hoặc Nóng ngay trong món. | Trang khách quét QR trên bàn để chọn món
+Việc Marketing: Món nào chưa có ảnh thì thêm ảnh ở Biên tập menu. Món không có ảnh không vào được mục Được gọi nhiều. | Trang khách quét QR trên bàn để chọn món
+
+## v1295
+- Chấm công: vào ca, ra ca
+- Bạn đồng hành trên màn Chấm công
+Sửa: Mở Chấm công là thấy trọn nút Vào ca, Ra ca, không phải cuộn. Bạn đồng hành, lời chào, giờ ca phát sinh và thẻ nhắc nằm ngay dưới nút. | Chấm công: vào ca, ra ca
+
+## v1294
+- Tạo mã hàng mới ngay trên báo giá
+- Máy mới về: chụp tem, và mua lại đúng máy cũ
+Mới: Báo giá có món chưa có mã thì hệ thống soạn sẵn tên, quy cách, hãng. Thu mua xem rồi bấm Tạo mã này. | Tạo mã hàng mới ngay trên báo giá
+Mới: Nhập kho máy từ 500.000 đồng thì máy tự có trong Thiết bị và bảo trì, kèm mã hàng, đơn mua, bảo hành. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Bếp / Kho: Mở chip Chờ chụp tem, chụp tem và chọn chỗ đặt cho máy mới về. | Máy mới về: chụp tem, và mua lại đúng máy cũ
+Việc Kế toán / Thu mua: Mua máy mới thì soạn đơn từ báo giá, kiểm ô Bảo hành rồi mới lưu. | Tạo mã hàng mới ngay trên báo giá
+
+## v1292
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Sửa: Đơn tặng mà ô người nhận đang để số người đặt, còn số người nhận gõ trong ô địa chỉ, thì vận đơn tự lấy đúng tên, số người nhận. Tin gửi khách không còn gọi khách bằng tên nhóm chat. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+- Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+Sửa: Tạo đơn: dán địa chỉ có kèm tên, số người nhận thì máy tự chuyển sang ô người nhận. Gắn thẻ Quà tặng thì ô người nhận tự mở. | Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+Việc Sales / Quầy: Đơn tặng: xem lại tên, số ở ô người nhận trước khi bấm Tạo đơn. | Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+
+## v1291
+- Giao brief quay video, reel
+- Nhận brief quay video, ghi góc quay
+- Xem, góp ý và duyệt video
+- Góp ý và duyệt bản thiết kế
+Mới: Brief quay video có link tham khảo, nhạc, giọng đọc, nơi quay và từng cảnh. AI soạn sẵn cảnh quay để sửa lại. | Giao brief quay video, reel
+Mới: Người quay ghi góc quay của mình, đánh dấu từng cảnh đã quay, chép lời đọc ngay trong brief. | Nhận brief quay video, ghi góc quay
+Mới: Người quay nộp video tới 50 MB ngay trong brief. Người duyệt xem trên app, dừng ở giây nào góp ý đúng giây đó. | Xem, góp ý và duyệt video
+Mới: Video tự xoá 7 ngày sau khi duyệt để app nhẹ. Người quay giữ bản gốc. | Xem, góp ý và duyệt video
+Việc Marketing: Giao quay video, reel cho The Vagabond và Pastry Monk Ted bằng nút Quay video trong Brief thiết kế, không gửi link lẻ qua Zalo. | Giao brief quay video, reel
+
+## v1290
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Bỏ màn Xuất bán sỉ trong phân hệ Xuất kho vì chưa ai dùng. Giao hàng cho khách sỉ làm ở Đơn sỉ web, link cũ tự mở sang đó. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
+## v1289
+- Tách riêng từng ly, từng cái cùng món
+Mới: Dòng món từ 2 ly trở lên có nút Tách riêng 1 ly để chọn đá, đường, ghi chú riêng cho ly đó. Có ở màn Tính tiền và khi Sửa hoá đơn. | Tách riêng từng ly, từng cái cùng món
+Sửa: Chọn lại món đã có đá, đường hay ghi chú riêng thì thành dòng mới, không còn cộng vào ly trước. | Tách riêng từng ly, từng cái cùng món
+Sửa: Quà trong ví nằm dòng riêng, ghi rõ là quà. Xoá quà hay bỏ mã không làm mất món khách mua cùng loại. | Khách dùng quà trong ví tại quầy và trên đơn đặt
+Việc Sales / Quầy: Khách gọi hai ly cùng món mà dặn khác nhau: bấm Tách riêng 1 ly, chọn cho ly vừa tách. Món trong combo chưa tách được, ghi vào ô ghi chú bill. | Tách riêng từng ly, từng cái cùng món
+
 
 ## v1288
 - Không đổi thao tác: chỉ đổi hình, tiêu đề hiện ra khi dán link app hay link trang khách vào Zalo, Messenger.
@@ -44,11 +644,11 @@ Mới: Nhận đủ tiền thì mã QR tự ẩn. Mã đã nhận tiền mà ho�
 Sửa: Khoản chuyển khoản đã gắn tay cho hoá đơn nào thì chỉ tính cho hoá đơn đó. | Khách sau quét nhầm mã QR của hoá đơn trước
 
 ## v1280
-- Đếm bánh mùa cuối ngày, nhận số lệch
+- Đếm bánh mùa cuối ngày
 - Bánh mùa còn bán: biết nên đăng món nào
 - Phòng Sales trên Hôm nay của giám đốc
-Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày, nhận số lệch
-Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+Sửa: Panettone, khúc cây còn bán sau Noel nay có trong tấm Đếm bánh, khối Bánh mùa của giám đốc và Marketing. Món chưa đếm ghi dấu ?, không ghi không thừa. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Đếm Panettone, khúc cây một lần ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày
 
 ## v1279
 - Đặt thêm hộp, cup bánh mùa: hệ thống tính nên đặt bao nhiêu
@@ -95,8 +695,8 @@ Mới: Hệ thống liệt kê sẵn người đi muộn, về sớm, nghỉ kh�
 Việc Kế toán: Mở Việc cần làm, dòng Phiếu phạt chờ duyệt, đọc sự việc rồi Duyệt hoặc Từ chối. | Phiếu phạt: quản lý ghi lỗi, Kế toán duyệt
 
 ## v1272
-- Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
-Sửa: Thẻ đơn hộp Tết không lặp tên hộp nữa. Nhiều hộp cùng chữ thì hiện một lần, nhãn Áp cho ghi mấy cái. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+- Đơn hàng Madeleine: đọc nhanh bánh, lời chúc trên thẻ đơn
+Sửa: Thẻ đơn hộp Tết không lặp tên hộp nữa. Nhiều hộp cùng chữ thì hiện một lần, nhãn Áp cho ghi mấy cái. | Đơn hàng Madeleine: đọc nhanh bánh, lời chúc trên thẻ đơn
 
 ## v1271
 - Giấy bếp hôm nay: món nào phải ghi, món nào không
@@ -187,9 +787,9 @@ Việc Sales / Quầy: Giao đơn sỉ xong bấm Giao hàng và xuất hoá đ�
 Việc Kế toán / Thu mua: Hoá đơn sỉ còn chờ hàng nằm ở Hoá đơn chưa trừ kho, điểm Sales; nút Trừ bù cả điểm này gồm cả đơn sỉ. | Hoá đơn chưa trừ kho và trừ bù
 
 ## v1254
-- Phân công giao đơn event ở màn Đơn hàng
-Mới: Đơn event, tea break, bánh công ty nằm chung màn Đơn hàng: chip Event, đủ món, còn thu bao nhiêu, bấm Phân công giao hàng như đơn lẻ. | Phân công giao đơn event ở màn Đơn hàng
-Việc Sales / Quầy: Đơn event sắp giao thì mở Đơn hàng, lọc nguồn Event, bấm Phân công giao hàng. | Phân công giao đơn event ở màn Đơn hàng
+- Phân công giao đơn event ở màn Đơn hàng Madeleine
+Mới: Đơn event, tea break, bánh công ty nằm chung màn Đơn hàng: chip Event, đủ món, còn thu bao nhiêu, bấm Phân công giao hàng như đơn lẻ. | Phân công giao đơn event ở màn Đơn hàng Madeleine
+Việc Sales / Quầy: Đơn event sắp giao thì mở Đơn hàng, lọc nguồn Event, bấm Phân công giao hàng. | Phân công giao đơn event ở màn Đơn hàng Madeleine
 
 ## v1253
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
@@ -269,16 +869,16 @@ Việc Marketing: Khai từ 2 tới 6 món quà ở mục Ưu đãi để khách
 Việc Marketing: Muốn thay bìa, nền trời, ngôi sao hay hành tinh thì đổi ở trình biên tập web, mục Ảnh trên trang. Để trống thì dùng hình có sẵn. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
 
 ## v1241
-- Đếm bánh mùa cuối ngày, nhận số lệch
+- Đếm bánh mùa cuối ngày
 - Bánh mùa còn bán: biết nên đăng món nào
 - Phòng Sales trên Hôm nay của giám đốc
 - Việc hôm nay: xem nhận định và giao việc
-Mới: Bánh mùa đếm chung tấm Đếm bánh cuối ngày. Số còn bán trên web đi theo lần đếm, lệch thì quản lý Sales nhận số. | Đếm bánh mùa cuối ngày, nhận số lệch
-Mới: Xin bếp làm thêm bánh mùa mà số đếm đã cũ hoặc đang thừa thì hệ thống nhắc đếm lại trước, vẫn gửi được. | Đếm bánh mùa cuối ngày, nhận số lệch
+Mới: Bánh mùa đếm chung tấm Đếm bánh cuối ngày. Số còn bán trên web đi theo lần đếm, lệch thì quản lý Sales nhận số. | Đếm bánh mùa cuối ngày
+Mới: Xin bếp làm thêm bánh mùa mà số đếm đã cũ hoặc đang thừa thì hệ thống nhắc đếm lại trước, vẫn gửi được. | Đếm bánh mùa cuối ngày
 Mới: Kế hoạch marketing có khối Bánh mùa còn bán: món nào nên đăng, món nào khoan đăng, bấm là có bài nháp. | Bánh mùa còn bán: biết nên đăng món nào
 Mới: Hôm nay của giám đốc có khối Phòng Sales: bốn ô số, thanh bánh mùa đã bán và còn, bảng cột việc Sales, báo cáo lúc 21 giờ. | Phòng Sales trên Hôm nay của giám đốc
 Mới: Việc giao nhầm người thì quản lý chuyển được sang người khác. | Việc hôm nay: xem nhận định và giao việc
-Việc Sales / Quầy: Cuối mỗi ngày đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales xem món lệch rồi bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày, nhận số lệch
+Việc Sales / Quầy: Cuối mỗi ngày đếm bánh mùa ở Kiểm bánh, tab Sales, tấm Đếm bánh. Quản lý Sales xem món lệch rồi bấm Nhận số đếm này. | Đếm bánh mùa cuối ngày
 Việc Marketing: Trước khi soạn bài bánh mùa, xem nhãn ở khối Bánh mùa còn bán trong Kế hoạch marketing. | Bánh mùa còn bán: biết nên đăng món nào
 
 ## v1240
@@ -358,10 +958,10 @@ Mới: Cờ tự ra 19 cm cho bánh 16, 18, 20 cm và 12 cm cho bánh 12 cm. Mu�
 Việc Sales / Quầy: Cắt theo mép cờ rồi bẻ hai đầu ra sau. Cỡ đã chọn là bề ngang trên giấy, trước khi bẻ. | In cờ cắm bánh, xếp sẵn trang A4
 
 ## v1227
-- Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
-Mới: Khách hỏi hôm nay còn bánh gì, khung Gợi ý trong Madeleine hiện ngay nút Gửi bánh có sẵn, đã chọn sẵn theo Kiểm bánh. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
-Mới: Màn Đơn hàng có nút Bánh có sẵn hôm nay: còn mấy cái, giữ chỗ, mai nhận mấy cái. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
-Việc Sales / Quầy: Khách nhắn hỏi bánh có sẵn thì bấm Gửi bánh có sẵn trong khung Gợi ý, bỏ bớt bánh không hợp rồi Gửi. Khách gọi điện thì bấm Bánh có sẵn hôm nay ở màn Đơn hàng. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng và Madeleine
+- Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng Madeleine và Madeleine
+Mới: Khách hỏi hôm nay còn bánh gì, khung Gợi ý trong Madeleine hiện ngay nút Gửi bánh có sẵn, đã chọn sẵn theo Kiểm bánh. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng Madeleine và Madeleine
+Mới: Màn Đơn hàng có nút Bánh có sẵn hôm nay: còn mấy cái, giữ chỗ, mai nhận mấy cái. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng Madeleine và Madeleine
+Việc Sales / Quầy: Khách nhắn hỏi bánh có sẵn thì bấm Gửi bánh có sẵn trong khung Gợi ý, bỏ bớt bánh không hợp rồi Gửi. Khách gọi điện thì bấm Bánh có sẵn hôm nay ở màn Đơn hàng. | Bánh có sẵn hôm nay: tra nhanh ở Đơn hàng Madeleine và Madeleine
 
 ## v1222
 - Tin Zalo của giám đốc: đọc, soạn sẵn, trả lời
@@ -378,12 +978,12 @@ Sửa: Câu máy soạn trả lời trên Zalo giám đốc xưng đúng vai, kh
 - Xem đơn nào chưa in cờ
 - In cờ cắm bánh, xếp sẵn trang A4
 - Tạo cờ nhanh không theo đơn, đổi màu cờ
-- Đơn hàng: đơn có thể quên giao
+- Đơn hàng Madeleine: đơn có thể quên giao
 Mới: Màn Đơn hàng có hai nút lọc Chưa in cờ và Đã in cờ, mỗi đơn có nhãn cờ. In xong hệ thống tự ghi; lời chúc đổi sau khi in thì báo in lại. | Xem đơn nào chưa in cờ
 Mới: Mỗi lá cờ ghi rõ bề ngang bao nhiêu cm và chọn được cỡ riêng từ 10 tới 20 cm. | In cờ cắm bánh, xếp sẵn trang A4
 Mới: Tạo cờ nhanh chọn bánh, màu, cỡ, số cờ bằng nút, thấy lá cờ ngay khi gõ. | Tạo cờ nhanh không theo đơn, đổi màu cờ
 Sửa: Nút In cờ chỉ lấy đơn chưa in, in được trên 60 đơn một lần. Lời chúc dài không còn sát hai mép lá cờ, nét chữ dày hơn cho dễ đọc. | In cờ cắm bánh, xếp sẵn trang A4
-Sửa: Dòng báo đơn có thể quên giao gọn còn một dòng, số đơn nằm trong vòng đỏ, bấm Xem để ra đúng các đơn đó. | Đơn hàng: đơn có thể quên giao
+Sửa: Dòng báo đơn có thể quên giao gọn còn một dòng, số đơn nằm trong vòng đỏ, bấm Xem để ra đúng các đơn đó. | Đơn hàng Madeleine: đơn có thể quên giao
 Việc Sales / Quầy: Trước khi đóng bánh, bấm Chưa in cờ ở màn Đơn hàng để thấy đơn còn thiếu. Cờ làm tay thì mở đơn, bấm Đánh dấu đã có cờ. | Xem đơn nào chưa in cờ
 
 ## v1219
@@ -405,9 +1005,9 @@ Việc Marketing: Đánh giá 1 tới 3 sao đang có câu soạn sẵn cũ thì
 Việc Sales / Quầy: Khách từ Google nhắn Zalo tới thì hỏi mã đơn hoặc bill, xử lý khiếu nại rồi nhờ quản lý cấp mã đền bù. Không xin khách sửa hay gỡ đánh giá. | Khách chê trên Google: mời nhắn Zalo rồi xử lý
 
 ## v1216
-- Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
-Sửa: Thẻ đơn không lặp tên bánh nữa. Mỗi bánh một hàng, cỡ và số lượng (2 cái) là ô nhỏ cạnh tên; đồ kèm mỗi món một dòng; Lời chúc, Thiệp, Bánh tặng, Dị ứng, Hoá đơn mỗi thứ một nhãn màu riêng. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
-Việc Sales / Quầy: Đọc lời chúc ngay dưới đúng chiếc bánh. Thấy nhãn đỏ Ghi chú cỡ hoặc nhãn Cho bánh là ghi chú không khớp bánh trên đơn, hỏi lại khách trước khi làm. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+- Đơn hàng Madeleine: đọc nhanh bánh, lời chúc trên thẻ đơn
+Sửa: Thẻ đơn không lặp tên bánh nữa. Mỗi bánh một hàng, cỡ và số lượng (2 cái) là ô nhỏ cạnh tên; đồ kèm mỗi món một dòng; Lời chúc, Thiệp, Bánh tặng, Dị ứng, Hoá đơn mỗi thứ một nhãn màu riêng. | Đơn hàng Madeleine: đọc nhanh bánh, lời chúc trên thẻ đơn
+Việc Sales / Quầy: Đọc lời chúc ngay dưới đúng chiếc bánh. Thấy nhãn đỏ Ghi chú cỡ hoặc nhãn Cho bánh là ghi chú không khớp bánh trên đơn, hỏi lại khách trước khi làm. | Đơn hàng Madeleine: đọc nhanh bánh, lời chúc trên thẻ đơn
 
 ## v1215
 - Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
@@ -470,11 +1070,11 @@ Việc các bộ phận: Người phụ trách bộ phận bật thông báo tr�
 ## v1206
 - Đếm bánh cuối ngày ở quầy và tủ Sales
 - Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
-- Đơn hàng: giao nhiều đơn cùng lúc
+- Đơn hàng Madeleine: giao nhiều đơn cùng lúc
 Mới: Kiểm bánh có nút Đếm bánh cho Sales và từng quầy: gõ số đếm xong hệ thống mới báo khớp hay lệch, chỉ sẵn đơn, bill nên xem. | Đếm bánh cuối ngày ở quầy và tủ Sales
 Mới: In phiếu đếm A4 rồi chụp lại, hệ thống đọc và điền sẵn số để người đếm xem lại. | Đếm bánh cuối ngày ở quầy và tủ Sales
 Mới: Bánh ghi ở màn Nhận bánh tự vào đợt nhập bên Kiểm bánh của quầy, không gõ hai lần. | Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
-Mới: Đơn hàng, nút Giao nhiều đơn có In danh sách món: cộng món của cả ngày hoặc các đơn đã chọn. | Đơn hàng: giao nhiều đơn cùng lúc
+Mới: Đơn hàng, nút Giao nhiều đơn có In danh sách món: cộng món của cả ngày hoặc các đơn đã chọn. | Đơn hàng Madeleine: giao nhiều đơn cùng lúc
 Việc Sales / Quầy: Cuối ngày bấm Đếm bánh trước khi bấm Chốt ngày; món lệch thì chọn lý do. | Đếm bánh cuối ngày ở quầy và tủ Sales
 
 ## v1205
@@ -565,22 +1165,22 @@ Sửa: Đơn mua đã đủ hoá đơn ghi sổ thì không lập trả trước
 - Không đổi thao tác: ảnh tải lên trang Biên tập website được thu nhỏ ngay trên máy trước khi gửi nên lên nhanh hơn, cách chọn ảnh như cũ.
 
 ## v1188
-- Đơn hàng: điện thoại báo khi khách trả đủ tiền
-Mới: Khách trả đủ tiền đơn đặt trước (mã VGB) thì điện thoại của Sales đang trong ca nhận thông báo, bấm vào mở đúng đơn. | Đơn hàng: điện thoại báo khi khách trả đủ tiền
-Việc Sales / Quầy: Bật Thông báo trên điện thoại ở Cài đặt để nhận tin đơn đã đủ tiền. | Đơn hàng: điện thoại báo khi khách trả đủ tiền
+- Đơn hàng Madeleine: điện thoại báo khi khách trả đủ tiền
+Mới: Khách trả đủ tiền đơn đặt trước (mã VGB) thì điện thoại của Sales đang trong ca nhận thông báo, bấm vào mở đúng đơn. | Đơn hàng Madeleine: điện thoại báo khi khách trả đủ tiền
+Việc Sales / Quầy: Bật Thông báo trên điện thoại ở Cài đặt để nhận tin đơn đã đủ tiền. | Đơn hàng Madeleine: điện thoại báo khi khách trả đủ tiền
 
 ## v1187
-- Đơn hàng: đơn mới đặt, để không sót đơn nào
-- Đơn hàng: đơn có thể quên giao
-- Đơn hàng: tìm đơn bằng mã khách đọc
-- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
-Mới: Nút Khách mới đặt ngay trên danh sách: đơn vừa đặt đứng đầu, đủ mọi ngày nhận, kể cả đơn giao ngày mai hay tuần sau. | Đơn hàng: đơn mới đặt, để không sót đơn nào
-Mới: Tab Phát sinh trong ngày: chỉ đơn khách đặt hôm nay và nhận hôm nay, kiểu đơn gấp, có số đơn còn phải làm. | Đơn hàng: đơn mới đặt, để không sót đơn nào
-Mới: Mỗi đơn ghi giờ khách đặt. Đơn chưa nhân viên bán hàng nào mở có nhãn Chưa xem màu xanh, mở ra thì nhãn tắt và đơn ghi tên người mở đầu tiên. | Đơn hàng: đơn mới đặt, để không sót đơn nào
-Mới: Dán nhiều mã một lúc vào ô tìm, cách nhau bằng dấu cách, là ra đủ các đơn. Mã nào không có thì màn nói rõ. | Đơn hàng: tìm đơn bằng mã khách đọc
-Sửa: Bỏ dòng báo đơn trễ giao từ ngày trước. Thay bằng dòng Có thể quên giao: chỉ báo đơn sắp hết khung giờ mà chưa ai nhận giao, phân công xong là mất. | Đơn hàng: đơn có thể quên giao
-Sửa: Cần chuẩn bị chỉ đếm bánh. Dĩa, nĩa, nến nằm riêng ở phần Đồ kèm theo đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
-Việc Sales / Quầy: Mở Đơn hàng, bấm Khách mới đặt, mở từng đơn còn nhãn Chưa xem để không sót đơn nào. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+- Đơn hàng Madeleine: đơn mới đặt, để không sót đơn nào
+- Đơn hàng Madeleine: đơn có thể quên giao
+- Đơn hàng Madeleine: tìm đơn bằng mã khách đọc
+- Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Nút Khách mới đặt ngay trên danh sách: đơn vừa đặt đứng đầu, đủ mọi ngày nhận, kể cả đơn giao ngày mai hay tuần sau. | Đơn hàng Madeleine: đơn mới đặt, để không sót đơn nào
+Mới: Tab Phát sinh trong ngày: chỉ đơn khách đặt hôm nay và nhận hôm nay, kiểu đơn gấp, có số đơn còn phải làm. | Đơn hàng Madeleine: đơn mới đặt, để không sót đơn nào
+Mới: Mỗi đơn ghi giờ khách đặt. Đơn chưa nhân viên bán hàng nào mở có nhãn Chưa xem màu xanh, mở ra thì nhãn tắt và đơn ghi tên người mở đầu tiên. | Đơn hàng Madeleine: đơn mới đặt, để không sót đơn nào
+Mới: Dán nhiều mã một lúc vào ô tìm, cách nhau bằng dấu cách, là ra đủ các đơn. Mã nào không có thì màn nói rõ. | Đơn hàng Madeleine: tìm đơn bằng mã khách đọc
+Sửa: Bỏ dòng báo đơn trễ giao từ ngày trước. Thay bằng dòng Có thể quên giao: chỉ báo đơn sắp hết khung giờ mà chưa ai nhận giao, phân công xong là mất. | Đơn hàng Madeleine: đơn có thể quên giao
+Sửa: Cần chuẩn bị chỉ đếm bánh. Dĩa, nĩa, nến nằm riêng ở phần Đồ kèm theo đơn. | Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
+Việc Sales / Quầy: Mở Đơn hàng, bấm Khách mới đặt, mở từng đơn còn nhãn Chưa xem để không sót đơn nào. | Đơn hàng Madeleine: đơn mới đặt, để không sót đơn nào
 
 ## v1186
 - Điền nhanh phiếu điều chuyển
@@ -703,9 +1303,9 @@ Việc Kế toán / Thu mua: Lô nào đang lưu nhầm bảng kết quả của
 
 ## v1169
 - Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
-- Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+- Đơn hàng Madeleine và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
 Mới: Mọi màn lưu được bộ lọc hay dùng, có dấu X để bỏ riêng từng chip. Bộ lọc từ ba lựa chọn chọn được nhiều mục một lúc hoặc loại trừ. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
-Mới: Đơn hàng lọc được theo nhân viên lên đơn, khách cũ hay mới, ngày lên đơn. Chat tư vấn khách xếp được khách đợi lâu nhất lên đầu, lọc theo số điện thoại và nhân viên phụ trách. | Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+Mới: Đơn hàng lọc được theo nhân viên lên đơn, khách cũ hay mới, ngày lên đơn. Chat tư vấn khách xếp được khách đợi lâu nhất lên đầu, lọc theo số điện thoại và nhân viên phụ trách. | Đơn hàng Madeleine và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
 Việc Sales / Quầy: Mở Đơn hàng, bấm chip Đã lưu để dùng bộ lọc có sẵn của điểm mình; lưu thêm bộ hay dùng. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
 
 ## v1168
@@ -742,13 +1342,13 @@ Việc Sales / Quầy: Người về sau cùng ở quầy phải chốt két, nh
 Việc Kế toán / Thu mua: Thu mua xem dòng Đặt mua và theo đơn mua quá hẹn trước khi về. | Việc trên hệ thống trước khi Ra ca
 
 ## v1162
-- Đơn hàng: gợi ý sẵn người giao, hãng xe
-- Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
-- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
-Mới: Đơn cần phân công có sẵn gợi ý người giao hoặc hãng xe kèm lý do, đứng đầu bảng Phân công giao hàng, Sales bấm là xong. | Đơn hàng: gợi ý sẵn người giao, hãng xe
-Mới: Còn 90 phút tới giờ giao mà khách chưa trả tiền thì điện thoại của Sales đang trong ca nhận thông báo để gửi lại mã QR. | Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
-Mới: Đơn đang giao mà khách mới trả tiền thì Sales vẫn mở đơn bấm Ghi đã trả hoặc Mã QR, link được. Đơn đã giao xong hoặc đã ghi sổ vẫn khoá. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
-Việc Sales / Quầy: Nhân viên giao hàng nhớ chấm công vào ca thì mới có tên trong gợi ý. | Đơn hàng: gợi ý sẵn người giao, hãng xe
+- Đơn hàng Madeleine: gợi ý sẵn người giao, hãng xe
+- Đơn hàng Madeleine: nhắc gửi lại mã QR khi gần giờ giao
+- Lên đơn đặt bánh ngay trong ERP
+Mới: Đơn cần phân công có sẵn gợi ý người giao hoặc hãng xe kèm lý do, đứng đầu bảng Phân công giao hàng, Sales bấm là xong. | Đơn hàng Madeleine: gợi ý sẵn người giao, hãng xe
+Mới: Còn 90 phút tới giờ giao mà khách chưa trả tiền thì điện thoại của Sales đang trong ca nhận thông báo để gửi lại mã QR. | Đơn hàng Madeleine: nhắc gửi lại mã QR khi gần giờ giao
+Mới: Đơn đang giao mà khách mới trả tiền thì Sales vẫn mở đơn bấm Ghi đã trả hoặc Mã QR, link được. Đơn đã giao xong hoặc đã ghi sổ vẫn khoá. | Lên đơn đặt bánh ngay trong ERP
+Việc Sales / Quầy: Nhân viên giao hàng nhớ chấm công vào ca thì mới có tên trong gợi ý. | Đơn hàng Madeleine: gợi ý sẵn người giao, hãng xe
 
 ## v1161
 - Quà tặng máy tự thêm vào đơn đặt
@@ -764,11 +1364,11 @@ Việc Kế toán / Thu mua: Hoá đơn có dòng quà 0 đ thì giữ nguyên k
 - Không đổi thao tác: màn Đơn hàng hiện đúng bánh và tổng đơn mới nhất khi khách đổi bánh sau khi đặt web hoặc chat; trước đây còn hiện bánh lúc khách đặt.
 
 ## v1159
-- Đơn hàng: sáu ô số nghĩa là gì
-- Đơn hàng: máy báo đơn sắp tới giờ chưa phân công
-Mới: Ô Cần phân công gồm mọi đơn chưa có người giao, kể cả đơn khách chưa trả tiền và đơn khách hẹn tự lấy. Phân công trước rồi thì đơn chưa trả vẫn ở ô Chờ trả tiền tới khi tiền về. | Đơn hàng: sáu ô số nghĩa là gì
-Mới: Còn 60 phút tới giờ giao mà đơn chưa phân công thì điện thoại của Sales đang trong ca nhận thông báo, mỗi đơn một lần. | Đơn hàng: máy báo đơn sắp tới giờ chưa phân công
-Việc Sales / Quầy: Mỗi sáng chỉ cần mở ô Cần phân công là thấy đủ đơn phải xếp người giao trong ngày. | Đơn hàng: sáu ô số nghĩa là gì
+- Đơn hàng Madeleine: sáu ô số nghĩa là gì
+- Đơn hàng Madeleine: máy báo đơn sắp tới giờ chưa phân công
+Mới: Ô Cần phân công gồm mọi đơn chưa có người giao, kể cả đơn khách chưa trả tiền và đơn khách hẹn tự lấy. Phân công trước rồi thì đơn chưa trả vẫn ở ô Chờ trả tiền tới khi tiền về. | Đơn hàng Madeleine: sáu ô số nghĩa là gì
+Mới: Còn 60 phút tới giờ giao mà đơn chưa phân công thì điện thoại của Sales đang trong ca nhận thông báo, mỗi đơn một lần. | Đơn hàng Madeleine: máy báo đơn sắp tới giờ chưa phân công
+Việc Sales / Quầy: Mỗi sáng chỉ cần mở ô Cần phân công là thấy đủ đơn phải xếp người giao trong ngày. | Đơn hàng Madeleine: sáu ô số nghĩa là gì
 
 ## v1158
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
@@ -785,12 +1385,12 @@ Việc Kế toán / Thu mua: Ở Gom yêu cầu mua, món có chip Xin hai lần
 ## v1156
 - Madeleine: huỷ đơn, báo khách và hoàn tiền
 - Sửa, huỷ đơn đặt bánh trong ERP
-- Hoàn tiền đơn Pancake đã huỷ
+- Hoàn tiền đơn đặt đã huỷ
 Mới: Madeleine có nút Huỷ đơn ở từng đơn và ở thẻ Sửa đơn. Hệ thống chọn sẵn lý do theo tin khách, soạn sẵn tin báo khách, tự khoá mã QR, trả bánh, huỷ vận đơn, báo Bếp. | Madeleine: huỷ đơn, báo khách và hoàn tiền
 Mới: Khách đã chuyển khoản thì huỷ xong hồ sơ hoàn tiền tự mở, điền sẵn tài khoản khách nhắn trong chat và ảnh khung chat. | Madeleine: huỷ đơn, báo khách và hoàn tiền
-Sửa: Đơn trả bằng thẻ hoặc tiền mặt rồi huỷ nay nằm trong danh sách chờ hoàn, trước đây không hiện là còn phải hoàn. | Hoàn tiền đơn Pancake đã huỷ
+Sửa: Đơn trả bằng thẻ hoặc tiền mặt rồi huỷ nay nằm trong danh sách chờ hoàn, trước đây không hiện là còn phải hoàn. | Hoàn tiền đơn đặt đã huỷ
 Việc Sales / Quầy: Khách xin huỷ thì bấm Huỷ đơn ngay trong chat, đọc lý do và tin báo khách rồi xác nhận. Không cần nhắn riêng cho Bếp. | Madeleine: huỷ đơn, báo khách và hoàn tiền
-Việc Kế toán / Thu mua: Đơn trả thẻ, tiền mặt đã huỷ thì hoàn theo đúng cách khách trả, rồi mở đơn ở màn Đơn đã huỷ chờ hoàn, bấm Đã hoàn xong. | Hoàn tiền đơn Pancake đã huỷ
+Việc Kế toán / Thu mua: Đơn trả thẻ, tiền mặt đã huỷ thì hoàn theo đúng cách khách trả, rồi mở đơn ở màn Đơn đã huỷ chờ hoàn, bấm Đã hoàn xong. | Hoàn tiền đơn đặt đã huỷ
 
 ## v1155
 - Soát và duyệt đợt dự chi công nợ
@@ -886,17 +1486,17 @@ Việc Sales / Quầy: Lên đơn từ Chat tư vấn khách thì khách mới n
 Mới: Màn Nhận bánh: gõ số tem ngay trên dòng món, có dòng báo máy in tem đã sẵn sàng chưa. | Nhận bánh và in tem hộp bánh
 
 ## v1137
-- Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
-- Đơn hàng: tìm đơn bằng mã khách đọc
-- Đơn hàng: sáu ô số nghĩa là gì
-Mới: Đơn khách hẹn tự lấy vào ô Cần phân công, gắn điểm lấy ở bước phân công rồi mới sang ô Khách tự lấy. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
-Mới: Khách đổi giữa tự lấy và giao tận nơi thì hệ thống tính sẵn tiền thu thêm hoặc trả lại, và nhắc tới khi có phiếu trả lại. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
-Mới: Đơn nào cũng hiện mã khách biết (mã web DW, số Pancake, phiếu tặng). Ô tìm nhận mọi mã, kể cả đơn cũ ngoài khoảng ngày đang xem. | Đơn hàng: tìm đơn bằng mã khách đọc
-Sửa: Nút Phân công giao hàng không còn đè lên chữ ở điện thoại. Tên bánh và ảnh bánh đứng trước phụ thu, dĩa, nĩa. | Đơn hàng: sáu ô số nghĩa là gì
-Sửa: Đơn chưa xác nhận lập hôm trước, hôm sau đổi món, đổi ngày hay đổi tự lấy thì phiếu đặt trong ERP nhận số mới, không còn báo ERP chưa nhận đơn. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
-Việc Sales / Quầy: Khách gọi về đơn thì hỏi mã đơn khách đang có, gõ thẳng vào ô tìm của màn Đơn hàng. | Đơn hàng: tìm đơn bằng mã khách đọc
-Việc Sales / Quầy: Mỗi sáng mở ô Cần phân công, đơn hẹn tự lấy bấm Phân công giao hàng rồi chọn điểm lấy. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
-Việc Kế toán / Thu mua: Duyệt phiếu Chuyển lại tiền dư khi khách đổi sang tự lấy mà đã trả phí giao. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+- Đơn hàng Madeleine: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+- Đơn hàng Madeleine: tìm đơn bằng mã khách đọc
+- Đơn hàng Madeleine: sáu ô số nghĩa là gì
+Mới: Đơn khách hẹn tự lấy vào ô Cần phân công, gắn điểm lấy ở bước phân công rồi mới sang ô Khách tự lấy. | Đơn hàng Madeleine: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Mới: Khách đổi giữa tự lấy và giao tận nơi thì hệ thống tính sẵn tiền thu thêm hoặc trả lại, và nhắc tới khi có phiếu trả lại. | Đơn hàng Madeleine: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Mới: Đơn nào cũng hiện mã khách biết (mã web DW, số Pancake, phiếu tặng). Ô tìm nhận mọi mã, kể cả đơn cũ ngoài khoảng ngày đang xem. | Đơn hàng Madeleine: tìm đơn bằng mã khách đọc
+Sửa: Nút Phân công giao hàng không còn đè lên chữ ở điện thoại. Tên bánh và ảnh bánh đứng trước phụ thu, dĩa, nĩa. | Đơn hàng Madeleine: sáu ô số nghĩa là gì
+Sửa: Đơn chưa xác nhận lập hôm trước, hôm sau đổi món, đổi ngày hay đổi tự lấy thì phiếu đặt trong ERP nhận số mới, không còn báo ERP chưa nhận đơn. | Đơn hàng Madeleine: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Việc Sales / Quầy: Khách gọi về đơn thì hỏi mã đơn khách đang có, gõ thẳng vào ô tìm của màn Đơn hàng. | Đơn hàng Madeleine: tìm đơn bằng mã khách đọc
+Việc Sales / Quầy: Mỗi sáng mở ô Cần phân công, đơn hẹn tự lấy bấm Phân công giao hàng rồi chọn điểm lấy. | Đơn hàng Madeleine: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Việc Kế toán / Thu mua: Duyệt phiếu Chuyển lại tiền dư khi khách đổi sang tự lấy mà đã trả phí giao. | Đơn hàng Madeleine: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 
 ## v1136
 - Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
@@ -1028,13 +1628,13 @@ Việc Sales / Quầy: Quán có nhiều người đặt thì mở quán ở Kh�
 ## v1109
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
 - Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
-- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
 - Xác nhận hàng chuyển về kho tôi
 - Xuất điều chuyển hàng sang kho khác
 Mới: Đơn sỉ web đã chốt ngày giao và đủ điều kiện tiền tự vào màn Đơn hàng để Phân công giao hàng, Gọi xe, In phiếu như đơn lẻ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Mới: Trang Bánh sỉ hỏi địa chỉ giao, người nhận, số điện thoại. Quán điền một lần, đơn sau tự điền. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Mới: Giao xong mà chưa xuất hoá đơn thì đơn nằm ở ô Cần xử lý, có nút Xuất hoá đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
-Sửa: Nút Phân công đổi tên thành Phân công giao hàng, bấm để chọn người giao đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Sửa: Nút Phân công đổi tên thành Phân công giao hàng, bấm để chọn người giao đơn. | Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
 Sửa: Dời ngày giao hay huỷ đơn sỉ thì vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. | Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
 Sửa: Phiếu điều chuyển kho đi thẳng từ kho giao sang kho nhận: không sinh vận đơn, không còn trong màn Đơn hàng và Vận đơn của Sales. | Xuất điều chuyển hàng sang kho khác
 Sửa: Chỉ Kho D1 và Kho NVHTN phải bấm nhận hàng và được nhắc. Kho khác chỉ khai khi đếm thấy lệch. | Xác nhận hàng chuyển về kho tôi
@@ -1065,20 +1665,20 @@ Việc Bếp / Kho: Báo quản lý bánh nào tháng sau không làm để bỏ
 Mới: Máy tự nhớ hãng của mọi món từng mua, gõ tên hãng là ra món mà không cần ai khai. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 
 ## v1097
-- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
-- Đơn hàng: sáu ô số nghĩa là gì
-- Đơn hàng: dấu nhắc để không nhầm đơn
-- Đơn hàng: giao nhiều đơn cùng lúc
+- Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
+- Đơn hàng Madeleine: sáu ô số nghĩa là gì
+- Đơn hàng Madeleine: dấu nhắc để không nhầm đơn
+- Đơn hàng Madeleine: giao nhiều đơn cùng lúc
 - Tạo vận đơn và giao bánh cho khách
 - Gọi xe GreenSM hoặc Ahamove cho vận đơn
-Mới: Vận đơn và Quản lý đơn hàng đặt trước gộp thành một màn Đơn hàng. Mỗi đơn một dòng, có sẵn nút của việc kế tiếp: Phân công, Gọi xe, Khách đã lấy, Gửi lại mã QR. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
-Mới: Sáu ô số ở đầu màn cho biết còn mấy đơn cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao; bấm ô nào chỉ còn đơn đó. | Đơn hàng: sáu ô số nghĩa là gì
-Sửa: Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. | Đơn hàng: giao nhiều đơn cùng lúc
-Sửa: Gõ tên, số điện thoại hoặc mã ở ô tìm thì ra cả đơn ngày khác, ghi rõ ngày. Bảng phân công ghi đúng khách, giờ, địa chỉ của đơn đang chọn. Dòng đơn hiện đủ địa chỉ và ghi chú của khách. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
-Mới: Đơn tự nhắc khi sắp tới giờ mà chưa có người giao, khi khách đổi giờ, địa chỉ, món sau lúc phân công, khi hai khách trùng tên. Hai người cùng phân công một đơn thì màn hỏi lại. | Đơn hàng: dấu nhắc để không nhầm đơn
-Mới: Khách tới lấy thì màn hiện món, lời chúc, bốn số cuối để đối chiếu. Trước khi bánh rời tiệm có nút Kiểm hộp để tích từng món và chụp ảnh. | Đơn hàng: dấu nhắc để không nhầm đơn
-Việc Sales / Quầy: Đơn có dấu Đổi sau khi phân công thì báo người giao rồi bấm Đã báo người giao. Khách tới lấy bánh thì hỏi bốn số cuối trước khi trao. | Đơn hàng: dấu nhắc để không nhầm đơn
-Việc Sales / Quầy: Mở Bán hàng, ô Đơn hàng để phân công và theo dõi giao hàng, không cần mở Vận đơn nữa. Nhân viên giao hàng vẫn dùng màn Vận đơn như cũ. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Vận đơn và Quản lý đơn hàng đặt trước gộp thành một màn Đơn hàng. Mỗi đơn một dòng, có sẵn nút của việc kế tiếp: Phân công, Gọi xe, Khách đã lấy, Gửi lại mã QR. | Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Sáu ô số ở đầu màn cho biết còn mấy đơn cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao; bấm ô nào chỉ còn đơn đó. | Đơn hàng Madeleine: sáu ô số nghĩa là gì
+Sửa: Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. | Đơn hàng Madeleine: giao nhiều đơn cùng lúc
+Sửa: Gõ tên, số điện thoại hoặc mã ở ô tìm thì ra cả đơn ngày khác, ghi rõ ngày. Bảng phân công ghi đúng khách, giờ, địa chỉ của đơn đang chọn. Dòng đơn hiện đủ địa chỉ và ghi chú của khách. | Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Đơn tự nhắc khi sắp tới giờ mà chưa có người giao, khi khách đổi giờ, địa chỉ, món sau lúc phân công, khi hai khách trùng tên. Hai người cùng phân công một đơn thì màn hỏi lại. | Đơn hàng Madeleine: dấu nhắc để không nhầm đơn
+Mới: Khách tới lấy thì màn hiện món, lời chúc, bốn số cuối để đối chiếu. Trước khi bánh rời tiệm có nút Kiểm hộp để tích từng món và chụp ảnh. | Đơn hàng Madeleine: dấu nhắc để không nhầm đơn
+Việc Sales / Quầy: Đơn có dấu Đổi sau khi phân công thì báo người giao rồi bấm Đã báo người giao. Khách tới lấy bánh thì hỏi bốn số cuối trước khi trao. | Đơn hàng Madeleine: dấu nhắc để không nhầm đơn
+Việc Sales / Quầy: Mở Bán hàng, ô Đơn hàng để phân công và theo dõi giao hàng, không cần mở Vận đơn nữa. Nhân viên giao hàng vẫn dùng màn Vận đơn như cũ. | Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v1096
 - Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
@@ -1168,8 +1768,8 @@ Việc Bếp / Kho: Đếm xong xem lại đơn vị (gram hay kg) rồi bấm C
 Việc Kế toán / Thu mua: Không phải duyệt phiếu Đếm hôm nay nữa. Chỉ xử phiếu máy báo chưa vào sổ được và phiếu kiểm kê lập tay. | Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
 
 ## v1084
-- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
-Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên đơn
+Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên đơn
 
 ## v1082
 - Madeleine: tên người đặt tự điền kèm cách xưng hô
@@ -1537,9 +2137,9 @@ Việc Bếp / Kho: Xin mua chọn mã chung, cần đúng hãng nào thì ghi �
 Việc Kế toán / Thu mua: Gom yêu cầu mua có dòng cam Chưa thấy ghi hãng được mua thì xem lại hãng trước khi chốt đơn. | Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 
 ## v1018
-- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
-Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
-Việc Sales / Quầy: Khách xin dĩa nĩa thì bấm số bộ trên thẻ Tạo đơn, đừng ghi vào ghi chú, bếp mới thấy số để chuẩn bị. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+- Lên đơn đặt bánh ngay trong ERP
+Mới: Thẻ Tạo đơn có dòng Dĩa, nĩa tặng kèm, bấm một lần ra số bộ cho cả hai món; ô Thêm món tìm được cả màu bánh không tính tiền. | Lên đơn đặt bánh ngay trong ERP
+Việc Sales / Quầy: Khách xin dĩa nĩa thì bấm số bộ trên thẻ Tạo đơn, đừng ghi vào ghi chú, bếp mới thấy số để chuẩn bị. | Lên đơn đặt bánh ngay trong ERP
 
 ## v1017
 - Gửi link từng mục trên web đặt bánh
@@ -1575,7 +2175,7 @@ Mới: Nút báo có bản mới đổi sang hình lấp lánh để không lẫ
 - Khách của Sales trả tiền tại quầy
 - Đối soát tiền COD shipper nộp về
 Sửa: Khách cọc trước một phần thì Vận đơn ghi đúng phần còn lại phải thu, không còn thu thiếu hay thu cả đơn. | Đối soát tiền COD shipper nộp về
-Sửa: Khách đã trả online trên đơn web thì Vận đơn không ghi phải thu lần hai, kể cả khi Pancake chưa nhận khoản đó. | Đơn web khách trả thẻ OnePay ghi lên Pancake
+Sửa: Khách đã trả online trên đơn web thì Vận đơn không ghi phải thu lần hai, kể cả khi Pancake chưa nhận khoản đó. | Đơn web khách trả thẻ OnePay ghi lên đơn
 Mới: Thẻ Thu tại quầy nhận mọi đơn Pancake (Zalo, Instagram, Facebook), không chỉ đơn web. | Khách của Sales trả tiền tại quầy
 Việc Sales / Quầy: Khách của Sales trả tiền tại quầy thì quầy mở Đơn giao của quầy, thẻ Thu tại quầy, bấm Thu ở đúng đơn. | Khách của Sales trả tiền tại quầy
 
@@ -1717,15 +2317,15 @@ Việc Kế toán / Thu mua: Nối Zalo với app nếu chưa nối. Có thông 
 Việc Marketing: Nối Zalo với app nếu chưa nối. Có thông báo bật bot thì hỏi cách dùng app bằng bot thay vì tag giám đốc. | Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
 
 ## v983
-- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+- Lên đơn đặt bánh ngay trong ERP
 - Sửa, huỷ đơn đặt bánh trong ERP
-- Bỏ Pancake, chuyển mọi đơn vào ERP
+- Đơn lên từ Pancake đã chép về ERP
 - Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
-Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
-Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Bỏ Pancake, chuyển mọi đơn vào ERP
+Mới: Thẻ Tạo đơn trong chat nay mở được ở Quản lý đơn hàng đặt trước cho khách gọi điện, tới tiệm; sửa được cả đơn web, đơn tặng. | Lên đơn đặt bánh ngay trong ERP
+Mới: Một công tắc hẹn ngày đưa đơn web, chat, đơn tặng, đơn lên tay vào ERP, không gửi sang Pancake. Mặc định tắt. | Đơn lên từ Pancake đã chép về ERP
 Mới: Bấm Tạo đơn thì hệ thống chặn ngày giờ đã qua, nhắc đơn trùng số cùng ngày, giao gấp dưới 3 giờ, thiếu bánh hôm nay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
 Mới: Sales chốt đơn trên thẻ tự sang ô Người bán của hoá đơn để tính hoa hồng, không phải gán tay. | Hệ thống nhắc gì trước khi tạo đơn, đơn tính hoa hồng cho ai
-Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Tạo đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Việc Sales / Quầy: Khi công tắc bật, thôi lên đơn trên Pancake; bấm + Tạo đơn ở Quản lý đơn hàng đặt trước. | Lên đơn đặt bánh ngay trong ERP
 
 ## v982
 - Điền giúp cả bài đăng
@@ -2269,7 +2869,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Lô chi MB: MB trừ cả lô một dòng sao kê
 
 ## v860
-- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v859
 - Kế hoạch mua hàng cho bánh theo mùa
@@ -2315,8 +2915,8 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Ghi nhận hết thử việc của người chuyển từ iPOS
 
 ## v840
-- Sửa đơn chat ngay ở màn Đơn hàng
-- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Sửa đơn chat ngay ở màn Đơn hàng Madeleine
+- Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v839
 - Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
@@ -2353,7 +2953,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
 
 ## v822
-- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v821
 - Lời mời thêm ngày sinh nhận quà (banner Mời vào Club)
@@ -2377,7 +2977,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v816
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
-- Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember
+- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
 
 ## v815
 - Không đổi thao tác: thanh tiến độ trên trang xác nhận đơn web (Nhận đơn, Thanh toán, Nhận bánh) không còn gạch nối đâm vào vòng tròn đang chờ, gạch nằm đúng giữa chấm
@@ -2463,7 +3063,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Madeleine: form và Gửi món chỉ có món bán lẻ
 
 ## v789
-- Madeleine: đơn huỷ trên Pancake tự báo Đã huỷ
+- Madeleine: huỷ đơn, báo khách và hoàn tiền
 
 ## v788
 - Không đổi thao tác: nút Chấm công lớn đầu phân hệ Nhân sự đổi sang nền xanh ngọc sáng, đồng hồ nằm đúng giữa vòng tròn
@@ -2598,7 +3198,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Nối tin Facebook, Instagram, Zalo vào Madeleine
 
 ## v748
-- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Đơn hàng Madeleine: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v747
 - Madeleine: lên đơn thẳng vào ERP, mã đơn VGB
@@ -2694,7 +3294,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Lịch làm việc và gửi yêu cầu
 - Xếp lịch làm việc theo tuần
 - Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
-- Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ bên Pancake tự huỷ trên web
+- Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ tự huỷ trên web
 
 ## v718
 - Gắn sao kê ngân hàng cho bút toán
@@ -2710,7 +3310,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Tiêu đề và mô tả trên Google của từng trang
 
 ## v715
-- Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
+- Tặng quà khách VIP: Lên đơn tặng và Sao chép đơn tặng
 - Tặng quà khách VIP: Huỷ tặng, Đã nhận và hoá đơn Hàng tặng
 
 ## v714
@@ -2737,7 +3337,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Đọc Lịch dự chi và lịch chi hằng tháng
 
 ## v710
-- Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
+- Tặng quà khách VIP: Lên đơn tặng và Sao chép đơn tặng
 - Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
 
 ## v709
@@ -2840,7 +3440,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Xem hoá đơn mua vào và hoá đơn bán ra
 
 ## v688
-- Tin nhắc hàng về chưa có hoá đơn chỉ tính phiếu từ 01/11/2026
+- Hàng về chưa có hoá đơn: xem ở đâu
 - Xem tiền hiện có từng tài khoản, từng két
 
 ## v687
@@ -2881,7 +3481,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Voucher Grab Dine-Out: giảm đúng phần tiệm chịu
 - Tin Zalo đối soát: tệp đọc lỗi gửi nhóm Hệ thống
 - Web đặt bánh: ngày đã chọn hết bánh thì báo hết, không tự đổi ngày
-- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên đơn
 
 ## v677
 - Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn
@@ -2988,7 +3588,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 
 ## v659
 - Khách trả một đơn bằng nhiều phương thức
-- Đơn web chuyển khoản: Pancake ghi MBBank, máy không ghi thêm
+- Đơn web khách trả thẻ OnePay ghi lên đơn
 - In bảng quà chào mừng để ở quầy
 - Thanh Đang xem và bảng chọn mục trên trang đặt bánh
 
@@ -3089,7 +3689,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v645
 - Cấp mã đền bù cho khách gặp sự cố
 - Ưu đãi đơn đầu tiên trên web: bật, tắt, mức giảm, mã Zalo
-- Đơn web khách trả thẻ OnePay ghi lên Pancake
+- Đơn web khách trả thẻ OnePay ghi lên đơn
 - Biên tập menu theo điểm bán và ảnh món
 - Áp mã quà chỉ người nhận được dùng
 - Bật tin Zalo tự động cho khách
@@ -3121,7 +3721,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v638
 - Nhận đơn khách gọi món tại bàn qua QR
 - Xem hoa hồng giới thiệu của nhân viên
-- Đơn web khách trả thẻ OnePay ghi lên Pancake
+- Đơn web khách trả thẻ OnePay ghi lên đơn
 
 ## v637
 - Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh

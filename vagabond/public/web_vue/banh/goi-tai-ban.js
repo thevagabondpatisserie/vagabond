@@ -13,7 +13,7 @@ import {t} from '../kho/chu.js';
 import {computed, ref, watch} from '../lib/vue.esm-browser.prod.js';
 import * as T from '../kho/thuan.js';
 import {AnhMon} from './thanh-phan.js';
-import {giaDong, LY_DO_GOI, CACH_TRA, TT_KHONG_TINH, moTaCombo, appCk} from './kho-goi-ban.js';
+import {giaDong, LY_DO_GOI, LY_DO_CAN_NGUOI, CACH_TRA, TT_KHONG_TINH, moTaCombo, appCk} from './kho-goi-ban.js';
 import {BieuTuong, ICON_LY_DO} from './bieu-tuong.js';
 import {PAYS} from './du-lieu.js';
 import {GoiYMua} from './goi-y-mua.js';
@@ -88,9 +88,11 @@ export const MAU_GOI_BAN_NOI = `
   </div></div>
 
   <div class="bar gb-bar gb-bar-don" id="gbBarDon" :class="{on: gb.barDon.value}"><div class="wrap in">
-    <button type="button" class="gb-bar-chu" id="gbBarDonChu" @click="gb.moDon()"><b>{{ t('goi_ban_0dc232137','Bàn {ban} · Đã gọi {n} lượt',{ban: soBan, n: G.don.length}) }}</b>
-      <small>{{ t('goi_ban_bar_tam','Tạm tính {tien}',{tien: tien(gb.tom.value.canTra)}) }}<template v-if="gb.tom.value.choNhan"> · {{ t('goi_ban_bar_cho','{n} lượt chờ quầy nhận',{n: gb.tom.value.choNhan}) }}</template></small></button>
-    <button class="go" id="gbXemDon" type="button" @click="gb.moDon()">{{ t('goi_ban_xem_don','Xem đơn') }}</button>
+    <button type="button" class="gb-bar-chu" id="gbBarDonChu" @click="gb.moDon()"><b>{{ moiTra ? t('goi_ban_bar_ban_tien','Bàn {ban} · {tien}',{ban: soBan, tien: tien(gb.tom.value.canTra)}) : t('goi_ban_0dc232137','Bàn {ban} · Đã gọi {n} lượt',{ban: soBan, n: G.don.length}) }}</b>
+      <small v-if="moiTra">{{ t('goi_ban_bar_moi_tra','Tự trả, dùng điểm, voucher') }}</small>
+      <small v-else>{{ t('goi_ban_bar_tam','Tạm tính {tien}',{tien: tien(gb.tom.value.canTra)}) }}<template v-if="gb.tom.value.choNhan"> · {{ t('goi_ban_bar_cho','{n} lượt chờ quầy nhận',{n: gb.tom.value.choNhan}) }}</template></small></button>
+    <button v-if="moiTra" class="go" id="gbBarTra" type="button" @click="gb.moTra()">{{ t('goi_ban_thanh_toan_tieu','Thanh toán') }}</button>
+    <button v-else class="go" id="gbXemDon" type="button" @click="gb.moDon()">{{ t('goi_ban_xem_don','Xem đơn') }}</button>
   </div></div>
 
   <section class="sheet gb-sheet" id="gbChon" :class="{open: !!G.chon}" role="dialog" aria-modal="true" aria-labelledby="gb-chon-ten">
@@ -98,16 +100,20 @@ export const MAU_GOI_BAN_NOI = `
       <header class="gb-dau-bang"><div class="gb-dau-chu"><small v-if="G.chon.m.nhomTen">{{ G.chon.m.nhomTen }}</small><h2 id="gb-chon-ten">{{ G.chon.m.ten }}</h2></div>
         <button class="gb-x" type="button" :aria-label="t('goi_ban_dong','Đóng')" @click="G.chon=null"><bieu-tuong ten="dong"/></button></header>
       <div class="gb-than">
-        <div class="gb-anh" v-if="G.chon.m.anh"><anh-mon :src="G.chon.m.anh"/></div>
+        <div class="gb-anh" v-if="G.chon.bt.anh || G.chon.m.anh"><anh-mon :src="G.chon.bt.anh || G.chon.m.anh" :nhe="gb.anhNhe(G.chon.bt.anh || G.chon.m.anh)"/></div>
         <div class="gb-gia" id="gbGiaChon">{{ tien(gb.giaChon.value) }}</div>
         <p class="gb-mo-ta" v-if="G.chon.m.mo_ta">{{ G.chon.m.mo_ta }}</p>
         <div class="gb-nhom" id="gbSize" v-if="G.chon.m.bienThe.length > 1">
-          <div class="gb-nhom-dau"><h3>{{ t('goi_ban_size','Size') }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
-          <div class="gb-vien-ds"><button v-for="bt in G.chon.m.bienThe" :key="bt.ma" type="button" class="gb-vien" :class="{on: G.chon.bt.ma===bt.ma}" :data-size="bt.ma" :aria-pressed="String(G.chon.bt.ma===bt.ma)" @click="gb.chonBienThe(bt)">{{ bt.size || bt.ten }}<small>{{ tien(bt.gia) }}</small></button></div>
+          <div class="gb-nhom-dau"><h3>{{ G.chon.m.bienThe.some(b => b.nhiet) ? t('o2o_da_hay_nong','Đá hay nóng') : t('goi_ban_size','Size') }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
+          <div class="gb-vien-ds"><button v-for="bt in G.chon.m.bienThe" :key="bt.ma" type="button" class="gb-vien" :class="{on: G.chon.bt.ma===bt.ma}" :data-size="bt.ma" :aria-pressed="String(G.chon.bt.ma===bt.ma)" @click="gb.chonBienThe(bt)">{{ gb.nhanBienThe(bt) }}<small>{{ tien(bt.gia) }}</small></button></div>
         </div>
-        <div class="gb-nhom" v-for="n in G.chon.nhomTc" :key="n.nhom">
+        <div class="gb-nhom" v-for="n in nhomChon" :key="n.nhom">
           <div class="gb-nhom-dau"><h3>{{ n.nhom }}</h3><i>{{ t('goi_ban_chon_mot','chọn một') }}</i></div>
           <div class="gb-vien-ds"><button v-for="lc in n.lua_chon" :key="lc" type="button" class="gb-vien" :class="{on: G.chon.tc[n.nhom]===lc}" :data-tc="n.nhom + '=' + lc" :aria-pressed="String(G.chon.tc[n.nhom]===lc)" @click="gb.chonTc(n.nhom, lc)">{{ lc }}</button></div>
+        </div>
+        <div class="gb-nhom" id="gbGhiChuLy" v-if="nhomGhiChu.length">
+          <div class="gb-nhom-dau"><h3>{{ t('o2o_gc_ly','Ghi chú pha chế') }}</h3><i>{{ t('goi_ban_chon_nhieu','chọn nhiều') }}</i></div>
+          <div class="gb-vien-ds"><template v-for="n in nhomGhiChu" :key="n.nhom"><button v-for="lc in n.lua_chon" :key="lc" type="button" class="gb-vien" :class="{on: G.chon.tc[n.nhom]===lc}" :data-tc="n.nhom + '=' + lc" :aria-pressed="String(G.chon.tc[n.nhom]===lc)" @click="gb.chonTc(n.nhom, lc)">{{ lc }}</button></template></div>
         </div>
         <div class="gb-nhom" id="gbTopping" v-if="G.chon.topping.length">
           <div class="gb-nhom-dau"><h3>{{ t('goi_ban_topping','Thêm topping') }}</h3><i>{{ t('goi_ban_chon_nhieu','chọn nhiều') }}</i></div>
@@ -115,7 +121,7 @@ export const MAU_GOI_BAN_NOI = `
             <i class="gb-cb" aria-hidden="true"><bieu-tuong ten="tick"/></i><span>{{ x.ten }}</span><b>+{{ tien(x.gia) }}</b></button>
         </div>
       </div>
-      <footer class="gb-day">
+      <footer class="gb-day" v-if="gb.cheDo.value!=='dong'">
         <div class="gb-step"><button type="button" :aria-label="t('goi_ban_bot','Bớt một')" @click="gb.doiSlChon(-1)"><bieu-tuong ten="tru"/></button><span id="gbSlChon">{{ G.chon.sl }}</span><button type="button" :aria-label="t('goi_ban_them','Thêm một')" @click="gb.doiSlChon(1)"><bieu-tuong ten="cong"/></button></div>
         <button type="button" class="gb-cta" id="gbThemLy" @click="gb.xongChon()">{{ t('goi_ban_c7d1e2f3a','Thêm · {tien}',{tien: tien(gb.tongChon.value)}) }}</button>
       </footer>
@@ -128,28 +134,32 @@ export const MAU_GOI_BAN_NOI = `
         <button class="gb-x" type="button" :aria-label="t('goi_ban_dong','Đóng')" @click="G.moGio=false"><bieu-tuong ten="dong"/></button></header>
       <div class="gb-than">
         <div class="gb-dong" v-for="(x,i) in G.gio" :key="x.khoa" :data-dong="x.ma">
-          <span class="gb-dong-anh"><anh-mon :src="x.anh"/></span>
+          <span class="gb-dong-anh"><anh-mon :src="x.anh" :nhe="gb.anhNhe(x.anh)"/></span>
           <div class="gb-dong-ten"><b>{{ x.ten }}</b><small v-if="chuDong(x)">{{ chuDong(x) }}</small>
             <div class="gb-dong-duoi"><em>{{ tien(giaDong(x) * x.sl) }}</em>
               <div class="gb-step gb-step-nho"><button type="button" :aria-label="t('goi_ban_bot','Bớt một')" @click="gb.doiSl(i,-1)"><bieu-tuong ten="tru"/></button><span>{{ x.sl }}</span><button type="button" :aria-label="t('goi_ban_them','Thêm một')" @click="gb.doiSl(i,1)"><bieu-tuong ten="cong"/></button></div></div>
           </div>
         </div>
         <template v-if="gb.cheDo.value!=='giao'">
-        <div class="fld"><label for="gb-ghi"><span>{{ t('goi_ban_ghi_chu','Ghi chú cho quầy') }}</span></label>
-          <textarea id="gb-ghi" rows="2" maxlength="300" :placeholder="t('goi_ban_ghi_chu_goi','Ví dụ: mang trà ra trước, bánh để sau')" v-model="G.ghiChu"></textarea></div>
+        <goi-y-mua id-khoi="gyBan" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','DÙNG CHUNG NÂNG VỊ') : t('gy_tieu_uong','DÙNG CHUNG NÂNG VỊ')"
+          :ds="gb.goiYQuayHien.value.ds" :them="gb.themGoiYQuay"/>
+        <div class="gb-nhom" id="gbGhiChu" role="group" :aria-label="t('goi_ban_ghi_chu','Ghi chú cho quầy')">
+          <div class="gb-nhom-dau"><h3>{{ t('goi_ban_ghi_chu','Ghi chú cho quầy') }}</h3><i>{{ t('goi_ban_chon_nhieu','chọn nhiều') }}</i></div>
+          <div class="gb-vien-ds"><button v-for="c in gb.ghiChuBan()" :key="c" type="button" class="gb-vien" :class="{on: G.ghiChu.includes(c)}" :data-gc="c" :aria-pressed="String(G.ghiChu.includes(c))" @click="gb.chonGhiChu(c)">{{ c }}</button></div>
+        </div>
         <div class="fld"><label for="gb-ten"><span>{{ t('goi_ban_ten','Tên để quầy gọi (không bắt buộc)') }}</span></label>
           <input id="gb-ten" maxlength="40" autocomplete="off" v-model="G.ten"></div>
         <div class="fld" v-if="!G.ban || Number(G.ban.gioi_thieu) !== 0"><label for="gb-gt"><span>{{ t('goi_ban_ma_gt','Mã giới thiệu (không bắt buộc)') }}</span></label>
           <input id="gb-gt" inputmode="tel" maxlength="20" autocomplete="off" :placeholder="t('dat_banh_ma_gt_goi','Số điện thoại nhân viên giới thiệu')" v-model="G.gt" @blur="gb.kiemGt()">
           <div class="hint" id="gbGtHint">{{ G.gtHien }}</div></div>
-        <p class="gb-phu" id="gbCuoi">{{ G.don.length ? t('goi_ban_cung_bill','Gọi thêm sẽ cộng vào cùng bill của bàn {ban}. Thanh toán tại quầy khi dùng xong, hoặc bấm Xin tính tiền để nhân viên mang bill ra bàn.',{ban: soBan}) : t('goi_ban_thanh_toan','Thanh toán tại quầy khi dùng xong. Nhân viên mang món ra bàn {ban}.',{ban: soBan}) }}</p>
+        <p class="gb-phu" id="gbCuoi">{{ G.don.length ? t('goi_ban_cung_bill_1369','Gọi thêm sẽ cộng vào cùng hoá đơn của bàn {ban}. Dùng xong, quý khách bấm Tính tiền để thanh toán trên điện thoại.',{ban: soBan}) : t('goi_ban_thanh_toan_1369','Nhân viên mang món ra bàn {ban}. Dùng xong, quý khách thanh toán trên điện thoại này.',{ban: soBan}) }}</p>
         <div class="gb-hai">
-          <button class="gb-ghost" id="gbGioChuong" type="button" @click="moChuong('')"><bieu-tuong ten="chuong"/>{{ t('goi_ban_chuong_nut','Gọi nhân viên') }}</button>
-          <button class="gb-ghost" id="gbGioTinhTien" type="button" @click="moChuong(LY_DO_GOI[1])"><bieu-tuong ten="hoaDon"/>{{ t('goi_ban_xin_tinh_tien','Xin tính tiền') }}</button>
+          <button class="gb-ghost" id="gbGioChuong" type="button" @click="moChuong('')"><bieu-tuong ten="chuong"/>{{ t('goi_ban_tro_giup','Trợ giúp') }}</button>
+          <button class="gb-ghost" id="gbGioTinhTien" type="button" @click="gb.moTra()"><bieu-tuong ten="hoaDon"/>{{ t('goi_ban_tinh_tien','Tính tiền') }}</button>
         </div>
         </template>
         <template v-else>
-          <goi-y-mua id-khoi="gyQuay" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','ĂN KÈM CHO HỢP') : t('gy_tieu_uong','UỐNG KÈM CHO HỢP')"
+          <goi-y-mua id-khoi="gyQuay" nho :tieu="gb.goiYQuayHien.value.loai==='an' ? t('gy_tieu_an','DÙNG CHUNG NÂNG VỊ') : t('gy_tieu_uong','DÙNG CHUNG NÂNG VỊ')"
             :ds="gb.goiYQuayHien.value.ds" :them="gb.themGoiYQuay" :thanh="gb.thanhMienPhiQuay.value"/>
           <div class="seg" id="gbWebCach" role="group" :aria-label="t('web_giao_cach','Cách nhận')">
             <button type="button" :class="{on: !G.web.tuLay}" :aria-pressed="String(!G.web.tuLay)" @click="G.web.tuLay=false; gb.xemGiaWeb()"><b>{{ t('web_giao_tan_noi','Giao tận nơi') }}</b><span>{{ t('web_giao_tan_noi_mo','Quầy gọi xe GreenSM khi đóng gói xong') }}</span></button>
@@ -223,7 +233,7 @@ export const MAU_GOI_BAN_NOI = `
             <p class="gb-loi" id="gbTvLoi" role="status" v-if="G.tv.loi">{{ G.tv.loi }}</p>
             <button type="button" class="gb-club-nut" id="gbTvGan" v-if="tvNutGan" @click="gb.ganTv()">{{ t('goi_ban_club_tich','Tích điểm cho hoá đơn này') }}</button>
             <p class="gb-phu" v-if="G.tv.trang_thai === 'gan'">{{ t('goi_ban_club_khi_chot','Điểm vào tài khoản khi quầy chốt bill. Xem điểm và hạng ở trang Thành viên.') }}</p>
-            <button type="button" class="gb-ud" id="gbUdO" :class="{dung: !!udO.co}" @click="gb.moUd()"><i class="gb-ud-ic" aria-hidden="true">%</i><span><b>{{ udO.co ? udO.ten : t('goi_ban_ud_dung_duoc','Ưu đãi dùng được') }}</b><small>{{ udO.co ? udO.phu : t('goi_ban_club_so_ud','{n} ưu đãi trong Ví quà và chương trình',{n: G.ud.ds.filter(x => Number(x.dung_duoc)).length}) }}</small></span><em>{{ udO.nut }}</em></button>
+            <button type="button" class="gb-ud" id="gbUdO" :class="{dung: !!udO.co}" @click="gb.moUd()"><i class="gb-ud-ic" aria-hidden="true">%</i><span><b>{{ udO.co ? udO.ten : t('goi_ban_ud_dung_duoc','Ưu đãi dùng được') }}</b><small>{{ udO.co ? udO.phu : t('goi_ban_club_so_ud','{n} ưu đãi trong Ví quà và chương trình',{n: soUdDung}) }}</small></span><em>{{ udO.nut }}</em></button>
             <button type="button" class="gb-ud" id="gbDiem" v-if="diemO" :class="{dung: diemO.dung}" :disabled="diemO.tat" @click="gb.doiDiem()"><i class="gb-ud-ic" aria-hidden="true">★</i><span><b>{{ diemO.ten }}</b><small>{{ diemO.phu }}</small></span><em v-if="diemO.nut">{{ diemO.nut }}</em></button>
             <p class="gb-loi" id="gbDiemLoi" role="status" v-if="G.diem.loi">{{ G.diem.loi }}</p>
           </template>
@@ -245,7 +255,7 @@ export const MAU_GOI_BAN_NOI = `
         </div>
         <div class="gb-hai">
           <button class="gb-ghost" id="gbDonGoiThem" type="button" @click="goiThem()"><bieu-tuong ten="cong"/>{{ t('goi_ban_goi_them','Gọi thêm món') }}</button>
-          <button class="gb-ghost" id="gbDonChuong" type="button" @click="moChuong('')"><bieu-tuong ten="chuong"/>{{ t('goi_ban_chuong_nut','Gọi nhân viên') }}</button>
+          <button class="gb-ghost" id="gbDonChuong" type="button" @click="moChuong('')"><bieu-tuong ten="chuong"/>{{ t('goi_ban_tro_giup','Trợ giúp') }}</button>
         </div>
       </div>
       <footer class="gb-day gb-day-doc">
@@ -303,23 +313,55 @@ export const MAU_GOI_BAN_NOI = `
         <button class="gb-x" type="button" :aria-label="t('goi_ban_dong','Đóng')" @click="gb.dongTra()"><bieu-tuong ten="dong"/></button></header>
       <div class="gb-than">
         <template v-if="G.tra.xong">
-          <div class="gb-xong" id="gbTraXong"><b>{{ G.tra.xong.cach==='ban' ? t('goi_ban_tra_xong_ban','Đã báo quầy lúc {gio}. Nhân viên mang bill ra bàn {ban} trong giây lát.',{gio: G.tra.xong.luc, ban: soBan}) : t('goi_ban_tra_xong_quay','Đã báo quầy lúc {gio}. Quý khách ra quầy, báo bàn {ban} với thu ngân.',{gio: G.tra.xong.luc, ban: soBan}) }}</b>
+          <div class="gb-xong" id="gbTraXong"><b>{{ G.tra.xong.cach==='ban' ? t('goi_ban_tra_xong_ban_1369','Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} thu tiền trong giây lát.',{gio: G.tra.xong.luc, ban: soBan}) : t('goi_ban_tra_xong_quay','Đã báo quầy lúc {gio}. Quý khách ra quầy, báo bàn {ban} với thu ngân.',{gio: G.tra.xong.luc, ban: soBan}) }}</b>
             <span>{{ t('goi_ban_tra_bill_moi','Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.') }}</span></div>
         </template>
         <template v-else>
-          <div class="gb-so-lon"><small>{{ t('goi_ban_can_tra','Cần thanh toán') }}</small><b>{{ tien(gb.tom.value.canTra) }}</b>
-            <span v-if="G.tv.trang_thai === 'gan'" class="gb-chip ok" id="gbTraTich">{{ t('goi_ban_tra_tich','Tích điểm cho {sdt}',{sdt: G.ud.sdtCo}) }}</span></div>
-          <div class="sec gb-sec"><span class="n">01</span><h3><span>{{ t('goi_ban_sec_cach','Cách thanh toán') }}</span></h3><i class="rule"></i></div>
-          <button v-for="c in CACH_TRA" :key="c.ma" type="button" class="gb-ly" :class="{on: G.tra.cach===c.ma}" :data-cach="c.ma" :aria-pressed="String(G.tra.cach===c.ma)" @click="gb.chonCach(c.ma)">
-            <i class="gb-ly-ic" aria-hidden="true"><bieu-tuong :ten="icCach(c.ma)"/></i><span><b>{{ c.ten }}</b><small>{{ c.phu }}</small></span><i class="gb-ly-chon" aria-hidden="true"></i></button>
-          <div class="sec gb-sec"><span class="n">02</span><h3><span>{{ t('goi_ban_sec_hd','Hoá đơn điện tử') }}</span></h3><i class="rule"></i></div>
-          <div class="fld"><label for="gb-tra-hd"><span>{{ t('goi_ban_tra_hd','Xuất hoá đơn điện tử (không bắt buộc)') }}</span></label>
-            <input id="gb-tra-hd" maxlength="80" autocomplete="off" :placeholder="t('goi_ban_tra_hd_goi','Mã số thuế hoặc email nhận hoá đơn')" v-model="G.tra.hd">
-            <div class="hint">{{ t('goi_ban_tra_hd_phu','Có mã số thuế thì thu ngân hỏi thêm tên công ty khi in bill.') }}</div></div>
-          <template v-if="ckHien">
-            <div class="sec gb-sec"><span class="n">03</span><h3><span>{{ t('goi_ban_sec_ck','Chuyển khoản') }}</span></h3><i class="rule"></i></div>
-            <div class="gb-ck" id="gbCk" :data-tt="G.tra.ck.tt">
-              <div class="gb-ck-dau"><span class="gb-chip" :class="ckChip.lop" id="gbCkChip">{{ ckChip.chu }}</span><b>{{ tien(G.tra.ck.info.tien) }}</b></div>
+          <div class="gb-so-lon" id="gbTraSo"><small>{{ traNhan }}</small><b>{{ traTien }}</b>
+            <div class="gb-so-chip" v-if="ckHien || G.tv.trang_thai === 'gan'"><span v-if="ckHien" class="gb-chip" :class="ckChip.lop" id="gbCkChip">{{ ckChip.chu }}</span>
+            <span v-if="G.tv.trang_thai === 'gan'" class="gb-chip ok" id="gbTraTich">{{ t('goi_ban_tra_tich','Tích điểm cho {sdt}',{sdt: G.ud.sdtCo}) }}</span></div></div>
+          <p class="gb-phu" id="gbTraCho" v-if="traConCho">{{ t('goi_ban_tra_con_cho','Còn {n} lượt gọi đang chờ quầy nhận, chưa có trong số tiền này. Quý khách nên chờ quầy nhận rồi thanh toán một lần.',{n: gb.tom.value.choNhan}) }}</p>
+          <template v-if="traMon.length">
+            <button type="button" class="gb-lien" id="gbTraXem" :aria-expanded="G.tra.xemMon ? 'true' : 'false'" @click="G.tra.xemMon=!G.tra.xemMon">{{ G.tra.xemMon ? t('goi_ban_tra_an_mon','Thu gọn hoá đơn') : t('goi_ban_tra_xem_mon','Xem {n} món trong hoá đơn',{n: traSoMon}) }}</button>
+            <div class="gb-luot" id="gbTraMon" v-if="G.tra.xemMon">
+              <div class="gb-luot-dong" v-for="(x, i) in traMon" :key="i"><span>{{ x.sl }} × {{ x.ten }}</span><em>{{ tien(x.tien) }}</em></div>
+              <div class="gb-luot-dong" v-if="Number(G.tra.ck.info.giam)"><span>{{ t('goi_ban_tra_giam','Ưu đãi, điểm đã trừ') }}</span><em>- {{ tien(G.tra.ck.info.giam) }}</em></div>
+            </div>
+          </template>
+          <template v-if="traMo">
+            <div class="gb-tra-ud" id="gbTraUd">
+              <button type="button" class="gb-ud" id="gbTraUdO" :class="{dung: !!udO.co}" @click="gb.moUd()"><i class="gb-ud-ic" aria-hidden="true">%</i><span><b>{{ udO.co ? udO.ten : t('goi_ban_tra_ud','Điểm và voucher') }}</b><small>{{ udO.co ? udO.phu : (G.ud.sdtCo ? t('goi_ban_club_so_ud','{n} ưu đãi trong Ví quà và chương trình',{n: soUdDung}) : t('goi_ban_tra_ud_moi','Đăng nhập thành viên, trừ thẳng vào hoá đơn này')) }}</small></span><em>{{ G.ud.sdtCo ? udO.nut : t('goi_ban_tra_ud_mo','Dùng') }}</em></button>
+              <button type="button" class="gb-ud" id="gbTraDiem" v-if="diemO" :class="{dung: diemO.dung}" :disabled="diemO.tat" @click="gb.doiDiem()"><i class="gb-ud-ic" aria-hidden="true">★</i><span><b>{{ diemO.ten }}</b><small>{{ diemO.phu }}</small></span><em v-if="diemO.nut">{{ diemO.nut }}</em></button>
+              <p class="gb-loi" role="status" v-if="G.diem.loi">{{ G.diem.loi }}</p>
+            </div>
+            <button type="button" class="chk" id="gbTraVat" :class="{on: V.mo}" role="checkbox" :aria-checked="V.mo ? 'true' : 'false'" aria-controls="gbTraVatKhoi" @click="gb.doiVat()"><span class="bx">{{ V.mo ? '✓' : '' }}</span>
+              <span class="tx"><span>{{ t('dat_banh_2b9cdf192','Xuất hoá đơn cho công ty') }}</span><small>{{ t('goi_ban_hd_truoc','Điền trước khi thanh toán, hoá đơn điện tử gửi vào email') }}</small></span></button>
+            <div id="gbTraVatKhoi" v-if="V.mo">
+              <div class="gb-xong" id="gbTraHdXong" v-if="V.luu==='xong'"><b>{{ t('goi_ban_hd_da_luu','Đã ghi thông tin hoá đơn') }}</b><span>{{ hdTom }}</span>
+                <button type="button" class="gb-lien" id="gbTraHdSua" @click="gb.suaHd()">{{ t('goi_ban_hd_sua','Sửa thông tin') }}</button></div>
+              <template v-else>
+                <div class="fld"><label for="gb-tra-hd"><span>{{ t('dat_banh_bf1686a9c','Mã số thuế') }}</span></label>
+                  <input id="gb-tra-hd" inputmode="numeric" maxlength="16" autocomplete="off" :placeholder="t('dat_banh_980763cf3','10 hoặc 13 số')" v-model="V.mst" @input="gb.traMstBan()">
+                  <div class="hint" id="gbTraMstBao" :class="V.mstLoai">{{ V.mstBao || t('dat_banh_e90c92c6b','Gõ đủ mã số thuế, hệ thống sẽ tra tên công ty.') }}</div></div>
+                <template v-if="V.tay">
+                  <div class="fld"><label for="gb-tra-cty"><span>{{ t('dat_banh_24db39d3b','Tên công ty') }}</span></label><input id="gb-tra-cty" maxlength="200" autocomplete="organization" v-model="V.cty"></div>
+                  <div class="fld"><label for="gb-tra-dc"><span>{{ t('dat_banh_8f0343ae6','Địa chỉ trên hoá đơn') }}</span></label><input id="gb-tra-dc" maxlength="300" autocomplete="off" v-model="V.dcCty"></div>
+                </template>
+                <div class="fld"><label for="gb-tra-mail"><span>{{ t('dat_banh_36311276d','Email nhận hoá đơn') }}</span></label>
+                  <input id="gb-tra-mail" type="email" inputmode="email" maxlength="80" autocomplete="email" :placeholder="t('dat_banh_0995a8a86','ketoan@congty.vn')" v-model="V.mail"></div>
+                <p class="gb-loi" id="gbTraHdLoi" role="status" v-if="V.loi">{{ V.loi }}</p>
+                <button type="button" class="gb-ghost gb-hd-luu" id="gbTraHdLuu" :disabled="V.luu==='dang'" @click="gb.luuHd()">{{ V.luu==='dang' ? t('goi_ban_dang_gui','Đang gửi...') : t('goi_ban_hd_luu','Lưu thông tin hoá đơn') }}</button>
+              </template>
+            </div>
+          </template>
+          <template v-if="G.tra.khac">
+            <div class="sec gb-sec"><h3><span>{{ t('goi_ban_sec_khac','Tiền mặt hoặc thẻ') }}</span></h3><i class="rule"></i></div>
+            <button v-for="c in CACH_NGUOI" :key="c.ma" type="button" class="gb-ly" :class="{on: G.tra.cach===c.ma}" :data-cach="c.ma" :aria-pressed="String(G.tra.cach===c.ma)" @click="gb.chonCach(c.ma)">
+              <i class="gb-ly-ic" aria-hidden="true"><bieu-tuong :ten="icCach(c.ma)"/></i><span><b>{{ c.ten }}</b><small>{{ c.phu }}</small></span><i class="gb-ly-chon" aria-hidden="true"></i></button>
+            <button type="button" class="gb-lien" id="gbTraVeCk" @click="gb.traKhac(false)">{{ t('goi_ban_tra_ve_ck','Chuyển khoản ngay, không phải chờ') }}</button>
+          </template>
+          <template v-else>
+            <div class="gb-ck" id="gbCk" v-if="ckHien" :data-tt="G.tra.ck.tt">
               <template v-if="ckCho">
                 <p class="gb-phu">{{ t('goi_ban_ck_buoc','Chọn app ngân hàng của quý khách. App mở ra với số tiền và nội dung điền sẵn, quý khách chỉ cần xác nhận.') }}</p>
                 <div class="gb-ck-app" id="gbCkApp">
@@ -337,32 +379,40 @@ export const MAU_GOI_BAN_NOI = `
               </template>
               <div v-else class="gb-xong" id="gbCkXong"><b>{{ ckXong }}</b><span>{{ t('goi_ban_tra_bill_moi','Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.') }}</span></div>
             </div>
+            <p class="gb-phu" id="gbCkDang" role="status" v-else-if="G.tra.ck.dang">{{ t('goi_ban_ck_dang','Đang lấy hoá đơn của bàn...') }}</p>
           </template>
-          <p class="gb-phu" v-else>{{ t('goi_ban_tra_bill_moi','Gọi thêm món sau khi đã thanh toán sẽ thành một bill mới.') }}</p>
         </template>
       </div>
       <footer class="gb-day gb-day-doc">
         <p class="gb-loi" id="gbTraLoi" role="status" v-if="traLoi">{{ traLoi }}</p>
         <button v-if="traDong" type="button" class="gb-cta" @click="gb.dongTra()">{{ t('goi_ban_dong','Đóng') }}</button>
         <button v-else type="button" class="gb-cta" id="gbTraGui" :disabled="traKhoa" @click="gb.guiTra()">{{ traNut }}</button>
+        <button v-if="traGoiNguoi" type="button" class="gb-ghost gb-tra-nguoi" id="gbTraKhac" @click="gb.traKhac(true)"><bieu-tuong ten="vayTay"/>{{ t('goi_ban_tra_khac','Gọi nhân viên, trả tiền mặt hoặc thẻ') }}</button>
       </footer>
     </div>
   </section>
 
   <section class="sheet gb-sheet" id="gbChuong" :class="{open: G.chuong.mo}" role="dialog" aria-modal="true" aria-labelledby="gb-chuong-tieu">
     <div class="gb-khung">
-      <header class="gb-dau-bang"><div class="gb-dau-chu"><small>{{ gb.nhanBan.value }}</small><h2 id="gb-chuong-tieu">{{ t('goi_ban_chuong_nut','Gọi nhân viên') }}</h2></div>
+      <header class="gb-dau-bang"><div class="gb-dau-chu"><small>{{ gb.nhanBan.value }}</small><h2 id="gb-chuong-tieu">{{ t('goi_ban_tro_giup','Trợ giúp') }}</h2></div>
         <button class="gb-x" type="button" :aria-label="t('goi_ban_dong','Đóng')" @click="gb.dongChuong()"><bieu-tuong ten="dong"/></button></header>
       <div class="gb-than">
         <template v-if="G.chuong.xong">
           <div class="gb-xong" id="gbChuongXong"><b>{{ t('goi_ban_chuong_da_bao','Đã báo quầy lúc {gio}. Nhân viên tới bàn {ban} trong giây lát.',{gio: G.chuong.xong.luc, ban: soBan}) }}</b>
             <span>{{ G.chuong.xong.lyDo }}</span>
-            <span>{{ t('goi_ban_chuong_qua_lau','Quá 3 phút chưa thấy, quý khách bấm lại hoặc nhắn Zalo.') }}</span></div>
+            <span>{{ t('goi_ban_chuong_qua_lau_1369','Quá 3 phút chưa thấy nhân viên, quý khách vui lòng bấm lại.') }}</span></div>
         </template>
         <template v-else>
-          <p class="gb-phu gb-chuong-dau">{{ t('goi_ban_chuong_hoi','Quý khách cần gì? Nhân viên tới ngay.') }}</p>
-          <button v-for="(ly, i) in LY_DO_GOI" :key="ly" type="button" class="gb-ly" :class="{on: G.chuong.lyDo===ly}" :data-lydo="ly" :aria-pressed="String(G.chuong.lyDo===ly)" @click="G.chuong.lyDo=ly">
-            <i class="gb-ly-ic" aria-hidden="true"><bieu-tuong :ten="ICON_LY_DO[i]"/></i><span><b>{{ ly }}</b><small>{{ phuLyDo[i] }}</small></span><i class="gb-ly-chon" aria-hidden="true"></i></button>
+          <div class="sec gb-sec"><h3><span>{{ t('goi_ban_giup_may','Làm ngay trên điện thoại') }}</span></h3><i class="rule"></i></div>
+          <div class="gb-giup">
+            <button v-for="x in tuLam" :key="x.ma" type="button" class="gb-giup-o" :class="{lon: x.ma==='tra'}" :data-tulam="x.ma" @click="lamNgay(x.ma)">
+              <i class="gb-ly-ic" aria-hidden="true"><bieu-tuong :ten="x.ic"/></i><span><b>{{ x.ten }}</b><small>{{ x.phu }}</small></span></button>
+          </div>
+          <div class="sec gb-sec"><h3><span>{{ t('goi_ban_giup_nguoi','Cần nhân viên tới bàn') }}</span></h3><i class="rule"></i></div>
+          <div class="gb-giup-chip">
+            <button v-for="ly in LY_DO_CAN_NGUOI" :key="ly" type="button" class="gb-giup-c" :class="{on: G.chuong.lyDo===ly}" :data-lydo="ly" :aria-pressed="String(G.chuong.lyDo===ly)" @click="G.chuong.lyDo=ly">
+              <i aria-hidden="true"><bieu-tuong :ten="ICON_LY_DO[LY_DO_GOI.indexOf(ly)]"/></i>{{ chipLyDo(ly) }}</button>
+          </div>
           <div class="fld" v-if="G.chuong.lyDo===LY_DO_GOI[4]"><label for="gb-chuong-chi-tiet"><span>{{ t('goi_ban_chuong_chi_tiet','Gõ vài chữ cho quầy') }}</span></label>
             <input id="gb-chuong-chi-tiet" maxlength="120" autocomplete="off" v-model="G.chuong.chiTiet"></div>
           <p class="gb-phu">{{ t('goi_ban_chuong_gioi_han','Mỗi bàn bấm được tối đa 3 lần trong 10 phút để tránh bấm nhầm.') }}</p>
@@ -387,12 +437,21 @@ export const GoiTaiBanNoi = {
     const G = gb.G;
     const tien = n => T.tienVN(n);
     const soBan = computed(() => (G.ban && G.ban.ban) || '');
-    const phuLyDo = [
-      t('goi_ban_ly_1', 'Có việc cần hỏi, cần hỗ trợ tại bàn'),
-      t('goi_ban_ly_2', 'Nhân viên mang bill ra, trả tại bàn hoặc tại quầy'),
-      t('goi_ban_ly_3', 'Miễn phí'),
-      t('goi_ban_ly_4', 'Nhân viên mang ra bàn'),
-      t('goi_ban_ly_5', 'Gõ vài chữ cho quầy')];
+    /* v1370 việc máy làm được trong bảng Trợ giúp; bấm là làm luôn, không gọi ai. */
+    const tuLam = computed(() => {
+      const w = G.ban && G.ban.wifi, ra = [
+        {ma: 'tra', ic: 'theNganHang', ten: t('goi_ban_tinh_tien', 'Tính tiền'), phu: t('goi_ban_giup_tra', 'Xem hoá đơn, dùng điểm, voucher rồi thanh toán')},
+        {ma: 'hd', ic: 'hoaDon', ten: t('goi_ban_giup_hd', 'Hoá đơn công ty'), phu: t('goi_ban_giup_hd_phu', 'Nhập mã số thuế, hệ thống tự tra tên')}];
+      if (G.don.length) ra.push({ma: 'don', ic: 'tick', ten: t('goi_ban_giup_don', 'Món đã gọi'), phu: t('goi_ban_giup_don_phu', 'Xem quầy đã nhận món chưa')});
+      if (w) ra.push({ma: 'wifi', ic: 'wifi', ten: t('goi_ban_giup_wifi', 'Wifi {ten}', {ten: w.ten}), phu: !w.mk ? t('goi_ban_giup_wifi_mo', 'Không cần mật khẩu') : (!G.wifi.mo ? t('o2o_wifi_bam', 'Chạm để chép mật khẩu wifi')
+        : (G.wifi.chep === 'xong' ? t('goi_ban_giup_wifi_xong', 'Đã chép mật khẩu {mk}', {mk: w.mk}) : t('goi_ban_giup_wifi_mk', 'Mật khẩu: {mk}', {mk: w.mk})))});
+      return ra;
+    });
+    function lamNgay(ma) {
+      if (ma === 'wifi') return gb.vaoWifi();
+      gb.dongChuong();
+      return ma === 'don' ? gb.moDon() : gb.moTra({hoaDon: ma === 'hd'});
+    }
     function moChuong(lyDo) { G.moGio = false; gb.moChuong(lyDo); }
     /* v642 màn Đơn của bàn: lượt mới nhất trên cùng; lượt bị từ chối, hết hạn
        vẫn hiện (khách biết món nào không lên) nhưng mờ và không vào tổng. */
@@ -414,7 +473,8 @@ export const GoiTaiBanNoi = {
     /* v643 ô Ưu đãi trong màn Đơn của bàn: đã chọn thì tên, số đã trừ (hoặc vì
        sao chưa trừ) và nút Đổi; chưa chọn thì mời đăng nhập Zalo. */
     const udO = computed(() => {
-      const u = gb.tom.value.uuDai;
+      /* Máy chưa gọi món nào thì không có lượt để đọc, lấy ưu đãi máy chủ vừa báo. */
+      const hd = G.ud.hienTai, u = gb.tom.value.uuDai || (!G.don.length && hd ? {ten: hd.ten, giam: Number(hd.giam) || 0, lyDo: hd.ly_do || ''} : null);
       if (u) {
         return {co: 1, ten: u.ten || t('goi_ban_ud_tv', 'Ưu đãi thành viên'), nut: t('goi_ban_ud_doi', 'Đổi'),
           phu: u.giam > 0 ? t('goi_ban_ud_da_tru', 'Đã trừ {tien} vào hoá đơn của bàn', {tien: tien(u.giam)})
@@ -439,6 +499,12 @@ export const GoiTaiBanNoi = {
       return {dung: false, tat: cho, ten: t('goi_ban_diem_ten', 'Điểm tích lũy: {so}', {so: soDiem(d.so_du)}),
         phu: t('goi_ban_diem_duoc', 'Dùng {so} điểm, giảm {tien} cho hoá đơn này', {so: soDiem(d.toi_da), tien: tien(d.tien)}), nut: cho ? '...' : t('goi_ban_diem_nut', 'Dùng')};
     });
+    const traGoiNguoi = computed(() => !G.tra.xong && !G.tra.khac && traMo.value);
+    /* Chip ngắn cho hai chip một hàng; lời gửi quầy vẫn là LY_DO_GOI. */
+    const chipLyDo = ly => [t('goi_ban_chip_nv', 'Gọi nhân viên'), '', t('goi_ban_chip_nuoc', 'Nước lọc, đá'), t('goi_ban_chip_dao', 'Dao nĩa, khăn'), t('goi_ban_chip_khac', 'Việc khác')][LY_DO_GOI.indexOf(ly)] || ly;
+    const soUdDung = computed(() => G.ud.ds.filter(x => Number(x.dung_duoc)).length);
+    /* Mọi lượt đã vào hoá đơn thì thanh đáy MỜI khách tự trả; còn lượt chờ thì vẫn Xem đơn. */
+    const moiTra = computed(() => !!gb.tom.value.coHoaDon && !gb.tom.value.coNgoai && gb.tom.value.canTra > 0);
     const udDangNhap = computed(() => G.ud.buoc === 'sdt' || G.ud.buoc === 'ma');
     /* v677 tích điểm: câu và chip theo trạng thái máy chủ báo (tich_diem_ban). */
     const tvCau = computed(() => ({
@@ -478,8 +544,17 @@ export const GoiTaiBanNoi = {
       return m;
     }
     /* v678 chuyển khoản ngay. Biểu thức && để ngoài khuôn (bộ kiểm node). */
-    const icCach = ma => (ma === 'ck' ? 'theNganHang' : (ma === 'ban' ? 'hoaDon' : 'cuaHang'));
-    const ckHien = computed(() => G.tra.cach === 'ck' && !!G.tra.ck.info);
+    const icCach = ma => (ma === 'ban' ? 'vayTay' : 'cuaHang');
+    const CACH_NGUOI = CACH_TRA.filter(c => c.ma !== 'ck'), V = G.tra.vat;
+    /* Số tiền đọc từ hoá đơn của bàn trên máy chủ; chưa đọc được thì tạm theo các lượt của máy này. */
+    const traTien = computed(() => (G.tra.ck.info ? tien(G.tra.ck.info.tien) : (gb.tom.value.soLuot ? tien(gb.tom.value.canTra) : '...')));
+    const traNhan = computed(() => (G.tra.ck.tt === 'da_tra' ? t('goi_ban_da_tra', 'Đã thanh toán') : t('goi_ban_can_tra', 'Cần thanh toán')));
+    const traMon = computed(() => (G.tra.ck.info && G.tra.ck.info.mon) || []);
+    const traSoMon = computed(() => traMon.value.reduce((a, x) => a + (Number(x.sl) || 0), 0));
+    const traMo = computed(() => ckCho.value);
+    const traConCho = computed(() => ckHien.value && ckCho.value && gb.tom.value.choNhan > 0);
+    const hdTom = computed(() => [V.cty, V.mst, V.mail].map(x => String(x || '').trim()).filter(Boolean).join(' · '));
+    const ckHien = computed(() => !!G.tra.ck.info);
     const ckCho = computed(() => G.tra.ck.tt === 'cho' || !G.tra.ck.tt);
     const ckApp = computed(() => appCk(G.tra.ck.info && G.tra.ck.info.app, G.tra.ck.them));
     const ckChip = computed(() => {
@@ -501,12 +576,15 @@ export const GoiTaiBanNoi = {
     const traNut = computed(() => {
       if (G.tra.cach === 'ck') {
         if (G.tra.ck.dang) return t('goi_ban_dang_gui', 'Đang gửi...');
-        return G.tra.ck.info ? t('goi_ban_ck_kiem', 'Kiểm tra tiền về') : t('goi_ban_ck_lay', 'Hiện cách chuyển khoản');
+        return G.tra.ck.info ? t('goi_ban_ck_kiem', 'Kiểm tra tiền về') : t('goi_ban_ck_lai', 'Thử lại');
       }
-      return G.tra.dangGui ? t('goi_ban_dang_gui', 'Đang gửi...') : t('goi_ban_tra_gui', 'Báo quầy tính tiền');
+      return G.tra.dangGui ? t('goi_ban_dang_gui', 'Đang gửi...') : (G.tra.cach === 'ban' ? t('goi_ban_tra_goi_nv', 'Gọi nhân viên tới thu') : t('goi_ban_tra_bao_quay', 'Báo quầy chuẩn bị'));
     });
-    return {gb, G, t, tien, soBan, giaDong, LY_DO_GOI, ICON_LY_DO, phuLyDo, moChuong, chuDong, luot, goiThem, CACH_TRA,
+    /* Tuỳ chọn pha chế và chip ghi chú cùng một nguồn từ máy chủ, chỉ tách khối khi hiện. */
+    const nhomChon = computed(() => (G.chon ? G.chon.nhomTc.filter(n => !n.gc) : []));
+    const nhomGhiChu = computed(() => (G.chon ? G.chon.nhomTc.filter(n => n.gc) : []));
+    return {gb, G, t, tien, soBan, nhomChon, nhomGhiChu, giaDong, LY_DO_GOI, ICON_LY_DO, moChuong, chuDong, luot, goiThem, CACH_TRA,
       udO, diemO, udDangNhap, udDau, nhomUd, udDungDuoc, tvCau, tvChip, tvNutGan, ptWeb, phiWebChu, datWeb, giamWeb,
-      icCach, ckHien, ckCho, ckApp, ckChip, ckXong, traLoi, traDong, traKhoa, traNut};
+      icCach, LY_DO_CAN_NGUOI, CACH_NGUOI, V, tuLam, lamNgay, traTien, traGoiNguoi, chipLyDo, moiTra, soUdDung, traNhan, traMon, traSoMon, traMo, traConCho, hdTom, ckHien, ckCho, ckApp, ckChip, ckXong, traLoi, traDong, traKhoa, traNut};
   }
 };

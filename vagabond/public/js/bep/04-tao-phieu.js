@@ -14,6 +14,21 @@ function startDraft(T) {
   go(scrStep1);
 }
 
+/* Phiếu mới điền sẵn món, mở từ việc mở bán món mới. mon: như buildItems nhận; o: ô ghi đè; chup: bánh chụp hình. Người dùng soát rồi mới gửi. */
+async function moPhieuSan(loai, mon, o, chup) {
+  startDraft(typeOf(loai));
+  var d = Object.assign(S.draft, o);
+  busy(1);
+  try { d.items = await buildItems(mon); } catch (e) { toast(errMsg(e), 4000); }
+  busy(0);
+  if (S.draft !== d) return;
+  var bep = (d.items[0] || {}).bep;
+  if (loai === 'Manufacture' && BEP_LAM.indexOf(bep) >= 0) d.bep_nhan = bep;
+  if (chup) chupDat(d, true);
+  if (S.stack[S.stack.length - 1] === scrStep1) scrStep1();
+  if (d.items.length) toast('Đã điền sẵn ' + d.items.length + ' món. Điền các ô còn trống rồi bấm Tiếp tục.', 4000);
+}
+
 /* v1073 (anh Việt chọn 26/12/2026 "Mở rộng Phiếu yêu cầu sản xuất"): bánh làm để chụp hình, quay phim.
    Máy điền bộ phận Marketing, kho nhận là kho thành phẩm của bếp làm. Máy chủ kiểm lại ở banh_chup_hinh.chuan. */
 var MR_CHUP = 'marketing';
@@ -1229,8 +1244,7 @@ async function scrPayList() {
        tam bo cho ho. */
     var nhac = (paySoHoSo && rows.length)
       ? '<div class="card" style="padding:10px 12px;background:#fff7ed;border:1.5px solid #fed7aa;font-size:12.5px;color:#9a3412;line-height:1.55">' +
-        '🏦 Còn <b>' + paySoHoSo + '</b> hồ sơ thanh toán đang chờ bạn xử lý' +
-        (paySoTre ? ', <b>' + paySoTre + '</b> đã quá hạn' : '') + '. ' +
+        '🏦 Còn <b>' + paySoHoSo + '</b> hồ sơ thanh toán đang chờ bạn xử lý' + '. ' +
         '<button class="btn gh" data-hstt="1" style="margin:8px 0 0;padding:7px 10px;font-size:12.5px">Mở Hồ sơ thanh toán</button></div>'
       : '';
     var nhacLac = lac.length
@@ -1252,10 +1266,9 @@ async function scrPayList() {
 /* So ho so thanh toan dang cho CHINH nguoi nay, doc mot lan moi lan mo man. */
 var paySoHoSo = 0;
 
-var paySoTre = 0;
 
 async function payDoHoSo(ve) {
-  paySoHoSo = 0; paySoTre = 0;
+  paySoHoSo = 0;
   try {
     var kq = await api('vagabond.viec_can_lam.danh_sach', { loai: 'ho_so_tt' });
     var ds = (kq && kq.ds) || [];
@@ -1274,7 +1287,6 @@ async function payDoHoSo(ve) {
        nguoi nay. Nen dem tat ca, tru ban nhap cua nguoi khac. */
     var cua_toi = ds.filter(function (x) { return (x.buoc || x.tt) !== 'ban_nhap' && !+x.lo_chi; });
     paySoHoSo = cua_toi.length;
-    paySoTre = cua_toi.filter(function (x) { return x.tt === 'tre_hen'; }).length;
   } catch (e) { return; }
   if (paySoHoSo && ve) ve();
 }
@@ -1296,8 +1308,7 @@ function payRong() {
     return '<div class="emp"><div class="e1">🏦</div>' +
       '<div class="e2">Không có phiếu chi lẻ nào ở bước này</div>' +
       '<div style="font-size:13px;color:#8a90a0;margin-top:10px;line-height:1.6;padding:0 18px">' +
-      'Nhưng còn <b style="color:#c0392b">' + paySoHoSo + '</b> hồ sơ thanh toán đang chờ bạn xử lý' +
-      (paySoTre ? ', trong đó <b style="color:#c0392b">' + paySoTre + '</b> hồ sơ đã quá hạn trả' : '') + '. ' +
+      'Nhưng còn <b style="color:#c0392b">' + paySoHoSo + '</b> hồ sơ thanh toán đang chờ bạn xử lý' + '. ' +
       'Hồ sơ thanh toán gom nhiều hoá đơn của một nhà cung cấp vào một bộ, nằm ở màn riêng.</div>' +
       '<button class="btn" data-hstt="1" style="margin:14px 18px 0">Mở Hồ sơ thanh toán</button></div>';
   }
@@ -1511,7 +1522,9 @@ function payKhongCo(e) {
 }
 
 /* v1026: phiếu trả trước đang nằm trong lô chi. Tiền đi theo lô, chuyển lẻ nữa là chi hai lần. */
-function pvTheLo(lo) {
+function pvTheLo(lo, chiDoc) {
+  /* v1303: phiếu hoàn tiền mở cho cả Sales, người không vào được Lô chi: chỉ báo, không mời bấm. */
+  if (lo && chiDoc) return '<div class="card" data-pvlodoc style="padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ.</div>';
   return lo ? '<button type="button" class="card" data-pvlo="' + h(lo) + '" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;background:#fffbeb;border:1.5px solid #fde68a;font-size:13.5px;color:#92400e;line-height:1.5;min-height:44px;cursor:pointer"><b>Phiếu đang nằm trong lô ' + h(lo) + '.</b> Tiền đi theo lô, không chuyển lẻ. Bấm mở lô.</button>' : '';
 }
 /* ---------- v1187: phiếu trả trước trên màn Hồ sơ thanh toán ----------

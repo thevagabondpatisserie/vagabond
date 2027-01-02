@@ -42,7 +42,7 @@ def _co_quyen(ds):
 
 def _kiem_quyen():
 	if not _co_quyen(QUYEN):
-		frappe.throw("Màn Đơn hàng mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.",
+		frappe.throw("Màn Đơn hàng Madeleine mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.",
 			frappe.PermissionError)
 
 
@@ -199,13 +199,13 @@ def _doc_van_don(tu, den, ds_diem, loc=None):
 
 	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach(loc or {"ngay_giao": ["between", [tu, den]]}),
 		fields=sorted(set(t.O_VAN_DON) | {"creation", "khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
-			"ghi_chu_in", "ban_chup", "don_si", "don_event"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
+			"ghi_chu_in", "ban_chup", "don_si", "don_event", "nguoi_nhan", "sdt_nhan"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
 				fields=["parent", "ma_hang", "ten", "so_luong"], order_by="parent asc, idx asc", limit_page_length=0):
 			mon.setdefault(m.parent, []).append({"ma": m.ma_hang, "ten": m.ten, "sl": m.so_luong})
-	ra = []
+	ra, ten = [], {x["ma"]: x["ten_ngan"] or x["ten"] for x in ds_diem}
 	for d in ds:
 		if d.don_si:
 			ra.append({"name": d.name, "don_si": d.don_si, "dong": _dong_vd_si(d, mon.get(d.name))})
@@ -215,15 +215,14 @@ def _doc_van_don(tu, den, ds_diem, loc=None):
 				"goc": d, "mon": mon.get(d.name)})
 			continue
 		tu_lay = t.hen_tu_lay(d)
-		diem = (d.diem_pickup or "").upper() or t.diem_theo_ghi_chu(d.ghi_chu, ds_diem)
-		if not diem and tu_lay:
-			diem = t.diem_theo_dia_chi(d.dia_chi, ds_diem)
+		diem = (d.diem_pickup or "").upper() or t.diem_cua_don(d, ds_diem)
 		g = t.tt_van_don(d.trang_thai) or "cho_giao"
 		dong = t.dong("tay" if cua_don.la_ma(d.pancake_id) else "pancake", d.ma_don or d.name, d.ngay_giao, d.khach, mon.get(d.name), diem=diem,
 			gio=_gio_vd(d), tt=g, nhan_tt=d.trang_thai, tu_lay=tu_lay, mo=d.name,
 			sdt=d.sdt, dia_chi="" if tu_lay else d.dia_chi, pancake_id=d.pancake_id, thu=d.tien_thu_ho,
 			loi_chuc=d.ghi_chu_in)
-		dong.update({"vd": d.name, "vdo": _khoi_vd(d, mon.get(d.name)), "_vao": str(d.creation or "")[:16]})
+		lech = t.lech_diem(d, ds_diem)
+		dong.update({"vd": d.name, "vdo": dict(_khoi_vd(d, mon.get(d.name)), **({"lech_diem": {"ma": lech, "don": ten[lech], "gan": ten.get(d.diem_pickup.upper(), d.diem_pickup)}} if lech else {})), "_vao": str(d.creation or "")[:16]})
 		ra.append({"name": d.name, "pancake_id": d.pancake_id, "trang_thai": d.trang_thai, "tien_thu_ho": d.tien_thu_ho,
 			"dong": dong})
 	return ra
@@ -237,6 +236,9 @@ def _khoi_vd(d, mon):
 		v["xn"] = xn
 	if d.get("ban_chup"):
 		nay = chong_nham.chup(d, mon)
+		tien = chong_nham.tien(d.ban_chup, d.tien_thu_ho)
+		if tien and tien["tt"] == "cho":
+			v["tien"] = tien
 		doi, hop = chong_nham.doi(d.ban_chup, nay), chong_nham.hop(d.ban_chup, nay)
 		if doi:
 			v["doi"] = doi
@@ -560,7 +562,7 @@ def da_mo(xem=None):
 	loai, _, ma = str(xem or "").partition(":")
 	dt = t.XEM_DT.get(loai)
 	if not dt or not ma or not frappe.db.exists(dt, ma):
-		frappe.throw("Không tìm thấy đơn này. Tải lại màn Đơn hàng rồi mở lại.")
+		frappe.throw("Không tìm thấy đơn này. Tải lại màn Đơn hàng Madeleine rồi mở lại.")
 	if not frappe.db.exists("View Log", {"reference_doctype": dt, "reference_name": ma}):
 		frappe.get_doc({"doctype": "View Log", "viewed_by": frappe.session.user, "reference_doctype": dt,
 			"reference_name": ma}).insert(ignore_permissions=True)

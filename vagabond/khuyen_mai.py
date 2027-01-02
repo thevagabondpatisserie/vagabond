@@ -241,8 +241,40 @@ def _hop_kenh(km, nguon, quay):
 	return True, ""
 
 
-def _hop_doi_tuong(km, khach, sdt):
+# Người cài đã chọn đúng nhóm hay đúng tên khách thì khách sỉ vẫn nhận, vẫn dùng.
+DOI_TUONG_DICH_DANH = ("Theo nhom khach", "Khach chi dinh")
+
+
+def cai_dich_danh(km):
+	"""THUẦN. Chương trình cài riêng cho nhóm hay tên khách."""
+	return ((km or {}).get("doi_tuong") or "Moi khach") in DOI_TUONG_DICH_DANH
+
+
+DAU_DEN_BU = "Đền bù mức "
+
+
+def la_qua_thanh_vien(km, v=None):
+	"""THUẦN. Quà của chương trình thành viên: chào mừng, Ví quà, quà trên mã QR, hộ chiếu bánh. Có mã (v) thì hỏi dấu ghi trên mã lúc phát trước,
+	vì Marketing tắt "Phát vào Ví quà" là chương trình mất dấu mà mã cũ vẫn dùng. Khuyến mãi chung và mã đền bù không phải loại này."""
+	km, v = km or {}, v or {}
+	if str(v.get("gui_cho") or "").startswith(DAU_DEN_BU):
+		return False
+	return bool(ma_rang_buoc(km, v) or km.get("qr_tu_luc") or km.get("hc_tu_ngay"))
+
+
+def chan_khach_si(km, khach, v=None):
+	"""v1287: khách sỉ không dùng quà thành viên. Mọi cửa TIÊU và chỗ bày mã hỏi hàm này, nên mã cấp trước bản này cũng thôi dùng. v: mã khách cầm."""
+	if not khach or not la_qua_thanh_vien(km, v) or cai_dich_danh(km):
+		return False
+	from vagabond.gia_si_don import khach_si
+
+	return khach_si(khach)
+
+
+def _hop_doi_tuong(km, khach, sdt, v=None):
 	dt = km.get("doi_tuong") or "Moi khach"
+	if chan_khach_si(km, khach, v):
+		return False, "khách sỉ hưởng giá sỉ riêng, không dùng quà thành viên của khách lẻ"
 	if dt == "Moi khach":
 		return True, ""
 	if dt == "Nhan vien":
@@ -252,6 +284,10 @@ def _hop_doi_tuong(km, khach, sdt):
 	if not khach:
 		return False, "chương trình này phải chọn khách hàng trước"
 	if dt == "Theo hang khach":
+		from vagabond.gia_si_don import khach_si
+
+		if khach_si(khach):
+			return False, "khách sỉ hưởng giá sỉ riêng, không áp ưu đãi theo hạng"
 		hang = frappe.db.get_value("Customer", khach, "vgb_hang") or ""
 		ds = [h.strip().upper() for h in _dong(km.get("hang_khach"))]
 		if hang.upper() not in ds:
@@ -464,6 +500,10 @@ def _uu_dai_hang(khach, nguon):
 	hang = frappe.db.get_value("Customer", khach, "vgb_hang")
 	if not hang:
 		return None
+	from vagabond.gia_si_don import khach_si
+
+	if khach_si(khach):
+		return None
 	h = frappe.db.get_value(
 		"Vagabond Hang Khach", hang, ["name", "ten_hang", "giam_gia", "bat"], as_dict=True
 	)
@@ -543,12 +583,16 @@ def _tinh_mot(km, gio, tong_hd):
 		}
 		giam = 0.0
 		goc_chung = 0.0
+		# v1289: một món nằm ở nhiều dòng (tách từng ly, khách gọi thêm) thì mức
+		# riêng của món cũng chỉ áp MỘT lần, như khi còn chung một dòng.
+		tien_rieng = {}
 		for d in dong:
-			r = rieng.get(d["item_code"])
-			if r:
-				giam += _giam_theo_kieu(r.get("kieu_giam"), r.get("gia_tri"), d["tien"])
+			if d["item_code"] in rieng:
+				tien_rieng[d["item_code"]] = tien_rieng.get(d["item_code"], 0.0) + d["tien"]
 			else:
 				goc_chung += d["tien"]
+		for ma, tien in tien_rieng.items():
+			giam += _giam_theo_kieu(rieng[ma].get("kieu_giam"), rieng[ma].get("gia_tri"), tien)
 		if goc_chung > 0:
 			giam += _giam_theo_kieu(kieu, gt, goc_chung)
 		nen = "cả hoá đơn" if (km.get("pham_vi") or "Ca hoa don") == "Ca hoa don" else "%d món trong phạm vi" % len(dong)
@@ -867,7 +911,7 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 			"tu_ngay", "den_ngay", "gio_tu", "gio_den", "kenh", "quay",
 			"doi_tuong", "hang_khach", "nhom_khach", "nhom_mon", "da_dung",
 			"lan_moi_ngay", "lan_moi_ca", "lan_moi_khach", "so_lan_toi_da", "so_qua_toi_da",
-			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them", "qr_che_do", "hc_che_do",
+			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them", "qr_che_do", "hc_che_do", "qr_tu_luc", "hc_tu_ngay",
 		] + THU_TRONG_TUAN,
 		order_by="uu_tien asc, ten asc",
 		limit_page_length=0,
@@ -909,6 +953,11 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 @frappe.whitelist()
 def ds_combo(quay=None, nguon=None, tat_ca=0):
 	_kiem_quyen()
+	return {"combo": doc_ds_combo(quay, nguon, tat_ca)}
+
+
+def doc_ds_combo(quay=None, nguon=None, tat_ca=0):
+	"""Danh sách combo, chưa kiểm quyền: bên gọi tự kiểm (màn Khuyến mãi, thẻ Tạo đơn)."""
 	loc = {} if cint(tat_ca) else {"bat": 1}
 	ds = frappe.get_all(
 		"Vagabond Combo",
@@ -993,7 +1042,7 @@ def ds_combo(quay=None, nguon=None, tat_ca=0):
 		except Exception:
 			o["so_hom_nay"] = 0
 		ra.append(o)
-	return {"combo": ra}
+	return ra
 
 
 @frappe.whitelist()
@@ -1141,6 +1190,7 @@ def _tra_ma(ma, quay=None, nguon=None):
 		"ctkm": km["name"],
 		"ten": km.get("ten"),
 		"gui_cho": v.gui_cho,
+		"chi_nguoi_nhan": cint(v.get("chi_nguoi_nhan")),
 		"han_dung": v.han_dung,
 		"danh_cho": v.get("danh_cho") or "",
 		"sdt": v.get("sdt") or "",
@@ -1227,7 +1277,7 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 		})
 
 	# --- ma voucher: keo theo chuong trinh cua no ---
-	ma_ctkm_tu_voucher = ""
+	ma_ctkm_tu_voucher, tt = "", None
 	if ma:
 		tt = _tra_ma(ma, quay=quay, nguon=nguon)
 		if not tt.get("dung_duoc"):
@@ -1270,7 +1320,7 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 		if ok:
 			ok, ly_do = _hop_kenh(km, nguon, quay)
 		if ok:
-			ok, ly_do = _hop_doi_tuong(km, khach, sdt)
+			ok, ly_do = _hop_doi_tuong(km, khach, sdt, tt if km["name"] == ma_ctkm_tu_voucher else None)
 		if ok and not cint(bo_qua_han_muc):
 			ok, ly_do = _hop_han_muc(km, sdt=sdt, ngay=ngay)
 		if not ok:
@@ -1352,11 +1402,12 @@ def xem_truoc(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 # --------------------------------------------------------------- ghi vet dung
 
 def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
-                ngay=None, cach_duyet="", ghi_chu=""):
+                ngay=None, cach_duyet="", ghi_chu="", commit=True):
 	"""Ghi vet moi chuong trinh da ap len mot hoa don, va tieu ma voucher.
 
 	Goi tu ban_hang.tao_don_tay SAU khi hoa don da luu thanh cong. Neu ghi vet
 	loi thi chi log, khong lam hong hoa don - tien da thu cua khach roi.
+	commit=False: goi tu hook dang ghi so (combo_don), giao dich do Frappe giu toi khi ghi so xong.
 	"""
 	ngay = str(getdate(ngay or nowdate()))
 	so = re.sub(r"\D", "", str(sdt or ""))
@@ -1421,7 +1472,8 @@ def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
 				_dem_lai_lo(v.lo)
 		except Exception:
 			frappe.log_error(title="Vagabond: tieu ma voucher", message=frappe.get_traceback())
-	frappe.db.commit()
+	if commit:
+		frappe.db.commit()
 
 
 def _dem_lai_lo(lo):
@@ -1843,10 +1895,19 @@ def luu_combo(du_lieu, ma=None):
 				"nhom": str(r.get("nhom") or "").strip(),
 				"chon_trong_nhom": cint(r.get("chon_trong_nhom") or 0),
 			})
+	cap_ma = cint(du_lieu.get("cap_ma")) and not d.get("ma_hang")
+	if cap_ma and d.nhom:
+		frappe.throw("Combo cho khách chọn món thì bấm thẳng ở nhóm Combo tại quầy, không cần mã hàng. Bỏ phần cấp mã rồi lưu lại.")
 	d.flags.ignore_permissions = True
 	d.save()
+	if cap_ma:
+		# Mã KMCB chỉ mở ở đây, khi combo đã khai đủ món (ma_theo_set, anh Việt 01/01/2027).
+		from vagabond import danh_muc, ma_theo_set
+		d.ma_hang = danh_muc.mo_ma(nhom=ma_theo_set.NHOM_COMBO, loai="dich_vu", ten=d.ten, gia_ban=flt(d.gia_combo),
+			tien_to=ma_theo_set.DAU_COMBO, tu_combo=True)["ma"]
+		d.save()
 	frappe.db.commit()
-	return {"ma": d.name, "ten": d.ten, "tiet_kiem": flt(d.tiet_kiem), "gia_goc": flt(d.gia_goc)}
+	return {"ma": d.name, "ten": d.ten, "tiet_kiem": flt(d.tiet_kiem), "gia_goc": flt(d.gia_goc), "ma_hang": d.get("ma_hang") or ""}
 
 
 @frappe.whitelist()

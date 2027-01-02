@@ -8,6 +8,9 @@ from unittest import mock as um
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.khung.kiem_thu.thu_tin_tu_dong_757 import MoiTd, _don, _kho
+from vagabond.khung.kiem_thu.thu_tin_giao_tu_gui_1136 import dung_cot
+
+import frappe
 
 GIO = dt.datetime(2026, 12, 22, 8, 30)
 THAM_SO = [{"name": n, "type": "STRING", "maxLength": 30, "require": True} for n in ("ten_khach", "ma_don", "khung_gio", "ma_theo_doi")]
@@ -41,7 +44,7 @@ def _chay(k, gio=GIO, mau="700001", tra=None, info=None, giua=None, lan=1, wa=No
 		if giua:
 			giua(k)
 		return info or {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}
-	with MoiTd(k), um.patch.object(t, "_bay_gio", lambda: gio), um.patch.object(lib, "cfg", lambda: {t.O_MAU: mau}), \
+	with MoiTd(k), um.patch.object(frappe, "get_all", dung_cot(frappe.get_all)), um.patch.object(t, "_bay_gio", lambda: gio), um.patch.object(lib, "cfg", lambda: {t.O_MAU: mau}), \
 			um.patch.object(zalo, "gui_mau", gui_mau), um.patch.object(zalo, "doc_mau", doc_mau), \
 			um.patch.object(kenh_khach, "gui_du_phong", wa or (lambda *a: (False, "Mẫu chưa duyệt"))):
 		return sum(t.quet() for _ in range(lan)), goi
@@ -75,13 +78,27 @@ def _khong_gui():
 	khong("sớm hơn một tiếng trước khung", gio=GIO.replace(hour=7, minute=59))
 	khong("đơn huỷ", {"trang_thai": "Da huy"})
 	khong("Pancake chưa nhận", {"trang_thai": "Cho doi soat"})
-	khong("tự lấy", {"tu_lay": 1})
+	khong("tự lấy", {"tu_lay": 1}, vd={"kenh": "Khách tự lấy", "trang_thai": "Chờ khách lấy", "shipper": None})
+	khong("tự lấy, vận đơn bị ghi Đang giao", {"tu_lay": 1}, vd={"kenh": "Khách tự lấy"})
+	khong("tự lấy, vận đơn trống kênh", {"tu_lay": 1}, vd={"kenh": ""})
 	khong("đơn giao ngay của quầy", {"vgb_kenh": "WEBORDER"})
 	khong("chưa có người giao", vd={"shipper": None})
 	khong("Chờ giao", vd={"trang_thai": "Chờ giao"})
 	khong("ngày mai", vd={"ngay_giao": "2026-12-23"})
 	khong("xe chở ra quầy", vd={"diem_pickup": "Q3"})
 	khong("số sai", {"dien_thoai": "123"})
+	khong("khách hẹn 11h, mới 8h30", vd={"ghi_chu": "Nhận 11h", "ghi_chu_in": ""})
+	la("tới 10h thì gửi", _chay(_kho_web(vd={"ghi_chu": "Nhận 11h", "ghi_chu_in": ""}), gio=GIO.replace(hour=10, minute=0))[0], 1)
+
+
+@ca("v1283 đơn web hẹn tự lấy rồi đổi sang giao tận nơi: đi BE hay nhân viên tiệm đều nhận link; đổi lại tự lấy giữa lúc quét thì không gửi")
+def _doi_sang_giao():
+	la("BE", _chay(_kho_web({"tu_lay": 1}, {"kenh": "BE", "shipper": None}), lan=2)[0], 1)
+	la("nhân viên tiệm", _chay(_kho_web({"tu_lay": 1}), lan=2)[0], 1)
+
+	def doi_lai(k):
+		k.bang["Van Don"]["VD-9"]["kenh"] = "Khách tự lấy"
+	la("đổi lại tự lấy trước khi khoá đơn", _chay(_kho_web({"tu_lay": 1}), giua=doi_lai), (0, []))
 
 
 @ca("v1141 Codex #1134: đơn web từ khung chat chỉ bỏ Zalo khi tin chat đã tới khách; đang chờ thì đợi; tin chat tắt, hỏng, bị chặn, nhóm chat thì đi Zalo; không trùng hai đường")
@@ -294,7 +311,7 @@ def _don_chat_du_phong():
 			if giua:
 				giua(k)
 			return {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}
-		with MoiTd(k), um.patch.object(t, "_bay_gio", lambda: gio), um.patch.object(lib, "cfg", lambda: {t.O_MAU: "700001"}), \
+		with MoiTd(k), um.patch.object(frappe, "get_all", dung_cot(frappe.get_all)), um.patch.object(t, "_bay_gio", lambda: gio), um.patch.object(lib, "cfg", lambda: {t.O_MAU: "700001"}), \
 				um.patch.object(zalo, "gui_mau", gui_mau), um.patch.object(zalo, "doc_mau", doc_mau), \
 				um.patch.object(kenh_khach, "gui_du_phong", wa or (lambda *a: (False, "Mẫu chưa duyệt"))):
 			return sum(t.quet() for _ in range(lan)), goi, k.bang["Van Don"]["VD-9"].get("tg_tt") or ""

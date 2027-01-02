@@ -439,7 +439,7 @@ def loi_huy_tang(p, vd_tt="", co_hoa_don=""):
 		return ("Đơn tặng đã về thành hoá đơn %s. Huỷ hoá đơn đó ở màn Bán hàng trước, phiếu sẽ tự trở về "
 			"chờ lên đơn." % co_hoa_don)
 	if str(p.get("don_trang_thai") or "") == TT_DON_DANG_GUI and not str(p.get("don_pancake") or "").strip():
-		return ("Lần lên đơn trước chưa rõ Pancake đã nhận hay chưa. Mở phiếu, bấm Kiểm lại và lên đơn tặng "
+		return ("Lần lên đơn trước chưa rõ sổ đơn đã nhận hay chưa. Mở phiếu, bấm Kiểm lại và lên đơn tặng "
 			"cho rõ rồi mới huỷ.")
 	return ""
 
@@ -484,14 +484,14 @@ def chan_sua_sau_don(doc):
 	doi = doi_khi_dang_gui(_phieu_dict(cu), _phieu_dict(doc))
 	if doi:
 		frappe.throw(
-			"Lần lên đơn trước chưa rõ Pancake đã nhận hay chưa nên chưa sửa được: %s. Mở lại phiếu, bấm "
+			"Lần lên đơn trước chưa rõ sổ đơn đã nhận hay chưa nên chưa sửa được: %s. Mở lại phiếu, bấm "
 			"Kiểm lại và lên đơn tặng (sau lần gửi ít nhất một phút), xong rồi sửa." % ", ".join(doi),
 			title="Đang chờ kết quả lên đơn")
 	doi = doi_sau_len_don(_phieu_dict(cu), _phieu_dict(doc))
 	if doi:
 		frappe.throw(
 			"Phiếu đã lên đơn %s nên không sửa được: %s. Sửa thẳng trên đơn ở "
-			"Pancake; cần đổi hẳn thì huỷ đơn bên bán hàng, phiếu sẽ trở về chờ lên đơn."
+			"Đơn hàng Madeleine; cần đổi hẳn thì huỷ đơn bên bán hàng, phiếu sẽ trở về chờ lên đơn."
 			% (doc.get("don_pancake"), ", ".join(doi)),
 			title="Phiếu đã lên đơn")
 
@@ -523,7 +523,7 @@ def _tim_tren_pancake(c, k, doc):
 	)
 	if r.status_code != 200:
 		frappe.throw(
-			"Chưa đọc được Pancake để kiểm đơn của phiếu này (mã %s). Chờ một "
+			"Chưa đọc được sổ đơn để kiểm đơn của phiếu này (mã %s). Chờ một "
 			"phút rồi bấm lại, hệ thống chưa gửi đơn nào thêm." % r.status_code)
 	du = r.json() or {}
 	return tim_don_cua_phieu(du.get("data") or [], doc.name)
@@ -560,7 +560,7 @@ def len_don(ma=None):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k or not c.pancake_shop_id:
-		frappe.throw("Chưa điền khoá Pancake trong Cài đặt nên chưa lên đơn được. Báo quản trị hệ thống.")
+		frappe.throw("Thiếu khoá sổ đơn cũ trong Cài đặt nên chưa lên đơn được. Báo quản trị hệ thống.")
 
 	# Khoá phiếu rồi mới đọc trạng thái: hai người bấm cùng lúc thì người sau
 	# chờ ở đây, và đọc thấy dấu của người trước.
@@ -574,13 +574,13 @@ def len_don(ma=None):
 			da_qua = (now_datetime() - get_datetime(doc.don_luc)).total_seconds()
 		if con_phai_cho(da_qua):
 			frappe.throw(
-				"Lần gửi trước mới cách đây chưa tới một phút, Pancake có thể chưa "
+				"Lần gửi trước mới cách đây chưa tới một phút, sổ đơn có thể chưa "
 				"hiện đơn. Chờ một phút rồi bấm lại.", title="Chờ một phút")
 		pid, did = _tim_tren_pancake(c, k, doc)
 		if pid:
 			_gan_don(doc, pid, did)
 			return {"ok": 1, "ma_don": did, "tim_lai": 1,
-				"loi_nhan": "Lần gửi trước đã vào Pancake, đơn %s. Hệ thống đã gắn vào phiếu." % did}
+				"loi_nhan": "Lần gửi trước đã vào sổ đơn, đơn %s. Hệ thống đã gắn vào phiếu." % did}
 		doc.don_trang_thai = ""
 
 	thieu = thieu_cua(doc)
@@ -592,8 +592,8 @@ def len_don(ma=None):
 		vid = don_hang._uuid_tu_ma(c, k, ma_mon)
 		if not vid:
 			frappe.throw(
-				"Món %s chưa có trên Pancake nên chưa lên đơn được. Mở Danh mục, "
-				"đẩy món sang Pancake rồi bấm lại." % ma_mon)
+				"Món %s chưa có trong danh mục của ERP nên chưa lên đơn được. "
+				"Mở Danh mục kiểm lại mã món rồi bấm lại." % ma_mon)
 		hang.append({"variation_id": vid, "quantity": sl})
 
 	body = than_don(
@@ -616,7 +616,7 @@ def len_don(ma=None):
 	if kq["ket_qua"] == "da_nhan":
 		_gan_don(doc, kq["pancake_id"], kq["pancake_display_id"])
 		return {"ok": 1, "ma_don": kq["pancake_display_id"],
-			"loi_nhan": cua_don.chu("Đã lên đơn %s trên Pancake. Đơn về app theo nhịp đồng bộ, "
+			"loi_nhan": cua_don.chu("Đã lên đơn %s trong sổ đơn. Đơn về app theo nhịp đồng bộ, "
 				"hệ thống tự gắn Hàng tặng và gửi giám đốc duyệt.", kq["pancake_display_id"]) % kq["pancake_display_id"]}
 	if kq["ket_qua"] == "tu_choi":
 		doc.don_trang_thai = ""
@@ -625,7 +625,7 @@ def len_don(ma=None):
 		if cua_don.bat():
 			frappe.throw("%s Chưa có đơn nào được tạo." % ((du_lieu or {}).get("message") or "ERP không nhận đơn này."), title="Chưa lên được đơn")
 		frappe.throw(
-			"Pancake không nhận đơn này (mã %s). Chưa có đơn nào được tạo. Kiểm "
+			"Sổ đơn không nhận đơn này (mã %s). Chưa có đơn nào được tạo. Kiểm "
 			"lại địa chỉ, số điện thoại rồi bấm lại; vẫn lỗi thì báo quản trị hệ thống." % ma_http,
 			title="Chưa lên được đơn")
 	# cho_doi_soat: giữ dấu Đang gửi.
@@ -848,10 +848,10 @@ def huy_tang(ma=None, ly_do=None):
 	doc.huy = 1
 	doc.ly_do_huy = ly_do
 	if da_huy_don:
-		doc.ghi_chu = ((doc.ghi_chu or "") + "\nĐã huỷ đơn %s trên Pancake khi huỷ tặng." % da_huy_don).strip()
+		doc.ghi_chu = ((doc.ghi_chu or "") + "\nĐã huỷ đơn %s trong sổ đơn khi huỷ tặng." % da_huy_don).strip()
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return {"ok": 1, "loi_nhan": ("Đã huỷ tặng và huỷ đơn %s trên Pancake." % da_huy_don) if da_huy_don
+	return {"ok": 1, "loi_nhan": ("Đã huỷ tặng và huỷ đơn %s trong sổ đơn." % da_huy_don) if da_huy_don
 		else "Đã huỷ tặng."}
 
 
@@ -864,7 +864,7 @@ def _huy_don_pancake(pid, ma_hien):
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not k or not c.pancake_shop_id:
-		frappe.throw("Chưa điền khoá Pancake trong Cài đặt nên chưa huỷ được đơn. Báo quản trị hệ thống.")
+		frappe.throw("Thiếu khoá sổ đơn cũ trong Cài đặt nên chưa huỷ được đơn. Báo quản trị hệ thống.")
 	don = _doc_don_pancake(c, k, pid)
 	if don is not None and la_don_huy(don):
 		return
@@ -877,5 +877,5 @@ def _huy_don_pancake(pid, ma_hien):
 	don = _doc_don_pancake(c, k, pid)
 	if don is None or not la_don_huy(don):
 		frappe.throw(cua_don.chu(
-			"Chưa huỷ được đơn %s trên Pancake (mã %s). Phiếu vẫn giữ nguyên. Huỷ đơn đó trên Pancake rồi "
+			"Chưa huỷ được đơn %s trong sổ đơn (mã %s). Phiếu vẫn giữ nguyên. Huỷ đơn đó trong sổ đơn rồi "
 			"bấm Huỷ tặng lại.", pid) % (ma_hien or pid, ma_http or "mạng"), title="Chưa huỷ tặng")

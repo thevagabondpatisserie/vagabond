@@ -12,7 +12,7 @@ var DS = { ke_toan: 1, ghi: 1, thuong: 1, luong: 1, hom_nay: '2026-12-30', dong:
   p('P2', 'Lê Mẫu Nam', 'Bếp Pastry', '2026-12-28', 'Vệ sinh, an toàn thực phẩm', 'Khay kem mở nắp để ngoài tủ mát 40 phút.', 'Chờ duyệt', 'y', { duyet_duoc: 1 }),
   { ma: 'B1', loai: 'Nghỉ việc', tt: 'Chờ duyệt', mau: 'y', ho_ten: 'Phạm Mẫu Hà', nhan_vien: 'E3', ten_bo_phan: 'Phục vụ', ngay: '2027-01-31', ngay_bao: '2026-12-29', ly_do: 'Chuyển nhà', noi_dung: '', nguoi_de_xuat: 'Quản lý Mẫu', luc: '2026-12-29 10:00', duyet_duoc: 1, huy_duoc: 1 },
   p('P3', 'Võ Mẫu An', 'Bếp Baker', '2026-12-20', 'Sai trang phục', 'Không đội nón trong giờ làm.', 'Đã duyệt', 'g', { luc_xem: '2026-12-21 08:00', y_kien: 'Nón hôm đó đang giặt, em đã báo ca trưởng.' })] };
-var DL = { 'vagabond.bien_dong_ns.ds': m(DS), 'vagabond.phieu_phat_ns.goi_y': m({ dong: [
+var DL = { 'vagabond.bien_dong_ns.ds': m(DS), 'vagabond.phieu_phat_ns.goi_y': m({ cau: 'Đi muộn trên 5 phút, về sớm, có lịch mà không chấm công trong 14 ngày qua, không có đơn', dong: [
     { lich: 'L1', ho_so: 'H1', nhan_vien: 'E1', ho_ten: 'Đỗ Mẫu Bình', ten_bo_phan: 'Phục vụ', ngay: '2026-12-29', loi: 'Đi muộn không xin phép', mo_ta: 'Vào ca Full Sáng (06:00 - 14:30) trễ 18 phút, không có đơn xin đi muộn.' },
     { lich: 'L2', ho_so: 'H2', nhan_vien: 'E2', ho_ten: 'Hồ Mẫu Lan', ten_bo_phan: 'Bếp Pastry', ngay: '2026-12-27', loi: 'Nghỉ không phép', mo_ta: 'Có lịch Full Tối (12:30 - 21:00) nhưng không vào ca, không có đơn xin nghỉ.' }] }),
   'vagabond.bien_dong_ns.nguoi_chon': m({ nguoi: [{ ma: 'H1', nhan_vien: 'E1', ho_ten: 'Đỗ Mẫu Bình', bo_phan: 'Phục vụ', chuc_vu: 'Nhân viên', chi_nhanh: 'Điểm Mẫu' }] }),

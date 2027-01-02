@@ -8,7 +8,7 @@
  "module": "Vagabond",
  "name": "Vagabond So Don",
  "naming_rule": "Expression (old style)",
- "modified": "2026-12-28 13:00:00.000000",
+ "modified": "2027-01-01 10:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Sổ đơn ERP: đơn web, chat, tặng, lên tay khi đã bỏ Pancake. Không bút toán, không kho.",
@@ -67,7 +67,9 @@
   "sb_dl",
   "du_lieu",
   "khoa_gui",
-  "onepay_gd"
+  "onepay_gd",
+  "ma_cu",
+  "cu_nguyen"
  ],
  "fields": [
   {
@@ -181,6 +183,23 @@
    "fieldname": "onepay_gd",
    "fieldtype": "Long Text",
    "label": "Nhật ký trả thẻ OnePay",
+   "hidden": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_cu",
+   "fieldtype": "Data",
+   "label": "Mã trên Pancake",
+   "hidden": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "cu_nguyen",
+   "fieldtype": "Check",
+   "label": "Đơn cũ giữ nguyên bản Pancake",
    "hidden": 1,
    "no_copy": 1,
    "read_only": 1

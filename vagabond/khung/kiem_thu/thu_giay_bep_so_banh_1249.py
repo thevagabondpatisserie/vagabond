@@ -78,6 +78,43 @@ def _so_lenh():
 	la("bảng có số khác: để người xem", (T.soat_sx(x, 3)["chac"], T.soat_sx(x, 3)["hien"]), (0, 3))
 
 
+@ca("v1302 Sổ lệnh: bếp ghi tên bánh vào cột Mã món thì vẫn lấy được dòng, tên và cỡ vẫn phải đúng mới tích sẵn")
+def _ten_o_cot_ma():
+	def r(**k):
+		return _g(_lenh(dict({"stt": 1, "ma": "Hoa Trà", "ten": "Hoa Trà 12", "so": 4, "hong": 0}, **k)))
+	la("tên ở cả hai cột", [(x["ma"], x["so"], x["nhac"]) for x in r()["dong"]], [(A, 4, [])])
+	la("dấu lặp ở cột mã", [(x["ma"], x["nhac"]) for x in r(ma='"')["dong"]], [(A, [])])
+	la("cột mã là chữ mà tên của bánh khác thì nhắc, không tích sẵn", [(x["ma"], len(x["nhac"])) for x in r(ma="Mây", ten="Mây 16")["dong"]], [(A, 1)])
+	la("chỉ có chữ ở cột mã, thiếu cỡ thì nhắc và giữ chữ trên giấy", [(x["ma"], x["viet"], len(x["nhac"])) for x in r(ten="")["dong"]], [(A, "Hoa Trà", 1)])
+	la("không biết là bánh nào thì để người xem", r(stt=None), {"dong": [], "la": [{"ten": "Hoa Trà 12", "so": 4}], "khac": 0})
+	la("mã có số mà lạ thì vẫn không ghép", r(ma="BAWC99999")["dong"], [])
+
+
+@ca("v1328 Sổ lệnh: mã máy đọc phải hợp tên và cỡ viết trên giấy, lệch thì không tích sẵn")
+def _ma_lech_ten():
+	def r(ten, ma=A):
+		return _g(_lenh({"stt": None, "ma": ma, "ten": ten, "so": 4, "hong": 0}))["dong"][0]
+	for ten in ("Hoa Sen 12", "Hoa Trà 18", "Mây 12"):
+		x = r(ten)
+		la(ten + ": nhắc, không tích sẵn", (x["ma"], len(x["nhac"]), T.soat_sx(x, 0)["chac"]), (A, 1, 0))
+	for ten in ("Hoa Trà 12", "Hoa Trà", "hoa tra size 12cm", "", '"', "size 12"):
+		la((ten or "không tên") + ": hợp mã thì vẫn chắc", (r(ten)["nhac"], T.soat_sx(r(ten), 0)["chac"]), ([], 1))
+	dung("dặn máy không tự điền mã", "KHÔNG tự điền mã từ danh sách bánh" in T.HOI)
+
+
+@ca("v1302 phiếu cân mẻ THÀNH PHẨM ghi vỏ lấy ra: không bao giờ cộng vào BTP sẵn, tờ khác trong lượt vẫn tính")
+def _phieu_thanh_pham():
+	d = {"stt": 1, "ma": A, "ten": "Vỏ Hoa Trà 12", "so": 3}
+	la("máy đọc vẫn trả số thì cũng bỏ", _g(_me(d, thanh_pham=True)), {"dong": [], "la": [], "khac": 0})
+	la("chữ true cũng hiểu", _g(_me(d, thanh_pham="true"))["dong"], [])
+	la("máy đọc quên dấu mà đầu tờ là mã bánh thì cũng bỏ", _g(_me(d, ma_btp=A.lower()))["dong"], [])
+	la("đầu tờ là mã BTP thì vẫn cộng", [y["so"] for y in _g(_me(d, ma_btp="NBTP99999"))["dong"]], [3])
+	for x in (False, None, "false"):
+		la("phiếu BTP thường vẫn cộng", [(y["ma"], y["so"]) for y in _g(_me(d, thanh_pham=x), _me(d, thanh_pham=True))["dong"]], [(A, 3)])
+	la("Sổ lệnh không bị bỏ nhầm", [y["so"] for y in _g(_lenh({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 4, "hong": 0}, thanh_pham=True))["dong"]], [4])
+	dung("câu dặn máy đọc giữ tờ này là can_me để vẫn đếm giấy đã nộp", 'vẫn là "can_me", thanh_pham là true' in T.HOI)
+
+
 @ca("v1249 phiếu cân mẻ: mỗi size cộng vào đúng bánh; tên lạ, cỡ lệch, không biết ảnh nào thì không tích sẵn")
 def _can_me():
 	r = _g(_me({"stt": 1, "ten": "size 12", "so": 19}, {"stt": 2, "ten": "size 18", "so": 1}, {"stt": None, "ten": "hũ", "so": 12}))

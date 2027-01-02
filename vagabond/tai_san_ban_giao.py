@@ -60,7 +60,7 @@ CO_TEM = (
 	{"k": "nho", "ten": "Nhỏ 62 x 20mm", "rong": 62, "cao": 20, "phu": "Máy ảnh, laptop, micro: dán dưới đáy"},
 )
 TEM_THEO_NHOM = {"Tủ lạnh, tủ đông": "to", "Máy lạnh": "to", "Lò nướng": "to", "Máy bếp": "to",
-	"Pha chế": "vua", "Dụng cụ làm bánh": "vua", "Thiết bị văn phòng": "nho", "Khác": "vua"}
+	"Pha chế": "vua", "Dụng cụ làm bánh": "vua", "Thiết bị văn phòng": "nho", "Xe giao hàng": "nho", "Khác": "vua"}
 
 PHIEN_BAN_CAM_KET = "v889-1"
 CAM_KET = (
@@ -246,55 +246,38 @@ def _dmy(v, gio=False):
 	return ("%s %s" % (s[11:16], r)) if gio and len(s) >= 16 else r
 
 
-def bien_ban_html(bg, may, cong_ty):
+def bien_ban_html(bg, may, cong_ty, chu_ky=lambda nguoi, luc: ""):
 	"""Biên bản bàn giao tài sản máy tự lập khi người nhận bấm Nhận (ảnh duyệt 8/8, PDF mẫu 17/12).
 	bg: dòng bàn giao (dict), may: dòng máy (dict), cong_ty: tên pháp nhân. Mọi chữ đều escape. THUẦN.
-	Phông lấy từ nguồn chung phong_chu (đủ dấu tiếng Việt khi in PDF trên máy chủ)."""
-	from vagabond.phong_chu import NGAN_XEP
+	chu_ky(người, lúc bấm): ảnh chữ ký của chính người đã bấm Giao, bấm Nhận; chưa có thì ô trống.
+	Trình bày theo khuôn chung giấy tờ A4 (`mau_giay`, v1329)."""
+	from vagabond import mau_giay as mg
 	e = lambda x: escape(str(x if x is not None else ""))
-	nhan = str(bg.get("nhan_luc") or "")
+	nhan, giao = str(bg.get("nhan_luc") or ""), bg.get("ten_nguoi_giao") or bg.get("nguoi_giao")
 	mon = doc_ds(bg.get("mon_kem"))
-	ma_seri = " / ".join(x for x in (may.get("name"), may.get("so_seri")) if x)
-	dong = ['<tr><td>1</td><td>%s%s</td><td>%s</td><td>1</td><td>%s</td></tr>' % (
-		e(may.get("ten_may")), (" (" + e(" ".join(x for x in (may.get("hang"), may.get("model")) if x)) + ")") if (may.get("hang") or may.get("model")) else "",
-		e(ma_seri), e(tien(bg.get("gia_tri"))))]
-	for i, m in enumerate(mon, 2):
-		dong.append('<tr><td>%d</td><td>%s</td><td>kèm máy</td><td>1</td><td></td></tr>' % (i, e(m)))
-	dieu = "".join('<h3>%s</h3><ol>%s</ol>' % (e(t), "".join("<li>%s</li>" % e(x) for x in ds)) for t, ds in DIEU)
-	han = ("Hạn trả: " + _dmy(bg.get("han_tra")) + ".") if bg.get("han_tra") else "Hạn trả: không hạn, dùng thường xuyên cho công việc."
+	hieu = " ".join(x for x in (may.get("hang"), may.get("model")) if x)
+	hang = [["01", "<b>%s</b>%s" % (e(may.get("ten_may")), " (%s)" % e(hieu) if hieu else ""), e(" / ".join(x for x in (may.get("name"), may.get("so_seri")) if x)), "1", e(tien(bg.get("gia_tri")))]]
+	hang += [["%02d" % i, e(m), "Kèm máy", "1", ""] for i, m in enumerate(mon, 2)]
 	ngay = _ngay(nhan) or _ngay(bg.get("giao_luc"))
 	ngay_chu = ("ngày %02d tháng %02d năm %d" % (ngay.day, ngay.month, ngay.year)) if ngay else ""
-	return (
-		'<!doctype html><html><head><meta charset="utf-8"><title>Biên bản bàn giao %s</title><style>'
-		'@page{size:A4;margin:16mm 16mm 18mm}body{font-family:%s;font-size:12.5pt;line-height:1.45;color:#000}'
-		'.dau{display:flex;justify-content:space-between;text-align:center;font-size:11.5pt}h1{text-align:center;font-size:15pt;margin:14px 0 2px}'
-		'.phu{text-align:center;font-style:italic;font-size:11pt;margin-bottom:10px}h3{font-size:12.5pt;margin:12px 0 4px}'
-		'table{width:100%%;border-collapse:collapse;font-size:11.5pt}td,th{border:1px solid #000;padding:4px 6px;vertical-align:top}'
-		'ol{margin:2px 0 2px 18px;padding:0}.ky{display:flex;justify-content:space-around;text-align:center;margin-top:18px}'
-		'.dt{border:1px solid #000;padding:8px 10px;margin-top:12px;font-size:11.5pt}</style></head><body>'
-		'<div class="dau"><div><b>%s</b><br>Số: %s</div><div><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập - Tự do - Hạnh phúc</b>'
-		'<br><i>TP. Hồ Chí Minh, %s</i></div></div>'
-		'<h1>BIÊN BẢN BÀN GIAO TÀI SẢN<br>VÀ CAM KẾT BẢO QUẢN, BẢO MẬT</h1>'
-		'<div class="phu">(máy tự lập từ ứng dụng nội bộ khi người nhận bấm Nhận tài sản)</div>'
-		'<h3>Căn cứ</h3><ul>%s</ul>'
-		'<h3>Các bên</h3><p>Bên giao: %s, đại diện: %s.<br>Bên nhận: %s, mã nhân viên %s%s.</p>'
-		'<h3>Điều 1. Tài sản bàn giao</h3><table><tr><th>STT</th><th>Tên tài sản, phụ kiện</th><th>Mã tem / số seri</th><th>SL</th>'
-		'<th>Giá trị (đ)</th></tr>%s<tr><td colspan="4"><b>Tổng giá trị</b> (giá ghi sổ, dùng làm căn cứ khi có thiệt hại)</td>'
-		'<td><b>%s</b></td></tr></table><p>Ảnh tình trạng lúc giao lưu kèm biên bản trên ứng dụng. %s</p>%s'
-		'<div class="dt"><b>Xác nhận điện tử</b><br>Bên giao: %s, tài khoản %s, gửi lúc %s.<br>Bên nhận: %s, tài khoản %s, bấm '
-		'"Nhận tài sản" lúc %s, đã kiểm đủ %d món, đã đồng ý cam kết (phiên bản %s).<br>Mã kiểm tra: <b>%s</b> (đối chiếu trên ứng dụng, '
-		'dòng bàn giao %s).</div>'
-		'<div class="ky"><div><b>BÊN GIAO</b><br><i>(ký, ghi rõ họ tên nếu in)</i></div><div><b>BÊN NHẬN</b><br><i>(ký, ghi rõ họ tên nếu in)</i>'
-		'</div></div></body></html>') % (
-		e(bg.get("name")), NGAN_XEP, e(cong_ty), e(bg.get("name")), e(ngay_chu),
-		"".join("<li>%s</li>" % e(x) for x in CAN_CU),
-		e(cong_ty), e(bg.get("ten_nguoi_giao") or bg.get("nguoi_giao")),
-		e(bg.get("ho_ten")), e(bg.get("nhan_vien")),
-		(", bộ phận " + e(bg.get("bo_phan"))) if bg.get("bo_phan") else "",
-		"".join(dong), e(tien(bg.get("gia_tri"))), e(han), dieu,
-		e(bg.get("ten_nguoi_giao") or bg.get("nguoi_giao")), e(bg.get("nguoi_giao")), e(_dmy(bg.get("giao_luc"), True)),
-		e(bg.get("ho_ten")), e(bg.get("nguoi_nhan")), e(_dmy(nhan, True)), 1 + len(mon), e(bg.get("phien_ban_cam_ket") or PHIEN_BAN_CAM_KET),
-		e(bg.get("ma_kiem")), e(bg.get("name")))
+	def o_ky(nhan_o, en, nguoi, ten, luc):
+		anh = chu_ky(nguoi, luc) if nguoi and luc else ""
+		return {"nhan": nhan_o, "en": en, "ten": ten or "", "anh": anh, "luc": "Ký trên app %s" % _dmy(luc, True) if anh else ""}
+	danh_sach = lambda tieu, ds, the: '<div class="g-doan" style="page-break-inside:avoid"><b>%s</b><%s style="margin:1mm 0 0 5mm;padding:0">%s</%s></div>' % (e(tieu), the, "".join("<li>%s</li>" % e(x) for x in ds), the)
+	tin = mg.cot_tin([("Số", "No.", ["<b>%s</b>" % e(bg.get("name")), "TP.HCM, %s" % e(ngay_chu)], 52), ("Bên giao", "Handed over by", ["<b>%s</b>" % e(cong_ty), "Đại diện: %s" % e(giao)], 62),
+		("Bên nhận", "Received by", ["<b>%s</b>" % e(bg.get("ho_ten")), "Mã nhân viên %s" % e(bg.get("nhan_vien")), "Bộ phận %s" % e(bg.get("bo_phan")) if bg.get("bo_phan") else ""], None)])
+	than = (danh_sach("Căn cứ", CAN_CU, "ul") + '<div class="g-doan"><b>Điều 1. Tài sản bàn giao</b></div>'
+		+ mg.bang((("#", "", 9, ""), ("Tên tài sản, phụ kiện", "Item", None, ""), ("Mã tem, số seri", "Tag, serial", 58, ""), ("SL", "Qty", 12, "p"), ("Giá trị", "Value", 32, "p")), hang)
+		+ mg.tong("Tổng giá trị", "Total value", float(bg.get("gia_tri") or 0))
+		+ '<div class="g-doan">Giá ghi sổ, dùng làm căn cứ khi có thiệt hại. Ảnh tình trạng lúc giao lưu kèm biên bản trên ứng dụng. %s</div>' % (
+			"Hạn trả: %s." % e(_dmy(bg.get("han_tra"))) if bg.get("han_tra") else "Hạn trả: không hạn, dùng thường xuyên cho công việc.")
+		+ "".join(danh_sach(t, ds, "ol") for t, ds in DIEU))
+	cuoi = ('<div class="g-doan"><b>Xác nhận điện tử</b><br>Bên giao: %s, tài khoản %s, gửi lúc %s.<br>Bên nhận: %s, tài khoản %s, bấm "Nhận tài sản" lúc %s, đã kiểm đủ %d món, '
+		'đã đồng ý cam kết (phiên bản %s).<br>Mã kiểm tra: <b>%s</b> (đối chiếu trên ứng dụng, dòng bàn giao %s).</div>') % (
+		e(giao), e(bg.get("nguoi_giao")), e(_dmy(bg.get("giao_luc"), True)), e(bg.get("ho_ten")), e(bg.get("nguoi_nhan")), e(_dmy(nhan, True)), 1 + len(mon),
+		e(bg.get("phien_ban_cam_ket") or PHIEN_BAN_CAM_KET), e(bg.get("ma_kiem")), e(bg.get("name"))) + mg.ky([o_ky(*x) for x in (("Bên giao", "Handed over by", bg.get("nguoi_giao"), giao, bg.get("giao_luc")), ("Bên nhận", "Received by", bg.get("nguoi_nhan"), bg.get("ho_ten"), nhan))]) + mg.chan(bg.get("name"))
+	return '<!doctype html><html><head><meta charset="utf-8"><title>Biên bản bàn giao %s</title></head><body style="margin:0">%s</body></html>' % (
+		e(bg.get("name")), mg.to_giay(("biên bản bàn giao", "tài sản và cam kết"), (47, 23), tin, than, cuoi, True, mg.logo_uri(), tren=mg.QUOC_HIEU[0]))
 
 
 def dong_ra(r):
@@ -365,12 +348,25 @@ def _dang_mo(may):
 
 def _nhan_vien(ma):
 	"""Nhân viên còn làm, có tài khoản app (người nhận phải tự bấm Nhận)."""
-	r = frappe.db.get_value("Employee", ma, ["name", "employee_name", "user_id", "status", "department"], as_dict=True)
+	from vagabond.ho_so_nhan_su import tai_khoan_nv
+
+	r = frappe.db.get_value("Employee", ma, ["name", "employee_name", "status", "department"], as_dict=True)
 	if not r or r.status != "Active":
 		frappe.throw("Không thấy nhân viên đang làm %s." % (ma or ""))
-	if not r.user_id:
-		frappe.throw("%s chưa có tài khoản app nên chưa tự bấm nhận được. Mời tạo tài khoản trước." % r.employee_name)
+	r.tai_khoan = tai_khoan_nv([r.name]).get(r.name)
+	if not r.tai_khoan:
+		frappe.throw("%s chưa có tài khoản app đang bật nên chưa tự bấm nhận được. Mời tạo tài khoản trước." % r.employee_name)
 	return r
+
+
+def _kiem_nguoi_nhan():
+	"""Cửa của người nhận: nhân viên giao hàng, người mới mời là tài khoản web (Website User) vẫn chọn được ở ô
+	Người nhận, nên phải bấm nhận và xem được biên bản của mình. Các cửa giao, thu vẫn theo bao_tri."""
+	from vagabond.ho_so_nhan_su import nv_cua_tk
+
+	u = frappe.session.user
+	if not u or u == "Guest" or not nv_cua_tk(u):
+		_bt()._kiem_dang_nhap()
 
 
 def _nk(doc, viec, ghi=""):
@@ -445,12 +441,16 @@ def cho_chi_tiet_may(may):
 
 @frappe.whitelist()
 def ds_nhan_vien():
-	"""Người nhận: nhân viên đang làm có tài khoản app (ô chọn có tìm trên màn Bàn giao)."""
+	"""Người nhận: nhân viên đang làm có tài khoản app (ô chọn có tìm trên màn Bàn giao). Tài khoản đọc ở hồ sơ
+	nhân sự: user_id của Nhân viên cố ý để trống, lọc theo ô đó thì danh sách không có ai (31/12/2026)."""
+	from vagabond.ho_so_nhan_su import tai_khoan_nv
+
 	_bt()._kiem_dang_nhap()
-	ds = frappe.get_all("Employee", filters={"status": "Active", "user_id": ["is", "set"]},
+	ds = frappe.get_all("Employee", filters={"status": "Active"},
 		fields=["name", "employee_name", "department", "designation"], order_by="employee_name asc", limit_page_length=0)
+	tk = tai_khoan_nv([r.name for r in ds])
 	return [{"ma": r.name, "ten": r.employee_name, "phu": " · ".join(x for x in (
-		(r.department or "").split(" - ")[0], r.designation or "") if x)} for r in ds]
+		(r.department or "").split(" - ")[0], r.designation or "") if x)} for r in ds if r.name in tk]
 
 
 @frappe.whitelist(methods=["POST"])
@@ -477,7 +477,7 @@ def ban_giao(may=None, du_lieu=None):
 	nv = _nhan_vien(p["nhan_vien"])
 	bt._kiem_anh_co([p["anh_giao_1"], p["anh_giao_2"]])
 	doc = frappe.new_doc(DT)
-	doc.update({"thiet_bi": may, "ten_may": m.ten_may, "nhan_vien": nv.name, "ho_ten": nv.employee_name, "nguoi_nhan": nv.user_id,
+	doc.update({"thiet_bi": may, "ten_may": m.ten_may, "nhan_vien": nv.name, "ho_ten": nv.employee_name, "nguoi_nhan": nv.tai_khoan,
 		"trang_thai": CHO, "mon_kem": json.dumps(p["mon_kem"], ensure_ascii=False), "gia_tri": flt(m.gia_tri),
 		"anh_giao_1": p["anh_giao_1"], "anh_giao_2": p["anh_giao_2"], "han_tra": p["han_tra"],
 		"tu_ban_giao": cu.get("name") if cu else None, "nguoi_giao": frappe.session.user,
@@ -507,7 +507,7 @@ def huy(ma=None):
 def nhan(ma=None, dong_y=None):
 	"""Người nhận tự bấm Nhận tài sản: đồng ý cam kết là ký điện tử (Luật Giao dịch điện tử 2023).
 	CHỈ đúng tài khoản của nhân viên được giao, kể cả giám đốc không bấm thay được."""
-	_bt()._kiem_dang_nhap()
+	_kiem_nguoi_nhan()
 	if str(dong_y) not in ("1", "true", "True"):
 		frappe.throw("Đọc cam kết và tích Tôi đã kiểm đủ và đồng ý trước khi nhận.")
 	doc = _doc_khoa(ma)
@@ -516,8 +516,9 @@ def nhan(ma=None, dong_y=None):
 		frappe.throw("Chỉ chính người được giao mới bấm nhận được.", frappe.PermissionError)
 	if doc.trang_thai != CHO:
 		frappe.throw("Lần giao này đã %s." % (doc.trang_thai or "").lower())
-	nv = frappe.db.get_value("Employee", doc.nhan_vien, ["user_id", "status"], as_dict=True)
-	if not nv or nv.status != "Active" or nv.user_id != u:
+	from vagabond.ho_so_nhan_su import nv_cua_tk
+
+	if doc.nhan_vien not in nv_cua_tk(u):
 		frappe.throw("Tài khoản này không còn gắn với nhân viên được giao. Báo Kho giao lại.", frappe.PermissionError)
 	cu = None
 	if doc.tu_ban_giao:
@@ -604,11 +605,12 @@ def xu_ly_thieu(ma=None, ghi_chu=None):
 
 
 def cua_nhan_vien(nhan_vien):
-	"""Tài sản của một nhân viên: đang giữ, chờ nhận, đã trả (10 lần gần nhất). Hồ sơ nhân sự và
-	phiếu nghỉ việc cùng đọc ở đây."""
+	"""Tài sản của một nhân viên (hoặc danh sách mã nhân viên cùng một tài khoản): đang giữ, chờ nhận, đã trả
+	(10 lần gần nhất). Hồ sơ nhân sự và phiếu nghỉ việc cùng đọc ở đây."""
 	if not nhan_vien:
 		return {"dang_giu": [], "cho_nhan": [], "da_tra": [], "tong_gia_tri": 0}
-	ds = frappe.get_all(DT, filters={"nhan_vien": nhan_vien, "trang_thai": ["!=", HUY]}, fields=TRUONG,
+	ma = [nhan_vien] if isinstance(nhan_vien, str) else list(nhan_vien)
+	ds = frappe.get_all(DT, filters={"nhan_vien": ["in", ma], "trang_thai": ["!=", HUY]}, fields=TRUONG,
 		order_by="creation desc", limit_page_length=0)
 	dang = [dong_ra(r) for r in ds if r.trang_thai == GIU]
 	return {"dang_giu": dang, "cho_nhan": [dong_ra(r) for r in ds if r.trang_thai == CHO],
@@ -631,15 +633,24 @@ def con_giu_theo_nv(ds_nv):
 @frappe.whitelist()
 def cua_toi():
 	"""Tài sản của chính người đang đăng nhập, kèm cam kết để bấm nhận."""
-	_bt()._kiem_dang_nhap()
-	nv = frappe.db.get_value("Employee", {"user_id": frappe.session.user, "status": "Active"}, "name")
-	return dict(cua_nhan_vien(nv), cam_ket=list(CAM_KET), phien_ban=PHIEN_BAN_CAM_KET)
+	from vagabond.ho_so_nhan_su import nv_cua_tk
+
+	_kiem_nguoi_nhan()
+	u = frappe.session.user
+	kq = cua_nhan_vien(nv_cua_tk(u))
+	# Người nhận đọc hướng dẫn máy trước khi bấm nhận và trong lúc giữ (anh Việt 31/12/2026). Trả máy rồi thì thôi.
+	hd = _bt().huong_dan_cua({x["may"] for x in kq["cho_nhan"] + kq["dang_giu"]})
+	for x in kq["cho_nhan"] + kq["dang_giu"]:
+		x["huong_dan"] = (hd.get(x["may"]) or {}).get("bai") or []
+	return dict(kq, cam_ket=list(CAM_KET), phien_ban=PHIEN_BAN_CAM_KET,
+		# Màn chi tiết máy chỉ mở cho System User; người nhận là tài khoản web thì nhận xong về hồ sơ của mình.
+		xem_may=1 if frappe.db.get_value("User", u, "user_type") == "System User" else 0)
 
 
 @frappe.whitelist()
 def bien_ban(ma=None):
 	"""HTML biên bản để xem, in. Người nhận, Kho, Kế toán, giám đốc."""
-	_bt()._kiem_dang_nhap()
+	_kiem_nguoi_nhan()
 	r = frappe.db.get_value(DT, ma, TRUONG, as_dict=True)
 	if not r or not r.nhan_luc:
 		frappe.throw("Lần bàn giao này chưa có biên bản (người nhận chưa bấm nhận).")
@@ -653,7 +664,8 @@ def _bien_ban(r):
 	r = dict(r)
 	r["bo_phan"] = (frappe.db.get_value("Employee", r.get("nhan_vien"), "department") or "").split(" - ")[0]
 	cong_ty = frappe.defaults.get_global_default("company") or "The Vagabond Pâtisserie"
-	return bien_ban_html(r, dict(m), cong_ty)
+	from vagabond.chu_ky_nguoi import vgb_chu_ky
+	return bien_ban_html(r, dict(m), cong_ty, vgb_chu_ky)
 
 
 def _email_ke_toan():
@@ -706,6 +718,7 @@ def viec(nguoi, vai):
 				"mon_thieu"], limit_page_length=0):
 			d = vtd.dong_viec("tai_san", r.name, "Tài sản trả thiếu", "%s trả thiếu: %s" % (r.ho_ten, ", ".join(doc_ds(r.mon_thieu))[:120]),
 				str(r.tra_luc or "")[:10], True)
+			d["ben_cho"] = "Kế toán"
 			d["tieu_de"] = r.ten_may
 			d["may"] = r.thiet_bi
 			ra.append(d)

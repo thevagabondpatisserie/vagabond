@@ -100,12 +100,12 @@ async function scrDoanhSo() {
   html += '<div class="card" style="padding:12px 14px">' +
     '<div style="display:flex;justify-content:space-between"><span>Chưa chốt</span><b>' + money(d.tong_nhap) + ' đ · ' + nhap.length + ' đơn</b></div>' +
     '<div style="display:flex;justify-content:space-between;margin-top:6px"><span>Đã chốt</span><b style="color:#0a8a4a">' + money(d.tong_chot) + ' đ · ' + (rows.length - nhap.length) + ' đơn</b></div>' +
-    (d.dong_bo_luc ? '<div style="color:#a0a6b4;font-size:12px;margin-top:6px">Máy tự đồng bộ Pancake 30 phút một lần · lần cuối ' + h(d.dong_bo_luc) + '</div>' : '') +
+    (d.dong_bo_luc ? '<div style="color:#a0a6b4;font-size:12px;margin-top:6px">Máy tự kéo đơn 30 phút một lần · lần cuối ' + h(d.dong_bo_luc) + '</div>' : '') +
     '<div id="dsChoGiao"></div></div>';
   if (d.so_don_trung) {
     html += '<div class="sec">Đơn bị trùng phiếu</div><div class="card" style="padding:12px 14px;border:1.5px solid #fecaca;background:#fff1f2;color:#991b1b;font-size:13px;line-height:1.6">' +
       '<b>' + d.so_don_trung + ' đơn đang có hai mã phiếu</b><br>' +
-      'Một đơn Pancake mà thành hai phiếu thì ghi sổ xong doanh thu bị tính đôi. Bấm nút dưới, hệ thống giữ lại một phiếu và gỡ phiếu thừa (chỉ gỡ phiếu còn nháp, phiếu đã ghi sổ hay đã có hoá đơn điện tử thì hệ thống không đụng vào).' +
+      'Một đơn mà thành hai phiếu thì ghi sổ xong doanh thu bị tính đôi. Bấm nút dưới, hệ thống giữ lại một phiếu và gỡ phiếu thừa (chỉ gỡ phiếu còn nháp, phiếu đã ghi sổ hay đã có hoá đơn điện tử thì hệ thống không đụng vào).' +
       '<div style="margin-top:10px"><button class="btn gh" data-ds="gotrung" style="width:100%">🧹 Rà và gỡ phiếu trùng</button></div></div>';
   }
   if ((d.loi || []).length) {
@@ -146,7 +146,7 @@ async function scrDoanhSo() {
     dsLoc === 'tat_ca' ? '' : fTt.nhan, fNg.k ? fNg.nhan : '', fHd.k ? fHd.nhan : ''
   ].filter(Boolean).join(' · '));
   html += '<div class="sec">Đơn trong ngày · bấm vào đơn để xem chi tiết</div><div class="card">';
-  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">🌤️</div><div>Chưa có đơn nào. Bấm Đồng bộ để kéo từ Pancake, hoặc dấu ➕ để nhập tay đơn Grab, Be.</div></div>';
+  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">🌤️</div><div>Chưa có đơn nào. Bấm Kéo đơn ngay, hoặc dấu ➕ để nhập tay đơn Grab, Be.</div></div>';
   else if (!loc.length) html += '<div class="emp" style="padding:24px"><div class="e1">✅</div><div>Không có đơn nào thuộc nhóm <b>' + fTt.nhan + (fNg.k ? ' · ' + fNg.nhan : '') + '</b>.</div></div>';
   loc.forEach(function (r) {
     var kh = khachTrenDon(r);
@@ -173,7 +173,7 @@ async function scrDoanhSo() {
     '<div class="h2" id="dsDemHuy">Đơn khách huỷ mà tiền vẫn còn ở công ty</div>' +
     '</div><div style="color:#98a2b3;font-size:18px">›</div></div></div>';
 
-  var foot = '<div style="display:flex;gap:10px"><button class="btn gh" data-ds="dongbo" style="flex:1">🔄 Đồng bộ Pancake</button>' +
+  var foot = '<div style="display:flex;gap:10px"><button class="btn gh" data-ds="dongbo" style="flex:1">🔄 Kéo đơn ngay</button>' +
     (nhap.length && dsDuocGhiSo() ? '<button class="btn" data-ds="chot" style="flex:2">Ghi sổ hoá đơn bán hàng (' + nhap.length + ' đơn)</button>' : '') + '</div>';
   var b = frame('Doanh thu Sales', html, { footer: foot, action: '➕', onAction: function () { go(scrDsNhapTay); } });
   var di = document.getElementById('dsDate');
@@ -263,7 +263,7 @@ async function dsHanh(k) {
     if (dsDangDongBo) { toast('Đang đồng bộ rồi, chờ chút nhé.'); return; }
     dsDangDongBo = true;
     busy(true);
-    try { var kq = await api('vagabond.ban_hang.dong_bo_doanh_so', { ngay: dsNgay }); busy(false); toast('Kéo ' + (kq.so_don_pancake || 0) + ' đơn: ' + (kq.tao_moi || 0) + ' mới, ' + (kq.cap_nhat || 0) + ' cập nhật' + ((kq.loi || []).length ? ', ' + kq.loi.length + ' lỗi' : ''), 3500); }
+    try { var kq = await api('vagabond.ban_hang.dong_bo_doanh_so', { ngay: dsNgay }); busy(false); toast('Kéo ' + (kq.so_don_pancake || 0) + ' đơn: ' + (kq.tao_moi || 0) + ' mới, ' + (kq.cap_nhat || 0) + ' cập nhật' + (kq.da_huy ? ', ' + kq.da_huy + ' đã huỷ, không lập lại' : '') + ((kq.loi || []).length ? ', ' + kq.loi.length + ' lỗi' : ''), 3500); }
     catch (e) { busy(false); baoTin((e && e.message) || 'Đồng bộ lỗi'); }
     dsDangDongBo = false;
     go(scrDoanhSo, true); return;
@@ -304,14 +304,28 @@ function nguonBH(v) {
   ((CFGBH || {}).nguon || []).forEach(function (n) { if (n.v === v) r = n; });
   return r;
 }
-function ptTheoNguon(v) {
+/* Cách trả của sàn: có nguồn đơn riêng trùng tên (GrabFood đi với nguồn GrabFood). */
+function ptCuaSan(pt) { var n = nguonBH(pt); return !!(n && n.rieng && (n.pt || []).indexOf(pt) >= 0); }
+/* giu: cách trả bill ĐÃ LƯU đang mang, vẫn bày dù nay không còn hợp. */
+function ptTheoNguon(v, giu) {
   var c = CFGBH || { pt: [], nguon: [] };
   var n = nguonBH(v);
   /* v638: phiếu tạm tính lập từ đơn gọi món tại bàn mang nguồn "QR tại bàn",
      không phải nút nguồn trên màn; thu tiền như Tại chỗ (máy chủ đọc cùng
      luật qua ban_hang.NGUON_CU), không rơi về danh sách đơn online. */
   var ds = n ? n.pt : ((c.nguon_qr && v === c.nguon_qr) ? (c.pt_quay || []) : (c.pt_pancake || []));
-  return (c.pt || []).filter(function (p) { return ds.indexOf(p.v) >= 0; });
+  /* v1323: Cài đặt của tiệm bật cách trả của sàn cho cả quầy nên nút GrabFood nằm trong Tại chỗ, bấm nhầm là
+     đơn Tại chỗ trả bằng GrabFood. Có nguồn của sàn rồi thì chỉ bày ở nguồn đó. */
+  var chung = n ? !n.rieng : (c.nguon_qr && v === c.nguon_qr);
+  return (c.pt || []).filter(function (p) { return ds.indexOf(p.v) >= 0 && (!chung || p.v === giu || !ptCuaSan(p.v)); });
+}
+/* Cách trả cho bill ở quầy có thu ngân. Nguồn Tại chỗ, Mang về dùng chung với Sales Online nên máy chủ
+   trả hợp hai danh sách; cách đã tắt cho quầy ở Cài đặt (Payoo) thì không bày ra quầy. giu: cách bill đang có. */
+function ptTaiQuay(v, giu) {
+  var ds = ptTheoNguon(v, giu), n = nguonBH(v);
+  if (n ? n.rieng : v !== (CFGBH || {}).nguon_qr) return ds;
+  var ra = ds.filter(function (p) { return p.quay !== 0 || p.v === giu; });
+  return ra.length ? ra : ds;
 }
 function quyPt(v) {
   var r = null;
@@ -374,7 +388,7 @@ function chipNgay(attr) {
    danh sách đang hiện. */
 function timDonO() {
   return '<div style="display:flex;gap:7px;margin-top:9px">' +
-    '<input id="tdO" data-otim="1" placeholder="Nhập mã đơn Pancake, mã đơn ERP, SĐT, tên khách, địa chỉ..." ' +
+    '<input id="tdO" data-otim="1" placeholder="Nhập mã đơn, mã hoá đơn, SĐT, tên khách, địa chỉ..." ' +
     'style="flex:1;min-width:0;border:1.5px solid #e5e7eb;border-radius:9px;padding:9px 12px;font-size:13px">' +
     '<button id="tdNut" aria-label="Tìm" class="btn gh" style="margin:0;width:auto;padding:8px 14px;flex:0 0 auto">🔍</button>' +
     '</div>';
@@ -413,7 +427,7 @@ async function timDonChay(tu) {
         '<div style="flex:1;min-width:0"><b style="font-size:13.5px">' +
         h(x.ten_tren_don || '(khách lẻ)') + '</b>' +
         '<div style="font-size:11.5px;color:#98a2b3">' + h(x.name) +
-        (x.custom_pancake_display_id ? ' · Pancake #' + h(x.custom_pancake_display_id) : '') +
+        (x.custom_pancake_display_id ? ' · Đơn #' + h(x.custom_pancake_display_id) : '') +
         '</div></div>' +
         '<div style="text-align:right"><b style="font-size:14px">' + money(x.grand_total) + ' đ</b>' +
         '<div style="font-size:11px;font-weight:700;color:' + mau + '">' + tt + '</div></div></div>' +
@@ -475,6 +489,47 @@ function veOMtc(pt, idO, idNhan) {
         ? ' · <b style="color:#b45309">bắt buộc</b> để đối soát'
         : (posLaCk(pt) ? ' · SePay tự khớp, để trống cũng được' : ' · không bắt buộc'));
   }
+}
+/* NHẮC CHỌN NHẦM PHƯƠNG THỨC, NGUỒN ĐƠN (v1307, anh Việt 31/12/2026). Phép soi nằm ở máy chủ
+   (ban_hang.soi_nham), mọi màn tính tiền gọi chung hai hàm này. Chỉ nhắc, không chặn: mạng chậm
+   quá 3 giây hoặc lỗi thì cho qua, khách đang đứng chờ. */
+var NHAM_CHO = 3000;
+/* Câu trả lời về mã của lần hỏi trước, cùng cách trả, mã, nguồn: mạng hỏng đúng lúc bấm lưu thì vẫn nhắc được. */
+var NHAM_NHO = {};
+function nhamKhoa(t) { return [t.name || '', t.pt, t.ma, t.nguon || '', t.bill || '', t.an_ma || 0].join('|'); }
+function nhamSoi(t) {
+  var khoa = nhamKhoa(t), lui = function () { return NHAM_NHO[khoa] || []; };
+  var het = new Promise(function (r) { setTimeout(function () { r(lui()); }, NHAM_CHO); });
+  var hoi = api('vagabond.ban_hang.soi_nham', t).then(function (r) {
+    var ds = (r && r.nhac) || [];
+    NHAM_NHO[khoa] = ds.filter(function (x) { return x.loai !== 'tien_da_ve' && !nhamTrung(x); });
+    return ds;
+  }, lui);
+  return Promise.race([hoi, het]);
+}
+function nhamNhan(d) { return d.nguon ? 'Đổi sang đơn ' + d.nguon + (d.pt !== d.nguon ? ', ' + d.pt : '') : 'Đổi sang ' + d.pt; }
+function nhamTrung(x) { return x.loai === 'ma_da_dung' || x.loai === 'bill_cho'; }
+/* Hỏi từng điều đáng ngờ. Trả {k: 'giu', hoi: số điều đã hỏi} để lưu tiếp, {k: 'sua'} để dừng lại, {k: 'doi', doi: {pt, nguon}}.
+   nhanGiu: chữ nút giữ nguyên khi màn không chọn một phương thức duy nhất.
+   duocDoi(d): màn này đổi được sang lựa chọn đó không (bill đã lưu không đổi được nguồn). */
+async function nhamHoi(t, duocDoi, nhanGiu) {
+  busy(true);
+  var ds = await nhamSoi(t);
+  busy(false);
+  for (var i = 0; i < ds.length; i++) {
+    var doi = (ds[i].doi || []).filter(function (d) { return !duocDoi || duocDoi(d); });
+    var phu = !doi.length && (ds[i].doi || []).some(function (d) { return d.nguon; })
+      ? '<br>Bill đã lưu không đổi được nguồn đơn: huỷ bill rồi lập lại đúng nguồn.' : '';
+    var trung = nhamTrung(ds[i]);
+    var chon = await hoiChon(trung ? 'Có lưu trùng không?' : 'Có chọn nhầm không?', '<b>' + h(ds[i].cau) + '</b>' + phu,
+      doi.map(function (d, j) { return { k: 'd' + j, nhan: nhamNhan(d), mo_ta: 'Hệ thống đổi giúp, kiểm lại rồi lưu.' }; }).concat([
+        { k: 'sua', nhan: 'Để tôi kiểm lại', mo_ta: 'Quay về màn này, chưa lưu gì.' },
+        { k: 'giu', nhan: trung ? 'Không trùng, lưu tiếp' : (nhanGiu || 'Không nhầm, giữ ' + t.pt), mo_ta: 'Lưu tiếp như đang chọn.' }]));
+    if (chon === 'giu') continue;
+    if (chon && chon.charAt(0) === 'd') return { k: 'doi', doi: doi[+chon.slice(1)] };
+    return { k: 'sua' };
+  }
+  return { k: 'giu', hoi: ds.length };
 }
 /* Khối "tiền của tờ này": tổng đơn, đã thu theo từng phương thức, còn nợ,
    trạng thái. Anh Việt 04/09/2026: *"Không bắt nhân viên tự suy ra trạng
@@ -593,7 +648,7 @@ async function scrDsView(name, can) {
   if (d.discount_amount) html += '<div style="display:flex;justify-content:space-between;padding:8px 0;color:#b3261e"><span>Giảm giá cả đơn</span><b>-' + money(d.discount_amount) + '</b></div>';
   html += '<div style="display:flex;justify-content:space-between;padding:10px 0;font-size:16px"><b>Tổng tiền</b><b>' + money(d.grand_total) + ' đ</b></div></div>';
   await cfgBanHang();
-  var PTDS = ptTheoNguon(d.custom_nguon || 'Pancake');
+  var PTDS = ptTheoNguon(d.custom_nguon || 'Pancake', d.vgb_pt_thanh_toan);
   html += '<div style="padding:8px 0 2px"><div style="font-size:12px;color:#6b7280;margin-bottom:6px">Phương thức thanh toán' + (d.vgb_pt_thanh_toan ? '' : ' - <b style="color:#b45309">chưa rõ, chọn giúp trước khi ghi sổ</b>') + '</div><div id="dsvPt" style="display:flex;gap:6px;flex-wrap:wrap">' + PTDS.map(function (p) { var on = p.v === d.vgb_pt_thanh_toan; return '<button class="ptc" data-pt="' + p.v + '" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;font-size:13px;border:1.5px solid ' + (on ? '#0d9488;background:#ccfbf1;color:#0f766e;font-weight:bold' : '#e5e7eb;background:#fff;color:#374151') + '">' + (p.lg ? '<img src="' + p.lg + '" style="height:18px;border-radius:3px">' : '🏦 ') + p.v + '</button>'; }).join('') + '</div></div>';
   /* Khach chuyen khoan cho don ben Sales cung phai co ma QR nhu ben quay.
      Truoc day man nay chi co o go ma tham chieu, nen diem Sales chon nguon
@@ -642,8 +697,8 @@ async function scrDsView(name, can) {
     var lechPk = Number(d.vgb_lech_pancake || 0);
     html += '<div style="border:1.5px solid #fca5a5;background:#fef2f2;border-radius:10px;'
       + 'padding:10px 12px;margin-top:10px;font-size:13px;color:#991b1b;line-height:1.55">'
-      + '<b>⚠️ Tổng đơn lệch so với Pancake ' + Math.abs(lechPk).toLocaleString('vi-VN') + ' đ</b><br>'
-      + 'Phiếu này đang tính ' + (lechPk > 0 ? 'CAO hơn' : 'THẤP hơn') + ' bên Pancake. '
+      + '<b>⚠️ Tổng hoá đơn lệch so với đơn ' + Math.abs(lechPk).toLocaleString('vi-VN') + ' đ</b><br>'
+      + 'Phiếu này đang tính ' + (lechPk > 0 ? 'CAO hơn' : 'THẤP hơn') + ' đơn khách đặt. '
       + 'Vui lòng báo bộ phận kỹ thuật trước khi ghi sổ và trước khi xuất hoá đơn điện tử.'
       + '</div>';
   }
@@ -709,7 +764,10 @@ async function scrDsView(name, can) {
        tra tien, khong thi phai nho ke toan lap tay tren Desk. */
     foot = '<div style="text-align:center;color:#b3261e;font-weight:600;padding:6px 6px 10px">Đơn này đã huỷ' +
       (d.vgb_huy_ly_do ? ': ' + h(d.vgb_huy_ly_do) : '') + '</div>' +
-      '<button class="btn gh" id="dsvHuyHoan" style="margin:0;color:#b45309;border-color:#fde68a">↩️ Khách đã chuyển tiền, hoàn lại cho khách</button>';
+      '<button class="btn gh" id="dsvHuyHoan" style="margin:0;color:#b45309;border-color:#fde68a">↩️ Khách đã chuyển tiền, hoàn lại cho khách</button>' +
+      /* v1331: đồng bộ không lập lại hoá đơn đã huỷ nữa, nên huỷ nhầm phải có
+         đường lấy lại ngay ở đây. Chỉ kế toán thấy, máy chủ kiểm lại quyền. */
+      (coQuyenHuy() ? '<button class="btn gh" id="dsvGoHuy" style="margin:8px 0 0;min-height:44px">↩️ Gỡ dấu huỷ</button>' : '');
   } else if (d.docstatus === 1 && !d.vgb_huy) {
     /* Don DA GHI SO thi khong con huy duoc nua, va do la dung: to da vao so
        thi phai khu bang mot to nguoc chieu chu khong xoa di. Nen cho don da
@@ -763,7 +821,8 @@ async function scrDsView(name, can) {
   if (nHuy) nHuy.onclick = async function () {
     var ok = await confirmSheet('Huỷ đơn ' + (d.custom_pancake_display_id || d.name) + '?',
       'Đơn ' + money(d.grand_total) + ' đ sẽ được đánh dấu đã huỷ và không tính vào doanh thu nữa. ' +
-      'Đơn vẫn nằm nguyên trong hệ thống để đối chiếu - không ai xoá được chứng từ.', 'Huỷ đơn', true);
+      'Đơn vẫn nằm nguyên trong hệ thống để đối chiếu. Bấm Kéo đơn cũng không lập hoá đơn mới cho đơn này trong ngày. ' +
+      'Huỷ nhầm thì kế toán bấm Gỡ dấu huỷ.', 'Huỷ đơn', true);
     if (!ok) return;
     var ly_do = await promptSheet('Vì sao huỷ đơn này?', 'Khách đổi ý, nhập nhầm nguồn, trùng đơn...');
     if (ly_do === null) return;
@@ -778,6 +837,18 @@ async function scrDsView(name, can) {
       busy(false); toast('Đã huỷ đơn. Đơn vẫn còn trong danh sách.', 4000);
       go(function () { return scrDsView(name, can); }, true);
     } catch (e) { busy(false); toast((e && e.message) || 'Huỷ lỗi', 5000); }
+  };
+  var nGoHuy = document.getElementById('dsvGoHuy');
+  if (nGoHuy) nGoHuy.onclick = async function () {
+    var ok = await confirmSheet('Gỡ dấu huỷ đơn ' + (d.custom_pancake_display_id || d.vgb_ma_pancake_huy || d.name) + '?',
+      'Hoá đơn dùng lại bình thường và tính vào doanh thu trở lại.', 'Gỡ dấu huỷ');
+    if (!ok) return;
+    busy(true);
+    try {
+      await api('vagabond.chung_tu.bo_danh_dau_huy', { doctype: 'Sales Invoice', name: d.name });
+      busy(false); toast('Đã gỡ dấu huỷ.');
+      go(function () { return scrDsView(name, can); }, true);
+    } catch (e) { busy(false); toast((e && e.message) || 'Không gỡ được', 5000); }
   };
   var DSV_PT = d.vgb_pt_thanh_toan || '';
   /* v607 Codex #493 vong 5: 1 khi Sales VUA BAM chip phuong thuc. Gui kem
@@ -831,24 +902,9 @@ async function scrDsView(name, can) {
      biet. Nguon rieng cua mot diem thi van suy nguoc duoc. */
   var dsvDiem = d.vgb_quay || (nguonBH(d.custom_nguon) || {}).diem || '';
   var dsvNoiDung = posNoiDungCk(d.name, dsvDiem, d.custom_nguon || '');
-  /* DON DONG BO TU PANCAKE VE THI KHONG SINH MA QR NUA.
-
-     Anh Viet 28/08/2026, sau khi chi Loan Anh bao don chuyen khoan hom nay
-     dong bo ve da thay SePay khop du tien.
-
-     Don Pancake da co ma QR RIENG cua no: Pancake xin MB cap cho moi don mot
-     SO TAI KHOAN AO khac nhau, khach quet ma do de tra, va chinh nho vay ma
-     ngan hang bao co la doi soat duoc dung don. Man nay ma ve them mot ma QR
-     nua thi ra mot so tai khoan KHAC va mot noi dung chuyen khoan KHAC.
-
-     Hai cai hai:
-       - Nhin thay QR, sales tuong khach chua tra, di doi tien lan hai.
-       - Khach lo quet ma nay thi tien vao tai khoan chung voi noi dung khong
-         mang mach S<shop>O<don>T, mat luon duong doi soat tu dong cua don do.
-
-     Nen o day thay QR bang mot cau noi ro tien di duong nao. Cac nguon KHAC
-     (Tai cho, Mang ve, don nhap tay) van ve QR nhu cu, vi nhung don do khong
-     co tai khoan ao rieng, khong ve thi thu ngan phai mo app ngan hang go tay. */
+  /* Đơn của sổ đơn có một mã QR riêng theo mã đơn, gửi khách ở màn Đơn hàng. Vẽ thêm mã thứ hai ở đây thì khách trả
+     nhầm vào nội dung không mang mã đơn, mất đường tự khớp (anh Việt 28/08/2026). Nguồn khác (Tại chỗ, Mang về, đơn
+     nhập tay) vẫn vẽ QR ở đây. */
   function dsvTuPancake() {
     return String(d.custom_nguon || '') === 'Pancake'
       && String(d.custom_pancake_display_id || '').trim() !== '';
@@ -858,21 +914,10 @@ async function scrDsView(name, can) {
     if (!o) return;
     if (!posLaCk(DSV_PT)) { o.innerHTML = ''; return; }
     /* v965: đơn của sổ đơn ERP dùng một mã QR theo mã đơn, gửi khách ở màn Quản lý đơn hàng đặt trước. */
-    if (dsvTuPancake() && /^VGB\d{4}E\d+$/.test(String(d.custom_pancake_display_id).trim())) {
-      o.innerHTML = '<div style="border:1.5px solid #bae6fd;background:#f0f9ff;border-radius:10px;padding:12px 13px;font-size:13px;color:#075985;line-height:1.6">' +
-        '<b>Mã QR của đơn này gửi từ màn Đơn hàng</b><br>Nội dung chuyển khoản là mã đơn ' + h(String(d.custom_pancake_display_id)) +
-        ', tiền về là tự khớp. Không gửi khách mã QR khác.</div>';
-      return;
-    }
     if (dsvTuPancake()) {
-      o.innerHTML = '<div style="border:1.5px solid #bae6fd;background:#f0f9ff;border-radius:10px;' +
-        'padding:12px 13px;font-size:13px;color:#075985;line-height:1.6">' +
-        '<b>Đơn Pancake không cần mã QR của app</b><br>' +
-        'Pancake đã cấp riêng cho đơn ' + h(String(d.custom_pancake_display_id || '')) +
-        ' một số tài khoản nhận tiền, khách quét mã bên đó. ' +
-        'Máy đối soát theo số đơn nên tiền về là tự khớp.' +
-        '<br><span style="color:#0369a1">Đừng gửi thêm mã QR nào khác cho khách: tiền sẽ vào tài khoản chung ' +
-        'và mất đường đối soát tự động của đơn này.</span></div>';
+      o.innerHTML = '<div style="border:1.5px solid #bae6fd;background:#f0f9ff;border-radius:10px;padding:12px 13px;font-size:13px;color:#075985;line-height:1.6">' +
+        '<b>Mã QR của đơn này gửi từ màn Đơn hàng Madeleine</b><br>Nội dung chuyển khoản mang mã đơn ' + h(String(d.custom_pancake_display_id)) +
+        ', tiền về là tự khớp. Không gửi khách mã QR khác.</div>';
       return;
     }
     var tien = d.grand_total || 0;
@@ -1233,7 +1278,15 @@ async function scrDsView(name, can) {
     await api('vagabond.ban_hang.luu_xhd', { si_name: ten_si, ten: ten, mst: mst, dia_chi: dia_chi, email: ((document.getElementById('xhdEmail') || {}).value || '') });
   }
   var xlu = document.getElementById('xhdLuu');
+  /* Đổi giúp bằng chính nút phương thức trên màn, để ô mã, khối QR đổi theo. */
+  async function dsvNham() {
+    var x = await nhamHoi({ pt: DSV_PT, ma: mtcGiaTri(), name: d.name }, function (y) { return !y.nguon && !!dsvNutPt(y.pt); });
+    if (x.k === 'doi') { dsvNutPt(x.doi.pt).click(); toast('Đã đổi sang ' + x.doi.pt + '. Kiểm lại rồi lưu.', 4000); }
+    return x.k === 'giu';
+  }
+  function dsvNutPt(v) { return Array.prototype.filter.call(document.querySelectorAll('.ptc'), function (b) { return b.getAttribute('data-pt') === v; })[0]; }
   if (xlu) xlu.onclick = async function () {
+    if (!await dsvNham()) return;
     busy(true);
     try { await api('vagabond.ban_hang.luu_thanh_toan', { si_name: d.name, pt: DSV_PT, ma_tham_chieu: mtcGiaTri(), doi_pt: DSV_DOI_PT ? 1 : 0 }); await luuXhd(d.name); busy(false); toast('Đã lưu thông tin đơn'); }
     catch (e) { busy(false); baoTin((e && e.message) || 'Lưu lỗi'); }
@@ -1291,6 +1344,7 @@ async function scrDsView(name, can) {
     if (DSV_PT === 'Công nợ' && !dsvKhach.ma) {
       return baoTin('Đơn bán công nợ phải chọn khách công nợ, không thì cuối tháng không biết đòi ai.');
     }
+    if (!await dsvNham()) return;
     if (!await xacNhan('Ghi sổ hoá đơn cho đơn #' + (d.custom_pancake_display_id || '') + '? Số sẽ vào doanh thu chính thức.')) return;
     busy(true);
     try { await luuXhd(d.name); await api('vagabond.ban_hang.chot_mot_don', { si_name: d.name, pt: DSV_PT, ma_tham_chieu: mtcGiaTri(), khach: dsvKhach.ma || '', doi_pt: DSV_DOI_PT ? 1 : 0 }); busy(false); toast('Đã ghi sổ ' + d.name); }
@@ -1361,7 +1415,8 @@ async function scrDsNhapTay() {
   /* Ma bill sinh ngay luc mo man, giong hetben quay: co ma thi moi sinh
      duoc QR cho khach quet TRUOC khi luu don, va luu xong thi chinh ma nay
      di vao o ma tham chieu de SePay doi soat (anh Viet 12/08/2026). */
-  if (!dsTay) dsTay = { nguon: 'GrabFood', bill: posMaBill(), ma: '', ten: '', sdt: '', giam: '', ship: '', pt: '', mtc: '', mon: [], quay: '' };
+  /* v1307: không chọn sẵn GrabFood. Sáu đơn ShopeeFood từng bị ghi thành GrabFood vì quên đổi nguồn. */
+  if (!dsTay) dsTay = { nguon: '', bill: posMaBill(), ma: '', ten: '', sdt: '', giam: '', ship: '', pt: '', mtc: '', mon: [], quay: '' };
   if (!dsTay.bill) dsTay.bill = posMaBill();
   /* Diem ban KHONG hoi lai nua, may tu dien san.
      Anh Viet 15/08/2026: *"truoc khi vao man hinh tinh tien da phai chon
@@ -1387,13 +1442,13 @@ async function scrDsNhapTay() {
   var dstPhaiChon = dstDiem.length > 1;
   var dstTenDiem = '';
   dstDiem.forEach(function (x) { if (x.ma === dsTay.quay) dstTenDiem = x.ten; });
-  var dsPt = ptTheoNguon(dsTay.nguon);
+  var dsPt = dsTay.nguon ? ptTheoNguon(dsTay.nguon) : [];
   if (dsPt.length === 1) dsTay.pt = dsPt[0].v;
   if (dsTay.pt && !dsPt.some(function (p) { return p.v === dsTay.pt; })) dsTay.pt = dsPt.length === 1 ? dsPt[0].v : '';
   var tong = dsTay.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0);
   var html = '<div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
-    '<div class="hub" data-t="nguon" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Nguồn đơn</div><div class="h1">' + h(dsTay.nguon) + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
-    (dstPhaiChon
+    '<div class="hub" data-t="nguon" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Nguồn đơn</div><div class="h1"' + (dsTay.nguon ? '' : ' style="color:#b3261e"') + '>' + h(dsTay.nguon || 'Chưa chọn, bấm để chọn') + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
+    (!dsTay.nguon ? '' : dstPhaiChon
       ? '<div class="hub" data-t="diem" style="padding:10px 0;border:none;border-top:1px solid #f0f2f6"><div class="ht"><div class="h2">Điểm bán · bấm để đổi</div><div class="h1"' +
         (dstTenDiem ? '' : ' style="color:#b3261e"') + '>' + h(dstTenDiem || 'Chưa chọn - bắt buộc') + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>'
       : '<div style="border-top:1px solid #f0f2f6;padding-top:9px;font-size:12.5px;color:#8a8f9c">Điểm bán: <b style="color:#374151">' + h(dstTenDiem || '') + '</b></div>') +
@@ -1418,6 +1473,7 @@ async function scrDsNhapTay() {
   html += '<div class="sec">Phương thức thanh toán</div><div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
     (dsPt.length > 1
       ? '<div id="dstPt" style="display:flex;gap:6px;flex-wrap:wrap">' + chipPt(dsPt, dsTay.pt) + '</div>'
+      : !dsTay.nguon ? '<div style="font-size:13px;color:#6b7280">Chọn nguồn đơn trước, cách trả hiện theo nguồn.</div>'
       : '<div style="font-size:13px;color:#6b7280">Đơn ' + h(dsTay.nguon) + ' chỉ có một phương thức: <b>' + h(dsPt.length ? dsPt[0].v : '') + '</b></div>') +
     '<div><div id="dstMtcNhan" style="font-size:12px;color:#6b7280;margin-bottom:6px"></div>' +
     '<input class="tin" id="dstMtc" placeholder="Mã tham chiếu" value="' + h(dsTay.mtc || '') + '"></div>' +
@@ -1446,8 +1502,7 @@ async function scrDsNhapTay() {
   dstGanNganCach();
   b.addEventListener('click', function (e) {
     if (e.target.closest('[data-t="nguon"]')) {
-      dsTayDoc();
-      return sheet('Nguồn đơn', ((CFGBH || {}).nguon || []).map(function (n) { return { value: n.v, label: n.v, icon: n.ic || '', img: n.lg || '' }; }), dsTay.nguon, function (o) { dsTay.nguon = o.value; dsTay.quay = ''; go(scrDsNhapTay, true); });
+      return dsTayChonNguon();
     }
     if (e.target.closest('[data-t="diem"]')) {
       dsTayDoc();
@@ -1589,13 +1644,7 @@ async function dsTayThemMon() {
   dsTayDoc();
   if (!dsItemsCache) {
     busy(true);
-    try { dsItemsCache = await getList('Item', { filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm', 'Tài sản Cố định']] }, fields: ['name', 'item_name', 'image', 'standard_rate'], limit_page_length: 0, order_by: 'item_name' });
-      try {
-        var dsBC = await getList('Item Barcode', { parent: 'Item', fields: ['parent', 'barcode'], limit_page_length: 0 });
-        var dsBCM = {};
-        (dsBC || []).forEach(function (b) { dsBCM[b.parent] = (dsBCM[b.parent] ? dsBCM[b.parent] + ' ' : '') + b.barcode; });
-        dsItemsCache.forEach(function (x) { x.ma_vach = dsBCM[x.name] || ''; });
-      } catch (e2) { /* khong co quyen doc barcode thi thoi, van tim duoc theo ma */ } }
+    try { await posTaiMon(); }
     catch (e) { busy(false); return baoTin('Không tải được danh mục món'); }
     busy(false);
   }
@@ -1605,8 +1654,13 @@ async function dsTayThemMon() {
     go(scrDsNhapTay, true);
   }, true);
 }
+function dsTayChonNguon() {
+  dsTayDoc();
+  return sheet('Nguồn đơn', ((CFGBH || {}).nguon || []).map(function (n) { return { value: n.v, label: n.v, icon: n.ic || '', img: n.lg || '' }; }), dsTay.nguon, function (o) { dsTay.nguon = o.value; dsTay.quay = ''; go(scrDsNhapTay, true); });
+}
 async function dsTayLuu() {
   dsTayDoc();
+  if (!dsTay.nguon) { toast('Chọn nguồn đơn trước khi lưu.', 3500); return dsTayChonNguon(); }
   if (!dsTay.mon.length) return baoTin('Đơn chưa có món nào.');
   /* Nguon dung chung nhieu diem ma chua chon diem thi khong cho luu: don
      do se roi vao Sales Online, doanh thu quay hut mot to ma khong ai thay. */
@@ -1617,6 +1671,26 @@ async function dsTayLuu() {
   var tong = dsTay.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0) - giam + ship;
   var tenDiem = '';
   dsDiem.forEach(function (x) { if (x.ma === dsTay.quay) tenDiem = x.ten; });
+  if (!tang) {
+    /* Nguồn chỉ đi một phương thức (GrabFood...) thì ô Số đơn chính là mã; máy chủ tự chọn phương thức. */
+    var ptTay = ptTheoNguon(dsTay.nguon), motPt = ptTay.length === 1;
+    var xn = await nhamHoi({ pt: motPt ? ptTay[0].v : (dsTay.pt || ''), ma: motPt ? (dsTay.mtc || dsTay.ma || '') : (dsTay.mtc || ''), nguon: dsTay.nguon, bill: dsTay.bill || '', ngay: dsNgay, tien: tong },
+      function (y) { return !y.nguon || !!nguonBH(y.nguon); });
+    if (xn.k === 'sua') return;
+    if (xn.k === 'doi') {
+      var maTay = motPt ? (dsTay.mtc || dsTay.ma || '') : (dsTay.mtc || '');
+      if (xn.doi.nguon) {
+        dsTay.nguon = xn.doi.nguon;
+        if (!dstDiemDs(dsTay.nguon).some(function (x) { return x.ma === dsTay.quay; })) dsTay.quay = '';
+        var dichMot = ptTheoNguon(dsTay.nguon).length === 1;
+        dsTay.ma = dichMot ? maTay : ''; dsTay.mtc = dichMot ? '' : maTay;
+      }
+      dsTay.pt = xn.doi.pt;
+      if (posLaCk(dsTay.pt)) dsTay.mtc = '';
+      toast('Đã ' + nhamNhan(xn.doi).replace('Đổi', 'đổi') + '. Kiểm lại rồi lưu.', 4000);
+      return go(scrDsNhapTay, true);
+    }
+  }
   if (!await xacNhan('Lưu đơn ' + h(dsTay.nguon) + (tenDiem ? ' tại ' + tenDiem : '') + (dsTay.ma ? ' #' + dsTay.ma : '') + ', tổng ' + money(tong) + ' đ vào doanh thu ngày ' + dsNgay.split('-').reverse().join('/') + '?')) return;
   /* KHOA BAM HAI LAN. Man quay da co khoa nay tu lau (posDangLuu), man
      nay thi khong, nen may cham mot chut la nhan vien bam lai va ra HAI don

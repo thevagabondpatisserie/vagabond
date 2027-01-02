@@ -1,0 +1,78 @@
+{
+ "actions": [],
+ "autoname": "prompt",
+ "creation": "2026-12-31 19:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "hang",
+  "model",
+  "loai",
+  "bai"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Dùng cho",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hang",
+   "fieldtype": "Data",
+   "label": "Hãng",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Data",
+   "label": "Loại máy",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bai",
+   "fieldtype": "Long Text",
+   "label": "Các bài (JSON)",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-31 19:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Huong Dan May",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "Stock Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "hang,model,loai",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "khoa",
+ "track_changes": 1
+}

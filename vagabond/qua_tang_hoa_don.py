@@ -153,7 +153,7 @@ def loi_phieu(phieu, khach_don, hoa_don_dang_lam=None):
 	don = str(p.get("don_pancake") or "").strip()
 	if don or str(p.get("don_trang_thai") or "").strip():
 		ra.append(
-			"Phiếu tặng quà %s đã lên đơn tặng%s trên Pancake nên không lập "
+			"Phiếu tặng quà %s đã lên đơn tặng%s trong sổ đơn nên không lập "
 			"hoá đơn quà tặng tay nữa. Hoá đơn của món quà về theo đơn đó."
 			% (p.get("name") or "", (" " + don) if don else ""))
 

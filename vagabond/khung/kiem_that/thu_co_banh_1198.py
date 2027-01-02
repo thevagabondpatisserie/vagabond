@@ -57,7 +57,7 @@ def _():
 	la("vận đơn giữ nguyên khi chỉ xem", frappe.db.get_all("Van Don", {"name": ["in", [v1, v2]]}, ["name", "modified", "ghi_chu_in"], order_by="name"), truoc)
 
 
-@ca("1214 thật: ghi đã in cờ trên Van Don, màn Đơn hàng đọc ra chưa in, đã in, đổi lời chúc phải in lại; vai ngoài bị chặn; mốc sửa giữ nguyên")
+@ca("1214 thật: ghi đã in cờ trên Van Don, màn Đơn hàng Madeleine đọc ra chưa in, đã in, đổi lời chúc phải in lại; vai ngoài bị chặn; mốc sửa giữ nguyên")
 def _da_in():
 	from vagabond import so_don
 

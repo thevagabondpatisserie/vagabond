@@ -97,6 +97,7 @@ function appMoi(tuy) {
   var g = { console: console, JSON: JSON, Math: Math, Number: Number, String: String, Object: Object, Array: Array, Promise: Promise, Error: Error,
     RegExp: RegExp, Date: Date, Intl: Intl, Set: Set, parseInt: parseInt, encodeURIComponent: encodeURIComponent, document: docu, fetch: fetchGia,
     FormData: function () { this.tep = []; this.append = function (k, v) { this.tep.push([k, v && v.name]); }; } };
+  if (tuy.dia) { g.URLSearchParams = URLSearchParams; g.location = { search: tuy.dia }; }
   g.window = g;
   vm.createContext(g);
   vm.runInContext(doc('chuyen-muc.js'), g, { filename: 'chuyen-muc.js' });
@@ -124,6 +125,12 @@ function appMoi(tuy) {
 }
 
 (async function () {
+  await ca('v1331 mở từ app bằng ?banh=: vào thẳng thẻ Bánh, đúng bánh; khoá lạ thì về bánh đầu', async function () {
+    for (var x of [['?banh=banh%20moi', 'banh moi'], ['?banh=khong-co', 'very berry']]) {
+      var app = appMoi({ dia: x[0] }); await nghi(); await nghi();
+      bang(x[0], app.tim('.bt-banh-mon').filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }).map(function (b) { return b.dataset.banh; }), [x[1]]);
+    }
+  });
   await ca('The Banh: dem banh cho anh, mo the tai danh sach, Cho anh dung dau, chip loc dem dung', async function () {
     var app = appMoi(); await nghi();
     dung('o the Banh dem 1 banh cho anh', String(app.mot('[data-the="banh"]').textContent).indexOf('Bánh1') === 0);

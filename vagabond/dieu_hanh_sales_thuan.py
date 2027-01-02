@@ -28,6 +28,20 @@ def lay(tho):
 	return {"che_do": cd if cd in (TAT, HIEN, GIAO) else HIEN, "tu": str(tho.get("tu") or "")}
 
 
+def la_sales(bo_phan):
+	return str(bo_phan or "").split(" - ")[0].strip() == "Sales"
+
+
+def quan_ly_that(co_vai, bo_phan, quan):
+	"""Trong những người có vai quản lý Sales trên app, ai thật sự quản phòng Sales.
+
+	Vai này cấp cho nhiều bộ phận khác để xem đơn, nên không dùng một mình nó để chuyển việc (31/12/2026: việc đếm bánh vào Marketing).
+	bo_phan: {tài khoản: bộ phận trong Nhân sự}; quan: tài khoản được giao quản lý bộ phận Sales ở Quyền nhân sự.
+	Thứ tự: người của phòng Sales đang quản phòng này; không có thì người có vai trong phòng Sales; không có nữa thì người quản từ bộ phận khác."""
+	trong = [u for u in co_vai if la_sales((bo_phan or {}).get(u))]
+	return [u for u in trong if u in quan] or trong or [u for u in co_vai if u in quan]
+
+
 def chia(viec, trong_ca, quan_ly, da_giu):
 	"""Ai nhận việc nào. Trả [{khoa, nguoi, vi}], nguoi rỗng là chưa có ai nhận được.
 
@@ -58,14 +72,14 @@ def vi_sao_xong(khoa, tinh_hinh, con_nhieu):
 			return "món không còn trong mùa đang bán"
 		if x["tren_web"]:
 			return "web đã mở lại"
-		return "bánh gần hết" if x["con"] < con_nhieu and not x["dem_cu"] and not x["cho_chot"] else ""
+		return "bánh gần hết" if x["con"] < con_nhieu and not x["dem_cu"] else ""
 	ds = [x for x in tinh_hinh if khoa == "%s|%s|" % (luat, x["mua"])]
 	if not ds:
 		return "mùa đã hết bán"
 	if luat == "mua_dem_cu":
 		return "" if any(x["dem_cu"] for x in ds) else "đã đếm lại"
 	if luat == "mua_lech":
-		return "" if any(x["cho_chot"] for x in ds) else "số đếm đã được nhận hoặc đếm lại"
+		return "" if any(x["lech_han"] for x in ds) else "đã đếm lại"
 	return ""
 
 
@@ -97,8 +111,8 @@ def nam_dong(d):
 	elif not mua:
 		b1, b2 = {"chu": "Không có mùa nào đang bán", "mau": "x"}, {"chu": "Không có", "mau": "g"}
 	else:
-		cu = [x["ten"] for x in mua if x["dem_cu"] or x["cho_chot"]]
-		thua = [x for x in mua if x["thua"] and not x["dem_cu"] and not x["cho_chot"]]
+		cu = [x["ten"] for x in mua if x["dem_cu"]]
+		thua = [x for x in mua if x["thua"] and not x["dem_cu"]]
 		b1 = {"chu": "%s món, còn bán %s cái%s" % (len(mua), sum(max(0, x["con"]) for x in mua), ". %d món số chưa chắc, cần đếm lại" % len(cu) if cu else ""), "mau": "y" if cu else "g"}
 		b2 = {"chu": _ke(["%s thừa %d" % (x["ten"], x["thua"]) for x in sorted(thua, key=lambda x: -x["thua"])]) if thua else "Không có món nào", "mau": "r" if thua else "g"}
 		if cu and not thua:
@@ -124,7 +138,7 @@ def o_so(d):
 	if mua is None:
 		a = b = hong
 	else:
-		chac = [x for x in mua if not x["dem_cu"] and not x["cho_chot"]]
+		chac = [x for x in mua if not x["dem_cu"]]
 		cu, thua = len(mua) - len(chac), sum(x["thua"] for x in chac)
 		a = {"so": sum(max(0, x["con"]) for x in mua), "phu": "%d món cần đếm lại" % cu if cu else "%d món" % len(mua) if mua else "Không có mùa nào", "mau": "y" if cu else "g"}
 		b = {"so": thua, "phu": "%d món" % sum(1 for x in chac if x["thua"]) if thua else "Còn %d món chưa đếm" % cu if cu else "Không món nào", "mau": "r" if thua else "y" if cu else "g"}
@@ -144,20 +158,20 @@ def o_so(d):
 def thanh_banh(mua):
 	"""Mỗi món mùa một thanh: đã bán, còn bán kịp, có thể thừa (phần trăm trên chính món đó). Món đáng lo đứng trước.
 
-	Số chưa chắc (đếm cũ, chờ quản lý nhận) thì không nói thừa: thanh còn lại để xám cho tới khi đếm lại."""
+	Số chưa chắc (đếm cũ) thì không nói thừa: thanh còn lại để xám cho tới khi đếm lại."""
 	ra = []
 	for x in mua or []:
-		ngo, con, ban = bool(x["dem_cu"] or x["cho_chot"]), max(0, x["con"]), max(0, x["da_ban"])
+		ngo, con, ban = bool(x["dem_cu"]), max(0, x["con"]), max(0, x["da_ban"])
 		thua = 0 if ngo else min(con, x["thua"])
 		chua = bool(x.get("chua_so"))
 		if chua:
-			bac, chip, mau = 2, "Chờ nhận số" if x["cho_chot"] else "Cần đếm", "y"
+			bac, chip, mau = 2, "Cần đếm", "y"
 		elif x["con"] < 0:
 			bac, chip, mau = 0, "Bán quá %d" % -x["con"], "r"
 		elif thua:
 			bac, chip, mau = 1, "Có thể thừa %d" % thua, "r"
 		elif ngo:
-			bac, chip, mau = 2, "Chờ nhận số" if x["cho_chot"] else "Cần đếm lại", "y"
+			bac, chip, mau = 2, "Cần đếm lại", "y"
 		elif con and not x["tren_web"]:
 			bac, chip, mau = 3, "Web đang tắt", "y"
 		elif not con:
@@ -191,7 +205,7 @@ def can_quyet(d, hom_nay):
 	ra = []
 	for x in sorted(d.get("mua") or [], key=lambda x: -x["thua"]):
 		# Còn ít ngày mà thừa nhiều thì mời khách thêm không kịp, phải quyết giảm giá hay ngưng làm.
-		if x["thua"] and x["ngay_con"] <= 3 and not x["dem_cu"] and not x["cho_chot"]:
+		if x["thua"] and x["ngay_con"] <= 3 and not x["dem_cu"]:
 			ra.append({"chu": "%s còn %d cái, còn %d ngày bán, có thể thừa %d. Giảm giá, đem tặng hay để vậy?" % (x["ten"], x["con"], x["ngay_con"], x["thua"]), "mo": "/kiem-banh-theo-mua"})
 	khong = [x for x in d.get("dinh") or [] if not x["nguoi"]]
 	if khong:

@@ -153,7 +153,7 @@ def _pos_khong_hoi_tung_bill():
 		return []
 
 	fr = NS(get_all=get_all, throw=_nem, log_error=lambda *a, **k: None, get_traceback=lambda: "")
-	g = dict(frappe=fr, flt=lambda x: float(x or 0), _kiem_quyen_ban=lambda: None, _loc_diem_ban=lambda q: {},
+	g = dict(frappe=fr, flt=lambda x: float(x or 0), cua_tinh_tien=NS(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q), _kiem_quyen_ban=lambda: None, _loc_diem_ban=lambda q: {},
 		getdate=lambda x: x, nowdate=lambda: "2026-11-14", cfg=lambda: NS(pancake_shop_id="67355"),
 		_sepay_theo_ma_bill=lambda ma: ({}, []), _sepay_theo_don=lambda shop, ma: {"97492": {"nhan": 684000}},
 		_ma_trung_trong_ngay=lambda ngay, ma: set(), gan_khach_vao_dong=lambda ds: None, _gan_ly_do_treo=lambda ds: None,

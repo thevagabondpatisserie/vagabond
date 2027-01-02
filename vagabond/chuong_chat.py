@@ -5,7 +5,7 @@
 Đo trên site 25/12: mỗi ngày khoảng 470 lượt khách chờ trả lời, báo từng lượt thì ai cũng tắt chuông. Nên:
 - khách chờ quá CHO_PHUT phút chưa ai mở đọc hay trả lời mới tính (v1116);
 - gộp thành MỘT thông báo "N khách đang chờ trả lời" (cùng tag nên số mới thay số cũ), cách nhau GIAN_PHUT phút;
-- chỉ rung khi có khách MỚI quá hạn chờ, khách cũ chưa trả lời không làm rung lại;
+- rung khi có khách MỚI quá hạn chờ; v1372: chỉ còn khách cũ thì NHAC_LAI_PHUT phút nhắc lại một lần, tới khi có người trả lời;
 - ngoài khung giờ thì không rung, sáng ra rung một lần cho mọi khách nhắn ban đêm;
 - mỗi người tắt riêng được loại này ở Cài đặt, Thông báo trên điện thoại.
 Không ghi tên khách hay nội dung tin lên thông báo: màn khoá ai cũng đọc được.
@@ -18,6 +18,7 @@ import datetime
 
 CHO_PHUT = 2
 GIAN_PHUT = 10
+NHAC_LAI_PHUT = 30
 GIO_TU, GIO_DEN = 7, 22
 CA_TOI_DA_GIO = 16
 DUONG = "/chat-tu-van-khach"
@@ -32,10 +33,11 @@ KHOA_RIENG = "vgb_chuong_rieng_lan_cuoi:"
 
 # ------------------------------------------------------------------ THUẦN
 
-def nen_rung(cho_tu, lan_cuoi, bay_gio):
+def nen_rung(cho_tu, lan_cuoi, bay_gio, nhac_lai=True):
 	"""THUẦN: (có rung không, số khách đang chờ quá hạn, khách chờ lâu nhất bao nhiêu phút).
 
-	cho_tu: thời điểm từng hội thoại bắt đầu chờ. lan_cuoi: lần rung trước (None là chưa rung lần nào)."""
+	cho_tu: thời điểm từng hội thoại bắt đầu chờ. lan_cuoi: lần rung trước (None là chưa rung lần nào).
+	nhac_lai: khách cũ vẫn chờ thì NHAC_LAI_PHUT phút rung lại; Zalo riêng không nhắc lại."""
 	han = datetime.timedelta(minutes=CHO_PHUT)
 	qua = [c for c in cho_tu if c + han <= bay_gio]
 	if not qua:
@@ -46,7 +48,7 @@ def nen_rung(cho_tu, lan_cuoi, bay_gio):
 	if lan_cuoi:
 		if bay_gio - lan_cuoi < datetime.timedelta(minutes=GIAN_PHUT):
 			return False, len(qua), lau
-		if not any(c + han > lan_cuoi for c in qua):
+		if not any(c + han > lan_cuoi for c in qua) and not (nhac_lai and bay_gio - lan_cuoi >= datetime.timedelta(minutes=NHAC_LAI_PHUT)):
 			return False, len(qua), lau
 	return True, len(qua), lau
 
@@ -97,7 +99,7 @@ def _cho_tu(bay_gio, chi_ht=None, chu_rieng=None):
 		where """ + H.t.DK_CHUA_DOC + """ and ifnull(h.luu_tru, 0) = 0 and h.kenh in %(kenh)s and h.han_nhan > %(nay)s
 			and h.khach_nhan_cuoi > %(tu)s
 			and m.luc > ifnull((select max(r.luc) from `tabVagabond Tin Nhan` r where r.hoi_thoai = h.name
-				and r.chieu = 'Ra' and r.trang_thai in ('Đã gửi', 'Đang gửi')), '2000-01-01')
+				and """ + H.t.DK_TIEM_DAP + """), '2000-01-01')
 			""" + loc + " group by h.name", {"kenh": tuple(kenh), "chi": tuple(chi_ht or ()), "chu": chu_rieng, "nay": bay_gio, "tu": bay_gio - datetime.timedelta(hours=24)}) if r[0]]
 
 
@@ -116,14 +118,22 @@ def _dang_lam(bay_gio, chi=None):
 		{"tu": bay_gio - datetime.timedelta(hours=CA_TOI_DA_GIO), "den": bay_gio, "chi": tuple(chi or ())}))
 
 
+def bao_ca(tieu_de, than, duong, tag, tru=""):
+	"""Chuông một việc giao hàng cho Sales đang trong ca (không ai trong ca thì cả vai Sales), trừ người vừa bấm. Trả số máy nhận."""
+	from vagabond import thong_bao
+
+	return sum((thong_bao.gui(u, tieu_de, than, duong, tag) or {}).get("gui") or 0
+		for u in chon_nguoi(_sales(), _dang_lam(now_datetime()), {tru}))
+
+
 def _da_tat(u):
 	return cint(frappe.defaults.get_user_default(KHOA_TAT, u))
 
 
-def _den_luc(khoa, cho_tu, bay_gio):
+def _den_luc(khoa, cho_tu, bay_gio, nhac_lai=True):
 	"""(số cuộc chờ, chờ lâu nhất) khi tới lúc rung, None khi chưa. Ghi mốc rung TRƯỚC khi gửi: gửi lỗi thì chờ nhịp sau, không rung dồn."""
 	cu = frappe.cache.get_value(khoa)
-	rung, so, lau = nen_rung(cho_tu, get_datetime(cu) if cu else None, bay_gio)
+	rung, so, lau = nen_rung(cho_tu, get_datetime(cu) if cu else None, bay_gio, nhac_lai)
 	if not rung:
 		return None
 	frappe.cache.set_value(khoa, str(bay_gio))
@@ -143,7 +153,7 @@ def _quet_rieng(bay_gio):
 	chu_so = H.cd().get("zcr_chu")
 	if not chu_so or not chat_rieng.lam_chu_duoc(chu_so) or _da_tat(chu_so):
 		return 0
-	r = _den_luc(KHOA_RIENG + chu_so, _cho_tu(bay_gio, chu_rieng=chu_so), bay_gio)
+	r = _den_luc(KHOA_RIENG + chu_so, _cho_tu(bay_gio, chu_rieng=chu_so), bay_gio, nhac_lai=False)
 	return (thong_bao.gui(chu_so, *chu(*r, rieng=True), DUONG, TAG_RIENG) or {}).get("gui", 0) if r else 0
 
 
@@ -173,7 +183,7 @@ def _duoc_nhan():
 def cua_toi():
 	"""Công tắc Chat khách của chính người đang đăng nhập. la_sales = 0 thì màn không vẽ công tắc."""
 	return {"la_sales": 1 if _duoc_nhan() else 0, "bat": 0 if _da_tat(frappe.session.user) else 1,
-		"cho_phut": CHO_PHUT, "gian_phut": GIAN_PHUT, "gio_tu": GIO_TU, "gio_den": GIO_DEN}
+		"cho_phut": CHO_PHUT, "gian_phut": GIAN_PHUT, "nhac_lai_phut": NHAC_LAI_PHUT, "gio_tu": GIO_TU, "gio_den": GIO_DEN}
 
 
 @frappe.whitelist(methods=["POST"])

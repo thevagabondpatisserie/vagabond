@@ -85,7 +85,7 @@ MAU = (
 	# delivery.thevagabondpatisserie.com/<mã> gửi khách khi bánh rời tiệm.
 	# v1136: câu chữ không nói bánh đã rời tiệm, vì máy tự gửi lúc đơn vừa có người giao, chưa chắc bánh đã đi.
 	("dang_giao", "Đã phân công giao, kèm link theo dõi",
-		"Tự gửi khi đơn lên từ chat đã phân công cho nhân viên giao hàng của The Vagabond, sớm nhất một tiếng trước khung giờ nhận. "
+		"Tự gửi khi đơn lên từ chat đã phân công cho nhân viên giao hàng của The Vagabond, sớm nhất một tiếng trước khung giờ nhận, hoặc trước giờ hẹn ghi trong ghi chú đơn. "
 		"Đơn đi xe hãng dùng tin Đã gọi xe.",
 		"tu_dong", 1, ("[Link theo dõi]",), ("[Mã đơn]", "[Giờ nhận]", "[Link theo dõi]"),
 		"Đơn hàng [Mã đơn] đã được phân công cho nhân viên giao hàng của The Vagabond.\n"
@@ -414,7 +414,7 @@ def gia_tri_don(p, ma_don, tong, ten_cua_hang=""):
 		"[Giờ nhận]": str(p.get("khung_gio") or "").strip(),
 		"[Ngày nhận]": ngay_dd_mm(p.get("ngay")),
 		"[Địa chỉ]": "" if tai_quay else str(p.get("dia_chi") or "").strip(),
-		"[Tổng tiền]": so_tien(tong),
+		"[Tổng tiền]": "0" if p.get("thanh_toan") == t.TANG else so_tien(tong),
 		"[Thanh toán]": dict((a, b) for a, b, _ in t.THANH_TOAN).get(p.get("thanh_toan"), ""),
 		"[Cửa hàng]": ten_cua_hang or "",
 	}
@@ -425,6 +425,36 @@ def gia_tri_don(p, ma_don, tong, ten_cua_hang=""):
 PHUT_TRUOC_GIAO = 60  # đơn phân công từ hôm trước: tin link theo dõi chờ tới một tiếng trước khung giờ
 PHUT_SAU_KHUNG = 60  # quá khung một tiếng thì thôi: bánh thường đã tới, chỉ là chưa ai bấm Giao xong
 KHUNG_MAC_DINH = (8, 21)  # đơn không đọc được khung giờ
+
+
+# "16h", "16g30", "16 giờ 30", "16:30", đầu của "16h-17h" và "16-17h". Không nhận "250gr", "15/1", "1.5h".
+RE_GIO_HEN = re.compile(r"(?<!\d:)(?<![\w/.,-])(\d{1,2})(?:\s*(?:giờ|h|g|:)\s*([0-5]\d)?(?!\w)|\s*-\s*\d{1,2}\s*(?:giờ|h|g)(?:[0-5]\d)?(?!\w))", re.I)
+
+# Hạn chót hay khoảng thời gian, không phải giờ hẹn. Giữa chữ hạn chót và giờ có thể có từ đệm: "chậm nhất là lúc 16h", "trước khoảng 16h".
+RE_HAN_TRUOC = re.compile(r"(?<!\w)(?:trong|(?:trước|vòng|(?:trễ|chậm|muộn|lâu|tối) (?:nhất|đa)|(?:không|ko|đừng|chớ) (?:quá|trễ hơn|muộn hơn|sau)|hạn(?: chót)?|deadline)(?:[\s:,]+(?:là|lúc|vào|khoảng|tầm|cỡ|chừng|đến|tới|giờ|mốc))*)[\s:,]*$", re.I)
+RE_HAN_SAU = re.compile(r"\s*(?:là\s+)?(?:(?:trễ|chậm|muộn) nhất|(?:trở|đổ) (?:lại|về trước|xuống)|là hạn)(?!\w)", re.I)
+
+
+def gio_hen(vd, khung):
+	"""Phút trong ngày của giờ khách hẹn riêng, đọc từ ghi chú Vận đơn, hoặc None. THUẦN.
+
+	Chỉ nhận giờ NẰM TRONG khung giờ nhận: ghi chú còn có giờ khác (giờ tiệc, giờ gọi). Nhiều giờ thì lấy giờ sớm nhất,
+	tin thà sớm còn hơn tới sau bánh. "Trước 16h", "Trễ nhất 16:00" là hạn chót, "trong 2h" là bao lâu, không phải giờ hẹn nên bỏ qua."""
+	k = t._khung(khung)
+	if not k:
+		return None
+	ra = []
+	for o in ("ghi_chu", "ghi_chu_in"):
+		chu = str(vd.get(o) or "")
+		for m in RE_GIO_HEN.finditer(chu):
+			if m.group(0).rstrip().endswith(":") or RE_HAN_TRUOC.search(chu[:m.start()]) or RE_HAN_SAU.match(chu, m.end()):
+				continue
+			for gio in (int(m.group(1)), int(m.group(1)) + 12):  # "4g chiều" là 16 giờ
+				phut = gio * 60 + int(m.group(2) or 0)
+				if k[0] * 60 <= phut <= k[1] * 60:
+					ra.append(phut)
+					break
+	return min(ra) if ra else None
 
 
 def tin_giao_can_gui(vd, khung, bay_gio):
@@ -445,6 +475,10 @@ def tin_giao_can_gui(vd, khung, bay_gio):
 		return ""
 	if vd.get("kenh") in KENH_HANG_XE:
 		return "goi_xe"
+	# Nhân viên của tiệm nhận cả chuyến một lúc: khách hẹn 16h không nhận tin từ 13h (anh Việt chọn trên thẻ 01/01/2027).
+	hen = gio_hen(vd, khung)
+	if hen is not None and phut < hen - PHUT_TRUOC_GIAO:
+		return ""
 	return "dang_giao" if vd.get("shipper") else ""
 
 

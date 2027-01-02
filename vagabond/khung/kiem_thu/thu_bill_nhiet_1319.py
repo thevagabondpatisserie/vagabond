@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1319: hoá đơn, phiếu tạm tính, phiếu làm món theo mẫu anh Việt chốt 31/12/2026.
+"""v1390: hoá đơn, phiếu tạm tính, phiếu làm món theo mẫu anh Việt chốt 31/12/2026.
 
 Chạy THẬT posInBill, posInPhieuMon, inPhong trong node; giấy bắt ở inTo. Cái bẫy phải giữ:
 html2canvas đo chữ trong khung in nhưng vẽ trên canvas của trang chính, nên phông chỉ nhúng
@@ -34,7 +34,7 @@ def _chu(html):
 	return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.split("<body>")[1])).strip()
 
 
-@ca("bill v1319: đầu tờ là tên xếp bằng ký tự, tắt ô logo hay mất phông thì in tên bằng chữ")
+@ca("bill v1390: đầu tờ là tên xếp bằng ký tự, tắt ô logo hay mất phông thì in tên bằng chữ")
 def _():
 	to = _in(_bill())
 	art = re.search(r'<pre class="art">(.*?)</pre>', to, re.S)
@@ -48,7 +48,7 @@ def _():
 	dung("mất phông vẫn ra giấy, không in ký tự lệch", "<pre" not in hong and "<h1>THE VAGABOND</h1>" in hong and "PHẢI THU" in hong)
 
 
-@ca("bill v1319: có bàn thì số bàn in to; mang đi thì mã bill in to, mã bill không lặp")
+@ca("bill v1390: có bàn thì số bàn in to; mang đi thì mã bill in to, mã bill không lặp")
 def _():
 	to = _in(_bill(so_ban="12"))
 	dung("bàn in to", re.search(r'class="to"[^>]*>BÀN 12<', to))
@@ -59,7 +59,7 @@ def _():
 	dung("mã hoá đơn và thu ngân", "HDB-26-11-03963" in _chu(to) and "Thu ngân: Mẫu Một" in _chu(to))
 
 
-@ca("bill v1319: số lượng 1 không lặp đơn giá, số lượng khác 1 ghi đơn giá, combo ghi tên bộ")
+@ca("bill v1390: số lượng 1 không lặp đơn giá, số lượng khác 1 ghi đơn giá, combo ghi tên bộ")
 def _():
 	mon = [{"ten": "Trà mẫu", "qty": 2, "rate": 85000, "tc": ["ít đá", "70% đường"]},
 		{"ten": "Bánh mẫu", "qty": 1, "rate": 45000, "tc": [], "combo": "Bộ mẫu", "combo_tien": 40000}]
@@ -68,7 +68,7 @@ def _():
 	dung("dòng bánh lấy tiền combo", "1 Bánh mẫu * Bộ mẫu 40.000" in c)
 
 
-@ca("bill v1319: bill huỷ có khung ĐÃ HUỶ kèm lý do; tạm tính nói rõ chưa phải hoá đơn")
+@ca("bill v1390: bill huỷ có khung ĐÃ HUỶ kèm lý do; tạm tính nói rõ chưa phải hoá đơn")
 def _():
 	c = _chu(_in(_bill(huy=1, huy_ly_do="Lập nhầm")))
 	dung("huỷ", "KHÔNG CÓ GIÁ TRỊ THANH TOÁN" in c and "Lý do: Lập nhầm" in c and "HOÁ ĐƠN BÁN HÀNG" not in c)
@@ -78,7 +78,7 @@ def _():
 	dung("mã chuyển khoản to hơn 4mm", ".qr img{width:30mm;height:30mm}" in to)
 
 
-@ca("bill v1319: số tiền dài thì chữ nhỏ lại để nằm một hàng, bill thường giữ cỡ lớn")
+@ca("bill v1390: số tiền dài thì chữ nhỏ lại để nằm một hàng, bill thường giữ cỡ lớn")
 def _():
 	co = lambda thu: float(re.search(r'nowrap;font-size:([\d.]+)px">[\d.]+ đ<', _in(_bill(thu=thu))).group(1))
 	la("205.000 cỡ lớn", co(205000), 34.0)
@@ -88,7 +88,7 @@ def _():
 		dung("%s vừa hàng" % chu, 8 * 26 * 0.4 + 8 + len(chu) * co(thu) * 0.4 <= rong + 0.5)
 
 
-@ca("bill v1319: địa chỉ lấy ô địa chỉ của điểm bán; chữ người dùng gõ được thoát HTML")
+@ca("bill v1390: địa chỉ lấy ô địa chỉ của điểm bán; chữ người dùng gõ được thoát HTML")
 def _():
 	to = _node(_nen() + "\nposQuay.dia_chi = '9 Trần Cao Vân, Quận 1';posInBill(%s).then(function () { console.log(JSON.stringify(TO)); });"
 		% json.dumps(_bill(ghi_chu="<img src=x>", ten="A<b>", so_ban="<i>")))
@@ -98,7 +98,7 @@ def _():
 	dung("tắt ô địa chỉ", "Trần Cao Vân" not in _in(_bill(), {"mau_in": {"hoa_don": {"dia_chi": 0}}}))
 
 
-@ca("phiếu làm món v1319: đủ bàn, giờ, từng yêu cầu một dòng, nhãn IN LẠI, theo các ô bật tắt")
+@ca("phiếu làm món v1390: đủ bàn, giờ, từng yêu cầu một dòng, nhãn IN LẠI, theo các ô bật tắt")
 def _():
 	d = {"bill": "TCVMAU01", "so_ban": "12", "ghi_chu": "Khách cần gấp", "nhan_phieu": "IN LẠI - KHÔNG PHA THÊM",
 		"mon": [{"ten": "Trà mẫu", "item_code": "NU1", "qty": 2, "tc": ["ít đá", "70% đường"], "gc": "Mang ra trước", "combo": "Bộ mẫu"},
@@ -115,7 +115,7 @@ def _():
 	dung("tắt tuỳ chọn vẫn giữ ghi chú món", "Mang ra trước" in c)
 
 
-@ca("phông in v1319: nạp cho cả trang chính, tải một lần; hỏng thì trả rỗng và lần sau tải lại; treo quá 3 giây vẫn in")
+@ca("phông in v1390: nạp cho cả trang chính, tải một lần; hỏng thì trả rỗng và lần sau tải lại; treo quá 3 giây vẫn in")
 def _():
 	b = _js("10-bill-quay.js")
 	than = "".join(re.search(r"\nvar %s = .*?;\n" % t, b, re.S).group(0) for t in ("IN_PHONG_TEP", "IN_PHONG_VN", "inPhongCss")) + _ham(b, "inPhong")
@@ -146,7 +146,7 @@ function fetch(u) { goi.push(u); return che === 'treo' ? new Promise(function ()
 		dung("có tệp " + t, os.path.exists(os.path.join(goc, "public", t.replace("/assets/vagabond/", ""))))
 
 
-@ca("mẫu in v1319: bản đã lưu với câu cảm ơn mặc định cũ nhận câu mới, câu quầy tự viết giữ nguyên")
+@ca("mẫu in v1390: bản đã lưu với câu cảm ơn mặc định cũ nhận câu mới, câu quầy tự viết giữ nguyên")
 def _():
 	doc = lambda x: mau_in_quay.chuan_mot("hoa_don", {"chan_trang": x})["chan_trang"]
 	la("câu cũ", doc("Cảm ơn quý khách!"), "Trân trọng cảm ơn Quý khách")
@@ -154,7 +154,7 @@ def _():
 	la("để trống là không in", doc(""), "")
 
 
-@ca("bill v1319: wifi in chữ khi đã nhập, không in khi để trống hay bill huỷ, không thêm mã QR, theo từng điểm bán")
+@ca("bill v1390: wifi in chữ khi đã nhập, không in khi để trống hay bill huỷ, không thêm mã QR, theo từng điểm bán")
 def _():
 	cau = {"mau_in": {"hoa_don": {"wifi_ten": "Wifi <Mẫu>", "wifi_mk": "MatKhau&1"}}}
 	for d in (_bill(), _bill(tam_tinh=1)):

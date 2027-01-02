@@ -283,8 +283,9 @@ def an_toan_tem(ma):
 	if tt.get("bao_quan"):
 		ra["_bao_quan_tem"] = at.chu_tem_bao_quan(tt)
 		ra["_bao_quan_ma"] = at.ma_bao_quan(tt)
-	if tt.get("moc") and not d["di_ung"]["chua_gan"]:
-		ra["_di_ung_tem"] = at.chu_di_ung(d["di_ung"]["co"], tt.get("vet"), vet_khac=at.vet_khac(tt)) or "Không có"
+	co = at.co_cho_khach(tt, d["di_ung"])
+	if tt.get("moc") and co is not None:
+		ra["_di_ung_tem"] = at.chu_di_ung(co, tt.get("vet"), vet_khac=at.vet_khac(tt)) or "Không có"
 	return ra
 
 

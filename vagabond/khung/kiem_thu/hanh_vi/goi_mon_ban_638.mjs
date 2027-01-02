@@ -15,8 +15,8 @@ import {MAU} from '../../../public/web_vue/banh/mau.js';
 import {taoKho} from '../../../public/web_vue/banh/kho-banh.js';
 import {dungQuayHien, tenQuayHaiDong} from '../../../public/web_vue/banh/kho-goi-ban.js';
 import {GoiTaiBan, GoiTaiBanNoi} from '../../../public/web_vue/banh/goi-tai-ban.js';
-import {KenhNoi} from '../../../public/web_vue/banh/noi-dung.js';
-import {gomSize, tachSize, khopTim, chipNhom, LY_DO_GOI} from '../../../public/web_vue/banh/kho-goi-ban.js';
+import {gomSize, gomNhiet, nhietCua, cacNhiet, khoiO2O, tachSize, khopTim, chipNhom, LY_DO_GOI, LY_DO_CAN_NGUOI} from '../../../public/web_vue/banh/kho-goi-ban.js';
+import {ManO2o} from '../../../public/web_vue/banh/o2o.js';
 import {AnhMon} from '../../../public/web_vue/banh/thanh-phan.js';
 import {t, boSo, tMon} from '../../../public/web_vue/kho/chu.js';
 import * as T from '../../../public/web_vue/kho/thuan.js';
@@ -54,12 +54,13 @@ const chu = n => (n == null ? '' : n.chu != null ? n.chu : (n.con || []).map(chu
 function tim(n, dk, ra = []) { if (!n || !n.con) return ra; if (n.the && dk(n)) ra.push(n); n.con.forEach(x => tim(x, dk, ra)); return ra; }
 const theoId = (goc, i) => tim(goc, n => n.props.id === i)[0];
 const cho = async () => { for (let i = 0; i < 5; i++) { await nextTick(); await new Promise(r => setTimeout(r, 0)); } };
+function goVa(n, gt) { go(n, gt); if (n.props.onInput) n.props.onInput({target: n}); }
 function go(n, gt) { n.value = gt; (n.nghe.input || []).forEach(f => f({target: n})); }
 const bam = async n => { dung('có nút để bấm', n); n.props.onClick(); await cho(); };
 
 /* v-model của Vue hỏi document.activeElement lúc cập nhật ô; trình duyệt nào
    cũng có, node thì không. Chỉ cấp đúng ô đó, không dựng DOM giả. */
-globalThis.document = globalThis.document || {activeElement: null};
+globalThis.document = globalThis.document || {activeElement: null, documentElement: {lang: 'vi'}};
 
 /* v639: phần nổi (thanh giỏ, bảng chọn, giỏ, chuông) nằm NGOÀI main để không bị
    dải tab đè; cắt cả hai khối của khuôn thật. */
@@ -78,7 +79,7 @@ const STORE = {ngay: '2026-11-04', cap_nhat: '2026-11-04 10:00', quay: [
   {ma: 'NVHTN', ten: 'Nhà Văn Hóa Thanh Niên', ten_ngan: 'NVHTN', dia_chi: '21 Phạm Ngọc Thạch', mon: [], do_uong: []}]};
 
 function moiTruong({tim: timKiem = '?diem=TCV&ban=5&k=' + K, mo = {ok: 1, diem: 'TCV', ten: 'District 1', ban: 5, mo_cua: 1, gio: '7:00 - 22:00'},
-  goi = () => ({ok: 1, ma: 'TQ-261104-0001', token: 'a'.repeat(32)}), tt = () => ({ok: 1, trang_thai: 'Chờ nhận', mon: []})} = {}) {
+  them = {}, goi = () => ({ok: 1, ma: 'TQ-261104-0001', token: 'a'.repeat(32)}), tt = () => ({ok: 1, trang_thai: 'Chờ nhận', mon: []})} = {}) {
   const vet = [], hen = [];
   const mang = {
     'vagabond.kiem_kho.con_tren_quay_web': () => JSON.parse(JSON.stringify(STORE)),
@@ -93,7 +94,8 @@ function moiTruong({tim: timKiem = '?diem=TCV&ban=5&k=' + K, mo = {ok: 1, diem: 
     doc: async (p, th) => { vet.push(['GET', p, th]); return mang[p] ? mang[p](th) : {}; },
     ghi: async (p, th) => { vet.push(['POST', p, th]); return mang[p] ? mang[p](th) : {ok: true}; },
     luuTru: null, suKien: () => {}, nd: {nhan: {}}, timKiem: () => timKiem,
-    ngauNhien: n => Array.from({length: n}, () => Math.floor(Math.random() * 256))
+    ngauNhien: n => Array.from({length: n}, () => Math.floor(Math.random() * 256)),
+    ...them
   };
   const chayHen = async () => { await nextTick(); const ds = hen.splice(0); for (const x of ds) await x.f(); await cho(); };
   return {mt, vet, chayHen, mang};
@@ -107,12 +109,11 @@ async function moTrang(o = {}) {
   const goc = nut('goc');
   createApp({
     template: '<div>' + KHOI + '</div>',
-    components: {AnhMon, GoiTaiBan, GoiTaiBanNoi, KhoiNoiDung: Rong, TieuDeMuc: Rong},
+    components: {AnhMon, GoiTaiBan, GoiTaiBanNoi, ManO2o, KhoiNoiDung: Rong, TieuDeMuc: Rong},
     setup: () => {
       const quayHien = computed(() => dungQuayHien(kho.S, kho.goiBan.G, t));
       return {S: kho.S, kho, t, boSo, tMon, tab: computed(() => 'store'), quayHien, nhacQr: computed(() => kho.goiBan.G.daKiem && !!quayHien.value), tenQuayHaiDong,
-        /* v667: cùng điều kiện app.js (khung chú thích chỉ ở gọi món tại bàn, ngoài giờ). */
-        gbDauHien: computed(() => !!kho.goiBan.cheDo.value && kho.goiBan.cheDo.value !== 'giao'),
+        LOGO: '', laO2O: computed(() => !!(kho.goiBan.G.ban && kho.goiBan.G.ban.ok)),
         nhacQrHien: computed(() => kho.goiBan.G.daKiem && !!quayHien.value && !kho.goiBan.cheDo.value),
         tienTom: n => T.tienVN(n), mxh: (k, d) => d, zaloTiem: () => 'https://zalo.me/thevagabondsaigon'};
     }
@@ -121,25 +122,24 @@ async function moTrang(o = {}) {
   return {...m, kho, goc};
 }
 const nutThem = goc => tim(goc, n => n.props['data-them']);
-const chip = goc => tim(theoId(goc, 'storeChip'), n => n.the === 'button').map(b => chu(b));
-/* v655: hàng tầng lớn (Tất cả, Combo, Bánh, Đồ uống): "mã=số". */
-const tang = goc => tim(theoId(goc, 'storeTang'), n => n.the === 'button').map(b => b.props['data-tang'] + '=' + chu(b).replace(/\D/g, ''));
-const bamTang = async (goc, n) => bam(tim(theoId(goc, 'storeTang'), x => x.props['data-tang'] === n)[0]);
+/* 31/12/2026: một hàng nhóm món thay hai hàng (tầng lớn, chip nhỏ); chạm nhóm là cuộn tới mục. */
+const nhom = goc => tim(theoId(goc, 'ooNhom'), n => n.the === 'button').map(chu);
+/* Các mục đang bày: "tên mục: mã món, mã món". */
+const mucBay = goc => tim(theoId(goc, 'storeLuoi'), n => n.props['data-muc']).map(m => m.props['aria-label'] + ': ' + tim(m, n => n.props['data-ma']).map(n => n.props['data-ma']).join(', '));
 
-await ca('Link có k: chế độ gọi món của ĐÚNG quầy, nhãn "District 1 · Bàn 5", không còn chọn quầy khác, chip Tất cả / Bánh trên tủ / Đồ uống, nút + trên từng món', async () => {
+await ca('Link có k: chế độ gọi món của ĐÚNG quầy, nhãn "District 1 · Bàn 5", không còn chọn quầy khác, mỗi nhóm một mục, nút + trên từng món, nút Trợ giúp trên đầu trang', async () => {
   const {goc, kho} = await moTrang();
   la('chế độ', kho.goiBan.cheDo.value, 'goi');
-  dung('nhãn bàn', chu(theoId(goc, 'gbDau')).includes('District 1 · Bàn 5'));
+  dung('nhãn bàn', chu(theoId(goc, 'gbDau')).includes('Bàn 5District 1'));
   la('không còn hàng chọn quầy', tim(goc, n => n.props.class === 'quay-gat').length, 0);
-  la('tầng lớn', tang(goc), ['=3', 'banh=1', 'nuoc=2']);
-  /* v670 (Minh Vũ 17/11, anh Việt đồng ý): ở Tất cả bày luôn mọi nhóm món để chạm thẳng (trước v670 không bày). */
-  la('Tất cả: hàng chip nhóm món', chip(goc), ['Mọi nhóm · 3', 'Bánh lạnh · 1', 'Đồ uống · 2']);
+  la('một hàng nhóm món', nhom(goc), ['Bánh lạnh', 'Đồ uống']);
+  la('mỗi nhóm một mục', mucBay(goc), ['Bánh lạnh: BAWC00115', 'Đồ uống: NUTR00021, NUIC00002']);
   la('nút + cho cả ba món', nutThem(goc).map(n => n.props['data-them']), ['BAWC00115', 'NUTR00021', 'NUIC00002']);
-  dung('bánh có số còn, đồ uống không', chu(tim(goc, n => n.props['data-ma'] === 'BAWC00115')[0]).includes('Còn 1')
+  dung('bánh có số còn, đồ uống không', chu(tim(goc, n => n.props['data-ma'] === 'BAWC00115')[0]).includes('Chỉ còn 1')
     && !chu(tim(goc, n => n.props['data-ma'] === 'NUTR00021')[0]).includes('Còn'));
-  await bamTang(goc, 'nuoc');
-  la('đồ uống chỉ một nhóm: không bày chip nhỏ', chip(goc), []);
-  la('tầng Đồ uống chỉ còn đồ uống', nutThem(goc).map(n => n.props['data-them']), ['NUTR00021', 'NUIC00002']);
+  dung('đầu trang có nút Trợ giúp, bấm là mở bảng', chu(theoId(goc, 'gbChuongNut')) === 'Trợ giúp');
+  await bam(theoId(goc, 'gbChuongNut'));
+  dung('bảng chuông mở', String(theoId(goc, 'gbChuong').props.class).includes('open'));
 });
 
 await ca('Không có link, hay link sai khoá: tab giữ chế độ xem như hiện nay (chọn quầy, không nút +, không thanh giỏ)', async () => {
@@ -156,7 +156,7 @@ await ca('Không có link, hay link sai khoá: tab giữ chế độ xem như hi
 await ca('Ngoài giờ mở cửa: link đúng nhưng chỉ xem, nói rõ giờ, không nút +', async () => {
   const {goc, kho} = await moTrang({mo: {ok: 1, diem: 'TCV', ten: 'District 1', ban: 5, mo_cua: 0, gio: '7:00 - 22:00'}});
   la('chế độ', kho.goiBan.cheDo.value, 'dong');
-  dung('câu ngoài giờ', chu(theoId(goc, 'gbDau')).includes('ngoài giờ mở cửa (7:00 - 22:00)'));
+  dung('câu ngoài giờ', chu(theoId(goc, 'gbNgoaiGio')).includes('ngoài giờ mở cửa (7:00 - 22:00)'));
   la('không nút +', nutThem(goc).length, 0);
 });
 
@@ -193,9 +193,15 @@ await ca('Giỏ và gọi món: ghi chú, tên, mã giới thiệu (rời ô h�
   dung('dòng ghi lựa chọn', chu(dong).includes('Ít đá'));
   await bam(tim(dong, n => n.the === 'button')[1]);
   la('nút + trong giỏ', G.gio[0].sl, 2);
-  dung('dòng thanh toán tại quầy', chu(theoId(goc, 'gbCuoi')) === 'Thanh toán tại quầy khi dùng xong. Nhân viên mang món ra bàn 5.');
+  dung('v1370: giỏ dặn trả ngay trên điện thoại, không bảo ra quầy', chu(theoId(goc, 'gbCuoi')) === 'Nhân viên mang món ra bàn 5. Dùng xong, quý khách thanh toán trên điện thoại này.');
   dung('nút gọi có tổng', chu(theoId(goc, 'gbGoi')) === 'Gọi món · 90.000 đ');
-  go(theoId(goc, 'gb-ghi'), 'mang ra trước'); go(theoId(goc, 'gb-ten'), 'Lan'); go(theoId(goc, 'gb-gt'), '0909 123 456');
+  dung('không còn ô gõ ghi chú', !theoId(goc, 'gb-ghi'));
+  const gc = c => tim(goc, n => n.props['data-gc'] === c)[0];
+  await bam(gc('Mang ra cùng lúc')); await bam(gc('Xin nước lọc')); await bam(gc('Đồ uống ra trước'));
+  la('hai ý trái nhau: ý sau thay ý trước', G.ghiChu.slice(), ['Xin nước lọc', 'Đồ uống ra trước']);
+  await bam(gc('Mang đi cả đơn')); await bam(gc('Mang đi cả đơn'));
+  dung('bấm lại thì bỏ', !String(gc('Mang đi cả đơn').props.class).includes('on'));
+  go(theoId(goc, 'gb-ten'), 'Lan'); go(theoId(goc, 'gb-gt'), '0909 123 456');
   await cho();
   theoId(goc, 'gb-gt').props.onBlur(); await cho();
   la('hỏi giới thiệu bằng chữ số', vet.filter(x => x[1] === 'vagabond.gioi_thieu.kiem').map(x => x[2]), [{sdt: '0909123456'}]);
@@ -204,10 +210,10 @@ await ca('Giỏ và gọi món: ghi chú, tên, mã giới thiệu (rời ô h�
   const gui = vet.filter(x => x[1] === 'vagabond.goi_mon_ban.goi');
   la('gửi một lần', gui.length, 1);
   const th = gui[0][2];
-  la('thân gửi', [th.diem, th.ban, th.k, th.ghi_chu, th.ten, th.sdt_gioi_thieu], ['TCV', 5, K, 'mang ra trước', 'Lan', '0909123456']);
+  la('thân gửi', [th.diem, th.ban, th.k, th.ghi_chu, th.ten, th.sdt_gioi_thieu], ['TCV', 5, K, 'Xin nước lọc, Đồ uống ra trước', 'Lan', '0909123456']);
   dung('nonce 32 ký tự', /^[A-Za-z0-9_-]{32}$/.test(th.nonce));
   la('món gửi không kèm giá', JSON.parse(th.mon), [{ma: 'NUTR00021', sl: 2, tc: {'Đá': 'Ít đá'}}]);
-  la('giỏ trống, giỏ đóng', [G.gio.length, G.moGio], [0, false]);
+  la('giỏ trống, giỏ đóng, ghi chú sạch cho lượt sau', [G.gio.length, G.moGio, G.ghiChu.length], [0, false, 0]);
   dung('đơn hiện Chờ quầy nhận', chu(theoId(goc, 'gbDon')).includes('Chờ quầy nhận'));
   dung('có nút Gọi thêm món', theoId(goc, 'gbGoiThem'));
   tt = {ok: 1, trang_thai: 'Đã nhận', nhan_luc: '10:02', mon: [{ten: 'Trà Hoa Lài', sl: 2, tc: ['Ít đá']}]};
@@ -218,6 +224,26 @@ await ca('Giỏ và gọi món: ghi chú, tên, mã giới thiệu (rời ô h�
   dung('đơn đã nhận: chi tiết còn gập', !theoId(goc, 'gbDonChiTiet'));
   await bam(theoId(goc, 'gbDonXem'));
   dung('dòng món của đơn sau khi mở', chu(theoId(goc, 'gbDon')).includes('2 Trà Hoa Lài (Ít đá)'));
+});
+
+await ca('v1321: chip Ghi chú pha chế đi cùng tuỳ chọn của ly; ly nóng không hỏi mức đá; bấm + ở khối gợi ý thì mở bảng chọn, thêm xong mới tính là gợi ý đã mua', async () => {
+  const {goc, kho, vet} = await moTrang();
+  const gb = kho.goiBan, G = gb.G;
+  const tc = [{nhom: 'Đá', lua_chon: ['Bình thường', '50% đá'], mac_dinh: 'Bình thường'}, {nhom: 'Đường', lua_chon: ['50% đường']},
+    {nhom: 'Cà phê đậm nhạt', lua_chon: ['Ít cà phê', 'Nhiều cà phê'], gc: 1}, {nhom: 'Mang đi', lua_chon: ['Mang đi'], gc: 1}];
+  const da = {ma: 'CFD', ten: 'Latte, Đá/Iced', size: '', gia: 70000, nhiet: 'da', tc}, nong = {ma: 'CFN', ten: 'Latte, Nóng/Hot', size: '', gia: 70000, nhiet: 'nong', tc};
+  const m = {ma: 'CFD', ten: 'Latte', loai: 'nuoc', gia: 70000, tc, tp: [], bienThe: [da, nong]};
+  la('mở bảng chọn, chưa thêm gì', [gb.themGoiYQuay({ma: 'CFN', m, bt: nong}), G.gio.length, G.gy.da.length], ['chon', 0, 0]);
+  await cho();
+  const h3 = () => tim(theoId(goc, 'gbChon'), n => n.the === 'h3').map(chu);
+  la('đúng loại nóng của gợi ý, không hỏi mức đá', [G.chon.bt.ma, h3()], ['CFN', ['Đá hay nóng', 'Đường', 'Ghi chú pha chế']]);
+  gb.chonBienThe(da); await cho();
+  la('đổi sang đá thì hỏi mức đá', h3(), ['Đá hay nóng', 'Đá', 'Đường', 'Ghi chú pha chế']);
+  const nutTc = k => tim(goc, n => n.props['data-tc'] === k)[0];
+  for (const k of ['Đá=50% đá', 'Đường=50% đường', 'Cà phê đậm nhạt=Ít cà phê', 'Cà phê đậm nhạt=Nhiều cà phê', 'Mang đi=Mang đi']) await bam(nutTc(k));
+  await bam(theoId(goc, 'gbThemLy'));
+  la('chọn được cả đá, đường và ghi chú; Ít và Nhiều chỉ giữ một', G.gio.map(x => x.tc), [{'Đá': '50% đá', 'Đường': '50% đường', 'Cà phê đậm nhạt': 'Nhiều cà phê', 'Mang đi': 'Mang đi'}]);
+  la('đánh dấu gợi ý', G.gy.da.slice(), ['CFN']);
 });
 
 await ca('Codex PR #542 vòng 1 (AGENTS.md 2b.17): khối đã gọi thu thành một dòng đếm số kèm trạng thái đơn mới nhất, nút Gọi thêm đứng trước chi tiết; đơn bị từ chối tự mở; dòng món hai món đầu rồi "và N nữa"', async () => {
@@ -313,12 +339,11 @@ async function moTrang2(o = {}) {
   const g = nut('goc');
   createApp({
     template: '<div>' + KHOI + '</div>',
-    components: {AnhMon, GoiTaiBan, GoiTaiBanNoi, KhoiNoiDung: Rong, TieuDeMuc: Rong},
+    components: {AnhMon, GoiTaiBan, GoiTaiBanNoi, ManO2o, KhoiNoiDung: Rong, TieuDeMuc: Rong},
     setup: () => {
       const quayHien = computed(() => dungQuayHien(kho.S, kho.goiBan.G, t));
       return {S: kho.S, kho, t, boSo, tMon, tab: computed(() => 'store'), quayHien, nhacQr: computed(() => kho.goiBan.G.daKiem && !!quayHien.value), tenQuayHaiDong,
-        /* v667: cùng điều kiện app.js (khung chú thích chỉ ở gọi món tại bàn, ngoài giờ). */
-        gbDauHien: computed(() => !!kho.goiBan.cheDo.value && kho.goiBan.cheDo.value !== 'giao'),
+        LOGO: '', laO2O: computed(() => !!(kho.goiBan.G.ban && kho.goiBan.G.ban.ok)),
         nhacQrHien: computed(() => kho.goiBan.G.daKiem && !!quayHien.value && !kho.goiBan.cheDo.value),
         tienTom: n => T.tienVN(n), mxh: (k, d) => d, zaloTiem: () => 'https://zalo.me/thevagabondsaigon'};
     }
@@ -345,25 +370,21 @@ await ca('v639 phép thuần: tách size khỏi tên, gộp size cùng tên mộ
     ['=Tất cả·5', 'banh=Bánh trên tủ·1', 'nuoc:Trà=Trà·2', 'nuoc:Cacao=Cacao·1', 'nuoc=Đồ uống·1']);
 });
 
-await ca('v639 thực đơn: chip theo nhóm (Bánh trên tủ, Trà, Cà phê), size M và L gộp một dòng ghi "Size M · L", ô tìm lọc bỏ dấu và báo khi không khớp', async () => {
+await ca('v639 thực đơn: mỗi nhóm một mục (Bánh lạnh, Trà, Cà phê), size M và L gộp một thẻ ghi giá "từ", ô tìm lọc bỏ dấu và báo khi không khớp', async () => {
   const {goc, kho} = await moTrang2();
-  la('tầng', tang(goc), ['=4', 'banh=1', 'nuoc=3']);
-  la('bốn dòng, size gộp', tim(goc, n => n.props['data-ma']).map(n => n.props['data-ma']), ['BAWC00115', 'NUTR00031', 'NUCF00003', 'NUTR00040']);
-  const dong = tim(goc, n => n.props['data-ma'] === 'NUTR00031')[0];
-  dung('tên gộp không còn size, ghi Size M · L, có mô tả', chu(dong).includes('Trà Sữa Lài Kem Phô Mai') && !chu(dong).includes('Size M, Đá') && chu(dong).includes('Size M · L') && chu(dong).includes('Trà lài ủ lạnh'));
-  await bamTang(goc, 'nuoc');
-  la('chip nhỏ của Đồ uống', chip(goc), ['Tất cả đồ uống · 3', 'Trà · 2', 'Cà phê · 1']);
-  await bam(tim(theoId(goc, 'storeChip'), n => n.props['data-nhom'] === 'nuoc:Trà')[0]);
-  la('chip Trà', tim(goc, n => n.props['data-ma']).map(n => n.props['data-ma']), ['NUTR00031', 'NUTR00040']);
+  la('mục theo nhóm, size gộp', mucBay(goc), ['Bánh lạnh: BAWC00115', 'Trà: NUTR00031, NUTR00040', 'Cà phê: NUCF00003']);
+  const the = tim(goc, n => n.props['data-ma'] === 'NUTR00031')[0];
+  dung('tên gộp không còn size, đá; giá thấp nhất kèm chữ từ', chu(the).includes('Trà Sữa Lài Kem Phô Mai') && !/Size|Iced/.test(chu(the)) && chu(the).includes('từ75.000 đ'));
+  const ma = () => tim(goc, n => n.props['data-ma']).map(n => n.props['data-ma']);
   go(theoId(goc, 'gbTimO'), 'ca phe'); await cho();
-  la('tìm "ca phe" (đang ở chip Trà vẫn ra vì chip Trà không có, coi như không khớp)', tim(goc, n => n.props['data-ma']).map(n => n.props['data-ma']), []);
-  dung('báo không khớp', chu(theoId(goc, 'gbTimRong')).includes('"ca phe"'));
-  await bamTang(goc, '');
-  la('tìm ở Tất cả', tim(goc, n => n.props['data-ma']).map(n => n.props['data-ma']), ['NUCF00003']);
+  la('tìm bỏ dấu, chỉ một khối kết quả', mucBay(goc), ['Kết quả tìm: NUCF00003']);
+  dung('đang tìm thì cất hàng nhóm', !theoId(goc, 'ooNhom'));
   go(theoId(goc, 'gbTimO'), 'chanh day'); await cho();
-  la('tìm theo mô tả bánh', tim(goc, n => n.props['data-ma']).map(n => n.props['data-ma']), ['BAWC00115']);
+  la('tìm theo mô tả bánh', ma(), ['BAWC00115']);
+  go(theoId(goc, 'gbTimO'), 'pizza'); await cho();
+  dung('báo không khớp', chu(theoId(goc, 'gbTimRong')).includes('"pizza"') && !ma().length);
   kho.S.timQuay = ''; await cho();
-  la('xoá chữ tìm', tim(goc, n => n.props['data-ma']).length, 4);
+  la('xoá chữ tìm', ma().length, 4);
 });
 
 await ca('v639 bảng chọn: size đổi giá, đá đường, topping có giá cộng vào, số lượng; giỏ ghi size và topping; Gọi món gửi mã topping; thanh giỏ tính đủ', async () => {
@@ -387,9 +408,9 @@ await ca('v639 bảng chọn: size đổi giá, đá đường, topping có giá
   la('số lượng 2, nút ghi tổng', [chu(theoId(goc, 'gbSlChon')), chu(theoId(goc, 'gbThemLy'))], ['2', 'Thêm · 190.000 đ']);
   await bam(theoId(goc, 'gbThemLy'));
   la('giỏ: mã size L, tên có (L), đá, topping, 2 ly', G.gio.map(x => [x.ma, x.ten, x.sl, x.tc, x.tp.map(y => y.ma), x.gia]),
-    [['NUTR00032', 'Trà Sữa Lài Kem Phô Mai (L)', 2, {'Đá': 'Ít đá'}, ['TPNC00001'], 85000]]);
+    [['NUTR00032', 'Trà Sữa Lài Kem Phô Mai, Đá (L)', 2, {'Đá': 'Ít đá'}, ['TPNC00001'], 85000]]);
   la('thanh giỏ', chu(tim(theoId(goc, 'gbBar'), n => n.the === 'b')[0]), '2 món · 190.000 đ');
-  dung('nút + của dòng gộp tô đặc', String(tim(goc, n => n.props['data-them'] === 'NUTR00031')[0].props.class).includes('co'));
+  dung('thẻ món gộp hiện bộ đếm 2 ly', chu(tim(tim(goc, n => n.props['data-ma'] === 'NUTR00031')[0], n => n.the === 'b')[0]) === '2');
   await bam(nutThem(goc).find(n => n.props['data-them'] === 'NUCF00003'));
   dung('cà phê không đá đường nhưng có topping quầy: vẫn mở bảng', String(theoId(goc, 'gbChon').props.class).includes('open') && !theoId(goc, 'gbSize'));
   await bam(theoId(goc, 'gbThemLy'));
@@ -406,12 +427,14 @@ await ca('v639 bảng chọn: size đổi giá, đá đường, topping có giá
   la('bảng thuần: tối đa 5 topping', (() => { kho.goiBan.moBangChon(dungQuayHien(kho.S, G, t).mon.find(m => m.ma === 'NUTR00031')); ['a', 'b', 'c', 'd', 'e', 'f'].forEach(x => kho.goiBan.chonTp(x)); return Object.keys(G.chon.tp).length; })(), 5);
 });
 
-await ca('v639 chuông gọi nhân viên: chọn lý do một chạm, Việc khác có ô chữ, gửi đúng điểm bàn khoá nonce lý do; xong hiện giờ báo; Xin tính tiền trong giỏ chọn sẵn lý do; máy chủ chặn thì nói lý do; ngoài giờ không mở', async () => {
+await ca('v639 chuông gọi nhân viên: chọn lý do một chạm, Việc khác có ô chữ, gửi đúng điểm bàn khoá nonce lý do; xong hiện giờ báo; Tính tiền trong giỏ mở bảng Thanh toán, không gọi ai; máy chủ chặn thì nói lý do; ngoài giờ không mở', async () => {
   const {goc, kho, vet} = await moTrang2();
   dung('mở chuông', kho.goiBan.moChuong(''));
   await cho();
   dung('bảng chuông mở', String(theoId(goc, 'gbChuong').props.class).includes('open'));
-  la('năm lý do', tim(theoId(goc, 'gbChuong'), n => n.props['data-lydo']).map(n => n.props['data-lydo']), LY_DO_GOI);
+  la('bốn việc cần người, không còn Xin tính tiền', tim(theoId(goc, 'gbChuong'), n => n.props['data-lydo']).map(n => n.props['data-lydo']), LY_DO_CAN_NGUOI);
+  la('việc máy làm được đứng trước', tim(theoId(goc, 'gbChuong'), n => n.props['data-tulam']).map(n => n.props['data-tulam']), ['tra', 'hd']);
+  la('bốn việc cần người + Xin tính tiền = năm lý do máy chủ nhận', LY_DO_CAN_NGUOI.concat('Xin tính tiền').sort(), LY_DO_GOI.slice().sort());
   dung('chưa chọn thì nút Báo quầy khoá', theoId(goc, 'gbChuongGui').props.disabled === true);
   await bam(tim(goc, n => n.props['data-lydo'] === 'Việc khác')[0]);
   dung('Việc khác có ô chữ', theoId(goc, 'gb-chuong-chi-tiet'));
@@ -426,7 +449,7 @@ await ca('v639 chuông gọi nhân viên: chọn lý do một chạm, Việc kh�
   await bam(nutThem(goc).find(n => n.props['data-them'] === 'NUTR00040'));
   await bam(theoId(goc, 'gbXemGio'));
   await bam(theoId(goc, 'gbGioTinhTien'));
-  la('giỏ đóng, chuông mở với lý do Xin tính tiền', [kho.goiBan.G.moGio, kho.goiBan.G.chuong.mo, kho.goiBan.G.chuong.lyDo], [false, true, 'Xin tính tiền']);
+  la('giỏ đóng, mở Thanh toán, không mở chuông, không gọi thêm ai', [kho.goiBan.G.moGio, kho.goiBan.G.chuong.mo, kho.goiBan.G.tra.mo, kho.goiBan.G.tra.cach, vet.filter(x => x[1] === 'vagabond.goi_mon_ban.goi_nhan_vien').length], [false, false, true, 'ck', 1]);
 });
 
 await ca('v639 chuông: máy chủ chặn thì giữ bảng và nói câu của máy chủ; ngoài giờ mở cửa không mở được chuông', async () => {
@@ -445,23 +468,6 @@ await ca('v639 không có mã QR: tab Tại quầy hiện banner nhắc quét m�
   la('tên gộp size cả ở chế độ xem', chu(tim(goc, n => n.props['data-ma'] === 'NUTR00031')[0]).includes('Size M · L'), true);
   const {goc: g2} = await moTrang2();
   dung('có mã thì không banner', !theoId(g2, 'gbNhacQr'));
-});
-
-await ca('v639 nút nổi Gọi nhân viên nằm trong cụm kênh nối (dưới Nhắn Zalo), nâng theo thanh giỏ', async () => {
-  const bam2 = [];
-  const vn = KenhNoi.render.call({chuong: ly => bam2.push(ly), nang: 82, day: 0, mo: false, $refs: {}});
-  const con = (vn.children || []);
-  const nut = con.find(c => c && c.props && c.props.id === 'kenhChuong');
-  dung('có nút chuông', nut);
-  /* v640: icon chuông riêng (component BieuTuong), không còn emoji 🔔. */
-  const icon = nut.children[0];
-  dung('icon chuông riêng, không emoji', icon.props.class.includes('kenh-icon-chuong') && icon.children[0].props && icon.children[0].props.ten === 'chuong'
-    && !EMOJI.test(JSON.stringify(nut.children.map(c => c.children))));
-  nut.props.onClick();
-  la('bấm mở chuông', bam2, ['']);
-  dung('nâng 82 + 16', String(vn.props.style).includes('calc(98px'));
-  const vn2 = KenhNoi.render.call({chuong: null, nang: 0, day: 0, mo: false, $refs: {}});
-  dung('không QR thì không nút', !(vn2.children || []).some(c => c && c.props && c.props.id === 'kenhChuong'));
 });
 
 await ca('Codex PR #542 vòng 1: gửi chuông mất phản hồi rồi khách đổi lý do: lần gửi mới phải mang nonce MỚI (máy chủ không trả nhầm lời cũ); thử lại cùng nội dung thì giữ nonce', async () => {
@@ -504,7 +510,7 @@ const STORE3 = JSON.parse(JSON.stringify(STORE2));
 await ca('v640 trang bàn theo menu của điểm: chip và món theo thứ tự quản lý kéo thả; Đá, Đường mỗi nhóm chọn một, mặc định sáng sẵn và không gửi lên; topping theo món và theo size; giỏ có ảnh; icon riêng, không emoji; nút đóng nằm trong tiêu đề', async () => {
   const {goc, kho, vet} = await moTrang2({store: STORE3});
   const G = kho.goiBan.G;
-  la('tầng', tang(goc), ['=3', 'banh=1', 'nuoc=2']);
+  la('mục theo thứ tự quản lý kéo thả', mucBay(goc), ['Trà sữa: NUTR00031', 'Bánh lạnh: BAWC00115', 'Cà phê: NUCF00003']);
   la('món theo thứ tự nhóm', nutThem(goc).map(n => n.props['data-them']), ['NUTR00031', 'BAWC00115', 'NUCF00003']);
   await bam(nutThem(goc).find(n => n.props['data-them'] === 'NUTR00031'));
   const chon = theoId(goc, 'gbChon');
@@ -537,10 +543,9 @@ await ca('v640 trang bàn theo menu của điểm: chip và món theo thứ tự
   la('hai nút cuối giỏ dùng icon riêng', ['gbGioChuong', 'gbGioTinhTien'].map(i => tim(theoId(goc, i), n => n.the === 'svg')[0].props['data-bt']), ['chuong', 'hoaDon']);
   dung('không còn emoji trong giỏ', !EMOJI.test(chu(gio)));
   await bam(theoId(goc, 'gbGioChuong'));
-  la('năm lý do, năm icon riêng', tim(theoId(goc, 'gbChuong'), n => n.props.class === 'gb-ly-ic').map(n => tim(n, x => x.the === 'svg')[0].props['data-bt']),
-    ['vayTay', 'hoaDon', 'lyDa', 'daoNia', 'chat']);
+  la('mỗi ô, mỗi chip một icon riêng', tim(theoId(goc, 'gbChuong'), n => n.props.class === 'gb-ly-ic' || (n.the === 'i' && n.props['aria-hidden'] && n.props.class !== 'rule')).map(n => tim(n, x => x.the === 'svg')[0].props['data-bt']),
+    ['theNganHang', 'hoaDon', 'lyDa', 'daoNia', 'chat', 'vayTay']);
   dung('không còn emoji trong bảng chuông', !EMOJI.test(chu(theoId(goc, 'gbChuong'))));
-  await bam(theoId(goc, 'gbChuong') && tim(theoId(goc, 'gbChuong'), n => n.props['data-lydo'] === 'Xin tính tiền')[0]);
   dung('vết gửi chưa có gì', !vet.some(x => x[1] === 'vagabond.goi_mon_ban.goi'));
 });
 
@@ -635,13 +640,15 @@ await ca('v642 gọi xong (anh Việt 06/11/2026: màn co lại, không xem đư
   await bam(theoId(goc, 'gbDonTra'));
   dung('mở Thanh toán, đóng màn đơn', mo('gbTra') && !mo('gbDonBan'));
   /* v678: Chuyển khoản ngay đứng đầu (anh Việt 20/11/2026), hai cách cũ giữ nguyên. */
-  la('ba cách trả, chuyển khoản ngay đứng đầu', tim(theoId(goc, 'gbTra'), n => n.props['data-cach']).map(n => n.props['data-cach']), ['ck', 'ban', 'quay']);
-  dung('chưa chọn cách thì khoá nút', theoId(goc, 'gbTraGui').props.disabled === true);
+  la('v1370: mở ra là chuyển khoản, chưa bày cách cần người', [kho.goiBan.G.tra.cach, tim(theoId(goc, 'gbTra'), n => n.props['data-cach']).length], ['ck', 0]);
+  await bam(theoId(goc, 'gbTraKhac'));
+  la('bấm Gọi nhân viên mới thấy, chọn sẵn nhân viên tới bàn', [kho.goiBan.G.tra.cach].concat(tim(theoId(goc, 'gbTra'), n => n.props['data-cach']).map(n => n.props['data-cach'])), ['ban', 'ban', 'quay']);
+  await bam(theoId(goc, 'gbTraVat'));
   await bam(tim(goc, n => n.props['data-cach'] === 'ban')[0]);
   go(theoId(goc, 'gb-tra-hd'), '12345'); await cho();
   await bam(theoId(goc, 'gbTraGui'));
   dung('mã số thuế sai dạng: nói rõ, không gửi', chu(theoId(goc, 'gbTraLoi')).includes('10 số') && !vet.some(x => x[1] === 'vagabond.goi_mon_ban.goi_nhan_vien'));
-  go(theoId(goc, 'gb-tra-hd'), '0311 638 525'); await cho();
+  go(theoId(goc, 'gb-tra-hd'), '0100 000 001'); await cho();
   traLoi = {ok: 0, cau: 'Bàn này vừa gọi 3 lần. Nhân viên đang tới, quý khách đợi một chút hoặc nhắn Zalo.'};
   await bam(theoId(goc, 'gbTraGui'));
   dung('máy chủ chặn: nói câu máy chủ, giữ bảng', chu(theoId(goc, 'gbTraLoi')).includes('vừa gọi 3 lần') && mo('gbTra'));
@@ -649,9 +656,9 @@ await ca('v642 gọi xong (anh Việt 06/11/2026: màn co lại, không xem đư
   await bam(theoId(goc, 'gbTraGui'));
   const gui = vet.filter(x => x[1] === 'vagabond.goi_mon_ban.goi_nhan_vien').map(x => x[2]);
   la('gửi đúng chuông Xin tính tiền kèm cách trả và mã số thuế', gui.map(x => [x.diem, x.ban, x.k, x.ly_do, x.chi_tiet]),
-    [['TCV', 5, K, 'Xin tính tiền', 'Mang bill ra bàn · Xuất hoá đơn: 0311638525'], ['TCV', 5, K, 'Xin tính tiền', 'Mang bill ra bàn · Xuất hoá đơn: 0311638525']]);
+    [['TCV', 5, K, 'Xin tính tiền', 'Thu tại bàn, tiền mặt hoặc thẻ · Xuất hoá đơn: 0100000001'], ['TCV', 5, K, 'Xin tính tiền', 'Thu tại bàn, tiền mặt hoặc thẻ · Xuất hoá đơn: 0100000001']]);
   la('thử lại cùng nội dung: giữ nonce để máy chủ gộp', gui[0].nonce === gui[1].nonce && /^[A-Za-z0-9_-]{32}$/.test(gui[0].nonce), true);
-  dung('báo đã gửi, nói gọi thêm thành bill mới', chu(theoId(goc, 'gbTraXong')).includes('Nhân viên mang bill ra bàn 5') && chu(theoId(goc, 'gbTraXong')).includes('bill mới'));
+  dung('báo đã gửi, nói gọi thêm thành bill mới', chu(theoId(goc, 'gbTraXong')).includes('Nhân viên tới bàn 5 thu tiền') && chu(theoId(goc, 'gbTraXong')).includes('bill mới'));
 });
 
 await ca('v642 combo quán đang chạy (anh Việt 06/11/2026): chip Combo đứng sau Tất cả, combo đầu danh sách có giá bộ, giá gốc gạch, món thành phần; bấm + vào giỏ thẳng, giỏ ghi món thành phần; Gọi món gửi mã combo không kèm giá; không có QR thì không bày combo', async () => {
@@ -756,23 +763,24 @@ await ca('v642 Codex #545 vòng 6: hai điện thoại cùng bàn, quầy thêm 
   const theoMa = {'TQ-1': {ok: 1, trang_thai: 'Đã nhận', nhan_luc: '10:02', luc: '10:00', tam_tinh: 100000,
     mon: [{ten: 'Trà Hoa Lài', sl: 2, tc: [], gia: 50000, tien: 100000}], bill: {khoa: 'b1', tong: 140000}}};
   let so = 0;
-  const {goc, kho, chayHen} = await moTrang({tt: th => theoMa[th.ma] || {ok: 1, trang_thai: 'Chờ nhận', luc: '10:20', tam_tinh: 30000,
+  const {goc, kho, chayHen, mang} = await moTrang({tt: th => theoMa[th.ma] || {ok: 1, trang_thai: 'Chờ nhận', luc: '10:20', tam_tinh: 30000,
     mon: [{ten: 'Kem Vani', sl: 1, tc: [], gia: 30000, tien: 30000}]}, goi: () => ({ok: 1, ma: 'TQ-' + (++so), token: String(so).repeat(32)})});
   await bam(nutThem(goc).find(n => n.props['data-them'] === 'NUTR00021'));
   await bam(theoId(goc, 'gbThemLy'));
   await bam(theoId(goc, 'gbXemGio'));
   await bam(theoId(goc, 'gbGoi'));
   await chayHen();
-  await bam(theoId(goc, 'gbXemDon'));
+  await bam(theoId(goc, 'gbBarDonChu'));
   await cho();
   const tb = chu(theoId(goc, 'gbTongBan'));
   dung('màn Đơn của bàn: cần thanh toán theo hoá đơn của bàn ' + tb, tb.includes('Cần thanh toán140.000 đ'));
   dung('ghi rõ món gọi từ máy này và hoá đơn của bàn ' + tb, tb.includes('Món gọi từ máy này (2 món)100.000 đ') && tb.includes('Hoá đơn của bàn140.000 đ'));
   la('nút Thanh toán theo hoá đơn của bàn', chu(theoId(goc, 'gbDonTra')), 'Thanh toán · 140.000 đ');
+  mang['vagabond.ck_ban.thong_tin'] = () => ({ok: 0, cau: 'Mạng chập chờn'});
   await bam(theoId(goc, 'gbDonTra'));
   dung('màn Thanh toán: 140.000 đ', chu(theoId(goc, 'gbTra')).includes('Cần thanh toán140.000 đ'));
   await bam(tim(theoId(goc, 'gbTra'), n => n.the === 'button' && String(n.props.class).includes('gb-x'))[0]);
-  dung('thanh đơn: 140.000 đ ' + chu(theoId(goc, 'gbBarDon')), chu(theoId(goc, 'gbBarDon')).includes('Tạm tính 140.000 đ'));
+  dung('thanh đơn: 140.000 đ ' + chu(theoId(goc, 'gbBarDon')), chu(theoId(goc, 'gbBarDon')).includes('Bàn 5 · 140.000 đ'));
   /* Máy A gọi thêm một lượt, quầy chưa nhận: chưa vào hoá đơn, cộng thêm. */
   await bam(nutThem(goc).find(n => n.props['data-them'] === 'NUIC00002'));
   await bam(theoId(goc, 'gbXemGio'));
@@ -832,7 +840,7 @@ await ca('v642 Codex #545 vòng 7: quầy nhận lượt MỚI trước rồi l�
   /* Bộ hẹn giờ giả không huỷ hẹn cũ nên có thể chạy lặp: so theo tập lượt được hỏi. */
   la('nhịp tự động hỏi lượt chờ và lượt đại diện hoá đơn', [...new Set(vet.filter(x => x[1] === 'vagabond.goi_mon_ban.trang_thai').slice(truoc).map(x => x[2].ma))].sort(), ['TQ-1', 'TQ-2']);
   const bar = chu(theoId(goc, 'gbBarDon'));
-  dung('thanh đơn theo số phiếu mới nhất: ' + bar, bar.includes('Tạm tính 140.000 đ'));
+  dung('thanh đơn theo số phiếu mới nhất: ' + bar, bar.includes('Bàn 5 · 140.000 đ') && bar.includes('Tự trả, dùng điểm, voucher'));
   la('kho', [kho.goiBan.tom.value.canTra, kho.goiBan.tom.value.hoaDon], [140000, 140000]);
 });
 
@@ -860,12 +868,12 @@ await ca('v643 (còn tồn v642): không còn lượt chờ, bàn còn hoá đơ
   await chayHen();
   theoMa['TQ-1'] = Object.assign({}, theoMa['TQ-1'], {trang_thai: 'Đã nhận', nhan_luc: '10:02', bill: {khoa: 'b1', tong: 100000}});
   await chayHen();
-  dung('quầy nhận: 100.000 đ', chu(theoId(goc, 'gbBarDon')).includes('Tạm tính 100.000 đ'));
+  dung('quầy nhận: 100.000 đ', chu(theoId(goc, 'gbBarDon')).includes('Bàn 5 · 100.000 đ'));
   /* Máy khác gọi thêm 40.000 đ vào cùng hoá đơn; máy này không còn lượt chờ. */
   theoMa['TQ-1'] = Object.assign({}, theoMa['TQ-1'], {bill: {khoa: 'b1', tong: 140000}});
   await chayHen();
   const bar = chu(theoId(goc, 'gbBarDon'));
-  dung('thanh đơn tự đổi sang 140.000 đ: ' + bar, bar.includes('Tạm tính 140.000 đ'));
+  dung('thanh đơn tự đổi sang 140.000 đ: ' + bar, bar.includes('Bàn 5 · 140.000 đ') && bar.includes('Tự trả, dùng điểm, voucher'));
   /* Thu ngân chốt bill: lượt rời đơn, thôi hỏi. */
   theoMa['TQ-1'] = Object.assign({}, theoMa['TQ-1'], {da_tra: 1, bill: undefined});
   await chayHen();
@@ -941,7 +949,7 @@ await ca('v643 ưu đãi tại bàn (mẫu anh Việt duyệt 07/11/2026, "Máy 
   dung('ô Ưu đãi đã chọn: ' + o2, o2.includes('Giảm 10% hoá đơn') && o2.includes('Đã trừ 18.500 đ') && o2.includes('Đổi'));
   await bam(theoId(goc, 'gbUd').con[0] && tim(theoId(goc, 'gbUd'), n => n.props.class === 'gb-x')[0]);
   await bam(tim(theoId(goc, 'gbDonBan'), n => n.props.class === 'gb-x')[0]);
-  dung('thanh đơn theo số mới', chu(theoId(goc, 'gbBarDon')).includes('Tạm tính 166.500 đ'));
+  dung('thanh đơn theo số mới', chu(theoId(goc, 'gbBarDon')).includes('Bàn 5 · 166.500 đ'));
   /* Quầy bớt món dưới mức: máy chủ giữ lựa chọn, giảm 0 kèm lý do. */
   bill = {khoa: 'b1', tong: 90000, ud: {ten: 'Giảm 10% hoá đơn', giam: 0, ly_do: 'hoá đơn chưa đủ 150.000 đ', sdt: '0909 *** 412'}};
   await bam(theoId(goc, 'gbBarDonChu'));
@@ -1101,24 +1109,125 @@ await ca('v643 ưu đãi tại bàn phép thuần: Cần thanh toán = hoá đơ
   la('lý do lạ không câu', K4.cauDn('khac', t), '');
 });
 
-await ca('v655 (Dễ báo 13/11, anh Việt chọn A): hai tầng Bánh và Đồ uống; Bánh chia chip nhỏ theo nhóm món (Bánh lạnh, Bánh nướng, Bánh khô trước); đổi tầng thì chip nhỏ về Tất cả; menu xếp nhóm đồ uống vẫn giữ thứ tự', async () => {
+await ca('v655, đổi 31/12/2026: bánh chia mục theo nhóm món (Bánh lạnh, Bánh nướng, Bánh khô trước, nhóm khác sau), đồ uống giữ thứ tự menu quản lý xếp', async () => {
   const st = JSON.parse(JSON.stringify(STORE3));
   st.quay[0].mon = [{ma: 'B1', ten: 'Canelé', gia: 65000, con: 4, nhom: 'Bánh nướng'}, {ma: 'B2', ten: 'Mousse Chanh Dây', gia: 95000, con: 2, nhom: 'Bánh lạnh'},
     {ma: 'B3', ten: 'Entremet Xoài', gia: 120000, con: 1, nhom: 'Entremets'}, {ma: 'B4', ten: 'Cookie', gia: 45000, con: 6, nhom: 'Bánh khô'},
     {ma: 'B5', ten: 'Tart Chanh', gia: 85000, con: 3, nhom: 'Bánh lạnh'}];
   const {goc} = await moTrang2({store: st});
-  la('tầng', tang(goc), ['=7', 'banh=5', 'nuoc=2']);
-  await bamTang(goc, 'banh');
-  la('chip nhỏ của Bánh', chip(goc), ['Tất cả bánh · 5', 'Bánh lạnh · 2', 'Bánh nướng · 1', 'Bánh khô · 1', 'Entremets · 1']);
-  la('tầng Bánh chỉ bánh', nutThem(goc).map(n => n.props['data-them']).sort(), ['B1', 'B2', 'B3', 'B4', 'B5']);
-  await bam(tim(theoId(goc, 'storeChip'), n => n.props['data-nhom'] === 'b:Bánh lạnh')[0]);
-  la('Bánh lạnh', nutThem(goc).map(n => n.props['data-them']).sort(), ['B2', 'B5']);
-  await bamTang(goc, 'nuoc');
-  la('đổi tầng: chip nhỏ về Tất cả đồ uống', [tim(theoId(goc, 'storeChip'), n => n.props['aria-pressed'] === 'true').map(n => n.props['data-nhom']), nutThem(goc).length], [[''], 2]);
-  la('chip nhỏ Đồ uống theo thứ tự menu', tim(theoId(goc, 'storeChip'), n => n.the === 'button').map(n => n.props['data-nhom']), ['', 'g:n-tra-sua', 'g:n-ca-phe']);
+  la('các mục', mucBay(goc), ['Trà sữa: NUTR00031', 'Bánh lạnh: B2, B5', 'Bánh nướng: B1', 'Bánh khô: B4', 'Entremets: B3', 'Cà phê: NUCF00003']);
+  la('hàng nhóm cùng thứ tự', nhom(goc), ['Trà sữa', 'Bánh lạnh', 'Bánh nướng', 'Bánh khô', 'Entremets', 'Cà phê']);
 });
 
-await ca('v678 chuyển khoản ngay tại bàn (anh Việt 20/11/2026): chọn Chuyển khoản ngay, bấm Hiện cách chuyển khoản thì máy chủ trả số tiền, mã QR, năm app tự điền đứng đầu, Ngân hàng khác mở thêm; app không tự điền thì chép sẵn nội dung; trả lời cũ đến muộn bị bỏ; nhịp hỏi thấy số tiền đổi thì lấy mã mới; tiền về thì chip Đã nhận tiền, nút Đóng, hỏi lại trạng thái đơn', async () => {
+/* 31/12/2026 (anh Việt: trang quét QR phải nhìn như app đồ ăn). */
+const uong = (ma, ten, them = {}) => ({ma, ten, gia: 65000, anh: '/files/' + ma + '.jpg', nhom_goc: 'Cà phê', tc: [], tp: [], ...them});
+await ca('O2O phép thuần: ly đá và ly nóng cùng món gộp một thẻ, mã riêng giữ nguyên; khác nhóm menu, trùng nhiệt độ hay bánh thì không gộp; tên bỏ đuôi Đá, Nóng', async () => {
+  const g = ds => gomNhiet(gomSize(ds.map(x => ({...x, loai: x.loai || 'nuoc'}))));
+  la('nhận đuôi tên', ['Latte, Đá/Iced', 'Latte, Nóng/Hot', 'Latte (nóng)', 'Kombucha', 'Đá Me Hot Dog', 'Bánh nóng giòn'].map(nhietCua), ['da', 'nong', 'nong', '', '', '']);
+  const [a, ...du] = g([uong('N', 'Cà Phê Latte, Nóng/Hot', {gia: 60000}), uong('D', 'Cà Phê Latte, Đá/Iced')]);
+  la('một thẻ, đá trước', [a.ten, a.ma, a.gia, a.bienThe.map(b => b.nhiet + ':' + b.ma + ':' + b.gia), du.length], ['Cà Phê Latte', 'D', 60000, ['da:D:65000', 'nong:N:60000'], 0]);
+  la('ảnh theo từng loại', a.bienThe.map(b => b.anh), ['/files/D.jpg', '/files/N.jpg']);
+  la('chỉ có đá: vẫn bỏ đuôi và còn nhãn', g([uong('D', 'Cold Brew, Đá/Iced')]).map(m => [m.ten, cacNhiet(m)]), [['Cold Brew', ['da']]]);
+  la('hai nhóm menu khác nhau: hai thẻ', g([uong('N', 'Latte, Nóng/Hot', {nhom_hien: 'x'}), uong('D', 'Latte, Đá/Iced', {nhom_hien: 'y'})]).length, 2);
+  la('hai mã trùng tên, cùng đá: không nuốt mã nào', g([uong('D1', 'Latte, Đá/Iced'), uong('D2', 'Latte, Đá/Iced')]).flatMap(m => m.bienThe.map(b => b.ma)).sort(), ['D1', 'D2']);
+  la('bánh giữ nguyên', gomNhiet([{loai: 'banh', ma: 'B', ten: 'Bánh Nóng'}]), [{loai: 'banh', ma: 'B', ten: 'Bánh Nóng'}]);
+});
+
+await ca('O2O phép thuần: Được gọi nhiều theo đúng thứ tự máy chủ đếm, chỉ món có ảnh, dưới 3 món thì không bày; món vẫn còn ở nhóm của nó; đang tìm thì một khối kết quả', async () => {
+  const m = (ma, x = {}) => ({ma, ten: ma, loai: 'nuoc', nhomTen: 'Trà', anh: '/' + ma, bienThe: [{ma}], ...x});
+  const mon = [m('A'), m('B'), m('C', {bienThe: [{ma: 'C'}, {ma: 'C2'}]}), m('D', {anh: ''}), {ma: 'K', loai: 'combo', ten: 'K', anh: '/k', bienThe: [{ma: 'K'}]}];
+  const bay = (hot, x = {}) => khoiO2O({mon, ...x}, hot, t).map(k => k.k + ':' + k.mon.map(y => y.ma).join(','));
+  la('thứ tự theo máy chủ, mã nóng C2 tính cho thẻ C', bay(['C2', 'D', 'K', 'B', 'LA', 'A']), ['hot:C,B,A', 'combo:K', 'n:Trà:A,B,C,D']);
+  la('hai món thì thôi', bay(['A', 'B']), ['combo:K', 'n:Trà:A,B,C,D']);
+  la('máy chủ bản cũ không gửi', bay(undefined), ['combo:K', 'n:Trà:A,B,C,D']);
+  la('đang tìm', bay(['A', 'B', 'C'], {tim: 'x'}), ['tim:A,B,C,D,K']);
+  la('chưa có quầy', khoiO2O(null, [], t), []);
+});
+
+await ca('O2O: chọn Nóng thì gửi đúng mã ly nóng; bộ đếm trên thẻ cộng cả hai loại, nút trừ bớt loại vừa thêm; bánh hết số còn thì không thêm được; chạm ảnh ngoài giờ vẫn xem được mà không thêm được', async () => {
+  const st = JSON.parse(JSON.stringify(STORE3)), q = st.quay[0];
+  delete q.nhom_menu; q.topping = [];
+  q.do_uong = [uong('DA', 'Cà Phê Latte, Đá/Iced', {tc: [{nhom: 'Lượng đá', lua_chon: ['Bình thường', 'Ít đá'], mac_dinh: 'Bình thường'}]}), uong('NG', 'Cà Phê Latte, Nóng/Hot', {gia: 60000})];
+  const {goc, kho, vet} = await moTrang2({store: st});
+  const G = kho.goiBan.G, the = ma => tim(goc, n => n.props['data-ma'] === ma)[0], dem = ma => chu(tim(the(ma), n => n.the === 'b')[0]);
+  const chon = async ma => { await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA')); await bam(tim(goc, n => n.props['data-size'] === ma)[0]); await bam(theoId(goc, 'gbThemLy')); };
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA'));
+  dung('bảng ghi Đá hay nóng, mở ra ở Đá, ảnh ly đá', chu(theoId(goc, 'gbSize')).includes('Đá hay nóng') && tim(theoId(goc, 'gbChon'), n => n.the === 'img')[0].props.src === '/files/DA.jpg');
+  await bam(tim(goc, n => n.props['data-size'] === 'NG')[0]);
+  la('chọn Nóng: đổi ảnh, đổi giá, bỏ Lượng đá', [tim(theoId(goc, 'gbChon'), n => n.the === 'img')[0].props.src, chu(theoId(goc, 'gbGiaChon')), tim(theoId(goc, 'gbChon'), n => n.props['data-tc']).length], ['/files/NG.jpg', '60.000 đ', 0]);
+  await bam(theoId(goc, 'gbThemLy'));
+  await chon('DA'); await chon('NG');
+  la('giỏ', G.gio.map(x => [x.ma, x.ten, x.sl]), [['NG', 'Cà Phê Latte, Nóng', 2], ['DA', 'Cà Phê Latte, Đá', 1]]);
+  la('bộ đếm', dem('DA'), '3');
+  await bam(tim(goc, n => n.props['data-bot'] === 'DA')[0]);
+  la('nút trừ: bớt dòng cuối giỏ', G.gio.map(x => [x.ma, x.sl]), [['NG', 2]]);
+  const plus = () => nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115');
+  for (let i = 0; i < 4; i++) await bam(plus());
+  la('bánh còn 3: dừng ở 3', [dem('BAWC00115'), kho.S.toast.chu.includes('chỉ còn 3')], ['3', true]);
+  await bam(tim(the('BAWC00115'), n => n.props.class === 'oo-anh')[0]);
+  await bam(theoId(goc, 'gbThemLy'));
+  la('mở từ ảnh cũng không vượt số còn', dem('BAWC00115'), '3');
+  G.chon = null; await cho();
+  await bam(theoId(goc, 'gbXemGio')); await bam(theoId(goc, 'gbGoi'));
+  la('gửi đúng mã ly nóng, không kèm giá', JSON.parse(vet.filter(x => x[1] === 'vagabond.goi_mon_ban.goi')[0][2].mon)[0], {ma: 'NG', sl: 2, tc: {}});
+  const dong = await moTrang2({store: st, mo: {ok: 1, diem: 'TCV', ten: 'District 1', ban: 5, mo_cua: 0, gio: '7:00 - 22:00'}});
+  await bam(tim(dong.goc, n => n.props.class === 'oo-anh')[0]);
+  dung('ngoài giờ: xem được món', String(theoId(dong.goc, 'gbChon').props.class).includes('open'));
+  dung('ngoài giờ: không có nút thêm, gọi thẳng hàm cũng không vào giỏ', !theoId(dong.goc, 'gbThemLy') && (dong.kho.goiBan.xongChon(), dong.kho.goiBan.G.gio.length === 0));
+});
+
+await ca('O2O (Codex #1333): tìm được theo loại đá, nóng dù thẻ đã gộp, mở ra đúng loại đang tìm; đủ 20 ly đá vẫn gọi thêm được ly nóng; bộ tăng số lượng theo đúng loại đang chọn', async () => {
+  const st = JSON.parse(JSON.stringify(STORE3)), q = st.quay[0];
+  delete q.nhom_menu; q.topping = [];
+  q.do_uong = [uong('DA', 'Cà Phê Latte, Đá/Iced'), uong('NG', 'Cà Phê Latte, Nóng/Hot'), uong('CB', 'Cold Brew, Đá/Iced')];
+  const {goc, kho} = await moTrang2({store: st});
+  const G = kho.goiBan.G, gb = kho.goiBan, ds = () => tim(goc, n => n.the === 'article' && n.props['data-ma']).map(n => n.props['data-ma']);
+  const them = async (ma, sl) => { await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA')); await bam(tim(goc, n => n.props['data-size'] === ma)[0]); for (let i = 1; i < sl; i++) gb.doiSlChon(1); const so = G.chon.sl; await bam(theoId(goc, 'gbThemLy')); return so; };
+  kho.S.timQuay = 'latte nong'; await cho();
+  la('tìm latte nóng', ds(), ['DA']);
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA'));
+  la('mở ra ở Nóng', G.chon.bt.ma, 'NG');
+  G.chon = null; kho.S.timQuay = 'nóng'; await cho();
+  la('tìm nóng', ds(), ['DA']);
+  kho.S.timQuay = ''; await cho();
+  la('20 ly đá', [await them('DA', 25), G.chon], [20, null]);
+  la('thêm 3 ly nóng', [await them('NG', 3), G.chon], [3, null]);
+  la('giỏ', G.gio.map(x => x.ma + ':' + x.sl), ['DA:20', 'NG:3']);
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA'));
+  await bam(tim(goc, n => n.props['data-size'] === 'NG')[0]);
+  for (let i = 0; i < 25; i++) gb.doiSlChon(1);
+  la('nóng còn thêm tối đa 17', G.chon.sl, 17);
+  await bam(tim(goc, n => n.props['data-size'] === 'DA')[0]);
+  la('đổi sang đá đã đủ: số lượng về 1', G.chon.sl, 1);
+  await bam(theoId(goc, 'gbThemLy'));
+  la('đá đã đủ 20 thì không thêm', G.gio.map(x => x.ma + ':' + x.sl), ['DA:20', 'NG:3']);
+  await bam(tim(goc, n => n.props['data-size'] === 'NG')[0]);
+  for (let i = 0; i < 25; i++) gb.doiSlChon(1);
+  await bam(theoId(goc, 'gbThemLy'));
+  la('đủ cả hai', G.gio.map(x => x.ma + ':' + x.sl), ['DA:20', 'NG:20']);
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'DA'));
+  la('hết chỗ cho mọi loại thì báo, không mở bảng', [G.chon, kho.S.toast.chu.includes('tối đa 20 ly')], [null, true]);
+});
+
+await ca('O2O: giỏ tại bàn có gợi ý Uống kèm từ món bán tại bàn, bấm + vào giỏ ngay; tắt gợi ý trong Cài đặt thì không hiện; không có khối miễn phí giao', async () => {
+  const st = JSON.parse(JSON.stringify(STORE2)), q = st.quay[0];
+  q.topping = [];
+  q.do_uong = [uong('CHAI', 'Kombucha', {khong_pha: 1}), uong('GIAO', 'Nước chỉ bán giao', {khong_pha: 1, tai_ban: 0, giao: 1})];
+  const {goc, kho, mang} = await moTrang2({store: st});
+  const G = kho.goiBan.G;
+  mang['vagabond.goi_y_mua.cap_quay'] = () => ({bat: 1, toi_da: 4, nguong: 3, thanh_mien_phi: 1, mien_phi_tu: 500000, cap: [], ly_do_nhom: {}});
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115'));
+  await bam(theoId(goc, 'gbXemGio'));
+  const k = () => theoId(goc, 'gyBan');
+  la('chỉ món bán tại bàn', tim(k(), n => n.the === 'article').map(n => n.props['data-ma']), ['CHAI']);
+  dung('không nói phí giao', !chu(k()).includes('giao'));
+  await bam(tim(k(), n => n.the === 'button')[0]);
+  la('vào giỏ ngay', G.gio.map(x => x.ma), ['BAWC00115', 'CHAI']);
+  G.gy.cfg = {bat: 0}; await cho();
+  dung('tắt thì ẩn', !k());
+});
+
+await ca('v678 chuyển khoản ngay tại bàn (anh Việt 20/11/2026), v1370 mở bảng là có ngay: máy chủ trả số tiền, mã QR, năm app tự điền đứng đầu, Ngân hàng khác mở thêm; app không tự điền thì chép sẵn nội dung; trả lời cũ đến muộn bị bỏ; nhịp hỏi thấy số tiền đổi thì lấy mã mới; tiền về thì chip Đã nhận tiền, nút Đóng, hỏi lại trạng thái đơn', async () => {
   const theoMa = {'TQ-1': {ok: 1, trang_thai: 'Đã nhận', luc: '10:00', nhan_luc: '10:01', tam_tinh: 45000,
     mon: [{ten: 'Trà Hoa Lài', sl: 1, tc: [], gia: 45000, tien: 45000}], bill: {khoa: 'b1', tong: 45000}}};
   const APP = [{ma: 'mb', ten: 'MB Bank', tu_dien: 1, link: 'https://dl.vietqr.io/pay?app=mb'},
@@ -1139,18 +1248,14 @@ await ca('v678 chuyển khoản ngay tại bàn (anh Việt 20/11/2026): chọn 
   await bam(theoId(goc, 'gbXemGio'));
   await bam(theoId(goc, 'gbGoi'));
   await chayHen();
-  await bam(theoId(goc, 'gbXemDon'));
+  await bam(theoId(goc, 'gbBarDonChu'));
   await bam(theoId(goc, 'gbDonTra'));
-  await bam(tim(goc, n => n.props['data-cach'] === 'ck')[0]);
-  la('chưa lấy mã: chưa gọi máy chủ, nút mời hiện cách chuyển khoản', [vet.filter(x => x[1] === 'vagabond.ck_ban.thong_tin').length, chu(theoId(goc, 'gbTraGui'))],
-    [0, 'Hiện cách chuyển khoản']);
-  go(theoId(goc, 'gb-tra-hd'), '0311 638 525'); await cho();
-  await bam(theoId(goc, 'gbTraGui'));
+  await cho();
   const gui = vet.filter(x => x[1] === 'vagabond.ck_ban.thong_tin').map(x => x[2]);
-  la('gửi đúng link bàn và mã số thuế đã chuẩn', gui.map(x => [x.diem, x.ban, x.k, x.hd]), [['TCV', 5, K, '0311638525']]);
+  la('mở bảng là lấy mã ngay, đúng link bàn', gui.map(x => [x.diem, x.ban, x.k, x.hd]), [['TCV', 5, K, undefined]]);
   dung('không gọi chuông Xin tính tiền', !vet.some(x => x[1] === 'vagabond.goi_mon_ban.goi_nhan_vien'));
   const ck = theoId(goc, 'gbCk');
-  dung('khối chuyển khoản có số tiền, chip Chờ tiền về', chu(ck).includes('45.000 đ') && chu(theoId(goc, 'gbCkChip')) === 'Chờ tiền về');
+  dung('khối chuyển khoản có số tiền, chip Chờ tiền về', chu(theoId(goc, 'gbTraSo')).includes('45.000 đ') && ck && chu(theoId(goc, 'gbCkChip')) === 'Chờ tiền về');
   la('chỉ app tự điền đứng đầu', tim(theoId(goc, 'gbCkApp'), n => n.props['data-app']).map(n => n.props['data-app']), ['mb', 'icb']);
   la('nút mở app là liên kết thật', tim(theoId(goc, 'gbCkApp'), n => n.props['data-app'] === 'mb')[0].props.href, APP[0].link);
   await bam(theoId(goc, 'gbCkThem'));
@@ -1166,7 +1271,7 @@ await ca('v678 chuyển khoản ngay tại bàn (anh Việt 20/11/2026): chọn 
   soTien = 75000;
   await chayHen();
   const gui2 = vet.filter(x => x[1] === 'vagabond.ck_ban.thong_tin');
-  dung('số tiền đổi: lấy lại mã ' + gui2.length, gui2.length === 2 && chu(theoId(goc, 'gbCk')).includes('75.000 đ'));
+  dung('số tiền đổi: lấy lại mã ' + gui2.length, gui2.length === 2 && chu(theoId(goc, 'gbTraSo')).includes('75.000 đ'));
   /* Sổ mẫu lỗi loại 8: lượt lấy mã cũ đến muộn không ghi đè lượt mới. */
   let mo1 = null;
   treo = new Promise(r => { mo1 = r; });
@@ -1188,6 +1293,170 @@ await ca('v678 chuyển khoản ngay tại bàn (anh Việt 20/11/2026): chọn 
   dung('hỏi lại trạng thái đơn để bỏ lượt đã trả', vet.filter(x => x[1] === 'vagabond.goi_mon_ban.trang_thai').length > truoc);
   kho.goiBan.dongTra();
   dung('đóng bảng: thôi hẹn hỏi', !G.tra.mo);
+});
+
+await ca('v1370 tự tính tiền (anh Việt 01/01/2027): máy CHƯA gọi món nào vẫn xem và trả được hoá đơn của bàn; xem món thay tờ in; hoá đơn công ty tự tra, tự lưu; chưa có hoá đơn thì nói rõ và vẫn còn đường gọi người', async () => {
+  const {goc, kho, vet, chayHen, mang} = await moTrang();
+  const G = kho.goiBan.G;
+  let hdCau = '';
+  mang['vagabond.ck_ban.thong_tin'] = th => ({ok: 1, ma: 'TCVQ4PFX', tien: 140000, noi_dung: 'TCVQ4PFX', ngan_hang: 'MB Bank', stk: '1', chu_tk: 'A', anh: 'data:image/svg+xml,x', app: [], giam: 10000,
+    mon: [{ten: 'Trà Hoa Lài', sl: 2, tien: 90000}, {ten: 'Kem Vani', sl: 1, tien: 60000}], hd_luu: th.hd && !hdCau ? 1 : 0, hd_cau: hdCau});
+  mang['vagabond.ck_ban.trang_thai'] = () => ({ok: 1, tt: 'cho', tien: 140000});
+  mang['vagabond.api.tra_mst'] = th => (th.mst === '0100000001' ? {ok: 1, ten: 'CÔNG TY TNHH MẪU', dia_chi: '1 Đường Mẫu'} : {ok: 0});
+  la('máy này chưa gọi món nào', G.don.length, 0);
+  await bam(theoId(goc, 'gbChuongNut'));
+  await bam(tim(goc, n => n.props['data-tulam'] === 'tra')[0]); await cho();
+  la('đóng Trợ giúp, mở Thanh toán', [G.chuong.mo, G.tra.mo], [false, true]);
+  dung('đúng tiền hoá đơn của bàn', chu(theoId(goc, 'gbTraSo')).includes('140.000 đ'));
+  dung('chưa bấm thì gọn', !theoId(goc, 'gbTraMon') && chu(theoId(goc, 'gbTraXem')) === 'Xem 3 món trong hoá đơn');
+  await bam(theoId(goc, 'gbTraXem'));
+  dung('đủ món, đủ giảm', /Trà Hoa Lài90.000 đ.*Kem Vani60.000 đ.*- 10.000 đ/.test(chu(theoId(goc, 'gbTraMon'))));
+  await bam(theoId(goc, 'gbTraVat'));
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  dung('trống thì nhắc', chu(theoId(goc, 'gbTraHdLoi')).includes('nhập mã số thuế'));
+  goVa(theoId(goc, 'gb-tra-hd'), '0100000001'); await chayHen();
+  dung('tra ra tên, không bắt gõ tên', chu(theoId(goc, 'gbTraMstBao')).includes('CÔNG TY TNHH MẪU') && !theoId(goc, 'gb-tra-cty'));
+  go(theoId(goc, 'gb-tra-mail'), 'sai@'); await cho();
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  dung('email sai thì nói, không gửi', chu(theoId(goc, 'gbTraHdLoi')).includes('Email') && !vet.some(x => x[2] && x[2].hd));
+  go(theoId(goc, 'gb-tra-mail'), 'ketoan@congty.vn'); await cho();
+  hdCau = 'Hoá đơn của bàn đã có thông tin xuất hoá đơn.';
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  dung('máy chủ không lưu thì không báo đã lưu', chu(theoId(goc, 'gbTraHdLoi')).includes('đã có thông tin') && !theoId(goc, 'gbTraHdXong'));
+  hdCau = '';
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  const g = vet.filter(x => x[1] === 'vagabond.ck_ban.thong_tin' && x[2].hd).pop()[2];
+  la('gửi đủ bốn ô', [g.hd, g.mail, g.ten, g.dia_chi], ['0100000001', 'ketoan@congty.vn', 'CÔNG TY TNHH MẪU', '1 Đường Mẫu']);
+  dung('báo đã ghi, kèm tên', chu(theoId(goc, 'gbTraHdXong')).includes('CÔNG TY TNHH MẪU'));
+  await bam(theoId(goc, 'gbTraHdSua'));
+  /* Codex PR #1444: xoá ô đã ghi, bỏ chọn, và bill khác. */
+  const cuoi = () => vet.filter(x => x[1] === 'vagabond.ck_ban.thong_tin').pop()[2];
+  let maBill = 'TCVQ4PFX';
+  const cu = mang['vagabond.ck_ban.thong_tin'];
+  mang['vagabond.ck_ban.thong_tin'] = th => Object.assign(cu(th), {ma: maBill, hd_luu: (th.hd || th.mail || th.xoa) && !hdCau ? 1 : 0});
+  goVa(theoId(goc, 'gb-tra-hd'), ''); await chayHen();
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  la('bỏ mã số thuế, giữ email: báo máy chủ xoá công ty', [cuoi().hd, cuoi().mail, cuoi().xoa], ['', 'ketoan@congty.vn', 'cty']);
+  await bam(theoId(goc, 'gbTraHdSua')); await bam(theoId(goc, 'gbTraHdLuu'));
+  la('đã xoá rồi thì không xoá lại', cuoi().xoa, undefined);
+  hdCau = 'Máy chủ chưa bỏ được.';
+  await bam(theoId(goc, 'gbTraVat'));
+  dung('bỏ chọn mà máy chủ chưa bỏ: còn mở, nói rõ', G.tra.vat.mo && chu(theoId(goc, 'gbTraHdLoi')).includes('chưa bỏ được'));
+  hdCau = '';
+  await bam(theoId(goc, 'gbTraVat'));
+  la('bỏ chọn là bỏ luôn trên bill', [G.tra.vat.mo, cuoi().xoa, cuoi().hd], [false, 'mail', undefined]);
+  const soLan = vet.length;
+  await bam(theoId(goc, 'gbTraVat')); await bam(theoId(goc, 'gbTraVat'));
+  la('chưa ghi gì thì bật tắt không gọi máy chủ', vet.length, soLan);
+  await bam(theoId(goc, 'gbTraVat'));
+  goVa(theoId(goc, 'gb-tra-hd'), '0100000001'); await chayHen();
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  dung('bill A đã ghi', !!theoId(goc, 'gbTraHdXong'));
+  kho.goiBan.moTra(); await cho(); await cho();
+  dung('mở lại cùng bill: vẫn đã ghi', !!theoId(goc, 'gbTraHdXong'));
+  maBill = 'TCVMOI01';
+  kho.goiBan.moTra(); await cho(); await cho();
+  dung('sang bill khác: thôi báo đã ghi, mời lưu lại, giữ chữ đã gõ', !theoId(goc, 'gbTraHdXong') && !!theoId(goc, 'gbTraHdLuu') && chu(theoId(goc, 'gbTraHdLoi')).includes('hoá đơn mới') && G.tra.vat.mst === '0100000001');
+  await bam(theoId(goc, 'gbTraHdLuu'));
+  la('lưu cho bill mới', [cuoi().hd, cuoi().xoa, !!theoId(goc, 'gbTraHdXong'), G.tra.vat.bill], ['0100000001', undefined, true, 'TCVMOI01']);
+  /* Mạng chậm: khách sửa ô trong lúc đang lưu. */
+  const nhanh = mang['vagabond.ck_ban.thong_tin'];
+  for (const [ten, id, moi] of [['email', 'gb-tra-mail', 'moi@congty.vn'], ['mã số thuế', 'gb-tra-hd', '0100000003']]) {
+    await bam(theoId(goc, 'gbTraHdSua'));
+    let tra; const cho1 = new Promise(r => { tra = r; });
+    mang['vagabond.ck_ban.thong_tin'] = async th => { await cho1; return nhanh(th); };
+    await bam(theoId(goc, 'gbTraHdLuu'));
+    (id === 'gb-tra-hd' ? goVa : go)(theoId(goc, id), moi); await cho();
+    la('sửa ' + ten + ' lúc đang lưu: chưa gửi chồng', G.tra.vat.luu, 'dang');
+    tra(); await cho(); await cho();
+    dung('sửa ' + ten + ' lúc đang lưu: không báo đã ghi, mời lưu lại', !theoId(goc, 'gbTraHdXong') && chu(theoId(goc, 'gbTraHdLoi')).includes('vừa được sửa'));
+    mang['vagabond.ck_ban.thong_tin'] = nhanh; await chayHen();
+    if (G.tra.vat.tay) { go(theoId(goc, 'gb-tra-cty'), 'CÔNG TY MẪU BA'); go(theoId(goc, 'gb-tra-dc'), '3 Đường Mẫu'); await cho(); }
+    await bam(theoId(goc, 'gbTraHdLuu'));
+    dung('lưu lại thì gửi thứ mới', !!theoId(goc, 'gbTraHdXong') && [cuoi().hd, cuoi().mail].includes(moi));
+  }
+  await bam(theoId(goc, 'gbTraHdSua'));
+  goVa(theoId(goc, 'gb-tra-hd'), '0100000002'); await chayHen();
+  dung('tra không ra thì hiện ô tên, không giữ tên công ty cũ', !!theoId(goc, 'gb-tra-cty') && G.tra.vat.cty === '' && !theoId(goc, 'gbTraHdXong'));
+  /* Codex PR #1452: cổng thuế trả tên bị cắt, hay không có địa chỉ: phải mở ô cho khách điền rồi lưu được. */
+  const traCu = mang['vagabond.api.tra_mst'];
+  mang['vagabond.api.tra_mst'] = th => (th.mst === '0100000004' ? {ok: 1, ten: 'CÔNG TY CỔ PHẦN', dia_chi: '4 Đường Mẫu', nghi_thieu: 1}
+    : th.mst === '0100000005' ? {ok: 1, ten: 'CÔNG TY TNHH MẪU NĂM', dia_chi: ''} : traCu(th));
+  for (const [mst, bao, id, chuGo, ten, dc] of [
+    ['0100000004', 'bị thiếu', 'gb-tra-cty', 'CÔNG TY CỔ PHẦN MẪU BỐN', 'CÔNG TY CỔ PHẦN MẪU BỐN', '4 Đường Mẫu'],
+    ['0100000005', 'chưa có địa chỉ', 'gb-tra-dc', '5 Đường Mẫu', 'CÔNG TY TNHH MẪU NĂM', '5 Đường Mẫu']]) {
+    goVa(theoId(goc, 'gb-tra-hd'), mst); await chayHen();
+    dung('tra về thiếu (' + bao + '): nói rõ và mở ô điền', chu(theoId(goc, 'gbTraMstBao')).includes(bao) && !!theoId(goc, id));
+    go(theoId(goc, id), chuGo); await cho();
+    await bam(theoId(goc, 'gbTraHdLuu'));
+    la('điền xong lưu đúng tên, địa chỉ', [cuoi().hd, cuoi().ten, cuoi().dia_chi, !!theoId(goc, 'gbTraHdXong')], [mst, ten, dc, true]);
+    await bam(theoId(goc, 'gbTraHdSua'));
+  }
+  /* Anh Việt 01/01/2027: điểm, voucher có sẵn mà khách không biết, nên mời ngay trong bảng trả tiền. */
+  let daUd = 0, daDiem = 0;
+  const soDu = () => ({so_du: 200, toi_da: 50, tien: daDiem ? 50000 : 50000, da_tru: daDiem ? 50 : 0});
+  mang['vagabond.ck_ban.thong_tin'] = () => ({ok: 1, ma: 'TCVQ4PFX', tien: 140000 - (daUd ? 14000 : 0) - (daDiem ? 50000 : 0), noi_dung: 'TCVQ4PFX', app: [], mon: [], giam: 0});
+  mang['vagabond.uu_dai_ban.ds'] = () => ({ok: 1, dang_nhap: 0});
+  kho.goiBan.moTra(); await cho(); await cho();
+  dung('chưa đăng nhập: mời đăng nhập để trừ', chu(theoId(goc, 'gbTraUdO')).includes('Điểm và voucher') && chu(theoId(goc, 'gbTraUdO')).includes('Đăng nhập thành viên') && !theoId(goc, 'gbTraDiem'));
+  mang['vagabond.uu_dai_ban.ds'] = () => ({ok: 1, dang_nhap: 1, sdt: '0900 *** 001', co_hoa_don: 1, chon: daUd ? {ten: 'Giảm 10%', giam: 14000} : null, tv: {trang_thai: 'gan'}, diem: soDu(),
+    ds: [{loai: 'ma', ma: 'M10', nhom: 'vi', ten: 'Giảm 10%', phu: '', giam: 14000, dung_duoc: 1}]});
+  await bam(theoId(goc, 'gbTraUdO')); await cho();
+  la('mở bảng ưu đãi có sẵn, máy chưa gọi món vẫn mở được', [G.ud.mo, G.tra.mo, G.moDon], [true, false, false]);
+  mang['vagabond.uu_dai_ban.chon'] = () => { daUd = 1; return {ok: 1, chon: {ten: 'Giảm 10%', giam: 14000}, diem: soDu()}; };
+  await bam(theoId(goc, 'gbUdDung')); await cho();
+  la('xong thì VỀ bảng Thanh toán với số mới', [G.ud.mo, G.tra.mo, G.moDon, chu(theoId(goc, 'gbTraSo')).includes('126.000 đ')], [false, true, false, true]);
+  dung('ghi đã trừ voucher nào', chu(theoId(goc, 'gbTraUdO')).includes('Giảm 10%') && chu(theoId(goc, 'gbTraUdO')).includes('Đã trừ 14.000 đ'));
+  mang['vagabond.tich_diem_ban.dung_diem'] = () => { daDiem = 1; return {ok: 1, diem: soDu()}; };
+  await bam(theoId(goc, 'gbTraDiem')); await cho();
+  dung('dùng điểm ngay tại đây, số tiền và mã đổi theo', chu(theoId(goc, 'gbTraSo')).includes('76.000 đ') && chu(theoId(goc, 'gbTraDiem')).includes('Đang dùng 50 điểm'));
+  await bam(theoId(goc, 'gbTraUdO')); await cho(); kho.goiBan.dongUd(); await cho();
+  la('đóng bảng ưu đãi cũng về Thanh toán', [G.tra.mo, G.moDon], [true, false]);
+  dung('không gọi ai suốt lượt', !vet.some(x => x[1] === 'vagabond.goi_mon_ban.goi_nhan_vien'));
+  kho.goiBan.dongTra();
+  mang['vagabond.ck_ban.thong_tin'] = () => ({ok: 0, cau: 'Bàn chưa có hoá đơn. Quý khách chờ quầy nhận món rồi chuyển khoản.'});
+  kho.goiBan.moTra(); await cho();
+  la('chưa có hoá đơn: nói rõ, cho thử lại, không hiện số cũ', [chu(theoId(goc, 'gbTraLoi')).includes('chưa có hoá đơn'), chu(theoId(goc, 'gbTraGui')), chu(theoId(goc, 'gbTraSo')).includes('140.000')], [true, 'Thử lại', false]);
+  await bam(theoId(goc, 'gbTraKhac'));
+  await bam(tim(goc, n => n.props['data-cach'] === 'ban')[0]);
+  la('vẫn gọi được nhân viên', chu(theoId(goc, 'gbTraGui')), 'Gọi nhân viên tới thu');
+});
+
+await ca('v1320 wifi trên trang quét QR: một lần bấm là chép mật khẩu, Android mở thẳng trang Wifi, iPhone và trình duyệt trong Zalo chỉ chỉ cách; chép hỏng thì nói thật; điểm chưa nhập, link sai thì không có dòng wifi', async () => {
+  const UA = {
+    ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
+    android: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
+    zalo: 'Mozilla/5.0 (Linux; Android 14; SM-A546E; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36 Zalo android/12345'};
+  const mo = wifi => ({ok: 1, diem: 'TCV', ten: 'District 1', ban: 5, mo_cua: 1, gio: '7:00 - 22:00', wifi});
+  const trang = async (ua, wifi, chepHong) => {
+    const chep = [], di = [];
+    const goc = await moTrang({mo: mo(wifi), them: {ua: () => ua, diToi: u => di.push(u), chep: s => { if (chepHong) return Promise.reject(new Error('chặn')); chep.push(s); return Promise.resolve(); }}});
+    return {...goc, chep, di};
+  };
+  const W = {ten: 'Wifi Mẫu', mk: 'matkhaumau'};
+  let p = await trang(UA.ios, W);
+  dung('chưa bấm: có tên wifi, chưa mở phần chỉ', chu(theoId(p.goc, 'gbWifiNut')).includes('Wifi Mẫu') && !theoId(p.goc, 'gbWifiChi'));
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('iPhone: chép, không chuyển trang', [p.chep, p.di], [['matkhaumau'], []]);
+  dung('iPhone: thấy mật khẩu, lời chỉ có tên wifi, không nút mở cài đặt', chu(theoId(p.goc, 'gbWifiMk')) === 'matkhaumau'
+    && /^Đã chép mật khẩu.*Wifi Mẫu.*Dán/.test(chu(theoId(p.goc, 'gbWifiBao'))) && !theoId(p.goc, 'gbWifiCaiDat'));
+  p = await trang(UA.android, W);
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('Android: chép rồi mở trang Wifi của máy', [p.chep, p.di], [['matkhaumau'], ['intent:#Intent;action=android.settings.WIFI_SETTINGS;end']]);
+  dung('Android: có nút mở lại', !!theoId(p.goc, 'gbWifiCaiDat'));
+  p = await trang(UA.zalo, W);
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('trong Zalo: chỉ chép, không mở link lạ', [p.chep, p.di, !!theoId(p.goc, 'gbWifiCaiDat')], [['matkhaumau'], [], false]);
+  p = await trang(UA.android, W, true);
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('chép hỏng: không báo đã chép, không rời trang khi khách chưa có mật khẩu', [chu(theoId(p.goc, 'gbWifiBao')).startsWith('Máy chưa chép được'), p.di], [true, []]);
+  p = await trang(UA.ios, {ten: 'Wifi Mẫu', mk: ''});
+  await bam(theoId(p.goc, 'gbWifiNut')); await cho();
+  la('wifi không mật khẩu', [p.chep, !!theoId(p.goc, 'gbWifiMk'), chu(theoId(p.goc, 'gbWifiBao'))], [[], false, 'Vào Cài đặt, Wifi, chọn Wifi Mẫu.']);
+  p = await trang(UA.ios, null);
+  dung('điểm chưa nhập wifi: không có dòng wifi', !theoId(p.goc, 'gbWifi'));
+  const {goc} = await moTrang({mo: {ok: 0}});
+  dung('link sai: không có dòng wifi', !theoId(goc, 'gbWifi'));
 });
 
 console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');

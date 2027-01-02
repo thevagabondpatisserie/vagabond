@@ -620,40 +620,6 @@ Trả hàng lỗi, giao sai về nhà cung cấp, neo vào phiếu nhập gốc 
 - Một món nằm hai dòng trên phiếu nhập thì gõ số trả ở đúng dòng, mỗi dòng một giá.
 - Phiếu ghi sổ ngay, tồn giảm cùng lúc. Không dùng Xuất huỷ cho hàng trả nhà cung cấp.
 
-## Xuất bán sỉ, lập phiếu giao hàng cho khách doanh nghiệp
-Từ khoá: xuất bán sỉ, bán sỉ, wholesale, giao hàng khách doanh nghiệp, phiếu giao hàng, delivery note, giao đơn sỉ, PGH, biên bản giao nhận, trừ kho hai lần
-
-| Ai dùng | Màn hình | Nút chính |
-|---|---|---|
-| Sales, Kho, Kế toán | Xuất bán sỉ (/xuat-ban-si) | [[Lưu và ghi sổ phiếu giao]] |
-
-Phiếu giao hàng cho khách sỉ trừ kho thật và ghi giá vốn ngay khi ghi sổ.
-
-**Các bước**
-1. Mở Xuất bán sỉ, bấm nút +.
-2. Đọc khung cảnh báo vàng ở đầu màn.
-3. Chọn Khách hàng và kho xuất.
-4. Bấm [[+ Thêm hàng]], chọn món, gõ số lượng.
-5. Ghi Người nhận hàng (người ký nhận bên khách) và Ghi chú.
-6. Bấm [[Lưu và ghi sổ phiếu giao]], rồi [[Ghi sổ]].
-
-**Vì sao bị chặn**
-| Máy báo | Cách gỡ |
-|---|---|
-| Chưa chọn khách hàng / Chưa chọn kho xuất | Chọn đủ |
-| Có ... món vượt tồn | Sửa số |
-| Màn xuất bán sỉ chỉ mở cho Sales, kho và kế toán | Báo quản lý cấp quyền |
-
-**Hạch toán**
-| Nợ | Có | Khi nào |
-|---|---|---|
-| 632 Giá vốn hàng bán | Tài khoản kho xuất | Khi ghi sổ phiếu giao |
-
-**Lưu ý**
-- Hoá đơn của đơn sỉ phải lập từ chính phiếu giao này (trên Desk mở phiếu, bấm [[desk:Tạo]], chọn [[desk:Hóa đơn bán hàng]]). Hoá đơn nối với phiếu giao thì máy không trừ kho lần hai.
-- Hoá đơn lập rời, không nối phiếu giao, thì từ 01/10/2026 máy coi như bán thường và có thể trừ kho lần nữa. Gặp tờ như vậy báo kế toán.
-- Hoá đơn trộn dòng lấy từ phiếu giao với dòng gõ thêm thì dòng gõ thêm không trừ kho, tờ hiện "Chưa trừ kho" để kế toán xử lý.
-
 ## Ghi sổ hoặc bỏ phiếu xuất đang chờ
 Từ khoá: ghi sổ phiếu xuất, duyệt phiếu xuất huỷ, duyệt xuất dùng, phiếu chờ ghi sổ, bỏ phiếu, huỷ phiếu nháp, xoá phiếu xuất, lập nhầm phiếu
 
@@ -1047,7 +1013,7 @@ Mã có dạng MÃ-NĂM-SỐ, ví dụ PNK-2026-00054. Nhìn tiền tố là bi�
 | PSX | Phiếu sản xuất |
 | KK | Phiếu kiểm kê trên app (phiếu đếm) |
 | PKK | Phiếu điều chỉnh tồn khi ghi sổ kiểm kê |
-| PGH | Phiếu giao hàng (xuất bán sỉ); trên Desk gọi là Phiếu xuất kho |
+| PGH | Phiếu giao hàng của đơn sỉ (làm ở Đơn sỉ web); trên Desk gọi là Phiếu xuất kho |
 | HDB | Hoá đơn bán |
 
 **Lưu ý**
@@ -1252,6 +1218,27 @@ Từ khoá: mã máy, mã TB, số seri, số series, model, hãng, công suất
 - Người không có quyền sửa máy chỉ thấy câu nhắc Kho hoặc quản lý bổ sung.
 - Máy khai trước khi có ô ảnh tem (trước 17/12/2026) thường chỉ có tên và hãng: Kho nên đi một vòng chụp tem bổ sung.
 
+## Máy mới về: chụp tem, và mua lại đúng máy cũ
+Từ khoá: máy mới về, chờ chụp tem, thiết bị mới, mua lại, mã hàng của máy, đơn mua của máy, nhà cung cấp của máy, trả máy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho | Kiểm kê > Thiết bị và bảo trì, chip Chờ chụp tem | [[Chụp tem, chọn chỗ đặt]] |
+| Thu mua | Kiểm kê > Thiết bị và bảo trì > chi tiết máy, khung Mua lại | [[Mở đơn mua]] |
+
+Từ 31/12/2026, nhập kho một máy từ 500.000 đồng thì hệ thống tự thêm máy đó vào Thiết bị và bảo trì, mỗi chiếc một dòng. Tên, giá, thuế, bảo hành, mã hàng, đơn mua, nhà cung cấp đã có sẵn.
+
+**Các bước**
+1. Nhập kho như thường. Vài phút sau máy hiện ở chip Chờ chụp tem và ở Việc cần làm của Kho.
+2. Mở máy, bấm [[Chụp tem, chọn chỗ đặt]]. Chụp tem, chọn điểm đặt và bộ phận dùng, rồi lưu. Máy không có tem thì chụp mặt sau máy.
+3. Muốn mua thêm đúng máy đó: mở máy, xem khung Mua lại. Thu mua bấm [[Mở đơn mua]] để xem lại giá và nhà cung cấp.
+
+**Lưu ý**
+- Huỷ phiếu nhập hoặc trả nhà cung cấp thì hệ thống tự ngưng máy tương ứng, không xoá.
+- Trả một phần mà các máy đều đã có tem thì hệ thống ghi vào Ghi chú để Kho tự ngưng đúng chiếc.
+- Máy khai tay trước đây: bấm [[Chọn mã hàng]] trong khung Mua lại để nối. Khung sẽ hiện lần mua gần nhất của mã đó.
+- Máy nhập kho trước bản này không tự thêm.
+
 ## Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
 Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên bản bàn giao, nhận tài sản, thu về kho, chuyển người khác, trả thiếu
 
@@ -1260,20 +1247,67 @@ Từ khoá: bàn giao tài sản, máy ảnh, camera, laptop, cam kết, biên b
 | Kho | Kiểm kê > Thiết bị và bảo trì > chi tiết máy | [[Bàn giao]], [[Chuyển người khác]], [[Thu về Kho]] |
 | Người nhận | Việc cần làm, hoặc Hồ sơ nhân sự > Tài sản đang giữ | [[Nhận tài sản]] |
 
-Giao máy giá trị cho nhân viên không cần làm phiếu giấy: người nhận tự bấm nhận trên app, máy tự lập biên bản.
+Giao máy giá trị không cần phiếu giấy: người nhận tự bấm nhận, máy tự lập biên bản.
 
 **Các bước**
 1. Khai máy, chọn loại trong nhóm Thiết bị văn phòng, ghi ô Giá trị.
 2. Mở máy, bấm [[Bàn giao]]: chọn người nhận, gõ món kèm, chụp ảnh, hạn trả nếu có.
-3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, đọc 5 điều cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
+3. Người nhận mở Việc cần làm > Nhận tài sản: kiểm món, xem hướng dẫn, đọc cam kết, tích ô đồng ý, bấm [[Nhận tài sản]].
 4. Máy lập biên bản, gửi email người nhận và Kế toán; hồ sơ nhân sự hiện máy ở thẻ Tài sản đang giữ.
 5. Đổi người: bấm [[Chuyển người khác]]; người mới bấm nhận thì đổi người giữ.
-6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc nhận việc xử lý.
+6. Trả máy: Kho bấm [[Thu về Kho]], bỏ tích món không có, chụp ảnh. Thiếu món thì ghi Trả thiếu, Kế toán hoặc giám đốc xử lý.
 
 **Lưu ý**
 - Chưa bấm Nhận thì người cũ (hoặc Kho) vẫn chịu trách nhiệm máy. Giao nhầm người thì bấm [[Huỷ lần giao]].
-- Chỉ đúng tài khoản người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
+- Ô Người nhận có mọi nhân viên đang làm và có tài khoản app. Không thấy tên: chưa được mời vào app, hoặc tài khoản đang khoá.
+- Xem lại biên bản của mình: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
+- Chỉ người được giao bấm nhận được; quản lý, giám đốc không bấm thay.
 - Không giữ lương, giấy tờ của nhân viên để ép trả máy. Món thiếu xử lý theo biên bản.
+
+## Hướng dẫn máy có hình từng bước
+Từ khoá: hướng dẫn máy, cách dùng máy, vệ sinh máy, quy trình máy, SOP, tủ đông, tủ mát, lưới lọc, dàn nóng, Hoshizaki, lò nướng, lò sàn, máy trộn bột, máy cán bột, chất tẩy rửa, cân đếm, chụp ảnh từng bước, sách hướng dẫn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, quản lý | Kiểm kê > Thiết bị và bảo trì > chi tiết máy > Hướng dẫn máy | [[Sửa hướng dẫn]], [[Chụp ảnh thật thay hình vẽ]] |
+| Người nhận máy | Việc cần làm > Nhận tài sản | Bấm vào từng bài |
+
+Mỗi máy có vài bài theo việc, mỗi bước một hình.
+
+**Các bước**
+1. Bấm một bài, vuốt ngang để xem từng bước. Muốn đọc một mạch thì bấm [[Xem cả bài]].
+2. Kho muốn thay hình vẽ bằng ảnh thật: ngay dưới hình, bấm [[Chụp ảnh thật thay hình vẽ]]. Chụp xong là lưu.
+3. Chỗ khó lau: bấm [[Sửa hướng dẫn]], chọn bài, chụp ảnh gần, chạm lên ảnh để đánh số, thêm [[Ảnh lúc bẩn]], bấm [[Lưu hướng dẫn]].
+
+**Lưu ý**
+- Máy cùng hãng, model và loại dùng chung bài: sửa một máy là đổi hết.
+- Bài ghi Chưa đối chiếu với máy thật: Kho so với sách kèm máy, sửa, rồi tích [[Đã đối chiếu bài này]].
+- Mùi khét, khói: dừng hẳn, bấm [[Báo hỏng]].
+- Cân đếm Vibra ALC có sẵn ba bài.
+- Tủ đông, tủ mát có sẵn bốn bài. Lò, máy trộn, máy cán có sẵn ba bài. Máy khác có bài vệ sinh theo loại; thêm thì bấm [[Thêm bài mới]].
+- Chất tẩy là Nước tẩy rửa trung tính (CCDC00257). Không dùng javel.
+- Bài Lau cân cuối ca, Vệ sinh lớn, Vệ sinh máy cũng là các bước hiện khi bấm [[Đã vệ sinh]].
+- Người nhận xem lại: Hồ sơ nhân sự > Tài sản đang giữ, bấm vào máy.
+
+## Sổ xe giao hàng: nhớt, xăng, sửa xe, giấy tờ
+Từ khoá: xe máy, xe giao hàng, thay nhớt, bảo dưỡng xe, lịch sử sửa xe, xăng nhiều, bảo hiểm xe, kiểm định khí thải, biển số, cà vẹt, giấy đăng ký xe, số km
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, quản lý; người đang giữ xe | Thiết bị và bảo trì (/thiet-bi-va-bao-tri) | [[Ghi bảo dưỡng]] |
+
+**Các bước**
+1. Thêm xe: bấm thêm máy, chọn loại trong nhóm Xe giao hàng, chụp cà vẹt hai mặt, giấy bảo hiểm: app tự điền biển số, số khung, ngày hết hạn. Ghi chỗ cất cà vẹt gốc, chỗ để xe, số km.
+2. Bấm [[Bàn giao]], chọn người giữ xe. Người đó nhận xong thì máy mới nhắc được đúng người.
+3. Người giữ xe khai xăng, sửa xe ở Chi phí xăng xe - sửa xe. Khoản khai tự vào Lịch sử xe.
+4. Tiệm trả tiền thẳng cho chỗ sửa xe thì Kho bấm [[Ghi bảo dưỡng]].
+
+**Lưu ý**
+- Mặc định nhắc thay nhớt mỗi 2.000 km hoặc 180 ngày, cái nào tới trước. Sửa số km ở [[Sửa thông tin xe]].
+- 07:40 máy nhắn riêng người giữ xe: sắp tới hạn một lần, trễ thì mỗi tuần một lần.
+- Mức xăng hiện sau 4 lần đổ có ghi số km, mức quen của xe sau 7 lần.
+- Ảnh cà vẹt, bảo hiểm chỉ Kho, quản lý, Kế toán, Thu mua và người đang giữ xe xem được.
+- Bảo hiểm, kiểm định có điền ngày thì máy mới nhắc, trước hạn 15 ngày.
 
 ## In tem QR 3 cỡ bằng máy in tem của bếp
 Từ khoá: tem QR, in tem, máy in tem, tem nhỏ, tem lớn, 62mm, dán tem máy

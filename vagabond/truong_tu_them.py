@@ -293,6 +293,9 @@ def dung():
 	# v1056: ô chọn thuế suất trên đơn mua, phiếu nhập kho.
 	from vagabond import thue_don_mua
 	_dung_nhom(thue_don_mua.TRUONG_MOI, "thue_don_mua")
+	# v1294: số tháng bảo hành theo báo giá.
+	from vagabond import bao_gia_mua
+	_dung_nhom(bao_gia_mua.TRUONG_MOI, "bao_gia_mua")
 	# v1056: tên hồ sơ của tệp đính kèm, một quy ước cho cả app.
 	from vagabond import ten_ho_so
 	_dung_nhom(ten_ho_so.TRUONG_MOI, "ten_ho_so")
@@ -592,6 +595,10 @@ def dung():
 	from vagabond import ke_hoach_mua
 
 	_dung_nhom(ke_hoach_mua.TRUONG_MOI, "ke_hoach_mua")
+	# v1329: ô chữ ký của tài khoản từng tạo tay trên Desk (07/2026), nay mã nguồn khai.
+	from vagabond import chu_ky_nguoi
+
+	_dung_nhom(chu_ky_nguoi.TRUONG_MOI, "chu_ky_nguoi")
 	# Duong duyet phieu chi: tach buoc duyet ra khoi buoc ghi so.
 	try:
 		duyet_chi.dung_workflow()

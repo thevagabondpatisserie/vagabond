@@ -125,7 +125,7 @@ async function scrPhieuHoanHuy() {
 
   var html = '<div class="card" style="padding:12px 13px">' +
     '<div style="font-size:13px;color:#344054;line-height:1.6">' +
-    'Phiếu hoàn tiền cho khách: đơn Pancake <b>đã huỷ</b>, đơn <b>đã ghi sổ</b> ' +
+    'Phiếu hoàn tiền cho khách: đơn đặt <b>đã huỷ</b>, đơn <b>đã ghi sổ</b> ' +
     'trả hàng, tiền khách <b>nộp thừa</b>. Kế toán làm tới đâu màn này hiện tới ' +
     'đó, không phải đi hỏi. Bấm vào một phiếu là thấy đủ chứng từ kế toán đã ' +
     'đính và ảnh bằng chứng, bấm vào hình là mở ra gửi khách được.</div>' +
@@ -346,7 +346,7 @@ function phChiTiet(r) {
   s += phDong('Loại phiếu', r.nhan_loai);
   s += phDong('Hoá đơn gốc', r.hoa_don);
   s += phDong('Số hoá đơn điện tử', r.so_hddt);
-  s += phDong('Mã đơn Pancake', r.ma_don_pancake);
+  s += phDong('Mã đơn', r.ma_don_pancake);
   s += phDong('Lý do', r.nhan_ly_do);
   s += phDong('Diễn giải', r.dien_giai);
   s += phDong('Chuyển vào', (r.ten_tk || '') + (r.so_tk ? ' · ' + r.so_tk : '') +
@@ -442,7 +442,7 @@ var PHL_KIEU = [
   ['tra', '↩️', 'Khách trả hàng', 'Đơn ĐÃ ghi sổ, khách trả lại bánh. Máy lập hoá đơn trả hàng để khử doanh thu.'],
   ['huy', '🚫', 'Khách huỷ đơn chưa ghi sổ', 'Khách đã chuyển tiền rồi báo huỷ, đơn còn nháp. Không đụng doanh thu.'],
   ['du', '💰', 'Khách nộp thừa', 'Khách chuyển dư so với tổng đơn. Chỉ trả lại phần dư.'],
-  ['pancake', '📦', 'Đơn Pancake đã huỷ', 'Đơn huỷ bên Pancake, chưa bao giờ về hệ. Đi qua màn Đơn đã huỷ.'],
+  ['pancake', '📦', 'Đơn đặt đã huỷ', 'Đơn huỷ trước khi có hoá đơn. Đi qua màn Đơn đã huỷ.'],
 ];
 
 async function scrPhLap() {

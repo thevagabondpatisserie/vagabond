@@ -72,6 +72,8 @@ VAI_MKT = {VAI_MARKETING}
 # Thứ tự ở đây CHÍNH LÀ thứ tự chip trên màn: việc gấp và việc tiền đứng
 # trước, việc giấy tờ đứng sau.
 LOAI_PHIEU = (
+	# v1329: người lập, duyệt giấy tờ chưa có chữ ký (chu_ky_nguoi.viec, tự lọc theo người).
+	("chu_ky", "Chữ ký của bạn", "✍️"),
 	("lich_tuan", "Lịch làm việc", "📅"),
 	("chuyen_kho", "Chuyển kho", "📦"),
 	("san_xuat", "Yêu cầu sản xuất", "🎂"),
@@ -99,7 +101,7 @@ LOAI_PHIEU = (
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức, bếp gửi, Khải lên mã.
 	("de_xuat_ct", "Đề xuất công thức", "📝"),
 	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
-	("de_xuat_mon", "Món mới chờ mã", "🆕"),
+	("de_xuat_mon", "Món mới", "🆕"),
 	# v890 (anh Việt 17/12): giá hợp đồng sỉ thấp hơn bảng mức sàn chờ Kế toán duyệt (gia_si.viec).
 	("gia_hd_si", "Giá hợp đồng sỉ chờ duyệt", "🤝"),
 	# v666 (anh Việt 17/11): bài đăng gửi giám đốc duyệt; bài giám đốc trả lại cho Marketing.
@@ -127,12 +129,20 @@ LOAI_PHIEU = (
 	# v889 (anh Việt 17/12/2026): tài sản giao cho mình chờ bấm nhận; Kế toán, giám đốc thấy lần trả
 	# thiếu món chưa xử lý (tai_san_ban_giao.viec, tự lọc theo người).
 	("tai_san", "Tài sản bàn giao", "📷"),
+	# v1344 (anh Việt 01/01/2027): nhớt, giấy tờ xe mình đang giữ; khoản xăng, sửa xe cần nhìn lại trước khi duyệt (so_xe.viec).
+	("xe_giao", "Xe giao hàng", "🛵"),
 	# v890: từng lần Meta trừ tiền thẻ: Marketing lập hồ sơ, kế toán duyệt (meta_tru_the.viec).
 	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
 	# v1019 (anh Việt 24/12/2026): phần việc Thu mua, Kế toán, Marketing trên đơn event (don_event.viec).
 	("don_event", "Đơn event", "🎉"),
 	# v1171 (anh Việt 28/12/2026): đánh giá Google 1 tới 3 sao chưa trả lời, vào việc của Marketing (danh_gia_google.viec).
 	("danh_gia_google", "Đánh giá Google", "⭐"),
+	# v1361 (anh Việt 01/01/2027: "tới bước nào của người nào thì nó phải hiện vào đúng màn cần làm của
+	# người đó"): các bước chờ Kế toán, mỗi nhóm một dòng (viec_ke_toan.py).
+	("kt_sao_ke", "Sao kê chưa có chứng từ", "🏧"),
+	("kt_hoa_don", "Hoá đơn mua chờ ghi sổ", "🔗"),
+	("kt_don_treo", "Đơn bán chờ ghi sổ", "⏳"),
+	("kt_but_toan", "Bút toán tháng", "📒"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -170,12 +180,12 @@ VIEC_DICH_DANH = ("goi_y",)
 # v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
 # mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
 # chỉ trả đúng dòng của người đó.
-VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
+VIEC_THEO_NGUOI = ("chu_ky", "lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "tai_san", "xe_giao", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app")
 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google")
+VIEC_KHONG_CAN_BAN_HANG = ("chu_ky", "lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "xe_giao", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google", "kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_but_toan")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -257,6 +267,12 @@ MA_TRAN = {
 	"don_event": VAI_THU_MUA | VAI_KE_TOAN | VAI_MKT,
 	# v1171: quản lý cửa hàng, giám đốc đã có chuông; việc trả lời là của Marketing.
 	"danh_gia_google": set(VAI_MKT),
+	# v1361: đúng người GHI SỔ. Chỉ vai Kiểm soát, không dùng cả VAI_KE_TOAN: quản lý bếp cũng mang
+	# Accounts Manager để xem giá vốn, việc ghi sổ không phải của họ.
+	"kt_sao_ke": {"AP Kiểm soát (FIN)"},
+	"kt_hoa_don": {"AP Kiểm soát (FIN)"},
+	"kt_don_treo": {"AP Kiểm soát (FIN)"},
+	"kt_but_toan": {"AP Kiểm soát (FIN)"},
 }
 
 
@@ -484,7 +500,8 @@ def _viec_de_nghi_chi(vai):
 			"phu": x.get("ten_khoan_chi") or "",
 			"tien": float(x.get("tong_tien") or x.get("so_tien") or 0),
 			"ngay": str(x.get("ngay_can_tt") or ""),
-			"tt": "tre_hen" if _tre(x.get("ngay_can_tt")) else "cho_duyet",
+			# v1361: khoản chi không gắn "trễ hẹn" (anh Việt 01/01/2027: trả trước trả sau tuỳ tiền, kế toán sắp xếp).
+			"tt": "cho_duyet",
 		})
 	return ra
 
@@ -580,6 +597,36 @@ def _viec_tang_qua(vai, nguoi):
 	return vtq.gom(phieu, dot, nowdate(), nguoi, rong_tam_mat)
 
 
+# v1310 (anh Việt 31/12/2026: "Kế toán duyệt mà cũng báo anh làm gì"): dòng nào đang tới lượt người KHÁC bấm thì nơi
+# sinh dòng ghi ô `ben_cho` là tên bên đó; không có ô này là việc của chính người xem. Khối Anh cần quyết của Hôm nay của
+# giám đốc đọc ô này (hom_nay_gd_thuan.tach_luot), từ v1374 màn Việc cần làm của giám đốc cũng đọc (tach_cho_giam_doc).
+KE_TOAN, THU_MUA = "Kế toán", "Thu mua"
+
+
+def tach_cho_giam_doc(ds, vai):
+	"""(việc hiện ra, việc đang chờ bên khác) của người đang xem.
+
+	Anh Việt 01/01/2027: "Mấy phiếu này là anh đã duyệt hết rồi mà sao nó vẫn nằm ở trong cái màn việc cần làm của anh".
+	Giám đốc mang cả vai kế toán nên thấy luôn bước chờ kế toán kiểm, chờ chuyển tiền. Ở chế độ giám đốc chỉ giữ việc tới
+	lượt giám đốc, cùng một luật với khối Anh cần quyết. Người khác giữ nguyên."""
+	if not la_giam_doc(vai):
+		return ds, []
+	from vagabond import hom_nay_gd as G
+	from vagabond import hom_nay_gd_thuan as T
+
+	ds = T.don_nhan_su(ds, G._dem_don_ns(ds))
+	return T.tach_luot(ds)[0], [x for x in ds if str(x.get("ben_cho") or "").strip()]
+
+
+def ben_cho_ho_so(trang_thai, nguoi_tao="", nguoi=""):
+	"""THUẦN: hồ sơ thanh toán ở bước này đang chờ bên nào. Rỗng: chờ giám đốc, hoặc bản nháp của chính người xem."""
+	from vagabond import ho_so_tt as hs
+
+	if trang_thai == hs.TT_NHAP:
+		return "" if nguoi_tao and nguoi_tao == nguoi else THU_MUA
+	return KE_TOAN if trang_thai in (hs.TT_CHO_FIN, hs.TT_DA_DUYET) else ""
+
+
 def _viec_ho_so_tt(vai):
 	"""Hồ sơ thanh toán, CHỈ những bước đúng vai người đang xem.
 
@@ -607,15 +654,15 @@ def _viec_ho_so_tt(vai):
 		filters={"trang_thai": ["in", buoc]},
 		fields=[
 			"name", "trang_thai", "ten_ncc", "ten_nguoi_ung",
-			"tong_tien", "con_lai", "han_tra_som_nhat",
+			"tong_tien", "con_lai", "han_tra_som_nhat", "nguoi_tao",
 		],
-		order_by="han_tra_som_nhat asc", limit_page_length=60,
+		order_by="han_tra_som_nhat asc", limit_page_length=0,  # v1310: khối của giám đốc báo hết việc theo danh sách này
 	):
 		# HAI o khac nhau, dung lan.
 		#
 		# `buoc` la viec dang nam o khau nao, thuan tuy theo trang thai.
-		# `tt` la mau va thu tu bay tren man Viec can lam, nen tre han an
-		# tren tat ca - viec tre thi phai do va phai len dau.
+		# `tt` la mau bay tren man Viec can lam. v1361: khoan chi khong con mang
+		# `tre_hen` (anh Viet 01/01/2027), qua han chi con la ngay ghi tren dong.
 		#
 		# Truoc 03/09/2026 chi co mot o `tt`, va o rong cua man Duyet phieu
 		# chi dem "co bao nhieu ho so cho toi" bang cach loc `tt == cho_duyet`.
@@ -638,7 +685,8 @@ def _viec_ho_so_tt(vai):
 			"tien": float(x.get("con_lai") if x.get("con_lai") is not None else (x.get("tong_tien") or 0)),
 			"ngay": str(x.get("han_tra_som_nhat") or ""),
 			"buoc": buoc,
-			"tt": "tre_hen" if _tre(x.get("han_tra_som_nhat")) else buoc,
+			"tt": buoc,
+			"ben_cho": ben_cho_ho_so(x["trang_thai"], x.get("nguoi_tao"), frappe.session.user),
 		})
 
 	# PHIEU TRA TRUOC cung nam o hang doi nay.
@@ -659,9 +707,9 @@ def _viec_lo_thieu_unc():
 	from vagabond import lo_chi
 
 	return [{
-		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC",
+		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC", "ben_cho": KE_TOAN,
 		"phu": "Thiếu %d/%d tờ UNC, tải tệp zip từ BIZ MBBank" % (x["thieu"], x["so_dong"]),
-		"tien": x["tien"], "ngay": x["ngay"], "buoc": "cho_chi", "tt": "tre_hen" if _tre(x["ngay"]) else "cho_chi",
+		"tien": x["tien"], "ngay": x["ngay"], "buoc": "cho_chi", "tt": "cho_chi",
 	} for x in lo_chi.viec_thieu_unc()]
 
 
@@ -706,9 +754,8 @@ def _viec_tra_truoc(vai):
 			"tien": float(o.get("tong_tien") or 0),
 			"ngay": str(o.get("ngay") or ""),
 			"buoc": b,
-			# Nam cho qua mot tuan thi coi nhu tre: tien da hua voi nha cung
-			# cap tu luc dat don, giu phieu lai chi lam don giao cham.
-			"tt": "tre_hen" if int(o.get("cho_ngay") or 0) > 7 else b,
+			"ben_cho": "" if o.get("buoc_phieu_chi") == tt.TT_CHO_GD else KE_TOAN,
+			"tt": b,
 		})
 	return ra
 
@@ -727,11 +774,13 @@ def _viec_nop_quy(vai):
 		"Vagabond Nop Quy",
 		filters={"trang_thai": nq.TT_CHO_KY},
 		fields=["name", "ngay", "ten_diem_ban", "tong_thuc_nhan",
-			"ten_nguoi_giao", "lech"],
-		order_by="ngay asc", limit_page_length=60,
+			"ten_nguoi_giao", "lech", "nguoi_nhan_du_kien"],
+		order_by="ngay asc", limit_page_length=0,
 	):
 		ra.append({
 			"loai": "nop_quy", "ma": x["name"],
+			# Điểm bán đã ghi giao cho ai thì chờ đúng người đó ký; bỏ trống thì Kế toán nhận.
+			"ben_cho": "" if x.get("nguoi_nhan_du_kien") == frappe.session.user else "Người nhận tiền" if x.get("nguoi_nhan_du_kien") else KE_TOAN,
 			"nhom": "Chờ ký nhận tiền",
 			"phu": "%s · %s giao" % (x.get("ten_diem_ban") or "",
 				x.get("ten_nguoi_giao") or ""),
@@ -753,11 +802,13 @@ def _viec_hang_tang(vai):
 	ra = []
 	# v1183: đơn người lập chưa khai xong chưa phải việc của giám đốc.
 	for x in ht.don_cho_giam_doc(["creation", "posting_date", "customer_name", "grand_total",
-			"custom_pancake_display_id"])[:60]:
+			"custom_pancake_display_id"]):
 		so_ngay, keu = ht.cho_bao_lau(ht.TT_CHO, x.get("creation"))
 		ra.append({
 			"loai": "hang_tang", "ma": x["name"],
 			"nhom": "Chờ giám đốc duyệt",
+			# Còn ở bậc quản lý duyệt tại quầy thì chưa tới lượt giám đốc, trừ khi chính người xem là quản lý được xin.
+			"ben_cho": "Quản lý tại quầy" if ht.chuoi(x.get("vgb_tang_ql_tt")) == ht.QL_CHO and x.get("vgb_tang_ql") != frappe.session.user else "",
 			"phu": "%s · %s" % (
 				x.get("customer_name") or "Khách lẻ",
 				ht.NHAN_LOAI.get((x.get("vgb_tang_loai") or "").strip(), "Chưa chọn loại"),
@@ -870,6 +921,12 @@ def _viec_don_event(nguoi, vai):
 	return don_event.viec(nguoi, set(vai))
 
 
+def _viec_chu_ky(nguoi):
+	"""v1329: người lập, duyệt giấy tờ chưa có chữ ký trên app (chu_ky_nguoi.viec)."""
+	from vagabond import chu_ky_nguoi
+	return chu_ky_nguoi.viec(nguoi)
+
+
 def _viec_bao_tri(vai):
 	"""v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh (bao_tri.viec)."""
 	from vagabond import bao_tri
@@ -880,6 +937,17 @@ def _viec_tai_san(nguoi, vai):
 	"""v889: tài sản chờ mình bấm nhận; lần trả thiếu món chờ Kế toán, giám đốc (tai_san_ban_giao.viec)."""
 	from vagabond import tai_san_ban_giao
 	return tai_san_ban_giao.viec(nguoi, set(vai))
+
+
+def _viec_xe_giao(nguoi, vai):
+	"""v1344: hạn nhớt, giấy tờ của xe mình giữ; khoản khai cần nhìn lại của Thu mua, Kế toán (so_xe.viec)."""
+	from vagabond import so_xe
+	return so_xe.viec(nguoi, set(vai))
+
+
+def _co_viec_xe(nguoi):
+	from vagabond import so_xe
+	return so_xe.co_viec(nguoi)
 
 
 def _co_viec_tai_san(nguoi, vai):
@@ -959,6 +1027,32 @@ def _viec_du_chi(vai):
 	return du_chi.viec(set(vai))
 
 
+def _viec_ke_toan(loai):
+	from vagabond import viec_ke_toan
+
+	return viec_ke_toan.viec(loai)
+
+
+def _viec_kt_sao_ke():
+	"""v1361: khoản sao kê máy soạn sẵn chờ Duyệt, khoản phải tự lập."""
+	return _viec_ke_toan("kt_sao_ke")
+
+
+def _viec_kt_hoa_don():
+	"""v1361: hoá đơn mua chờ ghi sổ, lệch tiền, chờ đối chiếu, không thấy phiếu nhập."""
+	return _viec_ke_toan("kt_hoa_don")
+
+
+def _viec_kt_don_treo():
+	"""v1361: đơn bán ngày cũ đã đủ điều kiện, chờ ghi sổ."""
+	return _viec_ke_toan("kt_don_treo")
+
+
+def _viec_kt_but_toan():
+	"""v1361: khoản 242 chờ khai, bút toán 242 và Meta chờ ghi sổ."""
+	return _viec_ke_toan("kt_but_toan")
+
+
 def _viec_goi_y(nguoi):
 	"""Việc từ màn Việc hôm nay đang giao cho đích danh người này."""
 	from vagabond import phan_tich
@@ -975,7 +1069,7 @@ NHAN_TT = {
 	# và hồ sơ nhân sự.
 	"cho_gui": "chờ gửi", "cho_pns": "chờ Nhân sự", "tra_lai": "bị trả lại", "sap_han": "sắp tới hạn",
 	# v838: máy báo hỏng chưa ghi Đã sửa (bao_tri.viec).
-	"dang_hong": "đang hỏng",
+	"dang_hong": "đang hỏng", "cho_tem": "chờ chụp tem",
 	"chua_xem": "chưa xem",
 	# v1171: đánh giá Google.
 	"cho_tra_loi": "chờ trả lời", "gg_tu_choi": "Google từ chối",
@@ -986,7 +1080,7 @@ MAU_TT = {
 	"ban_nhap": "#8a8f98", "cho_chi": "#b3261e", "cho_ket_thuc": "#0a8a4a",
 	"chua_lien_he": "#c77700", "chua_tang": "#7a4bbf",
 	"cho_gui": "#0a8f9e", "cho_pns": "#c77700", "tra_lai": "#c0392b", "sap_han": "#c77700",
-	"dang_hong": "#c0392b", "chua_xem": "#c77700",
+	"dang_hong": "#c0392b", "cho_tem": "#c77700", "chua_xem": "#c77700",
 	"cho_tra_loi": "#c77700", "gg_tu_choi": "#c0392b",
 }
 
@@ -1005,13 +1099,14 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or _co_viec_xe(nguoi) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai) or _viec_chu_ky(nguoi)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
 	bp = _bo_phan(nguoi)
 
 	nguon = [
+		("chu_ky", lambda: _viec_chu_ky(nguoi)),
 		("lich_tuan", lambda: _viec_lich_tuan()),
 		("chuyen_kho", lambda: _viec_chuyen_kho(vai, kho)),
 		("san_xuat", lambda: _viec_san_xuat(vai, bp)),
@@ -1048,9 +1143,14 @@ def danh_sach(loai="", trang_thai=""):
 		("yeu_cau_ns", lambda: _viec_yeu_cau_ns(nguoi, vai)),
 		("bao_tri", lambda: _viec_bao_tri(vai)),
 		("tai_san", lambda: _viec_tai_san(nguoi, vai)),
+		("xe_giao", lambda: _viec_xe_giao(nguoi, vai)),
 		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
 		("don_event", lambda: _viec_don_event(nguoi, vai)),
 		("danh_gia_google", lambda: _viec_danh_gia_google()),
+		("kt_sao_ke", lambda: _viec_kt_sao_ke()),
+		("kt_hoa_don", lambda: _viec_kt_hoa_don()),
+		("kt_don_treo", lambda: _viec_kt_don_treo()),
+		("kt_but_toan", lambda: _viec_kt_but_toan()),
 	]
 
 	if chi_viec_giao:
@@ -1067,6 +1167,7 @@ def danh_sach(loai="", trang_thai=""):
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "viec_can_lam: gom %s loi" % ma_loai)
 
+	tat_ca, cho_ben_khac = tach_cho_giam_doc(tat_ca, vai)
 	dich_danh = _giao_dich_danh(nguoi)
 	for v in tat_ca:
 		v["nhan_tt"] = NHAN_TT.get(v.get("tt"), v.get("tt") or "")
@@ -1093,6 +1194,8 @@ def danh_sach(loai="", trang_thai=""):
 
 	return {
 		"ds": hien,
+		# Việc đang chờ bên khác bấm: màn này không bày, khối Anh cần quyết của Hôm nay đếm lại một dòng.
+		"cho_ben_khac": cho_ben_khac,
 		"tong": len(tat_ca),
 		"dem_loai": dem_loai,
 		"dem_trang_thai": dem_tt,
@@ -1171,7 +1274,12 @@ def dem():
 	Tra ve dung hai con so nen man trang chu goi duoc ma khong phai keo ve
 	ca danh sach.
 	"""
-	kq = danh_sach()
+	# v1361: con số này được hỏi mỗi lần mở trang chủ, nên việc Kế toán đọc bản nhớ vài phút; mở màn thì đọc tươi.
+	frappe.flags.vcl_chi_dem = 1
+	try:
+		kq = danh_sach()
+	finally:
+		frappe.flags.vcl_chi_dem = None
 	return {
 		"tong": kq.get("tong") or 0,
 		"dich_danh": kq.get("so_dich_danh") or 0,

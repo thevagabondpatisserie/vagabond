@@ -197,7 +197,7 @@ _BO_QUA = {
 	"80-chi-phi-meta.js": {"Tài khoản": _THAO_TAC, "Mọi sàn": _IT},
 	"87-cham-cong.js": {"Tặng kèm": _IT},
 	"90-bang-cong.js": {"Trạng thái": _IT},
-	"94-nhan-su-them.js": {"Tình trạng bộ phận": _IT, "Kết quả": _IT, "Trạng thái": _IT},
+	"94-nhan-su-them.js": {"Tình trạng bộ phận": _IT, "Kết quả": _IT},
 	"97-hop-thu.js": {"Kênh": "đã tự gắn chip Chọn nhiều", "Loại chat": "đã tự gắn chip Chọn nhiều", "Thứ tự": "cách xếp",
 		"Số điện thoại": _IT, "Nhân viên": "đã tự gắn chip Chọn nhiều"},
 }

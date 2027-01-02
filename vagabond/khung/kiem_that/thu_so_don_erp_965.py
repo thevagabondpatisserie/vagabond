@@ -203,11 +203,11 @@ def _do_kem():
 		la("tổng", (d["tien"]["tong"], d["tien"]["con"]), (200000, 200000))
 		_keo()
 		la("Vận đơn đủ món", sorted((m.ma_hang, flt(m.so_luong), flt(m.gia)) for m in _vd(d["ma"]).mon), sorted([(ma, 1.0, 200000.0), (kem, 10.0, 0.0)]))
-		la("đã tắt đọc đơn cũ", hop_thu_khach._ket_noi(frappe.get_doc(C.CD))["pancake_doc_cu"], 0)
+		la("đã tắt đọc đơn cũ", C.doc_pancake(), False)
 		frappe.db.sql("delete from tabSingles where doctype=%s and field='pancake_doc_cu'", (C.CD,))
 		frappe.clear_document_cache(C.CD, C.CD)
 		C.quen()
-		la("chưa lưu lần nào là bật, màn và máy cùng một câu", (hop_thu_khach._ket_noi(frappe.get_doc(C.CD))["pancake_doc_cu"], C.doc_pancake()), (1, True))
+		la("chưa lưu lần nào là còn đọc", C.doc_pancake(), True)
 
 
 @ca("v975 nhắc trước khi tạo đơn: đơn trùng số cùng ngày đọc từ sổ đơn ERP, Vận đơn, thẻ chat, mỗi đơn kể một lần, bỏ đơn huỷ; thiếu bánh theo Kiểm bánh hôm nay; chưa bấm Vẫn tạo thì chưa có đơn")
@@ -363,6 +363,69 @@ def _hoa_don():
 		la("một hoá đơn nháp bằng tổng đơn", [(x.docstatus, flt(x.rounded_total) or flt(x.grand_total)) for x in ds], [(0, 200000.0)])
 		la("không bút toán", frappe.db.count("GL Entry", {"voucher_no": ["in", [x.name for x in ds] or [""]]}), 0)
 		dung("đơn ERP khoá theo hoá đơn đã ghi sổ", bool(F.ly_do_khoa(1, "", 1)))
+
+
+@ca("v1297 H10.5 Hàng tặng chọn ngay ở thẻ Tạo đơn: đơn giữ nguyên giá, Vận đơn thu 0 đ trước khi có hoá đơn; hoá đơn nháp vào Hàng tặng đúng loại, lý do, nguyên giá, Chờ duyệt; đồng bộ lại không đổi; chưa duyệt thì không ghi sổ được, không bút toán")
+def _hang_tang():
+	from vagabond import ban_hang, hang_tang
+
+	ma, ct = _banh(108000), nen.cong_ty()
+	with _canh():
+		thieu = frappe.get_doc(D.DT, _nhap(_p(ma, thanh_toan="hang_tang", tang_ma="V1", tang_them="")))
+		nem("thiếu tên người được tặng thì chưa lên được đơn", lambda: D.len_don(thieu.name))
+		tam = khong_nem("đơn Tạm thiếu lý do vẫn giữ được bánh", lambda: D.len_don(thieu.name, tam=1))
+		if tam:
+			la("chưa thành hàng tặng", C.doc(tam["ma_don"]).get("hang_tang"), None)
+			nem("chưa điền lý do thì chưa xác nhận được", lambda: D.xac_nhan_don(thieu.name))
+			mo = khong_nem("mở Sửa đơn", lambda: SD.mo_sua_don(thieu.name))
+			dien = json.dumps(dict(mo["p"], tang_them="Người Kiểm 965"), default=str)
+			la("màn biết đơn Tạm, xem trước không lỗi, thấy thay đổi", (mo["sua"]["tam"], (lambda x: (x["loi"], len(x["thay_doi"])))(SD.xem_sua(thieu.name, dien))), (1, ([], 1)))
+			khong_nem("điền lý do", lambda: SD.cap_nhat_don(thieu.name, dien, mo["sua"]["phien_ban"]))
+			la("thành hàng tặng, không thu", (lambda o: (o["hang_tang"], o["con_thu"]))(C.doc(tam["ma_don"])), ({"ma": "V1", "them": "Người Kiểm 965"}, 0))
+			khong_nem("đơn Tạm bỏ lý do để chọn lại", lambda: SD.cap_nhat_don(thieu.name, json.dumps(dict(mo["p"], tang_ma="", tang_them=""), default=str)))
+			la("sổ đơn không giữ lý do đã bỏ", C.doc(tam["ma_don"]).get("hang_tang"), None)
+			khong_nem("điền lại", lambda: SD.cap_nhat_don(thieu.name, dien))
+			# van_don nạp cfg, key ở đầu tệp nên phải thay ngay tại đó, như _keo.
+			with patch.object(vd, "cfg", lambda: frappe._dict(pancake_shop_id="965")), patch.object(vd, "key", lambda *a: "THU"):
+				khong_nem("đủ lý do thì xác nhận được", lambda: D.xac_nhan_don(thieu.name))
+			la("đơn sang Đã xác nhận", C.doc(tam["ma_don"])["status"], 1)
+		x = _len(_p(ma, phi_giao=0, thanh_toan="hang_tang", tang_ma="V1", tang_them="Người Kiểm 965"))
+		if not x:
+			return
+		d = x["ma"]
+		khong_nem("chốt", lambda: E.doi_trang_thai(d, 1))
+		o = C.doc(d)
+		la("tổng nguyên giá, không trừ giảm giá, không thu", (o["total_price_after_sub_discount"], o["con_thu"], o["hang_tang"]["ma"]), (216000, 0, "V1"))
+		_keo()
+		v = _vd(d)
+		la("vận đơn không thu tiền dù chưa có hoá đơn", flt(v.tien_thu_ho) if v else None, 0.0)
+		khach = _khach()
+		with patch.object(frappe.local, "vgb_dong_bo", True, create=True), patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", _mau_thue(ct)), \
+				patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach):
+			khong_nem("lập nháp", lambda: ban_hang._upsert_hoa_don(o, today(), ct, khach))
+			khong_nem("đồng bộ lại", lambda: ban_hang._upsert_hoa_don(C.doc(d), today(), ct, khach))
+		ds = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": d}, pluck="name")
+		la("một hoá đơn", len(ds), 1)
+		si = frappe.get_doc("Sales Invoice", ds[0])
+		la("đúng luồng, đúng lý do", (si.vgb_pt_thanh_toan, si.vgb_tang_loai, si.vgb_tang_ma_ly_do, si.vgb_tang_ly_do.endswith(": Người Kiểm 965")), (hang_tang.PT_TANG, "vip", "V1", True))
+		la("nguyên giá, còn nháp, chờ duyệt", (flt(si.rounded_total) or flt(si.grand_total), si.docstatus, si.vgb_tang_duyet), (216000.0, 0, hang_tang.TT_CHO))
+		frappe.db.savepoint("tang_1296")
+		nem("chưa duyệt thì không ghi sổ", si.submit)
+		frappe.db.rollback(save_point="tang_1296")
+		la("không bút toán", frappe.db.count("GL Entry", {"voucher_no": si.name}), 0)
+		# Codex #1347: chọn nhầm, đổi hoá đơn sang Tiền mặt ở Doanh số thì link và Vận đơn cùng đòi đủ; đổi lại thì cùng 0 đ.
+		from vagabond import the_so_don
+
+		cach = lambda: json.loads(frappe.db.get_value(D.DT, {"don_pancake": d}, "du_lieu"))["thanh_toan"]  # noqa: E731
+		thu = lambda: (C.doc(d)["con_thu"], the_so_don.con_phai_tra(d), vd._thu_khi_giao(C.doc(d), frappe.get_doc("Sales Invoice", ds[0]), {}), cach())  # noqa: E731
+		khong_nem("bấm Lưu ở Doanh số với Tiền mặt", lambda: ban_hang.luu_thanh_toan(ds[0], pt="Tiền mặt", doi_pt=1))
+		la("link, Vận đơn, thẻ đơn cùng thu đủ", thu(), (216000, 216000, 216000, "tien_mat"))
+		khong_nem("bấm Lưu ở Doanh số với Hàng tặng", lambda: ban_hang.luu_thanh_toan(ds[0], pt="Hàng tặng", doi_pt=1))
+		la("cùng thôi thu", thu(), (0, 0, 0, "hang_tang"))
+		si = frappe.get_doc("Sales Invoice", ds[0])
+		si.vgb_pt_thanh_toan = "Tiền mặt"
+		khong_nem("sửa thẳng trên hoá đơn", lambda: si.save(ignore_permissions=True))
+		la("cũng thu đủ", thu(), (216000, 216000, 216000, "tien_mat"))
 
 
 @ca("v1121 H10.5 cơ quan không có mã số thuế: thẻ Tạo đơn gõ 0 vẫn lên đơn; hoá đơn nháp mang đúng tên, địa chỉ, email, ô mã số thuế trống, tiền và thuế y như đơn không xin hoá đơn; không bút toán; khách được nhớ công ty")

@@ -685,7 +685,7 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 
 **Các bước**
 1. Mở Đơn mua hàng. Chọn khoảng ngày (30 ngày, 60 ngày, 6 tháng) và nhóm, hoặc gõ ô tìm.
-2. Bấm một đơn để xem mặt hàng, mục Các đợt đã nhận hàng, Đã nối với, Thư gửi nhà cung cấp.
+2. Bấm một đơn để xem mặt hàng, mục Các đợt đã nhận hàng (có ảnh phiếu giao, chạm để xem to), Đã nối với, Thư gửi nhà cung cấp.
 3. Mục Đã nối với ghi hoá đơn đã ghi sổ và hoá đơn chờ Kế toán ghi sổ. Hoá đơn nối vào phiếu nhập kho của đơn cũng hiện ở đây.
 
 **Trạng thái thư**
@@ -721,7 +721,29 @@ Thả báo giá vào, hệ thống đọc và soạn sẵn đơn. Thu mua chỉ 
 **Lưu ý**
 - Phí giao, giảm giá, đặt cọc ghi trên báo giá chỉ được nhắc ở đầu màn, chưa đưa vào đơn.
 - Hệ thống không tự gửi thư cho nhà cung cấp khi xác nhận.
-- Món chưa có mã thì tạo mã ở Danh mục sản phẩm trước, rồi quay lại chọn.
+- Món chưa có mã: xem mục Tạo mã hàng mới ngay trên báo giá.
+
+## Tạo mã hàng mới ngay trên báo giá
+Từ khoá: tạo mã từ báo giá, mã mới soạn sẵn, mua máy mới, mua thiết bị mới, chưa có mã, bảo hành, mua khuôn mới, mua dụng cụ mới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Đơn mua hàng > [[Soạn đơn từ báo giá]] | [[Tạo mã này]], [[Sửa]] |
+
+Món chưa có mã thì hệ thống soạn sẵn tên, quy cách, hãng, đơn vị. Thu mua xem đúng thì bấm một nút, không phải sang Danh mục sản phẩm.
+
+**Các bước**
+1. Nhìn phần "Có phải là" trước. Đúng món đã có mã thì chọn mã đó, kể cả khi khác hãng hoặc model.
+2. Món mới thật: xem khung Mã mới soạn sẵn. Đúng thì bấm [[Tạo mã này]], cần chỉnh thì bấm [[Sửa]].
+3. Đã có mã gần giống thì chọn thêm lý do cần mã riêng.
+4. Món là máy móc: kiểm ô Bảo hành (tháng) theo báo giá.
+5. Lưu và xác nhận đơn như thường.
+
+**Lưu ý**
+- Không bấm thì không có mã nào được tạo.
+- Nguyên liệu không soạn sẵn mã. Tạo ở Danh mục sản phẩm như cũ.
+- Máy móc, nội thất từ 30 triệu đồng một cái là tài sản cố định: nhờ Kế toán mở mã.
+- Hàng về, Kho nhập kho xong thì máy từ 500.000 đồng tự có trong Thiết bị và bảo trì, kèm mã hàng và đơn mua.
 
 ## Thuế suất và dòng thuế trên đơn mua
 Từ khoá: KCT, không chịu thuế, dòng thuế, thuế suất đơn mua, chưa chọn thuế, giá đã gồm VAT, mỗi món một mức
@@ -813,6 +835,26 @@ Từ 01/01/2027 mức 8% thành 10%. Hệ thống tự đổi theo ngày, không
 - Món 0%, 5%, 10% và đơn không thuế giữ nguyên.
 - Thuế trên đơn mua là số dự kiến. Hoá đơn mua ghi theo hoá đơn nhà cung cấp gửi, lệch với đơn thì theo hoá đơn.
 - Có văn bản gia hạn 8%: Kế toán đổi ngày ở Cài đặt cuối ngày, đơn mua đổi theo.
+
+## Hàng bạn đặt đã nhập kho: app báo ngay
+Từ khoá: hàng về, đã nhận hàng, đã nhận đủ, báo người đặt, thông báo nhập kho, còn thiếu, ảnh phiếu giao, chuông
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, người lập đơn mua | Thông báo điện thoại, chuông trong app, Đơn mua hàng (/don-mua-hang) | Bấm vào thông báo |
+
+Kho ghi sổ phiếu nhập xong thì app báo ngay cho người lập đơn mua. Kho không cần nhắn tay vào nhóm; nhóm chỉ còn dùng khi hàng thiếu, sai hoặc chưa có phiếu.
+
+**Các bước**
+1. Đọc tiêu đề: Nhận đủ, Thiếu mấy món, hoặc Hàng có vấn đề, kèm tên nhà cung cấp.
+2. Bấm thông báo, đơn mua mở ra. Xem mục Các đợt đã nhận hàng, chạm ảnh phiếu giao để xem to.
+3. Còn thiếu thì gọi nhà cung cấp hẹn giao nốt.
+
+**Lưu ý**
+- Thông báo chỉ nằm trong app, không vào nhóm Zalo. Điện thoại không rung thì bật thông báo của app; tin vẫn nằm ở chuông.
+- Người lập đơn tự ghi sổ phiếu nhập thì app không báo lại.
+- Người lập đơn đã nghỉ việc thì tin nằm ở chuông của Thu mua.
+- Hàng bộ phận nhận thẳng mà chưa có đơn mua, chưa có phiếu nhập thì app chưa biết để báo.
 
 ## Duyệt phần nhà cung cấp giao dư
 Từ khoá: giao dư, giao thừa, phần dư, đơn bổ sung, duyệt hàng dư, nhập kho phần dư, trả nhà cung cấp, vượt số đặt, over delivery
@@ -1191,23 +1233,21 @@ Từ v839 (Thu mua báo 16/12/2026). Thẻ ghi tên nhà cung cấp và số ho�
 - Hai người cùng bấm thì người sau thấy "Thư này đã có người xử lý trước", không ghi đè.
 - Thư đã đóng vẫn xem được ở Desk Hoá đơn trong thư, ô Ghi chú ghi ai đóng, lúc nào, vì sao.
 
-## Tin nhắc hàng về chưa có hoá đơn chỉ tính phiếu từ 01/11/2026
-Từ khoá: phiếu nhập chưa có hoá đơn, hàng về chưa hoá đơn, tin nhắc 08:25, nhóm Đặt hàng Nhận hàng
+## Hàng về chưa có hoá đơn: xem ở đâu
+Từ khoá: phiếu nhập chưa có hoá đơn, hàng về chưa hoá đơn, tin nhắc 08:25, nhóm Đặt hàng Nhận hàng, thiếu hoá đơn, báo nhầm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua, Kế toán | Tin Zalo "VIỆC CẦN LÀM: … phiếu nhập từ 01/11 quá 3 ngày chưa có hoá đơn"; màn Nhập kho | Mở (trong tin) |
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | Ô tìm nhà cung cấp |
 
-Từ v688 (giám đốc chốt 23/11/2026).
+Từ v1356, tin Zalo 08:25 "phiếu nhập quá 3 ngày chưa có hoá đơn" đã tắt hẳn. Hoá đơn về thì hệ thống tự nối với phiếu nhập, tờ chưa chắc thì tích sẵn phiếu để người xem.
 
-**Trước đây:** tin 08:25 liệt kê mọi phiếu nhập quá 3 ngày chưa có hoá đơn, kể cả phiếu từ tháng 8, tháng 9, nên tin rất dài.
-**Từ nay:**
-- Tin chỉ tính phiếu nhập có ngày nhập từ 01/11/2026 trở đi. Phiếu cũ hơn không còn trong tin; phiếu vẫn giữ nguyên, không bị sửa hay xoá.
-- Bấm Mở trong tin vẫn vào màn Nhập kho như cũ; màn này không lọc theo ngày 01/11.
+**Trước khi đòi nhà cung cấp hoá đơn, kiểm đủ ba chỗ**
+1. Hoá đơn đang còn nháp: vào Đối chiếu mua, tìm tên nhà cung cấp, xem cả nhóm [[Chờ ghi sổ]].
+2. Hoá đơn đã ghi sổ mà chưa nối phiếu nhập: xem danh sách Hoá đơn mua của nhà cung cấp quanh ngày nhập.
+3. Hoá đơn rẻ hơn giá nhập: phiếu đã đủ số lượng thì là đủ hoá đơn, dù tiền chưa bằng.
 
-**Bạn cần làm**
-1. Mỗi sáng đọc tin, nhận hoá đơn của từng phiếu trong danh sách.
-2. Phiếu cũ trước 01/11 còn treo thì Kế toán tự rà trên danh sách Phiếu nhập kho (bỏ lọc ngày), máy không nhắc nữa.
+Cả ba chỗ đều không có thì mới đòi hoá đơn.
 
 ## Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
 Từ khoá: vagabond atelier, tạo app, app cá nhân, so giá nhà cung cấp, so giá ncc, báo giá, theo dõi giá, giá tới kho

@@ -244,7 +244,14 @@ class _MayChu(object):
 			return [(r["name"],) for r in self._bang_xem("dn", khoa) if r["against_sales_order"] == a[0] and r["docstatus"] == 1]
 		if "`tabPayment Entry`" in q:
 			ds = self._pe(khoa)
-			ds = [p for p in ds if int(p["docstatus"]) < 2]
+			# v1331 huỷ mềm: làm đúng điều kiện có trong câu, như cơ sở dữ liệu thật.
+			ql = " ".join(q.lower().split())
+			if "docstatus = 2" not in ql:
+				ds = [p for p in ds if int(p["docstatus"]) < 2]
+			if "vgb_huy = 1" in ql:
+				ds = [p for p in ds if int(p["docstatus"]) == 2 or (int(p.get("vgb_huy") or 0) == 1 and int(p["docstatus"]) == 0)]
+			elif "vgb_huy, 0) = 0" in ql:
+				ds = [p for p in ds if not int(p.get("vgb_huy") or 0)]
 			if isinstance(a, dict) and "ds" in a:
 				ds = [p for p in ds if p.get("vgb_gd_tkr") in a["ds"]]
 			if isinstance(a, dict) and "so" in a:
@@ -259,7 +266,8 @@ class _MayChu(object):
 		if dt == "Payment Entry":
 			f = filters or {}
 			return [_fr._dict(p) for p in self._pe(False)
-				if p.get("vgb_phieu_dat") == f.get("vgb_phieu_dat") and int(p["docstatus"]) < 2]
+				if p.get("vgb_phieu_dat") == f.get("vgb_phieu_dat") and int(p["docstatus"]) < 2
+				and ("vgb_huy" not in f or int(p.get("vgb_huy") or 0) == f["vgb_huy"])]
 		if dt == "Sales Order Item":
 			ten = (filters or {}).get("parent")
 			return [_fr._dict(d) for r in self._so_moi(False) if r["name"] == ten for d in r.get("items", [])]
@@ -405,8 +413,11 @@ def _vao(may, them=()):
 
 	def chu_anh_chup(ds, **k):
 		# chu_cua_giao_dich thật đọc bằng frappe.get_all: đọc thường, ảnh chụp.
+		# Bộ lọc lấy từ chính khai báo của luồng (v1331: nháp huỷ mềm nhả dòng sao kê).
+		bo_huy = dss._SO[tkr.LOAI]["loc_chiem"].get("vgb_huy") == 0
 		return {p["vgb_gd_tkr"]: "phiếu thu " + p["name"] for p in may._pe(False)
-			if p.get("vgb_gd_tkr") in ds and int(p["docstatus"]) < 2}
+			if p.get("vgb_gd_tkr") in ds and int(p["docstatus"]) < 2 and not (bo_huy and int(p.get("vgb_huy") or 0))
+			and p["name"] != k.get("bo_qua_phieu")}
 	diem = [{"ma": "SALES", "quay": "", "bat": 1, "ten": "Sales Online"}, {"ma": "TCV", "quay": "TCV", "bat": 1, "ten": "TCV"}]
 	ps = [mock.patch.object(_fr.db, "sql", may.sql), mock.patch.object(_fr, "get_all", may.get_all),
 		mock.patch.object(_fr.db, "get_value", may.get_value), mock.patch.object(_fr, "get_doc", may.get_doc),
@@ -1460,7 +1471,8 @@ def _v7_logo_khach():
 			"tra_truoc": 0, "con_lai": 0, "phieu": [], "ma": t}),
 		mock.patch.object(bs, "_hom_nay", lambda: "2026-11-05"), mock.patch.object(bs, "_cong_ty", lambda: "Vagabond"),
 		mock.patch.object(bs, "_la_ke_toan", lambda: 0), mock.patch.object(bs, "_dong_gia", lambda k: []),
-		mock.patch("vagabond.xuat_kho._kho_that", lambda ct: []),
+		mock.patch("vagabond.xuat_kho._kho_that", lambda ct: []), mock.patch.object(bs, "_dung_ten", lambda k: {}),
+		mock.patch("vagabond.cong_ty_khach.cua", lambda k: []),
 		mock.patch.object(_fr.db, "get_value", lambda dt, ten, f=None, **k: _fr._dict(name=ten, customer_name="Lá Me",
 			image="/files/la-me.png") if dt == "Customer" else None),
 		mock.patch.object(bs, "gia_cua_khach", lambda k, n=None: {}), mock.patch.object(bs, "_lich_su_gia", lambda k: []),

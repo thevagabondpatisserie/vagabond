@@ -67,23 +67,22 @@ NHAN_MAC_DINH = {
 }
 # du-lieu.js cakesGoc(): danh mục nền của trang (thứ tự thẻ, tên hiện, nhãn theo mùa). Tên,
 # giá, ảnh thật do máy chủ làm tươi qua tron_mon; ca thu_in_san_715 so danh sách này với tệp JS.
-_CDN = "https://content.pancake.vn/"
 BANH_GOC = (
-	{"k": "CANDLE", "img": _CDN + "2-2606/2026/6/30/139b1df386ce67703afce4788cf08cdef7a420be.png",
+	{"k": "CANDLE", "img": "",
 		"sizes": ((12, 650000, "BAWC00139"), (16, 880000, "BAWC00140"), (18, 1100000, "BAWC00141"))},
-	{"k": "Phi Tử Tiếu", "img": _CDN + "2-2606/2026/6/15/91be1cf434f8adadd8782baab5422eee03463a84.png",
+	{"k": "Phi Tử Tiếu", "img": "",
 		"sizes": ((12, 660000, "BAWC00135"), (16, 880000, "BAWC00136"), (18, 1060000, "BAWC00137"), (20, 1300000, "BAWC00138"))},
 	{"k": "Roman de la Rose", "img": "", "seasonal": "Bánh theo mùa",
 		"sizes": ((12, 660000, "BAWC00066"), (16, 880000, "BAWC00067"), (18, 1060000, "BAWC00068"))},
-	{"k": "Kankin", "img": _CDN + "2-2604/2026/4/16/17b4c63d0601ba527e237131c0860ad0f167cb8b.jpg",
+	{"k": "Kankin", "img": "",
 		"sizes": ((12, 680000, "BAWC00122"), (16, 910000, "BAWC00123"), (18, 1090000, "BAWC00124"))},
-	{"k": "BOHOL Cheesecake", "img": _CDN + "2-2604/2026/4/8/85760695886bee709e8e23064b23c69891918140.jpg",
+	{"k": "BOHOL Cheesecake", "img": "",
 		"sizes": ((12, 600000, "BAWC00125"), (16, 750000, "BAWC00126"), (18, 1060000, "BAWC00120"))},
-	{"k": "MEKONG Cheesecake", "img": _CDN + "2-2604/2026/4/14/9a782d9a301b7f2be3bfd2891f699943f786ffdf.png",
+	{"k": "MEKONG Cheesecake", "img": "",
 		"sizes": ((12, 600000, "BAWC00117"), (16, 750000, "BAWC00118"), (18, 1060000, "BAWC00119"))},
-	{"k": "VERGER Cheesecake", "img": _CDN + "2-2605/2026/5/8/23464664f9a9f707557968343d22124a6f43a076.jpg",
+	{"k": "VERGER Cheesecake", "img": "",
 		"sizes": ((12, 600000, "BAWC00127"), (16, 750000, "BAWC00128"), (18, 1060000, "BAWC00129"))},
-	{"k": "Meraki", "img": _CDN + "2-2604/2026/4/29/ef3303b65f4a7a68064cf6590eb223ad51a93be6.png",
+	{"k": "Meraki", "img": "",
 		"sizes": ((16, 740000, "BAWC00131"), (18, 1060000, "BAWC00132"))},
 )
 # noi-dung.js LOAI_RIENG, LOAI_AN_O_BANH, GAP_TU.
@@ -485,6 +484,37 @@ def html_the_vi(vi, t):
 		e(t("mv_vi_banh", "Vị bánh")), e(t("mv_vi_trong_hop", "trong hộp")),
 		"".join('<div class="vi-the"><div class="vi-chu"><h3>%s</h3>%s%s</div><img src="%s" alt="%s" loading="lazy"></div>' % (
 			e(x["ten"]), "<b>%s</b>" % e(x["luong"]) if x.get("luong") else "", "<p>%s</p>" % e(x["mo_ta"]) if x.get("mo_ta") else "", e(x["anh"]), e(x["ten"])) for x in vi))
+
+
+def khoi_trang_mon(m, nhan, bay=None):
+	"""THUẦN (01/01/2027): các khối của trang /mon/<bánh> vẽ từ nội dung thẻ Bánh và Mùa vụ (google_merchant.noi_dung_trang),
+	cùng câu chữ với html_mua_chi_tiet. Bánh không có phần nào thì khối đó rỗng, trang như cũ."""
+	w = m.get("web") or {}
+	t = _chu({"nhan": nhan})
+	bay = bay or datetime.datetime.now()
+	anhs = w.get("anhs") or []
+	ten = e(m["ten"])
+	ra = {"dai_anh": dai_anh(anhs, "mon-thumbs", t), "cac_anh": [e(u) for u in anhs],
+		"khoi_lich": "", "khoi_vi": "", "mo_ta": e(w.get("mo_ta") or m["mo_ta"])}
+	ra["nhan_anh"] = [e(t("anh_thu_tu", "Ảnh {so}", {"so": i + 1})) + ": " + ten for i in range(len(ra["cac_anh"]))]
+	dong = []
+	luat = chu_luat_loai(w, w.get("loai"), t)
+	if luat:
+		dong.append("%s %s." % (e(t("mv_luat_tieu", "Lịch nhận bánh:")), e(luat)))
+	# Hạn nhận đặt là của cả mùa: bánh loại Khác không có lịch nhận riêng vẫn phải hiện (Codex #1418).
+	han = han_mua(w, bay, t)
+	if han:
+		dong.append(e(han) + ".")
+	if w.get("hop"):
+		dong.append(e(cau_hop(w["hop"], t)))
+	if dong:
+		ra["khoi_lich"] = '<ul class="mon-lich">%s</ul>' % "".join("<li>%s</li>" % x for x in dong)
+	vi = [html_the_vi(w["vi"], t)] if w.get("vi") else []
+	for o, khoa, tieu in (("di_ung", "ct675_di_ung", "Thành phần dễ gây dị ứng"), ("bao_quan", "ct675_bao_quan", "Bảo quản và sử dụng")):
+		if w.get(o):
+			vi.append('<div class="mon-tt-them"><h2 class="h-sec">%s</h2><p>%s</p></div>' % (e(t(khoa, tieu)), e(w[o])))
+	ra["khoi_vi"] = "".join(vi)
+	return ra
 
 
 def html_mua_chi_tiet(d, nd, khoa, bay=None, duong_mon=""):

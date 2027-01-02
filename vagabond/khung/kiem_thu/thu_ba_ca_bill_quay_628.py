@@ -179,6 +179,7 @@ def _the_gioi(vai, hd, hoan=(), bay_gio="2026-11-02 12:00:00", gd_cua_bill=None)
 	g = {
 		"frappe": fr, "re": re,
 		"tai_khoan": types.SimpleNamespace(CN_DIEM="@diem:", tk_cho=lambda n, diem: {"rieng": 1}),
+		"cua_tinh_tien": types.SimpleNamespace(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q),
 		"_kiem_quyen_ban": lambda: None,
 		"_diem_cua_bill": lambda s: s.get("vgb_quay") or "SALES",
 		"RE_MA_NGAN_HANG": re.compile(r"[A-Z0-9]{6,40}"),

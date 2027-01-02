@@ -221,7 +221,9 @@ def _cap_nhat_mot(ma, d, bang_hang):
 		hien = cu.get(k)
 		if hien in (None, "", 0) or (isinstance(hien, str) and not hien.strip()):
 			dat[k] = v
-	if not cu.get("vgb_hang"):
+	from vagabond.gia_si_don import khach_si
+
+	if not cu.get("vgb_hang") and not khach_si(ma):
 		h = _hang_theo_tien(bang_hang, flt(dat.get("vgb_chi_tieu_cu") or cu.get("vgb_chi_tieu_cu")))
 		if h:
 			dat["vgb_hang"] = h
@@ -637,7 +639,7 @@ def gan_lai_khach_cu(tu_ngay=None, gioi_han=0, cong_diem=1, chay_thu=1):
 						kq["vi_du"].append({"don": r["name"], "sdt": so, "khach": "(sẽ tạo mới)"})
 					continue
 				ten = ""
-				m = re.match(r"^Pancake #\S+\s*-\s*(.*?)(?:\s*-\s*[\d+][\d\s.]*)?$", str(r.get("remarks") or ""))
+				m = re.match(r"^(?:Pancake|Đơn) #\S+\s*-\s*(.*?)(?:\s*-\s*[\d+][\d\s.]*)?$", str(r.get("remarks") or ""))
 				if m:
 					ten = m.group(1).strip()
 				ma = _tao_mot({"sdt": so, "ten": ten, "da_tieu": 0}, bang_hang)

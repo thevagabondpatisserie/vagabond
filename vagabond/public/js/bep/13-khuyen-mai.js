@@ -71,7 +71,7 @@ async function posQuaVi() {
     if (r && r.ma) {
       /* Món quà vào giỏ như một dòng riêng của đơn, tính giá bán rồi trừ đúng bằng đó: bếp và kho thấy món như mọi món khác. */
       d.maVc = r.ma; d.quaVi.ma = r.ma; d.quaVi.them = r.mon || []; d.kmKq = null;
-      posThemMonTang(d.quaVi.them);
+      posThemMonTang(d.quaVi.them, 1);
       toast('Khách dùng quà trong ví: ' + r.ten, 3500);
     } else if (r && r.het && !d.quaVi.bao) { d.quaVi.bao = 1; toast('Quà trong ví của khách đang hết hàng: ' + r.ten + '. Quà vẫn giữ cho lần sau.', 4500); }
   } catch (e) { /* Không hỏi được thì bán như thường, thu ngân vẫn gõ mã được. */ }
@@ -82,11 +82,11 @@ function posBoQuaVi() {
   posDon.quaVi = null;
   if (!q || !q.ma) return;
   if (posDon.maVc === q.ma) posDon.maVc = '';
-  (q.them || []).forEach(function (t) {
-    var i = posDon.mon.map(function (m) { return m.item_code; }).lastIndexOf(t.item_code);
-    if (i < 0) return;
-    posDon.mon[i].qty -= t.qty;
-    if (posDon.mon[i].qty <= 0) posDon.mon.splice(i, 1);
+  /* v1289 (Codex PR #1339): quà nằm dòng riêng có dấu `qua`, chỉ rút đúng phần quà CÒN trên các dòng đó.
+     Thu ngân đã xoá hay bớt dòng quà thì thôi, không trừ sang món khách mua cùng mã. */
+  posDon.mon = posDon.mon.filter(function (m) {
+    m.qty -= Math.min(m.qua || 0, m.qty); m.qua = 0;
+    return m.qty > 0;
   });
   posDon.kmKq = null;
 }
@@ -150,15 +150,15 @@ function posGiaTang(t) {
   var g = posQuay && posQuay.gia_rieng;
   return (g && Object.prototype.hasOwnProperty.call(g, t.item_code)) ? (+g[t.item_code] || t.rate) : t.rate;
 }
-function posThemMonTang(ds) {
+/* quaVi: món quà trong ví luôn là dòng riêng có dấu `qua`, không cộng vào dòng khách mua. */
+function posThemMonTang(ds, quaVi) {
   (ds || []).forEach(function (t) {
-    var i = -1;
-    posDon.mon.forEach(function (m, k) { if (m.item_code === t.item_code) i = k; });
+    var i = quaVi ? -1 : posDongCong(posDon.mon, t.item_code);
     if (i >= 0) { posDon.mon[i].qty += t.qty; return; }
     /* Món tặng tính theo giá quầy đang bán (giá điểm, không có thì giá chung)
        như mọi món khác, vì máy chủ đối chiếu đúng hai giá đó (v631). */
     var x = (typeof dsItemsCache !== 'undefined' && dsItemsCache || []).filter(function (y) { return y.name === t.item_code; })[0] || {};
-    posDon.mon.push({ item_code: t.item_code, ten: x.item_name || t.ten || t.item_code, qty: t.qty, rate: posGiaTang(t), anh: x.image || '', nhom: '', tc: [], gc: '' });
+    posDon.mon.push({ item_code: t.item_code, ten: x.item_name || t.ten || t.item_code, qty: t.qty, rate: posGiaTang(t), anh: x.image || '', nhom: '', tc: [], gc: '', qua: quaVi ? t.qty : 0 });
   });
 }
 function posNoiKm() {
@@ -432,6 +432,7 @@ function posNoiTimKhach() {
   function neo(el) {
     var r = o.getBoundingClientRect();
     var duoi = window.innerHeight - r.bottom;
+    el.style.boxSizing = 'border-box';
     el.style.position = 'fixed';
     el.style.left = r.left + 'px';
     el.style.width = r.width + 'px';
@@ -881,7 +882,7 @@ async function kmSheetDenBu() {
       box.innerHTML = html; return;
     }
     html += nhan('ĐƠN GẶP SỰ CỐ') +
-      '<div style="display:flex;gap:8px"><input id="kmDbQ" data-otim="1" data-tim-enter="1" class="tin" placeholder="Mã hoá đơn hoặc mã đơn Pancake" value="' + h(q) + '" style="flex:1;min-width:0;margin:0;box-sizing:border-box">' +
+      '<div style="display:flex;gap:8px"><input id="kmDbQ" data-otim="1" data-tim-enter="1" class="tin" placeholder="Mã hoá đơn hoặc mã đơn" value="' + h(q) + '" style="flex:1;min-width:0;margin:0;box-sizing:border-box">' +
       '<button type="button" class="btn gh" id="kmDbTim" style="margin:0;flex:none;width:auto;min-height:44px;padding:0 14px">Tìm đơn</button></div>';
     if (dl && !+dl.ok && dl.ly_do) html += '<div style="font-size:13px;color:#b42318;margin-top:6px">' + h(dl.ly_do) + '</div>';
     if (dl && +dl.ok) {
@@ -1711,7 +1712,8 @@ function kmChonAnhWeb(xong, tuy) {
     busy(true);
     try {
       var fd = new FormData();
-      fd.append('file', f, f.name);
+      /* tuy.ten: ảnh nội bộ mang tên ngẫu nhiên, người ngoài không đoán được đường dẫn. */
+      fd.append('file', f, tuy.ten ? tuy.ten + '-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join('') + '.' + ({ 'image/png': 'png', 'image/webp': 'webp' }[f.type] || 'jpg') : f.name);
       /* Anh uu dai la tai nguyen cong khai cua trang khach. */
       fd.append('is_private', '0');
       fd.append('folder', 'Home');
@@ -1779,14 +1781,15 @@ async function kmChonMon(onPick, onDong, laTang) {
   if (!ds) {
     busy(true);
     try {
-      ds = await getList('Item', {
-        filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định'].concat(laTang ? [] : ['Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm'])] },
+      if (!laTang) { await posTaiMon(); ds = dsItemsCache; }
+      else ds = await getList('Item', {
+        filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định']] },
         fields: ['name', 'item_name', 'image', 'standard_rate', 'item_group'],
         limit_page_length: 0, order_by: 'item_name'
       });
     } catch (e) { busy(false); return toast('Không tải được danh mục món'); }
     busy(false);
-    if (laTang) kmDsQua = ds; else dsItemsCache = ds;
+    if (laTang) kmDsQua = ds;
   }
   posSheetMon(ds.map(function (x) {
     return {
@@ -1898,8 +1901,8 @@ async function kmSheetCombo(ma) {
       '<div style="background:#f0fdfa;border:1.5px solid #7fe5f6;border-radius:9px;padding:11px 13px;margin-bottom:12px;font-size:12px;color:#0b7c93;line-height:1.6">' +
       'Khi tính tiền, cashier bấm combo thì máy <b>rã ra thành từng món thành phần</b> rồi đặt một dòng giảm giá bên dưới. Bill in từng món thật, kèm mã và tên combo.</div>' +
       kmO('TÊN COMBO', 'cbTen', s.ten, 'Ví dụ: Combo sáng cà phê + bánh mì') +
-      '<button class="btn out" id="cbMaHang" style="width:100%;margin:8px 0">Mã hàng combo: ' + h(s.ma_hang || 'Chọn mã KMCB') + '</button>' +
-      (s.bat && !s.ma_hang ? '<div role="status" style="font-size:13px;color:#92400e;background:#fffbeb;padding:10px;border-radius:8px">Combo đang bật nhưng chưa gắn mã hàng KMCB. Chọn mã hàng để thu ngân tìm hoặc quét mã combo tại quầy.</div>' : '');
+      '<button class="btn out" id="cbMaHang" style="width:100%;margin:8px 0">Mã hàng combo: ' + h(s.ma_hang || (s.cap_ma ? 'cấp mã mới khi lưu' : 'Chọn mã KMCB')) + '</button>' +
+      (s.bat && !s.ma_hang && !s.cap_ma ? '<div role="status" style="font-size:13px;color:#92400e;background:#fffbeb;padding:10px;border-radius:8px">Combo đang bật nhưng chưa gắn mã hàng KMCB. Chọn mã hàng để thu ngân tìm hoặc quét mã combo tại quầy.</div>' : '');
 
     /* ----- Mon co san: luon vao bill ----- */
     var monBB = [];
@@ -2007,9 +2010,9 @@ async function kmSheetCombo(ma) {
       thu();
       try {
         var maHang = await getList('Item', {filters: {name: ['like', 'KMCB%'], disabled: 0}, fields: ['name', 'item_name'], limit_page_length: 0});
-        sheet('Mã hàng combo', [{value: '', label: 'Không nối mã hàng'}].concat(maHang.map(function (x) {
+        sheet('Mã hàng combo', [{value: '', label: 'Không nối mã hàng'}].concat((s.nhom || []).length ? [] : [{value: 'CAP_MOI', label: 'Cấp mã mới khi lưu', phu: 'Để bán trên web, trang quét QR và quét mã ở quầy'}]).concat(maHang.map(function (x) {
           return {value: x.name, label: x.name + ' - ' + x.item_name};
-        })), s.ma_hang || '', function (v) { s.ma_hang = v; ve(); }, true);
+        })), s.ma_hang || '', function (it) { s.cap_ma = it.value === 'CAP_MOI' ? 1 : 0; s.ma_hang = s.cap_ma ? '' : it.value; ve(); }, true);
       } catch (e) { toast(e.message || 'Chưa tải được mã hàng combo.'); }
     };
   }

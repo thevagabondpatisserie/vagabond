@@ -38,8 +38,10 @@ def _chay(b, goc, ma):
 	chu, sales, bep, ngoai = _nguoi("chu1251", ["Giám đốc"]), _nguoi("sales1251", ["Sales User"]), _nguoi("bep1251", ["Bếp phó", "Stock User"]), _nguoi("ngoai1251", ["Employee"])
 	trang, nhom = "pzl_7%d" % bay, "pzl_g_%d_1" % bay
 	chat = {"id": nhom, "type": "INBOX", "updated_at": "2026-01-01T00:00:00", "customers": [], "from": {"id": "pzl_g_%d1" % bay, "name": "Nhóm Bếp Giả", "is_group": True}}
+	# Nhóm mới chọn chỉ đọc ảnh từ đầu ngày, nên tin của ca không được rơi sang hôm trước khi chạy ngay sau 0:00.
+	luc_tin = time.time() - min(600, (now_datetime() - now_datetime().replace(hour=0, minute=0, second=0, microsecond=0)).total_seconds() / 2)
 	tin = {"id": "t%d" % bay, "type": "INBOX", "original_message": "chữ riêng giả", "from": {"id": "pzl_u_1", "name": "Người Giả"},
-		"inserted_at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - 600)), "attachments": [{"type": "photo", "url": "https://anh.example.test/1.jpg"}]}
+		"inserted_at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(luc_tin)), "attachments": [{"type": "photo", "url": "https://anh.example.test/1.jpg"}]}
 	goi = lambda pt, duong, tok, params=None, than=None, phien="v1", tep=None: {"conversations": [chat]} if duong.endswith("/conversations") else {"messages": [tin]}  # noqa: E731
 	tep = io.BytesIO()
 	Image.effect_noise((300, 200), bay % 90 + 5).convert("RGB").save(tep, "JPEG")
@@ -88,6 +90,39 @@ def _chay(b, goc, ma):
 		frappe.db.set_value(Q.DT, moi[0], "luc", add_to_date(now_datetime(), days=-15), update_modified=False)
 		Q._don_cu(moi)
 	la("quá 14 ngày: hết tờ, hết ảnh", (frappe.db.exists(Q.DT, moi[0]), frappe.db.count("File", {"attached_to_name": moi[0]})), (None, 0))
+
+
+@ca("v1355 thật: mở tệp PDF quét nhiều trang bằng PyMuPDF: đủ trang, đúng khúc, trang giống nhau ra cùng ảnh, khoá mật khẩu hay quá nhiều trang thì báo lỗi")
+def _():
+	import pymupdf
+	from PIL import Image
+
+	def pdf(n, **k):
+		with pymupdf.open() as tl:
+			for i in range(n):
+				tl.new_page(width=595, height=842).insert_text((50, 80), "To gia %d" % min(i, 7))
+			return tl.tobytes(**k)
+	b = pdf(9)
+	n, dau, _h = Q._trang_pdf(b, 0)
+	_n, sau, _h = Q._trang_pdf(b, 6)
+	la("số trang, hai khúc", (n, len(dau), len(sau)), (9, 6, 3))
+	la("cạnh dài 2200, đọc lại được", max(Image.open(io.BytesIO(Q._nho_lai(dau[0])[0])).size), 2200)
+	la("trang 8 và 9 giống hệt, trang 7 khác", (sau[1] == sau[2], sau[0] == sau[1]), (True, False))
+	la("không phải PDF", Q._trang_pdf(b"khong phai", 0), (0, [], 0))
+	with pymupdf.open(stream=pdf(3), filetype="pdf") as tl:
+		cay = tl.xref_get_key(tl.pdf_catalog(), "Pages")[1].split()[0]
+		con = tl.xref_get_key(int(cay), "Kids")[1].strip("[]").split("R")
+		tl.xref_set_key(int(cay), "Kids", "[null %sR %sR]" % (con[1], con[2]))
+		hu = tl.tobytes()
+	n, ra, hong = Q._trang_pdf(hu, 0)
+	la("trang đầu hỏng: hai trang sau vẫn mở được", (n, len(ra), hong), (3, 2, 1))
+	for ten, x in (("mật khẩu", pdf(1, encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="chu-gia", user_pw="mo-gia")), ("quá", pdf(Q.TRANG_TEP + 1))):
+		try:
+			Q._trang_pdf(x, 0)
+			loi = ""
+		except ValueError as e:
+			loi = str(e)
+		dung("báo lỗi %s" % ten, ten in loi)
 
 
 def _xem_ghi(ma, ngay, moi, tep_ds, sales, bep, ngoai):

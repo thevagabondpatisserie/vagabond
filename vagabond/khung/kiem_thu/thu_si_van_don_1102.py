@@ -88,7 +88,7 @@ def _vd(ten, tt, nhan):
 		dia_chi="12 Đường Thử", sdt="0900000110")}
 
 
-@ca("v1102 màn Đơn hàng ghép vận đơn vào đúng đơn sỉ, không ra hai dòng; giao rồi chưa xuất hoá đơn thì vào Cần xử lý; xuất hoá đơn trước khi tới quán thì vẫn theo người giao")
+@ca("v1102 màn Đơn hàng Madeleine ghép vận đơn vào đúng đơn sỉ, không ra hai dòng; giao rồi chưa xuất hoá đơn thì vào Cần xử lý; xuất hoá đơn trước khi tới quán thì vẫn theo người giao")
 def _gop():
 	def mot(don, *vd):
 		ra = t.gop_si([don], list(vd))

@@ -20,7 +20,7 @@ NƠI LƯU GIÁ RIÊNG (vì sao không để chung bảng giá bán mặc định
 ==============================================================
 Item Price có ô `customer`, lõi ERPNext lọc đúng theo khách. Nhưng ba chỗ cũ
 của app đọc bảng giá bán mặc định mà KHÔNG lọc khách: chon_mon._gia_ban (giá
-hiện trên web), pancake_sp._gia_niem_yet (giá đẩy sang Pancake), doi_soat
+hiện trên web), doi_soat
 (ghi đè giá theo mã). Để giá riêng chung bảng đó là giá sỉ của một quán có
 thể thành giá công khai trên web hay trên Pancake. Nên giá riêng nằm ở MỘT
 bảng giá bán RIÊNG "Giá sỉ theo khách" (BANG_GIA), mỗi dòng mang `customer`.
@@ -104,8 +104,8 @@ NHU_CAU_SALES = "Sales thêm"
 # Duyệt khách, bật công nợ, khai giá: Sales (anh Việt 06/10: "Sales giữ quyền
 # sửa bảng giá, khách hàng") và giám đốc.
 QUYEN_SALES_SI = ("Sales User", "Sales Manager", "System Manager", "Giám đốc")
-# Giao hàng, kiểm tiền về: như màn Đơn đặt trước, thêm kho (đường xuất bán sỉ
-# xuat_ban.QUYEN_BAN cho kho lập phiếu giao).
+# Giao hàng, kiểm tiền về: như màn Đơn đặt trước, thêm kho
+# (kho lập phiếu giao).
 QUYEN_GIAO_SI = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng",
 	"Accounts User", "Accounts Manager", "Giám đốc", "Stock User", "Stock Manager")
 # Bếp xem danh sách theo ngày giao để lên kế hoạch, KHÔNG thấy tiền.
@@ -1951,6 +1951,10 @@ def bang_gia(khach):
 		for g in goi_y if g["ma"] in ten][:60]
 	bac = gia_si.bac_cua_khach(khach)
 	kh["nguoi"] = nguoi_dat_cua(khach, kh.get("vgb_si_sdt") or "")
+	# v1287: hoá đơn sỉ của quán đứng tên ai, và các công ty của khách để chọn (cùng sổ với Madeleine).
+	from vagabond import cong_ty_khach
+	kh["xhd"] = _dung_ten(khach)
+	kh["cong_ty"] = cong_ty_khach.cua(khach)
 	moi = gia_si.bang_quan_moi()
 	return {"khach": kh, "gia": [dict(v, ma=k) for k, v in sorted(gia.items(), key=lambda x: x[1]["ten"])],
 		"goi_y": goi_y, "bac": bac or "", "bang_moi": moi or "", "ds_bang": gia_si.ds_bang_chon(),
@@ -2219,12 +2223,26 @@ def xem_don(name):
 	from vagabond import xuat_kho
 
 	t["kho"] = [{"ma": k.name, "ten": k.warehouse_name or k.name} for k in xuat_kho._kho_that(_cong_ty())]
+	if not t.get("hoa_don"):
+		# Sheet Giao hàng: món nào trừ ở kho nào, hoá đơn đứng tên ai, để thấy trước khi bấm.
+		t["kho_mon"] = _dem_kho_mon(name, t["kho"])
+		t["xhd"] = _dung_ten(t["ma_khach"])
 	t["la_ke_toan"] = 1 if _la_ke_toan() else 0
 	t["cho_hang"] = _con_cho_hang(t["hoa_don"]) if t.get("hoa_don") else []
 	t["loi_giao"] = (loi_giao_lich(t.get("lich")) or loi_giao(t["tra_truoc"], t["con_lai"], t["phieu"])) \
 		if t["trang_thai"] in ("cho_tt", "cho_giao") else ""
 	t["xep_duoc"] = 1 if (t["trang_thai"] in ("cho_tt", "cho_giao") and set(QUYEN_SALES_SI) & _vai()) else 0
 	return t
+
+
+def _dem_kho_mon(name, ds_kho):
+	"""[{ten, so}] số món lấy ở từng kho khi để mỗi món theo kho của nó; rỗng là phải chọn kho."""
+	ten = {k["ma"]: k["ten"] for k in ds_kho}
+	_chinh, mon = xep_kho(_kho_mon(name, _cong_ty(), set(ten)))
+	dem = {}
+	for k in mon.values():
+		dem[k] = dem.get(k, 0) + 1
+	return [{"ten": ten[k], "so": so} for k, so in sorted(dem.items(), key=lambda x: (-x[1], x[0])) if k]
 
 
 def _khoa_don(name):
@@ -2258,13 +2276,18 @@ def ghi_so_phieu(name, phieu, anh=None):
 
 
 def _nguoi_mua(khach):
-	"""Bốn ô người mua của hoá đơn: theo MST của khách sỉ; chưa có MST thì
-	"Bán cho người tiêu dùng" như hoá đơn ngày giao của đơn đặt trước."""
+	"""Bốn ô người mua của hoá đơn. v1287: công ty khai ở sổ Công ty xuất hoá đơn của khách (cong_ty_khach) thắng, để
+	tên quán giữ tên quen; chưa khai thì theo MST trên hồ sơ khách; không có MST thì "Bán cho người tiêu dùng"."""
+	from vagabond import cong_ty_khach, hoa_don_vat
 	from vagabond.ban_hang import XHD_MAC_DINH
 
 	c = frappe.db.get_value("Customer", khach, ["customer_name", "tax_id", "customer_primary_address",
 		"customer_primary_contact"], as_dict=True) or {}
 	mst = str(c.get("tax_id") or "").strip()
+	cty = cong_ty_khach.xuat_cho(cong_ty_khach.cua_so(khach), bool(mst))
+	if cty:
+		return {"vgb_xhd_ten": cty.get("ten_cty"), "vgb_xhd_mst": hoa_don_vat.chuan_mst(cty.get("mst")) or "",
+			"vgb_xhd_dia_chi": cty.get("dia_chi") or "", "vgb_xhd_email": cty.get("email") or ""}
 	if not mst:
 		return {"vgb_xhd_ten": XHD_MAC_DINH, "vgb_xhd_mst": "", "vgb_xhd_dia_chi": "", "vgb_xhd_email": ""}
 	dia_chi, email = "", ""
@@ -2278,7 +2301,55 @@ def _nguoi_mua(khach):
 		"vgb_xhd_email": email}
 
 
-def _lap_phieu_giao(name, kho, hn, nguoi_nhan, t, goc):
+def _dung_ten(khach):
+	"""Người mua sẽ in trên hoá đơn sỉ của quán, cho màn hình. le: quán chưa khai, hoá đơn ra "Bán cho người tiêu dùng"."""
+	from vagabond.ban_hang import XHD_MAC_DINH
+
+	m = _nguoi_mua(khach)
+	return {"ten_cty": m["vgb_xhd_ten"], "mst": m["vgb_xhd_mst"], "dia_chi": m["vgb_xhd_dia_chi"], "email": m["vgb_xhd_email"],
+		"le": 1 if m["vgb_xhd_ten"] == XHD_MAC_DINH else 0}
+
+
+def xep_kho(dong, chon=""):
+	"""(kho chính, {mã: kho}) của một đơn sỉ. THUẦN.
+
+	dong: [(mã, kho của món hoặc rỗng)] đúng thứ tự phiếu đặt. chon: người bán chọn hẳn một kho thì mọi món lấy ở đó.
+	Không chọn: món nào trừ kho món đó (v1287). Món chưa có kho đi theo kho nhiều món nhất."""
+	if chon:
+		return chon, {ma: chon for ma, _k in dong}
+	co = [k for _ma, k in dong if k]
+	chinh = max(co, key=lambda k: (co.count(k), -co.index(k))) if co else ""
+	ra = {}
+	for ma, k in dong:
+		ra[ma] = ra.get(ma) or k
+	return chinh, {ma: k or chinh for ma, k in ra.items()}
+
+
+def _kho_mon(name, cty, that):
+	"""[(mã, kho)] món theo dõi tồn của phiếu đặt: kho trên phiếu, không dùng được nữa thì kho đang khai của món."""
+	ra = []
+	for d in frappe.get_all("Sales Order Item", filters={"parent": name}, fields=["item_code", "warehouse"], order_by="idx asc",
+			limit_page_length=0):
+		if frappe.get_cached_value("Item", d.item_code, "is_stock_item"):
+			k = d.warehouse if d.warehouse in that else _kho_mac_dinh(d.item_code, cty)
+			ra.append((d.item_code, k if k in that else ""))
+	return ra
+
+
+def _gan_kho(dong, kho, kho_mon):
+	for it in dong:
+		it.warehouse = kho_mon.get(it.get("item_code")) or kho
+
+
+def _theo_kho(ton, kho, kho_mon):
+	"""{kho: [{ma, sl}]} để đếm tồn từng kho."""
+	ra = {}
+	for d in ton:
+		ra.setdefault(kho_mon.get(d["ma"]) or kho, []).append(d)
+	return ra
+
+
+def _lap_phieu_giao(name, kho, hn, nguoi_nhan, t, goc, kho_mon=None):
 	"""Phiếu giao hàng từ phiếu đặt, trừ kho và ghi giá vốn ngay."""
 	from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
 	from vagabond import xuat_ban
@@ -2286,9 +2357,8 @@ def _lap_phieu_giao(name, kho, hn, nguoi_nhan, t, goc):
 
 	dn = make_delivery_note(name)
 	dn.posting_date = hn
-	dn.set_warehouse = kho
-	for it in dn.items:
-		it.warehouse = kho
+	_gan_kho(dn.items, kho, kho_mon or {})
+	dn.set_warehouse = kho if len({it.warehouse for it in dn.items}) == 1 else None
 	dn.vgb_nguoi_nhan = nguoi_nhan
 	dn.set(xuat_ban.O_DIEN_GIAI, xuat_ban.dien_giai(t["khach"], nguoi_nhan, "Đơn sỉ web %s" % t["ma"]))
 	dn.flags.ignore_permissions = True
@@ -2318,13 +2388,14 @@ def _con_cho_hang(ten_si):
 
 
 @frappe.whitelist(methods=["POST"])
-def giao_hang(name, kho, nguoi_nhan=""):
+def giao_hang(name, kho="", nguoi_nhan=""):
 	"""Giao đơn sỉ và xuất hoá đơn. Kho đủ hàng: phiếu giao hàng lập TỪ phiếu đặt
 	(trừ kho, giá vốn), hoá đơn lập TỪ phiếu giao (không trừ kho lần hai).
 
 	v1255 (anh Việt chọn 30/12/2026 "Cho, làm như bán lẻ"): kho thiếu hàng hay lô không đủ thì
 	KHÔNG chặn. Hoá đơn lập thẳng từ phiếu đặt, ghi kho người bán chọn, đi đúng đường của hoá đơn
 	bán lẻ (hach_toan_kho, tru_kho_bu): trừ phần đang có, phần thiếu trừ bù khi hàng về, Nợ 632.
+	v1287: kho để trống thì mỗi món trừ ở kho của nó; chọn một kho thì mọi món lấy ở kho đó.
 	Công nợ: hạn +15 ngày. Trả trước: cấn ĐÚNG các phiếu thu đã ghi sổ của đơn."""
 	_kiem_quyen_giao()
 	from vagabond import hach_toan_kho, xuat_kho
@@ -2345,15 +2416,21 @@ def giao_hang(name, kho, nguoi_nhan=""):
 		frappe.throw("Đơn %s đã có phiếu giao hàng nhưng chưa có hoá đơn. Nhờ kế toán lập hoá đơn từ phiếu giao đó."
 			% t["ma"])
 	cty = _cong_ty()
-	if not any(k.name == kho for k in xuat_kho._kho_that(cty)):
+	that = {k.name for k in xuat_kho._kho_that(cty)}
+	if kho and kho not in that:
 		frappe.throw("Chọn kho xuất hàng.")
+	kho, kho_mon = xep_kho([] if kho else _kho_mon(name, cty, that), kho)
 	hn = _hom_nay()
 	ton = [{"ma": d["ma"], "sl": d["sl"]} for d in t["dong"] if frappe.db.get_value("Item", d["ma"], "is_stock_item")]
 	# Chưa bật bán trừ kho thì hoá đơn thiếu hàng không để lại dấu giá vốn: giữ chặn như cũ.
 	bu_duoc = hach_toan_kho.ban_tru_kho_dang_bat(cty, hn)
-	if ton and not bu_duoc:
-		xuat_kho._chan_qua_ton(kho, ton)
-	thang = bool(ton and bu_duoc and xuat_kho.thieu_ton(kho, ton))
+	if not kho:
+		frappe.throw("Các món của đơn chưa khai kho. Chọn kho xuất hàng.")
+	theo_kho = _theo_kho(ton, kho, kho_mon)
+	if not bu_duoc:
+		for k, ds in theo_kho.items():
+			xuat_kho._chan_qua_ton(k, ds)
+	thang = bool(bu_duoc and any(xuat_kho.thieu_ton(k, ds) for k, ds in theo_kho.items()))
 	so = frappe.get_doc(SO, name)
 	nguoi_nhan = re.sub(r"\s+", " ", str(nguoi_nhan or "")).strip()[:140]
 	moc = "bsi_giao_" + frappe.generate_hash(length=8)
@@ -2363,7 +2440,7 @@ def giao_hang(name, kho, nguoi_nhan=""):
 			dn = None
 			if not thang:
 				try:
-					dn = _lap_phieu_giao(name, kho, hn, nguoi_nhan, t, goc)
+					dn = _lap_phieu_giao(name, kho, hn, nguoi_nhan, t, goc, kho_mon)
 				except frappe.ValidationError as e:
 					# Lô hết hạn, lô không đủ, thành phần bộ thiếu: phép đếm tồn ở trên không thấy.
 					if not bu_duoc or hach_toan_kho.loi_khong_lui(e):
@@ -2381,12 +2458,13 @@ def giao_hang(name, kho, nguoi_nhan=""):
 				frappe.db.set_value(SO, name, "skip_delivery_note", 1)
 				si = make_sales_invoice(name, ignore_permissions=True)
 				si.set(hach_toan_kho.O_KHO_XUAT, kho)
-				for it in si.items:
-					it.warehouse = kho
+				_gan_kho(si.items, kho, kho_mon)
 			si.posting_date = hn
 			si.set_posting_time = 1
 			si.update_stock = 0
-			si.vgb_quay = _quay()
+			# Ô quầy để TRỐNG như mọi đơn online (diem_ban.ma_theo_quay đọc trống là Sales Online). Ghi mã "SALES" thì
+			# bộ lọc hoá đơn điện tử (dấu @ là quầy trống) bỏ sót cả lúc xuất 23:00 lẫn lúc cảnh báo 23:55.
+			si.vgb_quay = ""
 			si.custom_nguon = NGUON
 			si.vgb_ma_tham_chieu = t["ma"]
 			si.custom_pancake_id = "%s-%s" % (TIEN_TO_MA, t["ma"])
@@ -2394,7 +2472,7 @@ def giao_hang(name, kho, nguoi_nhan=""):
 			for k, v in _nguoi_mua(so.customer).items():
 				si.set(k, v)
 			si.remarks = ("Đơn sỉ web %s, phiếu đặt %s, %s." % (t["ma"], so.name, "phiếu giao " + dn.name if dn
-				else "xuất từ %s, kho thiếu hàng thì trừ bù sau%s" % (kho, ", người nhận " + nguoi_nhan if nguoi_nhan else ""))
+				else "xuất từ %s, kho thiếu hàng thì trừ bù sau%s" % (", ".join(sorted(theo_kho)) or kho, ", người nhận " + nguoi_nhan if nguoi_nhan else ""))
 				+ ((" Ghi chú: " + t["ghi_chu"]) if t["ghi_chu"] else ""))[:1000]
 			# Hạn công nợ đặt thẳng ở ô due_date (site chưa có Payment Terms
 			# Template); bỏ mẫu điều khoản của khách nếu có, không thì lõi

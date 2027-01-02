@@ -17,7 +17,7 @@
   {
    "fieldname": "ma_don",
    "fieldtype": "Data",
-   "label": "Ma don Pancake",
+   "label": "Mã đơn",
    "in_list_view": 1,
    "reqd": 1
   },
@@ -58,7 +58,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-27 22:00:00.000000",
+ "modified": "2027-01-01 11:20:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Hoa Don",

@@ -137,10 +137,24 @@ def _giay():
 		_don(N.DT, {"bep": bep})
 		to = {T.ma_cua(t): t for t in N.cac_to(nay, nay, [bep])}
 		la("ai đã ghi", {m: 1 if t.nop_luc else 0 for m, t in to.items()}, {kem: 1, moi: 0, them: 1})
+		la("món ghi ngoài danh sách có dấu riêng", {m: t.them for m, t in to.items()}, {kem: 0, moi: 0, them: 1})
 		la("có dấu lượt ảnh", [frappe.db.get_value(N.DT, to[m].name, "giay") for m in (kem, them)], [g.name] * 2)
 		la("lần ghi gần nhất", {m: d for m, d in N._lan_ghi(nay).items() if m in (kem, them, moi)}, {kem: nay, them: nay})
 		bang = _la_ai(a, N.cho_bang)[0]
-		la("trên bảng món chưa ghi đứng trước", [x["xong"] for x in bang["phai"]], [0, 1, 1])
+		la("giao hai món, ghi một món được giao và một món khác: đủ, không đòi món còn lại", (bang["can"], bang["con"], [x["xong"] for x in bang["phai"]]), (2, 0, [1, 1]))
+		frappe.db.set_value(N.DT, to[them].name, "nop_luc", bay + datetime.timedelta(days=3), update_modified=False)
+		la("món khác mà nộp trễ thì ngày đó không đủ", T.dem_ngay(N.cac_to(nay, nay, [bep]), nay, bay + datetime.timedelta(days=4))["du"], 0)
+		frappe.db.delete(N.DT, {"name": to[them].name})
+		bang = _la_ai(a, N.cho_bang)[0]
+		la("chưa ghi món khác: còn một, món chưa ghi đứng trước", (bang["can"], bang["con"], [x["xong"] for x in bang["phai"]]), (2, 1, [0, 1]))
+		g2 = frappe.get_doc({"doctype": N.DT_GIAY, "luc": bay + datetime.timedelta(hours=6), "trang_thai": "Đã đọc", "so_anh": 1,
+			"kq": json.dumps([giay("Bánh in sẵn", ma_btp=banh, thanh_pham=True), giay("Bánh lạ", ma_btp="KHONG-CO-" + tag, thanh_pham=True)])})
+		g2.flags.vgb_giay_bep = True
+		g2.insert(ignore_permissions=True)
+		_DA_TAO.append((N.DT_GIAY, g2.name))
+		la("phiếu cân mẻ thành phẩm tính theo mã bánh, mã lạ thì không", (N.khop_gan_day([g2.name]), N.khop_gan_day([g2.name])), (1, 0))
+		_don(N.DT, {"bep": bep})
+		la("bánh đó đã ghi", [(t.them, 1 if t.nop_luc else 0) for t in N.cac_to(nay, nay, [bep]) if T.ma_cua(t) == banh], [(1, 1)])
 		_la_ai(a, lambda: _chan("món đã ghi", lambda: N.danh_dau(to[kem].name, "nhan"), "đã ghi"))
 	with patch.object(N, "bep_cua_toi", lambda: []):
 		_la_ai(a, lambda: _chan("bếp khác", lambda: N.danh_dau(to[moi].name, "nhan"), "Không thấy"))
@@ -215,3 +229,31 @@ def _tin():
 		_la_ai(ql, lambda: _chan("quản lý gỡ tin công ty", lambda: B.go(ma), "Không gỡ"))
 	_la_ai(gd, lambda: B.go(ma))
 	la("đã gỡ", (tin(khac), frappe.db.get_value(B.DT, ma, "go_boi")), ([], gd))
+
+
+@ca("v1301 thật: Employee để trống user_id thì ô chọn Một nhân viên vẫn có người theo hồ sơ nhân sự, tin tới đúng người, đúng bộ phận; bếp đang trong ca được đếm để nhắc; tài khoản đã khoá, người đã nghỉ, bộ phận khác không lọt")
+def _tai_khoan():
+	from vagabond import ho_so_nhan_su as hs_m
+
+	hs, nv, bp, ho = _nguoi("BU" + uuid.uuid4().hex[:5], 4)
+	tk = [_tk("tk%d-1299" % i, ["Employee"]) for i in range(4)]
+	for h, u in zip(hs, tk):
+		frappe.db.set_value(hs_m.DT, h, "nguoi_dung", u)
+	frappe.db.set_value("User", tk[2], "enabled", 0)
+	frappe.db.set_value("Employee", nv[3], "status", "Inactive")
+	la("Employee không gắn tài khoản, như trên app", [frappe.db.get_value("Employee", x, "user_id") for x in nv], [None] * 4)
+	ql, mai = _tk("ql1299", ["Employee"]), str(getdate() + datetime.timedelta(days=1))
+	with patch.object(cc, "quan_ly_cua", lambda *a, **k: (False, {bp}, set())):
+		k = _la_ai(ql, B.khung_ghim)
+		la("chọn được đúng hai người", sorted(x["ma"] for x in k["nguoi"]), sorted(tk[:2]))
+		_la_ai(ql, lambda: B.ghim("chung", "nguoi", None, tk[0], "Kiểm 1299 riêng", "", mai))
+		_la_ai(ql, lambda: B.ghim("chung", "bo_phan", bp, None, "Kiểm 1299 bếp", "", mai))
+		_la_ai(ql, lambda: _chan("tài khoản đã khoá", lambda: B.ghim("chung", "nguoi", None, tk[2], "x", "", mai), "Chọn nhân viên"))
+	_don(B.DT, {"tieu_de": ["like", "Kiểm 1299%"]})
+	tin = lambda u: sorted(x["ten"] for x in _la_ai(u, B.lay)["to"] if x.get("tin") and x["ten"].startswith("Kiểm 1299"))  # noqa: E731
+	la("ai thấy gì", [tin(tk[0]), tin(tk[1]), tin(ql)], [["Kiểm 1299 bếp", "Kiểm 1299 riêng"], ["Kiểm 1299 bếp"], ["Kiểm 1299 bếp", "Kiểm 1299 riêng"]])
+	t = frappe._dict(pham_vi=B.NGUOI, nguoi=tk[0], bo_phan=None)
+	la("quản lý đúng bộ phận mới gỡ được", (B._pv_cua(t, (False, False, {bp})), B._pv_cua(t, (False, False, {"BP-KHAC"}))), (True, False))
+	ca_lam = [frappe._dict(nhan_vien=x, ngay=datetime.date(2001, 3, 5), gio_vao="06:00", gio_ra="14:30") for x in nv]
+	with patch.object(cc, "dong_lich", lambda *a, **k: ca_lam), patch.object(N, "_ten_bep", lambda x: "Bếp Giả" if x == bp else ""):
+		la("đếm được người bếp trong ca", sorted((x["u"], x["bep"]) for x in N._dang_ca(datetime.datetime(2001, 3, 5, 10))), sorted((u, "Bếp Giả") for u in tk[:2]))

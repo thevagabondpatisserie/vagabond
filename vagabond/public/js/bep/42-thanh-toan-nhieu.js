@@ -151,6 +151,7 @@ function ttnSheet() {
       if (sach.length < 2) {
         return toast('Cần ít nhất hai đường có số tiền. Một đường thì chọn thẳng ở ô Phương thức.', 6000);
       }
+      if ((await nhamHoi({ pt: sach[0].pt, name: st.si, dong: JSON.stringify(sach) }, function () { return false; }, 'Không nhầm, lưu cách chia này')).k !== 'giu') return;
       busy(1);
       try {
         var r = await api('vagabond.thanh_toan_nhieu.luu', {

@@ -308,7 +308,7 @@ GY = {'bat': 1, 'toi_da': 4, 'thanh_mien_phi': 1, 'mon': [
 	{'ma': 'BACF00008', 'ten': 'Bánh Canelé', 'anh': A + 'anh-bia.png', 'gia': 65000, 'ly_do_vn': 'Giòn thơm, để được nhiều ngày', 'ghim': 0},
 	{'ma': 'BANU00015', 'ten': 'Bánh Plain Croissant, Full size', 'anh': A + 'og-banh.jpg', 'gia': 60000, 'ly_do_vn': 'Croissant bơ cho bữa sáng', 'ghim': 0}]}
 CAP_QUAY = {'bat': 1, 'toi_da': 4, 'nguong': 3, 'thanh_mien_phi': 1, 'mien_phi_tu': 500000, 'ghim': [], 'hom_nay': '2026-11-17',
-	'ly_do_nhom': {'Đồ uống': ['Uống kèm cho hợp', ''], 'Bánh trên tủ': ['Bánh còn trên tủ hôm nay', '']},
+	'ly_do_nhom': {'Đồ uống': ['Dùng chung nâng vị', ''], 'Bánh trên tủ': ['Bánh còn trên tủ hôm nay', '']},
 	'cap': [{'mon_goc': '', 'nhom_goc': 'Bánh lạnh', 'mon_goi_y': 'NUCF00007', 'ly_do_vn': 'Caramel muối hợp kem béo', 'uu_tien': 10},
 		{'mon_goc': '', 'nhom_goc': 'Bánh lạnh', 'mon_goi_y': 'NUTR00017', 'ly_do_vn': 'Trà lài thanh vị bánh kem', 'uu_tien': 20},
 		{'mon_goc': '', 'nhom_goc': 'Bánh lạnh', 'mon_goi_y': 'NUMC00008', 'ly_do_vn': 'Matcha đắng nhẹ cân vị ngọt', 'uu_tien': 30}]}

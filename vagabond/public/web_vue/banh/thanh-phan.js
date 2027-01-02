@@ -31,15 +31,16 @@ export const BieuTuong = {
   render() { return h('svg', {'aria-hidden': this.an ? 'true' : undefined, viewBox: '0 0 24 24'}, [h('path', {d: DUONG[this.loai]})]); }
 };
 
-/* Ảnh món: hỏng thì thay ảnh nền thương hiệu, chỉ một lần (anhHong cũ). */
+/* Ảnh món: hỏng thì thay ảnh nền thương hiệu, chỉ một lần (anhHong cũ).
+   nhe (v1336): bản nhẹ của src; bản nhẹ hỏng thì về ảnh gốc trước, rồi mới tới ảnh nền. */
 export const AnhMon = {
   name: 'AnhMon',
-  props: {src: String, alt: {type: String, default: ''}, lazy: {type: Boolean, default: true}},
-  data() { return {hong: false}; },
-  watch: {src() { this.hong = false; }},
+  props: {src: String, nhe: {type: String, default: ''}, alt: {type: String, default: ''}, lazy: {type: Boolean, default: true}},
+  data() { return {hong: false, hongNhe: false}; },
+  watch: {src() { this.hong = false; this.hongNhe = false; }},
   render() {
-    return h('img', {loading: this.lazy ? 'lazy' : undefined, src: this.hong ? ANH_NEN : (this.src || ANH_NEN), alt: this.alt,
-      onError: () => { if (!this.hong) this.hong = true; }});
+    return h('img', {loading: this.lazy ? 'lazy' : undefined, src: this.hong ? ANH_NEN : ((!this.hongNhe && this.nhe) || this.src || ANH_NEN), alt: this.alt,
+      onError: () => { if (this.nhe && !this.hongNhe) this.hongNhe = true; else if (!this.hong) this.hong = true; }});
   }
 };
 

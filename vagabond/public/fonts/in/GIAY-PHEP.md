@@ -1,4 +1,4 @@
-# Giấy phép phông in bill (v1319)
+# Giấy phép phông in bill (v1390)
 
 VT323 và IBM Plex Mono phát hành theo SIL Open Font License 1.1. IBM Plex Mono lấy nguyên từ gói @fontsource/ibm-plex-mono 6.0.2.
 

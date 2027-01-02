@@ -124,10 +124,9 @@ html body aside.kenh-noi{
   right:10px;gap:6px;padding:5px;border:1px solid var(--vt-xanh);border-radius:999px;background:rgba(2,10,10,.82);
   transition:transform .28s ease-out;
 }
-/* Zalo trên, Grab dưới, chuông gọi nhân viên (chỉ khi mở từ QR bàn) cuối cùng. */
+/* Zalo trên, Grab dưới. */
 html body aside.kenh-noi>.kenh-zalo{order:1}
 html body aside.kenh-noi>.kenh-app{order:2}
-html body aside.kenh-noi>.kenh-chuong{order:3}
 html body aside.kenh-noi>.kenh-bang{order:0}
 html body aside.kenh-noi>.kenh-bong{
   width:50px;height:50px;min-height:50px;padding:0;border:0;border-radius:50%;background:var(--vt-xanh);
@@ -140,9 +139,8 @@ html body aside.kenh-noi .kenh-logo-nut{width:42px;height:42px}
 html body aside.kenh-noi .kenh-logo-nut img{width:34px;height:auto;max-height:34px}
 html body aside.kenh-noi .kenh-logo-zalo img{width:30px;height:auto;max-height:30px}
 html body aside.kenh-noi .kenh-logo-zalo{width:42px;height:42px}
-/* Bỏ chữ "Nhắn Zalo" và "Gọi nhân viên" trên trụ, chỉ để logo; tên vẫn đọc được qua aria-label. */
+/* Bỏ chữ "Nhắn Zalo" trên trụ, chỉ để logo; tên vẫn đọc được qua aria-label. */
 html body aside.kenh-noi>.kenh-bong>span:not(:first-child){display:none}
-html body aside.kenh-noi .kenh-icon-chuong{color:var(--vt-ink);font-size:22px}
 /* Cuộn xuống (hoặc trụ đè nút chính, thanh nút dưới đáy): trượt ra mép phải, chừa một chấm vàng Marigold. */
 html body aside.kenh-noi::before{
   content:"";position:absolute;left:-18px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;
@@ -317,6 +315,27 @@ html body .gb-tong-ban>div.lon{margin-top:8px;padding-top:12px;border-top:1px da
 html body .gb-tong-ban>div.lon span{font:500 13px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--fog)}
 html body .gb-tong-ban>div.lon b{font:400 26px/1.1 var(--qualy,var(--qualy));color:var(--cyan)}
 html body .gb-so-lon{margin:18px 0 0;padding:18px 18px 16px;border:1px solid rgba(79,219,242,.45);border-radius:18px;background:rgba(79,219,242,.05);display:flex;flex-direction:column;gap:6px}
+/* v1370 Trợ giúp: ô việc máy làm ngay, chip việc cần người. Nét quỹ đạo mờ ở ô Tính tiền. */
+html body .gb-giup{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+html body .gb-giup-o{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:116px;padding:14px;text-align:left;border:1px solid var(--line);border-radius:20px;background:var(--bg-2);color:var(--paper);font-family:var(--qualy);cursor:pointer}
+html body .gb-giup-o.lon{grid-column:1/-1;flex-direction:row;align-items:center;min-height:96px;padding:18px;border-color:rgba(79,219,242,.45);background:radial-gradient(120% 160% at 100% 0,rgba(79,219,242,.2),rgba(79,219,242,.04) 60%)}
+html body .gb-giup-o.lon::before,html body .gb-giup-o.lon::after{content:"";position:absolute;right:-46px;top:-58px;width:190px;height:96px;border:1px solid rgba(79,219,242,.35);border-radius:50%;transform:rotate(-24deg);pointer-events:none}
+html body .gb-giup-o.lon::after{width:250px;height:136px;right:-76px;top:-78px;border-color:rgba(79,219,242,.18)}
+html body .gb-giup-o:last-child:nth-child(even){grid-column:1/-1;flex-direction:row;align-items:center;min-height:76px}
+html body .gb-giup-o>span{min-width:0;position:relative;z-index:1}
+html body .gb-giup-o b{display:block;font-size:16px;font-weight:400;line-height:1.3}
+html body .gb-giup-o.lon b{font-size:20px}
+html body .gb-giup-o small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--fog)}
+html body .gb-giup-chip{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+html body .gb-giup-c{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--paper);font:400 15px var(--qualy);cursor:pointer}
+html body .gb-giup-c i{display:grid;place-items:center;width:24px;height:24px;color:var(--cyan)}
+html body .gb-giup-c i svg{width:22px;height:22px}
+html body .gb-giup-c.on{border-color:var(--cyan);background:rgba(79,219,242,.16)}
+html body .gb-so-chip{display:flex;flex-wrap:wrap;gap:8px}
+html body .gb-sheet .gb-hd-luu{width:100%;margin:14px 0}
+html body .gb-sheet .gb-tra-nguoi{width:100%;margin-top:8px;min-height:48px}
+html body .gb-tra-ud{display:grid;gap:8px;margin:14px 0}
+html body .gb-tra-ud .gb-ud{margin:0;border-style:solid;border-radius:14px;min-height:60px}
 html body .gb-so-lon small{font:500 13px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--fog)}
 html body .gb-so-lon b{font:400 36px/1.05 var(--qualy,var(--qualy));color:var(--cyan)}
 html body .gb-so-lon .gb-chip{align-self:flex-start;margin-top:4px}

@@ -68,7 +68,6 @@
 17-cai-dat.js scrSePay
 17-cai-dat.js scrNhapSaoKe
 17-cai-dat.js scrThongBao
-17-cai-dat.js scrCaiDatWeb
 17-cai-dat.js scrCaiDatKho
 18-doi-chieu-may-in.js scrDoiChieuMua
 18-doi-chieu-may-in.js scrDcmXem
@@ -137,8 +136,6 @@
 45-xuat-kho-them.js scrXkNbView
 45-xuat-kho-them.js scrXkTraNew
 45-xuat-kho-them.js scrXkTraView
-45-xuat-kho-them.js scrXkSiNew
-45-xuat-kho-them.js scrXkSiView
 45-xuat-kho-them.js scrNhanDcXacNhan
 46-xuat-phuc-vu-ban.js scrXkPvNew
 46-xuat-phuc-vu-ban.js scrXkPvView

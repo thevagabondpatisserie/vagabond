@@ -400,7 +400,7 @@ header, .navbar, .web-footer, footer {display:none!important}
 #db-lop h3{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700}
 #db-lop p{margin:4px 0 8px;font-size:13px;line-height:1.45;color:#4B5359}
 #db-lop .db-nut{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#db-lop #db-chup:only-of-type{grid-column:1/-1}
+#db-lop #db-chup:only-of-type,#db-lop #db-khay{grid-column:1/-1}
 #db-lop input[type=text]{height:46px;border:1.5px solid #cfd6d8;border-radius:12px;background:#fff;color:#121619;font:16px "Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 12px}
 #db-lop input[type=text]:focus{outline:none;border-color:var(--muc);box-shadow:0 0 0 3px rgba(15,138,126,.15)}
 #db-lop #db-tim{width:100%;margin-top:8px}
@@ -411,7 +411,7 @@ header, .navbar, .web-footer, footer {display:none!important}
 #db-lop .db-bao.loi{color:#C2361F;font-weight:600}
 #db-lop #db-ds{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px;overflow-anchor:none}
 #db-lop .db-mon:focus-within,#db-lop .db-mon.dang{background:#EAF6F4;box-shadow:-16px 0 0 #EAF6F4,16px 0 0 #EAF6F4}
-#db-lop.mot .db-nut,#db-lop.mot #db-tim,#db-lop.mot .db-loc{display:none}
+#db-lop.mot .db-nut,#db-lop.mot #db-dskhay,#db-lop.mot #db-tim,#db-lop.mot .db-loc{display:none}
 #db-lop.mot .db-mon{border-bottom:0}
 #db-lop .db-mon{padding:12px 0;border-bottom:1px solid #eef0f1}
 #db-lop .db-hang{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -431,8 +431,6 @@ header, .navbar, .web-footer, footer {display:none!important}
 #db-lop .db-kq .xanh{color:#116B4A;font-weight:700}
 #db-lop .db-kq .do{color:#C2361F;font-weight:700}
 #db-lop .db-kq .vang{color:#9C4A08;font-weight:600}
-#db-lop .db-chot{margin-top:6px}
-#db-lop .db-chot button{background:var(--muc);border-color:var(--muc);color:#fff}
 #db-lop .db-cho [data-bogiu]{font-size:13px;margin:4px 8px 4px 0}
 #db-lop .db-lydo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #db-lop .db-lydo button{font-size:13px;border-radius:999px}
@@ -658,13 +656,20 @@ body{background:radial-gradient(60% 320px at 100% 0,rgba(79,219,242,.38),transpa
 #db-lop{background:rgba(18,22,25,.42)}
 #db-lop .db-tam{background:#FEFEFD;border-radius:24px 24px 0 0;font-family:inherit}
 #db-lop button{font-family:inherit;font-size:15px;border-radius:999px;border-color:var(--vien);background:#fff;color:var(--muc)}
-#db-lop button.on,#db-lop button.chinh,#db-lop .db-chot button{background:var(--muc);border-color:var(--muc);color:#fff}
-#db-lop .db-dau{padding:12px 16px;border-bottom:1px solid rgba(18,22,25,.08)}
+#db-lop button.on,#db-lop button.chinh,#db-lop .db-dau{padding:12px 16px;border-bottom:1px solid rgba(18,22,25,.08)}
 #db-lop h3{font-size:17px;font-weight:600}
 #db-lop .db-dong{width:44px;padding:0;flex:none;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--chu2);margin-right:-8px}
 #db-lop p{margin:0;color:var(--chu3)}
 #db-lop .db-nut{margin-top:12px}
 #db-lop .db-nut button{border-color:var(--muc)}
+#db-lop #db-khay{background:var(--muc);color:#fff}
+#db-lop #db-dskhay{display:flex;gap:8px;overflow-x:auto}
+#db-lop #db-dskhay:not(:empty){margin-top:8px}
+#db-lop .db-kh{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--vien);border-radius:16px;padding:4px 8px 4px 4px;font-size:13px;color:var(--chu2)}
+#db-lop .db-kh a{flex:none;display:block}
+#db-lop .db-kh img{display:block;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#F3F1EC}
+#db-lop .db-kh b{display:block;font-weight:600;color:var(--muc)}
+#db-lop .db-kh button{border:0;padding:0 8px;font-size:14px;color:var(--loi)}
 #db-lop input[type=text]{font-family:inherit;font-size:16px;height:48px;border:1px solid rgba(18,22,25,.14);border-radius:18px}
 #db-lop input[type=text]:focus{border-color:var(--robin);box-shadow:0 0 0 4px rgba(79,219,242,.28)}
 #db-lop .db-loc button{flex:none;padding:0 14px;color:var(--chu2);font-weight:500}
@@ -680,7 +685,7 @@ body{background:radial-gradient(60% 320px at 100% 0,rgba(79,219,242,.38),transpa
 #db-lop #db-day button{border-color:var(--muc);min-height:52px;font-size:17px;border-radius:999px;padding:0 20px}
 /* Đếm một món: tấm vừa đủ một món, không dòng hướng dẫn, không khoảng trống. */
 #db-lop.mot .db-tam{height:auto;max-height:96vh;max-height:96dvh}
-#db-lop.mot p{display:none}
+#db-lop.mot p,#db-lop.khay p{display:none}
 #db-lop.mot #db-ds{flex:0 1 auto;min-height:168px}
 #db-lop.mot .db-mon:focus-within{background:transparent;box-shadow:none}
 #db-lop.mot .db-mon{padding-top:16px}
@@ -705,11 +710,11 @@ body{background:radial-gradient(60% 320px at 100% 0,rgba(79,219,242,.38),transpa
     <button id="kb-them">Thêm mã</button>
     <button id="kb-tuvan">Bánh còn bán</button>
     <button id="kb-giay" style="display:none">Số từ giấy bếp</button>
-    <button id="kb-dongbo">Đồng bộ Pancake</button>
+    <button id="kb-dongbo">Đồng bộ</button>
     <button id="kb-chot">Chốt ngày</button>
     <div id="kb-dachot">Ngày này đã chốt sổ. Số dư đã chuyển sang tồn đầu ngày mai.</div>
   </div>
-  <details class="kb-cg"><summary>Chú giải các cột và nút</summary><div><b>Tồn (ngày), Tồn cũ hơn</b>: bánh thành phẩm còn lại của các ngày trước chuyển sang - sales kiểm tủ, bấm vào sửa được.<br><b>Bếp làm (kèm ngày, ví dụ "Bếp làm 02/08")</b>: số bánh bếp trang trí hoàn thiện cho đúng NGÀY ghi trên nhãn - bếp gõ, sales gõ hộ được lúc bếp bận.<br><b>Đã đặt</b>: máy đếm từ Pancake - đơn giao ngày này, tạo từ trước.<br><b>Phát sinh</b>: đơn giao ngày này, tạo ngay trong ngày. <b>Khách phát sinh</b>: tên các khách đó.<br><b>Chờ chốt</b>: đơn trạng thái "Mới" - khách đang tư vấn, sales tạo đơn giữ chỗ, máy đã trừ vào Bán được. Khách bỏ thì huỷ đơn, số tự trả. <b>Khách chờ</b>: tên khách đang chờ, để bàn giao ca.<br><b>Huỷ</b>: bánh hỏng, vỡ, hết hạn, nếm thử - cửa hàng gõ tay ngay ở đây. Bánh đã huỷ không bán được nữa và cuối ngày KHÔNG chuyển sang tồn ngày mai. Gõ đúng thì tồn ngày mai đúng, gõ thiếu thì tồn phình ảo cộng dồn. Ô này không nhận số âm. Số huỷ KHÔNG trừ vào kho BTP sẵn.<br><b>BÁN ĐƯỢC</b> = tồn + bếp làm - huỷ - đã đặt - phát sinh - chờ chốt. Số âm đỏ là đang nhận lố.<br><b>BTP sẵn</b>: vỏ bánh đông lạnh chờ trang trí trong tủ - CHỈ BẾP được nhập (bếp chịu trách nhiệm số). Vô khuôn mẻ mới thì cộng thêm, KHÔNG ai trừ tay - bếp nhập ô Bếp làm là máy trừ ngay đúng số đó (sửa bớt thì máy cộng lại). Bếp đếm lại tủ rồi nhập lại thì số đếm là gốc mới.<br><b>Đủ decor</b>: trong số BTP sẵn, bao nhiêu cái đã chuẩn bị đủ đồ decor (bắt mặt, phun, đồ trang trí...) - CHỈ BẾP nhập, để bếp theo dõi. Máy trừ cùng lúc với BTP sẵn khi bếp nhập Bếp làm. Từ v677 ô này KHÔNG còn quyết định số web nhận.<br><b>WEB NHẬN (ba ô, ghi ngày)</b>: đúng số trang đặt bánh đang nhận cho ngày mai, ngày kia, ngày thứ ba. Ngày mai theo BÁN ĐƯỢC của phiếu ngày mai (bếp chưa nhập Bếp làm ngày mai thì web chưa nhận). Ngày kia và ngày thứ ba theo BTP sẵn trừ các đơn chưa làm từ ngày mai tới ngày thứ ba; hai ngày này dùng CHUNG một số, khách đặt ngày kia thì ngày thứ ba cũng giảm. Từ v1096, sau ngày thứ ba web nhận tới ngày ghi ở dòng <b>Web nhận đặt trước tới</b> đầu màn, mỗi cỡ bánh tối đa một số bánh mỗi ngày; bếp trưởng, bếp phó, quản lý bấm Đổi để sửa. Từ v1100 tháng nào đã duyệt menu (nút Đổi, Menu tháng) thì web nhận đúng bánh và số trong menu, không xét BTP sẵn; tháng chưa duyệt thì bánh hết BTP sẵn ở mọi cỡ không nhận xa. Web KHÔNG bán theo đợt Refill. Dòng nhỏ dưới số ghi số lấy từ đâu. Số đỏ là đã nhận quá, web báo hết; "?" là chưa biết (chưa có phiếu ngày mai).<br><b>Refill</b> (khối Tủ bán thành phẩm): ghi chú của bếp về mẻ làm sẵn, kèm số còn của từng đợt sau khi trừ đơn trong khoảng. CHỈ để bếp tính mẻ, web không dùng số này. Bấm ô để thêm hoặc sửa đợt.<br><b>Đặt xa ngày</b>: đơn Pancake giao sau ngày thứ ba, để bếp chuẩn bị.<br><b>Nút Đếm bánh</b>: đếm tủ cuối ngày, trước khi chốt. Đếm cả bánh của khách chưa lấy và bánh chưa ai chở. Ghi số xong máy mới báo khớp hay lệch.<br><b>Nút Số từ giấy bếp</b>: hệ thống lấy ảnh giấy bếp gửi trong nhóm Zalo, đọc Sổ lệnh sản xuất để điền Bếp làm, đọc phiếu cân mẻ để cộng BTP sẵn. Giấy chưa gửi nhóm thì chụp ngay ở đây. Xem lại rồi bấm Ghi, một phiếu chỉ cộng một lần.<br><b>Nút Chốt ngày</b> (chỉ có ở tab hôm nay, bấm 1 lần cuối ngày): khoá sổ hôm nay. Bánh làm ra chưa bán hết tự chuyển thành Tồn của ngày mai; món đã đếm thì lấy số đếm, bớt bánh khách đã đặt còn trong tủ. Chốt sổ KHÔNG trừ kho BTP nữa (đã trừ lúc nhập Bếp làm). Quên bấm là tồn ngày mai trống, nên cuối ngày BẮT BUỘC chốt.<br><b>Hôm qua, Ngày khác</b>: mở lại bảng của ngày đã qua để tra soát tồn, chỉ xem. Bảng đã chốt giữ nguyên số lúc chốt.<br><b>Bán sau chốt</b>: bánh của ngày đó bán sau giờ chốt (Pancake, quầy, kênh khác). Máy đã trừ vào BÁN ĐƯỢC và tự trừ tiếp vào tồn chuyển sang ngày hôm sau; ô tồn nào người đã đếm tay thì máy không đụng.<br><b>Nút Đồng bộ Pancake</b>: máy tự đồng bộ mỗi 5 phút và khi đang mở màn hình; nút chỉ để ép chạy ngay khi cần đối chiếu.<br><b>Bánh mùa giao ngày này</b>: đơn bánh theo mùa giao ngày đang xem, chỉ để xem, không trừ vào Bán được. Muốn ghi Bếp làm thì bấm Thêm vào bảng.<br><b>Nút Thêm mã</b>: thêm dòng cho mã bánh chưa có trong bảng của ngày đang xem.</div></details>
+  <details class="kb-cg"><summary>Chú giải các cột và nút</summary><div><b>Tồn (ngày), Tồn cũ hơn</b>: bánh thành phẩm còn lại của các ngày trước chuyển sang - sales kiểm tủ, bấm vào sửa được.<br><b>Bếp làm (kèm ngày, ví dụ "Bếp làm 02/08")</b>: số bánh bếp trang trí hoàn thiện cho đúng NGÀY ghi trên nhãn - bếp gõ, sales gõ hộ được lúc bếp bận.<br><b>Đã đặt</b>: máy đếm từ sổ đơn - đơn giao ngày này, tạo từ trước.<br><b>Phát sinh</b>: đơn giao ngày này, tạo ngay trong ngày. <b>Khách phát sinh</b>: tên các khách đó.<br><b>Chờ chốt</b>: đơn trạng thái "Mới" - khách đang tư vấn, sales tạo đơn giữ chỗ, máy đã trừ vào Bán được. Khách bỏ thì huỷ đơn, số tự trả. <b>Khách chờ</b>: tên khách đang chờ, để bàn giao ca.<br><b>Huỷ</b>: bánh hỏng, vỡ, hết hạn, nếm thử - cửa hàng gõ tay ngay ở đây. Bánh đã huỷ không bán được nữa và cuối ngày KHÔNG chuyển sang tồn ngày mai. Gõ đúng thì tồn ngày mai đúng, gõ thiếu thì tồn phình ảo cộng dồn. Ô này không nhận số âm. Số huỷ KHÔNG trừ vào kho BTP sẵn.<br><b>BÁN ĐƯỢC</b> = tồn + bếp làm - huỷ - đã đặt - phát sinh - chờ chốt. Số âm đỏ là đang nhận lố.<br><b>BTP sẵn</b>: vỏ bánh đông lạnh chờ trang trí trong tủ - CHỈ BẾP được nhập (bếp chịu trách nhiệm số). Vô khuôn mẻ mới thì cộng thêm, KHÔNG ai trừ tay - bếp nhập ô Bếp làm là máy trừ ngay đúng số đó (sửa bớt thì máy cộng lại). Bếp đếm lại tủ rồi nhập lại thì số đếm là gốc mới.<br><b>Đủ decor</b>: trong số BTP sẵn, bao nhiêu cái đã chuẩn bị đủ đồ decor (bắt mặt, phun, đồ trang trí...) - CHỈ BẾP nhập, để bếp theo dõi. Máy trừ cùng lúc với BTP sẵn khi bếp nhập Bếp làm. Từ v677 ô này KHÔNG còn quyết định số web nhận.<br><b>WEB NHẬN (ba ô, ghi ngày)</b>: đúng số trang đặt bánh đang nhận cho ngày mai, ngày kia, ngày thứ ba. Ngày mai theo BÁN ĐƯỢC của phiếu ngày mai (bếp chưa nhập Bếp làm ngày mai thì web chưa nhận). Ngày kia và ngày thứ ba theo BTP sẵn trừ các đơn chưa làm từ ngày mai tới ngày thứ ba; hai ngày này dùng CHUNG một số, khách đặt ngày kia thì ngày thứ ba cũng giảm. Từ v1096, sau ngày thứ ba web nhận tới ngày ghi ở dòng <b>Web nhận đặt trước tới</b> đầu màn, mỗi cỡ bánh tối đa một số bánh mỗi ngày; bếp trưởng, bếp phó, quản lý bấm Đổi để sửa. Từ v1100 tháng nào đã duyệt menu (nút Đổi, Menu tháng) thì web nhận đúng bánh và số trong menu, không xét BTP sẵn; tháng chưa duyệt thì bánh hết BTP sẵn ở mọi cỡ không nhận xa. Web KHÔNG bán theo đợt Refill. Dòng nhỏ dưới số ghi số lấy từ đâu. Số đỏ là đã nhận quá, web báo hết; "?" là chưa biết (chưa có phiếu ngày mai).<br><b>Refill</b> (khối Tủ bán thành phẩm): ghi chú của bếp về mẻ làm sẵn, kèm số còn của từng đợt sau khi trừ đơn trong khoảng. CHỈ để bếp tính mẻ, web không dùng số này. Bấm ô để thêm hoặc sửa đợt.<br><b>Đặt xa ngày</b>: đơn giao sau ngày thứ ba, để bếp chuẩn bị.<br><b>Nút Đếm bánh</b>: đếm tủ cuối ngày, trước khi chốt. Đếm cả bánh của khách chưa lấy và bánh chưa ai chở. Ghi số xong máy mới báo khớp hay lệch.<br><b>Nút Số từ giấy bếp</b>: hệ thống lấy ảnh giấy bếp gửi trong nhóm Zalo, đọc Sổ lệnh sản xuất để điền Bếp làm, đọc phiếu cân mẻ để cộng BTP sẵn. Giấy chưa gửi nhóm thì chụp ngay ở đây. Xem lại rồi bấm Ghi, một phiếu chỉ cộng một lần.<br><b>Nút Chốt ngày</b> (chỉ có ở tab hôm nay, bấm 1 lần cuối ngày): khoá sổ hôm nay. Bánh làm ra chưa bán hết tự chuyển thành Tồn của ngày mai; món đã đếm thì lấy số đếm, bớt bánh khách đã đặt còn trong tủ. Chốt sổ KHÔNG trừ kho BTP nữa (đã trừ lúc nhập Bếp làm). Quên bấm là tồn ngày mai trống, nên cuối ngày BẮT BUỘC chốt.<br><b>Hôm qua, Ngày khác</b>: mở lại bảng của ngày đã qua để tra soát tồn, chỉ xem. Bảng đã chốt giữ nguyên số lúc chốt.<br><b>Bán sau chốt</b>: bánh của ngày đó bán sau giờ chốt (đơn đặt, quầy, kênh khác). Máy đã trừ vào BÁN ĐƯỢC và tự trừ tiếp vào tồn chuyển sang ngày hôm sau; ô tồn nào người đã đếm tay thì máy không đụng.<br><b>Nút Đồng bộ</b>: máy tự đồng bộ mỗi 5 phút và khi đang mở màn hình; nút chỉ để ép chạy ngay khi cần đối chiếu.<br><b>Bánh mùa giao ngày này</b>: đơn bánh theo mùa giao ngày đang xem, chỉ để xem, không trừ vào Bán được. Muốn ghi Bếp làm thì bấm Thêm vào bảng.<br><b>Nút Thêm mã</b>: thêm dòng cho mã bánh chưa có trong bảng của ngày đang xem.</div></details>
 <div id="kb-bao"></div>
 <!-- Dong canh bao nam lai tren man cho den khi het van de, khac kb-bao la
      dong nhap nhay bon giay. Dung khi so dang bay la so cu. -->

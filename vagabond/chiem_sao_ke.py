@@ -149,7 +149,7 @@ def cong_tien(dong, ds_ma_muon, mau):
 def ghi_nhieu_ma(mo_ta):
 	"""Một lần chuyển có ghi hơn một mã khác nhau không: bill với bill, hay bill với đơn đặt trước. THUẦN."""
 	chu = str(mo_ta or "").upper()
-	return len(set(ma_bill.RE_MA.findall(chu)) | set(so_don_erp_thuan.RE_MA.findall(chu))) > 1
+	return len(set(ma_bill.RE_MA.findall(chu)) | set(so_don_erp_thuan.RE_MA.findall(chu)) | so_don_erp_thuan.ma_so_trong(chu)) > 1
 
 
 def danh_dau_nhieu_ma(theo_ma, bo_qua, dong):
@@ -171,6 +171,17 @@ def danh_dau_nhieu_ma(theo_ma, bo_qua, dong):
 		for m in b.get("ma") or []:
 			theo_ma.setdefault(m, {"nhan": 0.0, "so_gd": 0, "gd": [], "ro": 0.0, "gd_ro": []})["nhieu_ma"] = 1
 	return theo_ma
+
+
+def tien_theo_tk(ds_gd):
+	"""[(Bank Account, số tiền)] của các giao dịch ngân hàng đã khớp một bill."""
+	import frappe
+
+	ds_gd = tach_gd("\n".join(str(x or "") for x in (ds_gd or [])))
+	if not ds_gd:
+		return []
+	return [(r[0], r[1]) for r in frappe.db.sql(
+		"select bank_account, deposit from `tabBank Transaction` where name in %(ds)s", {"ds": tuple(ds_gd)})]
 
 
 def phan_ro(g):

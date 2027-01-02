@@ -82,7 +82,7 @@ def _an_khoi_sales():
 	kho_cho = _don("K4", ngay, trang_thai="Chờ giao", la_dieu_chuyen=1)
 
 	def sales_xem():
-		la("màn Đơn hàng", sorted(r["vd"] for r in so_don.danh_sach(ngay, ngay)["rows"] if r.get("vd")), sorted([khach, cho]))
+		la("màn Đơn hàng Madeleine", sorted(r["vd"] for r in so_don.danh_sach(ngay, ngay)["rows"] if r.get("vd")), sorted([khach, cho]))
 		la("màn Vận đơn", sorted(r["name"] for r in van_don.danh_sach(ngay)), sorted([khach, cho]))
 		la("số đếm bộ lọc", van_don.bo_loc(ngay)["tong"], 2)
 		la("chuyến đang chạy", [c["chuyen"] for c in van_don.chuyen_dang_chay(ngay)], ["KT1102-1"])

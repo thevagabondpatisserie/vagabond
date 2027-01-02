@@ -735,6 +735,8 @@ def bam(token):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, getdate, now_datetime  # noqa: E402
 
+from vagabond import cua_tinh_tien  # noqa: E402
+
 try:
 	from frappe.rate_limiter import rate_limit  # noqa: E402
 except ImportError:  # Frappe giả của bộ kiểm tầng khung
@@ -957,7 +959,20 @@ def mo_ban(diem=None, ban=None, k=None):
 	mo = _gio_mo_cua(d, now_datetime())
 	return {"ok": 1, "diem": d["ma"], "ten": d.get("ten_ngan") or d["ten"], "ban": n,
 		"mo_cua": 1 if mo.get("dang_mo") else 0, "gio": mo.get("gio") or "",
-		"gioi_thieu": _co_gioi_thieu()}
+		"gioi_thieu": _co_gioi_thieu(), "wifi": _wifi(d["ma"]) if mo.get("dang_mo") else None}
+
+
+def _wifi(diem):
+	"""Tên và mật khẩu wifi của điểm cho khách đang ngồi tại bàn, None khi chưa nhập.
+	Một nguồn với dòng wifi trên hoá đơn: màn Mẫu in ấn (mau_in_quay.wifi). Chỉ trả
+	sau khi link QR của bàn đúng khoá và quầy đang mở. Đọc hỏng thì trang vẫn gọi món được."""
+	try:
+		from vagabond import mau_in_quay
+		w = mau_in_quay.wifi(diem)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "goi_mon_ban: đọc wifi của điểm lỗi")
+		return None
+	return {"ten": w["ten"], "mk": w.get("mk") or ""} if w and w.get("ten") else None
 
 
 def _co_gioi_thieu():
@@ -1396,6 +1411,7 @@ def nhan(ma=None):
 	r = _khoa(ma)
 	if not r:
 		frappe.throw("Không thấy đơn gọi món %s." % ma)
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(r["diem"]))
 	bay = now_datetime()
 	tt = trang_thai_that(r["trang_thai"], r["luc"], bay)
 	if tt == TT_HET_HAN and r["trang_thai"] == TT_CHO:
@@ -1456,6 +1472,7 @@ def tu_choi(ma=None, ly_do=None):
 	r = _khoa(ma)
 	if not r:
 		frappe.throw("Không thấy đơn gọi món %s." % ma)
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(r["diem"]))
 	tt = trang_thai_that(r["trang_thai"], r["luc"], now_datetime())
 	if tt != TT_CHO:
 		frappe.throw("Đơn bàn %s %s, không từ chối nữa." % (r["ban"], CAU_DA_XU_LY.get(tt, tt.lower())))

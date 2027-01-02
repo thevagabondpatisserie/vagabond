@@ -135,7 +135,7 @@ def _erp_o_man():
 def _man_don():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
 	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
-	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (13, [], 0))
+	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (16, [], 0))
 
 
 @ca("v975 thẻ Tạo đơn: ngày giờ đã qua thì chặn; nhắc đơn trùng, giao gấp dưới 3 giờ, thiếu bánh hôm nay; đơn ngày khác không nhắc gấp hay thiếu bánh")
@@ -143,7 +143,7 @@ def _nhac_the():
 	from vagabond import hop_thu_thuan as T
 
 	luc = datetime.datetime(2027, 1, 3, 11, 0)
-	p = lambda ngay="2027-01-03", kg="15h - 17h", mon=(): {"ngay": ngay, "khung_gio": kg, "sdt": "0900000001", "mon": list(mon)}  # noqa: E731
+	p = lambda ngay="2027-01-03", kg="15h - 17h", mon=(): {"ngay": ngay, "khung_gio": kg, "sdt": "0900000001", "phi_giao": 30000, "mon": list(mon)}  # noqa: E731
 	la("đã qua", [[o for o, _c in T.moc_da_qua(x, luc)] for x in (p("2027-01-02"), p(kg="9h - 11h"), p(kg="10h - 12h"), p("2027-01-04", "9h - 11h"), p(""), p(kg=""))],
 		[["ngay"], ["khung_gio"], [], [], [], []])
 	la("không có chuyện", T.nhac_don(p(), luc, [], {}), [])
@@ -229,10 +229,12 @@ def _cua():
 			return ([x["id"] for x in q.get(ds, params={"page_number": 1}).json()["data"]], [x["id"] for x in q.get(ds, params={"page_number": 2}).json()["data"]],
 				q.post(ds, json={}).json()["data"][0]["id"] if not bat else q.post(ds, json={}).json()["data"]["id"],
 				q.get(mot + E).json()["data"]["id"], q.get(mot + "VGB2701E0009").status_code, q.put(mot + E, json={}).json()["data"]["id"],
-				[g for g in m.goi if g != ("get", "orders")] + [q.get(mot + "55").json()["data"][0]["id"]])
+				[g for g in m.goi if g != ("get", "orders")] + (lambda r: [r.json()["data"][0]["id"] if r.status_code == 200 else r.status_code])(q.get(mot + "55")))
 	la("tắt, chưa có đơn", chay(False, False), "nguyên")
 	la("bật", chay(True, True), ([E, "55"], ["55"], E, E, 404, E, ["55"]))
-	la("bật, thôi đọc đơn cũ", chay(True, True, False)[:2], ([E], []))
+	chep_xong = chay(True, True, False)
+	la("bật, thôi đọc đơn cũ", chep_xong[:2], ([E], []))
+	la("chép xong: số đơn không có trong sổ là 404, không câu nào ra mạng", chep_xong[-1], [404])
 	la("tắt lại", chay(False, True), ([E, "55"], ["55"], "55", E, 404, E, [("post", "orders"), "55"]))
 
 
@@ -471,6 +473,15 @@ def _doi_o():
 	la("đổi mã", [(x["variation_id"], x["is_bonus_product"]) for x in F.than_don(F.tu_the(p3, m, {"B": "Bánh B"})[0], o, CH)["items"]], [("B", False)])
 	la("đổi sang món ngừng bán", len(F.tu_the(p3, m, {})[1]), 1)
 	la("tự lấy", F.tu_the(dict(p, tai_quay=1, phi_giao=30000), m, {})[0]["phi_giao"], 0)
+	# Codex #1347: Sales tự bấm "Người nhận là người đặt" thì dấu nằm trên đơn, vận đơn không đoán theo số trong ô địa chỉ.
+	chot = F.tu_the(dict(p, sales_chon=["nguoi_nhan_la_nguoi_dat"]), m, {})[0]
+	la("chốt người nhận: có thay đổi để lưu", F.thay_doi(m, chot), ["Chốt người nhận là người đặt"])
+	o3 = S.ap_than(o, F.than_don(chot, o, CH), SP, THE, GIO)
+	m3 = F.ra_man(o3, GIO, CH)
+	la("dấu ở lại đơn, sửa ô khác không mất", (m3["nhan_chac"], F.tu_the(F.ra_the(m3), m3, {})[0]["nhan_chac"], F.thay_doi(m3, F.tu_the(F.ra_the(m3), m3, {})[0])), (1, 1, []))
+	la("mở lại thẻ nhớ lựa chọn, đơn chưa chốt thì không", (F.ra_the(m3)["sales_chon"], F.ra_the(m)["sales_chon"]), (["nguoi_nhan_la_nguoi_dat"], []))
+	rieng = F.tu_the(dict(F.ra_the(m3), nguoi_nhan_la_nguoi_dat=0, ten_nhan="Ai Đó"), m3, {})[0]
+	la("đổi sang người nhận riêng thì bỏ dấu", S.ap_than(o3, F.than_don(rieng, o3, CH), SP, THE, GIO)["shipping_address"]["nhan_chac"], 0)
 	la("người nhận là người đặt", F.tu_the(dict(p, nguoi_nhan_la_nguoi_dat=1, ten_nhan="Ai Đó"), m, {})[0]["ten_nhan"], "Khách Giả")
 
 

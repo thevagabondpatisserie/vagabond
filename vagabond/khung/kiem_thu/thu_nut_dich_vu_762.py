@@ -165,6 +165,15 @@ def _thu_tu_tep():
 	dung("nut-ve-tinh.css nạp sau", tep.index("web_vue/banh/nut-ve-tinh.css") > tep.index("web_order/cua-hang.css"))
 
 
+@ca("v1318 trang đặt bánh nạp đủ MỌI tệp kiểu của thư mục web_vue/banh, o2o.css sau nut-ve-tinh.css (lượt gộp 31/12 làm rơi dòng này, khách quét QR không thấy nút thêm món)")
+def _nap_du_tep_kieu():
+	tep, _ = _quy_tac_trang()
+	for t in sorted(os.listdir(os.path.join(GOI, "public", "web_vue", "banh"))):
+		if t.endswith(".css"):
+			dung("trang nạp " + t, "web_vue/banh/" + t in tep)
+	dung("o2o.css nạp sau", tep.index("web_vue/banh/o2o.css") > tep.index("web_vue/banh/nut-ve-tinh.css"))
+
+
 @ca("v762 viền vùng bấm của nút Đặt bàn, Khách sỉ, Thành viên trong suốt ở mọi trạng thái")
 def _vien_trong_suot():
 	_, qt = _quy_tac_trang()

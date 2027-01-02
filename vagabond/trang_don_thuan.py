@@ -72,7 +72,7 @@ def con_giay(han, bay_gio):
 	return max(0, int((han - bay_gio).total_seconds())) if han else None
 
 
-def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
+def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False, vi_tri_xe=None):
 	"""Trang trạng thái của một đơn. THUẦN.
 
 	don: tong, thanh_toan, da_tra, huy, tam, tai_quay, ngay, khung_gio, ma_don, con_ma_qr (còn mã QR chờ trả),
@@ -86,7 +86,11 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 	# Sales gắn điểm lấy từ bước phân công, thường trước ngày nhận: chưa tới ngày thì chưa báo khách là bánh sẵn sàng.
 	san = tu_lay and tt == "Chờ khách lấy" and str(don.get("ngay") or "")[:10] <= str(bay_gio)[:10]
 	ra = {"man": "hanh", "tong": int(don.get("tong") or 0), "da_tra": 1 if da_tra else 0, "con_tra": 0, "the": None, "tra_the": None, "xong": 0,
-		"con_giay": None, "het_han": 0}
+		"con_giay": None, "het_han": 0,
+		# Đơn hàng tặng: link có thể tới tay người được tặng nên không hiện giá.
+		"an_gia": 1 if don.get("thanh_toan") == "hang_tang" and not da_tra else 0}
+	if ra["an_gia"]:
+		ra["tong"] = 0
 
 	def ket(tieu, cau, buoc=None):
 		ra.update(tieu=tieu, cau=cau, buoc=buoc or [])
@@ -135,6 +139,9 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 		if hang:
 			the = {"dau": hang[:1], "ten": "Tài xế " + hang, "phu": "Theo dõi vị trí tài xế trên bản đồ" if vd.get("tracking_url") else "",
 				"link": vd.get("tracking_url") or "", "nut": "Theo dõi tài xế"}
+			bd = G.o_ban_do(vi_tri_xe, bay_gio)
+			if bd:
+				the.update(ban_do=bd, phu="Vị trí cập nhật lúc " + bd["luc"])
 		elif nguoi_giao:
 			the = {"dau": G.ten_ngan(nguoi_giao), "ten": nguoi_giao, "phu": "Nhân viên giao hàng nội bộ", "link": "", "nut": ""}
 			if co_ban_do and G.ma_hop_le(vd.get("ma_theo_doi")):
@@ -158,4 +165,6 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 	if da_tra:
 		# Anh Việt 27/12/2026: nói thẳng đã thanh toán, bỏ câu xám bên dưới (tiền, giờ nhận đã có trong hai thẻ).
 		return ket("Đã thanh toán thành công", "", buoc)
+	if don.get("thanh_toan") == "hang_tang":
+		return ket("Đơn hàng đang được chuẩn bị", "Quý khách không cần thanh toán khi nhận hàng." + hen_cau, buoc)
 	return ket("Đơn hàng đang được chuẩn bị", "Quý khách vui lòng thanh toán khi nhận hàng." + hen_cau, buoc)

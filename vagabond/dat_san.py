@@ -6,7 +6,8 @@ hàng cho phần mềm bên mua và điều khoản không cho phần mềm tự
 chỉ nhớ link từng món, chia theo kho nhận, soạn địa chỉ và thông tin hoá đơn để Thu mua chép.
 Người bấm mua và trả tiền.
 
-Địa chỉ kho và người nhận đọc từ mẫu in Đơn đặt hàng trên site (một nguồn với tờ gửi nhà cung cấp).
+Địa chỉ kho và người nhận đọc từ ô Địa chỉ giao trên đơn đặt hàng của Vagabond Settings, một nguồn với tờ gửi
+nhà cung cấp (don_dat_hang.py).
 Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 """
 
@@ -51,7 +52,7 @@ def doc_link(chu):
 
 def dia_chi_kho(mau_in, kho):
 	"""THUẦN: địa chỉ giao của một kho theo mẫu in Đơn đặt hàng ({% if "D1" in wh %}{% set wh_dc = "..." %}).
-	Không nhận ra thì rỗng, không đoán."""
+	Không nhận ra thì rỗng, không đoán. Chỉ còn dùng để chép mẫu cũ sang cài đặt (don_dat_hang.tu_mau_cu)."""
 	for dau, dc in re.findall(r"""if\s+["']([^"']+)["']\s+in\s+wh\s*%}\s*{%\s*set\s+wh_dc\s*=\s*["']([^"']*)["']""", str(mau_in or "")):
 		if dau in str(kho or ""):
 			return _html.unescape(dc).strip()
@@ -130,13 +131,12 @@ def khoi(d, mon):
 		return None
 	from vagabond.don_web import PHAP_NHAN
 	from vagabond.hoa_don_thu import DIA_CHI_MAC_DINH
-	from vagabond.in_don_mua import MAU_IN
+	from vagabond.don_dat_hang import cai_dat_giao, doc_giao
 
 	anh = {r.name: r.image for r in frappe.get_all("Item", filters={"name": ["in", cac_ma]}, fields=["name", "image"], limit_page_length=0)} if cac_ma else {}
-	mau = frappe.db.get_value("Print Format", MAU_IN, "html") or ""
+	giao = cai_dat_giao()
 	for n in nhom:
-		n["dia_chi"] = dia_chi_kho(mau, n["kho"])
-		n["nguoi_nhan"] = nguoi_nhan(mau) if n["dia_chi"] else ""
+		n["dia_chi"], n["nguoi_nhan"] = doc_giao(giao, n["kho"])
 		n["kho"] = ten_ngan_kho(n["kho"])
 		for m in n["mon"]:
 			x = nho.get(m["ma"]) or {}

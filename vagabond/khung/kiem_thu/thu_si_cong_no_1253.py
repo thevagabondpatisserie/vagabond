@@ -123,7 +123,7 @@ def _nhip():
 	la("đúng đường", di, [("cn", "SO-1"), ("khop", "SO-2")])
 
 
-@ca("v1253 màn Đơn hàng: cờ công nợ, cờ chờ chốt ngày; đơn sỉ còn mở quá hạn vẫn hiện khi mở mặc định, đã giao hay xem ngày riêng thì không")
+@ca("v1253 màn Đơn hàng Madeleine: cờ công nợ, cờ chờ chốt ngày; đơn sỉ còn mở quá hạn vẫn hiện khi mở mặc định, đã giao hay xem ngày riêng thì không")
 def _man():
 	def d(ma, ngay, tt="cho_giao", lich="da_chot", tra=0):
 		return {"name": "SO-" + ma, "ma": ma, "ngay_hen": ngay, "khach": "Quán Giả", "trang_thai": tt, "lich": lich, "lich_nhan": "Chờ xếp lịch",

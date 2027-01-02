@@ -100,7 +100,7 @@ O = {
 		{"k": "chan_trang", "loai": "chu", "ten": "Dòng cảm ơn cuối hoá đơn", "dai": 80},
 		{"k": "web", "loai": "chu", "ten": "Dòng địa chỉ web cuối cùng", "dai": 60},
 		{"k": "wifi_ten", "loai": "chu", "ten": "Tên wifi cho khách", "dai": 32,
-		 "mo": "In trên hoá đơn và phiếu tạm tính. Để trống thì không in. Mỗi nơi một wifi thì chọn đúng điểm bán ở đầu màn rồi nhập."},
+		 "mo": "In trên hoá đơn, phiếu tạm tính và hiện trên trang khách quét QR trên bàn. Để trống thì không có. Mỗi nơi một wifi thì chọn đúng điểm bán ở đầu màn rồi nhập."},
 		{"k": "wifi_mk", "loai": "chu", "ten": "Mật khẩu wifi", "dai": 63,
 		 "mo": "Gõ đúng chữ hoa, chữ thường. Wifi không có mật khẩu thì để trống."},
 	],
@@ -125,7 +125,7 @@ O = {
 	],
 }
 
-# Câu cảm ơn mặc định trước v1319. Bấm Lưu mẫu in là câu này nằm trong bản đã lưu của điểm bán dù
+# Câu cảm ơn mặc định trước v1390. Bấm Lưu mẫu in là câu này nằm trong bản đã lưu của điểm bán dù
 # không ai gõ, nên đọc bản cũ thì đổi sang câu mới, không bắt từng quầy vào sửa tay.
 CHAN_TRANG_CU = "Cảm ơn quý khách!"
 

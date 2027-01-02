@@ -90,6 +90,13 @@ def _gon_vi(s):
 	return re.sub(r"[^\S\u00a0]+", " ", str(s or "")).strip()
 
 
+def _gon_o_vi(k, s):
+	"""Một ô chữ của thẻ vị. Ô Vỏ và nhân giữ chỗ xuống dòng (catalogue ghi vỏ một dòng, nhân một dòng); ô khác một dòng."""
+	if k != "mo_ta":
+		return _gon_vi(s)
+	return "\n".join(d for d in (_gon_vi(x) for x in str(s or "").replace("\r", "").split("\n")) if d)
+
+
 def doc_vi(s):
 	"""THUẦN: ô vi_hinh đã lưu thành [{ten, luong, mo_ta, anh}]. Có thẻ thiếu tên hay thiếu hình, hoặc
 	ô hỏng, thì trả rỗng: trang khách giữ danh sách chữ."""
@@ -100,7 +107,7 @@ def doc_vi(s):
 	ra = []
 	for x in ds if isinstance(ds, (list, tuple)) else []:
 		x = x if isinstance(x, dict) else {}
-		v = {k: _gon_vi(x.get(k)) for k in TRAN_VI}
+		v = {k: _gon_o_vi(k, x.get(k)) for k in TRAN_VI}
 		v["anh"] = _anh_vi(x.get("anh"))
 		if not v["ten"] or not v["anh"]:
 			return []
@@ -124,7 +131,7 @@ def chuan_vi(s):
 		if not _anh_vi(x.get("anh")):
 			raise ValueError("Thẻ vị thứ %d chưa có hình. Tải hình hoặc bỏ thẻ đó." % i)
 		for k, tran in TRAN_VI.items():
-			if len(_gon_vi(x.get(k))) > tran:
+			if len(_gon_o_vi(k, x.get(k))) > tran:
 				raise ValueError("Thẻ vị thứ %d: mỗi dòng chữ quá dài, tối đa %d ký tự." % (i, tran))
 	return doc_vi(ds)
 
@@ -503,7 +510,11 @@ def dua_len_web(item_code=None):
 	Zalo nhóm Marketing; khách CHƯA thấy. Bánh đã có (size khác của cùng bánh):
 	gắn mã vào đúng thẻ cũ, không tạo thẻ mới."""
 	_quyen_dua()
-	ma = str(item_code or "").strip()
+	return ghi_ma(str(item_code or "").strip())
+
+
+def ghi_ma(ma, nhac=1):
+	"""Gắn một mã vào thẻ bánh, chưa có thẻ thì tạo Chờ ảnh. Người gọi tự kiểm quyền. nhac=0: món mới đã có việc riêng trên thẻ món (mon_moi_web)."""
 	if not ma:
 		frappe.throw("Thiếu mã hàng.")
 	if ma.upper().startswith("BAWS"):
@@ -526,7 +537,8 @@ def dua_len_web(item_code=None):
 	bg = frappe.get_doc({"doctype": DT, "khoa": khoa, "ten": ten, "trang_thai": CHO_ANH, "ma_hang": ma, "anh": "[]",
 		"dua_boi": frappe.session.user, "dua_luc": frappe.utils.now_datetime()})
 	bg.insert(ignore_permissions=True)
-	_nhac_mot(bg)
+	if nhac:
+		_nhac_mot(bg)
 	return {"khoa": khoa, "ten": ten, "trang_thai": CHO_ANH, "moi": 1,
 		"thong_bao": "Đã tạo thẻ %s trên trình biên tập web và nhắn Marketing thêm ảnh. Khách chưa thấy tới khi Marketing bật Hiện trên web." % ten}
 
@@ -689,7 +701,8 @@ def _the(bg, sizes=None):
 		"kem_theo": doc_kem(bg.get("kem_theo")), "vi_hinh": doc_vi(bg.get("vi_hinh")), "loai": bg.get("loai") or "",
 		# v708: ba ô SEO của trang riêng /mon của bánh (áp cho size lớn của thẻ).
 		"seo_tieu_de": bg.get("seo_tieu_de") or "", "seo_mo_ta": bg.get("seo_mo_ta") or "", "duong_link": bg.get("duong_link") or "",
-		"sizes": sizes or [], "dua_luc": str(bg.get("dua_luc") or ""), "mua_vu": 1 if bg.get("mua_vu") else 0}
+		"sizes": sizes or [], "dua_luc": str(bg.get("dua_luc") or ""), "mua_vu": 1 if bg.get("mua_vu") else 0,
+		"tu_bat_ngay": str(bg.get("tu_bat_ngay") or "")}
 
 
 def _sizes(ds_ma):
@@ -728,7 +741,7 @@ def ds_bien_tap():
 	_kiem_marketing()
 	if not _bang_co():
 		return {"banh": [], "dem": {}}
-	ds = frappe.get_all(DT, fields=["khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "vi_hinh", "di_ung", "bao_quan", "kem_theo", "ma_hang", "dua_luc", "mua_vu"] + O_SEO,
+	ds = frappe.get_all(DT, fields=["khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "vi_hinh", "di_ung", "bao_quan", "kem_theo", "ma_hang", "dua_luc", "mua_vu", "tu_bat_ngay"] + O_SEO,
 		limit_page_length=0, ignore_permissions=True)
 	sz = _sizes({m for x in ds for m in tach_dong(x.ma_hang)})
 	if any(x.mua_vu for x in ds):
@@ -789,6 +802,7 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 	định; danh sách [{ma, size}] (kể cả rỗng: bánh không kèm gì) thì kiểm rồi lưu."""
 	_kiem_marketing()
 	bg = _doc_khoa(khoa)
+	tt_cu = bg.trang_thai
 	if kem_theo is not None:
 		if isinstance(kem_theo, str) and not kem_theo.strip():
 			bg.kem_theo = ""
@@ -840,6 +854,9 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 		except ValueError as e:
 			frappe.throw(str(e))
 	bg.trang_thai = tt if moi else CHO_ANH
+	# Marketing tự bật, hay tự ẩn bánh đang hiện: hệ thống thôi hẹn bật, không bao giờ bật ngược lại ý người.
+	if DANG_HIEN in (bg.trang_thai, tt_cu) and (bg.trang_thai != tt_cu or bg.get("tu_bat_ngay")):
+		bg.tu_bat_ngay, bg.may_thoi_luc = None, frappe.utils.now_datetime()
 	# v693: thẻ nội dung của bánh mùa vụ không chờ ảnh, không quyết việc hiện bánh
 	# (bánh hiện theo Mùa vụ); giữ Đã ẩn để không vào danh sách nhắc Marketing.
 	if frappe.utils.cint(bg.get("mua_vu")):

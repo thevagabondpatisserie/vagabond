@@ -8,10 +8,11 @@ KHOÁ RIÊNG TƯ (trong Zalo này có tin gia đình)
 1. Chỉ chủ số Zalo, tức tài khoản có vai Giám đốc đã khai mã, thấy phần này. Người khác hỏi thì hệ thống trả về rỗng.
 2. Hai bảng không cấp quyền cho vai nào. Nội dung, tên người nhắn, mã cuộc chat lưu dạng MÃ HOÁ kèm tên chủ (chat_rieng.dong).
 3. Cuộc chat đã xong hay đã tắt đọc thì xoá nội dung ngay, chỉ giữ dấu băm.
-4. Nhật ký lỗi chỉ ghi loại lỗi. Chuông điện thoại chỉ ghi tên người nhắn, không ghi nội dung.
+4. Nhật ký lỗi chỉ ghi loại lỗi. Từ v1310 không còn chuông điện thoại và không còn danh sách chờ duyệt trên màn Hôm nay (anh Việt
+   31/12/2026: "anh không vào duyệt đâu"): cuộc máy không tự trả lời được nằm lại cho người soạn, chủ trả lời thẳng trên Zalo.
 5. Tin đi bằng hai đường. Chủ bấm Gửi. Hoặc máy TỰ GỬI (v1222, anh Việt 30/12/2026: "anh chỉ cần em tự gửi tin đi trao đổi mỗi khi có
    nhân viên nhắn đến"), khi đủ cả: khung chat nằm trong danh sách Chat nhân viên chủ đã chọn, chữ không chạm tiền, lương, nhân sự, duyệt
-   (T.nhay_cam), trong giờ, chưa quá T.TRAN_TU_GUI tin một ngày. Thiếu một điều thì nằm lại chờ chủ. Danh sách trống là không tự gửi gì.
+   (T.cau_nhay), trong giờ, chưa quá T.TRAN_TU_GUI tin một ngày. Thiếu một điều thì nằm lại chờ chủ. Danh sách trống là không tự gửi gì.
 6. _dang() là chỗ duy nhất gọi Pancake để gửi. Trước khi gọi luôn ghi Đang gửi và lưu; mất phản hồi thì dừng ở Chưa rõ, không gửi lại.
 Không chặn được: người giữ khoá site trên máy chủ, người có quyền trang này bên Pancake. Nội dung có gửi cho mô hình AI để soạn."""
 
@@ -28,6 +29,8 @@ DT = "Vagabond Zalo Giam Doc"
 DT_TIN = "Vagabond Zalo Giam Doc Tin"
 KHOA = "vgb_zalo_gd"
 KHOA_TT = "vgb_zalo_gd_tt"
+# Dấu "cuộc này đã đọc". Đổi tên khi cần đọc lại mọi cuộc (v1358).
+KHOA_DOC = "vgb_zalo_gd_doc2"
 KHOA_DEM = "vgb_zalo_gd_dem"
 VAI = "Giám đốc"
 TRAN_GIAY = 40
@@ -35,6 +38,8 @@ SOAN_MOI_LUOT = 5
 LAN_LOI = 3
 # Đọc lùi để câu soạn có ngữ cảnh; tin trước lúc bật không tự thành việc chờ.
 LUI_NGU_CANH = 3 * 86400
+# Chat được đọc mà một ngày qua giám đốc chưa nhắn gì: đọc lùi thêm để ra đủ các tin chưa trả lời.
+LUI_CHO = 7 * 86400
 TREO_GUI = 5
 
 
@@ -102,6 +107,17 @@ def nhan_vien(c):
 	return {k: v for k, v in _mo(c.get("nhan_vien"), c.chu).items() if isinstance(v, dict)}
 
 
+def duoc_doc(c, k, ten):
+	"""Chat được đưa vào bản tổng hợp: Chat nhân viên đã chọn, và mọi chat có chữ VGB trong tên, chat mới cũng vậy. Tự gửi thì vẫn chỉ nhan_vien()."""
+	return T.chat_vgb(ten) or k in nhan_vien(c)
+
+
+def doi_gio():
+	"""Hàm đổi mili giây của tin sang giờ hệ thống, bằng khoảng cách tới bây giờ nên không phụ thuộc múi giờ máy chủ."""
+	nay, gio = now_datetime(), time.time()
+	return lambda ms: add_to_date(nay, seconds=-max(0, int(gio - ms / 1000)))
+
+
 def goi_chi(c):
 	"""Tên những người giám đốc gọi là chị, học từ chính câu giám đốc nhắn trong chat riêng."""
 	return _mo(c.get("goi_chi"), c.chu)
@@ -132,12 +148,13 @@ def _khoa_dem(k):
 	return "%s:%s:%s" % (KHOA_DEM, k, str(now_datetime())[:10])
 
 
-def ghi_nhat_ky(c, ten, cau):
-	"""Tin máy tự gửi: giữ mấy dòng gần nhất (đã mã hoá) để chủ xem lại. Gọi sau khi tin đã đi."""
+def ghi_nhat_ky(c, ten, cau, k):
+	"""Tin máy tự gửi: giữ một ngày gần nhất (đã mã hoá) cho bản tổng hợp. k là khung chat. Gọi sau khi tin đã đi."""
 	frappe.db.sql("select value from tabSingles where doctype = %s for update", (DT,))
 	cu = _mo(frappe.db.get_single_value(DT, "nhat_ky"), c.chu).get("ds") or []
-	moi = [{"luc": str(now_datetime())[:16], "ten": ten, "chu": cau}] + cu
-	frappe.db.set_single_value(DT, "nhat_ky", _dong({"ds": moi[:T.SO_NHAT_KY]}, c.chu), update_modified=False)
+	nay = now_datetime()
+	ds = T.ghep_nhat_ky(cu, {"luc": str(nay)[:19], "ten": ten, "chu": cau, "k": k}, nay)
+	frappe.db.set_single_value(DT, "nhat_ky", _dong({"ds": ds}, c.chu), update_modified=False)
 
 
 def _luu(ten, cap):
@@ -182,7 +199,7 @@ def _mot_luot():
 	n = 0
 	from vagabond import zalo_gd_hen as H
 
-	for viec, ham in (("gửi tin hẹn", lambda: H.gui_den_gio(c)), ("đọc tin", lambda: _doc(c)), ("soạn câu trả lời", lambda: _soan(c)), ("tự trả lời nhân viên", lambda: _tu_gui(c)), ("báo điện thoại", lambda: _bao(c)), ("báo tin hẹn", lambda: H.bao(c))):
+	for viec, ham in (("gửi tin hẹn", lambda: H.gui_den_gio(c)), ("đọc tin", lambda: _doc(c)), ("soạn câu trả lời", lambda: _soan(c)), ("tự trả lời nhân viên", lambda: _tu_gui(c))):
 		try:
 			so = ham()
 			n += so if viec == "đọc tin" else 0
@@ -223,7 +240,7 @@ def _doc(c):
 		if P.bo_hoi_thoai(P.RIENG, h, trang):
 			continue
 		ten = T.ten_dong(c.chu, h["id"])
-		doi, khoa_ht = str(h.get("updated_at") or ""), "%s:%s" % (KHOA, ten)
+		doi, khoa_ht = str(h.get("updated_at") or ""), "%s:%s" % (KHOA_DOC, ten)
 		if doi and frappe.cache().get_value(khoa_ht) == doi:
 			continue
 		if cint(frappe.db.get_value(DT_TIN, ten, "khong_doc")):
@@ -255,11 +272,58 @@ def _doc(c):
 	return n
 
 
+def _doc_cuoc(c, trang, tok, h, ten):
+	"""(tin gần đây làm ngữ cảnh, các tin chưa trả lời, có thể còn tin cũ hơn). Phần thứ hai chỉ có ở chat được đọc (duoc_doc)."""
+	nay, tu = int(time.time()), cint(c.tu)
+	doc = duoc_doc(c, ten, P.ten_khach(h, trang))
+	nho = _mo(frappe.db.get_value(DT_TIN, ten, "kin"), c.chu) if doc else {}
+	cu, xa = nho.get("cho") or None, max(tu, nay - LUI_CHO)
+	# Đã nhớ phần trước thì đọc lùi tới tin cuối đã nhớ, để máy chủ nghỉ hơn một ngày không để lại khoảng hở.
+	cuoi_cu = cu[-1]["ms"] // 1000 if cu else nay
+	lui = max(xa, min(nay - 86400, cuoi_cu))
+	# Có tin mới chen vào lúc đang lật trang thì Pancake trả lặp tin: mỗi mã chỉ tính một lần.
+	lay = lambda moc: list({m.get("id"): m for m in PT._tin_cua(trang, tok, h["id"], moc)[0]}.values())  # noqa: E731
+	ds = lay(lui)
+	tin = lambda moc: P.doc_tin(P.RIENG, trang, h, ds, moc)  # noqa: E731
+
+	def gan():
+		"""Ba ngày gần nhất. Tin chờ đã cũ hơn thì lấy từ lúc bật, không thì đọc lại một cuộc cũ lại tưởng đã trả lời."""
+		ra = T.rut_tin(tin(nay - LUI_NGU_CANH))
+		return ra if T.chua_dap(ra) else T.rut_tin(tin(tu))
+	if not doc:
+		return gan(), None, 0
+	thieu, moi = 0, T.gon_tin(tin(tu))
+	if cu is None and xa < lui and not any(x["ra"] for x in moi):
+		try:
+			ds = lay(xa)
+			moi = T.gon_tin(tin(tu))
+		except PT.LoiPancakeTin:
+			# Nhóm nhắn quá dày, lật không kịp: giữ phần đã đọc, ghi rõ là có thể còn nữa. Không để một nhóm giữ mốc đọc của mọi cuộc.
+			thieu = 1
+	dau = min([P.giay_utc(m.get("inserted_at")) for m in ds] or [nay])
+	cho = T.gop_cho(cu, moi, dau * 1000)
+	# Lượt đọc dừng giữa chừng (chưa tới câu giám đốc đáp, lúc bật, đầu chat, hay tin đã nhớ) thì ghi là có thể thiếu. Đã thiếu thì vẫn thiếu tới khi
+	# giám đốc nhắn vào chat đó.
+	do_dang = tu < dau <= xa and (cu is None or dau > cuoi_cu)
+	thieu = thieu or len(cho) > T.SO_CHO or ((do_dang or cint(nho.get("thieu"))) and not any(x["ra"] for x in moi))
+	return gan(), cho[-T.SO_CHO:], 1 if thieu else 0
+
+
+def _lam_moi(c, cu, ten, cho, thieu):
+	"""Không có tin mới nhưng tên chat có thể đã đổi, hay dòng của bản cũ chưa có phần cho: cập nhật phần ĐỌC, giữ nguyên trạng thái soạn và gửi.
+	Tên là căn cứ quyền đọc nên không được để tên cũ. Người gọi đang giữ khoá dòng."""
+	nd = _mo(cu.kin, c.chu)
+	if not nd:
+		return
+	moi = {a: b for a, b in nd.items() if a not in ("cho", "thieu")}
+	moi.update({"ten": ten or nd.get("ten")}, **({} if cho is None else {"cho": cho, "thieu": thieu}))
+	if moi != nd:
+		_luu(cu.name, {"kin": _dong(moi, c.chu)})
+
+
 def _ghi_cuoc(c, trang, tok, h, ten):
 	"""None khi cuộc đang được gửi dở: để lượt sau đọc lại."""
-	lui = int(time.time()) - LUI_NGU_CANH
-	ds, _dau = PT._tin_cua(trang, tok, h["id"], max(cint(c.tu), int(time.time()) - 86400))
-	tin = T.rut_tin(P.doc_tin(P.RIENG, trang, h, ds, lui))
+	tin, cho, thieu = _doc_cuoc(c, trang, tok, h, ten)
 	nhom = 1 if P.ma_nhom(h) else 0
 	if not nhom:
 		_hoc_goi(c, P.ten_khach(h, trang), tin)
@@ -274,14 +338,23 @@ def _ghi_cuoc(c, trang, tok, h, ten):
 		return True
 	cuoi = T.chua_dap(tin)[-1]
 	dau = T.dau(cuoi["ma"])
-	if cu and cu.tin_cuoi == dau:
+	lai = bool(cu) and cu.tin_cuoi == dau
+	# Dòng đã khép mà tin vẫn chưa được đáp (bản cũ bỏ tin "để biết"): chỉ giữ để tổng hợp, không soạn, không gửi lại.
+	if lai and not ((cho or thieu) and cu.trang_thai == T.XONG and cu.muc != T.BO_QUA):
+		_lam_moi(c, cu, P.ten_khach(h, trang), cho, thieu)
 		return True
-	nay, gio = now_datetime(), time.time()
-	# Đổi giây của tin sang giờ hệ thống bằng khoảng cách tới bây giờ, khỏi phụ thuộc múi giờ máy chủ.
-	luc = lambda ms: add_to_date(nay, seconds=-max(0, int(gio - ms / 1000)))  # noqa: E731
-	cap = {"trang_thai": T.CHO_SOAN, "muc": "", "la_nhom": nhom, "da_bao": 0, "lan_loi": 0, "gui_luc": None, "tin_cuoi": dau,
+	# Ranh giới đọc chốt NGAY khi nhận tin, giờ nào cũng vậy: chat chưa chọn, hay tin gửi trước lúc chọn chat, thì chỉ của giám đốc.
+	chon = nhan_vien(c).get(ten)
+	duoc = chon is not None and cuoi["ms"] >= cint(chon.get("tu"))
+	if duoc:
+		tin = [x for x in tin if x["ms"] >= cint(chon.get("tu"))]
+	luc = doi_gio()
+	cap = {"trang_thai": T.CHO_SOAN if duoc else T.CHO_DUYET, "muc": "" if duoc else T.QUYET, "la_nhom": nhom, "da_bao": 0, "lan_loi": 0, "gui_luc": None, "tin_cuoi": dau,
 		"luc": luc(cuoi["ms"]), "cho_tu": luc(T.cho_tu_ms(tin)),
-		"kin": _dong({"ma": h["id"], "ten": P.ten_khach(h, trang) or ("Nhóm chat" if nhom else "Người nhắn"), "tin": tin}, c.chu)}
+		"kin": _dong(dict({"ma": h["id"], "ten": P.ten_khach(h, trang) or ("Nhóm chat" if nhom else "Người nhắn"), "tin": tin}, **({} if cho is None else {"cho": cho, "thieu": thieu})), c.chu)}
+	# Câu đã quá một ngày (vừa đọc lùi, máy chủ vừa nghỉ lâu) thì máy cũng không tự đáp nữa, chỉ báo là còn chờ.
+	if lai or (duoc and cuoi["ms"] < (time.time() - 86400) * 1000):
+		cap.update({"trang_thai": T.CHUA_DAP, "muc": T.DE_BIET})
 	if cu:
 		_luu(ten, cap)
 	else:
@@ -310,22 +383,34 @@ def _ai(mo_hinh, luat, nd, dai):
 
 
 def _soan(c):
-	"""Mô hình rẻ xếp mức trước; chỉ cuộc cần giám đốc mới gọi mô hình soạn. Hỏng ba lần thì vẫn hiện, để giám đốc tự viết."""
+	"""Mô hình rẻ xếp mức trước; chỉ cuộc cần giám đốc mới gọi mô hình soạn. Hỏng ba lần thì vẫn hiện, để giám đốc tự viết.
+	v1310 (anh Việt 31/12/2026, hỏi tốn token): chỉ chạy trong giờ, và chỉ Chat nhân viên đã chọn mới gửi cho AI."""
 	from vagabond import mo_hinh_ai
 
 	n, han, nv = 0, time.monotonic() + TRAN_GIAY, nhan_vien(c)
+	# Tin nhận từ bản cũ, hay chat vừa bỏ chọn: chốt là của giám đốc trước khi xét giờ, để chọn lại về sau không mở tin cũ.
+	for x in frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": T.CHO_SOAN, "khong_doc": 0}, fields=["name"], limit_page_length=0):
+		if x.name not in nv:
+			de_chu(c, x.name)
+	frappe.db.commit()
+	if not T.trong_gio(now_datetime()):
+		return 0
 	for x in frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": T.CHO_SOAN, "khong_doc": 0},
 			fields=["name", "tin_cuoi", "luc", "cho_tu", "lan_loi", "la_nhom", "kin"], order_by="lan_loi asc, cho_tu asc", limit_page_length=0):
 		if n >= SOAN_MOI_LUOT or time.monotonic() > han:
 			break
 		if not T.toi_luot(x.luc, x.cho_tu, now_datetime()):
 			continue
+		if x.name not in nv:
+			continue
 		n += 1
 		d = _mo(x.kin, c.chu)
 		tin = d.get("tin") or []
 		nd, vai = T.loi_nguoi(d.get("ten"), x.la_nhom, tin), T.xung_ho(tin, d.get("ten"), cint(x.la_nhom), goi_chi(c), x.name in nv)
 		chon = T.doc_chon(_ai(mo_hinh_ai.MO_HINH_DOC_ANH, T.LUAT_CHON, nd, 300))
-		tu = _soan_tu_gui(nd, chon, vai, tin) if chon and chon["muc"] == T.TRA_LOI and x.name in nv and T.tu_gui_duoc(tin) else ""
+		lk = _lien_ket(tin)
+		nd += T.khoi_lien_ket(lk)
+		tu = _soan_tu_gui(nd, chon, vai, tin, lk) if chon and chon["muc"] == T.TRA_LOI and T.dang_hoi(tin) and T.tu_gui_duoc(tin) else ""
 		soan = tu or (_soan_cho_chu(nd, vai, tin) if chon and chon["muc"] != T.DE_BIET else "")
 		# Gọi mô hình mất chừng chục giây: đọc lại dưới khoá, có tin mới hay đã xử lý thì bỏ bản vừa soạn.
 		nay = _khoa_dong(x.name, c.chu)
@@ -333,7 +418,7 @@ def _soan(c):
 			frappe.db.commit()
 			continue
 		if chon and chon["muc"] == T.DE_BIET:
-			_luu(x.name, _don())
+			_luu(x.name, {"trang_thai": T.CHUA_DAP, "muc": T.DE_BIET} if d.get("cho") or cint(d.get("thieu")) else _don())
 		elif (chon and soan) or cint(nay.lan_loi) + 1 >= LAN_LOI:
 			chon = chon or {"muc": T.TRA_LOI, "tom_tat": ""}
 			_luu(x.name, {"trang_thai": T.CHO_DUYET, "muc": chon["muc"], "kin": _dong(dict(d, tom_tat=chon["tom_tat"], soan=soan, tu=1 if tu else 0), c.chu)})
@@ -341,6 +426,13 @@ def _soan(c):
 			_luu(x.name, {"lan_loi": cint(nay.lan_loi) + 1})
 		frappe.db.commit()
 	return n
+
+
+def de_chu(c, ten):
+	"""Chốt cuộc này chỉ của giám đốc: AI không đọc, chọn chat này về sau thì tài khoản soạn cũng không đọc được tin cũ. Người gọi tự commit."""
+	nay = _khoa_dong(ten, c.chu)
+	if nay and nay.trang_thai in (T.CHO_SOAN, T.CHO_DUYET):
+		_luu(ten, {"trang_thai": T.CHO_DUYET, "muc": T.QUYET})
 
 
 def _soan_cho_chu(nd, vai, tin):
@@ -357,12 +449,32 @@ def _soan_cho_chu(nd, vai, tin):
 	return T.CAU_HEN[vai or T.XUNG_ANH]
 
 
-def _soan_tu_gui(nd, chon, vai, tin):
-	"""Câu máy gửi thẳng cho nhân viên. "" khi không chắc: cuộc đó nằm lại chờ người."""
+def _lien_ket(tin):
+	"""{mã phiếu: link mở thẳng phiếu đó} cho các mã có trong cuộc chat, phiếu có thật và màn mở thẳng được. Không ra link thì câu đáp không kèm link."""
+	from vagabond import lien_ket_app
+
+	ra = {}
+	for ma in T.ma_phieu("\n".join(x["chu"] for x in reversed(tin or [])))[:T.TRAN_PHIEU]:
+		loai, man = T.MAN_PHIEU.get(ma.split("-")[0], ("", ""))
+		if loai and frappe.db.exists(loai, ma):
+			d = lien_ket_app.link("%s?mo=%s" % (man, ma))
+			if d.startswith("http"):  # chưa có địa chỉ app thì link() trả đường cụt, bấm trong Zalo không mở được
+				ra[ma] = d
+	return ra
+
+
+def _soan_tu_gui(nd, chon, vai, tin, lk):
+	"""Câu máy gửi thẳng cho nhân viên, một hai câu, link khi cần. Dài hay đặt link sai chỗ thì soạn lại một lần. "" khi không chắc: cuộc đó nằm lại chờ người."""
 	from vagabond import mo_hinh_ai
 
-	tl = _tu_lieu(chon["hoi_app"]) if chon.get("hoi_app") else ""
-	return T.doc_tu_gui(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_TU_GUI, nd + ("\n<tu_lieu>\n%s\n</tu_lieu>" % tl if tl else "") + ("\n" + T.LOI_XUNG[vai] if vai else ""), 900), vai, tin)
+	tl, them = _tu_lieu(chon["hoi_app"]) if chon.get("hoi_app") else "", ""
+	nd += ("\n<tu_lieu>\n%s\n</tu_lieu>" % tl if tl else "") + ("\n" + T.LOI_XUNG[vai] if vai else "")
+	for _i in range(2):
+		s, loi = T.doc_tu_gui(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_TU_GUI, nd + them, 900), vai, tin, lk, tl)
+		if not loi:
+			return s
+		them = "\nCâu soạn trước bị loại vì %s. Soạn lại một câu ngắn; không rút gọn được mà vẫn đủ ý thì du là false." % loi
+	return ""
 
 
 def _tu_lieu(cau):
@@ -398,35 +510,17 @@ def _tu_gui(c):
 		if not cint(cd.bat):
 			frappe.db.commit()
 			break
-		if loi or d.name not in nhan_vien(cd) or not con_luot(d.name) or T.nhay_cam(cau) or not T.tu_gui_duoc(nd.get("tin")):
+		if loi or T.loi_khuon(cau) or d.name not in nhan_vien(cd) or not con_luot(d.name) or T.cau_nhay(cau) or not T.tu_gui_duoc(nd.get("tin")):
 			_luu(d.name, {"kin": _dong(dict(nd, tu=0), c.chu)})
 			frappe.db.commit()
 			continue
 		kq, _b = _gui_dong(c, d, cau)
 		if kq == T.XONG:
 			frappe.cache().set_value(_khoa_dem(d.name), cint(frappe.cache().get_value(_khoa_dem(d.name))) + 1, expires_in_sec=2 * 86400)
-			ghi_nhat_ky(c, nd.get("ten"), cau)
+			ghi_nhat_ky(c, nd.get("ten"), cau, d.name)
 			frappe.db.commit()
 			n += 1
 	return n
-
-
-def _bao(c):
-	"""Chuông riêng cho cuộc phải quyết, trong giờ. Tin đêm để tới sáng."""
-	from vagabond import thong_bao
-
-	if not T.trong_gio(now_datetime()):
-		return 0
-	ds = frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": T.CHO_DUYET, "muc": T.QUYET, "da_bao": 0}, fields=["name", "kin"], limit_page_length=0)
-	if not ds:
-		return 0
-	for x in ds:
-		_luu(x.name, {"da_bao": 1})
-	frappe.db.commit()
-	ten = str(_mo(ds[0].kin, c.chu).get("ten") or "Zalo")[:60]
-	thong_bao.gui(c.chu, ten if len(ds) == 1 else "%s và %d cuộc nữa" % (ten[:30], len(ds) - 1), "Tin Zalo cần giám đốc quyết. Mở để xem câu trả lời đã soạn.",
-		"/hom-nay-giam-doc", tag="zalo-giam-doc")
-	return len(ds)
 
 
 # ---------------------------------------------------------------- màn Hôm nay của giám đốc
@@ -600,7 +694,7 @@ def _gui_dong(c, d, cau):
 def bo_qua(ma=None, dau=None, khong_doc=0):
 	"""Không trả lời cuộc này. khong_doc: từ nay hệ thống không đọc cuộc này nữa, xoá nội dung, chỉ giữ tên để mở lại."""
 	c, d = _lay(ma, dau)
-	cap = _don()
+	cap = dict(_don(), muc=T.BO_QUA)
 	if cint(khong_doc):
 		cap.update({"khong_doc": 1, "kin": _dong({"ten": _mo(d.kin, c.chu).get("ten")}, c.chu)})
 	_luu(d.name, cap)

@@ -29,7 +29,7 @@
   {
    "fieldname": "ma_don",
    "fieldtype": "Data",
-   "label": "Ma don Pancake",
+   "label": "Mã đơn",
    "in_list_view": 1,
    "search_index": 1,
    "reqd": 1
@@ -133,7 +133,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-08-07 09:30:00.000000",
+ "modified": "2027-01-01 11:20:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Yeu Cau TT",

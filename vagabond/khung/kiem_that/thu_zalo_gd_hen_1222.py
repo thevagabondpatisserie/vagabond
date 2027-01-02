@@ -109,6 +109,8 @@ def _():
 				d.flags.vgb_zalo_gd = True
 				d.insert(ignore_permissions=True, set_name=kc)
 				la("đọc câu hỏi", [(x["ma"] == kc, x["tin"]) for x in khong_nem("câu hỏi", H.cau_hoi) or []], [(True, [{"ai": "A", "chu": "Túi giấy còn không"}])])
+				r = khong_nem("tổng hợp", H.tong_hop) or {}
+				la("tổng hợp trên bảng thật", ([x["chu"] for x in r.get("da_gui") or []], [x["ma"] for x in r.get("cho") or []], r.get("giam_doc"), r.get("ngoai")), (["app mới lên"], [kc], [], 0))
 				khong_nem("trả lời", lambda: H.tra_loi(kc, "dau-gia", "Còn ở Kho tổng"))
 				frappe.set_user("Administrator")
 				gui.clear()
@@ -146,3 +148,60 @@ def _():
 		la("đã đổi số thì không ghi", Z.goi_chi(Z._cd()), {"người giả": 1})
 		Z._hoc_goi(Z._cd(), "Người Giả", [{"ra": 1, "chu": "Báo anh nhé"}])
 		la("xưng lại anh thì bỏ", Z.goi_chi(Z._cd()), {})
+
+
+@ca("v1324 link phiếu: loại chứng từ trong bảng có thật; mã không có phiếu thật thì không có link")
+def _():
+	for tien_to, (loai, _man) in T.MAN_PHIEU.items():
+		dung("%s: %s" % (tien_to, loai), frappe.db.exists("DocType", loai))
+		la("%s: mã không có thật" % tien_to, Z._lien_ket([{"chu": "Phiếu %s-990101-999999 sao rồi" % tien_to}]), {})
+
+
+@ca("1358 chat có chữ VGB chưa chọn: đọc thật vào bảng, tổng hợp có nguyên văn, vai soạn không gửi vào được; bản vá lùi mốc thì đọc lại được tin bản cũ đã bỏ")
+def _():
+	from vagabond.patches import v1358_zalo_gd_doc_lai as va
+
+	bay = int(time.time())
+	trang = "pzl_6%d" % bay
+	chu, may = _nguoi("Giám Đốc Giả", "Giám đốc"), _nguoi("Máy Soạn Giả", H.VAI_SOAN)
+	gio = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(bay + 5))
+	hoi = {"id": "pzl_u_%s_%d1" % (trang[4:], bay), "type": "INBOX", "updated_at": gio, "customers": [], "from": {"id": "pzl_u_%d1" % bay, "name": "Đối tác giả VGB", "is_group": False}}
+	tin = [{"id": "m%d" % bay, "type": "INBOX", "original_message": "cau gia chua dap", "from": hoi["from"], "inserted_at": gio}]
+	gui = []
+
+	def goi(pt, duong, tok, params=None, than=None, phien="v1", tep=None):
+		if pt == "POST":
+			gui.append(than)
+			return {"id": "x"}
+		return {"conversations": [hoi]} if duong.endswith("/conversations") else {"messages": tin}
+
+	with nen.singles_rieng(Z.DT) as ban_do, patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
+			patch.object(Z.PT, "_goi", goi), patch.object(Z, "_khong_trung_chat_khach", lambda t: None):
+		try:
+			d = frappe.get_doc(Z.DT)
+			d.name = ban_do[Z.DT]
+			d.update_single(d.get_valid_dict())
+			frappe.set_user(chu)
+			khong_nem("khai và bật", lambda: Z.luu(trang, "ma-gia-1358", 1))
+			frappe.set_user("Administrator")
+			la("đọc một cuộc", khong_nem("đọc", lambda: Z._doc(Z._cd())), 1)
+			xem = lambda: [(x["ten"], x["tu_dap"], [t["chu"] for t in x["tin"]]) for x in (khong_nem("tổng hợp", H.tong_hop) or {}).get("chua_tra_loi") or []]  # noqa: E731
+			mong = [("Đối tác giả VGB", 0, ["cau gia chua dap"])]
+			k = frappe.db.get_value(Z.DT_TIN, {"chu": chu})
+			frappe.set_user(may)
+			la("nguyên văn", xem(), mong)
+			la("trả lời bị chặn", _thu(lambda: H.tra_loi(k, frappe.db.get_value(Z.DT_TIN, k, "tin_cuoi"), "Mở màn Kiểm bánh")).split(":")[0], "ValidationError")
+			frappe.set_user("Administrator")
+			frappe.db.set_value(Z.DT_TIN, k, {"trang_thai": T.XONG, "muc": "", "kin": ""})
+			frappe.db.set_single_value(Z.DT, "moc", bay + 99)
+			khong_nem("bản vá", va.execute)
+			la("mốc đã lùi", frappe.utils.cint(frappe.db.get_single_value(Z.DT, "moc", cache=False)), 0)
+			frappe.cache().delete_value("%s:%s" % (Z.KHOA_DOC, k))
+			khong_nem("đọc lại", lambda: Z._doc(Z._cd()))
+			la("trạng thái", frappe.db.get_value(Z.DT_TIN, k, "trang_thai"), T.CHUA_DAP)
+			frappe.set_user(may)
+			la("tin cũ hiện lại", (xem(), gui), (mong, []))
+		finally:
+			frappe.set_user("Administrator")
+			frappe.db.delete(Z.DT_TIN, {"chu": chu})
+			frappe.db.sql("delete from `__Auth` where doctype = %s and name = %s and name != %s", (Z.DT, ban_do[Z.DT], Z.DT))

@@ -87,6 +87,6 @@ def _():
 	la("422 khác", la_loi(422, {"message": "[items]: x"}), False)
 	la("không phải dict", la_loi(422, None), False)
 	la("200", la_loi(200, LOI_THE), False)
-	la("bỏ thẻ", bot([92, 74, 68]), ([92], "Thẻ Pancake chưa gắn được, Sales gắn tay: Xuất hoá đơn, Bánh tặng."))
-	la("thẻ lạ", bot([92, 5]), ([92], "Thẻ Pancake chưa gắn được, Sales gắn tay: thẻ số 5."))
+	la("bỏ thẻ", bot([92, 74, 68]), ([92], "Thẻ sổ đơn chưa gắn được, Sales gắn tay: Xuất hoá đơn, Bánh tặng."))
+	la("thẻ lạ", bot([92, 5]), ([92], "Thẻ sổ đơn chưa gắn được, Sales gắn tay: thẻ số 5."))
 	la("một thẻ", bot([92]), ([92], ""))

@@ -73,8 +73,8 @@ process.stdout.write(JSON.stringify(ra));
 """
 	kq = _node(ma)
 	la("đơn chat ERP sửa được", kq["erp"], "")
-	la("Pancake", kq["pancake"], "Đơn Pancake: sửa trên Pancake POS.")
-	la("chat lên Pancake", kq["chat"], "Đơn chat lên Pancake: sửa trên Pancake POS.")
+	la("Pancake", kq["pancake"], "Đơn cũ không còn trong sổ đơn: chỉ xem lại được.")
+	la("chat lên Pancake", kq["chat"], "Đơn cũ không còn trong sổ đơn: chỉ xem lại được.")
 	dung("nguồn khác có chỗ sửa", all(kq[n] for n in ("web", "quay", "dat_truoc", "si", "la")))
 
 
@@ -241,7 +241,7 @@ def _xem_khoa():
 	kq = _node(ma)
 	la("Pancake không gọi máy chủ", kq["a"]["api"], 0)
 	dung("Pancake: câu khoá, không ô sửa, lời chúc còn đủ chữ",
-		"Đơn Pancake: sửa trên Pancake POS." in kq["a"]["html"] and "data-sddo" not in kq["a"]["html"] and "sddLuu" not in kq["a"]["html"]
+		"Đơn cũ không còn trong sổ đơn: chỉ xem lại được." in kq["a"]["html"] and "data-sddo" not in kq["a"]["html"] and "sddLuu" not in kq["a"]["html"]
 		and ">HPBD, Công ty Giả MST 0100000000</span>" in kq["a"]["html"])
 	dung("khoá máy chủ: lý do, không ô sửa", "Đã gọi xe" in kq["b"] and "data-sddo" not in kq["b"])
 	la("Thêm món mở thẻ Tạo đơn của đúng hội thoại, đúng đơn", kq["htk"], ["HT-1", "DHT-0001"])

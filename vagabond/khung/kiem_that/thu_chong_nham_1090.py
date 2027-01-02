@@ -61,7 +61,7 @@ def _de():
 	_la_nguoi(sales, lam)
 
 
-@ca("v1097 thật T4: đổi địa chỉ, món sau phân công thì màn Đơn hàng có dấu; Đã báo thì hết; nhân viên giao hàng thấy dấu đơn mình nhưng không bấm được Đã báo")
+@ca("v1097 thật T4: đổi địa chỉ, món sau phân công thì màn Đơn hàng Madeleine có dấu; Đã báo thì hết; nhân viên giao hàng thấy dấu đơn mình nhưng không bấm được Đã báo")
 def _doi():
 	ngay = str(add_days(nowdate(), NGAY_XA + 1))
 	giao, la_mat, sales = _nguoi("Shipper"), _nguoi("Shipper"), _nguoi("Sales User")

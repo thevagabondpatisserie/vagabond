@@ -23,7 +23,6 @@ from frappe.utils import add_days, getdate, now_datetime
 
 from vagabond.giu_vo import don_con_giu_vo
 from vagabond.kiem_banh import _co_that, _dang_ma_dung, _tra_anh_ten
-from vagabond.lib import cfg, key
 from vagabond.vai_cua_hang import VAI_QLCH
 
 # CHI BEP duoc sua so BTP (anh Viet chot 01/08: bep nhap thi bep chiu
@@ -266,10 +265,8 @@ def _dong_hoac_them(ma_hang):
 		)
 	ten, anh = "", ""
 	try:
-		c = cfg()
-		ten, anh = _tra_anh_ten(c, key(c, "pancake_api_key"), ma_hang)
+		ten, anh = _tra_anh_ten(ma_hang)
 	except Exception:
-		# Pancake loi hay chua co key thi van cho luu so, ten/hinh do sau.
 		frappe.log_error(frappe.get_traceback(), "BTP: khong tra duoc ten/anh %s" % ma_hang)
 	return _them_dong(ma_hang, ten, anh, kiem_ma=False)
 
@@ -506,14 +503,12 @@ def them_ma_btp(ma_hang):
 		)
 	if _khoa_dong(ma_hang):
 		frappe.throw("Mã này đã có trong bảng.")
-	c = cfg()
-	k = key(c, "pancake_api_key")
-	if not _co_that(c, k, ma_hang):
+	if not _co_that(ma_hang):
 		frappe.throw(
-			"Không tìm thấy mã %s ở cả Pancake lẫn danh mục Hàng hoá bên Next. "
+			"Không tìm thấy mã %s trong danh mục Hàng hoá. "
 			"Kiểm tra lại mã, hoặc tạo mã đó trước rồi thêm sau." % ma_hang
 		)
-	ten, anh = _tra_anh_ten(c, k, ma_hang)
+	ten, anh = _tra_anh_ten(ma_hang)
 	_them_dong(ma_hang, ten, anh, kiem_ma=False)
 	frappe.db.set_single_value("BTP Banh O", "cap_nhat_luc", now_datetime())
 	frappe.db.commit()

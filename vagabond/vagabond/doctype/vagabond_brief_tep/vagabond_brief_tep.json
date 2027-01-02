@@ -18,7 +18,7 @@
    "fieldtype": "Select",
    "label": "Loại tệp",
    "read_only": 1,
-   "options": "Ảnh mẫu\nBản nộp",
+   "options": "Ảnh mẫu\nBản nộp\nBản gốc",
    "in_list_view": 1
   },
   {
@@ -62,7 +62,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-22 14:00:00.000000",
+ "modified": "2026-12-31 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Brief Tep",

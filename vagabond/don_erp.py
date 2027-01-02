@@ -7,7 +7,7 @@ chứng từ nào: "Ghi đã trả" chỉ ghi số lên đơn như ô tiền c�
 import json
 
 import frappe
-from frappe.utils import cint, get_datetime, nowdate
+from frappe.utils import cint, get_datetime, now_datetime, nowdate
 
 from vagabond import cua_don
 from vagabond import don_erp_thuan as t
@@ -96,6 +96,52 @@ def _tra_lai(o):
 	return {"so": so, "hoa_don": hd.get("name") or "", "hddt": hd.get("custom_hddt_so") or "", "co_phieu": 1 if hoan_tien.don_da_co_phieu([o["id"]]) else 0}
 
 
+def _don_the(ma, khoa=False):
+	"""Đơn chat đã lên của mã này (nơi giữ cách trả Sales chọn), None khi đơn lên từ trang bánh hay lên thẳng sổ đơn."""
+	d = frappe.db.get_value(D.DT, {"don_pancake": ma, "trang_thai": "Đã lên đơn"}, ["name", "du_lieu", "hoi_thoai", "tong"], as_dict=True, for_update=khoa)
+	return d if d and not D._du_lieu(d).get("don_web") else None
+
+
+def _khoa_cach(ma, o, tt_cu, khoa=False):
+	"""Vì sao chưa đổi được cách trả. khoa=True: đọc dưới khoá, gọi sau khi khoá sổ đơn."""
+	from vagabond import onepay, the_so_don, thu_ho_quay
+
+	vd = frappe.db.get_value("Van Don", {"pancake_id": ma}, "trang_thai", for_update=khoa) or ""
+	quay = thu_ho_quay.da_thu_theo_don([ma]).get(ma) or {}
+	nk = frappe.db.get_value(cua_don.DT, ma, the_so_don.O_NK, for_update=khoa)
+	hd = frappe.db.get_value("Sales Invoice", {"custom_pancake_id": ma, "docstatus": 0}, ["vgb_pt_thanh_toan as pt", "vgb_pt_do_may as do_may"], as_dict=True, for_update=khoa)
+	return t.khoa_doi_cach(tt_cu, _ly_do_khoa_tra(o, vd), S.so(o["prepaid"]) + S.so(quay.get("so")), t.dang_o_cong(onepay.doc_nhat_ky(nk), now_datetime()), hd)
+
+
+def _cach(ma, o):
+	"""Cách trả đang chọn, các cách đổi sang được và vì sao chưa đổi được, cho mục Thanh toán của bảng xem đơn."""
+	from vagabond import hop_thu_thuan as T
+
+	d = _don_the(ma)
+	if not d or o["status"] in S.DA_HUY:
+		return None
+	tt = D._du_lieu(d).get("thanh_toan") or ""
+	return {"ma": tt, "ten": T.TEN_TRA.get(tt) or "Chưa chọn", "khoa": _khoa_cach(ma, o, tt),
+		"ds": [{"k": k, "ten": ten, "mo_ta": g} for k, ten, g in T.THANH_TOAN if k != T.TANG and (k != "the" or D.the_dung())]}
+
+
+def _lich_su_tra(r, o):
+	"""Từng khoản khách đã trả kèm ngày giờ, để đối chiếu nhanh (Sales xin 01/01/2027). Chỉ đọc."""
+	from vagabond import onepay, the_so_don, thu_ho_quay
+	from vagabond import thanh_toan_web as tw
+
+	gd = list(o.get("bank_payments") or {})
+	vet = frappe.get_all("Comment", filters={"reference_doctype": cua_don.DT, "reference_name": r.name, "content": ["like", "Ghi khách đã trả %"]},
+		fields=["content as chu", "creation as luc"], order_by="creation asc", limit_page_length=0)
+	# Thẻ quẹt trên link của đơn ghi ở sổ đơn; đơn khách đặt trên web thì quẹt ở trang bánh, nhật ký nằm trên Don Web (v1380).
+	the = onepay.doc_nhat_ky(frappe.db.get_value(cua_don.DT, r.name, the_so_don.O_NK))
+	web = tw.ten_cua_don(r.name)
+	if web:
+		the = the + onepay.doc_nhat_ky(frappe.db.get_value(tw.DT, web, tw.O_NK))
+	return t.lich_su_tra(o, noi_tien_don.gio_ve(gd), the,
+		thu_ho_quay.da_thu_theo_don([r.name]).get(r.name), [dict(v, luc=str(v.luc)[:16]) for v in vet])
+
+
 def _xem(ma):
 	r, o = _doc(ma)
 	giao = get_datetime(r.giao_luc) if r.giao_luc else None
@@ -105,7 +151,31 @@ def _xem(ma):
 		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))) - int(S.so(o.get("tien_diem"))),
 			"diem": int(S.so(o.get("tien_diem"))), "phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
 		"tra": [{"k": k, "ten": ten, "so": t.da_tra_cach(o, k)} for k, (_o, ten) in t.CACH_TRA.items()],
-		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "erp": _erp(o), "tra_lai": _tra_lai(o)}
+		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "lan_tra": _lich_su_tra(r, o), "lan_gan": _lich_su_gan(r.name), "erp": _erp(o), "tra_lai": _tra_lai(o), "cach": _cach(r.name, o)}
+
+
+def _lich_su_gan(ma):
+	"""Vận đơn của đơn được ai gắn người giao, xe, điểm lấy, lúc nào. Chưa có vận đơn thì rỗng."""
+	from vagabond import van_don
+
+	ten = frappe.db.get_value("Van Don", {"pancake_id": ma}, "name")
+	return van_don.lich_su_gan(frappe.get_doc("Van Don", ten)) if ten else []
+
+
+def diem_lay_moi(pid, snap):
+	"""Ảnh chụp đơn với cửa hàng lấy bánh theo đơn MỚI NHẤT: khách đổi cửa hàng sau khi đặt thì biên nhận không được chỉ khách
+	tới cửa hàng cũ. Ghi địa chỉ thay tên vì tên điểm trong app là tên nội bộ. Đơn chưa vào sổ đơn ERP thì giữ nguyên."""
+	from vagabond.so_don_thuan import diem_theo_dia_chi, diem_theo_ten
+
+	if not snap.get("tu_lay") or not cua_don.la_ma(pid):
+		return snap
+	o, ds = cua_don.doc(pid), _ds_ch()
+	p = t.ra_man(o, None, ds) if o else {}
+	cu = diem_theo_ten(snap.get("diem_lay_ten"), ds) or diem_theo_dia_chi(snap.get("dia_chi"), ds)
+	moi = next((d for d in ds if d["ma"] == p.get("cua_hang")), None)
+	if not p.get("tu_lay") or not cu or not moi or moi["ma"] == cu or not moi["dia_chi"]:
+		return snap
+	return dict(snap, diem_lay_ten=moi["dia_chi"], dia_chi=moi["dia_chi"])
 
 
 @frappe.whitelist()
@@ -314,6 +384,41 @@ def ghi_da_tra(ma=None, cach=None, so=None):
 	van_don.cap_nhat_thu(_ghi(lambda: cua_don.sua(r.name, than)))
 	_vet(r.name, "Ghi khách đã trả %s: %s" % (ten, S.vnd(so)))
 	return dict(_xem(r.name), loi_nhan="Đã ghi %s %s." % (ten.lower(), S.vnd(so)))
+
+
+@frappe.whitelist(methods=["POST"])
+def doi_cach(ma=None, cach=None):
+	"""Đổi cách trả của đơn đã lên, khách chưa trả gì: không phải huỷ đơn lên lại (anh Việt 31/12/2026). Chỉ đổi cách trả
+	Sales chọn; tổng tiền, số người giao phải thu, link của đơn giữ nguyên. Khách đã mở trang trả tiền vẫn trả được, tiền về
+	muộn vẫn ghi vào đơn như mọi khi. Khoá đơn chat, sổ đơn, vận đơn theo đúng thứ tự các đường khác."""
+	from vagabond import hop_thu_thuan as T
+	from vagabond import sua_don_thuan, trang_don
+
+	_kiem_ghi()
+	ma = _ma(ma)
+	huy_don.khoa_don_chat(ma)
+	r, o = _doc(ma, khoa=True)
+	d = _don_the(ma, khoa=True)
+	if not d:
+		frappe.throw("Đơn này không lên từ thẻ Tạo đơn nên không có cách trả để đổi.", title="Chưa đổi được")
+	# Bản gốc đã lưu, không qua D._du_lieu (hàm đó điền thêm giá, tên từ danh mục).
+	p = json.loads(d.du_lieu or "{}") or {}
+	cu = p.get("thanh_toan") or ""
+	if cach not in T.TEN_TRA or cach == T.TANG or (cach == "the" and not D.the_dung()):
+		frappe.throw("Chọn cách khách trả tiền.", title="Chưa đổi được")
+	if cach == cu:
+		return dict(_xem(ma), loi_nhan="Đơn đang chọn sẵn %s." % T.TEN_TRA[cach])
+	khoa = _khoa_cach(ma, o, cu, khoa=True)
+	if khoa:
+		frappe.throw(khoa, title="Chưa đổi được")
+	moi = sua_don_thuan.ghi_lich_su(dict(p, thanh_toan=cach), p, now_datetime(), frappe.session.user, d.tong, d.tong)
+	frappe.db.set_value(D.DT, d.name, "du_lieu", json.dumps(moi, ensure_ascii=False))
+	vet = "Đổi cách trả: %s thành %s" % (T.TEN_TRA.get(cu) or "chưa chọn", T.TEN_TRA[cach])
+	_vet(ma, vet)
+	if d.hoi_thoai:
+		D._ghi_noi_bo(d.hoi_thoai, "Đơn %s. %s." % (ma, vet))
+	trang_don.quen_tien(ma)
+	return dict(_xem(ma), loi_nhan="Đã đổi sang %s. %s" % (T.TEN_TRA[cach], "Khách trả khi nhận bánh." if cach == "tien_mat" else "Bấm Mã QR, link để gửi khách."))
 
 
 @frappe.whitelist(methods=["POST"])

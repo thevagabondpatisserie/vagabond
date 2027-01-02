@@ -143,7 +143,7 @@ def dong_bo_kem(doc):
 		frappe.db.rollback(save_point=moc)
 		frappe.log_error(title="Đơn event: đồng bộ vận đơn %s" % doc.name, message=frappe.get_traceback())
 		# Nhịp nền không nói được với ai, nên nhắc chuyến xe đã gọi ngay lúc này.
-		return ("Đơn đã lưu, vận đơn chưa đổi theo. Máy tự làm lại trong 5 phút, hoặc bấm Phân công giao hàng ở màn Đơn hàng là làm lại ngay. "
+		return ("Đơn đã lưu, vận đơn chưa đổi theo. Máy tự làm lại trong 5 phút, hoặc bấm Phân công giao hàng ở màn Đơn hàng Madeleine là làm lại ngay. "
 			+ _nhac_xe(_van_don(doc.name))).strip()
 
 

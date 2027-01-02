@@ -110,7 +110,8 @@ def la_ma_he_thong(ma):
 	"""Mã cố định do phần mềm tự tạo một lần rồi tìm lại bằng đúng mã. THUẦN."""
 	from vagabond.phi_giao import MA_PHI_GIAO
 	from vagabond.tai_san import NHOM_MAU
-	return ma == MA_PHI_GIAO or ma in {"TSCD-" + n["k"].upper() for n in NHOM_MAU}
+	from vagabond.in_tang import MA as MA_IN_TANG
+	return ma in (MA_PHI_GIAO, MA_IN_TANG) or ma in {"TSCD-" + n["k"].upper() for n in NHOM_MAU}
 
 
 # -------------------------------------------------------------------- chạm hệ
@@ -190,8 +191,9 @@ def kiem_mon(doc, method=None):
 	ten = doc.get("item_name") or doc.get("item_code")
 	if moi or (cu.get("item_name") or "") != (doc.get("item_name") or ""):
 		# Bật lại mã cũ thì không soi tên: luật là ưu tiên dùng lại mã đã ngừng.
-		from vagabond import quy_tac_ma
+		from vagabond import ma_theo_set, quy_tac_ma
 		quy_tac_ma.kiem_ten(doc, moi)
+		ma_theo_set.kiem_mon(doc, moi, "" if moi else cu.get("item_name"))
 	_khoa()
 	kq = xet(ten, _dang_dung(ten, doc.name if not moi else None),
 		moi and not (doc.get(O_LY_DO) or "").strip() and can_xet_cung_loai(doc.get("item_group")),

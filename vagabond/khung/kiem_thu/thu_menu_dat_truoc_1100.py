@@ -39,11 +39,31 @@ MENU = {"2027-01": {"ma": {"C12": 2, "K12": 3}, "nguoi": "Người Thử", "luc"
 
 # ------------------------------------------------------------ phần thuần
 
-@ca("v1100 tháng duyệt được: tháng này khi còn từ một tuần nhận xa, tháng sau khi lịch web với tới hết tháng")
-def _thang():
-	for nay, can in (((2026, 12, 27), ["2027-01"]), ((2026, 12, 1), ["2026-12", "2027-01"]), ((2026, 12, 21), ["2026-12", "2027-01"]),
-			((2026, 12, 22), ["2027-01"]), ((2027, 1, 31), ["2027-02"]), ((2028, 1, 31), ["2028-02"]), ((2027, 7, 1), ["2027-07", "2027-08"])):
-		la("%s" % (nay,), m.thang_can(date(*nay)), can)
+@ca("v1334 kỳ duyệt được: nửa tháng này khi còn từ 3 ngày nhận xa, và nửa tháng kế tiếp; ngày 15, 16, cuối tháng, tháng 2, sang năm")
+def _ky():
+	for nay, can in (((2026, 12, 31), ["2027-01-01"]), ((2027, 1, 1), ["2027-01-01", "2027-01-16"]), ((2027, 1, 9), ["2027-01-01", "2027-01-16"]),
+			((2027, 1, 10), ["2027-01-16"]), ((2027, 1, 15), ["2027-01-16"]), ((2027, 1, 16), ["2027-01-16", "2027-02-01"]),
+			((2027, 1, 25), ["2027-01-16", "2027-02-01"]), ((2027, 1, 26), ["2027-02-01"]), ((2027, 2, 22), ["2027-02-16", "2027-03-01"]), ((2027, 2, 23), ["2027-03-01"]), ((2026, 12, 16), ["2026-12-16", "2027-01-01"])):
+		la("%s" % (nay,), m.ky_can(date(*nay)), can)
+	la("ngày cuối kỳ", [m.ngay_dau_cuoi(k)[1].isoformat() for k in ("2027-01-01", "2027-01-16", "2027-02-16", "2028-02-16")], ["2027-01-15", "2027-01-31", "2027-02-28", "2028-02-29"])
+	la("tên", [m.ten_ky("2027-01-01"), m.ten_ky("2027-02-16")], ["nửa đầu tháng 1/2027", "nửa sau tháng 2/2027"])
+
+
+@ca("v1334 kỳ đã duyệt: menu duyệt trước bản này tính là nửa đầu; nửa sau chỉ khi có người duyệt nửa sau, không suy từ ngày cuối")
+def _da_duyet():
+	def d(ky, menu=MENU, **k):
+		return m.da_duyet(x.chuan(_cd(menu, **dict({"den": "2027-01-15"}, **k))), ky)
+	la("menu cũ, ngày cuối 15/01", (d("2027-01-01"), d("2027-01-16"), d("2027-02-01")), (True, False, False))
+	la("ngày cuối kéo ngắn hơn nửa đầu thì nửa đầu vẫn là đã duyệt", d("2027-01-01", den="2027-01-07"), True)
+	# Codex, PR 1350: bản cũ duyệt là tự dời ngày cuối tới 31/01 và không ghi `toi`.
+	la("menu bản cũ tự mở tới 31/01: nửa sau vẫn chờ duyệt", d("2027-01-16", den="2027-01-31"), False)
+	la("và 09/01 vẫn nhắc", m.can_nhac(x.chuan(_cd(MENU)), date(2027, 1, 9)), "2027-01-16")
+	toi = {"2027-01": dict(MENU["2027-01"], toi="2027-01-31")}
+	la("đã duyệt nửa sau rồi kéo ngắn lại thì không nhắc lại", d("2027-01-16", toi, den="2027-01-20"), True)
+	la("ngày cuối xa mà tháng chưa có menu", d("2027-01-16", {}, den="2027-01-31"), False)
+	ch = x.chuan(_cd(MENU, den="2027-01-15"))
+	la("link cũ chỉ có tháng mở nửa chưa duyệt", [m.tim_ky(k, ch, date(2027, 1, 5)) for k in ("2027-01", "2027-01-01", "2027-02", None)], ["2027-01-16", "2027-01-01", None, None])
+	la("link cũ khi đã duyệt cả hai nửa", m.tim_ky("2027-01", x.chuan(_cd(toi)), date(2027, 1, 5)), "2027-01-01")
 
 
 @ca("v1100 số gợi ý: ngày bán nhiều quyết định, ít nhất 2, không quá trần chung; chưa bán thì 0")
@@ -100,19 +120,32 @@ def _kiem():
 		nem("từ chối %r" % (so,), lambda so=so: m.kiem_menu(so, {"A", "B"}), x.LoiDatXa)
 
 
-@ca("v1100 lịch nhắc: tháng sau từ ngày 20, ba ngày một lần, duyệt rồi thì thôi; web đang đóng ngày xa thì không nhắc")
+@ca("v1334 lịch nhắc: từ 7 ngày trước nửa tháng mới, ba ngày một lần, duyệt rồi thì thôi; web đang đóng ngày xa thì không nhắc")
 def _nhac():
 	def n(nay, **k):
-		return m.can_nhac(x.chuan(_cd(k.pop("menu", {}), **k)), date(*nay))
-	la("28/12", n((2026, 12, 28)), "2027-01")
-	la("đã nhắc hôm trước", n((2026, 12, 29), nhac={"2027-01": "2026-12-28"}), None)
-	la("đủ ba ngày", n((2026, 12, 31), nhac={"2027-01": "2026-12-28"}), "2027-01")
-	la("đã duyệt", n((2026, 12, 28), menu=MENU), None)
-	la("sang tháng mà chưa duyệt vẫn nhắc", n((2027, 1, 2)), "2027-01")
-	la("chưa tới ngày 20", n((2027, 1, 19), menu=MENU), None)
-	la("ngày 20", n((2027, 1, 20), menu=MENU), "2027-02")
-	la("ngày cuối đã qua vẫn nhắc để mở tiếp", n((2027, 2, 1), menu=MENU), "2027-02")
+		return m.can_nhac(x.chuan(_cd(k.pop("menu", {}), **dict({"den": "2027-01-15"}, **k))), date(*nay))
+	t12 = {"2026-12": dict(MENU["2027-01"], toi="2026-12-31")}
+	la("nửa tháng đang chạy mà chưa duyệt thì nhắc luôn", n((2026, 12, 24)), "2026-12-16")
+	la("8 ngày trước", n((2026, 12, 24), menu=t12), None)
+	la("7 ngày trước", n((2026, 12, 25), menu=t12), "2027-01-01")
+	la("đã nhắc hôm trước", n((2026, 12, 26), menu=t12, nhac={"2027-01-01": "2026-12-25"}), None)
+	la("đủ ba ngày", n((2026, 12, 28), nhac={"2027-01-01": "2026-12-25"}), "2027-01-01")
+	la("đã duyệt nửa đầu: 08/01 chưa nhắc nửa sau", n((2027, 1, 8), menu=MENU), None)
+	la("09/01 nhắc nửa sau", n((2027, 1, 9), menu=MENU), "2027-01-16")
+	la("ngày cuối đã qua vẫn nhắc để mở tiếp", n((2027, 1, 17), menu=MENU), "2027-01-16")
+	la("đã duyệt nửa sau", n((2027, 1, 12), menu={"2027-01": dict(MENU["2027-01"], toi="2027-01-31")}), None)
+	la("sang nửa mới mà chưa duyệt vẫn nhắc", n((2027, 1, 2)), "2027-01-01")
 	la("web đóng", [n((2026, 12, 28), tran=0), n((2026, 12, 28), den="")], [None, None])
+
+
+@ca("v1334 lời nhắc nói vì sao phải duyệt: ngày khách bị chặn, hoặc bánh hết BTP không đặt được")
+def _loi():
+	sau = m.loi_nhac(x.chuan(_cd(MENU, den="2027-01-15")), "2027-01-16")
+	dung("dùng lại menu nửa đầu: %s" % sau, "giữ sẵn" in sau[0] and "tới hết ngày 15/01" in sau[1])
+	mo = m.loi_nhac(x.chuan(_cd(MENU)), "2027-01-16")
+	dung("ngày cuối đã tới 31/01: nói web đang theo menu nửa đầu: %s" % mo, "tới hết ngày 31/01 theo menu nửa đầu" in mo[1] and "BTP" not in mo[1])
+	dau = m.loi_nhac(x.chuan(_cd({}, den="2027-01-31")), "2027-01-01")
+	dung("máy soạn: %s" % dau, "bán đều" in dau[0] and "hết BTP" in dau[1])
 
 
 # ------------------------------------------------------------ cửa nhận đơn, cửa giữ hàng
@@ -130,7 +163,7 @@ def _cua():
 		["Bánh Kem, size 16cm chưa nhận đặt trước cho ngày 05/01/2027. Quý khách vui lòng chọn ngày nhận khác."])
 	w = may.chay(x.cho_web, BTP, NAY)
 	la("thẻ web cùng số", (w["ma"]["C12"], w["thang"]["C12"], w["thang"]["K16"]), ({"2027-01-05": 1}, {"2027-01": 2}, {"2026-12": 5}))
-	la("màn Kiểm bánh thấy tình trạng", [(t["thang"], t["duyet"], t["so_co"], t["nguoi"]) for t in may.chay(x.cho_man, BTP, NAY)["menu"]], [("2027-01", 1, 2, "Người Thử")])
+	la("màn Kiểm bánh thấy tình trạng", [(t["thang"], t["duyet"], t["so_co"], t["nguoi"]) for t in may.chay(x.cho_man, BTP, NAY)["menu"]], [("2027-01-01", 1, 2, "Người Thử")])
 	# Menu vừa duyệt trong lúc khách gửi đơn: cửa giữ hàng đọc có khoá nên theo menu mới.
 	moi = _May(cd=lambda vet, khoa: _cd(MENU) if khoa else _cd({}))
 	dung("theo menu mới", "còn 0 cái" in moi.chay(g.kiem_va_giu, _hang("K16", 1), "2027-01-05")[0][0])
@@ -177,7 +210,7 @@ def _goi(may, ham, *a, vai=("Sales Manager",), ghi=None, vet=None, nay=NAY):
 @ca("v1100 xem menu: chưa duyệt thì máy soạn, có bánh hết vỏ, không có bánh sỉ và bánh mùa; người không đủ vai không xem được")
 def _xem():
 	r = _goi(_May(), m.xem, "2027-01")
-	la("đầu màn", (r["ten"], r["duyet"], r["luc"], r["den"], r["dong"]), ("tháng 1/2027", 0, "", "2027-01-31", 0))
+	la("đầu màn", (r["thang"], r["ten"], r["duyet"], r["luc"], r["den"], r["dong"]), ("2027-01-01", "nửa đầu tháng 1/2027", 0, "", "2027-01-15", 0))
 	la("các mã", sorted(z["ma"] for b in r["banh"] for z in b["sizes"]), ["C12", "C16", "K12", "K16"])
 	la("bánh hết vỏ mà bán đều được chọn sẵn", [(b["ten"], b["chon"]) for b in r["banh"]], [("Bánh Cũ", 1), ("Bánh Kem", 0)])
 	la("đang đóng ngày xa thì màn nói rõ", _goi(_May(cd=_cd({}, tran=0)), m.xem, "2027-01")["dong"], 1)
@@ -186,22 +219,22 @@ def _xem():
 	nem("không có tháng", lambda: _goi(_May(), m.xem, None), RuntimeError)
 
 
-@ca("v1100 duyệt: ghi đúng menu dưới khoá, giữ trần và menu tháng khác, ngày cuối dời tới hết tháng nhưng không lùi; bỏ menu tháng đã qua")
+@ca("v1100 duyệt: ghi đúng menu dưới khoá, giữ trần và menu tháng khác, ngày cuối dời tới hết nửa tháng nhưng không lùi; bỏ menu tháng đã qua")
 def _duyet():
 	ghi, vet = [], []
 	cu = {"2026-11": MENU["2027-01"], "2026-12": MENU["2027-01"]}
-	may = _May(cd=_cd(cu, den="2027-01-10", nhac={"2027-01": "2026-12-26"}))
-	la("trả bảng mới", _goi(may, m.duyet, "2027-01", '{"C12": "4", "K12": 0}', "", ghi=ghi, vet=vet), "bang")
+	may = _May(cd=_cd(cu, den="2027-01-10", nhac={"2027-01-01": "2026-12-26"}))
+	la("trả bảng mới", _goi(may, m.duyet, "2027-01-01", '{"C12": "4", "K12": 0}', "", ghi=ghi, vet=vet), "bang")
 	dt, o, d = ghi[0]
 	la("đúng ô", (dt, o, len(ghi)), ("Vagabond Settings", x.O_CAI_DAT, 1))
 	la("nội dung", (d["den"], d["tran"], sorted(d["menu"]), d["menu"]["2027-01"]["ma"], d["menu"]["2027-01"]["nguoi"], d["nhac"]),
-		("2027-01-31", 5, ["2026-12", "2027-01"], {"C12": 4}, "Người Duyệt", {}))
+		("2027-01-15", 5, ["2026-12", "2027-01"], {"C12": 4}, "Người Duyệt", {}))
 	la("đọc lại được", x.chuan(json.dumps(d))["menu"]["2027-01"]["ma"], {"C12": 4})
 	dung("đọc cài đặt có khoá, không đọc thường", "cai_dat_khoa" in may.vet and "cai_dat" not in may.vet)
 	dung("có vết, có commit: %s" % vet, "tháng 1/2027: 1 cỡ bánh" in vet[0] and vet[-1] == "commit")
-	for den, can in (("2027-02-10", "2027-02-10"), ("", "2027-01-31")):
+	for den, can in (("2027-02-10", "2027-02-10"), ("", "2027-01-15")):
 		ghi = []
-		_goi(_May(cd=_cd({}, den=den)), m.duyet, "2027-01", '{"C12": 4}', "", ghi=ghi)
+		_goi(_May(cd=_cd({}, den=den)), m.duyet, "2027-01-01", '{"C12": 4}', "", ghi=ghi)
 		la("ngày cuối từ %r" % den, ghi[0][2]["den"], can)
 
 
@@ -209,22 +242,38 @@ def _duyet():
 def _tu_choi():
 	ghi = []
 	for ten, may, a, vai in (
-			("sai vai", _May(), ("2027-01", '{"C12": 1}', ""), ("Sales User",)),
-			("người khác vừa duyệt", _May(cd=_cd(MENU)), ("2027-01", '{"C12": 1}', ""), ("Sales Manager",)),
-			("web đang đóng", _May(cd=_cd({}, tran=0)), ("2027-01", '{"C12": 1}', ""), ("Sales Manager",)),
-			("dữ liệu hỏng", _May(), ("2027-01", "{", ""), ("Sales Manager",)),
-			("bánh sỉ", _May(), ("2027-01", '{"BAWS01": 1}', ""), ("Sales Manager",)),
-			("bánh mùa", _May(), ("2027-01", '{"NOEL": 1}', ""), ("Sales Manager",)),
-			("tháng đã qua", _May(), ("2026-11", '{"C12": 1}', ""), ("Sales Manager",))):
+			("sai vai", _May(), ("2027-01-01", '{"C12": 1}', ""), ("Sales User",)),
+			("người khác vừa duyệt", _May(cd=_cd(MENU)), ("2027-01-01", '{"C12": 1}', ""), ("Sales Manager",)),
+			("web đang đóng", _May(cd=_cd({}, tran=0)), ("2027-01-01", '{"C12": 1}', ""), ("Sales Manager",)),
+			("dữ liệu hỏng", _May(), ("2027-01-01", "{", ""), ("Sales Manager",)),
+			("bánh sỉ", _May(), ("2027-01-01", '{"BAWS01": 1}', ""), ("Sales Manager",)),
+			("bánh mùa", _May(), ("2027-01-01", '{"NOEL": 1}', ""), ("Sales Manager",)),
+			("tháng đã qua", _May(), ("2026-11-01", '{"C12": 1}', ""), ("Sales Manager",)),
+			("khoá chỉ có tháng", _May(), ("2027-01", '{"C12": 1}', ""), ("Sales Manager",))):
 		nem(ten, lambda may=may, a=a, vai=vai: _goi(may, m.duyet, *a, vai=vai, ghi=ghi), RuntimeError)
 	la("chưa ghi gì", ghi, [])
-	_goi(_May(cd=_cd(MENU)), m.duyet, "2027-01", '{"C12": 1}', 1, ghi=ghi)
+	_goi(_May(cd=_cd(MENU)), m.duyet, "2027-01-01", '{"C12": 1}', 1, ghi=ghi)
 	la("đúng bản đang xem thì sửa được", ghi[0][2]["menu"]["2027-01"]["ma"], {"C12": 1})
 	# Codex, PR 1082: đồng hồ giả đứng yên, hai lần duyệt cùng một giây, màn cũ vẫn phải bị từ chối.
 	sau = _May(cd=json.dumps(ghi[0][2]))
-	nem("màn cũ, cùng một giây", lambda: _goi(sau, m.duyet, "2027-01", '{"C12": 5}', 1, ghi=ghi), RuntimeError)
+	nem("màn cũ, cùng một giây", lambda: _goi(sau, m.duyet, "2027-01-01", '{"C12": 5}', 1, ghi=ghi), RuntimeError)
 	la("không ghi thêm", len(ghi), 1)
 	la("màn mới xem được số lần để sửa tiếp", _goi(sau, m.xem, "2027-01")["lan"], 2)
+
+
+@ca("v1334 mở tiếp nửa sau: có sẵn menu nửa đầu, ngày cuối tới hết tháng, web nhận cả tháng theo menu mới; bấm lại bằng màn cũ thì từ chối")
+def _nua_sau():
+	nay, cd = date(2027, 1, 10), _cd(MENU, den="2027-01-15", nhac={"2027-01-16": "2027-01-09"})
+	r = _goi(_May(cd=cd), m.xem, "2027-01-16", nay=nay)
+	la("chưa duyệt, dùng lại menu", (r["duyet"], r["co_menu"], r["lan"], r["den"]), (0, 1, 1, "2027-01-31"))
+	la("số nửa đầu", {z["ma"]: z["so"] for b in r["banh"] for z in b["sizes"]}, {"C12": 2, "C16": 0, "K12": 3, "K16": 0})
+	ghi = []
+	_goi(_May(cd=cd), m.duyet, "2027-01-16", '{"C12": 4}', 1, ghi=ghi, nay=nay)
+	d = ghi[0][2]
+	la("ghi", (d["den"], d["menu"]["2027-01"]["ma"], d["menu"]["2027-01"]["toi"], d["menu"]["2027-01"]["lan"], d["nhac"]), ("2027-01-31", {"C12": 4}, "2027-01-31", 2, {}))
+	sau = json.dumps(d)
+	la("không còn chờ", (m.can_nhac(x.chuan(sau), nay), _May(cd=sau).chay(m.con_cho, "2027-01-16")), (None, False))
+	nem("màn cũ", lambda: _goi(_May(cd=sau), m.duyet, "2027-01-16", '{"C12": 9}', 1, nay=nay), RuntimeError)
 
 
 @ca("v1100 đổi ngày cuối và trần ở nút Đổi không làm mất menu đã duyệt")
@@ -234,7 +283,7 @@ def _giu_menu():
 	ghi = []
 	_goi(_May(cd=_cd(MENU, nhac={"2027-02": "2026-12-27"})), btp.luu_web_nhan_xa, "2027-01-20", 4, ghi=ghi)
 	d = ghi[0][2]
-	la("còn đủ", (d["den"], d["tran"], d["menu"], d["nhac"]), ("2027-01-20", 4, MENU, {"2027-02": "2026-12-27"}))
+	la("còn đủ", (d["den"], d["tran"], d["menu"], d["nhac"]), ("2027-01-20", 4, {"2027-01": dict(MENU["2027-01"], toi="")}, {"2027-02": "2026-12-27"}))
 
 
 @ca("v1100 nhắc: gửi người giữ mảng, không vào nhóm, link mở thẳng menu; ghi được tin mới tính là đã nhắc; đã duyệt thì bỏ tin đang chờ")
@@ -254,12 +303,12 @@ def _gui_nhac():
 			la("đã duyệt: không gửi", _goi(_May(cd=_cd(MENU)), m.nhac_duyet, nay=date(2026, 12, 28)), None)
 	la("chỉ hai lượt gửi", len(tin), 2)
 	a, k = tin[0]
-	la("link", k["link"], "https://app.vi-du.vn/kiem-banh?menu=2027-01")
+	la("link", k["link"], "https://app.vi-du.vn/kiem-banh?menu=2027-01-01")
 	la("người nhận", (k["mang"], k["vao_nhom"], k["ma_tin"]), ("bh_menu_web", 0, "bh_menu_dat_truoc"))
-	la("mốc", (ghi[0][2]["nhac"], ghi[0][2]["menu"], ghi[0][2]["den"]), ({"2027-01": "2026-12-28"}, {}, "2027-01-31"))
+	la("mốc", (ghi[0][2]["nhac"], ghi[0][2]["menu"], ghi[0][2]["den"]), ({"2027-01-01": "2026-12-28"}, {}, "2027-01-31"))
 	dung("mảng, mã tin, loại gom, điều kiện đều đã khai", k["mang"] in nguoi_giu.MANG and k["ma_tin"] in kz.TIN and k["ma_tin"] in tin_gop.LOAI_CUA_MA
 		and kz.DIEU_KIEN[k["kiem"]] == "vagabond.menu_dat_truoc.con_cho")
-	la("còn chờ hay không", (_May().chay(m.con_cho, "2027-01"), _May(cd=_cd(MENU)).chay(m.con_cho, "2027-01")), (True, False))
+	la("còn chờ hay không", [_May(cd=c).chay(m.con_cho, k) for c, k in ((_cd({}), "2027-01-01"), (_cd(MENU), "2027-01-01"), (_cd({}), "2027-01"), (_cd(MENU), "2027-01"))], [True, False, True, False])
 
 
 @ca("v1100 màn duyệt menu chạy thật trong node: soạn sẵn, tích, tìm, chọn tất cả, duyệt, link mở thẳng")

@@ -115,6 +115,15 @@ def _phi():
 	exec(compile(ast.Module(body=[fn], type_ignores=[]), "thanh_toan.py", "exec"), g)
 	la("mã QR", g["_minh_tinh"](dict(mien, total_price=990000, prepaid=0))[0], 990000)
 	la("mã QR có thu phí", g["_minh_tinh"]({"shipping_fee": 60000, "total_price": 990000})[0], 1050000)
+	# v1350: mã QR nay dựng từ số này nên phải là tổng SAU giảm, trừ mọi khoản khách đã trả.
+	giam = {"total_price": 500000, "total_price_after_sub_discount": 450000}
+	la("đơn giảm giá", g["_minh_tinh"](giam), (450000, 450000, 0, 0))
+	la("đơn giảm giá đã trả đủ", g["_minh_tinh"](dict(giam, prepaid=450000))[0], 0)
+	la("trả bằng thẻ, ô đã trả còn trống", g["_minh_tinh"](dict(giam, charged_by_onepay=450000))[0], 0)
+	la("giảm giá có phí giao, đã cọc", g["_minh_tinh"](dict(giam, total_price_after_sub_discount=510000, shipping_fee=60000, prepaid=100000)),
+		(410000, 450000, 60000, 100000))
+	la("giảm hết tiền", g["_minh_tinh"](dict(giam, total_price_after_sub_discount=0))[0], 0)
+	la("đơn cũ thiếu ô tổng, phí ở ô bên giao", g["_minh_tinh"]({"total_price": 500000, "partner_fee": 40000, "prepaid": 40000})[0], 500000)
 
 
 @ca("v1010 phí giao thu khách đọc một nguồn: ban_hang, thanh_toan không còn tự đọc ô phí của đơn Pancake")

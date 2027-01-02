@@ -128,7 +128,7 @@ def _doc_tem():
 		return _R(), mo_hinh
 
 	with patch.object(mo_hinh_ai, "goi", side_effect=gia_goi), patch("vagabond.doc_so_cong_thuc._khoa", return_value="khoa-gia"), \
-			patch.object(bt, "_luot_tem", return_value=True), patch.object(bt, "_kiem_sua", return_value=None):
+			patch.object(bt, "_luot_ai", return_value=True), patch.object(bt, "_kiem_sua", return_value=None):
 		r = bt.doc_tem(f.file_url)
 		la("ô đọc được, bảo hành quá xa bị bỏ, chữ lạ bị bỏ", r, {"hang": "Hãng tem giả", "model": "MG-T", "so_seri": "xSR-1"})
 		la("gọi mô hình đọc ảnh chung, đúng tên việc", goi, [(mo_hinh_ai.MO_HINH_DOC_ANH, bt.VIEC_AI_TEM, 45)])

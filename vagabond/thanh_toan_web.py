@@ -71,9 +71,9 @@ TRUONG_MOI = {
 		{"fieldname": "vgb_tt_ma_gd", "label": "Giao dịch đã ghi nhận", "fieldtype": "Small Text", "ignore_xss_filter": 1,
 			"insert_after": "vgb_cb_tt", "read_only": 1, "no_copy": 1,
 			"description": "Dòng sao kê SePay hoặc mã giao dịch OnePay đã tính cho đơn này."},
-		{"fieldname": "vgb_tt_pancake", "label": "Ghi lên Pancake", "fieldtype": "Data",
+		{"fieldname": "vgb_tt_pancake", "label": "Ghi lên sổ đơn", "fieldtype": "Data",
 			"insert_after": "vgb_tt_ma_gd", "read_only": 1, "no_copy": 1,
-			"description": "da_ghi: COD trên Pancake đã giảm; tien_mat: COD đã giảm nhưng Pancake xếp vào Tiền mặt, Sales đổi sang OnePay; loi hoặc tat: Sales ghi tay số đã trả."},
+			"description": "da_ghi: COD trong sổ đơn đã giảm; tien_mat: COD đã giảm nhưng sổ đơn xếp vào Tiền mặt, Sales đổi sang OnePay; loi hoặc tat: Sales ghi tay số đã trả."},
 		{"fieldname": "vgb_tt_bao_luc", "label": "Đã báo Sales lúc", "fieldtype": "Datetime",
 			"insert_after": "vgb_tt_pancake", "read_only": 1, "no_copy": 1},
 		{"fieldname": O_NK, "label": "Nhật ký thẻ OnePay", "fieldtype": "Long Text",
@@ -83,10 +83,10 @@ TRUONG_MOI = {
 			"description": "Đơn khách lên qua form Sales gửi trong chat: Sales bấm Xác nhận đơn thì biên nhận mới mời thanh toán. Rỗng là đơn web thường."},
 	],
 	"Vagabond Settings": [
-		{"fieldname": O_TAT_PANCAKE, "label": "Tạm không ghi tiền đơn web đã trả lên Pancake", "fieldtype": "Check",
+		{"fieldname": O_TAT_PANCAKE, "label": "Tạm không ghi tiền đơn web đã trả lên sổ đơn", "fieldtype": "Check",
 			"insert_after": "onepay_query_password", "default": "0",
-			"description": "Mặc định máy ghi số khách đã trả online (chuyển khoản, thẻ) lên đơn Pancake để COD giảm. "
-				"Bật ô này khi Pancake từ chối; Sales nhận tin và ghi tay."},
+			"description": "Mặc định máy ghi số khách đã trả online (chuyển khoản, thẻ) lên đơn để COD giảm. "
+				"Bật ô này khi sổ đơn từ chối; Sales nhận tin và ghi tay."},
 	],
 }
 
@@ -245,6 +245,12 @@ def _gd_don_khac_da_dung(ten_gd, tru):
 	return ra
 
 
+def _link_don(d):
+	from vagabond import bao_du_tien
+
+	return frappe.utils.get_url(bao_du_tien.link_don_web(d.pancake_display_id, d.get("ngay_nhan"), d.name))
+
+
 def _bao_ck_nhieu_don(d, mo_ho):
 	"""Báo Sales đối soát tay giao dịch mang mã nhiều đơn; mỗi giao dịch một lần."""
 	from vagabond.kenh_zalo import bao
@@ -252,7 +258,7 @@ def _bao_ck_nhieu_don(d, mo_ho):
 	for x in mo_ho:
 		tieu_de, dong = ttt.tin_ck_nhieu_don(d.name, d.pancake_display_id, x["ma_khac"])
 		bao("canh_bao", "don_web", tieu_de, dong, khoa="don-web-ck-nhieu-don:%s:%s" % (d.name, x["gd"]),
-			link=frappe.utils.get_url_to_form(DT, d.name), ma_tin="bh_don_web_da_tra")
+			link=_link_don(d), ma_tin="bh_don_web_da_tra")
 
 
 def khop_ck(ten):
@@ -311,7 +317,7 @@ def _doc_don_pancake(c, k, pid):
 
 	r = cua_don.qua(requests).get("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k}, timeout=TIMEOUT)
 	if r.status_code != 200:
-		raise ValueError("Pancake trả HTTP %s khi đọc đơn %s." % (r.status_code, pid))
+		raise ValueError("Sổ đơn trả HTTP %s khi đọc đơn %s." % (r.status_code, pid))
 	return (r.json() or {}).get("data") or {}
 
 
@@ -321,7 +327,7 @@ def _put_don_pancake(c, k, pid, than):
 	r = cua_don.qua(requests).put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k},
 		json=than, timeout=TIMEOUT)
 	if r.status_code not in (200, 201):
-		raise ValueError("Pancake trả HTTP %s khi ghi đơn %s: %s" % (r.status_code, pid, (r.text or "")[:300]))
+		raise ValueError("Sổ đơn trả HTTP %s khi ghi đơn %s: %s" % (r.status_code, pid, (r.text or "")[:300]))
 
 
 def ghi_pancake(d):
@@ -339,7 +345,7 @@ def ghi_pancake(d):
 			raise RuntimeError("Thiếu thư viện requests.")
 		c, k = _pancake_khoa()
 		if not (k and c.pancake_shop_id):
-			raise ValueError("Chưa điền khoá Pancake.")
+			raise ValueError("Thiếu khoá sổ đơn cũ.")
 		don = _doc_don_pancake(c, k, pid)
 		if ttt.nen_cho_ngan_hang(ttt.doc_ds_gd(d.get("vgb_tt_ma_gd")), d.get("vgb_tt_cach"), d.get("vgb_tt_luc"), now_datetime(), don):
 			return "cho_ngan_hang"
@@ -349,7 +355,7 @@ def ghi_pancake(d):
 		_put_don_pancake(c, k, pid, than)
 		sau = _doc_don_pancake(c, k, pid)
 		if not ttt.da_ghi_pancake(sau, than):
-			raise ValueError("Pancake nhận lệnh nhưng đơn %s chưa mang %s." % (pid, than))
+			raise ValueError("Sổ đơn nhận lệnh nhưng đơn %s chưa mang %s." % (pid, than))
 		if ttt.the_vao_tien_mat(don, sau, than):
 			# v645: COD đã đúng; chỉ hình thức sai, tin Sales nói đổi tay.
 			return "tien_mat"
@@ -361,7 +367,7 @@ def ghi_pancake(d):
 			tb = giau_khoa(frappe.get_traceback())
 		except Exception:
 			tb = "(không đọc được vết lỗi)"
-		frappe.log_error(tb, "thanh_toan_web: ghi tiền lên Pancake %s" % d.get("name"))
+		frappe.log_error(tb, "thanh_toan_web: ghi tiền lên sổ đơn %s" % d.get("name"))
 		return "loi"
 
 
@@ -388,7 +394,7 @@ def sau_thu(ten):
 		tieu_de, dong = ttt.tin_da_tra(ten, d.pancake_display_id, d.vgb_tt_cach, tien["phi_sau"], kq)
 		dong = [cua_don.chu(x, d.pancake_display_id) if d.pancake_display_id else x for x in dong]
 		bao("thong_bao", "don_web", tieu_de, dong, khoa="don-web-da-tra:%s" % ten,
-			link=frappe.utils.get_url_to_form(DT, ten), ma_tin="bh_don_web_da_tra")
+			link=_link_don(d), ma_tin="bh_don_web_da_tra")
 		frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
@@ -410,13 +416,13 @@ def _ghi_pancake_sau(ten):
 
 		cach = ttt.NHAN_CACH_THU.get(d.vgb_tt_cach, d.vgb_tt_cach)
 		if kq == "loi":
-			muc, tieu, khoa = "canh_bao", "Đơn web %s đã trả online, chưa ghi được lên Pancake", "don-web-pancake-loi:%s"
+			muc, tieu, khoa = "canh_bao", "Đơn web %s đã trả online, chưa ghi được lên sổ đơn", "don-web-pancake-loi:%s"
 		else:
-			muc, tieu, khoa = "thong_bao", "Đơn web %s đã trả online, Pancake xếp vào Tiền mặt", "don-web-pancake-tien-mat:%s"
+			muc, tieu, khoa = "thong_bao", "Đơn web %s đã trả online, sổ đơn xếp vào Tiền mặt", "don-web-pancake-tien-mat:%s"
 		so_hien = d.pancake_display_id or ten
 		bao(muc, "don_web", cua_don.chu(tieu, so_hien) % so_hien,
 			["Khách đã trả online qua %s." % cach, cua_don.chu(ttt.CAU_PANCAKE[kq], so_hien)], khoa=khoa % ten,
-			link=frappe.utils.get_url_to_form(DT, ten), ma_tin="bh_don_web_da_tra")
+			link=_link_don(d), ma_tin="bh_don_web_da_tra")
 	frappe.db.commit()
 
 

@@ -33,12 +33,13 @@ TRUONG_TKR_DS = {"kich_co", "trang_tri"}
 from vagabond.dac_biet_tuan import TRUONG_CHU as TRUONG_DBT, TRUONG_DS as TRUONG_DBT_DS, chuan_dot  # noqa: E402
 TRUONG_DS = TRUONG_TKR_DS | TRUONG_DBT_DS
 TRUONG = {"id", "loai", "hien", "kieu", "nhan", "tieu_de", "noi_dung", "anh", "anh_dt", "mo_ta_anh", "nut", "lien_ket", "vi_tri", "bat_dau", "ket_thuc", "nhom", "ma_uu_dai", "noi_lam", "hinh_thuc", "email", "so_ngay"} | TRUONG_MOI_586 | TRUONG_DS | TRUONG_DBT
-VI_TRI = {"dau_trang", "today", "order", "store", "season", "cuoi_trang", "uu_dai", "tuyen_dung", "tiec", "thiet_ke_rieng", "gio_hang", "dat_xong", "club", "dac_biet_tuan"}
+VI_TRI = {"dau_trang", "today", "order", "store", "season", "cuoi_trang", "uu_dai", "tuyen_dung", "tiec", "thiet_ke_rieng", "gio_hang", "dat_xong", "club", "man_quay", "dac_biet_tuan"}
 # v647 (anh Việt 10/11/2026): banner ảnh Marketing tự thiết kế, Minh Vũ thay ở
 # trình biên tập. Chỉ ba chỗ anh chọn: đầu trang, giỏ hàng (màn Thông tin đơn
 # hàng, trên phần tổng tiền) và đặt xong (ngay sau khi gửi đơn thành công).
 # Banner là mục theo thẻ như tiệc nhưng giữ vị trí riêng, không ép vi_tri = loai.
-VI_TRI_BANNER = ("dau_trang", "gio_hang", "dat_xong", "club")
+# 01/01/2027: man_quay là màn hình phụ quay ra khách ở quầy, không phải trang web (man_khach.py).
+VI_TRI_BANNER = ("dau_trang", "gio_hang", "dat_xong", "club", "man_quay")
 # v821 (anh Việt chọn C + A 15/12/2026): banner chữ "Mời vào Club" không cần ảnh,
 # mời khách thêm ngày sinh, tích nhận tin Zalo để nhận quà sinh nhật. Kiểu trống
 # là banner ảnh như cũ. Banner chữ không đặt ở trang thành viên (đã ở trong Club).
@@ -189,6 +190,11 @@ def anh_nhan_hop_le(v):
 # đây: nội dung đã lưu trên site có thể còn giữ khoá đó, thiếu ở đây thì mọi lần lưu ở Biên tập
 # web bị chặn. Ca thu_nhan_da_go_727 đối chiếu với danh sách khoá đã phát hành để bắt việc quên.
 NHAN_DA_GO = frozenset((
+    # v1370 (anh Việt 01/01/2027) trang bàn: tính tiền là tự thanh toán, nút Gọi nhân viên thành Trợ giúp.
+    "goi_ban_thanh_toan", "goi_ban_cung_bill", "goi_ban_chuong_nut", "goi_ban_xin_tinh_tien", "goi_ban_chuong_qua_lau",
+    "goi_ban_chuong_hoi", "goi_ban_ly_2", "goi_ban_tra_xong_ban", "goi_ban_tra_hd", "goi_ban_tra_hd_goi",
+    "goi_ban_tra_hd_phu", "goi_ban_tra_gui", "goi_ban_sec_cach", "goi_ban_sec_hd", "goi_ban_sec_ck",
+    "goi_ban_ck_lay", "goi_ban_ly_1", "goi_ban_ly_3", "goi_ban_ly_4", "goi_ban_ly_5",
     'huong_size_meo_980',  # v1171: câu khuyên "ăn thay bữa", anh Việt bỏ 28/12/2026
     # v722 vẽ lại trang Khách sỉ.
     "bsi_dang_nhap", "bsi_dk_tieu_de", "bsi_dn_tieu_de", "bsi_goi", "bsi_meta_phai", "bsi_meta_trai", "bsi_tieu_de",
@@ -203,6 +209,10 @@ NHAN_DA_GO = frozenset((
     # v1188 (anh Việt 29/12/2026) trang Bánh sỉ: lý do 4 đổi câu, nút chỉ còn "Gửi đơn", phường tách riêng, chân trang
     # của trang đặt bánh thay dòng "Về trang đặt bánh · Zalo".
     "bsi_ly_do_4", "bsi770_dat_don", "bsi1102_dia_chi", "bsi1102_dia_chi_vd", "bsi_ve_banh",
+    # v1296 trang quét QR trên bàn dạng thẻ ảnh: bỏ câu hướng dẫn đầu trang.
+    "goi_ban_huong_dan",
+    # v1321 ghi chú tại bàn thành chip bấm chọn, bỏ câu ví dụ của ô gõ.
+    "goi_ban_ghi_chu_goi",
 ))
 
 
@@ -408,7 +418,7 @@ def kiem_lien_he(lh):
             raise ValueError("%s quá dài hoặc không hợp lệ." % TEN_LIEN_HE[k])
         ra[k] = v.strip()
     if ra["dien_thoai"] and not re.fullmatch(r"\+?[0-9]{8,12}", chu_so_dien_thoai(ra["dien_thoai"])):
-        raise ValueError("Số điện thoại chỉ gồm 8 đến 12 chữ số, ví dụ 0931 224 334 hoặc 1900 1234.")
+        raise ValueError("Số điện thoại chỉ gồm 8 đến 12 chữ số, ví dụ 0773 122 743 hoặc 1900 1234.")
     if ra["email"] and not RE_EMAIL.fullmatch(ra["email"]):
         raise ValueError("Email không hợp lệ, ví dụ hello@thevagabondpatisserie.com.")
     for k in ("zalo", "messenger", "facebook", "instagram", "tiktok"):
@@ -555,7 +565,7 @@ def _kiem_banner(k):
             raise ValueError("Viết câu mời trước khi bật hiện trên web.")
         return
     if k.get("vi_tri") not in VI_TRI_BANNER:
-        raise ValueError("Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong hoặc Trang thành viên.")
+        raise ValueError("Chọn chỗ đặt banner: Đầu trang, Giỏ hàng, Đặt xong, Trang thành viên hoặc Màn hình quầy.")
     if k.get("hien") and not str(k.get("anh") or "").strip():
         raise ValueError("Tải ảnh banner trước khi bật hiện trên web.")
 
@@ -675,8 +685,8 @@ def chuan_hoa(du_lieu):
             raise ValueError("Kiểu chỉ dùng cho banner.")
         if k.get("vi_tri", "cuoi_trang") not in VI_TRI:
             raise ValueError("Chọn vị trí khối trên trang đặt bánh.")
-        if k["loai"] != "banner" and (k.get("vi_tri") in ("gio_hang", "dat_xong", "club") or k.get("anh_dt")):
-            raise ValueError("Vị trí Giỏ hàng, Đặt xong, Trang thành viên và ảnh điện thoại chỉ dùng cho banner.")
+        if k["loai"] != "banner" and (k.get("vi_tri") in ("gio_hang", "dat_xong", "club", "man_quay") or k.get("anh_dt")):
+            raise ValueError("Vị trí Giỏ hàng, Đặt xong, Trang thành viên, Màn hình quầy và ảnh điện thoại chỉ dùng cho banner.")
         if k['loai'] not in LOAI_MUC and k.get('vi_tri') in LOAI_MUC:
             raise ValueError('Khối nội dung thường cần chọn vị trí trên trang bán hàng.')
         if k['loai'] == 'tieu_de_muc':

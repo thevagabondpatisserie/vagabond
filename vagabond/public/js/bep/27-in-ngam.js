@@ -160,7 +160,7 @@ async function inDoMotDiem(diem) {
     IN_QZ.may = (await qz.printers.find()) || [];
     if (!IN_QZ.may.length) { IN_QZ.co = 0; IN_QZ.loi = 'QZ Tray không thấy máy in nào'; return; }
     IN_QZ.co = 1; IN_QZ.loi = '';
-    /* Tải sẵn phông tờ in để bill đầu tiên không phải chờ (v1319). */
+    /* Tải sẵn phông tờ in để bill đầu tiên không phải chờ (v1390). */
     if (typeof inPhong === 'function') inPhong();
   } catch (e) {
     IN_QZ.co = 0;

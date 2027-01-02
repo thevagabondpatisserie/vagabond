@@ -724,6 +724,8 @@ DOT2 = "đợt 2 (Kế toán)"
 DOT3 = "đợt 3 (Kho, bếp, giao hàng)"
 KHONG_PHAI = "màn chọn trong lúc lập phiếu hoặc danh mục cài đặt ngắn, không phải sổ để tra"
 MIEN = {
+	"scrMonThuLan": "v1343 các lần thử của MỘT món, mới trước; sổ để tra là màn Món đang thử có thanh công cụ chung",
+	"scrMonThuTo": "v1343 chi tiết một lần thử, không phải danh sách",
 	"scrKmkY": "v954 mục Ý tưởng là danh mục gợi ý ngắn chia nhóm bằng chip, không phải sổ để tra",
 	"scrBillBepCai": "v948 cài đặt máy in của ba bếp, không phải sổ để tra; sổ bill là màn Bill bếp có thanh công cụ chung",
 	"scrBienDong": "v794 màn nhân sự dùng ba hàng chip chuẩn E2 và ô tìm riêng như các màn Nhân sự khác",
@@ -739,7 +741,7 @@ MIEN = {
 	"scrBaoCao": DOT2, "scrKPI": DOT2,
 	"scrXkHuyList": DOT3, "scrXkCkList": DOT3, "scrMfgList": DOT3, "scrRecvList": DOT3,
 	"scrVdView": DOT3, "scrVdTuyen": DOT3, "scrKhsxDsPhieu": DOT3,
-	"scrXkNbList": DOT3, "scrXkTraList": DOT3, "scrXkSiList": DOT3, "scrXkPvList": DOT3,
+	"scrXkNbList": DOT3, "scrXkTraList": DOT3, "scrXkPvList": DOT3,
 	"scrVclList": DOT3, "scrHuongDan": DOT3,
 	"scrHoSoTTTao": KHONG_PHAI, "scrHoanUngTao": KHONG_PHAI, "scrChiCongTyTao": KHONG_PHAI,
 	"scrNccGan": KHONG_PHAI, "scrTraTruocTao": KHONG_PHAI, "scrPhLap": KHONG_PHAI,

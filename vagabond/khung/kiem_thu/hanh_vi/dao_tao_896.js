@@ -93,5 +93,23 @@ var TQ = { chuoi: 3, bo_hien_tai: 'de', co_cau_hoi: 1, hom_nay: { da: 0, tong: 2
   var gl = moi(function () { return Promise.reject(new Error('Mất mạng')); });
   await gl.scrPU();
   dung('lỗi tải thì báo và có nút Thử lại', gl.ra.html.indexOf('Mất mạng') >= 0);
+  // v1331 món mới: danh sách ở đầu lớp, ba câu chấm một lần, chọn đủ mới đi tiếp, bấm đúp không gửi hai lần
+  var HOI = { ten: 'Bánh Mẫu', cau: [{ cau: 'tp', hoi: 'Chọn 2 thành phần', nhieu: 2, anh: '', chon: ['Kem', 'Dâu', 'Xoài'].map(function (t) { return { ma: t, ten: t, phu: '' }; }) },
+    { cau: 'gia', k: 'cm:16', hoi: 'Giá?', nhieu: 1, anh: '', chon: [{ ma: '1', ten: '1 đ', phu: '' }, { ma: '2', ten: '2 đ', phu: '' }] }] };
+  var gn = moi(function (m) { return Promise.resolve(m.indexOf('can_hoc') > 0 ? { mon: [{ tin: 'T1', ten: 'Món mới: <b>Bánh', anh: '', han: '2027-01-09', xong: 0, chip: '' }] } : m.indexOf('mon_moi.hoi') > 0 ? HOI : m.indexOf('tra_loi') > 0 ? { dung: 1, cau: { tp: { dung: 1, dap: 'Kem, Dâu' }, gia: { dung: 1, dap: '2 đ' } } } : TQ); });
+  gn.busy = function () {}; gn.dmy = function (x) { return x; };
+  var cham = function (ten, gt) { return gn.ra.bam({ target: { closest: function (s) { return s === '[data-' + ten + ']' ? { disabled: false, getAttribute: function () { return gt; } } : null; } } }); };
+  await gn.scrPU();
+  dung('có món mới, tên được thoát', gn.ra.html.indexOf('data-pumon="T1"') > 0 && gn.ra.html.indexOf('<b>Bánh') < 0);
+  cham('pumon', 'T1'); await new Promise(setImmediate);
+  await cham('pumchon', '0');
+  dung('mới chọn một thì chưa đi tiếp được', / disabled/.test(gn.ra.footer));
+  await cham('pumchon', '1'); await cham('pumchon', '2');
+  dung('chọn quá số thì nhắc', gn.ra.toast.length === 1 && !/ disabled/.test(gn.ra.footer));
+  await cham('pumtoi', '1'); await cham('pumchon', '1');
+  await Promise.all([cham('pumtoi', '1'), cham('pumtoi', '1')]);
+  var gui = gn.ra.api.filter(function (x) { return x[0].indexOf('tra_loi') > 0; });
+  dung('gửi đúng một lần, đủ câu', gui.length === 1 && gui[0][1].tra_loi === JSON.stringify({ tp: ['Kem', 'Dâu'], gia: { k: 'cm:16', gia: '2' } }));
+  dung('hiện đáp án', gn.ra.html.indexOf('Kem, Dâu') > 0 && gn.ra.footer.indexOf('data-pumve') > 0);
   console.log('ca dat: 24');
 })().catch(function (e) { console.error(e.message || e); process.exit(1); });

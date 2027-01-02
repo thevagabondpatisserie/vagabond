@@ -24,7 +24,17 @@
   "phi_giao",
   "cb2",
   "booking_id",
+  "khoa_cuoc",
   "tracking_url",
+  "tai_xe",
+  "tai_xe_luc",
+  "cuoc_ngoai",
+  "ma_giam_gia",
+  "cuoc_tong",
+  "cuoc_giam",
+  "cuoc_da_ghi",
+  "cuoc_km",
+  "anh_cuoc",
   "ma_theo_doi",
   "roi_bep_luc",
   "sec_xac_nhan",
@@ -55,6 +65,7 @@
   "giao_luc",
   "nguoi_trao",
   "ly_do_loi",
+  "giao_lai",
   "ghi_chu",
   "pancake_id",
   "don_si",
@@ -108,7 +119,7 @@
    "fieldname": "ma_don",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "So don (Pancake/Fabi)"
+   "label": "Số đơn"
   },
   {
    "fieldname": "hoa_don",
@@ -216,13 +227,91 @@
    "fieldname": "booking_id",
    "fieldtype": "Data",
    "label": "Ma van don ben app (Ahamove/GreenSM/BE)",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "khoa_cuoc",
+   "fieldtype": "Data",
+   "label": "Ma cuoc de so",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "search_index": 1,
+   "description": "Ma van don ben app bo dau gach, may tu dien de do ma trung."
   },
   {
    "fieldname": "tracking_url",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Link theo doi",
    "read_only": 1
+  },
+  {
+   "fieldname": "tai_xe",
+   "fieldtype": "Small Text",
+   "label": "Tài xế hãng xe (máy đọc)",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "tai_xe_luc",
+   "fieldtype": "Datetime",
+   "label": "Hỏi hãng xe lúc",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "cuoc_ngoai",
+   "fieldtype": "Data",
+   "label": "Cuoc dat o app cua hang",
+   "search_index": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Cac don di chung mot cuoc mang chung gia tri nay."
+  },
+  {
+   "fieldname": "ma_giam_gia",
+   "fieldtype": "Data",
+   "label": "Ma giam gia cua cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_tong",
+   "fieldtype": "Currency",
+   "label": "Cuoc thuc tra ca cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_giam",
+   "fieldtype": "Currency",
+   "label": "Giam gia ca cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_da_ghi",
+   "fieldtype": "Check",
+   "label": "Da ghi cuoc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cuoc_km",
+   "fieldtype": "Float",
+   "label": "Km chang cua don nay",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "anh_cuoc",
+   "fieldtype": "Small Text",
+   "label": "Anh man hinh cuoc xe",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "description": "Mã trong link delivery.thevagabondpatisserie.com/<mã> gửi khách theo dõi đơn (v930).",
@@ -437,6 +526,14 @@
    "label": "Ly do giao loi"
   },
   {
+   "fieldname": "giao_lai",
+   "label": "Số lần hẹn giao lại",
+   "fieldtype": "Int",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Tự tăng khi Sales bấm Hẹn giao lại. Khách nhận tin đang giao của lượt mới."
+  },
+  {
    "fieldname": "ghi_chu",
    "fieldtype": "Text",
    "label": "Ghi chu"
@@ -445,7 +542,7 @@
    "fieldname": "pancake_id",
    "fieldtype": "Data",
    "hidden": 1,
-   "label": "Pancake ID",
+   "label": "Mã nội bộ của đơn",
    "search_index": 1
   },
   {
@@ -478,7 +575,7 @@
   {
    "fieldname": "da_bao_pancake",
    "fieldtype": "Check",
-   "label": "Da day trang thai sang Pancake",
+   "label": "Đã ghi trạng thái về sổ đơn",
    "read_only": 1
   },
   {
@@ -492,7 +589,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Khung gio giao (the Pancake)"
+   "label": "Khung giờ giao"
   },
   {
    "fieldname": "buoi",
@@ -509,9 +606,8 @@
   },
   {
    "fieldname": "diem_lay",
-   "fieldtype": "Select",
-   "label": "Diem lay banh",
-   "options": "\nBếp\nTiệm"
+   "fieldtype": "Data",
+   "label": "Diem lay hang (ma diem ban)"
   },
   {
    "fieldname": "sec_tuyen",
@@ -560,12 +656,12 @@
   {
    "fieldname": "sec_the",
    "fieldtype": "Section Break",
-   "label": "The va ghi chu tu Pancake"
+   "label": "Thẻ và ghi chú của đơn"
   },
   {
    "fieldname": "the_don",
    "fieldtype": "Small Text",
-   "label": "The don (Pancake)"
+   "label": "Thẻ đơn"
   },
   {
    "fieldname": "goi_truoc",
@@ -706,7 +802,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-30 18:30:00.000000",
+ "modified": "2027-01-01 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

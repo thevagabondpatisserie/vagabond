@@ -27,14 +27,16 @@ HOI = """Danh sách bánh, mỗi dòng: số thứ tự | mã | tên và cỡ.
 
 Có %d ảnh, đánh số từ 1 theo thứ tự gửi. Một tờ giấy có thể nằm trên hai ảnh liền nhau (nửa trên và nửa dưới, hoặc hai mặt): gộp thành một tờ. Cùng một tờ chụp hai lần thì chỉ chép một lần.
 
-Có hai loại tờ:
+Có ba loại tờ:
 - "so_lenh": Sổ lệnh sản xuất trong ngày. Lấy cột SỐ THÀNH PHẨM và cột Hỏng, bỏ. KHÔNG lấy cột Định làm. Bỏ dòng VD. Dòng để trống Số thành phẩm thì bỏ; dòng ghi rõ số 0 thì vẫn chép, so là 0.
 - "can_me": Phiếu cân mẻ của một bán thành phẩm. Tờ in theo bộ bánh có nhiều bán thành phẩm (mục A, B, C...) thì mỗi mục là một phiếu riêng, kể cả mục gạch chéo hay để trống: dong để trống. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
   Trang sổ tay hay giấy trắng viết tay ghi số cân nguyên liệu của một món cũng là "can_me": mỗi món một phiếu, ten chép đúng tên món như viết trên giấy, dong để trống.
+  Phiếu cân mẻ có dải đen chữ THÀNH PHẨM ở đầu tờ và ô "Làm bao nhiêu" chỉ ghi nguyên liệu lấy ra: vẫn là "can_me", thanh_pham là true, dong để trống, ten và ma_btp là tên và mã bánh in ở đầu tờ. Tờ của BÁN thành phẩm (đầu tờ in CÂN MẺ, có ô Ra được) thì thanh_pham là false.
+- "thu_mon": giấy ghi một lần THỬ món mới: tờ in có chữ TỜ THỬ MÓN, hoặc giấy viết tay có ghi chữ "thử", "test" hay "lần thử". Chỉ ghi ten, anh, dong để trống; phần này đọc sau. Riêng loại này anh là DANH SÁCH mọi ảnh có tờ đó, ví dụ [1, 2] khi nửa trên ở ảnh 1 và nửa dưới ở ảnh 2. Giấy này không phải "can_me".
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:
-{"to": [{"loai": "so_lenh", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã in trên giấy, hoặc rỗng>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
+{"to": [{"loai": "<so_lenh, can_me, thu_mon hoặc khac>", "ngay": "<ngày làm, dd/mm, hoặc null>", "can_cho": "<ngày ở dòng in Bánh cần cho ngày, dd/mm, hoặc null>", "ten": "<can_me: tên món, tên bán thành phẩm viết trên giấy>", "ma_btp": "<can_me: mã bán thành phẩm in trên giấy, hoặc rỗng>", "thanh_pham": <true nếu là phiếu cân mẻ có dải đen THÀNH PHẨM, còn lại false>, "bep": "<Pastry, Baker, Lab hoặc D1 nếu giấy in sẵn hay có đánh dấu, hoặc rỗng>", "viet": <true nếu tờ hay mục này đã có số viết tay hoặc bị gạch chéo, false nếu còn trống>, "anh": <số thứ tự ảnh có số lượng; riêng thu_mon là danh sách mọi ảnh của tờ>, "dong": [{"stt": <số thứ tự bánh, null nếu không chắc>, "ma": "<mã nhìn thấy trên giấy, giấy không có mã thì để rỗng, KHÔNG tự điền mã từ danh sách bánh>", "ten": "<tên hoặc size viết trên giấy>", "so": <số cái>, "hong": <số hỏng, 0 nếu ô trống, null nếu có chữ mà không đọc rõ>}]}]}
 Số bị gạch và viết lại thì lấy số viết lại. Không đọc rõ thì để null."""
 
 
@@ -105,6 +107,14 @@ def nhac_ten(ten_giay, co_giay, ma, banh):
 	return [] if [b["ma"] for b in hop] == [ma] else ["Tên trên giấy khớp nhiều bánh: %s" % ", ".join(b["ten"] for b in hop[:3])]
 
 
+def nhac_ma_lech(viet, ten):
+	"""Giấy có mã: tên viết trên giấy là của bánh khác, hay cỡ khác thì nhắc. Tên tắt thiếu cỡ mà đúng chữ thì yên."""
+	if _tu(viet) and not cung_ten(viet, ten):
+		return ["Giấy ghi %s, chưa chắc là bánh này" % viet]
+	co, cg = co_banh(ten), _co(viet)
+	return ["Cỡ trên giấy khác cỡ bánh"] if co and cg and co != cg else []
+
+
 def _co(s):
 	m = re.search(r"(\d{2})", str(s or ""))
 	return m.group(1) if m else ""
@@ -126,9 +136,15 @@ def _chu(v, n=80):
 	return " ".join(str(v or "").split())[:n] if isinstance(v, (str, int, float)) else ""
 
 
+def ma_that(v):
+	"""Mã món trên giấy, viết hoa. Bếp hay viết tên bánh hoặc dấu lặp vào cột Mã món: không có chữ số thì không phải mã."""
+	ma = _chu(v, 20).upper()
+	return ma if re.search(r"[0-9]", ma) else ""
+
+
 def _tim(d, banh, theo_ma):
 	"""(mã, có chắc không). Mã in trên giấy thắng số thứ tự máy đoán; hai bên khác nhau thì chưa chắc."""
-	stt, ma = _nguyen(d.get("stt")), _chu(d.get("ma"), 20).upper()
+	stt, ma = _nguyen(d.get("stt")), ma_that(d.get("ma"))
 	doan = banh[stt - 1]["ma"] if stt is not None and 1 <= stt <= len(banh) else ""
 	if ma:
 		return (theo_ma[ma]["ma"], not doan or doan.upper() == ma) if ma in theo_ma else ("", False)
@@ -152,12 +168,17 @@ def ghep(v, banh, khoa, ngay, nay):
 		kh = khoa[n - 1] if n is not None and 1 <= n <= len(khoa) else (khoa[0] if len(khoa) == 1 else "")
 		luc = doc_ngay(t.get("ngay") if me else (t.get("can_cho") or t.get("ngay")), nay)
 		ten_to = _chu(t.get("ten"))
-		ds = t.get("dong")
+		# Phiếu cân mẻ thành phẩm ghi số vỏ LẤY RA khỏi tủ. Cộng vào BTP sẵn là ngược chiều, nên bỏ số dù máy đọc có trả.
+		# Máy đọc quên dấu thì nhìn mã đầu tờ: mã bánh chỉ in trên phiếu thành phẩm, phiếu của vỏ in mã BTP.
+		tp = me and (str(t.get("thanh_pham")).lower() == "true" or _chu(t.get("ma_btp"), 20).upper() in theo_ma)
+		ds = [] if tp else t.get("dong")
 		for d in (ds if isinstance(ds, list) else [])[:DONG_TOI_DA]:
 			if not isinstance(d, dict):
 				continue
 			so, viet = doc_so(d.get("so")), _chu(d.get("ten"))
 			viet = " ".join(x for x in ((ten_to, viet) if me else (viet,)) if x)
+			if not me and not viet and not ma_that(d.get("ma")):
+				viet = _chu(d.get("ma"))
 			if me and _chu(d.get("ma"), 20).upper() not in theo_ma:
 				# Phiếu cân mẻ in mã BTP, không phải mã bánh.
 				d = dict(d, ma="")
@@ -177,8 +198,11 @@ def ghep(v, banh, khoa, ngay, nay):
 					nhac.append("Phiếu ghi %s, chưa chắc là vỏ BTP" % (ten_to or "không có tên"))
 				o = btp.setdefault((ma, kh), {"o": "btp", "ma": ma, "khoa": kh, "so": 0, "hong": 0, "viet": [], "nhac": [], "ngay": luc})
 			else:
-				if not _chu(d.get("ma")):
+				if not ma_that(d.get("ma")):
 					nhac += nhac_ten(viet, viet, ma, banh)
+				elif viet and not nhac:
+					# Máy có lúc tự điền mã từ danh sách dù giấy chỉ ghi tên (31/12/2026): có mã vẫn phải hợp tên và cỡ trên giấy.
+					nhac += nhac_ma_lech(viet, theo_ma[ma.upper()]["ten"])
 				# Ô trống là 0. null, chữ lạ hay thiếu hẳn là chưa đọc rõ, không tự coi là không hỏng.
 				hong = d.get("hong")
 				if doc_so(hong) is None:
@@ -275,8 +299,23 @@ GIAY_LUI = 3
 RE_PHIEU = re.compile(r"^[A-Za-z0-9-]{4,40}$")
 
 
+def la_pdf(a, url):
+	"""Đính kèm này là tệp PDF không: 2 chắc chắn, 1 không rõ loại nên phải tải về xem, 0 không phải."""
+	kieu = str(a.get("type") or "").lower()
+	if any(x in kieu for x in ("video", "audio", "voice")):
+		return 0
+	if a.get("mime_type"):
+		return 2 if "pdf" in str(a["mime_type"]).lower() else 0
+	ten = next((str(a[k]) for k in ("name", "file_name", "filename", "title") if a.get(k)), "")
+	for s in (ten, str(url).split("?")[0].split("#")[0].rsplit("/", 1)[-1]):
+		m = re.search(r"\.([a-z][a-z0-9]{1,4})$", s.strip().lower())
+		if m:
+			return 2 if m.group(1) == "pdf" else 0
+	return 1
+
+
 def anh_trong_tin(ds, tu):
-	"""Tin thô Pancake của một nhóm thành danh sách ảnh, cũ trước: {dau, ms, ai, url}. Chỉ lấy ảnh, không lấy chữ, không lấy tin trích."""
+	"""Tin thô Pancake của một nhóm thành danh sách ảnh, cũ trước: {dau, ms, ai, url}, tệp PDF có thêm tep (xem la_pdf). Không lấy chữ, không lấy tin trích."""
 	from vagabond import pancake_tin_thuan as P, zalo_gd_thuan as Z
 
 	ra = []
@@ -293,18 +332,31 @@ def anh_trong_tin(ds, tu):
 			loai, _chu, url = P.dinh_kem(a)
 			if loai == "Ảnh" and url:
 				ra.append({"dau": Z.dau("%s#%d" % (m["id"], i)), "ms": int(luc * 1000), "ai": str(ai.get("id") or ""), "url": url})
+			elif loai == "Tệp" and url and la_pdf(a, url):
+				ra.append({"dau": Z.dau("%s#%d" % (m["id"], i)), "ms": int(luc * 1000), "ai": str(ai.get("id") or ""), "url": url, "tep": la_pdf(a, url)})
 	return sorted(ra, key=lambda x: x["ms"])
 
 
 def chia_lo(anh, nay_ms):
-	"""Ảnh cùng người gửi, cách nhau dưới 10 phút vào một lô, tối đa 6. Lô còn đang gửi dở thì để lượt sau."""
+	"""Ảnh cùng người gửi, cách nhau dưới 10 phút vào một lô, tối đa 6. Tệp PDF nhiều trang nên luôn là một lô riêng. Lô còn đang gửi dở thì để lượt sau."""
 	lo = []
 	for x in anh:
-		if lo and lo[-1][0]["ai"] == x["ai"] and x["ms"] - lo[-1][-1]["ms"] < CACH_MS and len(lo[-1]) < ANH_MOI_LO:
+		if lo and not x.get("tep") and not lo[-1][0].get("tep") and lo[-1][0]["ai"] == x["ai"] and x["ms"] - lo[-1][-1]["ms"] < CACH_MS and len(lo[-1]) < ANH_MOI_LO:
 			lo[-1].append(x)
 		else:
 			lo.append([x])
 	return [x for x in lo if nay_ms - x[-1]["ms"] >= NGUNG_MS]
+
+
+def anh_giu(to, n):
+	"""Số thứ tự các ảnh phải giữ trong lượt n ảnh: ảnh có số, và ảnh liền trước, liền sau của phiếu cân mẻ. Một phiếu hay nằm
+	trên hai ảnh (tên ở ảnh đầu, số gram ở ảnh sau) mà mỗi tờ chỉ nhớ một ảnh. Ảnh khác không giữ. THUẦN."""
+	ra = set()
+	for t in to:
+		i = t.get("anh")
+		if i:
+			ra |= {i - 1, i, i + 1} if t.get("loai") == "can_me" else {i}
+	return [i for i in sorted(ra) if 1 <= i <= n]
 
 
 def to_giay_bep(v, so_anh):
@@ -316,6 +368,26 @@ def to_giay_bep(v, so_anh):
 			n = _nguyen(t.get("anh"))
 			ra.append(dict(t, anh=n if n is not None and 1 <= n <= so_anh else (1 if so_anh == 1 else None)))
 	return ra
+
+
+def anh_thu_mon(v, so_anh, dang_thu=()):
+	"""Số thứ tự các ảnh có giấy thử món, để thu_mon đọc kỹ ở bước sau.
+
+	Bếp hay quên ghi chữ THỬ: giấy trắng trùng ĐÚNG tên một món đang thử thì cũng lấy, bước sau để người xem.
+	Một tờ chụp thành nhiều ảnh thì lấy đủ. Ảnh máy không xếp vào tờ nào có thể là nửa kia của tờ thử nên cũng lấy: lượt này xong là ảnh
+	được đánh dấu đã xem, bỏ sót thì không còn đường đọc lại. Máy không nói ảnh nào thì lấy cả lô."""
+	gon = lambda s: " ".join(re.findall(r"[a-z0-9]+", bo_dau(s)))  # noqa: E731
+	dang = {gon(t) for t in dang_thu} - {""}
+	ds, ra, da_xep = v.get("to") if isinstance(v, dict) else None, set(), set()
+	for t in (ds if isinstance(ds, list) else [])[:TO_TOI_DA]:
+		if not isinstance(t, dict):
+			continue
+		n = t.get("anh")
+		so = {x for x in map(_nguyen, n if isinstance(n, list) else [n]) if x is not None and 1 <= x <= so_anh}
+		da_xep |= so
+		if (t.get("loai") == "thu_mon" or (t.get("loai") == "can_me" and gon(_chu(t.get("ten"))) in dang and not ma_that(t.get("ma_btp")))):
+			ra |= so or set(range(1, so_anh + 1))
+	return sorted(ra | (set(range(1, so_anh + 1)) - da_xep)) if ra else []
 
 
 def khoa_dong(x):

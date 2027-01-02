@@ -26,6 +26,7 @@ Luật:
 import json
 
 from vagabond import tin_tu_dong_thuan as T
+from vagabond.ten_goi import la_ten_nhom
 from vagabond.thanh_toan_web_thuan import CHO_XN
 from vagabond.tin_xac_nhan_don import DT, TT, TT_BO, TT_DANG, TT_GUI, TT_LOI, cat, nen_du_phong, treo, trong_gio
 
@@ -37,7 +38,7 @@ LUOT_CHET = "Lượt gửi trước dừng giữa chừng, không biết Zalo đ
 DA_BAO = (TT_DANG, TT_GUI, TT_CHUA_RO)
 DON_CON = ("Da nhan", "Da ghi so")  # Pancake đã nhận, chưa huỷ
 O_VD = ["name", "ma_don", "pancake_id", "ngay_giao", "trang_thai", "kenh", "shipper", "diem_pickup", "la_dieu_chuyen",
-	"tag_gio", "ma_theo_doi", "khach", "sdt_dat", VD_TT, VD_LUC]
+	"tag_gio", "ghi_chu", "ghi_chu_in", "ma_theo_doi", "khach", "sdt_dat", "giao_lai", VD_TT, VD_LUC]
 
 TRUONG_MOI = {
 	DT: [
@@ -68,6 +69,12 @@ def can_gui(vd, bay_gio):
 	return trong_gio(bay_gio) and T.tin_giao_can_gui(vd, vd.get("tag_gio"), bay_gio) in ("goi_xe", "dang_giao")
 
 
+def tu_lay_that(tu_lay, kenh):
+	"""Khách tới tiệm lấy thật: đơn web hẹn tự lấy và Vận đơn vẫn là Khách tự lấy. Khách đổi sang giao tận nơi thì đơn web
+	vẫn ghi tự lấy, Vận đơn đã đi BE hay nhân viên tiệm: vẫn gửi link. THUẦN."""
+	return bool(tu_lay) and (kenh or "Khách tự lấy") == "Khách tự lấy"
+
+
 def gia_tri(don, vd, ma):
 	"""Ô điền vào mẫu của đơn web. THUẦN."""
 	try:
@@ -84,7 +91,7 @@ def _o_mau(ten, ma_don, vd, ma):
 	ngay = str(vd.get("ngay_giao") or "")[:10].split("-")
 	khung = " ".join(str(vd.get("tag_gio") or "").split())
 	return {
-		"ten_khach": cat(ten or "thân mến", 30),
+		"ten_khach": cat("thân mến" if la_ten_nhom(ten) else ten or "thân mến", 30),
 		"ma_don": str(ma_don or ""),
 		"khung_gio": ", ".join(x for x in (khung, "/".join(reversed(ngay))) if x),
 		"ma_theo_doi": str(ma or ""),
@@ -115,9 +122,9 @@ def tin_chat(vd, bay_gio):
 	d = tin_tu_dong.don_cua_van_don(vd)
 	if not d:
 		return ""
-	co = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": ["like", "td:gx:%s:%%" % vd.name]},
+	co = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": ["like", "td:gx:%s:%%" % tin_tu_dong.ma_luot(vd)]},
 		fields=["chieu", "trang_thai", "luc"], limit_page_length=0)
-	co += frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": "td:dg:%s" % vd.name},
+	co += frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": tin_tu_dong.khoa_van_don("dang_giao", vd)},
 		fields=["chieu", "trang_thai", "luc"], limit_page_length=0)
 	ra = [x for x in co if x.chieu == "Ra"]
 	if any(x.trang_thai == "Đã gửi" for x in ra):
@@ -184,13 +191,13 @@ def gui(ten, ten_vd, mau, tham_so):
 	v = frappe.db.get_value("Van Don", ten_vd, O_VD, as_dict=True, for_update=True)
 	d = frappe.db.get_value(DT, ten, ["name", "trang_thai", "tu_lay", "ho_ten", "dien_thoai", "snapshot", "pancake_id",
 		"pancake_display_id", "vgb_cho_xn", O_TT], as_dict=True, for_update=True)
-	if not d or d.get(O_TT) or d.trang_thai not in DON_CON or d.tu_lay:
+	if not d or d.get(O_TT) or d.trang_thai not in DON_CON:
 		frappe.db.rollback()
 		return "khong_cho"
 	if d.get("vgb_cho_xn") == CHO_XN:
 		frappe.db.rollback()  # Sales chưa xác nhận: để trống cho nhịp sau. Không dựa vào đơn chat vì có lúc chưa ghi được (Codex #1141)
 		return "khong_cho"
-	if not v or v.pancake_id != d.pancake_id or not can_gui(v, _bay_gio()):
+	if not v or v.pancake_id != d.pancake_id or tu_lay_that(d.tu_lay, v.kenh) or not can_gui(v, _bay_gio()):
 		frappe.db.rollback()
 		return "khong_cho"
 	chat = tin_chat(v, _bay_gio())
@@ -302,7 +309,7 @@ def gui_don_chat(ten_vd, mau, tham_so):
 		try:  # Sales mở khung chat là biết khách đã có link, khỏi gửi tay
 			tin_tu_dong._ghi_noi_bo(d.hoi_thoai, "Khung chat không gửi được nên link theo dõi giao hàng đã gửi qua Zalo tới số người đặt."
 				if not frappe.db.get_value("Van Don", ten_vd, VD_LOI) else
-				"Khung chat và Zalo không gửi được nên link theo dõi giao hàng đã gửi qua WhatsApp tới số người đặt.", "td:zl:%s" % ten_vd)
+				"Khung chat và Zalo không gửi được nên link theo dõi giao hàng đã gửi qua WhatsApp tới số người đặt.", "td:zl:%s" % tin_tu_dong.ma_luot(v))
 			frappe.db.commit()
 		except Exception:
 			frappe.db.rollback()
@@ -334,8 +341,9 @@ def quet(chi=None):
 		loc["name"] = ["in", list(chi)]
 	giao = frappe.get_all("Van Don", filters=loc, fields=O_VD, limit_page_length=0)
 	vds = {v.pancake_id: v for v in giao if v.pancake_id and can_gui(v, bay_gio)}
-	dons = [d for d in frappe.get_all(DT, filters={"pancake_id": ["in", list(vds)], "tu_lay": 0, "trang_thai": ["in", list(DON_CON)]},
-		fields=["name", "pancake_id", "vgb_kenh", O_TT], limit_page_length=0) if not d.get(O_TT) and (d.vgb_kenh or "") != don_quay.KENH] if vds else []
+	dons = [d for d in frappe.get_all(DT, filters={"pancake_id": ["in", list(vds)], "trang_thai": ["in", list(DON_CON)]},
+		fields=["name", "pancake_id", "vgb_kenh", "tu_lay", O_TT], limit_page_length=0) if not d.get(O_TT)
+		and not tu_lay_that(d.tu_lay, vds[d.pancake_id].kenh) and (d.vgb_kenh or "") != don_quay.KENH] if vds else []
 	viec = [(gui, (d.name, vds[d.pancake_id].name)) for d in dons] + [(gui_don_chat, (v.name,)) for v in giao if _can_du_phong(v)]
 	if not viec:
 		return 0

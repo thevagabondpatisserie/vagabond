@@ -46,7 +46,7 @@ TRUONG_MOI = {
 		{"fieldname": O_TT, "label": "Tin xác nhận", "fieldtype": "Select",
 			"options": "\n" + "\n".join(TT), "insert_after": "vgb_sec_zxn", "read_only": 1, "no_copy": 1,
 			"in_standard_filter": 1,
-			"description": "Máy gửi tin Zalo xác nhận cho khách sau khi Pancake nhận đơn. Trống: chưa khai mã mẫu lúc khách đặt."},
+			"description": "Máy gửi tin Zalo xác nhận cho khách sau khi sổ đơn nhận đơn. Trống: chưa khai mã mẫu lúc khách đặt."},
 		{"fieldname": O_LUC, "label": "Gửi lúc", "fieldtype": "Datetime", "insert_after": O_TT,
 			"read_only": 1, "no_copy": 1},
 		{"fieldname": O_LOI, "label": "Lý do chưa gửi", "fieldtype": "Small Text", "insert_after": O_LUC,

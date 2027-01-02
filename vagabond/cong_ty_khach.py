@@ -62,6 +62,14 @@ def gop(hoa_don, so):
 	return sorted(ds, key=lambda x: (-x["mac_dinh"], -x["so_lan"]))
 
 
+def xuat_cho(so, co_mst):
+	"""THUẦN: công ty đứng tên hoá đơn khi máy tự lập (đơn sỉ, v1287), từ các dòng sổ đang dùng của khách: dòng Mặc định;
+	hồ sơ khách không có mã số thuế mà sổ có đúng một dòng thì dòng đó. None: theo hồ sơ khách."""
+	so = [r for r in so if not cint(r.get("an"))]
+	md = [r for r in so if cint(r.get("mac_dinh"))]
+	return md[0] if md else (so[0] if len(so) == 1 and not co_mst else None)
+
+
 def sach(d):
 	"""THUẦN: (ô đã làm sạch, câu lỗi). Mã số thuế gõ thì phải đúng dạng, không có thì để trống; tên bắt buộc để in được hoá đơn."""
 	from vagabond import hoa_don_vat
@@ -83,6 +91,21 @@ def sach(d):
 
 # ------------------------------------------------------------- phần chạm Frappe
 
+def cua_so(khach):
+	"""Các dòng trong sổ của khách, sửa gần nhất trước."""
+	return frappe.get_all(DT, filters={"khach": khach}, fields=["name", "mst", "ten_cty", "dia_chi", "email", "mac_dinh", "an"],
+		order_by="modified desc", limit_page_length=0)
+
+
+def _kiem_sua(khach):
+	"""Ai sửa sổ công ty: người dùng Madeleine; khách sỉ thì cả vai quản khách sỉ (màn Giá khách sỉ mở cùng sheet này)."""
+	from vagabond import banh_si, hop_thu_khach
+
+	if khach and set(banh_si.QUYEN_SALES_SI) & set(frappe.get_roles()) and cint(frappe.db.get_value("Customer", khach, "vgb_si_web")):
+		return
+	hop_thu_khach._kiem()
+
+
 def _hoa_don(khach):
 	"""Người mua là công ty trên các hoá đơn bán của khách, mới nhất trước. Mã khách lẻ dùng chung thì không đọc:
 	hoá đơn dưới mã đó là của nhiều người."""
@@ -102,9 +125,7 @@ def cua(khach):
 	"""Công ty hay xuất hoá đơn của một khách. Nguồn duy nhất cho thẻ Thông tin và thẻ Tạo đơn."""
 	if not khach:
 		return []
-	so = frappe.get_all(DT, filters={"khach": khach}, fields=["name", "mst", "ten_cty", "dia_chi", "email", "mac_dinh", "an"],
-		order_by="modified desc", limit_page_length=0)
-	return gop(_hoa_don(khach), so)
+	return gop(_hoa_don(khach), cua_so(khach))
 
 
 def _khoa(khach):
@@ -155,9 +176,7 @@ def ghi_tu_don(khach, p):
 def luu(khach=None, du_lieu=None, mst_cu=None, ten_cu=None):
 	"""Sales thêm hoặc sửa một công ty. mst_cu, ten_cu: mã số thuế và tên của dòng đang sửa; đổi mã (dòng không
 	có mã thì đổi tên) thì dòng cũ rời danh sách."""
-	from vagabond import hop_thu_khach
-
-	hop_thu_khach._kiem()
+	_kiem_sua(khach)
 	d = json.loads(du_lieu) if isinstance(du_lieu, str) else (du_lieu or {})
 	x, loi = sach(d)
 	if loi:
@@ -182,9 +201,7 @@ def _an(khach, mst, ten=None):
 @frappe.whitelist(methods=["POST"])
 def bo(khach=None, mst=None, ten=None):
 	"""Bỏ một công ty khỏi danh sách của khách. Hoá đơn cũ giữ nguyên; thêm lại cùng mã số thuế (không có mã: cùng tên) thì hiện lại."""
-	from vagabond import hop_thu_khach
-
-	hop_thu_khach._kiem()
+	_kiem_sua(khach)
 	mst = so_mst(mst)
 	if len(mst) not in DO_DAI_MST if mst else not khoa_cua("", ten):
 		frappe.throw("Không tìm thấy công ty này trong danh sách của khách.")

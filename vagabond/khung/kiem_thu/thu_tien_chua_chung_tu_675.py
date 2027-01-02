@@ -57,7 +57,7 @@ def _soan_ra():
 	td, dong = T.soan_ra(RA)
 	la("tiêu đề", td, "Tiền ra khỏi tài khoản công ty chưa có chứng từ")
 	dung("trả NCC đứng trước thẻ (9 tr > 6,07 tr): %s" % dong[1], dong[1].startswith("Trả nhà cung cấp chưa nối phiếu chi: 1 khoản, 9.000.000 đ"))
-	dung("Meta trừ thẻ MB gộp cả phí, ghi việc máy làm", any(d.startswith("Quảng cáo Meta trừ thẻ Visa MB: 2 khoản, 6.066.000 đ. Máy gom vào bút toán Meta") for d in dong))
+	dung("Meta trừ thẻ MB gộp cả phí, ghi việc máy làm", any(d.startswith("Quảng cáo Meta trừ thẻ Visa MB: 2 khoản, 6.066.000 đ. Máy soạn sẵn bút toán cả tháng") for d in dong))
 	la("thẻ Visa khác (phần mềm) vẫn nhóm thẻ chung", T.nhom_cua("RetailVISADN-800003-1000000-VND-600000000003-OPENAI  KIEM THU SUB-The 000000001", T.NHOM_RA), "the")
 	dung("chưa rõ nội dung cuối", dong[-3].startswith("Chưa rõ nội dung: 2 khoản"))
 	nhieu = [{"tien": 1000 + i, "ngay": "2026-11-0%d" % (i % 9 + 1), "mo_ta": "KHOAN LA %d" % i} for i in range(8)]

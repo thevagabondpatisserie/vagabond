@@ -21,10 +21,12 @@ Nhung cai KHONG lam, co y:
   nguoi ta xu ly, con hon noi bua roi thang ton kho lech ma khong ai biet.
 """
 
+import re
+
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate, add_days
 
-from vagabond import dvt_mua, ten_hang_ncc
+from vagabond import chon_phieu_nhap, dvt_mua, ten_hang_ncc
 from vagabond.quy_cach_doi_chieu import dong_hieu_luc, luong_da_ghi
 
 from vagabond.bo_loc_luu import khop_loc
@@ -154,6 +156,26 @@ def _vuot_lech_gia_duoc():
 	return vai in cua_toi
 
 
+CAU_LECH_GIA = "Lệch giá dòng %d món %s: hoá đơn %s, phiếu nhập %s (%s duyệt %s)."
+_RE_LECH_GIA = re.compile(r"^Lệch giá dòng (\d+) món .*: hoá đơn (\S+), phiếu nhập (\S+) \((\S+) duyệt (\d{4}-\d{2}-\d{2})\)\.$", re.M)
+
+
+def lech_gia_da_duyet(ghi_chu, idx, gia_hd, gia_nhap):
+	"""Ai đã duyệt lệch giá của ĐÚNG dòng này, đọc từ câu `_ghi_chu_lech_gia` ghi. THUẦN.
+
+	Trả {"ai": tài khoản, "ngay": "2026-12-31"} hoặc None. Giá trên hoá đơn hay phiếu
+	nhập đổi sau lúc duyệt thì lần duyệt đó không còn tính. Nhiều lần duyệt lấy lần cuối."""
+	ra = None
+	for so, hd, nhap, ai, ngay in _RE_LECH_GIA.findall(ghi_chu or ""):
+		try:
+			khop = int(so) == int(idx or 0) and abs(float(hd) - float(gia_hd or 0)) < 0.01 and abs(float(nhap) - float(gia_nhap or 0)) < 0.01
+		except ValueError:
+			continue
+		if khop:
+			ra = {"ai": ai, "ngay": ngay}
+	return ra
+
+
 def _ghi_chu_lech_gia(doc, dong, phieu):
 	"""Ghi lai vao chinh to hoa don rang ai cho qua khoan lech gia nao.
 
@@ -165,7 +187,7 @@ def _ghi_chu_lech_gia(doc, dong, phieu):
 		# ai duyệt gì nên không ghi tên người.
 		return
 	cau = (
-		"Lệch giá dòng %d món %s: hoá đơn %s, phiếu nhập %s (%s duyệt %s)."
+		CAU_LECH_GIA
 		% (
 			dong.idx,
 			dong.item_name or dong.item_code,
@@ -234,7 +256,7 @@ def _goi_y(hd, dong, cong_ty=None):
 				"ngay": x["ngay"],
 				"tien": flt(p.get("total")),
 				"tong": flt(p.get("grand_total")),
-				"da_hoa_don": flt(p.get("per_billed")),
+				"da_hoa_don": cp.phan_da_hoa_don(p["dong"]),
 				"so_mon": len(p["dong"]),
 				"so_mon_trung": x["trung"],
 				"dong": p["dong"],
@@ -348,8 +370,10 @@ def danh_sach(so_ngay=60, nhom=None, tu_khoa=""):
 	return _doc_danh_sach(so_ngay=so_ngay, nhom=nhom, tu_khoa=tu_khoa, cong_ty=ct, chi_doc=ct is not None)
 
 
-def _doc_danh_sach(so_ngay=60, nhom=None, tu_khoa="", cong_ty=None, chi_doc=False):
+def _doc_danh_sach(so_ngay=60, nhom=None, tu_khoa="", cong_ty=None, chi_doc=False, tran=TRAN_DONG):
 	"""Danh sach hoa don mua kem trang thai doi chieu.
+
+	tran: số tờ trả về để BÀY. None là trả đủ, cho nơi cần đếm và cộng (viec_ke_toan, Codex #1430).
 
 	Doc TAT CA trong vai cau truy van roi ghep trong bo nho, khong doc
 	tung to mot: hien co hon tam tram hoa don mua con nhap, doc tung to la
@@ -464,9 +488,9 @@ def _doc_danh_sach(so_ngay=60, nhom=None, tu_khoa="", cong_ty=None, chi_doc=Fals
 	chon = (nhom or "").strip()
 	loc = [o for o in ra if khop_loc(chon, o["nhom"])]
 	return {
-		"hd": loc[:TRAN_DONG],
+		"hd": loc[:tran],
 		"tong_dong": len(loc),
-		"bi_cat": max(0, len(loc) - TRAN_DONG),
+		"bi_cat": max(0, len(loc) - tran) if tran is not None else 0,
 		"dem": dem,
 		"nhom": NHOM,
 		"lam_duoc": 1 if _lam_duoc() else 0,
@@ -484,6 +508,15 @@ def xem(name):
 	kiem_doc_o("DCM", _kiem_quyen)
 	ct = _cong_ty_doc()
 	return _doc_xem(name=name, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _viec_in(name):
+	"""Hoá đơn của đơn đặt in thì cho Kế toán thấy in để làm gì. Nối qua đơn mua ghi trên hoá đơn hoặc trên phiếu nhập của nó."""
+	from vagabond import dat_in
+
+	return dat_in.cua_don([r[0] for r in frappe.db.sql("""select distinct coalesce(nullif(i.purchase_order, ''), p.purchase_order)
+		from `tabPurchase Invoice Item` i left join `tabPurchase Receipt Item` p on p.name = i.pr_detail
+		where i.parent = %s""", name)])
 
 
 def _doc_xem(name, cong_ty=None, chi_doc=False):
@@ -519,17 +552,18 @@ def _doc_xem(name, cong_ty=None, chi_doc=False):
 		if ma in ten_gy:
 			continue
 		p = frappe.db.get_value(
-			"Purchase Receipt", ma, ["name", "posting_date", "total", "per_billed"], as_dict=True
+			"Purchase Receipt", ma, ["name", "posting_date", "total"], as_dict=True
 		)
 		if not p:
 			continue
 		dp = _dong_pnk(ma)
+		_con_lai_cua_dong(dp, cong_ty=cong_ty if chi_doc else None)
 		gy.insert(0, {
 			"name": p["name"],
 			"ngay": str(p.get("posting_date") or ""),
 			"tien": flt(p.get("total")),
 			"tong": flt(p.get("total")),
-			"da_hoa_don": flt(p.get("per_billed")),
+			"da_hoa_don": chon_phieu_nhap.phan_da_hoa_don(dp),
 			"so_mon": len(dp),
 			"so_mon_trung": len(dp),
 			"dong": dp,
@@ -587,6 +621,7 @@ def _doc_xem(name, cong_ty=None, chi_doc=False):
 			if nhan_du.co_o("Purchase Invoice", "vgb_may_noi") else 0,
 		"nhom": nhom,
 		"noi_cu": noi_cu,
+		"viec_in": _viec_in(name),
 		"ho_so_chi": ho_so_chi,
 		"lam_duoc": 1 if _lam_duoc() else 0,
 		# Man hinh phai biet de an nut "Khop va ghi so" di, khong thi Uyen
@@ -1233,6 +1268,16 @@ def _da_dung_o_hoa_don_khac(kho, ten_hd, cong_ty=None):
 		r["con_ngoai"] -= luong
 		r["da_dung"].append((d.get("parent") or "", luong))
 	return kho
+
+
+def _con_lai_cua_dong(dong, cong_ty=None):
+	"""Điền hs, nhan, con_ngoai cho các dòng phiếu nhập đọc rời (`_dong_pnk`)."""
+	for r in dong:
+		r["hs"] = dvt_mua.he_so(r.get("conversion_factor"))
+		r["nhan"] = dvt_mua.ton(r.get("qty"), r["hs"])
+	kho = {r["name"]: r for r in dong}
+	_da_dung_o_hoa_don_khac(kho, None, cong_ty=cong_ty) if cong_ty is not None else _da_dung_o_hoa_don_khac(kho, None)
+	return dong
 
 
 def _dong_kho(phieu):
@@ -2220,8 +2265,22 @@ def goi_y_mon(name, dong):
 		})
 
 	# 1. Mon nam tren phieu nhap chua thanh toan cua chinh nha cung cap nay.
-	for p in _phieu_ung_vien(doc):
-		for r in _dong_pnk(p["name"]):
+	phieu = _phieu_ung_vien(doc)
+	# 0b. v1356: dòng phiếu nhập cùng số lượng VÀ cùng tiền với dòng hoá đơn này, trong 30 ngày.
+	#     Chạy lại 1.333 dòng người đã gắn: chỉ ra một món thì đúng hơn 99%. Vẫn để người bấm.
+	gan = [dict(r, phieu=p["name"], ngay=p.get("posting_date")) for p in phieu
+		if chon_phieu_nhap.cach_ngay(p.get("posting_date"), doc.posting_date) <= chon_phieu_nhap.CACH_TOI_DA for r in p["dong"]]
+	for r in chon_phieu_nhap.dong_cung_luong_tien(d.qty, d.amount, gan, 100.0):
+		if r["item_code"] in da_co:
+			continue
+		da_co.add(r["item_code"])
+		ra.append({
+			"item_code": r["item_code"], "item_name": r["item_name"],
+			"vi_sao": "Cùng số lượng, cùng tiền với phiếu nhập %s ngày %s" % (r["phieu"], r["ngay"] or ""),
+			"sl_pnk": flt(r.get("qty")), "dvt_pnk": r.get("uom") or "", "uu_tien": 0.5,
+		})
+	for p in phieu:
+		for r in p["dong"]:
 			if r["item_code"] in da_co:
 				continue
 			da_co.add(r["item_code"])
@@ -2264,15 +2323,9 @@ def goi_y_mon(name, dong):
 
 
 def _phieu_ung_vien(doc):
-	"""Phieu nhap chua thanh toan het cua chinh nha cung cap tren to nay."""
-	rows = frappe.get_all(
-		"Purchase Receipt",
-		filters={"supplier": doc.supplier, "docstatus": 1, "company": doc.company},
-		fields=["name", "posting_date", "per_billed"],
-		order_by="posting_date desc",
-		limit_page_length=40,
-	)
-	return [r for r in rows if flt(r.get("per_billed")) < 99.99]
+	"""Phiếu nhập còn hàng chưa lên hoá đơn của chính nhà cung cấp trên tờ này, mới nhất trước."""
+	ds = chon_phieu_nhap.phieu_con_hang(doc.supplier, cong_ty=doc.company).get(doc.supplier) or []
+	return sorted(ds, key=lambda p: (str(p.get("posting_date") or ""), p["name"]), reverse=True)
 
 
 def _cua_nguon_mo(doc):
@@ -2502,7 +2555,10 @@ def gan_ma_hang(name, dong, item_code, nho=1, doi=0, he_so=None, he_so_cho=None,
 	# GHI NHO cho lan sau. Day moi la phan chua goc.
 	da_nho = 0
 	mst = _mst_cua_to(doc)
-	if cint(nho) and mst and ten_ncc:
+	from vagabond import in_tang
+
+	# Mã chung của hàng in để tặng không phải một mặt hàng: nhớ lại thì lần sau tem, nhãn cùng tên cũng bị ghi thẳng chi phí.
+	if cint(nho) and mst and ten_ncc and item_code != in_tang.MA:
 		cu = frappe.db.get_value(
 			"MInvoice NCC Map", {"supplier_mst": mst, "ten_ncc": ten_ncc[:140]}, "name"
 		)
@@ -2543,7 +2599,8 @@ def gan_ma_hang(name, dong, item_code, nho=1, doi=0, he_so=None, he_so_cho=None,
 			"Đổi mã hàng dòng %d từ %s sang %s (%s, %s). Số lượng và đơn giá giữ nguyên."
 			% (d.idx, ma_cu, item_code, frappe.session.user, nowdate()),
 		)
-
+	# Máy vừa học mã này: các tờ khác của nhà cung cấp được điền mã và nối luôn, không phải gắn lại.
+	chon_phieu_nhap.xep_tu_noi(doc.supplier)
 	frappe.db.commit()
 
 	# LUU XONG PHAI XEM LAI TREN TO, DUNG TIN CAI DONG CAM TREN TAY.

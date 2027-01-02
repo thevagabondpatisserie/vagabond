@@ -306,7 +306,7 @@ async function moTrungTam(canh) {
     var app = await moTrungTam();
     await app.bam(app.tim('[data-dsvnct="DSN-1"]')[0]);
     var c = app.chu();
-    dung('sáu bước', ['1 · Nhận thư', '2 · Xác thực', '3 · Đọc tệp', '4 · Khớp tiền', '5 · Nối chứng từ', '6 · Kế toán xác nhận']
+    dung('sáu bước', ['1 · Nhận thư', '2 · Xác thực', '3 · Đọc tệp', '4 · Khớp tiền', '5 · Nối chứng từ', '6 · Xác nhận']
       .every(function (x) { return c.indexOf(x) >= 0; }));
     dung('khớp tổng tệp', c.indexOf('Tổng in trên tệp 668915') >= 0);
     dung('nguồn cũ chưa xác thực có khối báo', c.indexOf('Tải tay trước khi có hộp thư, chưa xác thực') >= 0);

@@ -42,6 +42,45 @@ if (process.argv[2] === '--don-vi-mua') {
   return;
 }
 
+if (process.argv[2] === '--man-khach') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/man_khach_1367.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--tach-ly') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/tach_ly_trang.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--pha-thu') {
+  require('./hanh_vi/pha_thu_1323.cjs').main().catch(e => { console.error(e.message); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--combo-the-don') {
+  require('./hanh_vi/combo_the_don_1365.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--cua-tinh-tien') {
+  require('./hanh_vi/cua_tinh_tien_1369.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--chup-quay') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/chup_quay_1311.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--nham-pt') {
+  process.argv.splice(2, 1);
+  require('./hanh_vi/nham_pt_1307.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
 if (process.argv[2] === '--xin-trung') {
   require('./hanh_vi/xin_trung_1148.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
   return;

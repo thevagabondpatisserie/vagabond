@@ -651,10 +651,6 @@ html body .gb-chips button{flex:none;white-space:nowrap;font-family:var(--sans);
 .gb-xong{margin-top:16px;padding:14px;border:1px solid var(--cyan-dim);background:rgba(79,219,242,.08);font-family:var(--qualy)}
 .gb-xong b{display:block;color:var(--cyan);font-size:15px;font-weight:400;line-height:1.45}
 .gb-xong span{display:block;color:var(--fog);font-size:13.5px;margin-top:6px;line-height:1.5}
-/* nút chuông nổi dưới nút Nhắn Zalo (kenh-noi.js) */
-.kenh-bong.kenh-chuong{background:var(--amber);color:#140b03;border-color:var(--amber);font-weight:600;cursor:pointer}
-.kenh-bong.kenh-chuong:hover{background:#E8913F}
-.kenh-bong.kenh-chuong .kenh-icon{color:#140b03}
 
 /* v640 (anh Việt chụp iPhone 05/11/2026, duyệt 6 mẫu): bảng chọn món, giỏ, bảng
    Gọi nhân viên dựng lại bằng lớp RIÊNG (gb-khung, gb-dau-bang, gb-x, gb-step,
@@ -730,8 +726,6 @@ html body .sheet.gb-sheet{display:block!important;padding:0!important;overflow-y
 .gb-ly.on .gb-ly-ic{background:var(--cyan);border-color:var(--cyan);color:var(--ink-on-cyan,#1A1A1A)}
 .gb-ly.on .gb-ly-chon{border:6px solid var(--cyan)}
 .gb-ly.on b{color:var(--cyan-bright)}
-.kenh-bong.kenh-chuong .kenh-icon-chuong{width:30px;height:30px;border-radius:50%;background:#0b1416;display:grid;place-items:center;color:var(--cyan)}
-.kenh-icon-chuong svg{width:18px;height:18px}
 /* v640: thanh giỏ của trang gọi món tại bàn cùng lề 20px với bảng chọn; nút
    Xem giỏ bo tròn như nút Thêm, không dính mép phải màn hình. */
 html body .bar.gb-bar>.wrap.in{width:100%;max-width:none;margin:0;padding:10px 20px max(10px,env(safe-area-inset-bottom))}
@@ -1185,18 +1179,5 @@ a.tbt-nut:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.tbt-nut::after,.tbt-sao{animation:none!important}.tbt-nut::after{display:none}.tbt-sao{opacity:.5}}
 @media (max-width:360px){.tbt-the.co-anh{grid-template-columns:104px 1fr}.tbt-anh{width:104px;height:104px}.tbt-tieu-de{font-size:26px}}
 @media (min-width:900px){.tbt-the.co-anh{grid-template-columns:168px 1fr}.tbt-anh{width:168px;height:168px}.tbt-tieu-de{font-size:40px}.tbt-nut{max-width:360px;margin-inline:auto}}
-/* 28/12/2026 (anh Việt): vị bánh trong hộp, khung theo catalogue Eau de Mùi trang 9 và 11:
-   nền xanh nhạt, viền tím hai nét, góc bậc, chữ V ở giữa cạnh trên, quạt ở giữa cạnh dưới. */
-.vi-ds{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
-.vi-the{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 36%;gap:10px;align-items:center;min-height:148px;padding:20px 12px 20px 20px;background:#D0DFD0 content-box;background-clip:border-box;border:1px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='none' stroke='%23463FA6'%3E%3Cpath d='M12.5 .5H47.5V12.5H59.5V47.5H47.5V59.5H12.5V47.5H.5V12.5H12.5Z'/%3E%3Cpath d='M4.5 4.5H55.5V55.5H4.5Z'/%3E%3C/svg%3E") 14 / 14px / 0 stretch}
-.vi-the::before,.vi-the::after{content:"";position:absolute;left:50%;transform:translateX(-50%);background-repeat:no-repeat}
-.vi-the::before{top:-1px;width:28px;height:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' fill='%23D0DFD0'%3E%3Cpath stroke='none' d='M1 0H27V6H1Z'/%3E%3Cg fill='none' stroke='%23463FA6'%3E%3Cpath d='M0 .5H4L14 9.5L24 .5H28M0 4.5H3L14 13.5L25 4.5H28'/%3E%3C/g%3E%3C/svg%3E")}
-.vi-the::after{bottom:3px;width:92px;height:13px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='13' fill='%23D0DFD0' stroke='%23463FA6'%3E%3Cpath d='M1 12.5V8.5L16 6.5V12.5ZM91 12.5V8.5L76 6.5V12.5ZM16 12.5V6.5L34 9.5V12.5ZM76 12.5V6.5L58 9.5V12.5ZM22 12.5L30 3.5L36 12.5ZM70 12.5L62 3.5L56 12.5Z'/%3E%3Cpath d='M33 12.5A13 12 0 0 1 59 12.5Z'/%3E%3Cpath d='M39 12.5A7 6.5 0 0 1 53 12.5'/%3E%3C/svg%3E")}
-.vi-chu{min-width:0}
-.vi-chu h3{margin:0;font-family:"Times New Roman",Georgia,serif;font-weight:400;font-size:23px;line-height:1.15;color:#463FA6;text-wrap:balance}
-.vi-chu b{display:block;margin-top:8px;font:600 14px/1.4 var(--sans);color:#262626}
-.vi-chu p{margin:4px 0 0;font:400 14px/1.45 var(--sans);color:#463FA6;text-wrap:pretty}
-.vi-the img{width:100%;height:auto;max-height:128px;object-fit:contain}
-@media(min-width:900px){.vi-ds{grid-template-columns:1fr 1fr}}
 .sl-khoa{font-family:var(--sans);font-size:14px;color:var(--fog);min-height:44px;display:inline-flex;align-items:center}
 .form-gio-khoa{margin:10px 0 4px}
