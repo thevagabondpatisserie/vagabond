@@ -1862,7 +1862,7 @@ var HSL_CSS = '<style>.hsl{container-type:inline-size;color:' + HSL_CHU + '}.hsl
   '.hsl .muc{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 4px 12px;font-size:19px;font-weight:700;color:var(--ui-ink,#121619)}.hsl .muc span{font-size:13px;font-weight:500;color:#475467}' +
   '.hsl .khay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}.hsl .mb .anh{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#efe7dc}.hsl .mb .imm{display:flex;align-items:center;justify-content:center;width:100%;height:100%;margin:0;border:0;border-radius:0;object-fit:cover}' +
   '.hsl .mb.to{grid-column:span 2}.hsl .mb.to .anh{aspect-ratio:auto;height:calc((100cqw - 20px)/3)}.hsl .mb.dai{grid-column:1/-1}.hsl .mb.dai .anh{aspect-ratio:2.2}' +
-  '.hsl .mb .nhac{position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:99px;color:#fff;font-size:13px;font-weight:700}.hsl .vach{display:flex;flex-direction:row;height:4px;margin:8px 0 6px;border-radius:9px;overflow:hidden;background:#e7ddd2}.hsl .vach i{display:block;height:100%}' +
+  '.hsl .mb .nhac{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px;border-radius:13px;line-height:1.3;color:#fff;font-size:13px;font-weight:700}.hsl .vach{display:flex;flex-direction:row;height:4px;margin:8px 0 6px;border-radius:9px;overflow:hidden;background:#e7ddd2}.hsl .vach i{display:block;height:100%}' +
   '.hsl .mb .tm{font-size:14px;font-weight:600;line-height:1.3;color:var(--ui-ink,#121619)}.hsl .mb .sl{font-size:13px;color:#475467;margin-top:2px}.hsl .mb .sl b{font-size:16px;font-weight:700;color:' + HSL_CHU + '}' +
   '.hsl .hetb{margin:16px 4px 0;font-size:14px;line-height:1.5;color:#475467}.hsl .cv:not(.co){display:none}.hsl .cv{margin-bottom:14px}.hsl .cv>div:first-child{margin:0 4px 6px;font-size:14px;font-weight:700;color:' + HSL_MO + '}' +
   '.hsl .the{box-sizing:border-box;width:100%;min-height:60px;margin:0 0 8px;padding:12px 16px;border-radius:18px;background:#fff;color:var(--ui-ink,#121619)}.hsl .the b{display:block;font-size:15px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}.hsl .the span{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:#475467}' +
@@ -1893,7 +1893,7 @@ function hslDau(d) {
 function hslTenGon(t) { t = String(t || '').split(',')[0].trim().replace(/^Bánh\s+/, ''); return t.charAt(0).toUpperCase() + t.slice(1); }
 function hslMon(x, lop) {
   return '<div class="mb ' + lop + '" ' + hslNut('/kiem-banh-theo-mua') + ' aria-label="' + h(x.ten + ', đã bán ' + x.ban + ', còn ' + (x.chua_so ? 'chưa rõ' : x.con) + ', ' + x.chip) + '"><div class="anh">' + anhMon(x.hinh) +
-    (x.bac < 4 ? '<span class="nhac" style="background:' + (x.mau === 'r' ? HSL_DO : HSL_CHU) + '">' + h(x.chip) + '</span>' : '') + '</div>' +
+    (x.bac < 4 ? '<span class="nhac" style="background:' + (x.mau === 'r' ? HSL_DO : HSL_CHU) + '">' + h(x.chip === 'Web đang tắt' ? 'Web tắt' : x.chip) + '</span>' : '') + '</div>' +
     '<div class="vach"><i style="width:' + x.p_ban + '%;background:#fab626"></i><i style="width:' + x.p_con + '%;background:' + (x.ngo ? '#cfc4b8' : '#42d0ec') + '"></i><i style="width:' + x.p_thua + '%;background:#d9480f"></i></div>' +
     '<div class="tm">' + h(hslTenGon(x.ten)) + '</div><div class="sl">' + (x.con < 0 ? '<b>Hết</b>, bán ' : '<b>' + h(x.chua_so ? '?' : money(x.con)) + '</b> còn, bán ') + h(money(x.ban)) + '</div></div>';
 }

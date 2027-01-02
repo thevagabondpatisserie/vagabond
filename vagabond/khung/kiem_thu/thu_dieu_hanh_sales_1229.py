@@ -189,7 +189,7 @@ def _viec_gap():
 def _nhieu_mon():
 	goi = lambda mua: _ve({"che_do": T.GIAO, "o": [], "quyet": [], "chon": [], "thanh": T.thanh_banh(mua), "cot": T.cot_viec([], [])})
 	nhan = lambda s: re.findall(r'class="nhac"[^>]*>([^<]*)<', s)
-	la("web tắt có nhãn, món ổn không nhãn", nhan(goi([_mon("Tat", 30, da_ban=4, tren_web=0), _mon("On", 30, da_ban=4)])), ["Web đang tắt"])
+	la("web tắt có nhãn, món ổn không nhãn", nhan(goi([_mon("Tat", 30, da_ban=4, tren_web=0), _mon("On", 30, da_ban=4)])), ["Web tắt"])
 	ngoai = lambda s: re.sub(r"<details.*?</details>", "", s, flags=re.S)
 	for so in (4, 5, 60):
 		s = goi([_mon("Het%02d" % i, 0, da_ban=4) for i in range(so)])
