@@ -85,5 +85,24 @@ exports.main = async function () {
   qc('A', 'Món quầy A'); qc('B', 'Món quầy B'); tt('A'); assert.strictEqual(dang(), 'Món quầy A');
   qc('B', 'Món quầy B mới'); tt('B'); assert.strictEqual(dang(), 'Món quầy A', 'tab không được bám không đổi được quảng cáo');
   phat({ loai: 'roi', tab: 'A' }); tt('B'); assert.strictEqual(dang(), 'Món quầy B mới');
+
+  /* 8. PR 1506: đổi sang quầy khác mà danh sách quầy đó chưa tới. Món, giá quầy cũ gỡ NGAY, cả bản nhớ trên máy
+     (tải lại trang không hiện lại); bánh mùa vẫn chạy. Danh sách tới muộn của quầy cũ không lọt vào. */
+  const ds = ten => [{ loai: 'mua', ten: 'Hộp mùa', anh: '/files/mua.jpg' }, { loai: 'moi', ten: ten + ' mới', anh: '/files/' + ten + '1.jpg', gia: 1 }, { loai: 'banh', ten: ten + ' còn', anh: '/files/' + ten + '2.jpg', gia: 1 }];
+  const goiQc = (tab, diem) => phat({ loai: 'quang_cao', tab, ma_quay: diem, ds: ds(diem) });
+  const st = (tab, diem) => phat({ loai: 'trang_thai', tab, ma_quay: diem, man: 'chao', mon: [], quay: diem });
+  phat({ loai: 'roi', tab: 'B' });
+  st('C', 'QC'); goiQc('C', 'QC'); assert.strictEqual(dang(), 'Hộp mùa,QC mới,QC còn');
+  st('C', 'QC'); assert.strictEqual(dang(), 'Hộp mùa,QC mới,QC còn', 'nhịp cùng điểm không gỡ gì');
+  phat({ loai: 'roi', tab: 'C' }); st('D', 'QD'); assert.strictEqual(dang(), 'Hộp mùa', 'tab khác, điểm khác');
+  assert.strictEqual(JSON.parse(Object.values(khoTrang)[0]).diem, 'QD');
+  goiQc('D', 'QD'); assert.strictEqual(dang(), 'Hộp mùa,QD mới,QD còn');
+  st('D', 'QE'); assert.strictEqual(dang(), 'Hộp mùa', 'cùng tab đổi điểm');
+  goiQc('D', 'QD'); assert.strictEqual(dang(), 'Hộp mùa', 'danh sách điểm cũ tới muộn'); st('D', 'QE'); assert.strictEqual(dang(), 'Hộp mùa');
+  goiQc('D', 'QE'); assert.strictEqual(dang(), 'Hộp mùa,QE mới,QE còn');
+  phat({ loai: 'roi', tab: 'D' }); st('E', 'QE'); assert.strictEqual(dang(), 'Hộp mùa,QE mới,QE còn', 'tải lại app cùng điểm thì giữ');
+  /* App: đổi điểm mà máy chủ lỗi thì không phát lại gói của điểm cũ cho trang mới mở. */
+  quay('Q3'); hoiQc[hoiQc.length - 1][1](null); await cho(); assert.strictEqual(run('cfdQcGoi'), null); assert.strictEqual(run('cfdGoiCuoi.ma_quay'), 'Q3');
+  assert.deepStrictEqual(JSON.parse(run('JSON.stringify([cfdGoiCamOn({ma:"Q3"},1000,"T",1,25)].map(function(x){return [x.ma_quay,x.diem];})[0])')), ['Q3', 25]);
   console.log('man_khach_phu_kin_1407: đạt');
 };
