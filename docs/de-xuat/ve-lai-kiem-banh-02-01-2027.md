@@ -49,6 +49,18 @@ Màn cũ bày việc 5 cho cả bốn việc đầu.
 ### Giữ nguyên
 Cách tính, quyền, đếm kín (không lộ số hệ thống trước khi đếm), đường lưu từng món, dữ liệu. Không màn mới, không hàm máy chủ mới.
 
+## Bản đã dựng
+
+![Màn mới: đầu màn, mở một bánh, Việc khác, đang đếm](kiem-banh-ve-lai/man-moi-390.jpg)
+![Tấm đếm: lúc mở, chọn lý do, nhóm bánh mùa](kiem-banh-ve-lai/dem-moi-390.jpg)
+
+| Đo, cùng 12 bánh giả | Cũ | Mới |
+|---|---|---|
+| Bánh đầu tiên nằm ở | 991 | 673 |
+| Mỗi bánh cao | 844 | 70 |
+| Cả trang | 11.860 | 1.879 |
+| Phần đầu tấm đếm | 375 | 253 |
+
 ## Xin Codex góp ý
 
 1. Người đếm vội còn ghi nhầm được ở chỗ nào của tấm mới?
