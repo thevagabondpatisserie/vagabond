@@ -198,11 +198,11 @@ th.vang, td.vang { background:#fff6dc; } th.vang { color:#1d2324; }
 </style></head><body>
 <div class="dau"><h1 class="ten">SỔ LỆNH SẢN XUẤT TRONG NGÀY</h1><div class="nho">The Vagabond Pâtisserie · mỗi bếp một tờ mỗi ngày<br>Cuối ngày chụp hoặc scan gửi quản lý, máy lên lệnh và hoàn tất</div></div>
 <div class="hang"><div>Ngày:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</div><div>Bếp: <span style="font-weight:400">☐ Pastry&nbsp;&nbsp;☐ Baker&nbsp;&nbsp;☐ Lab&nbsp;&nbsp;☐ D1</span></div><div>Người ghi:</div></div>
-<div class="luat"><b>Ghi số bánh LÀM XONG trong ngày. Tờ này không phải sổ giao hàng:</b> mỗi món một dòng, không chia theo nơi nhận. Cột <b>★ viền đậm</b> ghi số bánh dùng được, <b>đếm thật</b>; làm thêm thì ghi tổng cả ngày. Ít hơn số cần làm thì tích <b>Thiếu vì</b>. <b>BTP không ghi ở đây:</b> BTP chưa đủ 3 lần cân thì ghi Phiếu cân mẻ.</div>
+<div class="luat"><b>Mỗi món một dòng, ghi tổng cả ngày.</b> Cột <b>★ LÀM XONG</b> ghi số bánh dùng được, <b>đếm thật</b>.<span class="giao"> Ô <b>Giao</b> ghi số bánh đã giao cho nơi đó; không giao nơi nào thì ghi 0. Bánh còn ở bếp thì không cần ghi.</span> Ít hơn số cần làm thì tích <b>Thiếu vì</b>. <b>BTP không ghi ở đây:</b> BTP chưa đủ 3 lần cân thì ghi Phiếu cân mẻ.</div>
 <table>
-<tr><th>#</th><th style="width:10%">Mã món<small>ghi nếu biết</small></th><th style="width:26%">Tên món<small>ghi cả size</small></th><th style="width:9%">Cần làm<small>số cái</small></th><th class="vang" style="width:12%">★ LÀM XONG<small>số cái dùng được</small></th><th style="width:9%">Hỏng, bỏ<small>cái</small></th><th style="width:17%">Thiếu vì<small>làm ít hơn số cần thì tích một ô</small></th><th>Ghi chú<small>thay nguyên liệu, làm khác công thức</small></th></tr>
-<tr class="vd"><td class="stt">VD</td><td></td><td>Meraki size 16</td><td>4 cái</td><td class="vang">3 cái</td><td>1 cái</td><td class="vi">&#9746; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td>Whipping Anchor thay Elle &amp; Vire</td></tr>
-<tr><td class="stt">1</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">2</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">3</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">4</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">5</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">6</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">7</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">8</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">9</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">10</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">11</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">12</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">13</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">14</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr>
+<tr><th>#</th><th style="width:8%">Mã món<small>ghi nếu biết</small></th><th style="width:20%">Tên món<small>ghi cả size</small></th><th style="width:6.5%">Cần làm<small>số cái</small></th><th class="vang" style="width:8%">★ LÀM XONG<small>dùng được</small></th><th class="giao" style="width:7%">Giao D1</th><th class="giao" style="width:7%">Giao Sales</th><th class="giao" style="width:7%">Giao NVHTN</th><th style="width:6%">Hỏng, bỏ<small>cái</small></th><th style="width:14%">Thiếu vì<small>làm ít hơn số cần thì tích một ô</small></th><th>Ghi chú<small>thay nguyên liệu, làm khác công thức</small></th></tr>
+<tr class="vd"><td class="stt">VD</td><td></td><td>Meraki size 16</td><td>4 cái</td><td class="vang">3 cái</td><td>2 cái</td><td>1 cái</td><td>0</td><td>1 cái</td><td class="vi">&#9746; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td>Whipping Anchor thay Elle &amp; Vire</td></tr>
+<tr><td class="stt">1</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">2</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">3</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">4</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">5</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">6</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">7</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">8</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">9</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">10</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">11</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">12</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">13</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr><tr><td class="stt">14</td><td></td><td></td><td class="cai"></td><td class="vang cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="cai"></td><td class="vi">&#9744; Hỏng &#9744; Thiếu nguyên liệu<br>&#9744; Dời ngày &#9744; Khác</td><td></td></tr>
 </table>
 <div class="ky"><div>Người ghi ký</div><div>Bếp trưởng kiểm (đã xem lại cột ★)</div></div>
 </body></html>'''
@@ -804,6 +804,9 @@ def html_danh_muc_tp(ds, ngay):
 
 # ---------- Sổ lệnh sản xuất máy soạn từ Yêu cầu sản xuất (25/12/2026) ----------
 CHUA_KHAI_BEP = "Chưa khai bếp"
+# Ba ô Giao (anh Việt chọn 02/01/2027): máy ghi kho và chuyển kho theo tờ của Bếp Pastry. Bếp khác tự lập phiếu chuyển nên không phải ghi.
+O_GIAO = ("D1", "SALES", "NVHTN")
+RE_GIAO = re.compile(r'<(th|span) class="giao".*?</\1>')
 # Cột "Nhập kho nào" làm bếp hiểu Sổ lệnh là tờ giao hàng (01/01/2027). Nơi nhận máy biết thì in sẵn, bếp chỉ tích lý do khi làm thiếu.
 O_THIEU = '<td class="vi">&#9744; %s &#9744; %s<br>&#9744; %s &#9744; %s</td>' % LY_DO_THIEU
 
@@ -837,30 +840,44 @@ def chia_so_lenh(cac_mon):
 	return ra
 
 
-def html_so_lenh_ycsx(ngay, so_phieu, cac_mon):
+def co_o_giao(bep):
+	"""Tờ của Bếp Pastry, và tờ món chưa khai bếp, có ba ô Giao. THUẦN."""
+	return bep == CHUA_KHAI_BEP or "pastry" in bep.lower()
+
+
+def html_so_lenh_ycsx(ngay, so_phieu, cac_mon, noi_cua=None):
 	"""Sổ lệnh sản xuất có sẵn mã, tên, số, nơi nhận trên phiếu của mọi thành phẩm. Ngày làm và số đếm thật để
-	bếp ghi: ngày nhận trên phiếu thường sau ngày làm. THUẦN."""
+	bếp ghi: ngày nhận trên phiếu thường sau ngày làm. noi_cua: {kho: ô Giao}; kho không có ô thì in dưới tên món. THUẦN."""
+	noi_cua = noi_cua or {}
 	dau, than = html_tinh(MAU_SO_LENH).split("<body>", 1)
 	a, b = than.index('<tr class="vd">'), than.index("</table>")
 	dau_to, cuoi_to = than[:a], than[b:than.index(_GOI_IN)]
 	o_bep = dau_to[dau_to.index("<div>Bếp:"):dau_to.index("<div>Người ghi:")]
 	to = []
 	for bep, ds in chia_so_lenh(cac_mon):
-		dong = ""
+		dong, giao = "", co_o_giao(bep)
 		for i in range(SO_DONG_LENH):
 			m = ds[i] if i < len(ds) else {}
 			dv = m.get("dvt") or "cái"
 			o = lambda lop, so="": '<td class="%s">%s<span class="dvr">%s</span></td>' % (lop, so, e(dv))
-			noi = chu_noi_nhan(m.get("noi"))
-			dong += '<tr><td class="stt">%d</td><td class="mm">%s</td><td class="tm">%s%s</td>%s%s%s%s<td></td></tr>' % (
-				i + 1, e(m.get("ma") or ""), e(m.get("ten") or ""), "<small>%s</small>" % e(noi) if noi else "", o("", so_vn(m["can"]) if m else ""), o("vang"), o(""), O_THIEU)
+			cho = dict.fromkeys(O_GIAO, 0) if giao else {}
+			for kho, so in m.get("noi") or []:
+				if noi_cua.get(kho) in cho:
+					cho[noi_cua[kho]] += float(so or 0)
+			noi = chu_noi_nhan([x for x in m.get("noi") or [] if noi_cua.get(x[0]) not in cho])
+			# Nơi không xin món này thì ô xám, bếp vẫn ghi được khi giao thêm.
+			o_giao = "".join(o("" if so > 0 or not m else "xam", '<span class="yc">cần %s</span>' % so_vn(so) if so > 0 else "") for so in cho.values())
+			dong += '<tr><td class="stt">%d</td><td class="mm">%s</td><td class="tm">%s%s</td>%s%s%s%s%s<td></td></tr>' % (
+				i + 1, e(m.get("ma") or ""), e(m.get("ten") or ""), "<small>%s</small>" % e(noi) if noi else "", o("", so_vn(m["can"]) if m else ""), o("vang"), o_giao, o(""), O_THIEU)
 		t = dau_to if bep == CHUA_KHAI_BEP else dau_to.replace(o_bep, "<div>%s</div>" % e(bep if bep.lower().startswith("bếp") else "Bếp: " + bep), 1)
 		t = t.replace("mỗi bếp một tờ mỗi ngày<br>", "mỗi bếp một tờ mỗi ngày<br><b>Bánh cần cho ngày %s, từ %d phiếu Yêu cầu sản xuất</b><br>" % (e(ngay), so_phieu), 1)
 		t = t.replace("<div>Ngày:", "<div>Ngày làm:", 1).replace("Cần làm<small>số cái", "Yêu cầu<small>cho %s" % e(ngay[:5]), 1)
+		if not giao:
+			t = RE_GIAO.sub("", t)
 		if bep == CHUA_KHAI_BEP:
 			t = t.replace("<div>Người ghi:", "<div>Món chưa khai bếp phụ trách. Người ghi:", 1)
 		to.append('<div class="to">%s%s%s</div>' % (t, dong, cuoi_to.replace("</body></html>", "")))
-	dau = dau.replace("</style>", ".to { page-break-after:always; } .to:last-of-type { page-break-after:auto; } td.mm { font-family:\"DejaVu Sans Mono\",monospace; font-weight:700; font-size:9pt; } td.tm { font-size:9pt; line-height:1.1; } td.tm small { display:block; font-size:7.5pt; color:#4a5455; }</style>", 1)
+	dau = dau.replace("</style>", ".to { page-break-after:always; } .to:last-of-type { page-break-after:auto; } td.mm { font-family:\"DejaVu Sans Mono\",monospace; font-weight:700; font-size:9pt; } td.tm { font-size:9pt; line-height:1.1; } td.tm small { display:block; font-size:7.5pt; color:#4a5455; } td.xam { background:#e9ecec; } td:has(.yc) { position:relative; } .yc { position:absolute; left:3px; top:2px; font-size:7pt; color:#8a9394; line-height:1.1; }</style>", 1)
 	return dau + "<body>" + "".join(to) + _GOI_IN + "</body></html>"
 
 

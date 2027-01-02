@@ -78,11 +78,20 @@ def _so_lenh():
 	la("bảng có số khác: để người xem", (T.soat_sx(x, 3)["chac"], T.soat_sx(x, 3)["hien"]), (0, 3))
 
 
-@ca("v1386 giấy so với Yêu cầu sản xuất: thiếu bánh giao luôn báo, hỏng giải thích được thì không đòi lý do, tờ cũ vẫn đọc")
+@ca("v1414 giấy so với Yêu cầu sản xuất: thiếu bánh giao luôn báo, hỏng giải thích được thì không đòi lý do, tờ cũ vẫn đọc")
 def _so_yeu_cau():
 	def r(**k):
 		return _g(_lenh(dict({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 9, "hong": 0}, **k)))["dong"][0]
 	la("lý do chỉ nhận đúng bốn chữ in trên giấy", [r(**k)["vi"] for k in ({}, {"thieu_vi": "dời ngày"}, {"thieu_vi": "bịa"}, {"thieu_vi": None})], ["", "Dời ngày", "", ""])
+	def giao(*v):
+		x = _g(_lenh(*[dict({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 9, "hong": 0}, **k) for k in v]))["dong"][0]
+		return x["giao"], x.get("giao_mo", 0)
+	la("ô Giao: tờ cũ rỗng, số 0 giữ, ô trống bỏ khoá, không rõ hay lạ thì mờ, hai dòng cộng", [giao(*v) for v in (
+		[{}], [{"giao": {"D1": 5, "SALES": 0}}], [{"giao": {"D1": 5, "NVHTN": None}}], [{"giao": {"KHO": 2}}], [{"giao": {"D1": 5}}, {"giao": {"D1": 2, "NVHTN": 1}}])],
+		[({}, 0), ({"D1": 5, "SALES": 0}, 0), ({"D1": 5}, 1), ({}, 1), ({"D1": 7, "NVHTN": 1}, 0)])
+	from vagabond import giay_bep_thuan
+	la("ô in trên giấy và ô máy đọc là một bộ", giay_bep_thuan.O_GIAO, T.NOI_GIAO)
+	dung("dặn máy bỏ chữ cần 5 in sẵn trong ô", "giao" in T.HOI and 'không lấy số in sẵn nhỏ trong ô ("cần 5")' in T.HOI)
 	la("lý do không làm dòng thành chưa chắc", (r(thieu_vi="Khác")["nhac"], T.soat_sx(r(thieu_vi="Khác"), 0)["chac"]), ([], 1))
 	yc = [{"ma": A, "ten": "Hoa Trà", "can": 10, "bep": "P"}, {"ma": B, "ten": "Hoa Sen", "can": 3, "bep": "P"}, {"ma": C, "ten": "Mây", "can": 5, "bep": "Q"}]
 	def t(**k):

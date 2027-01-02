@@ -291,6 +291,13 @@ def _noi_nhan(ngay):
 	return ra
 
 
+def kho_cua_o_giao():
+	"""{ô Giao trên Sổ lệnh: kho nhận của điểm bán}. Tờ in và lượt máy ghi kho đọc chung."""
+	from vagabond import diem_ban
+	kho = {o: (diem_ban.theo_ma(ma) or {}).get("kho_tang") for o, ma in (("D1", "TCV"), ("SALES", "SALES"), ("NVHTN", "NVHTN"))}
+	return {o: k for o, k in kho.items() if k}
+
+
 def yeu_cau_banh(ngay):
 	"""Thành phẩm cần cho ngày, kèm bếp: [{ma, ten, can, dvt, bep}]. Màn Số từ giấy bếp so với số bếp ghi. Không bung công thức."""
 	return _mon_so_lenh({m: sum(s for _k, s in ds) for m, ds in _noi_nhan(_ngay_ycsx(ngay)).items()})
@@ -459,7 +466,8 @@ def tep_ycsx(ngay, phan):
 			frappe.throw("Ngày này không có thành phẩm nào trên phiếu Yêu cầu sản xuất.")
 		noi = _noi_nhan(k["ngay"])
 		lenh = [dict(m, noi=noi.get(m["ma"])) for m in lenh]
-		return {"html": chim(html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh), "so_lenh"),
+		return {"html": chim(html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh,
+			{kho: o for o, kho in kho_cua_o_giao().items()}), "so_lenh"),
 			"so_to": len(chia_so_lenh(lenh))}
 	if phan == "trong":
 		so_to = so_to_trong(len(k["khong_mon"]))

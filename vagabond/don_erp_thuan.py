@@ -39,6 +39,12 @@ def ghi_tra(o, cach, so):
 	return {CACH_TRA[cach][0]: so - nh}, ""
 
 
+def da_soat(than):
+	"""Có người vừa ghi lại tổng chuyển khoản: mọi dòng cũ coi như đã xác nhận, phần chưa thấy trên sao kê là số vừa ghi. Chỉ
+	áp cho đơn thời Pancake (cua_don.sua)."""
+	return {"mo": {"ds": [], "da": int(S.so(than.get("transfer_money")))}, "chua_ro": 0}
+
+
 RE_VET_TRA = re.compile(r"^Ghi khách đã trả (.+?): ([\d.]+)")
 
 

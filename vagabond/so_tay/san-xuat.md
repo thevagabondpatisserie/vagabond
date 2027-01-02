@@ -309,11 +309,11 @@ Từ khoá: cân 3 lần, ngày nào cũng cân, số trung bình, đủ 3 lần
 2. Cân xong ghi số gram vào ô ★ viền đậm, làm nhiều mẻ thì ghi thêm số mẻ. Chụp gửi nhóm Zalo của bếp, hệ thống tự đọc và đếm.
 3. Món đủ 3 lần thì không còn phiếu cân và không bị đòi giấy. Cứ làm theo công thức.
 4. Muốn biết món nào đủ: trang chủ, [[In giấy cho bếp]], bấm [[Tiến độ cân 3 lần]].
-5. Hệ thống chưa đọc được một tờ: chạm món, chọn Ghi một lần cân, chọn ngày trên giấy, gõ số gram một mẻ.
-6. Đổi công thức hay số đọc sai: chạm món, chọn Cân lại từ đầu. Phiếu in trở lại.
+5. Hệ thống chưa đọc được một tờ: chạm món, chọn Ghi một lần cân, chọn ngày trên giấy, gõ số gram một mẻ. Đọc sai số của một ngày cũng làm vậy, số mới thay số cũ.
+6. Đổi công thức hay đọc sai ngày: chạm món, chọn Cân lại từ đầu. Phiếu in trở lại.
 
 **Lưu ý**
-- Bỏ trống ô ★ thì lần cân đó không tính.
+- Bỏ trống ô ★ thì lần cân đó không tính. Số mâm ghi trong ngoặc, sau số gram.
 - Cân nhiều tờ trong một ngày vẫn là một lần, lấy tờ gửi sau.
 - Mousse, cheesecake đủ 3 lần thì thôi cân, vẫn chọn được để in tờ chỉ ghi số cái.
 - Món đã đủ thì số đã chốt, ảnh gửi thêm không cộng vào.
@@ -399,22 +399,24 @@ Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp g
 - Bánh nằm sai bếp: sửa ô Bếp phụ trách trên món. Bánh chưa có công thức thì chưa in được bộ, tên hiện ở cuối danh sách.
 
 ## Ghi Sổ lệnh sản xuất
-Từ khoá: sổ lệnh sản xuất, ghi sổ lệnh, làm xong, thiếu vì, làm thiếu bánh, giao cho ai, nơi nhận, nhập kho nào, số bánh làm ra
+Từ khoá: sổ lệnh sản xuất, ghi sổ lệnh, làm xong, thiếu vì, làm thiếu bánh, giao D1, giao Sales, giao NVHTN, giao cho ai, nơi nhận, nhập kho nào, số bánh làm ra
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Bếp trưởng, Bếp phó, nhân viên bếp | In giấy cho bếp (/in-giay-cho-bep) | [[Sổ lệnh sản xuất có sẵn thành phẩm]] |
 
 **Các bước**
-1. In tờ có sẵn thành phẩm: đã có mã, tên, số Yêu cầu sản xuất, và dòng "Cho" ghi bánh đó cho nơi nào.
-2. Cuối ngày đếm bánh, ghi vào cột ★ LÀM XONG. Mỗi món một dòng, không chia theo nơi nhận.
-3. Có bánh hỏng thì ghi cột Hỏng, bỏ.
-4. Làm ít hơn số cần thì tích một ô ở cột Thiếu vì: Hỏng, Thiếu nguyên liệu, Dời ngày, Khác.
-5. Chụp tờ giấy, gửi nhóm Zalo của bếp.
+1. In tờ có sẵn thành phẩm: đã có mã, tên, số Yêu cầu sản xuất, số từng nơi cần.
+2. Cuối ngày đếm bánh, ghi vào cột ★ LÀM XONG. Mỗi món một dòng.
+3. Bếp Pastry: ghi số bánh đã giao vào ô Giao D1, Giao Sales, Giao NVHTN. Không giao nơi nào thì ghi 0.
+4. Có bánh hỏng thì ghi cột Hỏng, bỏ.
+5. Làm ít hơn số cần thì tích một ô ở cột Thiếu vì: Hỏng, Thiếu nguyên liệu, Dời ngày, Khác.
+6. Chụp cả tờ giấy, gửi nhóm Zalo của bếp.
 
 **Lưu ý**
-- Tờ này ghi bánh LÀM XONG, không phải sổ giao hàng. Giao cho nơi nào thì theo phiếu chuyển kho.
-- Không còn cột Nhập kho nào. Hệ thống lấy nơi nhận từ Yêu cầu sản xuất.
+- Chữ nhỏ "cần 5" trong ô Giao là số nơi đó xin. Ô xám là nơi không xin món này, giao thêm vẫn ghi được.
+- Bánh còn ở bếp thì không cần ghi riêng.
+- Tờ của bếp khác không có ô Giao: bếp đó vẫn lập phiếu chuyển kho.
 - Làm thêm rồi gửi tờ nữa thì ghi TỔNG cả ngày, vì tờ sau thay tờ trước.
 - Tờ trống dùng khi chưa có Yêu cầu sản xuất. Món trong tờ in sẵn mà không làm thì ghi 0.
 - Tờ in từ trước vẫn gửi được, hệ thống đọc được cả hai mẫu.

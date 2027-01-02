@@ -147,6 +147,24 @@ def _bang_man():
 	la("chữ trên thẻ", [cot["giao"][i]["phu"] for i in range(3)] + [cot["xong"][0]["phu"]], ["Giao 09:00", "Đã nhắc, giao 09:00", "Đã chuyển quản lý, giao 09:00", "Xong 09:00"])
 
 
+@ca("v1393 trưởng phòng Sales ảo tên Éclair Tôm Tươi: tên trên màn là tên trong mã máy chủ, thông báo mở đầu bằng Éclair, người giao tay thì không")
+def _ten():
+	import unittest.mock as um
+	from vagabond import thong_bao
+
+	html = _ve({"che_do": T.GIAO, "o": [], "quyet": [], "chon": [], "thanh": [], "cot": T.cot_viec([], [])})
+	dung("đầu khối", html.startswith(T.TEN))
+	la("tối có việc", T.tin_toi([], [1, 2])[0], "Éclair: 2 việc cần anh")
+	la("tối yên", T.tin_toi([], [])[0], "Éclair: Sales hôm nay")
+	x = {"khoa": "k", "luat": "mua_dem", "tieu_de": "Đếm bánh", "goi_y": "g", "muc": "cao", "cau": "", "doi": {}}
+	for may, dau in ((1, "Éclair: Đếm bánh"), (0, "Việc mới: Đếm bánh")):
+		gui = []
+		with um.patch.multiple(pt, _khoa_ten=lambda k: k, ly_do_an=lambda *a: ("", None), _viec_cua_khoa=lambda k: [], _hom_nay=lambda: None, mo_ta_viec=lambda x: "", _doc_bang=lambda: {}, _gan_nguoi=lambda *a: 1, _nha_khoa=lambda k: None), \
+				um.patch.object(pt, "frappe", um.MagicMock()), um.patch.object(thong_bao, "gui", lambda u, dau, *a: gui.append(dau)):
+			pt._tao_viec(x, ["a"], "2027-01-02", may=may, ghi_xuong=False)
+		la("thông báo giao việc, may=%d" % may, gui, [dau])
+
+
 def _ve(d, them=""):
 	"""Chạy đúng đoạn vẽ khối Phòng Sales của app bằng node, trả HTML."""
 	with open(os.path.join(os.path.dirname(vagabond.__file__), "public/js/bep/58-crm.js"), encoding="utf-8") as f:

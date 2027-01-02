@@ -36,6 +36,8 @@ LUI = 2 * 86400
 BYTE_TAI = 12 * 1024 * 1024
 BYTE_TEP = 40 * 1024 * 1024
 TRANG_TEP = 60
+# Dưới 400.000: luật "File - Tự nén ảnh lớn" trên site thu nhỏ mọi ảnh nặng hơn mức đó.
+NANG_ANH = 380 * 1000
 
 
 def nhom(c):
@@ -314,15 +316,22 @@ def _tai(url, tran=BYTE_TAI):
 
 
 def _nho_lai(b):
-	"""Ảnh về JPEG cạnh dài tối đa 2200, xoay đúng chiều, bỏ thông tin máy chụp."""
+	"""Ảnh về JPEG cạnh dài tối đa 2200, xoay đúng chiều, bỏ thông tin máy chụp, nặng không quá NANG_ANH.
+
+	Site có luật tự nén: tệp ảnh trên 400 KB lúc lưu bị thu về khung 1024 x 768, tờ A4 dựng đứng còn rộng 593 điểm, máy đọc số viết
+	tay sai. Giảm độ nén trước, còn nặng mới thu nhỏ từng nấc, để tệp không bao giờ chạm luật đó."""
 	from PIL import Image, ImageOps
 
 	with Image.open(io.BytesIO(b)) as g:
 		a = ImageOps.exif_transpose(g).convert("RGB")
 	a.thumbnail((2200, 2200))
-	ra = io.BytesIO()
-	a.save(ra, "JPEG", quality=85)
-	return ra.getvalue(), "image/jpeg"
+	while True:
+		for nen in (85, 75, 65, 55):
+			ra = io.BytesIO()
+			a.save(ra, "JPEG", quality=nen, optimize=True)
+			if ra.tell() <= NANG_ANH:
+				return ra.getvalue(), "image/jpeg"
+		a.thumbnail((int(a.width * 0.85), int(a.height * 0.85)))
 
 
 def _don_cu(cac=None):

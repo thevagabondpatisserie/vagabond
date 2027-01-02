@@ -392,7 +392,7 @@ def _den_trang_975():
 	dung("cân mẻ trống: Bếp chọn ô đánh dấu", "&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1" in h)
 	dung("cân mẻ trống: tên nguyên liệu không viết tắt", "không viết tắt" in h)
 	h = to["sổ lệnh"]
-	dung("sổ lệnh: cột ★ làm xong, nói rõ không phải sổ giao hàng, không hỏi kho", "★ LÀM XONG" in h and "không phải sổ giao hàng" in h and "Nhập kho" not in h and "Thành phẩm D1" not in h)
+	dung("sổ lệnh: cột ★ làm xong, đủ ba ô Giao, không hỏi kho", "★ LÀM XONG" in h and all(x in h for x in (">Giao D1<", ">Giao Sales<", ">Giao NVHTN<", "không giao nơi nào thì ghi 0")) and "Nhập kho" not in h and "Thành phẩm D1" not in h)
 	la("sổ lệnh: 14 dòng trống đều có ô tích Thiếu vì, cùng một khuôn với tờ in sẵn", h.count(g.O_THIEU), 14)
 	dung("sổ lệnh: vẫn còn chỗ ghi thay nguyên liệu", "thay nguyên liệu, làm khác công thức" in h)
 	la("event: 12 dòng lấy, 4 dòng trả đều đánh dấu kho, không phải tự nghĩ tên", to["xuất event"].count("&#9744; bếp &#9744; kho tổng"), 16)
@@ -477,6 +477,16 @@ def _so_lenh_1036():
 	dung("ghi ngày cần, ngày làm để bếp ghi", "Bánh cần cho ngày 26/12/2026, từ 7 phiếu" in h and "Ngày làm:" in h)
 	la("tờ in sẵn: nơi nhận in dưới tên món, số nhiều trước, bỏ số 0", (h.count("<small>Cho B &lt;x&gt;: 17, Quầy thử: 1</small>"), h.count("<small>Cho Quầy thử: 1</small>"), h.count("<small>Cho ")), (1, 1, 18))
 	la("tờ in sẵn: mọi dòng có ô tích, cột yêu cầu ghi ngày cần", (h.count(g.O_THIEU), h.count("Yêu cầu<small>cho 26/12</small>"), h.count("Cần làm<small>")), (64, 4, 0))
+	la("chưa biết kho của ô Giao: tờ Pastry vẫn đủ ba cột, bếp khác không có", (h.count(">Giao D1<"), h.count('class="yc"')), (3, 0))
+	s = g.html_so_lenh_ycsx("26/12/2026", 1, [
+		{"ma": "P1", "ten": "Tart thử", "can": 9, "dvt": "cái", "bep": "Bếp Pastry", "noi": [("K1", 5), ("K2", 3), ("Kho Khác - TV", 1), ("K1", 0)]},
+		{"ma": "B1", "ten": "Bánh mì thử", "can": 4, "dvt": "cái", "bep": "Bếp Baker", "noi": [("K1", 4)]}], {"K1": "D1", "K2": "NVHTN"})
+	baker, pastry = s.split('<div class="to">')[1:]
+	o = lambda lop, yc: '<td class="%s">%s<span class="dvr">cái</span></td>' % (lop, '<span class="yc">cần %d</span>' % yc if yc else "")
+	dung("tờ Pastry: ô Giao in số nơi đó cần, nơi không xin thì xám, đúng thứ tự cột", '<td class="vang"><span class="dvr">cái</span></td>' + o("", 5) + o("xam", 0) + o("", 3) + o("", 0) in pastry)
+	dung("kho không có ô Giao vẫn in dưới tên món", "<small>Cho Khác: 1</small>" in pastry)
+	dung("tờ Baker: không cột, không lời dặn Giao, vẫn in nơi nhận", "Giao" not in baker and "<small>Cho K1: 4</small>" in baker and 'class="yc"' not in baker)
+	la("đầu cột và ô mỗi dòng bằng nhau", [(t.count("<th"), t.split("</tr>")[1].count("<td")) for t in (baker, pastry)], [(8, 8), (11, 11)])
 	la("tên nơi nhận gọn", [g.ten_noi_nhan(x) for x in ("Kho Cửa hàng A - TV", "Bếp - Lab - TV", "", None)], ["Cửa hàng A", "Bếp - Lab", "", ""])
 	la("chỉ tờ chưa khai bếp còn ô đánh dấu bếp", (h.count("☐ Pastry"), h.count("Món chưa khai bếp phụ trách")), (1, 1))
 	la("gọi in một lần, một trang HTML, không dòng ví dụ", (h.count("window.print"), h.count("</html>"), h.count('class="vd"')), (1, 1, 0))

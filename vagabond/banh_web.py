@@ -365,9 +365,9 @@ def bam_hinh(noi_dung):
 		return ""
 
 
-def _byte_anh(url):
+def _byte_anh(url, tran=15 * 1024 * 1024, cho=8):
 	"""Đọc byte của một ảnh: tệp công khai của site đọc thẳng trên đĩa, ảnh
-	ngoài (Pancake) tải về có giới hạn thời gian và cỡ."""
+	ngoài (Pancake) tải về có giới hạn thời gian và cỡ. Việc nền cần ảnh gốc máy ảnh thì nới `tran`, `cho`."""
 	u = anh_cong_khai(url)
 	if not u:
 		return b""
@@ -377,18 +377,18 @@ def _byte_anh(url):
 			from urllib.parse import unquote
 
 			p = frappe.get_site_path("public", "files", unquote(u[len("/files/"):].split("?")[0]))
-			if os.path.isfile(p) and os.path.getsize(p) <= 15 * 1024 * 1024:
+			if os.path.isfile(p) and os.path.getsize(p) <= tran:
 				with open(p, "rb") as f:
 					return f.read()
 			return b""
 		if u.startswith("https://"):
 			import requests
 
-			r = requests.get(u, timeout=8, stream=True)
+			r = requests.get(u, timeout=cho, stream=True)
 			if r.status_code != 200:
 				return b""
-			noi = r.raw.read(15 * 1024 * 1024 + 1, decode_content=True)
-			return b"" if len(noi) > 15 * 1024 * 1024 else noi
+			noi = r.raw.read(tran + 1, decode_content=True)
+			return b"" if len(noi) > tran else noi
 	except Exception:
 		return b""
 	return b""

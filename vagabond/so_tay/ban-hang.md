@@ -600,6 +600,32 @@ Từ khoá: in bill, in hoá đơn, in lại, tạm tính, in tạm, phiếu là
 - Phiếu tạm tính in kèm mã QR chuyển khoản đủ ba góc vuông (v655 sửa lỗi mã chỉ còn một góc); khách quét, SePay tự khớp theo mã bill.
 - Tạm tính còn treo hiện trong bảng chốt ca; cuối ca phải chốt hoặc huỷ.
 
+## Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Từ khoá: wifi, mật khẩu wifi, mẫu bill mới, mẫu hoá đơn, logo ký tự, chữ Vagabond, bill in ra khác, phông chữ, số bàn to, in thử, lề, tốn giấy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quầy; quản lý cửa hàng | Bán tại quầy; Cài đặt, Mẫu in ấn | [[In]], [[Tạm tính]], [[In phiếu làm món]]; In thử hoá đơn cho khách |
+
+Từ v1394 (giám đốc chốt 31/12/2026).
+
+**Từ nay:**
+- Đầu hoá đơn và phiếu tạm tính là tên Vagabond xếp bằng ký tự, thay logo hình.
+- Số bàn in to. Bill mang đi không có bàn thì mã bill in to để gọi khách.
+- Món số lượng 1 chỉ in thành tiền; số lượng khác 1 in thêm dòng đơn giá.
+- Mã QR nằm cạnh lời hướng dẫn, không nằm riêng một khối, nên tờ giấy không dài hơn mẫu cũ.
+- Phiếu làm món: số bàn, số ly in to; mỗi yêu cầu đá, đường một dòng riêng.
+- Hoá đơn, phiếu tạm tính in tên và mật khẩu wifi đã nhập ở Mẫu in ấn.
+
+**Bạn cần làm**
+1. Quầy: tải lại app một lần. Cách bấm in giữ nguyên.
+2. Quản lý cửa hàng: vào Cài đặt, Mẫu in ấn, chọn đúng điểm bán, bấm In thử hoá đơn cho khách và In thử phiếu làm món. Lệch lề thì sửa ô Lề trái (mm), Lề phải (mm) rồi bấm Lưu mẫu in.
+3. Cũng ở đó: nhập Tên wifi cho khách, Mật khẩu wifi, bấm Lưu mẫu in.
+
+**Lưu ý**
+- Không thích tên xếp ký tự ở một điểm bán: tắt ô In logo đầu hoá đơn, tờ in ghi THE VAGABOND bằng chữ thường.
+- Tờ in ra chữ trơn, không có tên xếp ký tự: máy chưa tải được phông. Bill vẫn dùng được; tải lại app rồi in lại.
+
 ## Phiếu làm món chỉ ra món mới
 Từ khoá: phiếu làm món, phiếu pha chế, in lại phiếu, in trùng, gọi thêm, kẹt giấy, mất phiếu, GỌI THÊM, IN LẠI, quầy bar
 
@@ -1951,9 +1977,10 @@ Từ khoá: KPI, hoa hồng, commission, thưởng doanh số, chỉ tiêu, đi�
 
 **Các bước**
 1. Mở KPI của tôi xem điểm từng tiêu chí, số đạt so với mục tiêu, tiền hoa hồng, nhận xét của quản lý.
-2. Thấy chưa đúng: gõ vào ô Anh chị thấy chưa đúng chỗ nào, bấm [[Gửi ý kiến]].
-3. Kỳ máy chưa có số: bấm [[Tạo phiếu duyệt KPI và commission]], chọn tháng, năm, gõ tổng tiền, diễn giải cách tính.
-4. Bấm [[Tải lên bảng kê (ảnh hoặc PDF)]], rồi [[Gửi]].
+2. Sales, Marketing, Quản lý cửa hàng từ kỳ tháng 01/2027: hệ thống tự tính, mở ra thấy số đang chạy của tháng và từng khoản tính từ đâu. Không cần tự khai.
+3. Thấy chưa đúng: gõ vào ô ý kiến, bấm [[Gửi ý kiến]].
+4. Kỳ máy chưa có số: bấm [[Tạo phiếu duyệt KPI và commission]], chọn tháng, năm, gõ tổng tiền, diễn giải cách tính.
+5. Bấm [[Tải lên bảng kê (ảnh hoặc PDF)]], rồi [[Gửi]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -5082,12 +5109,14 @@ Từ khoá: skill, trí nhớ, skill và trí nhớ, tư liệu mới, trợ lý
 
 **Các bước**
 1. Quản lý Sales bật công tắc Skill và trí nhớ, bấm [[Lưu cài đặt]]. Mặc định tắt.
-2. Bật rồi thì trợ lý trả lời theo skill rút từ cách Sales nhắn khách: câu ngắn, hỏi một ý, không hẹn "kiểm rồi báo lại". Trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món.
+2. Bật rồi thì trợ lý nhắn theo cách Sales: câu ngắn, hỏi một ý, hỏi ngày nhận trước khi tư vấn món. Trợ lý đọc mô tả món, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận, ưu đãi đơn đầu web, câu mẫu đã duyệt. Khách phân vân, chê giá thì trợ lý đưa hai mẫu, nói hãng chocolate, trái cây của bánh theo công thức và đơn mua, không giục, không tự giảm giá.
 3. Sổ tay chia mục: bấm [[Thêm mục]], ghi tên mục (Giao hàng, Dĩa nĩa...) và nội dung. Mục quá 60 ngày chưa sửa có nhãn Cần xem lại.
 4. Sales chạm vào tin đã gửi: [[Lưu làm câu mẫu]], hoặc [[Câu trợ lý tốt]], [[Câu trợ lý chưa tốt]] kèm lý do.
 
 **Lưu ý**
 - Câu Sales sửa từ bản trợ lý tự thành câu mẫu chờ duyệt mỗi đêm.
+- Câu soạn có lời giục ("sắp hết", "nhanh tay") hay khoe "bán chạy nhất" không bao giờ tự gửi, luôn chờ Sales xem.
+- Trợ lý chưa nhắc hãng: bếp lập công thức bánh, Thu mua ghi Nhãn hiệu trên đơn mua.
 - Số điện thoại, số tài khoản, email trong câu mẫu được che.
 
 ## Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
@@ -5109,7 +5138,7 @@ Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề 
 - Chỉ câu đã duyệt mới vào tư liệu trợ lý.
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
 
-## Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+## Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
 Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model API, khoá Meta
 
 | Ai dùng | Màn hình | Nút chính |
@@ -5118,7 +5147,7 @@ Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model A
 
 **Các bước**
 1. Cài đặt trợ lý, bấm [[Bộ đề, so mô hình]].
-2. Bấm [[Mô hình đang dùng]] để chấm 80 câu hỏi giả (khoảng 7 tới 13 phút). Không gửi tin cho khách nào.
+2. Bấm [[Mô hình đang dùng]] để chấm 88 câu hỏi giả (khoảng 7 tới 13 phút). Không gửi tin cho khách nào.
 3. Muốn so Muse Ember: giám đốc dán khoá tạo ở dev.meta.ai vào ô Khoá Meta Model API, bấm [[Lưu khoá]], rồi bấm [[Muse Ember 1.1]].
 4. Chạm một lượt để xem điểm theo nhóm và các câu chưa đạt.
 
