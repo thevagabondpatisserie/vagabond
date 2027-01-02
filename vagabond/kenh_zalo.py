@@ -1764,10 +1764,6 @@ def _ghi_hop_thu(tin):
 		nhan, chuong, bac = ng.chon(nhan, [n for n in tat_ca if n.get("rieng") and not tin.get("chi_app")], tin["bac"], tin.get("ma_tin"), GOP)
 		if tin.get("chi_giu") and bac is None and chuong:
 			nhan = []
-		if chuong and not tin.get("khong_chuong"):
-			lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
-			them = {"day": tin["day"]} if tin.get("day") else {}
-			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh, **them))
 	if not tin.get("vao_nhom", 1):
 		nhan = [n for n in nhan if n.get("rieng")]
 	if tin.get("chi_app"):
@@ -1784,10 +1780,19 @@ def _ghi_hop_thu(tin):
 			trong_app = True
 	if chuong or trong_app:
 		tin["co_chuong"] = 1
+	rung = list(chuong) if chi else []
 	for u in chuong if not chi and not tin.get("khong_chuong") else []:
 		# v1183: thông báo điện thoại tắt là mất, nên người giữ chưa nối Zalo luôn có dòng chuông của riêng họ.
 		# Cùng chữ với dòng của bộ phận thì chuong.gop_tin gộp làm một.
-		_them_dong(tin, noi_dung, {"ten_nhom": tin_gop.CHUONG_RIENG, "nguoi_giu": u}, khoa_tin(khoa, "app:" + u), TRONG_APP)
+		# v1420 (Codex #1475): chỉ rung điện thoại khi dòng chuông là dòng MỚI. Nhịp nền gọi lại cùng khoá thì dòng đã có, không rung nữa.
+		if _them_dong(tin, noi_dung, {"ten_nhom": tin_gop.CHUONG_RIENG, "nguoi_giu": u}, khoa_tin(khoa, "app:" + u), TRONG_APP):
+			rung.append(u)
+	if rung and not tin.get("khong_chuong"):
+		from vagabond import nguoi_giu as ng
+
+		lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
+		them = {"day": tin["day"]} if tin.get("day") else {}
+		frappe.db.after_commit.add(lambda: ng.bao_chuong(rung, td, lk, kh, **them))
 	if trong_app:
 		# v1071: tin đã rút khỏi nhóm vẫn hiện ở chuông. Dòng này không gửi đi đâu nên không
 		# nằm trong kết quả trả về (nơi gọi dùng kết quả để biết có ai nhận Zalo không).
