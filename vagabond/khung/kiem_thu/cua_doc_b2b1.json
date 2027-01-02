@@ -754,6 +754,7 @@
         "frappe.client.get_list",
         "frappe.core.doctype.user.user.reset_password",
         "login",
+        "logout",
         "upload_file",
         "vagabond.anh_nho.ds",
         "vagabond.api.tra_mst",
@@ -809,6 +810,7 @@
         "vagabond.cong_no.tim_khach",
         "vagabond.crm.dong_y_cua",
         "vagabond.crm.ghi_dong_y",
+        "vagabond.cua_tinh_tien.hoi",
         "vagabond.dang_nhap_nv.dang_nhap",
         "vagabond.dang_nhap_nv.gui_ma",
         "vagabond.diem_otp.bo_ve",
@@ -903,6 +905,7 @@
         "vagabond.khuyen_mai.xem_truoc",
         "vagabond.kiem_kho.con_lai",
         "vagabond.kpi.nguoi_dung",
+        "vagabond.man_khach.quang_cao",
         "vagabond.ngan_hang.tim",
         "vagabond.nguoi_ban.gan",
         "vagabond.phieu_mon.khong_ra",
@@ -934,6 +937,10 @@
       ],
       "chua_ro": [
         [
+         "inPhong",
+         "fetch('/assets/vagabond/fonts/in/' + t[2] + '.woff2')"
+        ],
+        [
           "posKhoTai",
           "api(ham, thamSo)"
         ],
@@ -944,6 +951,10 @@
         [
           "dqGoi",
           "api('vagabond.don_quay.' + ham, than)"
+        ],
+        [
+          "vgbDangXuat",
+          "fetch('/api/method/logout', { method: 'POST', headers: hdo, credentials: 'same-origin' })"
         ],
         [
           "posDoiAnhQuay",
@@ -4263,6 +4274,18 @@
     "vagabond.doc_anh_quay.doc": {
       "loai": "giu_cu",
       "ly_do": "Nút Chụp trên màn Tính tiền: đọc ảnh đơn app, bill thẻ rồi điền sẵn, không ghi gì. Vẫn đòi vai bán hàng qua _kiem_quyen_ban, cấp xem ô không mở được."
+    },
+    "vagabond.man_khach.quang_cao": {
+      "loai": "giu_cu",
+      "ly_do": "Hình quảng cáo cho màn hình khách ở quầy, chỉ tên, giá, ảnh đã công khai; giữ cổng quyền bán hàng của màn hoá đơn."
+    },
+    "logout": {
+      "loai": "giu_cu",
+      "ly_do": "Đăng xuất chính người đang dùng khi đã chấm Ra ca (v1372), không đọc dữ liệu của ô."
+    },
+    "vagabond.cua_tinh_tien.hoi": {
+      "loai": "giu_cu",
+      "ly_do": "Hỏi chính người gọi còn được đứng quầy không (v1372); giữ cửa vai bán hàng, không trả dữ liệu hoá đơn."
     }
   },
   "doc_chung_khong_nam_trong_man": {

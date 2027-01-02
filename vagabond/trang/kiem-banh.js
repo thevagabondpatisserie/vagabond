@@ -2307,12 +2307,12 @@ window.DEM_BANH = (function () {
 		if (!k) return DANG[x.ma] ? "Đang lưu..." : CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : (MAY[x.ma] ? '<span class="vang">Máy đọc từ ảnh. Xem lại rồi bấm Lưu.</span>' : "");
 		var ai = " · " + h(k.luc + (k.boi ? " " + k.boi : "")), sau = k.sau ? " · sau đó đã đi " + k.sau : "";
 		var loiLuu = CHO[x.ma] ? '<span class="do">' + h(CHO[x.ma]) + "</span>" : "";
-		/* v1229 bánh mùa: số cộng từ quầy, số còn bán theo lần đếm, và nút của quản lý Sales khi lệch. */
+		/* v1229 bánh mùa: số cộng từ quầy, số còn bán theo lần đếm. */
 		sau += (k.con_ban == null ? "" : " · còn bán " + k.con_ban) + (k.phu ? "<br>" + h(k.phu) : "");
-		if (!k.lech && !k.cho) return loiLuu + '<span class="xanh">Khớp</span>' + ai + sau;
-		if (k.cho) sau += '<div class="db-chot">' + (k.duoc_chot && DL.sua ? '<button type="button" data-chotmua>Nhận số đếm này</button>' : '<span class="vang">Chờ quản lý Sales nhận số đếm</span>') + "</div>";
-		/* Lần đếm đầu của bánh mùa trước: chưa có số máy đáng tin nên không so, chỉ chờ nhận. */
-		if (!k.lech) return loiLuu + '<span class="vang">Đếm được ' + k.dem + "</span>" + ai + sau;
+		/* Lần đếm đầu của bánh mùa trước: chưa có số máy đáng tin nên không so. */
+		if (!k.lech && !k.cho) return loiLuu + '<span class="xanh">' + (k.dau ? "Đếm được " + k.dem : "Khớp") + "</span>" + ai + sau;
+		/* Lần đếm cũ lệch hẳn, lưu từ trước v1368: chưa vào số, đếm lại là xong. */
+		if (k.cho) return loiLuu + '<span class="vang">Đếm được ' + k.dem + ", chưa được tính. Đếm lại rồi lưu</span>" + ai + sau;
 		return loiLuu + '<span class="do">Máy ' + k.may + ", đếm " + k.dem + ", " + (k.lech > 0 ? "dư " : "thiếu ") + Math.abs(k.lech) + "</span>" + ai + sau
 			+ '<div class="db-lydo" role="group" aria-label="Lý do lệch">' + DL.ly_do.map(function (l) {
 				return '<button type="button" data-lydo="' + h(l.k) + '" aria-pressed="' + (k.ly_do === l.k) + '"' + (k.ly_do === l.k ? ' class="on"' : "") + (DL.sua ? "" : " disabled") + ">" + h(l.ten) + "</button>";
@@ -2427,35 +2427,54 @@ window.DEM_BANH = (function () {
 		var pv = phamVi();
 		capNhat();
 		/* Lưu lần lượt: câu trả lời của lần trước không đè lên số của lần sau. */
-		HANG = HANG.then(function () {
-			return pv.goi("luu_dem", { dong: JSON.stringify(gui) }).then(function (m) {
-				if (!pv.con()) return;
-				gui.forEach(function (g) {
-					delete DANG[g.ma]; delete MAY[g.ma]; delete KD[g.ma];
-					/* Người đếm gõ tiếp trong lúc đang lưu thì giữ số mới, lưu ở lần rời ô sau. */
-					if (JSON.stringify(GO[g.ma] || {}) === giu[g.ma]) delete GO[g.ma];
-				});
-				DL = m;
-				capNhat();
-				/* Đã sang món khác trước khi biết kết quả: món vừa rồi lệch thì nói ra, không để trôi mất. */
-				var sai = MOT ? gui.map(function (g) { return g.ma === MOT ? "" : cauSot(mon(g.ma)); }).filter(Boolean)[0] : "";
-				if (sai) bao(sai, true);
-			}).catch(function (e) {
-				if (!pv.con()) return;
-				HONG = 1;
-				gui.forEach(function (g) { delete DANG[g.ma]; CHO[g.ma] = "Chưa lưu. " + loi(e) + " "; });
-				giuCho(function () { bao(MOT && gui.length === 1 && gui[0].ma !== MOT ? cauSot(mon(gui[0].ma)) : loi(e), true); });
-				capNhat();
-			});
-		});
+		HANG = HANG.then(function () { return guiDem(pv, gui, giu); });
 		return HANG;
+	}
+	/* Một câu cho chính người đếm, xác nhận là vào số, không chờ ai khác. Không nói số hệ thống để khỏi chép theo. */
+	function hoiLech(ds) {
+		return window.confirm(ds.map(function (x) { return x.ten + ": đếm được " + x.dem + " cái" + (x.nhac ? ". " + x.nhac : ""); }).join("\n") + "\nLệch hẳn so với hệ thống. Đếm đúng rồi thì bấm OK để lưu. Chưa chắc thì bấm Huỷ rồi đếm lại.");
+	}
+	function guiDem(pv, gui, giu) {
+		return pv.goi("luu_dem", { dong: JSON.stringify(gui) }).then(function (m) {
+			if (!pv.con()) return;
+			/* Món lệch hẳn: máy chủ chưa ghi, hỏi lại đã. Người đếm vừa gõ số khác thì thôi hỏi, số mới lưu ở lần rời ô. */
+			var hoi = (m.hoi || []).filter(function (x) { return JSON.stringify(GO[x.ma] || {}) === giu[x.ma]; }), cho = {};
+			(m.hoi || []).forEach(function (x) { cho[x.ma] = 1; });
+			if (hoi.length && hoiLech(hoi)) {
+				var nua = gui.filter(function (g) { return hoi.some(function (x) { return x.ma === g.ma; }); }).map(function (g) { return { ma: g.ma, so: g.so, chac: 1 }; });
+				hoi.forEach(function (x) { delete cho[x.ma]; });
+				gui = gui.filter(function (g) { return !nua.some(function (x) { return x.ma === g.ma; }); });
+			} else if (hoi.length) {
+				HONG = 1;
+				hoi.forEach(function (x) { CHO[x.ma] = "Chưa lưu. Đếm lại món này. "; });
+			}
+			gui.forEach(function (g) {
+				delete DANG[g.ma];
+				if (cho[g.ma]) return;
+				delete MAY[g.ma]; delete KD[g.ma];
+				/* Người đếm gõ tiếp trong lúc đang lưu thì giữ số mới, lưu ở lần rời ô sau. */
+				if (JSON.stringify(GO[g.ma] || {}) === giu[g.ma]) delete GO[g.ma];
+			});
+			DL = m;
+			capNhat();
+			/* Đã sang món khác trước khi biết kết quả: món vừa rồi lệch thì nói ra, không để trôi mất. */
+			var sai = MOT ? gui.map(function (g) { return g.ma === MOT ? "" : cauSot(mon(g.ma)); }).filter(Boolean)[0] : "";
+			if (sai) bao(sai, true);
+			return nua && guiDem(pv, nua, giu);
+		}).catch(function (e) {
+			if (!pv.con()) return;
+			HONG = 1;
+			gui.forEach(function (g) { delete DANG[g.ma]; CHO[g.ma] = "Chưa lưu. " + loi(e) + " "; });
+			giuCho(function () { bao(MOT && gui.length === 1 && gui[0].ma !== MOT ? cauSot(mon(gui[0].ma)) : loi(e), true); });
+			capNhat();
+		});
 	}
 	function roiO(i) {
 		var n = i.closest("[data-mon]"), x = n && mon(n.getAttribute("data-mon"));
 		if (!x || !DL.sua || !GO[x.ma]) return;
 		var so = soGo(x);
 		if (so === null || (so === "" && !x.ket)) { if (so === "") { delete GO[x.ma]; delete MAY[x.ma]; } capNhat(); return; }
-		if (x.ket && so && x.lo.every(function (l) { return String(l.so) === String(Number(so[l.o])); })) { delete GO[x.ma]; return; }
+		if (x.ket && !x.ket.cho && so && x.lo.every(function (l) { return String(l.so) === String(Number(so[l.o])); })) { delete GO[x.ma]; return; }
 		luuMon([x]);
 	}
 
@@ -2738,10 +2757,6 @@ window.DEM_BANH = (function () {
 			}
 			if (!x || !x.ket) return;
 			if (n.hasAttribute("data-cho")) return xemCho(m, x);
-			if (n.hasAttribute("data-chotmua")) {
-				if (window.confirm("Nhận " + x.ket.dem + " cái theo số đếm? Số còn bán trên web và mọi màn đổi theo ngay.")) quanLy("chot_mua", { ma_hang: x.ma });
-				return;
-			}
 			if (n.hasAttribute("data-bogiu")) {
 				if (window.confirm("Bánh của đơn này đã giao trước lúc đếm? Máy sẽ thôi giữ và số còn bán tăng lên.")) quanLy("bo_giu", { ma_hang: x.ma, don: n.getAttribute("data-bogiu") });
 				return;

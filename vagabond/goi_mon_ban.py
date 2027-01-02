@@ -708,6 +708,8 @@ def bam(token):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, getdate, now_datetime  # noqa: E402
 
+from vagabond import cua_tinh_tien  # noqa: E402
+
 try:
 	from frappe.rate_limiter import rate_limit  # noqa: E402
 except ImportError:  # Frappe giả của bộ kiểm tầng khung
@@ -1358,6 +1360,7 @@ def nhan(ma=None):
 	r = _khoa(ma)
 	if not r:
 		frappe.throw("Không thấy đơn gọi món %s." % ma)
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(r["diem"]))
 	bay = now_datetime()
 	tt = trang_thai_that(r["trang_thai"], r["luc"], bay)
 	if tt == TT_HET_HAN and r["trang_thai"] == TT_CHO:
@@ -1418,6 +1421,7 @@ def tu_choi(ma=None, ly_do=None):
 	r = _khoa(ma)
 	if not r:
 		frappe.throw("Không thấy đơn gọi món %s." % ma)
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(r["diem"]))
 	tt = trang_thai_that(r["trang_thai"], r["luc"], now_datetime())
 	if tt != TT_CHO:
 		frappe.throw("Đơn bàn %s %s, không từ chối nữa." % (r["ban"], CAU_DA_XU_LY.get(tt, tt.lower())))

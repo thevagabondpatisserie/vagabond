@@ -103,6 +103,15 @@ var CA = {
     may.don.VGB1.noi = []; await a.mo('VGB1'); bang('một khoản thì hiện thẳng', a.q('[data-dde-lan]').tagName.toLowerCase(), 'div');
     may.don.VGB1.lan_tra = []; may.don.VGB1.noi = []; await a.mo('VGB1'); bang('chưa trả thì không có khối', !!a.q('[data-dde-lan]'), false);
   },
+  'v1373 lịch sử phân công trong đơn: thu gọn một dòng đếm số, mở ra có giờ, việc, người bấm hay Hệ thống; đơn chưa có vận đơn thì không có khối': async function () {
+    var may = mayChu({ VGB1: don('VGB1', { lan_gan: [{ luc: '2027-01-02 08:00', cau: 'Lập vận đơn, khách hẹn tự lấy', ai: '' }, { luc: '2027-01-02 09:34', cau: 'Khách lấy tại <Quầy>', ai: 'Nhân viên A' }] }) }), a = appMoi(may);
+    await a.mo('VGB1');
+    var o = a.q('[data-vdlangan]'), c = o.textContent;
+    bang('thu gọn', [o.tagName.toLowerCase(), o.getAttribute('open'), /1 lần/.test(o.querySelector('summary').textContent)], ['details', null, true]);
+    bang('dòng', ['08:00 02/01', 'Hệ thống', '09:34 02/01', 'Khách lấy tại &lt;Quầy', 'Nhân viên A'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, true, true]);
+    may.don.VGB1.lan_gan.pop(); await a.mo('VGB1'); bang('mới lập', /Chưa phân công/.test(a.q('[data-vdlangan]').querySelector('summary').textContent), true);
+    may.don.VGB1.lan_gan = []; await a.mo('VGB1'); bang('không vận đơn', !!a.q('[data-vdlangan]'), false);
+  },
   'lên đơn ngoài chat: nháp tự lưu không kèm hội thoại, gõ số điện thoại thì nhận ra khách cũ, tạo xong hiện mã QR': async function () {
     var may = mayChu(), a = appMoi(may); may.khach = 'KH-1';
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();
@@ -235,6 +244,17 @@ var CA = {
     await a.mo('D'); await a.bam('#ddeTra'); a.q('[data-sddo="so"]').value = '50000'; await a.bam('#ddeTraOk');
     bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.so]; }), [['D', 50000]]);
     may.chi_xem = 1; bang('chỉ xem', await nut('D'), [false, false, false, false]);
+  },
+  'v1389 Kế toán mở đơn cần soát tiền: chỉ có nút Ghi đã trả, chỉ ghi được chuyển khoản; đơn khác thì không có nút': async function () {
+    var tra = [{ k: 'tien_mat', ten: 'Tiền mặt', so: 0 }, { k: 'chuyen_khoan', ten: 'Chuyển khoản', so: 150000 }];
+    var may = mayChu({ S: don('S', { khoa: '', khoa_tra: '', cho_soat: 1, duoc_soat: 1, tra: tra, tu_ngan_hang: 150000 }), T: don('T', { khoa: '', khoa_tra: '' }) }), a = appMoi(may);
+    may.chi_xem = 1;
+    async function nut(ma) { await a.mo(ma); return ['#ddeQr', '#ddeTra', '#ddeSua', '#ddeHuy'].map(function (x) { return !!a.q(x); }); }
+    bang('đơn khác', await nut('T'), [false, false, false, false]); bang('đơn cần soát', await nut('S'), [false, true, false, false]);
+    await a.bam('#ddeTra');
+    bang('chỉ chuyển khoản', [!!a.q('[data-ddecach="chuyen_khoan"]'), !!a.q('[data-ddecach="tien_mat"]'), a.chu().indexOf('Vẫn là tiền cọc thì giữ nguyên số') >= 0], [true, false, true]);
+    await a.bam('#ddeTraOk');
+    bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.cach, x.so]; }), [['S', 'chuyen_khoan', 150000]]);
   },
   'v1310 đổi cách trả ngay ở bảng xem đơn: đang chọn sẵn thì không gửi, chọn cách khác gửi đúng một lần; chưa đổi được thì nói lý do, không có nút': async function () {
     var c = { ma: 'tien_mat', ten: 'Tiền mặt', khoa: '', ds: [{ k: 'chuyen_khoan', ten: 'Chuyển khoản QR', mo_ta: 'Gửi link' }, { k: 'tien_mat', ten: 'Tiền mặt', mo_ta: '' }] }, ly = 'Khách đang ở trang trả thẻ từ 09:30.';

@@ -205,13 +205,13 @@ TIN = {
 	# v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
 	"kt_ds_thu_gia_danh": ("Hoá đơn, kế toán", "Thư đối soát giả danh đối tác bị chặn",
 		"Ngay khi hộp thư doisoat@ nhận thư tự xưng đối tác mà không có chữ ký số đúng tên miền: không nhận số liệu.", "canh_bao", "cong_no"),
-	"kt_ds_thieu_thu": ("Hoá đơn, kế toán", "Thư đối soát chưa về (12:30, nhắc 18:30)",
-		"12:30 mỗi ngày: thư đối tác dự kiến đã quá hạn mà chưa về; 18:30 nhắc lại nếu vẫn chưa về.", "viec", "cong_no"),
+	"kt_ds_thieu_thu": ("Hoá đơn, kế toán", "Báo cáo đối tác quá hạn chưa về (08:30)",
+		"08:30 mỗi sáng: báo cáo quá 2 tới 3 ngày làm việc chưa về. Mỗi báo cáo nhắc một lần.", "viec", "cong_no"),
 	# v678: "kt_ds_tep_loi" (tệp đối soát đọc lỗi gửi Kế toán) bỏ, thay bằng ht_ds_tep_loi.
-	"kt_ds_lech_tien": ("Hoá đơn, kế toán", "Tiền về khác số đối tác báo chuyển",
-		"Ngay khi tiền về ngân hàng (SePay) khác số đối tác báo chuyển, từ ngưỡng khai trong Cài đặt.", "canh_bao", "cong_no"),
+	"kt_ds_lech_tien": ("Hoá đơn, kế toán", "Tiền về lệch số đối tác báo chuyển (08:30)",
+		"08:30 mỗi sáng: tiền về lệch từ ngưỡng trong Cài đặt mà máy không tìm ra lý do. Mỗi đợt nhắc một lần.", "viec", "cong_no"),
 	"kt_ds_chua_thay_tien": ("Hoá đơn, kế toán", "Chưa thấy tiền đối tác chuyển về (08:30)",
-		"08:30 mỗi sáng: đợt đối tác báo đã chuyển, quá ngày tiền về mà ngân hàng chưa thấy tiền.", "viec", "cong_no"),
+		"08:30 mỗi sáng: đối tác báo đã chuyển quá 2 ngày làm việc mà chưa thấy tiền. Mỗi đợt nhắc một lần.", "viec", "cong_no"),
 	"kt_ds_phi_cao": ("Hoá đơn, kế toán", "Đối tác thu phí cao hơn biểu phí hợp đồng",
 		"Ngay khi báo cáo Shinhan POS có giao dịch bị thu phí cao hơn biểu phí khai trong Cài đặt.", "canh_bao", "cong_no"),
 	"kt_ds_don_thieu_erp": ("Hoá đơn, kế toán", "Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30)",
@@ -230,7 +230,7 @@ TIN = {
 		"Tài xế huỷ hoặc giao không được, vận đơn về Chờ giao để phân công lại.", "viec", "ban_hang"),
 	# v638 (anh Việt 04/11/2026): khách gọi món tại bàn qua QR (goi_mon_ban.py).
 	"bh_goi_mon_tai_ban": ("Bán hàng, cửa hàng", "Khách gọi món tại bàn qua QR",
-		"Bàn gọi món qua QR chờ quá số phút khai ở Điểm bán mà chưa ai nhận; quầy nhận đơn ở màn Tính tiền.", "viec", "ban_hang"),
+		"Chỉ báo điện thoại người trong ca và chuông trong app, không vào nhóm Zalo dù có tích.", "viec", "ban_hang"),
 	# v662 (anh Việt 15/11/2026): đơn đặt qua tab Tại quầy trên trang chủ, khách đã trả trước.
 	"bh_weborder_moi": ("Bán hàng, cửa hàng", "Đơn giao của quầy đã trả tiền, chờ xác nhận",
 		"Khách đặt qua tab Tại quầy trên web và đã trả online; quầy xác nhận ở màn Đơn giao của quầy.", "viec", "ban_hang"),
@@ -242,7 +242,7 @@ TIN = {
 	"bh_ban_da_chuyen_khoan": ("Bán hàng, cửa hàng", "Bàn đã chuyển khoản, bill tự chốt",
 		"Khách chuyển khoản đủ tiền bill tạm tính (tại bàn hoặc quầy); hệ thống tự chốt bill, quầy không thu nữa.", "thong_bao", "ban_hang"),
 	"bh_khach_can_tro_giup": ("Bán hàng, cửa hàng", "Khách cần trợ giúp tại bàn",
-		"Khách bấm chuông ở bàn chờ quá số phút khai ở Điểm bán mà chưa ai tới; tới bàn rồi bấm Đã tới bàn.", "viec", "ban_hang"),
+		"Chỉ báo điện thoại người trong ca và chuông trong app, không vào nhóm Zalo dù có tích.", "viec", "ban_hang"),
 	# v838 (anh Việt 16/12/2026): quầy xin quản lý duyệt hàng tặng trước khi giao.
 	"bh_tang_cho_ql": ("Bán hàng, cửa hàng", "Hàng tặng chờ quản lý duyệt tại quầy",
 		"Quầy chọn Hàng tặng và xin một quản lý duyệt; quản lý mở link, xem món, tiền, lý do rồi bấm Duyệt cho giao.", "viec", "ban_hang"),
@@ -700,7 +700,8 @@ TIN_MOC = {
 # viên) chỉ tới nhóm đã TÍCH RÕ mã nguồn hoặc mã gom của nó. Không tự tích theo mốc, nhóm
 # để trống Tin nhận (nhận theo Loại tin, Chủ đề) không nhận. Chưa nhóm nào chọn thì không
 # gửi Zalo, việc nằm lại trong app (màn Ứng viên).
-CHI_KHI_TICH = frozenset({"bgd_ung_vien_qua_han"})
+# v1382: nhật ký cuối ngày cũng vậy, nhóm để trống Tin nhận không nhận, tin nằm ở chuông app.
+CHI_KHI_TICH = frozenset({"bgd_ung_vien_qua_han"} | set(tin_gop.NHAT_KY))
 
 
 def tin_them_theo_moc(tin_nhan, moi, moc):
@@ -755,6 +756,28 @@ def rut_tin_khoi_nhom():
 	if doi:
 		frappe.clear_cache(doctype="Vagabond Settings")
 	return len(doi)
+
+
+def rut_nhat_ky_khoi_nhom():
+	"""v1382 (anh Việt 01/01/2027): nhóm Zalo thôi nhận nhật ký cuối ngày (tin_gop.NHAT_KY). Tin đang
+	giữ chờ 22:00 của các nhóm chuyển sang chuông app, không gửi thêm một lượt sau khi lên bản.
+	Người nối Zalo riêng không đụng tới. Không commit. Trả (số nhóm đã đổi, số tin đã chuyển)."""
+	if not frappe.db.has_column("Vagabond Kenh Zalo", "tin_nhan"):
+		return 0, 0
+	rows = frappe.get_all("Vagabond Kenh Zalo", filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"},
+		fields=["name", "tin_nhan", "bat", "chat_id"], order_by="idx asc", limit_page_length=0)
+	doi = tin_gop.rut_nhat_ky(rows, TIN_GOP)
+	for ten, o in doi.items():
+		frappe.db.set_value("Vagabond Kenh Zalo", ten, o, update_modified=False)
+	if doi:
+		frappe.clear_cache(doctype="Vagabond Settings")
+	chat = sorted({str(r.get("chat_id") or "").strip() for r in rows} - {""})
+	giu = frappe.get_all("Vagabond Tin Kenh", filters={"chat_id": ["in", chat], "ma_tin": ["in", list(tin_gop.NHAT_KY)],
+		"trang_thai": ["in", [CHO_GUI, HOAN_GOM, "Hoãn giờ im"]]}, pluck="name", limit_page_length=0) if chat else []
+	for ten in giu:
+		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": TRONG_APP, "luc_gui": now_datetime(), "ma_lo": None},
+			update_modified=False)
+	return len(doi), len(giu)
 
 
 def doi_sang_tin_gop():

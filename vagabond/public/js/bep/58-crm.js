@@ -1722,9 +1722,10 @@ function hngdNen(cau) {
 function hngdChoAnh(c) {
   if (c.loi) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#b42318">Chưa đọc được Việc cần làm. Kéo xuống để tải lại, hoặc mở màn Việc cần làm.</div>';
   var ds = c.ds || [], hien = c.hien || 5;
-  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. */
-  var khac = c.khac ? '<button type="button" data-hngdgo="VCL" style="display:block;width:100%;min-height:44px;padding:4px;border:0;background:none;text-align:left;font:inherit;font-size:13px;line-height:1.4;color:#475467;cursor:pointer">' +
-    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm ›') + '</button>' : '';
+  /* Việc của người khác chỉ còn một dòng chữ nhỏ, không đếm vào số của anh. v1374: dòng chữ thường, không bấm được:
+     Việc cần làm của giám đốc không còn các phiếu này, bấm vào sẽ ra màn không có gì. */
+  var khac = c.khac ? '<div data-hngdkhac style="padding:10px 4px;font-size:13px;line-height:1.4;color:#475467">' +
+    h(c.khac + ' việc khác đang chờ ' + (c.khac_ai || []).join(', ') + ', anh không cần bấm.') + '</div>' : '';
   if (!ds.length) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#067647;font-weight:700">Không có việc nào đang chờ anh quyết.</div>' + khac;
   var dong = function (x, i) {
     var phu = [x.kieu === 'ra' || x.muc ? '' : x.nhom, x.ngay && !x.muc ? dmy(x.ngay) : '', x.tien ? money(x.tien) + '\u00a0đ' : ''].filter(Boolean).join(' · ');
@@ -1849,11 +1850,12 @@ function hngdBonSo(b) {
 /* v1229 Trưởng phòng Sales ảo (anh Việt 30/12/2026): một khối của màn này, không phải màn mới. Ô số, việc cần anh quyết,
    thanh bánh mùa, bảng cột việc Sales, và một công tắc. Máy chủ: vagabond.dieu_hanh_sales. */
 var hngdSl = null;
+var HSL_TEN = 'Éclair Tôm Tươi'; // anh Việt đặt 02/01/2027, cùng tên với dieu_hanh_sales_thuan.TEN
 function hslChe(d) {
   return '<div style="display:flex;flex-direction:row;gap:8px;padding:12px 0 10px">' + (d.chon || []).map(function (x) {
     var on = d.che_do === x.k;
     return '<button type="button" data-hslche="' + h(x.k) + '" aria-pressed="' + on + '" style="flex:1;min-width:0;min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid ' + (on ? '#0d9488' : '#d0d5dd') + ';background:' + (on ? '#0d9488' : '#fff') + ';color:' + (on ? '#fff' : '#344054') + '">' + h(x.ten) + '</button>';
-  }).join('') + '</div><div style="font-size:13px;line-height:1.45;color:#475467;padding-bottom:12px">' + h(d.che_do === 'giao' ? 'Máy giao việc cho Sales đang trong ca, nhắc một lần, vẫn chưa xong thì chuyển quản lý Sales.' : d.che_do === 'tat' ? 'Đang tắt: không giao việc, không báo cáo tối.' : 'Máy chỉ hiện việc định giao, chưa giao và chưa nhắn ai. Báo cáo tối gửi lúc 21 giờ.') + '</div>';
+  }).join('') + '</div><div style="font-size:13px;line-height:1.45;color:#475467;padding-bottom:12px">' + h(d.che_do === 'giao' ? 'Éclair giao việc cho Sales đang trong ca, nhắc một lần, vẫn chưa xong thì chuyển quản lý Sales.' : d.che_do === 'tat' ? 'Đang tắt: không giao việc, không báo cáo tối.' : 'Éclair chỉ xếp sẵn việc định giao, chưa giao và chưa nhắn ai. Báo cáo tối gửi lúc 21 giờ.') + '</div>';
 }
 /* Mỗi loại số một cách bày (anh Việt 30/12/2026, chê bản toàn chữ): ô số lớn, thanh ngang so từng món mùa, bảng cột cho việc.
    Khối rộng từ 640 thì bốn cột đứng cạnh nhau; hẹp hơn thì bốn thẻ cột bấm để đổi, không phải kéo ngang. */
@@ -1896,7 +1898,7 @@ function hslThe(x) {
     '<div style="flex:1;min-width:0;font-size:13px;line-height:1.35;color:#475467"><b style="color:#344054">' + h(x.nguoi || 'Chưa có người nhận') + '</b><br>' + h(x.phu) + '</div></div></div>';
 }
 function hslBang(d) {
-  var dau = hslTieu('Việc của Sales', d.che_do === 'giao' ? 'Máy tự giao cho người trong ca' : 'Máy mới xếp sẵn, chưa tự giao');
+  var dau = hslTieu('Việc của Sales', d.che_do === 'giao' ? 'Éclair tự giao cho người trong ca' : 'Éclair mới xếp sẵn, chưa tự giao');
   if (!d.cot) return dau + '<div class="card" style="padding:14px 16px;margin:0;font-size:14px;color:#475467">Chưa đọc được việc của Sales.</div>';
   if (!d.cot.some(function (c) { return c.the.length; })) return dau + '<div class="card" style="padding:14px 16px;margin:0;font-size:14px;font-weight:600;color:#067647">Không có việc nào cần giao.</div>';
   var nay = d.cot.filter(function (c) { return c.k === hslCot; })[0] || d.cot.filter(function (c) { return c.the.length; })[0];
@@ -1910,7 +1912,7 @@ function hslBang(d) {
   }).join('') + '</div>';
 }
 function hslKhoi() {
-  var d = hngdSl, dau = hngdTieuDe('Phòng Sales', d && d.luc ? 'Số đọc lúc ' + d.luc + '. Bấm vào ô nào thì mở đúng màn đó' : 'Bánh mùa, đơn hôm nay, khách chờ, việc của Sales');
+  var d = hngdSl, dau = hngdTieuDe(HSL_TEN, 'Trưởng phòng Sales. ' + (d && d.luc ? 'Số đọc lúc ' + d.luc + ', bấm ô nào mở màn đó' : 'Bánh mùa, đơn hôm nay, khách chờ, việc của Sales'));
   if (!d) return dau + '<div class="card" style="padding:14px 16px;font-size:14px;color:#475467">Đang đọc số của Sales...</div>';
   if (d.loi) return dau + '<div class="card" style="padding:14px 16px;font-size:14px;color:#b42318">' + h(d.loi) + '</div>';
   var tat = d.che_do === 'tat', quyet = (d.quyet || []).map(function (x) {
@@ -1928,7 +1930,7 @@ async function hslTai() {
 async function hslDoi(k) {
   var con = vgbManNay();
   if (!hngdSl || hngdSl.che_do === k) return;
-  if (k === 'giao' && !(await confirmSheet('Bật Tự giao?', 'Máy sẽ giao việc và gửi thông báo cho Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Tắt lại lúc nào cũng được.', 'Bật Tự giao'))) return;
+  if (k === 'giao' && !(await confirmSheet('Bật Tự giao?', 'Éclair sẽ giao việc và gửi thông báo cho Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Tắt lại lúc nào cũng được.', 'Bật Tự giao'))) return;
   busy(1);
   try { hngdSl = await api('vagabond.dieu_hanh_sales.dat_che_do', { che_do: k }); busy(0); toast('Đã đổi chế độ'); } catch (e) { busy(0); return toast(errMsg(e), 5000); }
   if (con()) hslVe();

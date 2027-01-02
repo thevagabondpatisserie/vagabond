@@ -34,17 +34,19 @@ function nap() {
       if (/upload_file$/.test(u)) { a.tep = o.body.ds; return tra(200, { file_url: '/private/files/x.jpg' }); }
       var ten = u.split('.').pop(), b = JSON.parse(o.body);
       a.goi.push([ten, b]);
-      if (a.treo && ten === 'luu_dem') return new Promise(function (ok) { a.tha = function (loi) { a.treo = 0; ok(loi ? { ok: false, status: 417, json: function () { return Promise.resolve({ _server_messages: JSON.stringify([JSON.stringify({ message: loi })]) }); } } : { ok: true, status: 200, json: function () { return Promise.resolve({ message: JSON.parse(JSON.stringify(a.db)) }); } }); }; });
+      if (a.treo && ten === 'luu_dem') return new Promise(function (ok) { a.tha = function (loi) { a.treo = 0; ok(loi ? { ok: false, status: 417, json: function () { return Promise.resolve({ _server_messages: JSON.stringify([JSON.stringify({ message: loi })]) }); } } : { ok: true, status: 200, json: function () { return Promise.resolve({ message: Object.assign(JSON.parse(JSON.stringify(a.db)), { hoi: a.hoiTreo || [] }) }); } }); }; });
       if (a.hong && ten === 'luu_dem') return tra(417, a.hong);
+      var hoi = [];
       if (ten === 'luu_dem') JSON.parse(b.dong).forEach(function (x) {
         var d = a.db.dong.filter(function (y) { return y.ma === x.ma; })[0], t = 0;
+        if (a.lech && a.lech[x.ma] && !x.chac) return hoi.push({ ma: x.ma, ten: d.ten, dem: Number(x.so[d.lo[0].o]), nhac: a.nhac });
         d.lo.forEach(function (l) { l.so = x.so ? Number(x.so[l.o]) : null; t += l.so || 0; });
         d.ket = x.so ? { dem: t, may: MAY[x.ma], lech: t - MAY[x.ma], sau: 0, ly_do: '', luc: '20:15', boi: 'Người Đếm' } : null;
       });
       if (ten === 'luu_ly_do') a.db.dong.filter(function (y) { return y.ma === b.ma_hang; })[0].ket.ly_do = b.ly_do;
       if (ten === 'doc_phieu') return tra(200, { so: { BA1: { dem_sx: 1 }, BA2: { dem_d1: 3 }, BA3: { dem_sx: 2 } }, la: [{ ten: 'Bánh <lạ>', so: 2 }] });
       if (ten === 'cho_lech') return tra(200, { ds: [{ chu: 'Đơn <chưa> giao', don: [{ ma: 'W1', ngay: '2026-12-29' }] }] });
-      return tra(200, JSON.parse(JSON.stringify(a.db)));
+      return tra(200, Object.assign(JSON.parse(JSON.stringify(a.db)), { hoi: hoi }));
     } };
   /* Ảnh giả: nén xong là một tệp. */
   g.URL = { createObjectURL: function () { return 'blob:x'; }, revokeObjectURL: function () {} };
@@ -171,13 +173,36 @@ function nap() {
   la('lý do vẫn ghi đúng điểm, đúng ngày lúc bấm', ly, [['SALES', '2026-12-29', 'hong']]);
   la('câu trả lời của tấm cũ không thay tấm mới', [a.lop().querySelector('#db-tieu').textContent, a.mon('BA1').querySelector('[data-lydo="hong"]').getAttribute('aria-pressed')], [truoc, 'false']);
 
-  /* v1270: bánh mùa đếm lần đầu, số đếm tình cờ bằng số máy mà quản lý chưa nhận: không nói Khớp, quản lý có nút nhận. */
-  for (var ql of [1, 0]) {
-    a = nap(); a.db.dong[0].lo[0].so = 0; a.db.dong[0].ket = { dem: 0, may: 0, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '', cho: 1, duoc_chot: ql, con_ban: null, phu: 'Chưa ghi số làm' };
-    await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
-    la('đếm 0 còn chờ nhận, ' + (ql ? 'quản lý' : 'Sales'), [/Khớp/.test(a.kq('BA1')), /Đếm được 0/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('[data-chotmua]'), /Chờ quản lý Sales nhận/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('[data-lydo]')], [false, true, !!ql, !ql, false]);
-    la('đếm vào nhóm Lệch để quản lý tìm thấy', /Lệch 1/.test(a.lop().querySelector('#db-loc').textContent), true);
+  /* v1270, v1368: bánh mùa đếm lần đầu là số bắt đầu, không so; số lưu cũ chưa được tính thì nói đếm lại, không có nút nhận nào. */
+  var ketMua = function (k) { return Object.assign({ dem: 0, may: 0, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '', cho: 0, con_ban: 0 }, k); };
+  a = nap(); a.db.dong[0].lo[0].so = 0; a.db.dong[0].ket = ketMua({ dau: 1 }); a.db.dong[2].lo[0].so = 0; a.db.dong[2].ket = ketMua({ may: 400, lech: -400, cho: 1, con_ban: null });
+  await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
+  la('lần đầu', [/Khớp/.test(a.kq('BA1')), /Đếm được 0/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('button')], [false, true, false]);
+  la('số cũ chưa được tính', [/chưa được tính. Đếm lại/.test(a.kq('BA3')), /400/.test(a.kq('BA3')), !!a.mon('BA3').querySelector('button')], [true, false, false]);
+  a.goi = []; await a.roi(a.go('BA3', 'dem_sx', '0'));
+  la('đếm lại ra đúng số cũ vẫn phải gửi', a.ghi().length, 1);
+
+  /* v1368: lệch hẳn thì hỏi chính người đếm một câu, không nói số máy; đáp đúng là gửi lại kèm chac. */
+  for (var dung of [true, false]) {
+    a = nap(); a.lech = { BA1: 1 }; a.dongY = dung;
+    await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];
+    await a.roi(a.go('BA1', 'dem_sx', '0'));
+    la('hỏi một câu, ' + dung, [a.hoi.length, /Bánh A: đếm được 0 cái/.test(a.hoi[0]), /máy|5/.test(a.hoi[0])], [1, true, false]);
+    la('gửi, ' + dung, a.ghi(), dung ? [[{ ma: 'BA1', so: { dem_sx: '0' } }], [{ ma: 'BA1', so: { dem_sx: '0' }, chac: 1 }]] : [[{ ma: 'BA1', so: { dem_sx: '0' } }]]);
+    la('kết quả, ' + dung, [/Máy 5, đếm 0/.test(a.kq('BA1')), /Chưa lưu. Đếm lại món này/.test(a.kq('BA1')), String(a.mon('BA1').querySelector('[data-o]').value)], [dung, !dung, '0']);
+    if (dung) continue;
+    a.lech = {}; await a.roi(a.go('BA1', 'dem_sx', '4'));
+    la('đếm lại số khác thì lưu, hết câu nhắc', [/Máy 5, đếm 4/.test(a.kq('BA1')), /Chưa lưu/.test(a.kq('BA1'))], [true, false]);
   }
+  a = nap(); a.lech = { BA1: 1 }; a.nhac = 'Câu nhắc hộp.'; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];
+  await a.roi(a.go('BA1', 'dem_sx', '0'));
+  la('v1379 câu nhắc của hộp nằm trong câu hỏi, bấm OK vẫn lưu', [/đếm được 0 cái. Câu nhắc hộp./.test(a.hoi[0]), a.ghi().length], [true, 2]);
+  a = nap(); a.lech = { BA1: 1 }; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];
+  await a.bam(a.lop().querySelector('[data-het]'));
+  la('ghi 0 hàng loạt: món thường vào luôn, món lệch hẳn vẫn phải hỏi', [a.hoi.length, a.ghi().map(function (x) { return x.length; }), a.kq('BA1') !== ''], [2, [3, 1], true]);
+  a = nap(); a.lech = { BA1: 1 }; a.dongY = false; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
+  a.treo = 1; await a.roi(a.go('BA1', 'dem_sx', '0')); a.go('BA1', 'dem_sx', '3'); a.hoiTreo = [{ ma: 'BA1', ten: 'Bánh A', dem: 0 }]; a.tha(''); await nghi();
+  la('đang hỏi mà đã gõ số khác thì thôi hỏi, giữ số mới', [a.hoi.length, a.mon('BA1').querySelector('[data-o]').value], [0, '3']);
 
   la('không có lời hứa nào hỏng âm thầm', no, []);
   console.log('\nTong: ' + (dat + hong) + ' ca, dat ' + dat + ', hong ' + hong);

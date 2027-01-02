@@ -220,7 +220,7 @@ def _g_ban_hang(d, ghi):
 		frappe=NS(throw=_nem, db=NS(commit=lambda: ghi.append("commit"),
 			get_value=lambda *a, **k: d, set_value=lambda *a, **k: ghi.append("set")),
 			get_doc=lambda *a: d),
-		_kiem_quyen_ban=lambda: None, _kiem_quyen_doc_luu_don=lambda: None,
+		cua_tinh_tien=types.SimpleNamespace(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q), _kiem_quyen_ban=lambda: None, _kiem_quyen_doc_luu_don=lambda: None,
 		_pos_lay=lambda n: d, _kiem_pt=lambda p, n: p,
 		quyen_quay=NS(them_giam_gia=lambda *a: False),
 		luat_thanh_toan=NS(ma_can_ghi=lambda *a: ""),

@@ -75,7 +75,7 @@ def _moi_truong(si, gia_diem=None, ghi=None):
 			patch.object(vagabond, "diem_ban", diem, create=True), \
 			patch.object(_fr, "get_doc", return_value=si), patch.object(_fr, "db", db), \
 			patch.object(_fr, "get_all", side_effect=lambda dt, **k: [_fr._dict(c) for c in CTKM] if dt == "Vagabond CTKM" else []), \
-			patch.object(khuyen_mai, "_kiem_quyen", lambda: None), \
+			patch.object(u.cua_tinh_tien, "_cau", return_value=""), patch.object(khuyen_mai, "_kiem_quyen", lambda: None), \
 			patch.object(khuyen_mai, "_doc_ctkm", side_effect=lambda ma: dict(KM[ma])), \
 			patch.object(khuyen_mai, "_hop_han_muc", lambda km, sdt=None, ngay=None: (True, "")), \
 			patch.object(khuyen_mai, "_uu_dai_hang", lambda kh, ng: None), \

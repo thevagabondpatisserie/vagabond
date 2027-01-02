@@ -86,7 +86,7 @@ def _dong(doc):
 	return frappe.get_doc(M.DT, doc.name).dong[0]
 
 
-@ca("v1229 bánh mùa: đếm lệch thì chờ quản lý, nhận rồi số cả mùa đi theo số đếm, đồng bộ lại không trừ thêm; người không vai bị chặn; không sinh bút toán")
+@ca("v1229 bánh mùa: Sales lưu số đếm là số cả mùa đi theo ngay dù lệch (v1368), lệch hẳn thì hỏi lại, đồng bộ lại không trừ thêm; người không vai bị chặn; không sinh bút toán")
 def _dem():
 	doc, ma, ngay = _mua()
 	so_cai = _so_cai()
@@ -104,38 +104,35 @@ def _dem():
 		la("tấm đếm không lộ số máy", (p["ket"], p["lo"][0]["so"]), (None, None))
 		la("máy thấy còn phải đếm", D.con_phai_dem(ngay), ([ma], []))
 
-		D.luu(ngay, {ma: 90})
-		k = D.phieu(ngay)[ma]["ket"]
-		la("đếm 90, máy 100, chờ nhận", (k["dem"], k["may"], k["lech"], k["cho"]), (90, 100, -10, 1))
-		la("chưa nhận thì web vẫn theo số cũ", cint(_dong(doc).con_thuc_te), 70)
-		dong_bo()
-		la("đồng bộ không tự nhận hộ", cint(_dong(doc).con_thuc_te), 70)
-
 		sales, la_ai = _nguoi("sales1229", ["Sales User"]), _nguoi("khong1229", [])
-		dung("Sales không nhận được số lệch", "quản lý Sales" in _la_nguoi(sales, lambda: _chan(D.chot, ngay, ma)))
 		dung("người không vai không lưu được số đếm", "quyền" in _la_nguoi(la_ai, lambda: _chan(K.luu_dem, "SALES", ngay, json.dumps([{"ma": ma, "so": {"mua": 1}}]))))
 		la("số chưa đổi", cint(_dong(doc).con_thuc_te), 70)
 
-		D.chot(ngay, ma)
-		la("nhận rồi: 90 trừ 30 đang giữ", cint(_dong(doc).con_thuc_te), 60)
+		# Cửa lưu mở bảng Kiểm bánh của ngày trước, như lúc Sales đã bấm Đồng bộ. Bảng trống vì bánh mùa nằm ở mùa.
+		bang = frappe.get_doc({"doctype": "Kiem Banh Ngay", "ngay": ngay}).insert(ignore_permissions=True)
+		_DA_TAO.append((bang.doctype, bang.name))
+
+		def gui(so, **k):
+			return _la_nguoi(sales, lambda: K.luu_dem("SALES", ngay, json.dumps([dict({"ma": ma, "so": {"mua": so}}, **k)])))
+		kq = gui(0)
+		la("đếm 0 mà máy còn 100: hỏi lại, chưa ghi, không lộ số máy", (kq["hoi"], kq["vua"], D.phieu(ngay)[ma]["ket"], cint(_dong(doc).con_thuc_te)), ([{"ma": ma, "ten": "Bánh mùa thử", "dem": 0}], [], None, 70))
+		with patch.object(D, "_khai", lambda d: ([{"ma_hop": ma, "ma_banh": "KT1229-RUOT", "so_luong": 1}], [])):
+			nhac = gui(0)["hoi"][0].get("nhac") or ""
+		la("v1379 món là hộp đang bán: nhắc đếm hộp chưa xếp bánh và web sẽ ngưng, vẫn chưa ghi", ("chưa xếp bánh" in nhac, "web ngưng bán" in nhac, cint(_dong(doc).con_thuc_te)), (True, True, 70))
+		kq = gui(0, chac=1)
+		la("người đếm xác nhận thì vào luôn, quản lý được nhắc", (kq["hoi"], kq["vua"], cint(_dong(doc).con_thuc_te), {x["ma"]: x for x in D.tinh_hinh()}[ma]["lech_han"]), ([], [ma], -30, 1))
+		la("Sales đếm lại 90: không hỏi, vào ngay", (gui(90)["hoi"], cint(_dong(doc).con_thuc_te)), ([], 60))
+		k = D.phieu(ngay)[ma]["ket"]
+		la("vẫn so với số máy gốc", (k["dem"], k["may"], k["lech"], k["cho"]), (90, 100, -10, 0))
 		for lan in (1, 2):
 			dong_bo()
 			la("đồng bộ lại lần %d vẫn 60" % lan, cint(_dong(doc).con_thuc_te), 60)
 		th = {x["ma"]: x for x in D.tinh_hinh()}[ma]
-		la("mọi màn khác đọc cùng số", (th["con"], th["cho_chot"], th["dem_cu"]), (60, 0, ""))
+		la("mọi màn khác đọc cùng số", (th["con"], th["lech_han"], th["dem_cu"]), (60, 0, ""))
 		dem = lambda: len(frappe.get_doc(M.DT, doc.name).chot_ton)
-		D.luu(ngay, {ma: 110})
-		la("đã nhận 60, đếm lại 110 còn chờ: web vẫn 60, tấm đếm hiện lần mới", (cint(_dong(doc).con_thuc_te), D.phieu(ngay)[ma]["ket"]["dem"], D.phieu(ngay)[ma]["ket"]["may"], D.phieu(ngay)[ma]["ket"]["cho"]), (60, 110, 90, 1))
-		dong_bo()
-		la("đồng bộ lúc đang chờ vẫn 60", cint(_dong(doc).con_thuc_te), 60)
-		th = {x["ma"]: x for x in D.tinh_hinh()}[ma]
-		la("mọi màn thấy đang chờ nhận", (th["con"], th["cho_chot"]), (60, 1))
-		D.luu(ngay, {ma: None})
-		la("bỏ lần đang chờ thì còn nguyên số đã nhận", (cint(_dong(doc).con_thuc_te), D.phieu(ngay)[ma]["ket"]["dem"], dem()), (60, 90, 1))
-		dung("Sales không xoá được số quản lý đã nhận", "quản lý nhận" in _la_nguoi(sales, lambda: _chan(D.luu, ngay, {ma: None})))
 		mai = str(add_days(ngay, 1))
 		for go in (0, 1):
-			dung("Sales không sửa, không gỡ được số đã nhận ở ô Tồn đầu", "quản lý Sales" in _la_nguoi(sales, lambda: _chan(M.dat_ton_dau, doc.name, mai, ma, 999, go)))
+			dung("Sales không sửa, không gỡ được số đếm ở ô Tồn đầu", "quản lý Sales" in _la_nguoi(sales, lambda: _chan(M.dat_ton_dau, doc.name, mai, ma, 999, go)))
 
 		def tren_desk():
 			d = frappe.get_doc(M.DT, doc.name)
@@ -160,17 +157,26 @@ def _dem():
 		la("ô Sales gõ chỉ đổi bảng ngày, không đổi số cả mùa", cint(_dong(doc).con_thuc_te), 60)
 		_la_nguoi(sales, lambda: khong_nem("Sales gỡ ô mình gõ", lambda: M.dat_ton_dau(doc.name, str(add_days(ngay, 3)), ma, 0, 1)))
 		_la_nguoi(sales, lambda: khong_nem("Sales đếm và lưu bình thường", lambda: D.luu(ngay, {ma: 90})))
-		dung("đếm lại đúng số đã nhận thì vẫn là số đã nhận", "quản lý nhận" in _la_nguoi(sales, lambda: _chan(D.luu, ngay, {ma: None})))
 		la("vẫn 60", (cint(_dong(doc).con_thuc_te), dem()), (60, 1))
-		D.luu(ngay, {ma: 110})
-		D.chot(ngay, ma)
-		la("nhận lần mới thì lần cũ thôi hiệu lực", (cint(_dong(doc).con_thuc_te), dem()), (80, 1))
+
+		def cho_nhan(so):
+			D.luu(ngay, {ma: so}, (ma,))
+			d = frappe.get_doc(M.DT, doc.name)
+			d.chot_ton[0].cho_chot = 1
+			d.flags.vgb_dem = True
+			d.save(ignore_permissions=True)
+		from vagabond.patches import v1368_so_dem_mua as va
+		for so, con, nhan in ((90, 60, [ma]), (0, 70, [])):
+			cho_nhan(so)
+			la("dòng cũ đang chờ: web theo số máy, app báo đếm lại", (cint(_dong(doc).con_thuc_te), "chưa được tính" in {x["ma"]: x for x in D.tinh_hinh()}[ma]["dem_cu"]), (70, True))
+			la("bản vá, đếm %d" % so, (va.execute([doc.name]), cint(_dong(doc).con_thuc_te)), (nhan, con))
+			la("chạy lại không đổi", (va.execute([doc.name]), cint(_dong(doc).con_thuc_te)), ([], con))
 		D.luu(ngay, {ma: None})
 		la("xoá lần đếm thì về số máy", (cint(_dong(doc).con_thuc_te), D.con_phai_dem(ngay)[0]), (70, [ma]))
 	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)
 
 
-@ca("v1270 bánh mùa trước còn bán sang mùa này, chưa ai ghi số làm: có trong tấm đếm, đếm rồi nhận thì ra số còn thật; đếm hết sạch thì thôi nhắc")
+@ca("v1270 bánh mùa trước còn bán sang mùa này, chưa ai ghi số làm: có trong tấm đếm, đếm là ra số còn thật; đếm hết sạch thì thôi nhắc")
 def _mua_truoc():
 	doc, ma, ngay = _mua()
 	so_cai, mai = _so_cai(), str(add_days(ngay, 1))
@@ -184,21 +190,15 @@ def _mua_truoc():
 		xem = lambda: {x["ma"]: x for x in D.tinh_hinh()}[ma]
 		la("số máy là số đã bán đổi dấu", cint(_dong(doc).con_thuc_te), -30)
 		la("vẫn phải đếm, chưa rõ còn bao nhiêu", (D.con_phai_dem(ngay), ma in D.phieu(ngay), xem()["chua_so"], xem()["con"], xem()["dem_cu"]), (([ma], []), True, 1, 0, "chưa đếm lần nào"))
-		D.luu(ngay, {ma: 0})
-		k = D.phieu(ngay)[ma]["ket"]
-		la("đếm 0 tình cờ bằng số máy vẫn chờ nhận, chưa thành số thật", (k["may"], k["lech"], k["cho"], xem()["chua_so"], cint(_dong(doc).con_thuc_te)), (0, 0, 1, 1, -30))
-		D.luu(ngay, {ma: 35})
-		k = D.phieu(ngay)[ma]["ket"]
-		dung("lần đầu nói rõ vì sao lệch", k["cho"] == 1 and "chưa ghi số bánh làm" in (k.get("phu") or ""))
-		la("chưa nhận thì vẫn chưa rõ", (xem()["chua_so"], xem()["cho_chot"]), (1, 1))
-		D.chot(ngay, ma)
-		la("nhận rồi: 35 trừ 30 đang giữ", (cint(_dong(doc).con_thuc_te), xem()["con"], xem()["chua_so"], xem()["dem_cu"]), (5, 5, 0, ""))
+		for so in (0, 35):
+			la("lần đầu đếm %d: không hỏi" % so, D.luu(ngay, {ma: so})[1], [])
+			k = D.phieu(ngay)[ma]["ket"]
+			la("vào số ngay, không báo lệch", (k["lech"], k["cho"], k["dau"], "chưa ghi số bánh làm" in (k.get("phu") or "")), (0, 0, 1, True))
+			la("%d trừ 30 đang giữ" % so, (cint(_dong(doc).con_thuc_te), xem()["chua_so"], xem()["dem_cu"]), (so - 30, 0, ""))
 		la("món không mở bán trên web mùa này thì không nói đang bán trên web", xem()["tren_web"], 0)
 		la("ngày mai còn bánh thì vẫn nhắc đếm", D.con_phai_dem(mai), ([ma], []))
 		D.luu(ngay, {ma: 30})
-		D.chot(ngay, ma)
 		D.luu(ngay, {ma: 35})
-		D.chot(ngay, ma)
 
 		def huy_het():
 			d = frappe.get_doc(M.DT, doc.name, for_update=True)
@@ -212,14 +212,13 @@ def _mua_truoc():
 		frappe.db.rollback(save_point="kt1270")
 		frappe.clear_document_cache(M.DT, doc.name)
 		D.luu(ngay, {ma: 30})
-		D.chot(ngay, ma)
 		la("hết sạch thì mai thôi nhắc, tấm đếm vẫn mở được món", (cint(_dong(doc).con_thuc_te), D.con_phai_dem(mai), ma in D.phieu(mai)), (0, ([], []), True))
 	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)
 
 
 def _bang_sang(ma):
 	return pt.nhan_dinh_mua([{"mua": "KT1229", "ten_mua": "Mùa thử", "ma": ma, "ten": "Bánh mùa thử", "hinh": "", "con": 60, "nhip": 2.0, "thua": 50, "ngay_con": 5,
-		"den_ngay": nowdate(), "dem_cu": "", "cho_chot": 0, "tren_web": 1}])
+		"den_ngay": nowdate(), "dem_cu": "", "lech_han": 0, "tren_web": 1}])
 
 
 def _mo_todo(ten):
@@ -265,7 +264,7 @@ def _giao():
 		_la_nguoi(q, lambda: khong_nem("quản lý chuyển lại", lambda: pt.chuyen(viec[0], json.dumps([a]))))
 		la("về lại Sales, vẫn một việc mở", _mo_todo(viec[0]), [a])
 
-	mon = {"mua": "KT1229", "ma": ma, "con": 60, "dem_cu": "", "cho_chot": 0, "tren_web": 0}
+	mon = {"mua": "KT1229", "ma": ma, "con": 60, "dem_cu": "", "lech_han": 0, "tren_web": 0}
 	khoa_web = "mua_web_dong|%s|KT1229" % ma
 	with patch.object(S, "_viec_may", lambda **k: goc(**dict(k, name=viec[0]))), patch.object(D, "tinh_hinh", lambda: [mon]):
 		la("thừa thì phải có người báo xong, máy không tự đóng", S._tu_xong(), 0)

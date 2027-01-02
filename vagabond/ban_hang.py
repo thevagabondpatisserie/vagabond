@@ -53,7 +53,7 @@ except Exception:  # pragma: no cover
 	def filelock(ten, timeout=30, **kw):
 		yield
 
-from vagabond import chung_tu, diem_ban, mau_in_quay, may_in, noi_bo, pancake_nhip, pt_thanh_toan, quyen_quay, so_do_ban, tai_khoan
+from vagabond import chung_tu, cua_tinh_tien, diem_ban, mau_in_quay, may_in, noi_bo, pancake_nhip, pt_thanh_toan, quyen_quay, so_do_ban, tai_khoan
 from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, loi_gian, luat_thanh_toan, ma_bill, pt_ck, qua_tang_don, the_pancake, thue_ban_ra
 from vagabond.kiem_banh import _keo_don, _khoang_unix
 from vagabond.vagabond.doctype.anh_xa_ma_si.anh_xa_ma_si import doi_ma as doi_ma_si
@@ -594,7 +594,7 @@ def _quay():
 		ra.append({
 			"ma": d["quay"],
 			"ten": d["ten"],
-			"phu": d["phu"] or d["dia_chi"],
+			"phu": d["phu"] or d["dia_chi"], "dia_chi": d["dia_chi"],
 			"anh": d["anh"] or ("/assets/vagabond/images/quay-%s.jpg" % d["ma"].lower()),
 			"tai_cho": d["tai_cho"],
 			"mang_ve": d["mang_ve"],
@@ -1059,7 +1059,7 @@ def cau_hinh_ban_hang():
 			"ma": d["ma"],
 			"ten": d["ten"],
 			"ten_ngan": d["ten_ngan"],
-			"phu": d["phu"] or d["dia_chi"],
+			"phu": d["phu"] or d["dia_chi"], "dia_chi": d["dia_chi"],
 			"co_quay": d["co_quay"],
 			"anh": _anh_quay_da_luu(d["ma"]) or d["anh"] or "",
 			# Ba truong nay truoc day chi co trong danh sach "quay". Man tinh
@@ -1082,6 +1082,8 @@ def cau_hinh_ban_hang():
 	return {
 		# v631: các điểm tài khoản này được khai đứng. Một điểm thì mở Tính
 		# tiền là vào thẳng điểm đó; nhiều điểm thì chỉ chọn trong số đó.
+		# v1372: thu ngân, quản lý mới thấy điểm có quầy ở màn Tính tiền.
+		"tinh_tien": 1 if cua_tinh_tien.la_nguoi_tinh_tien() else 0,
 		"diem_cua_toi": diem_ban.diem_cua_nguoi(diem_ban.ds(chi_bat=True), frappe.session.user),
 		"pt": pt,
 		"nguon": nguon,
@@ -5315,6 +5317,10 @@ def tao_don_tay(
 	if nguon not in [n["v"] for n in _nguon_don()]:
 		frappe.throw("Nguồn đơn %s không có trong danh mục." % (nguon or "(trống)"))
 	quay = _quay_cua_nguon(nguon, quay)
+	# v1372: đơn khách trả trước trên web (cờ chỉ máy chủ đặt) do Sales hoặc quầy xác
+	# nhận, tiền đã thu, nên không qua cửa tính tiền.
+	if not frappe.flags.vgb_gia_chot:
+		cua_tinh_tien.kiem(quay, ngay)
 	khach_sdt = _khach_moi_tai_quay(nguon, dien_thoai, ten_khach, khach_no, khach_ma)
 	# v631 (anh Việt 02/11/2026): điểm có bảng giá riêng (NVH) thì máy chủ đặt
 	# lại giá các món có giá ở điểm đó, TRƯỚC khi tính khuyến mãi, để không ai
@@ -6929,6 +6935,7 @@ def _gan_tien_vao(name=None, gd=None, tu_bill=None):
 	if not ten or not ma_gd:
 		frappe.throw("Thiếu hoá đơn hoặc dòng sao kê cần gắn.")
 	si = frappe.get_doc("Sales Invoice", ten)
+	cua_tinh_tien.kiem_bill(si, doi_soat=True)
 	if si.docstatus == 2:
 		frappe.throw("Hoá đơn %s đã huỷ, không gắn tiền được." % ten)
 	if cint(si.get("vgb_huy") or 0):
@@ -7186,6 +7193,7 @@ def pos_ds_bill(quay=None, ngay=None):
 	quay = (quay or "").strip()
 	if not quay:
 		frappe.throw("Thiếu mã điểm bán.")
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(quay), doi_soat=True)
 	# Loc theo DIEM BAN chu khong theo ma quay: diem khong co quay tien mat
 	# van co bill cua no, chi khac cho `vgb_quay` de trong.
 	loc = _loc_diem_ban(quay)
@@ -7419,6 +7427,7 @@ def pos_chot(name, pt=None, ma_tham_chieu=None, giam_gia=None, ghi_chu=None, otp
 	cua bill nhap chua ghi so."""
 	_kiem_quyen_ban()
 	si = _pos_lay(name)
+	cua_tinh_tien.kiem_bill(si)
 	if si.docstatus != 0:
 		frappe.throw("Hoá đơn này đã ghi sổ rồi, không sửa được nữa.")
 	from vagabond import uu_dai_ban
@@ -7487,6 +7496,7 @@ def pos_xoa(name, otp=None, ly_do=None):
 	"""
 	_kiem_quyen_ban()
 	si = _huy_lay(name)
+	cua_tinh_tien.kiem_bill(si)
 	if si.docstatus != 0:
 		frappe.throw(
 			"Hoá đơn đã ghi sổ rồi nên không huỷ ở đây được. Báo kế toán huỷ "
@@ -7545,6 +7555,7 @@ def pos_sua_don(
 	phai huy hoa don ben ke toan."""
 	_kiem_quyen_ban()
 	si = _pos_lay(name)
+	cua_tinh_tien.kiem_bill(si)
 	if cint(si.get("vgb_huy")):
 		frappe.throw(
 			"Bill này đã huỷ nên không sửa được. Muốn dùng lại thì báo kế toán "
@@ -7860,6 +7871,7 @@ def pos_luu_don(name, pt=None, ma_tham_chieu=None, ghi_chu=None, doi_pt=None):
 	"""Lưu nháp đã đủ điều kiện, không submit và không phát hành (#296)."""
 	_kiem_quyen_ban()
 	si = _pos_lay(name)
+	cua_tinh_tien.kiem_bill(si)
 	if si.docstatus != 0:
 		frappe.throw("Đơn đã ghi sổ hoặc đã huỷ, không lưu nháp được nữa.")
 	if pt:
@@ -8003,6 +8015,7 @@ def pos_chot_ca(quay=None, ngay=None):
 	quay = (quay or "").strip()
 	if not quay:
 		frappe.throw("Thiếu mã điểm bán.")
+	cua_tinh_tien.kiem(cua_tinh_tien.ma_quay(quay), doi_soat=True)
 	# Loc theo DIEM BAN chu khong theo ma quay: diem khong co quay tien mat
 	# van co bill cua no, chi khac cho `vgb_quay` de trong.
 	loc = _loc_diem_ban(quay)

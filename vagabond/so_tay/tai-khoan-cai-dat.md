@@ -798,7 +798,7 @@ Tên đúng như trong hộp Chọn tin nhận.
 | 20:30 | Tổng yêu cầu sản xuất cho ngày mai (20:30) | Bếp |
 | 20:45 | Thiếu nguyên liệu cho yêu cầu ngày mai (20:45) | Bếp |
 | 21:00 | Sản lượng cuối ngày từng bếp, kèm ảnh bảng (21:00) | Bếp |
-| 22:00 | Nhật ký cuối ngày (tin gộp) | Từng bộ phận |
+| Khi ghi sổ | Nhật ký cuối ngày, chỉ ở chuông app | Từng bộ phận |
 | 23:00 | Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00) | Kho |
 | 23:50 | Bản tin tối cho giám đốc (23:50) | Ban giám đốc |
 | 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55 | Kế toán |
@@ -832,14 +832,13 @@ Tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc m
 | 09:00 | Việc kế toán buổi sáng (09:00) | Tiền chưa gắn chứng từ, đối soát lệch, hoá đơn đầu vào, điểm khách hết hạn |
 | 09:00, 15:00 | Việc thu mua | Yêu cầu mua mới |
 | 10:00, 16:00 | Phiếu kho chờ đếm, ghi sổ, xác nhận | Phiếu nhập chờ đếm, hàng chuyển tới chưa nhận |
-| 22:00 | Nhật ký kho cuối ngày (22:00) | Mọi phiếu kho đã ghi sổ trong ngày |
-| 22:00 | Nhật ký kho, kèm giá vốn (Kế toán) | Huỷ hàng, kiểm kê lệch |
 | 22:00 | Phiếu chi, đề nghị chi tới lượt bạn | Phiếu đã chi trong ngày |
-| 22:00 | Nhật ký bếp, nhật ký thu mua (22:00) | Lệnh đã xuất nguyên liệu, đơn mua vừa đặt |
 | 23:50 | Bản tin tối cho giám đốc (23:50) | Báo cáo cuối ngày, tiền cuối ngày |
 
 **Lưu ý**
-- Phiếu kho đã xong không còn báo từng phiếu. Đơn web vẫn báo từng đơn.
+- Nhật ký cuối ngày của kho, kế toán, bếp, thu mua không còn gửi nhóm Zalo. Mở chuông trong app để đọc.
+- Nhóm nào cần nhận lại thì bấm [[Chọn tin nhận]], tích dòng Nhật ký của bộ phận đó. Nhóm nhận gộp lúc 22:00. Nhóm chưa tích tin nào không nhận nhật ký.
+- Đơn web vẫn báo từng đơn.
 - Bậc nhắc: tới hạn nhắc người làm, quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc. Kiểm kê chờ duyệt lên giám đốc sau 72 giờ, ứng viên quá 3 ngày báo nhóm đã tích, không kèm tên.
 - Giờ im trùng giờ gộp thì tin gửi khi hết giờ im.
 
@@ -1509,7 +1508,7 @@ Một màn gom việc mỗi sáng: việc chờ chính giám đốc quyết, b�
 1. Trên trang chủ bấm ô Hôm nay của giám đốc (ô nằm trên Việc cần làm, chỉ giám đốc thấy).
 2. Ba ô đầu màn: Chờ anh (cuộn tới Anh cần quyết), Bộ phận vướng (cuộn tới phần Bộ phận), Việc ca xong (mở Công việc).
 3. Phần Anh cần quyết: chỉ việc tới lượt chính anh bấm, mỗi việc có câu Nên làm. Dòng hồ sơ thanh toán duyệt được: bấm Xem và duyệt để duyệt một lần cả nhóm. Dòng khác: bấm là mở đúng phiếu. Quá 5 việc thì bấm Xem các việc còn lại.
-4. Việc đang chờ Kế toán, Thu mua chỉ còn một dòng chữ nhỏ; bấm vào thì mở Việc cần làm.
+4. Việc đang chờ Kế toán, Thu mua chỉ còn một dòng chữ nhỏ để biết. Phiếu nằm ở Việc cần làm của bên đang giữ.
 5. Phần Bộ phận: con số vàng, đỏ kèm câu Nên làm; mục đang ổn thu lại một dòng. Bấm một dòng để mở màn.
 
 **Màu chip bộ phận**
@@ -1525,11 +1524,13 @@ Một màn gom việc mỗi sáng: việc chờ chính giám đốc quyết, b�
 - Dòng Khách muốn mua chưa chốt nằm ở thẻ Sales / Quầy: Sales mở ra nhắn lại từng khách.
 
 ## Phòng Sales trên Hôm nay của giám đốc
-Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, tự giao việc, bánh thừa, đơn chưa phân công, khách chờ, văn phòng ảo
+Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, éclair, eclair tôm tươi, tự giao việc, bánh thừa, đơn chưa phân công, khách chờ, văn phòng ảo
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc) | [[Tự giao]] |
+
+**Éclair Tôm Tươi** là trưởng phòng Sales ảo, không phải nhân viên. Thông báo mở đầu bằng chữ Éclair là từ đây.
 
 **Màn có gì**
 | Phần | Đọc thế nào |
@@ -1538,19 +1539,19 @@ Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, t
 | Bánh mùa | Xanh đậm đã bán, xanh nhạt còn bán kịp, đỏ có thể thừa, sọc xám số chưa chắc |
 | Việc của Sales | Thẻ tự sang cột khi người nhận bấm, không kéo tay |
 
-Thanh tính theo tỉ lệ của từng món, số lượng đọc ở cuối dòng. 21 giờ hệ thống gửi một thông báo tóm tắt.
+Thanh tính theo tỉ lệ từng món. 21 giờ có một thông báo tóm tắt.
 
 **Ba chế độ**
-| Nút | Máy làm gì |
+| Nút | Éclair làm gì |
 |---|---|
-| [[Chỉ hiện]] | Tính sẵn việc và người nhận, chưa giao ai, chưa nhắn ai. Mới lên là chế độ này |
+| [[Chỉ hiện]] | Tính sẵn việc và người nhận, chưa giao, chưa nhắn ai |
 | [[Tự giao]] | Giao Sales đang trong ca, mỗi người tối đa 3 việc một ngày. Quá 2 giờ chưa làm thì nhắc, thêm 1 giờ thì chuyển quản lý bộ phận Sales khai ở Quyền nhân sự |
 | [[Tắt]] | Không giao việc, không báo cáo tối |
 
 **Các bước**
 1. Bấm một ô số, một món hay một thẻ việc để mở đúng màn của nó.
-2. Xem cột Chờ giao: việc nào, cho ai, vì sao. Trên điện thoại bấm tên cột để đổi cột.
-3. Thấy máy chọn đúng nhiều ngày thì bấm [[Tự giao]].
+2. Xem cột Chờ giao: việc nào, cho ai, vì sao.
+3. Thấy chọn đúng nhiều ngày thì bấm [[Tự giao]].
 
 **Lưu ý**
 - Bật Tự giao thì thẻ Việc của ca của Sales có thêm đếm bánh mùa, phân công đơn sắp tới giờ, nhắc khách trả tiền. Ba việc này chỉ nhắc, không giữ người ở lại, không tính điểm.

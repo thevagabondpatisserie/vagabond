@@ -3,8 +3,8 @@
 
 Nhân viên mời người quen đặt bánh trên web hoặc gọi món tại bàn. Khách gõ
 SỐ ĐIỆN THOẠI của nhân viên đó vào ô "Mã giới thiệu". Đơn ghi sổ hoá đơn xong
-thì nhân viên được hoa hồng, cuối tháng cộng vào phiếu KPI tháng có sẵn rồi đi
-Đề nghị chi như hoa hồng doanh số.
+thì nhân viên được hoa hồng, cuối tháng cộng vào phiếu KPI tháng có sẵn rồi vào
+bảng lương như hoa hồng doanh số.
 
 Những điều anh Việt chốt, và chỗ mỗi điều được giữ trong tệp này:
 
@@ -149,7 +149,7 @@ TRUONG_MOI = {
 		{"fieldname": O_KPI_HH, "label": "Hoa hồng giới thiệu (cộng thêm)", "fieldtype": "Currency",
 			"insert_after": "bi_tran", "read_only": 1,
 			"description": "Tổng hoa hồng giới thiệu của các hoá đơn đã ghi sổ trong tháng. Không nhân hệ số xếp loại, "
-				"không tính vào trần. Đẩy chi cùng hoa hồng doanh số."},
+				"không tính vào trần. Cộng vào bảng lương cùng hoa hồng doanh số."},
 		{"fieldname": O_KPI_LUC, "label": "Đưa hoa hồng giới thiệu vào lúc", "fieldtype": "Datetime",
 			"insert_after": O_KPI_HH, "read_only": 1},
 		{"fieldname": O_KPI_DON, "label": "Hoá đơn tính hoa hồng giới thiệu (JSON)", "fieldtype": "Long Text",
@@ -365,7 +365,7 @@ def phieu_da_chot(p):
 	"""Phiếu KPI đã chốt (đóng băng, đã đẩy chi, đã huỷ): không ghi đè. THUẦN,
 	một phép cho cả bước lập kế hoạch lẫn bước ghi trong khoá."""
 	p = p or {}
-	return bool(int(_so(p.get("dong_bang")))) or p.get("trang_thai") in ("Da day chi", "Da huy")
+	return bool(int(_so(p.get("dong_bang")))) or p.get("trang_thai") in ("Cong vao luong", "Da day chi", "Da huy")
 
 
 def ke_hoach_kpi(rows, phieu):
@@ -947,7 +947,7 @@ def dua_vao_kpi(ky=None):
 	có phiếu tháng đó thì máy lập một phiếu chỉ có khoản giới thiệu, bước đầu
 	chờ quản lý xác nhận như mọi phiếu KPI. Phiếu đã chốt thì để nguyên.
 	"""
-	from vagabond import kpi, ten_nguoi
+	from vagabond import hoa_hong_lap, kpi, ten_nguoi
 
 	kpi._kiem_quyen()
 	ky, rows = _dong_thang(ky)
@@ -957,6 +957,9 @@ def dua_vao_kpi(ky=None):
 	for v in viec:
 		if v["viec"] == "bo_qua":
 			continue
+		# Người có phiếu máy tính (v1384): máy đã đưa khoản giới thiệu vào trong trần, ghi đè ở đây là vượt trần.
+		if v["viec"] in ("tao", "cap_nhat") and hoa_hong_lap.vai_cua(v["nguoi"], ky):
+			v["viec"] = "giu"
 		if v["viec"] in ("giu", "da_chot"):
 			ra[v["viec"]].append({"nguoi": v["nguoi"], "ten": ten_nguoi.ten(v["nguoi"]), "so": v["so"], "cu": v.get("cu")})
 			continue

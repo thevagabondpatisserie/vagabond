@@ -185,14 +185,21 @@ def _():
 	dung("dòng cuối nói ai làm gì", "Điểm bán kiểm phương thức" in d[-1])
 
 
-@ca("v647 nhac_sang 08:30 gọi bao_bill_lech; lỗi ở phần bill không chặn hai tin trước, chỉ ghi Error Log")
+@ca("v647 nhac_sang 08:30 gọi bao_bill_lech; lỗi ở phần bill không chặn các tin trước, chỉ ghi Error Log")
 def _():
+	import sys
+
+	import vagabond
 	from vagabond import doi_soat_thu as T
-	loi, goi = [], []
+	loi, goi, muc = [], [], []
 	gia_f = NS(utils=NS(nowdate=lambda: HOM, add_days=lambda d, n: d), get_all=lambda *a, **k: [],
 		log_error=lambda title=None, **k: loi.append(title))
-	with patch.object(T, "_frappe", lambda: gia_f), patch.object(T, "bao_bill_lech", lambda hom: goi.append(hom) or 1 / 0):
+	gia = NS(bao_hoac_ghi_loi=lambda *a, **k: None)
+	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia, create=True), \
+			patch.object(T, "_frappe", lambda: gia_f), patch.object(T, "_nhac", lambda ten, *a: muc.append(ten)), \
+			patch.object(T, "bao_bill_lech", lambda hom: goi.append(hom) or 1 / 0):
 		T.nhac_sang()
+	la("ba mục trước vẫn chạy", muc, ["nhắc thư chưa về", "nhắc lệch tiền", "nhắc tiền chưa về"])
 	la("đã gọi đúng ngày", goi, [HOM])
 	la("chỉ một lỗi, đúng tên", loi, ["Đối soát: nhắc bill không khớp báo cáo đối tác"])
 

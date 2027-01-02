@@ -30,6 +30,32 @@ Từ khoá: mở ca, chốt ca, kết ca, giao ca, đóng ca, tiền lẻ đầu
 - Grab giữ tiền tới hôm sau, công nợ khách sỉ chưa thu: hiện ở dòng Tiền chưa về két, KHÔNG đếm vào két.
 - Tiền mặt đã chốt của ca là số máy dùng khi lập biên nhận nộp tiền.
 
+## Ai được tính tiền ở quầy, đổi ca thì đăng nhập lại
+Từ khoá: quyền tính tiền, thu ngân, không vào được màn tính tiền, bị đăng xuất, tự đăng xuất, đổi ca, giao ca, ra ca, đăng nhập lại, dùng chung tài khoản, mất giỏ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quản lý cửa hàng | Bán tại quầy (/ban-tai-quay) | [[Đăng xuất để đổi người]] |
+
+Mỗi bill mang tên người đang đăng nhập, nên mỗi thu ngân dùng tài khoản của mình.
+
+**Các bước đổi ca**
+1. Người về chốt ca xong thì chấm Ra ca trên điện thoại.
+2. Trong khoảng nửa phút, màn Tính tiền trên máy quầy tự đăng xuất.
+3. Người ca sau đăng nhập bằng tài khoản của mình, chọn điểm bán. Giỏ đang làm dở hiện lại trên đúng máy đó.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chỉ thu ngân và quản lý cửa hàng được tính tiền ở quầy | Báo quản lý cửa hàng đứng quầy |
+| Bạn đã chấm Ra ca nên lượt đăng nhập này hết quyền tính tiền | Bấm [[Đăng xuất để đổi người]], người đứng quầy đăng nhập |
+
+**Lưu ý**
+- Nghỉ giữa ca không bị đăng xuất.
+- Giỏ giữ trong 12 giờ, chỉ trên máy đó. Bấm món xong nên lưu bill trước khi chấm Ra ca.
+- Sales vẫn lập và thu đơn online ở điểm bán online.
+- Kế toán xem hoá đơn, đối soát tiền và xử lý bill ngày trước như cũ.
+
 ## Xem hoá đơn ngày khác và bỏ lọc ở danh sách hoá đơn
 Từ khoá: hoá đơn hôm nay, xem hoá đơn hôm qua, mất hoá đơn, bỏ lọc, danh sách hoá đơn, đang xem ngày khác, không thấy hoá đơn, đang lọc
 
@@ -130,7 +156,7 @@ Hệ thống nhắc khi:
 - Đơn GrabFood, BeFood, ShopeeFood, GreenSM: chọn ở Nguồn đơn.
 
 ## Màn Tính tiền trên máy tính, iPad để ngang
-Từ khoá: màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
+Từ khoá: mở rộng cột hoá đơn, cột hoá đơn nhỏ, bánh sỉ ở quầy, màn tính tiền mới, lưới món, ô ảnh, POS, giỏ hàng bên phải, đá, nóng, máy tính tiền
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -144,10 +170,38 @@ Món nằm bên trái, hoá đơn và nút thu tiền luôn nằm bên phải. �
 3. Bên phải: chọn Tại chỗ, Mang về hoặc tên app; bấm ô Bàn để chọn bàn, ô Tên khách để gõ khách.
 4. Cần giảm giá, phí giao: mở [[Giảm giá, phí giao]]. Cần ghi chú, hoá đơn công ty: mở [[Khách, ghi chú, hoá đơn]].
 5. Chọn cách trả ở cuối cột; bấm [[Cách khác]] để thấy đủ. Bấm [[Thu tiền]].
+6. Cột hoá đơn nhỏ, khó bấm: bấm [[Mở rộng màn]] ở đầu cột; bấm [[Thu nhỏ màn]] để về cỡ cũ. Máy nhớ cỡ đã chọn.
 
 **Lưu ý**
 - Số trên ảnh món là số đang có trong hoá đơn.
-- Món chưa có giá nằm cuối lưới, chạm vào thì máy nhắc nhờ Sales đặt giá.
+- Bánh sỉ không hiện ở quầy.
+- Món chưa có giá, vé lớp học, phụ thu, dòng chọn màu bánh, bánh trung thu ngoài mùa không bày sẵn: gõ tên hoặc mã vào ô tìm thì ra. Chạm món chưa có giá thì máy nhắc nhờ Sales đặt giá.
+
+## Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Từ khoá: màn hình phụ, màn hình khách, CFD, khách không thấy bill, khách không thấy mã QR, tính tiền tại bàn, quảng cáo ở quầy, Extend, Duplicate
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân các điểm bán | Bán tại quầy (/ban-tai-quay), khối Màn hình khách | [[Mở]] |
+
+Đang tính tiền: bill một bên, hộp bánh mùa, món mới, ưu đãi chạy một bên. Chọn Chuyển khoản thì có thêm mã QR. Quầy trống khách: quảng cáo chạy cả màn.
+
+**Các bước**
+1. Lần đầu: bấm phím Windows và P, chọn Extend. Mở Bán tại quầy, bấm [[Mở]] ở khối Màn hình khách, rồi chạm vào màn phụ một lần để phóng to.
+2. Khách gọi tại quầy: thêm món như thường lệ, màn khách tự hiện bill. Chọn Chuyển khoản thì hiện mã QR.
+3. Khách ăn tại bàn ra quầy trả tiền: mở hoá đơn của bàn đó. Màn khách tự hiện bill, chọn Chuyển khoản thì hiện mã QR.
+4. Tiền về thì cả hai màn báo đã nhận. Bấm [[✅ Chốt hoá đơn - khách đã trả]] như thường lệ.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Máy chỉ thấy MỘT màn hình | Bấm phím Windows và P, chọn Extend, rồi bấm [[Mở]] lại |
+| Chưa mở màn hình khách. | Bấm [[Mở]]. Những hôm sau, cú chạm đầu tiên trên màn Tính tiền tự mở lại |
+
+**Lưu ý**
+- Màn khách không hiện tên, số điện thoại, hạng thẻ hay số dư điểm của khách.
+- Mở xem hoá đơn đã thu xong thì màn khách không đổi.
+- Hình quảng cáo hệ thống tự lấy. Marketing muốn thêm hình riêng: xem mục "Đặt hình quảng cáo trên màn hình quầy" (chương Marketing).
 
 ## Điểm bán tự nhận theo tài khoản và bảng giá riêng từng điểm
 Từ khoá: chọn nhầm điểm bán, chọn quầy, điểm bán của tôi, nhân viên đứng điểm, giá NVH, giá riêng, bảng giá theo điểm bán, giá Nhà Văn Hóa
@@ -545,6 +599,32 @@ Từ khoá: in bill, in hoá đơn, in lại, tạm tính, in tạm, phiếu là
 - Khách gọi thêm, kẹt giấy: xem mục Phiếu làm món chỉ ra món mới.
 - Phiếu tạm tính in kèm mã QR chuyển khoản đủ ba góc vuông (v655 sửa lỗi mã chỉ còn một góc); khách quét, SePay tự khớp theo mã bill.
 - Tạm tính còn treo hiện trong bảng chốt ca; cuối ca phải chốt hoặc huỷ.
+
+## Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Từ khoá: wifi, mật khẩu wifi, mẫu bill mới, mẫu hoá đơn, logo ký tự, chữ Vagabond, bill in ra khác, phông chữ, số bàn to, in thử, lề, tốn giấy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quầy; quản lý cửa hàng | Bán tại quầy; Cài đặt, Mẫu in ấn | [[In]], [[Tạm tính]], [[In phiếu làm món]]; In thử hoá đơn cho khách |
+
+Từ v1394 (giám đốc chốt 31/12/2026).
+
+**Từ nay:**
+- Đầu hoá đơn và phiếu tạm tính là tên Vagabond xếp bằng ký tự, thay logo hình.
+- Số bàn in to. Bill mang đi không có bàn thì mã bill in to để gọi khách.
+- Món số lượng 1 chỉ in thành tiền; số lượng khác 1 in thêm dòng đơn giá.
+- Mã QR nằm cạnh lời hướng dẫn, không nằm riêng một khối, nên tờ giấy không dài hơn mẫu cũ.
+- Phiếu làm món: số bàn, số ly in to; mỗi yêu cầu đá, đường một dòng riêng.
+- Hoá đơn, phiếu tạm tính in tên và mật khẩu wifi đã nhập ở Mẫu in ấn.
+
+**Bạn cần làm**
+1. Quầy: tải lại app một lần. Cách bấm in giữ nguyên.
+2. Quản lý cửa hàng: vào Cài đặt, Mẫu in ấn, chọn đúng điểm bán, bấm In thử hoá đơn cho khách và In thử phiếu làm món. Lệch lề thì sửa ô Lề trái (mm), Lề phải (mm) rồi bấm Lưu mẫu in.
+3. Cũng ở đó: nhập Tên wifi cho khách, Mật khẩu wifi, bấm Lưu mẫu in.
+
+**Lưu ý**
+- Không thích tên xếp ký tự ở một điểm bán: tắt ô In logo đầu hoá đơn, tờ in ghi THE VAGABOND bằng chữ thường.
+- Tờ in ra chữ trơn, không có tên xếp ký tự: máy chưa tải được phông. Bill vẫn dùng được; tải lại app rồi in lại.
 
 ## Phiếu làm món chỉ ra món mới
 Từ khoá: phiếu làm món, phiếu pha chế, in lại phiếu, in trùng, gọi thêm, kẹt giấy, mất phiếu, GỌI THÊM, IN LẠI, quầy bar
@@ -1666,7 +1746,7 @@ Mỗi đơn giao có một link delivery.thevagabondpatisserie.com/<mã>. Khách
 
 **Lưu ý**
 - Đơn khách tự lấy, điều chuyển nội bộ không có link.
-- Đơn đi xe của hãng: link có nút Xem tài xế, xe GreenSM có bản đồ.
+- Đơn đi xe của hãng: link có nút Xem tài xế, xe GreenSM, Be có bản đồ.
 - Tin Đã phân công giao, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
 - Tin gửi khách chưa rõ anh hay chị thì gọi "quý khách".
 
@@ -1680,7 +1760,7 @@ Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xa
 **Các bước**
 1. Bấm [[Phân công giao hàng]], chọn hãng xe, màn Ghi cuốc xe tự mở. Để sau thì bấm [[Ghi cuốc xe]] trên thẻ đơn.
 2. Đặt xe trên app của hãng. Grab, Lalamove có nút Mở trang đặt xe để đặt trên web. Bấm Chia sẻ để chép link, chụp màn hình cuốc.
-3. Bấm [[Dán link vừa chép]]. Link GreenSM tự điền mã cuốc, cước, đơn đi chung: gõ thêm mã giảm giá, sang bước 6. Dán lúc xe đang chạy, chuyến xong là link hết hạn.
+3. Bấm [[Dán link vừa chép]]. Link GreenSM, Be tự điền mã cuốc, cước, đơn đi chung: gõ thêm mã giảm giá, sang bước 6. Dán lúc xe đang chạy, xong là link hết hạn.
 4. Hãng khác: bấm [[Chụp hoặc chọn ảnh cuốc xe]], hệ thống tự điền mã cuốc, mã giảm giá, cước.
 5. Cuốc nhiều điểm: hệ thống tự thêm đơn đi chung. Điểm chưa rõ thì bấm [[Chọn đơn]].
 6. Xem lại, bấm [[Lưu cuốc xe]]. Mọi đơn trong cuốc chuyển Đang giao.
@@ -1692,11 +1772,12 @@ Từ khoá: ghi cuốc xe, dán link, theo dõi tài xế, Be, Grab, GreenSM, Xa
 | Mã ... là cuốc đã gọi từ hệ thống cho đơn ... | Xem lại mã trên app của hãng |
 
 **Lưu ý**
-- Cước tự chia theo km từng chặng, ảnh không có km thì chia đều. Cộng lại đúng bằng cước thực trả.
-- Máy tính hỏi quyền đọc phần vừa chép thì bấm Cho phép, lần sau hệ thống tự điền link.
+- Dưới ô link có khung ghi xe giao cho ai: xanh là đúng đơn, vàng nên so lại, đỏ nhầm khách bấm [[Chuyển sang đơn ...]].
+- Cước tự chia theo km, thiếu km thì chia đều.
+- Máy tính hỏi quyền đọc phần vừa chép thì bấm Cho phép.
 - Thiếu mã hay cước vẫn lưu được, bổ sung bằng [[Sửa cuốc xe]].
-- Chuyển đơn sang người giao khác thì đơn tự rời cuốc.
-- Đang ghi dở mà máy tắt: mở lại đơn để làm tiếp.
+- Đổi người giao thì đơn tự rời cuốc.
+- Đang ghi dở: mở lại đơn để làm tiếp.
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver
@@ -1724,6 +1805,22 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 - Khung vàng "GreenSM đang chạy thử" là giá giả, nút Gọi xe khoá.
 - Đổi điểm lấy, loại xe, dịch vụ thêm thì Xem giá lại.
 - Lỡ đặt trên app của hãng rồi thì bấm [[Đã đặt trên app, ghi cuốc xe]].
+
+## Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+Từ khoá: số điện thoại tài xế, tên tài xế, biển số, gọi tài xế, GreenSM, Xanh SM, Be, đơn đứng Đang giao, tự Đã giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng và Sales, ô Đơn hàng Madeleine | [[📞 Gọi tài xế]] |
+
+**Các bước**
+1. Gọi xe GreenSM từ đơn, hoặc đặt trên app GreenSM, Be rồi dán link vào [[Ghi cuốc xe]]. Chờ khoảng một phút rồi mở lại đơn.
+2. Xem tên, biển số, tình trạng của tài xế. Cần gọi thì bấm [[📞 Gọi tài xế]].
+
+**Lưu ý**
+- Xe GreenSM gọi từ đơn: GreenSM báo giao xong thì đơn tự sang Đã giao, không cần bấm. Bánh để khách lấy ở quầy thì sang Chờ khách lấy.
+- GreenSM báo không giao được thì đơn sang Không giao được. Tài xế huỷ chuyến thì đơn về Chờ giao. Cả hai đều báo Sales.
+- Xe đặt trên app rồi dán link: hãng báo giao xong thì đơn hiện khung vàng nhắc, nhân viên kiểm rồi bấm Đã giao. Link GreenSM không có số điện thoại tài xế, link Be thì có.
 
 ## Đối soát tiền COD shipper nộp về
 Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền COD, shipper nộp tiền, cash on delivery
@@ -1880,9 +1977,10 @@ Từ khoá: KPI, hoa hồng, commission, thưởng doanh số, chỉ tiêu, đi�
 
 **Các bước**
 1. Mở KPI của tôi xem điểm từng tiêu chí, số đạt so với mục tiêu, tiền hoa hồng, nhận xét của quản lý.
-2. Thấy chưa đúng: gõ vào ô Anh chị thấy chưa đúng chỗ nào, bấm [[Gửi ý kiến]].
-3. Kỳ máy chưa có số: bấm [[Tạo phiếu duyệt KPI và commission]], chọn tháng, năm, gõ tổng tiền, diễn giải cách tính.
-4. Bấm [[Tải lên bảng kê (ảnh hoặc PDF)]], rồi [[Gửi]].
+2. Sales, Marketing, Quản lý cửa hàng từ kỳ tháng 01/2027: hệ thống tự tính, mở ra thấy số đang chạy của tháng và từng khoản tính từ đâu. Không cần tự khai.
+3. Thấy chưa đúng: gõ vào ô ý kiến, bấm [[Gửi ý kiến]].
+4. Kỳ máy chưa có số: bấm [[Tạo phiếu duyệt KPI và commission]], chọn tháng, năm, gõ tổng tiền, diễn giải cách tính.
+5. Bấm [[Tải lên bảng kê (ảnh hoặc PDF)]], rồi [[Gửi]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -1892,6 +1990,9 @@ Từ khoá: KPI, hoa hồng, commission, thưởng doanh số, chỉ tiêu, đi�
 
 **Lưu ý**
 - Phiếu đi qua kế toán soát rồi giám đốc duyệt, không ai tự duyệt phiếu của mình.
+- Giám đốc duyệt xong thì máy cộng hoa hồng vào bảng lương của tháng, trả cùng lương. Không lập đề nghị chi. Tháng đó đã chốt lương thì sang tháng kế.
+- Phiếu của kỳ cũ hơn tháng trước thì máy không tự cộng: kế toán hoặc giám đốc xem đã trả chưa rồi bấm [[Cộng vào lương]].
+- Duyệt nhầm mà lương tháng đó chưa chốt: giám đốc mở phiếu, bấm [[Rút khỏi bảng lương, duyệt lại]].
 - Chỉ tiêu và bậc hoa hồng: việc này do giám đốc quyết.
 
 ## Lên danh sách tặng quà khách VIP
@@ -2638,27 +2739,25 @@ Từ v720 (Sales báo 04/12/2026, giám đốc chốt).
 3. Sales: món thêm tay vào đơn web được tính vào số khi bảng Kiểm bánh của ngày đó đếm đơn, như mọi đơn khác.
 
 ## Khách chuyển khoản ngay tại bàn, bill tự chốt
-Từ khoá: chuyển khoản ngay, app ngân hàng, tự chốt bill, O2O, gọi món tại bàn, thanh toán tại bàn, đối soát tay, bàn đã chuyển khoản
+Từ khoá: tính tiền, tự trả, chuyển khoản ngay, app ngân hàng, tự chốt bill, O2O, thanh toán tại bàn, voucher, điểm, đối soát tay, bàn đã chuyển khoản
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách tại bàn; Quầy | Trang gọi món tại bàn (Thanh toán); danh sách bill trên app | Chuyển khoản ngay; Hiện cách chuyển khoản |
+| Khách tại bàn; Quầy | Trang quét QR (Thanh toán); danh sách bill trên app | Tính tiền; Thanh toán |
 
-Từ v678 (giám đốc chốt 20/11/2026: hệ thống tự chốt).
-
-**Trước đây:** khách gọi món qua QR muốn chuyển khoản thì phải báo quầy, thu ngân mở bill đưa mã QR rồi chờ và tự chốt bill.
-**Từ nay:**
-- Bảng Thanh toán trên trang gọi món có cách Chuyển khoản ngay: khách chọn app ngân hàng, app mở ra với số tiền và nội dung điền sẵn (MB, VietinBank, BIDV, ACB, OCB); app khác thì nội dung đã chép sẵn để dán. Có cả mã QR và nút chép.
-- Tiền về đủ, nội dung có mã bill, thì hệ thống tự chốt bill tạm tính: phương thức theo ngân hàng tiền về. Trang của khách báo Đã nhận tiền.
-- Cũng áp cho bill tạm tính ở quầy: khách quét mã QR trên tờ tạm tính, tiền về là bill tự chốt.
-- Nhóm Zalo của quầy nhận tin "Bàn N đã chuyển khoản, bill tự chốt" (nhóm đang nhận tin gọi món tại bàn được tích sẵn).
+Khách bấm Tính tiền là tự trả ngay trên điện thoại, không phải chờ tờ tạm tính.
 
 **Bạn cần làm**
-1. Quầy: thấy tin bàn đã chuyển khoản thì không thu nữa.
-2. Bill không tự chốt (chuyển thiếu, thiếu mã bill, một lần chuyển ghi hai mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
+1. Khách hỏi tính tiền: chỉ khách quét QR trên bàn, bấm Tính tiền. Trang hiện món, số tiền, điểm và voucher, hoá đơn công ty, app ngân hàng và mã QR.
+2. Khách muốn trả tiền mặt hoặc thẻ thì bấm Gọi nhân viên, trả tiền mặt hoặc thẻ. Lúc đó mới mang bill, máy thẻ ra bàn.
+3. Tiền về đủ thì bill tự chốt, nhóm Zalo của quầy có tin, lời Xin tính tiền của bàn tự thành Đã xong. Không thu nữa.
+4. Bill không tự chốt (chuyển thiếu, thiếu mã bill, một lần chuyển ghi hai mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
 
 **Lưu ý**
-- Hệ thống chỉ chốt, ghi sổ vẫn theo nhịp và kiểm tiền lại lần nữa. Khách gọi thêm món sau khi lấy mã thì trang tự lấy số tiền mới.
+- Máy nào ở bàn quét QR cũng trả được, kể cả bàn do quầy nhập món. Khách quét mã trên tờ tạm tính cũng tự chốt.
+- Còn lượt chờ nhận thì trang nhắc khách chờ: quầy nhận món sớm.
+- Khách tự nhập mã số thuế, email. Bill thu ngân đã nhập thông tin xuất hoá đơn thì khách không đổi được.
+- Hệ thống chỉ chốt, ghi sổ vẫn theo nhịp và kiểm tiền lại lần nữa.
 
 ## Tích điểm cho bill gọi món tại bàn
 Từ khoá: tích điểm, thành viên, khách bàn, bill QR, tạm tính, gắn khách, gỡ khách, The Vagabond Club, đăng nhập Zalo
@@ -2709,30 +2808,32 @@ Từ v676 (giám đốc duyệt 19/11/2026).
 **Lưu ý**
 - Đơn cũ đã chọn tiền mặt vẫn giữ nguyên trên biên nhận.
 
-## Đếm bánh mùa cuối ngày, nhận số lệch
-Từ khoá: đếm panettone, đếm khúc cây, bánh mùa, hộp Tết, số đếm lệch, nhận số đếm, bánh thừa, đếm lại, còn bao nhiêu
+## Đếm bánh mùa cuối ngày
+Từ khoá: đếm panettone, đếm khúc cây, bánh mùa, hộp Tết, số đếm lệch, hỏi lại số đếm, bánh thừa, đếm lại, còn bao nhiêu
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales đếm, quản lý Sales nhận số lệch | Kiểm bánh hôm nay (/kiem-banh), tab Sales | [[Đếm bánh]] |
+| Sales | Kiểm bánh hôm nay (/kiem-banh), tab Sales | [[Đếm bánh]] |
 
 Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán trên web đi theo lần đếm này.
 
 **Các bước**
 1. Mở tab Sales, bấm [[Đếm bánh]].
 2. Đếm hết bánh mùa trong tủ, gồm cả bánh khách đặt chưa lấy. Bánh ở quầy hệ thống tự cộng.
-3. Khớp thì số còn bán đổi ngay.
-4. Lệch: bấm [[Xem chỗ lệch]], chọn lý do. Quản lý Sales xem rồi bấm [[Nhận số đếm này]].
+3. Gõ xong là số còn bán đổi ngay, kể cả khi lệch. Không ai phải duyệt.
+4. Lệch hẳn thì hệ thống hỏi lại: đếm đúng bấm OK, chưa chắc bấm Huỷ rồi đếm lại.
+5. Món lệch: bấm [[Xem chỗ lệch]], chọn lý do.
 
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
 | Đơn khách đã lấy mà vẫn bị tính là còn trong tủ | Quản lý Sales bấm [[Đã giao]] cạnh đơn đó ở phần Xem chỗ lệch |
-| Lệch mà chưa ai nhận số | Web vẫn bán theo số cũ |
-| Panettone, khúc cây còn bán sau Noel | Vẫn nằm trong tấm Đếm bánh. Lần đếm đầu, kể cả đếm ra 0, luôn chờ quản lý Sales nhận số. Đếm hết sạch thì thôi nhắc. Khách huỷ đơn mà còn bánh thì món vẫn nằm đó |
+| Món ghi "chưa được tính" | Số lưu từ trước, lệch hẳn. Đếm lại rồi lưu |
+| Hộp bánh Tết | Đếm cả hộp chưa xếp bánh, kể cả hộp để trong kho. Lưu 0 là web ngưng bán hộp |
+| Lưu rồi mới thấy đếm sai | Gõ số đúng rồi lưu lại, lần sau thay lần trước |
+| Panettone, khúc cây còn bán sau Noel | Vẫn nằm trong tấm Đếm bánh. Lần đếm đầu là số bắt đầu. Đếm hết sạch thì thôi nhắc |
 | Bếp ghi thêm bánh sau lúc đếm | Món đó báo cần đếm lại |
-| Đã nhận số rồi đếm lại mà lệch | Web vẫn bán theo số đã nhận, tới khi quản lý Sales nhận số mới |
-| Ô Tồn đầu đang mang số đếm mà cần sửa tay | Chỉ quản lý Sales sửa hoặc gỡ được. Sales đếm sai thì lưu lại số đúng ở tấm Đếm bánh |
+| Ô Tồn đầu đang mang số đếm mà cần sửa tay | Chỉ quản lý Sales sửa hoặc gỡ được |
 | Xin bếp làm thêm món số đếm đã cũ hoặc đang thừa | Hệ thống hỏi Đếm lại trước hay Vẫn gửi bếp, chọn cách nào cũng được |
 
 **Lưu ý**
@@ -3020,13 +3121,13 @@ Từ khoá: gọi món tại bàn, QR bàn, order tại bàn, chuông gọi nhâ
 |---|---|---|
 | Thu ngân, phục vụ | Bán tại quầy (/ban-tai-quay) | [[Nhận đơn và in phiếu pha chế]], [[Đã tới bàn]] |
 
-Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tính tiền, điện thoại người đứng quầy đang trong ca báo ngay. Quá 3 phút chưa ai nhận thì nhóm Zalo mới có một tin. Đang ở màn khác (Hoá đơn hôm nay, mở một bill) vẫn thấy dải báo nổi trên cùng màn và nghe chuông, tên tab ghi "(N) Đơn mới".
+Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tính tiền, điện thoại thu ngân, quản lý trong ca báo ngay. Quá 3 phút chưa ai nhận thì báo lại cho cả ca. Nhóm Zalo không nhận tin này. Đang ở màn khác vẫn thấy dải báo nổi và nghe chuông.
 
 **Các bước**
 1. Thẻ đơn tại bàn hiện trên màn Tính tiền, hoặc bấm dải báo nổi ở màn khác: xem bàn, món, tuỳ chọn.
 2. Bấm [[Nhận đơn và in phiếu pha chế]], hoặc [[Từ chối đơn]] kèm lý do. Đơn dài thì kéo xem món; hai nút luôn ở đáy thẻ.
    Phiếu chỉ có món của lượt vừa nhận; khách gọi thêm thì tờ mới ghi GỌI THÊM.
-3. Khách bấm chuông thì thẻ đỏ hiện: tới bàn rồi bấm [[Đã tới bàn]].
+3. Khách nhờ trợ giúp thì thẻ của bàn hiện, mỗi việc một chip (tính tiền, nước, dao nĩa, gọi nhân viên). Tới bàn làm hết các việc trên thẻ rồi bấm [[Đã tới bàn]]. Chữ số phút đỏ là bàn đã chờ từ 5 phút.
 4. Tính tiền: bấm [[Mở bill bàn]].
 5. In mã QR: xem mục In mã QR bàn theo khu.
 
@@ -3035,7 +3136,8 @@ Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tín
 - Khách tự chọn ưu đãi tại bàn phải nhập mã Zalo gửi tới số của mình.
 - Món, tuỳ chọn, ảnh trên trang bàn sửa ở màn Biên tập menu.
 - Máy quầy không có loa thì không nghe chuông: cắm một loa nhỏ vào máy. Dải báo vẫn hiện.
-- Điện thoại không báo: bật thông báo của app, và có tên ở Cài đặt, Điểm bán, mục Nhân viên đứng điểm này. Số phút chờ trước khi báo nhóm Zalo cũng chọn ở đó.
+- Điện thoại không báo: bật thông báo của app, và khai tên ở Cài đặt, Điểm bán.
+- Xem lại lượt khách gọi ở chuông trong app.
 
 
 ## Trang khách quét QR trên bàn để chọn món
@@ -3043,7 +3145,7 @@ Từ khoá: O2O, quét QR, gọi món tại bàn, được gọi nhiều, món b
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách tại bàn; Marketing lo ảnh món | Biên tập menu (/bien-tap-menu) | [[Gọi nhân viên]] |
+| Khách tại bàn; Marketing lo ảnh món | Biên tập menu (/bien-tap-menu) | Trợ giúp, Thanh toán |
 
 Khách quét QR trên bàn thì thấy món dạng thẻ ảnh. Trang này giúp phục vụ chỉ khách khi khách hỏi.
 
@@ -3051,12 +3153,13 @@ Khách quét QR trên bàn thì thấy món dạng thẻ ảnh. Trang này giúp
 1. Khách chạm nhóm món ở hàng trên, hoặc gõ ô tìm món.
 2. Bấm dấu cộng trên ảnh để thêm. Món nước mở bảng chọn: đá hay nóng, mức đá, mức đường, topping, và Ghi chú pha chế (Ít cà phê, Đậm trà, Đường riêng, Mang đi).
 3. Bấm [[Xem giỏ]], chạm Ghi chú cho quầy nếu cần (Mang đi cả đơn, Mang ra cùng lúc, Xin nước lọc), rồi bấm [[Gọi món]].
-4. Cần giúp thì bấm [[Gọi nhân viên]] ở đầu trang.
-5. Vào wifi: chạm dòng có tên wifi dưới ô tìm món để chép mật khẩu, rồi vào Cài đặt, Wifi, chọn đúng tên và dán.
+4. Dùng xong thì bấm Thanh toán ở thanh đáy.
+5. Cần giúp thì bấm Trợ giúp ở đầu trang. Cần nhân viên thì chọn chip rồi bấm Báo quầy.
+6. Vào wifi: chạm dòng có tên wifi dưới ô tìm món để chép mật khẩu, rồi vào Cài đặt, Wifi, chọn đúng tên và dán.
 
 **Lưu ý**
-- Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy, không phải chọn tay. Có từ ba món đang bán và có ảnh mới hiện.
-- Khách chạm để chọn ghi chú, không gõ chữ. Yêu cầu khác thì bấm Gọi nhân viên.
+- Mục Được gọi nhiều tự xếp theo hoá đơn 30 ngày của quầy. Có từ ba món đang bán, có ảnh mới hiện.
+- Yêu cầu ngoài ghi chú có sẵn thì bấm Trợ giúp, chọn Việc khác.
 - Món chưa có ảnh: Marketing thêm ở Biên tập menu.
 - Bánh còn từ ba cái trở xuống thì thẻ ghi Chỉ còn.
 - Ngoài giờ mở cửa khách vẫn xem được món, chưa gọi được.
@@ -3154,7 +3257,7 @@ Khách gõ số điện thoại của nhân viên ở ô Mã giới thiệu (web
 1. Mở Hoa hồng giới thiệu, chọn tháng.
 2. Xem từng nhân viên: số đơn, tiền tính, hoa hồng.
 3. Gắn nhầm người: bấm [[Đổi]] ở dòng đơn (chỉ quản lý, máy ghi ai đổi).
-4. Cuối tháng bấm [[Đưa vào phiếu KPI tháng]]. Cần file thì bấm [[Xuất Excel]].
+4. Cuối tháng bấm [[Đưa vào phiếu KPI tháng]]. Phiếu duyệt xong thì khoản này vào bảng lương cùng hoa hồng. Cần file thì bấm [[Xuất Excel]].
 
 **Lưu ý**
 - Tính trên tiền hàng sau ưu đãi, không gồm phí giao. Huỷ hoặc hoàn tiền thì hoa hồng về 0.
@@ -3350,7 +3453,7 @@ Bánh sỉ dùng chung mã với bánh lẻ. Giá riêng của quán là giá h�
 
 **Lưu ý**
 - Giá quán trả gần nhất cho mã sỉ cũ đã chuyển thành giá hợp đồng đã duyệt trên mã lẻ.
-- Ba mã sỉ khác quy cách vẫn giữ riêng: Biscotti túi lớn, bánh mì chuột set 10 cái, Micro croissant.
+- Hai mã sỉ khác quy cách vẫn giữ riêng: Biscotti túi lớn, Micro croissant. Bánh mì chuột bán sỉ thì chọn Bánh mì Chuột, số lượng 10.
 - Hoá đơn, đơn đã lập trước giữ nguyên mã sỉ cũ. Mã sỉ còn đơn chưa giao xong thì tắt sau.
 - Đơn khách tự đặt trên web luôn giá niêm yết; quán sỉ tự đặt ở trang Bánh sỉ.
 
@@ -3972,9 +4075,31 @@ Thay nhóm Zalo "Tạo code món mới". Phần của Kế toán ở mục Kế 
 8. Bấm [[Gửi Kế toán tạo mã]]. Hệ thống nhắc nếu có giá lệch nhiều.
 
 **Lưu ý**
+- Bán theo set, theo hộp nhiều cái: chỉ đề xuất mã một cái, xem mục Bán theo set.
 - Bánh bốn size vẫn là một đề xuất, không lập bốn phiếu.
 - Thêm size mới cho món đang bán: đề xuất đúng tên món đó, chỉ chọn size chưa có. Size đã có mã thì hệ thống báo mã.
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
+
+## Bán theo set: mở mã một cái rồi khai combo
+Từ khoá: set, hộp 6 cái, set 10 cái, combo, mã combo, KMCB, tạo mã set, cấp mã combo, bán nhiều cái rẻ hơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý bán hàng | Khuyến mãi - combo | [[Lưu combo]] |
+
+Mã hàng chỉ mở cho một cái. Tên ghi "set 10 cái", "hộp 6", "combo 4 bánh" thì hệ thống không mở mã và báo mã một cái đang có.
+
+1. Chưa có mã một cái thì đề xuất mã đó trước, có giá bán một cái.
+2. Mở Khuyến mãi - combo, bấm Combo mới, đặt tên.
+3. Thêm món có sẵn: chọn mã một cái, ghi số lượng. Nhiều vị thì thêm từng vị.
+4. Ghi Giá trọn gói, chọn ngày và quầy.
+5. Muốn bán cả trên web, trang quét QR: bấm Mã hàng combo, chọn [[Cấp mã mới khi lưu]].
+6. Bấm [[Lưu combo]]. Ở Tính tiền, combo nằm trong Thêm món, nhóm Combo.
+
+**Lưu ý**
+- Combo cho khách chọn vị bán ở quầy và thẻ Tạo đơn của Sales, không cấp mã hàng.
+- Hộp bánh theo mùa, set trà, dịch vụ, khoá học vẫn mở mã như cũ.
+- Mã theo set đã có từ trước vẫn dùng, sửa được.
 
 ## Món mới tự lên web đúng ngày mở bán
 Từ khoá: tự lên web, tự bật bánh, dị ứng món mới, hạn dùng, bảo quản, vị bánh, phần khách đọc, xác nhận dị ứng
@@ -4084,6 +4209,38 @@ Tin khách mọi kênh về chung một danh sách. Máy tính: khung chat nền
 **Lưu ý**
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
 - Tin cũ trước lúc bật kênh: xem ở Pancake.
+
+## Madeleine: không để mất, không để sót tin khách
+Từ khoá: sót khách, mất tin nhắn, quên trả lời, trả lời story, nhắc tiệm trong story, tin nhắn chờ, yêu cầu nhắn tin, chuông nhắc lại, khách tự quay lại danh sách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach) | [[Chưa trả lời]], [[Đã đọc, chưa trả lời]] |
+
+1. Máy tự đọc lại tin trên Facebook, Instagram, Zalo OA 10 phút một lần. Tin nào chưa vào Madeleine thì tự ghi bù, ghi đúng giờ khách nhắn, khách vào [[Chưa trả lời]].
+2. Mở đọc xong, khách rời [[Chưa trả lời]] như cũ. Sau 30 phút vẫn chưa ai trả lời thì khách tự quay lại, tối đa hai lần cho một lượt nhắn.
+3. Còn khách chờ thì chuông nhắc lại 30 phút một lần, từ 7 giờ tới 22 giờ.
+
+**Lưu ý**
+- Khách chỉ cảm ơn, nhắn ok, gửi nhãn dán thì không quay lại. Khách đã lên đơn hay đã được trả lời ở kênh khác cũng vậy.
+- Thấy dòng "Khách gửi tin Madeleine không đọc được nội dung" thì mở Facebook, Instagram hoặc Zalo để xem tin đó.
+- Chưa đọc lại được: bình luận dưới bài, tin Facebook xếp vào mục Spam, cuộc chat ở mục Yêu cầu đã im quá 30 ngày, tin khách sửa lại sau khi gửi.
+
+## Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
+Từ khoá: sót khách, trôi tin nhắn, tin tự gửi, Shipping address, Enter address, thẻ tự động, câu chào tự động, khách biến mất khỏi danh sách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach) | [[Chưa trả lời]], [[Hết giờ nhắn]] |
+
+Khách gửi số điện thoại hay địa chỉ, Facebook có khi tự bật một thẻ xin địa chỉ giao hàng. Zalo, Facebook cũng có câu chào tự động.
+
+1. Trong cuộc chat, tin đó ghi "Tin tự động của trang". Không phải đồng nghiệp hay trợ lý trả lời.
+2. Khách vẫn nằm ở [[Chưa trả lời]] cho tới khi có người trả lời thật. Chuông vẫn nhắc.
+3. Quá giờ kênh cho nhắn thì khách sang lọc [[Hết giờ nhắn]]. Gọi điện cho khách.
+
+**Lưu ý**
+- Trên Facebook, Instagram, tin gửi từ Pancake hay trang trong vòng 5 giây sau tin khách cũng được coi là tin tự động. Trả lời ngay trong Madeleine thì luôn được tính.
 
 ## Madeleine: tìm tin nhắn cũ, tìm theo mã đơn
 Từ khoá: tìm tin nhắn, tìm kiếm trong chat, tìm nội dung, tìm lại thông tin, từ khoá, mã đơn, tìm khách theo đơn, không thấy hội thoại
@@ -4952,12 +5109,14 @@ Từ khoá: skill, trí nhớ, skill và trí nhớ, tư liệu mới, trợ lý
 
 **Các bước**
 1. Quản lý Sales bật công tắc Skill và trí nhớ, bấm [[Lưu cài đặt]]. Mặc định tắt.
-2. Bật rồi thì trợ lý trả lời theo skill rút từ cách Sales nhắn khách: câu ngắn, hỏi một ý, không hẹn "kiểm rồi báo lại". Trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món.
+2. Bật rồi thì trợ lý nhắn theo cách Sales: câu ngắn, hỏi một ý, hỏi ngày nhận trước khi tư vấn món. Trợ lý đọc mô tả món, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận, ưu đãi đơn đầu web, câu mẫu đã duyệt. Khách phân vân, chê giá thì trợ lý đưa hai mẫu, nói hãng chocolate, trái cây của bánh theo công thức và đơn mua, không giục, không tự giảm giá.
 3. Sổ tay chia mục: bấm [[Thêm mục]], ghi tên mục (Giao hàng, Dĩa nĩa...) và nội dung. Mục quá 60 ngày chưa sửa có nhãn Cần xem lại.
 4. Sales chạm vào tin đã gửi: [[Lưu làm câu mẫu]], hoặc [[Câu trợ lý tốt]], [[Câu trợ lý chưa tốt]] kèm lý do.
 
 **Lưu ý**
 - Câu Sales sửa từ bản trợ lý tự thành câu mẫu chờ duyệt mỗi đêm.
+- Câu soạn có lời giục ("sắp hết", "nhanh tay") hay khoe "bán chạy nhất" không bao giờ tự gửi, luôn chờ Sales xem.
+- Trợ lý chưa nhắc hãng: bếp lập công thức bánh, Thu mua ghi Nhãn hiệu trên đơn mua.
 - Số điện thoại, số tài khoản, email trong câu mẫu được che.
 
 ## Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
@@ -4979,7 +5138,7 @@ Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề 
 - Chỉ câu đã duyệt mới vào tư liệu trợ lý.
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
 
-## Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+## Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
 Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model API, khoá Meta
 
 | Ai dùng | Màn hình | Nút chính |
@@ -4988,7 +5147,7 @@ Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model A
 
 **Các bước**
 1. Cài đặt trợ lý, bấm [[Bộ đề, so mô hình]].
-2. Bấm [[Mô hình đang dùng]] để chấm 80 câu hỏi giả (khoảng 7 tới 13 phút). Không gửi tin cho khách nào.
+2. Bấm [[Mô hình đang dùng]] để chấm 88 câu hỏi giả (khoảng 7 tới 13 phút). Không gửi tin cho khách nào.
 3. Muốn so Muse Ember: giám đốc dán khoá tạo ở dev.meta.ai vào ô Khoá Meta Model API, bấm [[Lưu khoá]], rồi bấm [[Muse Ember 1.1]].
 4. Chạm một lượt để xem điểm theo nhóm và các câu chưa đạt.
 
@@ -5041,6 +5200,22 @@ Từ khoá: lịch sử thanh toán, ngày trả tiền, khách trả lúc nào,
 - Chuyển khoản lấy giờ ngân hàng ghi tiền về. Thẻ OnePay lấy giờ hệ thống ghi nhận.
 - Dòng có chữ Sales ghi là khoản bấm [[Ghi đã trả]], giờ là lúc bấm.
 - Chưa rõ ngày: khoản được ghi thẳng lúc lên đơn, không có giao dịch kèm theo.
+
+## Đơn hàng: lịch sử phân công của vận đơn
+Từ khoá: ai phân công, tự gắn, khách tự lấy, người giao, lịch sử vận đơn, gắn nhầm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Đơn hàng | Lịch sử phân công |
+
+**Các bước**
+1. Mở Đơn hàng, bấm vào đơn. Đơn không có mã VGB thì mở tiếp [[Chi tiết vận đơn]].
+2. Kéo xuống dưới các nút, bấm dòng Lịch sử phân công. Mỗi dòng là một lần: giờ, việc đã làm, người bấm.
+
+**Lưu ý**
+- Có người sửa đơn sang giao tận nơi hay tự lấy thì thẻ vận đơn đổi theo. Dòng đó ghi tên người đã sửa đơn.
+- Dòng ghi Hệ thống là hệ thống làm theo đơn mà không có người bấm, ví dụ lúc lập vận đơn.
+- Khách hẹn tự lấy thì vận đơn ghi Khách tự lấy ngay từ lúc lập. Vẫn phải bấm [[Phân công giao hàng]] để chọn cửa hàng.
 
 ## Đơn hàng: khách đổi cửa hàng lấy bánh
 Từ khoá: tự lấy, đổi điểm lấy, sai cửa hàng, District 1, Sales Online, Tân Bình, 307/1
@@ -5546,6 +5721,27 @@ Khách đang nhắn tin thì lên đơn ngay trong chat như cũ. Khách gọi �
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa. Đơn đang giao vẫn ghi được, đã giao xong thì báo Kế toán.
+
+## Lên đơn có combo ở thẻ Tạo đơn
+Từ khoá: combo, bánh ghép vị, chọn vị, set, giá trọn gói, thêm combo, bỏ combo, Madeleine, sửa đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine hoặc Đơn hàng Madeleine, thẻ Tạo đơn, mục Món | Thêm món, combo |
+
+Khách nhắn đặt combo thì lên đơn như thường. Đơn ghi từng bánh để bếp làm đúng, giá combo hệ thống tự tính.
+
+**Các bước**
+1. Ở mục Món, bấm Thêm món, combo. Combo đang bán đứng đầu danh sách.
+2. Chọn combo, chọn đủ vị khách muốn, bấm OK, thêm vào đơn.
+3. Xem dòng combo dưới danh sách bánh: ghi số tiền đã giảm.
+4. Khách lấy thêm bộ nữa thì thêm combo lần nữa. Khách đổi ý thì bấm [[Bỏ combo]], bánh của combo đó ra khỏi đơn.
+
+**Lưu ý**
+- Dòng combo chữ đỏ là chưa được giảm, có ghi lý do, ví dụ thiếu một miếng. Sửa lại món hoặc bỏ combo thì mới tạo đơn được.
+- Sửa đơn cũ giữ số đã giảm lúc lên đơn, dù combo đã hết hạn.
+- Không thấy combo: combo đang tắt, hết hạn, không mở cho điểm bán SALES, hoặc cần mã duyệt của quản lý. Quản lý xem ở Khuyến mãi - combo.
+- Khách sỉ, hàng tặng và đơn khách tự đặt trên web không thêm combo.
 
 ## Đổi cách trả của đơn đã lên
 Từ khoá: đổi cách trả, lên nhầm cách trả, chọn nhầm tiền mặt, khách đổi ý chuyển khoản, thẻ qua link, không huỷ đơn

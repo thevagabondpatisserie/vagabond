@@ -1781,14 +1781,15 @@ async function kmChonMon(onPick, onDong, laTang) {
   if (!ds) {
     busy(true);
     try {
-      ds = await getList('Item', {
-        filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định'].concat(laTang ? [] : ['Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm'])] },
+      if (!laTang) { await posTaiMon(); ds = dsItemsCache; }
+      else ds = await getList('Item', {
+        filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định']] },
         fields: ['name', 'item_name', 'image', 'standard_rate', 'item_group'],
         limit_page_length: 0, order_by: 'item_name'
       });
     } catch (e) { busy(false); return toast('Không tải được danh mục món'); }
     busy(false);
-    if (laTang) kmDsQua = ds; else dsItemsCache = ds;
+    if (laTang) kmDsQua = ds;
   }
   posSheetMon(ds.map(function (x) {
     return {
@@ -1900,8 +1901,8 @@ async function kmSheetCombo(ma) {
       '<div style="background:#f0fdfa;border:1.5px solid #7fe5f6;border-radius:9px;padding:11px 13px;margin-bottom:12px;font-size:12px;color:#0b7c93;line-height:1.6">' +
       'Khi tính tiền, cashier bấm combo thì máy <b>rã ra thành từng món thành phần</b> rồi đặt một dòng giảm giá bên dưới. Bill in từng món thật, kèm mã và tên combo.</div>' +
       kmO('TÊN COMBO', 'cbTen', s.ten, 'Ví dụ: Combo sáng cà phê + bánh mì') +
-      '<button class="btn out" id="cbMaHang" style="width:100%;margin:8px 0">Mã hàng combo: ' + h(s.ma_hang || 'Chọn mã KMCB') + '</button>' +
-      (s.bat && !s.ma_hang ? '<div role="status" style="font-size:13px;color:#92400e;background:#fffbeb;padding:10px;border-radius:8px">Combo đang bật nhưng chưa gắn mã hàng KMCB. Chọn mã hàng để thu ngân tìm hoặc quét mã combo tại quầy.</div>' : '');
+      '<button class="btn out" id="cbMaHang" style="width:100%;margin:8px 0">Mã hàng combo: ' + h(s.ma_hang || (s.cap_ma ? 'cấp mã mới khi lưu' : 'Chọn mã KMCB')) + '</button>' +
+      (s.bat && !s.ma_hang && !s.cap_ma ? '<div role="status" style="font-size:13px;color:#92400e;background:#fffbeb;padding:10px;border-radius:8px">Combo đang bật nhưng chưa gắn mã hàng KMCB. Chọn mã hàng để thu ngân tìm hoặc quét mã combo tại quầy.</div>' : '');
 
     /* ----- Mon co san: luon vao bill ----- */
     var monBB = [];
@@ -2009,9 +2010,9 @@ async function kmSheetCombo(ma) {
       thu();
       try {
         var maHang = await getList('Item', {filters: {name: ['like', 'KMCB%'], disabled: 0}, fields: ['name', 'item_name'], limit_page_length: 0});
-        sheet('Mã hàng combo', [{value: '', label: 'Không nối mã hàng'}].concat(maHang.map(function (x) {
+        sheet('Mã hàng combo', [{value: '', label: 'Không nối mã hàng'}].concat((s.nhom || []).length ? [] : [{value: 'CAP_MOI', label: 'Cấp mã mới khi lưu', phu: 'Để bán trên web, trang quét QR và quét mã ở quầy'}]).concat(maHang.map(function (x) {
           return {value: x.name, label: x.name + ' - ' + x.item_name};
-        })), s.ma_hang || '', function (v) { s.ma_hang = v; ve(); }, true);
+        })), s.ma_hang || '', function (it) { s.cap_ma = it.value === 'CAP_MOI' ? 1 : 0; s.ma_hang = s.cap_ma ? '' : it.value; ve(); }, true);
       } catch (e) { toast(e.message || 'Chưa tải được mã hàng combo.'); }
     };
   }

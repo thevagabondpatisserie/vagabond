@@ -271,18 +271,6 @@ def _tu_duyet():
 	dung("có hàng rào tự duyệt", "Không ai tự duyệt phiếu KPI của chính mình." in m)
 
 
-@ca("KPI: đẩy chi đi qua đúng cổng Đề nghị chi, không tự dựng phiếu")
-def _day_chi():
-	m = _doc("vagabond", "kpi.py")
-	i = m.find("def day_chi(")
-	than = m[i:m.find("\n# ---", i)]
-	dung("gọi cổng de_nghi_chi.tao", "de_nghi_chi.tao(" in than)
-	dung("chỉ phiếu đã duyệt mới đẩy", "Chỉ phiếu đã giám đốc duyệt" in than)
-	dung("không đẩy hai lần", "đã đẩy sang" in than)
-	# Dieu 7: tien hoa hong tach khoi luong cung, nen phieu chi rieng.
-	dung("phiếu chi riêng mang tên kỳ và người", '"Hoa hồng hiệu suất kỳ %s cho %s"' in than)
-
-
 @ca("KPI: màn hình không tự tính điểm hay tính hoa hồng")
 def _man_khong_tinh():
 	js = _doc("vagabond", "public", "js", "bep", "44-kpi.js")
@@ -344,11 +332,11 @@ def _kho_trang_thai():
 			tt = x
 	dung("có ô trạng thái trong kho", bool(tt))
 	oc = [x for x in (tt or {}).get("options", "").split("\n") if x.strip()]
-	la("đủ sáu trạng thái", len(oc), 6)
-	la("khớp từng dấu với hằng số", oc, list(kpi.CHUOI) + [kpi.TT_HUY])
+	la("đủ bảy trạng thái", len(oc), 7)
+	la("khớp từng dấu với hằng số", oc, list(kpi.CHUOI) + [kpi.TT_DA_CHI, kpi.TT_HUY])
 	# Moi ma nam trong CHUOI deu phai co trong danh sach cua kho, khong thi
 	# Frappe tu chối hoặc đóng dấu sai.
-	for t in list(kpi.CHUOI) + [kpi.TT_HUY]:
+	for t in kpi.NHAN_TT:
 		dung("kho nhận được %s" % t, t in oc)
 
 
@@ -363,3 +351,59 @@ def _cua_ngo():
 	j = m.find("def so_lieu_tu_dong(")
 	dung("so_lieu_tu_dong KHÔNG mở ra ngoài",
 	     "@frappe.whitelist()" not in m[max(0, j - 120):j])
+
+
+class _PhieuGia(dict):
+	"""Phiếu giả: đọc ghi thuộc tính như Document."""
+
+	__getattr__ = dict.get
+
+	def __setattr__(self, k, v):
+		self[k] = v
+
+
+@ca("KPI v1378: phiếu tự khai qua bước duyệt vẫn giữ nguyên số tiền đã khai")
+def _tu_khai_giu_tien():
+	# Mã cũ tính lại phiếu này theo bộ tiêu chí rỗng: hoa hồng thành 0 đ rồi
+	# đóng băng, người khai mất tiền mà không ai thấy câu báo nào.
+	d = _PhieuGia(bo="tu_khai", tu_khai=1, hoa_hong=5000000, hoa_hong_tho=5000000,
+		xep_loai="Tự khai", he_so=1, cac_dong=[], doanh_thu=0)
+	kpi.tinh_lai(d, CF)
+	la("hoa hồng phải trả", d.hoa_hong, 5000000)
+	la("hoa hồng trước trần", d.hoa_hong_tho, 5000000)
+	la("vẫn ghi là tự khai", d.xep_loai, "Tự khai")
+	la("không đòi chấm tiêu chí nào", d.con_thieu, 0)
+
+	# Phiếu máy dựng thì vẫn tính lại như cũ.
+	m = _PhieuGia(bo="sales", tu_khai=0, hoa_hong=5000000, cac_dong=[], doanh_thu=0)
+	kpi.tinh_lai(m, CF)
+	la("phiếu máy dựng không có doanh thu thì 0 đ", m.hoa_hong, 0)
+
+
+@ca("KPI v1378: kỳ nào duyệt xong tự cộng vào lương, kỳ cũ hơn để người xem lại")
+def _ky_vao_luong():
+	la("đầu năm: tháng 12 và tháng 1", [kpi.tu_vao_luong(k, "2027-01-02") for k in ("2027-01", "2026-12", "2026-11", "2025-12", "")],
+		[True, True, False, False, False])
+	la("giữa năm", [kpi.tu_vao_luong(k, "2026-10-31") for k in ("2026-10", "2026-09", "2026-08")], [True, True, False])
+
+
+@ca("KPI v1378: không sửa thẳng phiếu đã gửi duyệt qua Desk hay API")
+def _khong_sua_thang():
+	cu = {"trang_thai": kpi.TT_KE_TOAN, "hoa_hong": 1000000.0, "nguoi": "a@x", "ky": "2026-12", "dong_bang": 0}
+	la("lưu không đổi gì", kpi.ly_do_chan_sua(cu, dict(cu, hoa_hong="1000000", dong_bang=None)), "")
+	la("ghi chú thì được", kpi.ly_do_chan_sua(cu, dict(cu, ghi_chu_duyet="x")), "")
+	for o, v in (("trang_thai", kpi.TT_DUYET), ("trang_thai", kpi.TT_VAO_LUONG), ("thang_luong", "2026-12"), ("nhan_vien", "NV"),
+			("nguoi_giam_doc", "a@x"), ("dong_bang", 1), ("hoa_hong", 9), ("vgb_hh_gioi_thieu", 9), ("nguoi", "b@x"), ("ky", "2026-11"), ("den_ngay", "2026-11-30"), ("tu_ngay", "2026-11-01"), ("bo", "sales"), ("so_lieu", "{}x")):
+		dung("chặn đổi %s" % o, kpi.ly_do_chan_sua(cu, dict(cu, **{o: v})))
+	dai = dict(cu, nguoi="nhanvien-tai-khoan-dai-a@example.test", nguoi_ke_toan="nhanvien-tai-khoan-dai-a@example.test")
+	for o in ("nguoi", "nguoi_ke_toan"):
+		dung("chặn đổi %s dù 19 ký tự đầu giống nhau" % o, kpi.ly_do_chan_sua(dai, dict(dai, **{o: "nhanvien-tai-khoan-dai-b@example.test"})))
+	la("giờ lệch phần lẻ giây không tính là đổi", kpi.ly_do_chan_sua(dict(cu, luc_ke_toan="2027-01-01 08:00:00.123"),
+		dict(cu, luc_ke_toan="2027-01-01 08:00:00")), "")
+	la("bước quản lý còn sửa tiền được", kpi.ly_do_chan_sua(dict(cu, trang_thai=kpi.TT_QUAN_LY), dict(cu, trang_thai=kpi.TT_QUAN_LY, hoa_hong=5)), "")
+	may = dict(cu, trang_thai=kpi.TT_QUAN_LY, bo="hh_sales", so_lieu='{"may": {"thuong": 6}}')
+	dung("phiếu máy khoá bảng tính ngay từ bước đầu", kpi.ly_do_chan_sua(may, dict(may, so_lieu='{"may": {"thuong": 0}}')))
+	dung("phiếu máy không đổi loại được", kpi.ly_do_chan_sua(may, dict(may, bo="sales")))
+	la("phiếu mới ở bước đầu", kpi.ly_do_chan_sua(None, {"trang_thai": kpi.TT_QUAN_LY}), "")
+	dung("phiếu mới đã duyệt sẵn thì chặn", kpi.ly_do_chan_sua(None, {"trang_thai": kpi.TT_DUYET}))
+	dung("phiếu mới mang sẵn tháng lương thì chặn", kpi.ly_do_chan_sua(None, {"trang_thai": kpi.TT_QUAN_LY, "thang_luong": "2026-12"}))

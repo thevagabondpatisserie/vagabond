@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "creation": "2026-11-04 12:00:00.000000",
- "modified": "2027-01-01 17:00:00.000000",
+ "modified": "2027-01-02 14:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "autoname": "format:TQ-{YY}{MM}{DD}-{####}",
@@ -24,7 +24,7 @@
   "ten_gioi_thieu",
   "nhan_luc",
   "nhan_boi",
-  "bao_nhom_luc",
+  "nhac_lai_luc",
   "ly_do",
   "hoa_don",
   "muc_ky_thuat",
@@ -130,9 +130,9 @@
    "read_only": 1
   },
   {
-   "fieldname": "bao_nhom_luc",
+   "fieldname": "nhac_lai_luc",
    "fieldtype": "Datetime",
-   "label": "Báo nhóm Zalo lúc",
+   "label": "Nhắc lại điện thoại lúc",
    "read_only": 1,
    "no_copy": 1
   },

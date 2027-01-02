@@ -138,7 +138,25 @@ def du_kien_thua(con, nhip, ngay_con_ban):
 	return thua if thua >= THUA_IT_NHAT and thua >= THUA_PHAN * _i(con) else 0
 
 
-CAU_CHUA_SO = "Mùa này chưa ghi số bánh làm nên hệ thống chưa có số để so. Quản lý Sales nhận số đếm là xong"
+DAU_CHUA_SO = "Mùa này chưa ghi số bánh làm"
+CAU_CHUA_SO = DAU_CHUA_SO + " nên số đếm này là số bắt đầu"
+LECH_IT_NHAT = 10
+
+
+def nhac_hop_khong(n, dem, la_hop, dang_ban):
+	"""Câu nhắc thêm khi đếm một loại hộp bánh ra 0: vỏ hộp chưa xếp bánh cũng là hàng. Chỉ nhắc, người đếm vẫn lưu được.
+
+	dem: gồm cả số ở quầy, còn hàng ở quầy thì web chưa ngưng. dang_ban: hàm, chỉ hỏi khi cần."""
+	if n or not la_hop:
+		return ""
+	return "Đếm cả hộp chưa xếp bánh, kể cả hộp để trong kho." + (" Lưu 0 là web ngưng bán hộp này." if not dem and dang_ban() else "")
+
+
+def lech_han(dem, may):
+	"""Số đếm lệch hẳn số hệ thống: đáng hỏi lại người đếm một câu. Lệch từ 10 cái, và gấp 10 lần hay dưới một phần mười
+	(đếm 0 mà hệ thống còn 400, gõ dư một số 0). Cùng mốc 10 lần với phiếu kiểm kê. Chỉ hỏi, không chặn."""
+	dem, may = _i(dem), max(0, _i(may))
+	return abs(dem - may) >= LECH_IT_NHAT and (dem * 10 <= may or dem >= 10 * max(1, may))
 
 
 def co_nguon(d):
@@ -157,9 +175,7 @@ def cau_truoc_xin(tinh_hinh, cac_ma):
 	for d in tinh_hinh or []:
 		if d["ma"] not in can:
 			continue
-		if _i(d.get("cho_chot")):
-			ra.append("%s: số đếm đang lệch, chưa ai nhận số" % d["ten"])
-		elif d.get("chua_so"):
+		if d.get("chua_so"):
 			ra.append("%s: chưa đếm lần nào, chưa biết còn bao nhiêu" % d["ten"])
 		elif d.get("dem_cu"):
 			ra.append("%s: %s, máy đang ghi còn %d" % (d["ten"], d["dem_cu"], _i(d["con"])))
@@ -178,7 +194,7 @@ def nen_dang(d):
 		return "dem"
 	if con <= 0 or not _i(d.get("tren_web")):
 		return "ngung"
-	if _i(d.get("cho_chot")) or d.get("dem_cu"):
+	if d.get("dem_cu"):
 		return "dem"
 	if _i(d.get("thua")):
 		return "day"

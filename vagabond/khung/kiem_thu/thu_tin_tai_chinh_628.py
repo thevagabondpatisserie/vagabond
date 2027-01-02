@@ -353,7 +353,7 @@ def _chot_ca_that():
 	import vagabond
 	g = dict(frappe=NS(get_doc=lambda *a: doc, db=NS(commit=lambda: vet.append("commit")), session=NS(user="q@x"),
 			throw=_fr.throw),
-		_kiem_quyen=lambda: None, _ca_dang_mo=lambda q: "CA-1", doc_tien_mat_dem=lambda x: 2744000.0,
+		cua_tinh_tien=NS(kiem=lambda *a, **k: None, kiem_bill=lambda *a, **k: None, ma_quay=lambda q: q), _kiem_quyen=lambda: None, _ca_dang_mo=lambda q: "CA-1", doc_tien_mat_dem=lambda x: 2744000.0,
 		now_datetime=lambda: "2026-11-01 20:19:48", _doanh_thu_he_thong=lambda *a: ({"Tiền mặt": 1420000.0}, {"Tiền mặt": 3}),
 		_pt_cua_diem=lambda q: ["Tiền mặt"], loc_trong_ket=lambda p, n: (p, {}), _ngoai_ket=lambda: [],
 		ghep_chi_tien_mat=lambda *a: [{"phuong_thuc": "Tiền mặt", "so_bill": 3, "may": 1420000, "phai_co": 2420000,
@@ -592,6 +592,7 @@ def _ghi_so_gia(doc, gio_duyet):
 	sr.insert = lambda: None
 	sr.submit = lambda: None
 	vat = [um.patch.dict(sys.modules, {core.__name__: core}), um.patch.object(kk, "duoc_duyet", lambda: True),
+		um.patch.object(kk, "nowdate", lambda: "2026-11-03"),
 		um.patch.object(_fr, "get_doc", lambda *a, **k: doc), um.patch.object(_fr, "new_doc", lambda dt: sr, create=True),
 		um.patch.object(_fr, "parse_json", lambda x: x, create=True), um.patch.object(_fr, "message_log", [], create=True),
 		um.patch.object(_fr, "db", NS(savepoint=lambda *a: None, get_value=lambda *a, **k: "CTY", rollback=lambda **k: None))]
@@ -622,9 +623,9 @@ def _dem_hang_ngay_ghi_dung_moc():
 	ton = _so_kho([(ngay + " 08:00:00", "nhap", 10), (ngay + " 10:00:00", "xuat", 3),
 		("%s %s" % (sr.posting_date, sr.posting_time), "kiem", 10)])
 	la("tồn sau duyệt giữ khoản xuất 3 kg", ton, 7)
-	# Phiếu kiểm kê thường đã khoá mã từ lúc lập: giữ giờ màn Ghi sổ gửi lên như cũ.
+	# v1375: phiếu lập tay của ngày đã qua, chưa có giờ chốt: tồn cuối ngày kiểm, không theo giờ bấm Ghi sổ.
 	sr2 = _ghi_so_gia(phieu("PKK-T", "Kiểm kê cuối tháng"), "11:00")
-	la("phiếu thường giữ giờ màn gửi", (str(sr2.posting_date), sr2.posting_time), (ngay, "11:00"))
+	la("phiếu thường ghi cuối ngày kiểm", (str(sr2.posting_date), sr2.posting_time), (ngay, "23:59:59"))
 
 
 @ca("v628 Codex #527 vòng 5: bếp chốt phiếu đếm hằng ngày thì chụp lại tồn sổ và mốc; phiếu thường và lần quản lý chốt không chụp lại")

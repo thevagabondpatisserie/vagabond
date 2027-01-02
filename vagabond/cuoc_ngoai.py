@@ -163,7 +163,7 @@ def khop_diem(diem, don, chinh=None):
 	điểm đó là đơn đang mở, khỏi dò."""
 	ra, da = [], set()
 	for d in diem:
-		o = {"dia_chi": d["dia_chi"], "ten": d["ten"], "km": d["km"], "don": [], "gan": []}
+		o = {"dia_chi": d["dia_chi"], "ten": d["ten"], "sdt": d.get("sdt") or "", "km": d["km"], "don": [], "gan": []}
 		cham = sorted(((diem_giong(d, x), x["name"]) for x in don if x["name"] not in da), key=lambda c: (-c[0], c[1]))
 		if cham and cham[0][0] >= 3:
 			nhat = {x["name"]: x for x in don}[cham[0][1]]
@@ -177,8 +177,21 @@ def khop_diem(diem, don, chinh=None):
 			o["gan"] = [ten for s, ten in cham if s > 0][:3]
 		ra.append(o)
 	if len(ra) == 1 and chinh and not ra[0]["don"]:
-		ra[0].update(don=[chinh], gan=[], khac=1 if ra[0]["dia_chi"] else 0)
+		# hoi: không có gì giống đơn đang mở (tên, số nhà), lúc lưu màn hỏi lại. Giống một phần thì chỉ nhắc.
+		hop = any(diem_giong(diem[0], x) > 0 for x in don if x["name"] == chinh)
+		ra[0].update(don=[chinh], gan=[t for t in ra[0]["gan"] if t != chinh], khac=1 if ra[0]["dia_chi"] else 0, hoi=0 if hop or not ra[0]["dia_chi"] else 1)
 	return ra
+
+
+def lac_don(diem, chinh):
+	"""Chuyến này có phải của đơn đang mở không. THUẦN. diem: kết quả khop_diem.
+
+	Trả các đơn mà chuyến thật sự giao tới khi MỌI điểm đều đã ra đơn và không điểm nào là đơn đang mở: người bấm
+	dán nhầm link, hay chụp nhầm cuốc, của khách khác. Còn điểm chưa rõ là đơn nào thì chưa kết luận, trả rỗng."""
+	don = [d["don"] for d in diem]
+	if not don or not all(don) or any(chinh in d for d in don):
+		return []
+	return [n for d in don for n in d]
 
 
 def doc_tra_loi(v):
@@ -265,6 +278,7 @@ def doc_yeu_cau(du, chinh):
 		raise ValueError("Chưa nhận ra link chuyến xe. Vào app của hãng bấm Chia sẻ rồi dán lại, hoặc xoá trống ô này.")
 	return {"link": link, "kenh": du["kenh"], "ma": chuan_ma(du.get("ma")), "ma_giam": re.sub(r"\s+", " ", str(du.get("ma_giam") or "")).strip()[:60],
 		"tra": tien["tra"], "giam": tien["giam"], "don": don, "anh": anh[:ANH_TOI_DA], "diem_lay": str(du.get("diem_lay") or "")[:20],
+		"cuoc_moi": 1 if du.get("cuoc_moi") in (1, "1", True) else 0,
 		"dau": str(du.get("dau") or "")[:40], "dong_y": set(str(x) for x in du.get("dong_y") or []) if isinstance(du.get("dong_y"), list) else set()}
 
 
@@ -455,7 +469,7 @@ def _luot():
 def doc_link(chu=None, name=None):
 	"""Đọc câu chia sẻ chuyến xe Sales vừa dán. Không ghi gì vào đơn.
 
-	cuoc: mã cuốc, cước, các điểm giao đọc từ link (mới có GreenSM), None khi hãng chưa cho đọc: Sales chụp màn hình như cũ.
+	cuoc: mã cuốc, cước, các điểm giao đọc từ link (GreenSM, Be), None khi hãng chưa cho đọc: Sales chụp màn hình như cũ.
 	trung: đơn KHÁC cuốc đang gắn đúng link này (chép nhầm link chuyến trước), để màn nhắc trước khi khách thấy tài xế của người khác."""
 	from vagabond import link_chuyen, pickup
 
@@ -533,8 +547,9 @@ def dien_san(don, kq, diem):
 	ung = [dict(d, dia_chi=_noi_cua(d, diem)) for d in _don_trong_ngay(don.ngay_giao, [don.name])
 		if d.name == don.name or not (d.booking_id and not d.cuoc_ngoai)]
 	lay = next((p["ma"] for p in diem if giong_dia_chi(kq["diem_lay"], p["dia_chi"])), "")
+	khop = khop_diem(kq["diem"], ung, don.name)
 	return {"hang": kq["hang"], "ma": kq["ma"], "ma_giam": kq["ma_giam"], "giam": kq["giam"], "tra": kq["tra"], "da_huy": kq["da_huy"],
-		"diem_lay": lay, "diem": khop_diem(kq["diem"], ung, don.name)}
+		"diem_lay": lay, "diem": khop, "lac": lac_don(khop, don.name)}
 
 
 def _xoa_o(doc):
@@ -646,6 +661,16 @@ def luu(name, du=None, thay=None):
 	nay = [docs[t] for t in sorted(docs) if nhom and docs[t].get("cuoc_ngoai") == nhom] or [docs[name]]
 	if y["dau"] != dau_cuoc(nay):
 		can_hoi("doi", nay, cau_da_doi([d.as_dict() for d in nay], ten))
+	# Màn vừa nhận một cuốc KHÁC cho đơn này: đơn đi chung cuốc cũ vẫn đi cuốc cũ, không bị gỡ. Câu "chuyen" bên dưới tự hỏi.
+	if y["cuoc_moi"] and len(nay) > 1:
+		if y["ma"] and khoa_ma(docs[name].booking_id) == khoa_ma(y["ma"]):
+			# Hoá ra vẫn là cuốc đang ghi (mã viết khác dấu gạch, hay người bấm gõ lại mã cũ): giữ đủ đơn đi chung, không gỡ ai.
+			for d in nay:
+				if d.name not in ten:
+					y["don"].append({"name": d.name, "km": flt(d.cuoc_km)})
+					ten.append(d.name)
+		else:
+			nhom = ""
 	if y["ma"]:
 		# Đọc có khoá theo chỉ mục: hai người cùng ghi một mã cho hai đơn khác nhau thì chỉ một người ghi được trước.
 		trung = cung_ma(y["ma"], khoa=True)

@@ -683,7 +683,7 @@ def _bao_ke_toan(ten_phieu, d, tien, vai=VAI_FIN):
 	try:
 		from vagabond import giao_viec
 
-		nguoi = giao_viec._nguoi_theo_vai({vai} if isinstance(vai, str) else vai)
+		nguoi = giao_viec.bo_giam_doc(giao_viec._nguoi_theo_vai({vai} if isinstance(vai, str) else vai))
 		if not nguoi:
 			return
 		mo_ta = "%s: phiếu trả trước %s đ cho %s, đơn %s" % (

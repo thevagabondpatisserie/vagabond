@@ -1644,13 +1644,7 @@ async function dsTayThemMon() {
   dsTayDoc();
   if (!dsItemsCache) {
     busy(true);
-    try { dsItemsCache = await getList('Item', { filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm', 'Tài sản Cố định']] }, fields: ['name', 'item_name', 'image', 'standard_rate'], limit_page_length: 0, order_by: 'item_name' });
-      try {
-        var dsBC = await getList('Item Barcode', { parent: 'Item', fields: ['parent', 'barcode'], limit_page_length: 0 });
-        var dsBCM = {};
-        (dsBC || []).forEach(function (b) { dsBCM[b.parent] = (dsBCM[b.parent] ? dsBCM[b.parent] + ' ' : '') + b.barcode; });
-        dsItemsCache.forEach(function (x) { x.ma_vach = dsBCM[x.name] || ''; });
-      } catch (e2) { /* khong co quyen doc barcode thi thoi, van tim duoc theo ma */ } }
+    try { await posTaiMon(); }
     catch (e) { busy(false); return baoTin('Không tải được danh mục món'); }
     busy(false);
   }

@@ -252,7 +252,7 @@ class Kho:
 		self.khoa = {}
 		self.khoa_ten = {}
 		self.goi_khoa = []
-		self.xep = []  # v1364: việc báo quầy đã xếp
+		self.xep = []  # v1405: việc báo quầy đã xếp
 		self.cua = threading.local()
 		self.so = 0
 		self.mu = threading.Lock()
@@ -388,7 +388,7 @@ def _he(kho, bay=BAY, mo=True, gt=None):
 		sys.modules["vagabond.gioi_thieu"] = gt
 		_goi.gioi_thieu = gt
 	try:
-		with _co_bh(), patch.object(_fr, "get_all", side_effect=kho.get_all), \
+		with _co_bh(), patch.object(g.cua_tinh_tien, "_cau", return_value=""), patch.object(_fr, "get_all", side_effect=kho.get_all), \
 				patch.object(_fr, "get_doc", side_effect=lambda d, *a, **k: Doc(kho, d) if isinstance(d, dict) else None), \
 				patch.object(g, "_bi_mat", return_value=KHOA), patch.object(g, "now_datetime", side_effect=lambda: bay[0] if isinstance(bay, list) else bay), \
 				patch.object(diem_ban, "cfg_o", return_value=""), \
@@ -454,7 +454,7 @@ def _goi():
 		la("token khách băm", d["token_bam"], g.bam(r["token"]))
 		r2 = _gui(ten="Lan")
 		la("bấm hai lần cùng nonce: cùng đơn, không thêm bản ghi", (r2["ma"], r2.get("lap_lai"), len(kho.dong)), (r["ma"], 1, 1))
-		la("v1364: xếp báo đúng một lần, chưa nhắn nhóm Zalo", (kho.xep, tin), ([("mon", r["ma"])], []))
+		la("v1405: xếp báo đúng một lần, chưa nhắn nhóm Zalo", (kho.xep, tin), ([("mon", r["ma"])], []))
 		_gui(nonce="B" * 32)
 		_gui(nonce="C" * 32)
 		r = _gui(nonce="D" * 32)
@@ -1093,7 +1093,7 @@ def _goi_nhan_vien():
 		la("ghi một lời", (r["ok"], len(kho.tg), r["luc"]), (1, 1, "10:00"))
 		d = kho.tg[r["ma"]]
 		la("bản ghi", (d["diem"], d["ban"], d["ly_do"], d["trang_thai"], len(d["chi_tiet"])), ("TCV", "5", "Xin tính tiền", "Chờ xử lý", 120))
-		la("v1364: xếp báo đúng một lần, chưa nhắn nhóm Zalo", (kho.xep, tin), ([("giup", r["ma"])], []))
+		la("v1405: xếp báo đúng một lần, chưa nhắn nhóm Zalo", (kho.xep, tin), ([("giup", r["ma"])], []))
 		dung("còn chờ", g.con_tro_giup(r["ma"]))
 		r2 = _chuong()
 		la("cùng nonce: cùng lời, không thêm", (r2["ma"], r2.get("lap_lai"), len(kho.tg)), (r["ma"], 1, 1))

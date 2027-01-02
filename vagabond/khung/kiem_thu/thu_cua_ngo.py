@@ -356,8 +356,8 @@ CUA_NGO = {
 	# do tinh ra tien hoa hong; mo ra ngoai la cho trinh duyet tu quyet so
 	# tien. Man hinh chi duoc XEM so may chu da tinh, khong duoc tu tinh.
 	"kpi.py": [
-		"cai_dat", "cham", "chi_tiet", "cua_toi", "danh_sach", "day_chi",
-		"dung_phieu", "duyet", "luu_cai_dat", "nguoi_dung", "tra_lai",
+		"bo_app", "cai_dat", "cham", "chi_tiet", "cua_toi", "cong_luong", "danh_sach",
+		"dung_phieu", "duyet", "luu_cai_dat", "luu_may", "nguoi_dung", "thu_may", "tra_lai",
 		# Them 02/09/2026: nhan vien tu lap phieu duyet KPI va hoa hong cho
 		# nhung ky may chua co so lieu.
 		"tu_khai",
@@ -406,7 +406,7 @@ CUA_NGO = {
 	# v1200 Kiểm bánh cuối ngày: đọc danh sách đếm (không kèm số máy của món chưa đếm), ghi số đếm,
 	# ghi lý do lệch, trả lời đợt Nhận bánh cùng chuyến hay không, xem chỗ lệch, đọc ảnh phiếu.
 	"dem_khay_banh.py": ["doc"],
-	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "chot_mua", "bo_giu", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
+	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "bo_giu", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
 	# v1249 máy đọc giấy bếp: đọc ảnh (không ghi), ghi món người xem đã tích.
 	"giay_bep_so_banh.py": ["doc", "ghi"],
 	# v1262 Bảng thông báo: đọc tờ của người xem, ghim và gỡ trong phạm vi mình; giấy bếp phải nộp; thưởng chỉ giám đốc, chỉ ra phiếu nháp.
@@ -439,6 +439,8 @@ CUA_NGO = {
 	# đòi link bàn ký). tu_chot_ck không mở cửa nào: chỉ webhook SePay và ck_ban gọi.
 	"ck_ban.py": ["thong_tin", "trang_thai"],
 	# v644: bánh trên web (nút Đưa lên web ở app, thẻ Bánh của trình biên tập).
+	# Quảng cáo cho màn hình khách ở quầy (_kiem_quyen_ban), chỉ đọc.
+	"man_khach.py": ["quang_cao"],
 	"banh_web.py": ["dua_len_web", "ds_bien_tap", "them_anh", "luu"],
 	# v640: Biên tập menu theo điểm bán (chỉ quản lý cửa hàng).
 	"bien_tap_menu.py": ["mo", "luu_nhap", "xuat_ban", "bo_nhap", "khoi_phuc"],
@@ -552,6 +554,8 @@ CUA_NGO = {
 	"gui_thu.py": ["cuu_su_co_1608", "gui_bo_thu_mau", "suc_khoe", "va_hang_doi_ket"],
 	# Luong dong tien, them 21/08/2026: ca lam viec tai quay va phieu nop
 	# quy. Cac ham _doanh_thu_he_thong, _ca_dang_mo la noi bo, khong mo.
+	# v1372: màn Tính tiền hỏi còn được đứng quầy không (chỉ thu ngân, quản lý; đã Ra ca thì đăng xuất).
+	"cua_tinh_tien.py": ["hoi"],
 	"ca_quay.py": ["chi_tiet", "chot_ca", "danh_sach", "mo_ca", "tinh_trang"],
 	# `huy` va `sua` them 04/09/2026: cua sua/huy cua cap giam doc. Ca hai
 	# deu chan vai o may chu qua `giam_doc_sua_huy.chan`, khong tin nut an.

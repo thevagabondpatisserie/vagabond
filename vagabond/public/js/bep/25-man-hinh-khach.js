@@ -44,6 +44,8 @@ var cfdTab = '';         /* ma rieng cua tab tinh tien nay */
 var cfdHen = null;       /* id nhip tim */
 var cfdGoiCuoi = null;   /* goi tin gui gan nhat, de tra loi khi co ai xin */
 var cfdSongLuc = 0;      /* luc cuoi cung man hinh khach bao no con song */
+var CFD_QC_NHIP = 600000; /* hỏi máy chủ danh sách quảng cáo mười phút một lần */
+var cfdQcGoi = null, cfdQcLuc = 0;
 
 function cfdCo() {
   try { return typeof BroadcastChannel === 'function'; } catch (e) { return false; }
@@ -69,7 +71,7 @@ function cfdKenh() {
     var m = e && e.data;
     if (!m || m.gt !== CFD_GT) return;
     /* Man hinh khach vua mo, chua co gi de ve: gui lai ngay goi cuoi cung. */
-    if (m.loai === 'xin') { if (cfdGoiCuoi) cfdPhat(cfdGoiCuoi); return; }
+    if (m.loai === 'xin') { if (cfdQcGoi) cfdPhat(cfdQcGoi); if (cfdGoiCuoi) cfdPhat(cfdGoiCuoi); return; }
     /* No bao con song: khoi tren man tinh tien doi chu ngay. */
     if (m.loai === 'song') { cfdSongLuc = Date.now(); cfdVeChip(); return; }
   };
@@ -180,7 +182,14 @@ function cfdNhipBat() {
   cfdHen = setInterval(function () {
     /* Roi man tinh tien thi thoi phat, khoi ban tin vo ich. Man hinh khach
        het chin muoi giay khong nghe gi se tu ve man chao. */
-    if (!document.getElementById('posNd')) return cfdNhipTat();
+    if (!document.getElementById('posNd') && !document.getElementById('cfdBill')) {
+      cfdNhipTat();
+      /* Rời màn bill mà chưa thu (quay ra danh sách): trả màn khách về quảng cáo
+         ngay, không để tiền của bàn này nằm lại chín mươi giây. */
+      if (cfdLaBill && cfdGoiCuoi && cfdGoiCuoi.man === 'don') cfdXoaBill();
+      return;
+    }
+    cfdQuangCao();
     if (!cfdGoiCuoi) return;
     cfdGoiCuoi.luc = Date.now();
     cfdPhat(cfdGoiCuoi);
@@ -191,6 +200,8 @@ function cfdNhipBat() {
    moi lan them mon, doi phuong thuc, hay SePay bao tien ve deu tu day. */
 function cfdDay(don, quay, phaiThu, nguon, laApp, giamVi) {
   if (!cfdCo()) return;
+  cfdLaBill = false;
+  cfdQuangCao();
   var qr = null;
   if (!laApp && don && posLaCk(don.pt) && phaiThu > 0) {
     /* Truyen ma diem vao ca ba cho. De rong la ba ham roi ve tai khoan
@@ -213,6 +224,82 @@ function cfdDay(don, quay, phaiThu, nguon, laApp, giamVi) {
   cfdNhipBat();
 }
 
+/* ------------------------------------------ bill đã lưu, mở ra để thu
+
+   Thu ngân Trần Cao Vân báo 01/01/2027: "khách order tại bàn, lúc ra về đến
+   quầy thanh toán, màn hình phụ không hiện bill cũng không hiện mã qr". Bill
+   của bàn nằm ở màn Hoá đơn (scrPosBill), mà trước nay chỉ giỏ hàng ở màn Tính
+   tiền được đẩy sang đây.
+
+   Chỉ bill ĐANG CHỜ THU mới lên màn khách. Mở xem bill cũ thì không: khách
+   đang đứng ở quầy không được thấy đơn của người khác. */
+var cfdLaBill = false;
+function cfdBillCho(d) {
+  return !!d && Number(d.docstatus) === 0 && !d.vgb_huy && (!!Number(d.vgb_tam_tinh) || !d.vgb_pt_thanh_toan);
+}
+/* Món của bill đổi sang dạng giỏ hàng. Combo giữ tiền thật của dòng. THUẦN. */
+function cfdMonBill(mon, anhTheoMa) {
+  return (mon || []).map(function (m) {
+    var sl = Number(m.qty) || 0;
+    return { ten: m.ten, qty: sl, anh: (anhTheoMa || {})[m.item_code] || m.anh || '',
+      rate: m.combo_tien != null && sl ? Number(m.combo_tien) / sl : m.rate };
+  });
+}
+function cfdAnhMon(items) {
+  var ra = {};
+  (typeof dsItemsCache !== 'undefined' && dsItemsCache || []).forEach(function (x) { if (x.image) ra[x.name] = x.image; });
+  (items || []).forEach(function (x) { if (x.image) ra[x.item_code] = x.image; });
+  return ra;
+}
+function cfdDayBill(b) {
+  if (!cfdCo()) return;
+  cfdDay({ bill: b.ma, pt: b.pt, mon: cfdMonBill(b.mon, b.anh) }, b.quay, b.phaiThu, b.nguon, b.khongQr, b.giamVi);
+  cfdLaBill = true;
+}
+function cfdXoaBill() {
+  cfdLaBill = false;
+  cfdGoiCuoi = cfdDungGoi({ mon: [] }, null, 0, null, cfdMaTab(), Date.now(), '');
+  cfdPhat(cfdGoiCuoi);
+}
+
+/* ------------------------------------------------------ quảng cáo
+
+   Trang khách không gọi API nào, nên tab này hỏi máy chủ hộ (man_khach.quang_cao)
+   rồi phát sang. Hỏng thì im: màn khách vẫn chạy danh sách nó đã nhớ. */
+function cfdQuangCao() {
+  if (!cfdCo() || Date.now() - cfdQcLuc < CFD_QC_NHIP) return;
+  cfdQcLuc = Date.now();
+  api('vagabond.man_khach.quang_cao', {}).then(function (r) {
+    if (!r || !Array.isArray(r.ds)) return;
+    cfdQcGoi = { gt: CFD_GT, loai: 'quang_cao', luc: Date.now(), ds: r.ds };
+    cfdPhat(cfdQcGoi);
+  }).catch(function () { cfdQcLuc = Date.now() - CFD_QC_NHIP + 60000; });
+}
+
+/* ------------------------------------------------ tự mở lại mỗi sáng
+
+   Thu ngân hay quên bấm Mở đầu ca. Máy nào đã bấm Mở một lần, Chrome đã cho
+   phép đặt cửa sổ và đang cắm màn phụ thì cú chạm đầu tiên trên màn Tính tiền
+   mở lại giúp. Mỗi lần nạp app chỉ thử một lần: ai cố ý đóng thì thôi. */
+var CFD_NHO_MO = 'vgbCfdDaMo', cfdTuMoXong = false;
+function cfdNhoMo() { try { return localStorage.getItem(CFD_NHO_MO) === '1'; } catch (e) { return false; } }
+function cfdCoManPhu() { try { return !!(window.screen && window.screen.isExtended === true); } catch (e) { return false; } }
+function cfdSong() { return !!cfdSongLuc && (Date.now() - cfdSongLuc) < CFD_SONG_HAN; }
+function cfdTuMo() {
+  if (cfdTuMoXong || !cfdNhoMo() || !cfdCoManPhu() || typeof window.getScreenDetails !== 'function') return;
+  cfdTuMoXong = true;
+  var moKhiCham = function () {
+    document.removeEventListener('click', moKhiCham, true);
+    if (!cfdSong()) cfdMo(1);
+  };
+  try {
+    navigator.permissions.query({ name: 'window-management' }).then(function (q) {
+      /* Chờ trang khách đang mở sẵn kịp trả lời rồi mới nghe cú chạm. */
+      if (q && q.state === 'granted') setTimeout(function () { document.addEventListener('click', moKhiCham, true); }, 1500);
+    }).catch(function () { });
+  } catch (e) { }
+}
+
 function cfdCamOn(thu, diem) {
   if (!cfdCo()) return;
   cfdGoiCuoi = cfdGoiCamOn(posQuay, thu, cfdMaTab(), Date.now(), diem);
@@ -231,7 +318,7 @@ function cfdKhoi() {
     '<div style="display:flex;align-items:center;gap:10px">' +
     '<span style="font-size:20px">🖥</span>' +
     '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:14px">Màn hình khách</div>' +
-    '<div id="cfdChip" style="font-size:12.5px;color:#98a2b3">Chưa mở màn hình khách.</div></div>' +
+    '<div id="cfdChip" style="font-size:13px;color:#667085">Chưa mở màn hình khách.</div></div>' +
     /* flex:none BAT BUOC, xem chu thich cung kieu o khoi Ca lam viec. */
     '<button class="btn gh" id="cfdMoNut" style="margin:0;padding:8px 14px;flex:none;width:auto">Mở</button>' +
     '</div></div>';
@@ -240,7 +327,10 @@ function cfdKhoi() {
 function cfdVeChip() {
   var o = document.getElementById('cfdChip');
   if (!o) return;
-  var song = cfdSongLuc && (Date.now() - cfdSongLuc) < CFD_SONG_HAN;
+  var song = cfdSong();
+  /* Ở màn bill khối này chỉ là lời nhắc: màn khách đang bật rồi thì cất đi. */
+  var hop = document.getElementById('cfdOBill');
+  if (hop) hop.style.display = song ? 'none' : '';
   /* Chua mo thi noi luon PHAI LAM GI. Man hinh phu o quay Tran Cao Van
      dang duoc dat che do Duplicate nen no chi soi lai man cua thu ngan;
      ba cau nay la ba viec can lam de no thanh man hinh rieng. */
@@ -248,7 +338,7 @@ function cfdVeChip() {
     ? 'Đang bật, khách nhìn thấy giỏ hàng và mã QR.'
     : 'Chưa mở. Bấm Mở, máy tự đặt sang màn hình phụ; chạm vào màn đó một lần để phóng to. '
     + 'Windows phải để màn hình phụ ở chế độ Extend (Win+P), không phải Duplicate.';
-  o.style.color = song ? '#0f766e' : '#98a2b3';
+  o.style.color = song ? '#0f766e' : '#667085';
 }
 
 /* ---------------------------------------------- mo dung man hinh phu
@@ -296,7 +386,8 @@ function cfdDacTinhCuaSo(man) {
     ',height=' + Math.round(Number(man.availHeight) || 720);
 }
 
-async function cfdMo() {
+/* tuDong: máy tự mở lại đầu ca, không mở được thì im chứ không hiện lời nhắc. */
+async function cfdMo(tuDong) {
   var w = null;
   /* screen.isExtended khong can xin quyen: false chac chan la may chi co
      mot man hinh (hoac Duplicate). Noi ngay, dung mo. */
@@ -312,6 +403,7 @@ async function cfdMo() {
          Cho phep mot lan la nho. Tu choi thi roi xuong duong cu ben duoi. */
       var sd = await window.getScreenDetails();
       var phu = cfdChonManPhu(sd && sd.screens);
+      if (!phu && tuDong) return;
       if (!phu) {
         toast('Máy chỉ thấy MỘT màn hình. Windows đang để Duplicate: bấm Win+P chọn Extend, rồi bấm Mở lại.', 9000);
         return;
@@ -319,6 +411,7 @@ async function cfdMo() {
       w = window.open(CFD_TRANG + '?phu=1', 'vgbManKhach', cfdDacTinhCuaSo(phu));
     } catch (e1) { w = null; }
   }
+  if (!w && tuDong) return;
   if (!w) {
     /* Duong cu: trinh duyet cu, hoac bi tu choi quyen. */
     try { w = window.open(CFD_TRANG, 'vgbManKhach'); } catch (e2) { w = null; }
@@ -328,6 +421,7 @@ async function cfdMo() {
     toast('Trình duyệt chặn mở cửa sổ. Mở tay địa chỉ ' + CFD_TRANG + ' rồi kéo sang màn hình phụ.', 6000);
     return;
   }
+  try { localStorage.setItem(CFD_NHO_MO, '1'); } catch (e4) { }
   /* Tra tieu diem ve man thu ngan: cua so vua mo cuop tieu diem, va cai
      cham dau tien cua thu ngan sau do chi de lay lai tieu diem chu khong
      bam duoc nut nao. */
@@ -338,6 +432,7 @@ function cfdGan() {
   if (!cfdCo()) return;
   cfdKenh();
   cfdVeChip();
+  cfdTuMo();
   var n = document.getElementById('cfdMoNut');
   if (n) n.onclick = function () { cfdMo(); };
 }

@@ -754,7 +754,7 @@ ca('v648 Desk: hộp nhóm có ô Tìm tin, gõ không dấu lọc đúng tin, �
     var c = V.chuTimTin({ ma: m, ten: V.ZALO_TIN_GOP[m][1], giai_thich: V.ZALO_TIN_GOP[m][2] }, V.ZALO_TIN_GOP[m][0]);
     return c.indexOf('lech') >= 0 && c.indexOf('tien') >= 0;
   });
-  dung('gõ "lech tien" tìm ra tin tiền đối tác lệch', mong.indexOf('c3_kt') >= 0);
+  dung('gõ "lech tien" tìm ra việc kế toán buổi sáng (gộp lệch tiền đối tác)', mong.indexOf('v15_kt') >= 0);
   la('chỉ hiện đúng các tin có đủ hai chữ, gõ không dấu', hien(), mong);
   var bpCo = V.ZALO_BO_PHAN.filter(function (bp) { return mong.some(function (m) { return V.ZALO_TIN_GOP[m][0] === bp; }); });
   la('mục không còn tin nào thì ẩn cả mục', d.muc.filter(function (mu) { return V.ZALO_BO_PHAN.indexOf(mu.ten) >= 0 && !mu.an; }).map(function (mu) { return mu.ten; }), bpCo);

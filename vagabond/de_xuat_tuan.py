@@ -170,38 +170,67 @@ def _bai_gan(bay_gio, chi=None):
 	return [{"chu": "%s\n%s" % (d.tieu_de or "", d.y_chinh or ""), "luc": min(str(d.luc), str(bay_gio)), "don": d.don or 0, "y": d.y_tuong or ""} for d in ds if bd.hieu_chu_de(d.chu_de) == bd.HIEU_VGB]
 
 
+def _khach_hoi(tuan, bay_gio, bai, da_y, vang, bai_khac):
+	"""v1367: ý từ câu khách hỏi trong chat. Hỏng thì None: đề xuất bánh mùa vẫn ra, phần này sáng hôm sau tính lại."""
+	from vagabond import khach_hoi
+
+	try:
+		return khach_hoi.tinh(tuan, bay_gio, bai, da_y, vang, bai_khac)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "de_xuat_tuan: câu khách hỏi")
+		return None
+
+
+def _da_hen(ds):
+	"""THUẦN: đề xuất đã có giờ, cùng khuôn với bài đã lên lịch, để lượt xếp sau tránh ra."""
+	return [{"name": y["k"], "tieu_de": y["ten"], "luc": datetime.strptime(y["hen"], "%Y-%m-%d %H:%M"), "kenh": y["kenh"]} for y in ds or [] if y.get("hen")]
+
+
 def chay():
 	"""Lịch mỗi sáng: tuần này chưa có đề xuất thì lập (sáng thứ Hai, hay hôm sau nếu thứ Hai lỡ), rồi báo một chuông."""
 	from vagabond import bai_dang as bd, thong_bao
 
 	bay_gio = frappe.utils.now_datetime()
-	tuan = thu_hai(bay_gio)
-	if doc().get("tuan") == tuan:
+	tuan, cu = thu_hai(bay_gio), doc()
+	moi = cu.get("tuan") != tuan
+	if not moi and cu.get("hoi") is not None:
 		return {"bo": 1}
-	mon, den = _mon_mua()
-	d = lap(tuan, mon, _bai_gan(bay_gio), bd.gio_vang(), bd._bai_khac("", bay_gio, bay_gio + timedelta(days=21)), SO.dong_da_do(), bay_gio, den)
+	bai, vang, khac = _bai_gan(bay_gio), bd.gio_vang(), bd._bai_khac("", bay_gio, bay_gio + timedelta(days=21))
+	if moi:
+		mon, den = _mon_mua()
+		d = lap(tuan, mon, bai, vang, khac, SO.dong_da_do(), bay_gio, den)
+	else:
+		d = cu  # tuần này đã lập trước khi có phần khách hỏi, hoặc phần đó lần trước hỏng: chỉ tính thêm phần đó
+	d["hoi"] = _khach_hoi(tuan, bay_gio, bai, d["y"], vang, khac + _da_hen(d["y"]))
 	frappe.db.set_single_value(CAI_DAT, O_TUAN, json.dumps(d, ensure_ascii=False), update_modified=False)
 	frappe.db.commit()
-	if d["y"]:
-		thong_bao.bao_cho_vai(("Marketing",), "Tuần này nên đăng", "%s bài: %s" % (len(d["y"]), ", ".join(ten_ngan(y["ten"]) for y in d["y"])),
-			"/bep/ke-hoach-marketing", "mkt-tuan-" + tuan)
-	return {"y": len(d["y"])}
+	hoi = d["hoi"] or []
+	ten = ([ten_ngan(y["ten"]) for y in d["y"]] if moi else []) + [y["mon"] or y["ten"] for y in hoi]
+	if ten:
+		thong_bao.bao_cho_vai(("Marketing",), "Tuần này nên đăng", "%s bài: %s" % (len(ten), ", ".join(ten)),
+			"/bep/ke-hoach-marketing", "mkt-tuan-" + tuan + ("" if moi else "-hoi"))
+	return {"y": len(d["y"]), "hoi": len(hoi)}
 
 
 def cho_man():
 	"""Phần đầu mục Ý tưởng. Đề xuất tuần cũ thì không hiện, món đã có người viết bài trong tuần thì rút xuống."""
 	d, bay_gio = doc(), frappe.utils.now_datetime()
 	if d.get("tuan") != thu_hai(bay_gio):
-		return {"ket_luan": "", "y": []}
-	bai = _bai_gan(bay_gio) if d.get("y") else []
-	return {"ket_luan": d.get("ket_luan") or "", "y": [{o: y.get(o) for o in ("k", "ten", "anh", "mo", "hen", "kenh")} for y in d.get("y") or [] if not vua_co_bai(y, bai, bay_gio)]}
+		return {"ket_luan": "", "y": [], "hoi": []}
+	from vagabond import khach_hoi
+
+	bai = _bai_gan(bay_gio) if d.get("y") or d.get("hoi") else []
+	hoi = khach_hoi.con_ban(d.get("hoi") or [])
+	return {"ket_luan": d.get("ket_luan") or "", "y": [{o: y.get(o) for o in ("k", "ten", "anh", "mo", "hen", "kenh")} for y in d.get("y") or [] if not vua_co_bai(y, bai, bay_gio)],
+		"hoi": [{o: y.get(o) for o in ("k", "loai", "ten", "anh", "mo", "cach", "hen")} for y in hoi if khach_hoi.con_hien(y, bai, bay_gio)]}
 
 
 def viet(k):
 	"""Bài nháp của một đề xuất: cả phòng Marketing chung một bài, bấm lại thì mở đúng bài đó. None: không phải đề xuất tuần."""
 	from vagabond import bai_dang as bd
 
-	y = next((x for x in doc().get("y") or [] if x.get("k") == k), None)
+	d = doc()
+	y = next((x for x in (d.get("y") or []) + (d.get("hoi") or []) if x.get("k") == k), None)
 	if not y:
 		return None
 	if not frappe.db.sql("select get_lock(%s, 10)", "vgb_" + k)[0][0]:

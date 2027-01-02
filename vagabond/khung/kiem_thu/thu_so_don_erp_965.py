@@ -135,7 +135,7 @@ def _erp_o_man():
 def _man_don():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "don_erp_965.js")], capture_output=True, timeout=60)
 	kq = json.loads((r.stdout.decode().strip().splitlines() or ["{}"])[-1])
-	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (15, [], 0))
+	la("bộ hành vi", (kq.get("so"), kq.get("loi"), r.returncode), (17, [], 0))
 
 
 @ca("v975 thẻ Tạo đơn: ngày giờ đã qua thì chặn; nhắc đơn trùng, giao gấp dưới 3 giờ, thiếu bánh hôm nay; đơn ngày khác không nhắc gấp hay thiếu bánh")
@@ -222,7 +222,7 @@ def _cua():
 		m = _Mang()
 		with um.patch.object(C, "bat", lambda: bat), um.patch.object(C, "co_don", lambda: co), um.patch.object(C, "doc_pancake", lambda: doc_cu), \
 				um.patch.object(C, "tim", lambda p: [{"id": E}]), um.patch.object(C, "tao", lambda b: {"id": E}), \
-				um.patch.object(C, "sua", lambda a, b: {"id": a}), um.patch.object(C, "doc", lambda a: {"id": a} if a == E else None):
+				um.patch.object(C, "sua", lambda a, b, **k: {"id": a}), um.patch.object(C, "doc", lambda a: {"id": a} if a == E else None):
 			q = C.qua(m)
 			if q is m:
 				return "nguyên"
