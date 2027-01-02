@@ -76,21 +76,28 @@ def sales_bot_tien(cu, moi):
 	return moi.get("status") not in S.DA_HUY and (chua_diem(moi) < chua_diem(cu) or tien_banh(moi) < tien_banh(cu))
 
 
-def lay_lai(cu, moi, so_du, quay, c):
+def don_chua_diem(o):
+	"""Bản chép của đơn khi chưa trừ điểm, để hỏi số khách còn phải trả ở một nơi (the_so_don.con_phai_tra)."""
+	tong = chua_diem(o)
+	return dict(o, total_price_after_sub_discount=tong, con_thu=max(0, tong - int(S.so(o.get("prepaid")))))
+
+
+def lay_lai(cu, moi, so_du, con, c):
 	"""(điểm, tiền) đơn được giữ khi Sales sửa đơn tăng tiền trở lại. Khách đã đồng ý dùng số điểm đó cho chính đơn này trên
 	link; máy trả lại chỉ vì Sales sửa nhầm (anh Việt 02/01/2027: đơn đã trả đủ bỗng báo thiếu đúng số điểm). Không quá số đã
-	trả, số dư hiện có, mức tối đa và số khách còn thiếu. quay: tiền quầy đã thu hộ."""
+	trả, số dư hiện có, mức tối đa và số khách còn thiếu. con: số khách còn phải trả khi chưa trừ điểm, đã trừ khoản quầy thu hộ."""
 	diem, tien = dang_dung(moi)
 	nho = min(cho_lai(moi)[0], int(S.so(so_du)))
 	if nho <= 0 or moi.get("status") in S.DA_HUY or moi.get("hang_tang") or chua_diem(moi) <= chua_diem(cu):
 		return diem, tien
-	d2, t2 = duoc_dung(moi, diem + nho, chua_diem(moi) - int(S.so(moi.get("prepaid"))) - int(S.so(quay)), c)
+	d2, t2 = duoc_dung(moi, diem + nho, con, c)
 	return (d2, t2) if d2 > diem and t2 > tien else (diem, tien)
 
 
-def ban_sua(cu, tong):
-	"""Đơn nếu lưu bản đang sửa trên thẻ. tong: hop_thu_thuan.tinh_tong của bản đó, chưa trừ điểm."""
-	return dict(cu, items=[], total_price=tong["tien_mon"], total_discount=tong["giam"], shipping_fee=tong["phi_khach"])
+def ban_sua(cu, tong, sdt=None):
+	"""Đơn nếu lưu bản đang sửa trên thẻ. tong: hop_thu_thuan.tinh_tong của bản đó, chưa trừ điểm. sdt: số người đặt trên thẻ."""
+	so = cu.get("bill_phone_number") if sdt is None else "".join(x for x in str(sdt) if x.isdigit())
+	return dict(cu, bill_phone_number=so, items=[], total_price=tong["tien_mon"], total_discount=tong["giam"], shipping_fee=tong["phi_khach"])
 
 
 def sau_sua(cu, tong, c):

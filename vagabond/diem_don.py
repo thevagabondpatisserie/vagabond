@@ -46,7 +46,7 @@ def _hoa_don_ghi_so(ma):
 def con_sau_sua(ma, cu, o, khoa=False):
 	"""(điểm, tiền, hồ sơ khách) đơn giữ sau khi đổi từ cu sang o: MỘT nơi cho xem trước và lúc lưu. khoa: đang lưu, khoá hồ sơ
 	khách rồi mới đọc số dư."""
-	from vagabond import diem_otp, diem_web, thu_ho_quay
+	from vagabond import diem_otp, diem_web, the_so_don
 
 	diem, tien = T.dang_dung(o)
 	khach = o.get("diem_khach") or ""
@@ -65,8 +65,8 @@ def con_sau_sua(ma, cu, o, khoa=False):
 	if khoa:
 		frappe.db.sql("select name from `tabCustomer` where name=%s for update", (khach_nho,))
 	so_du = diem_web._so_du_khoa(khach_nho) if khoa else diem_otp._so_du(khach_nho)
-	quay = (thu_ho_quay.da_thu_theo_don([ma]).get(ma) or {}).get("so")
-	return T.lay_lai(cu, o, so_du, quay, _cd()) + (khach_nho,)
+	con = the_so_don.con_phai_tra(ma, dict(T.don_chua_diem(o), id=ma, so_don_erp=1))
+	return T.lay_lai(cu, o, so_du, con, _cd()) + (khach_nho,)
 
 
 def can_lai(ma, cu, o):
@@ -149,7 +149,7 @@ def tong_sua(ma, p):
 	cu = json.loads(frappe.db.get_value(cua_don.DT, ma, "du_lieu") or "{}") if ma and cua_don.la_ma(ma) else {}
 	if not cu.get("diem_tru") and not cu.get("diem_cho_lai"):
 		return tong
-	tien = con_sau_sua(ma, cu, T.ban_sua(cu, tong))[1]
+	tien = con_sau_sua(ma, cu, T.ban_sua(cu, tong, p.get("sdt")))[1]
 	return t.tong_don(p, tien)
 
 
