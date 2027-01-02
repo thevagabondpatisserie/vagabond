@@ -128,10 +128,11 @@ def _muon():
 		fa, fb, fc = _nhan(a, "Mình vừa điền form, số %s" % a), _nhan(b, "Bánh còn không"), _nhan(c, "Số %s" % c)
 		moc = frappe.db.get_value(H.DT_HT, fa, ["khach_nhan_cuoi", "cho_tra_loi", "so_chua_doc"])
 		la("hai dòng chuyển, chạy lại không chuyển nữa", (_don(ten), _don(ten)), (2, 0))
+		# Đọc trước khi mở chat: mở là đánh dấu đã đọc.
+		la("không dời giờ nhắn, không thêm việc ở chat", frappe.db.get_value(H.DT_HT, fa, ["khach_nhan_cuoi", "cho_tra_loi", "so_chua_doc"]), moc)
 		la("đúng dòng rời", [_cua(s)[0].cho_tra_loi for s in (a, b, c)], [0, 1, 0])
 		la("đọc nguyên phiếu trong chat, một lần", (_phieu(fa), _phieu(fb), len(_phieu(fc))), ([x["chu"]], [], 1))
-		la("không dời giờ nhắn, không thêm việc ở chat", frappe.db.get_value(H.DT_HT, fa, ["khach_nhan_cuoi", "cho_tra_loi", "so_chua_doc"]), moc)
-		dung("dòng form ghi khách ở đâu", any("Khách đã nhắn qua Facebook" in (t["noi_dung"] or "") for t in H.mo(ten[0])["tin"]))
+		dung("dòng form ghi khách ở đâu", any("Khách đã nhắn qua Facebook" in (t["noi_dung"] or "") for t in H.mo(ten[0])["ghi_chu"]))
 		la("lượt quét sau đọc lại form cũ", F.ghi(x), "")
 		la("điền thêm form khác lúc đang chat", (F.ghi(_x(a, 4)), len(_phieu(fa)), _cua(a)[0].cho_tra_loi, _don(ten)), ("chat_cu", 2, 0, 0))
 
@@ -151,3 +152,21 @@ def _hai_nguoi():
 		_ht("facebook", b, 30, khach=k)
 		_ht("instagram", b, 3000, khach=k)
 		la("chung hồ sơ thì nối", (F.ghi(_x(b, 20)), _cua(b)), ("chat_cu", []))
+
+
+@ca("1406 Sales đã bấm Không phải hay Bỏ nối ở một chat: phiếu form không vào chat đó, khách đứng riêng chờ gọi")
+def _bo_noi():
+	from vagabond import gop_kenh
+
+	a, b, c = _so(), _so(), _so()
+	with _rieng():
+		for so, bam in ((a, gop_kenh.khong_gop), (b, H.bo_noi_khach)):
+			bam(_ht("facebook", so, 30))
+			la("chat còn giờ nhắn nhưng đã loại", (F.ghi(_x(so, 20)), len(_cua(so))), ("moi", 1))
+		F.ghi(_x(c, 60))
+		f, ten = _nhan(c, "Số %s" % c), [_cua(s)[0].name for s in (a, b, c)]
+		gop_kenh.khong_gop(f)
+		la("khách nhắn số ở chat đã loại, không chuyển", (_don(ten), _phieu(f)), (0, []))
+		frappe.db.set_value(H.DT_HT, f, "khong_tu_noi", 0)
+		gop_kenh.khong_gop(ten[2])
+		la("dòng form đã bỏ nối thì giữ nguyên", (_don(ten), _cua(c)[0].cho_tra_loi), (0, 1))

@@ -134,12 +134,13 @@ def _da_nhan_tin(H, so, luc):
 
 
 def _chat_cung_so(H, so):
-	"""Chat kênh khác đang mang số này, mới nhất trước. Chat riêng của một người, nhóm chat, chat Sonneto thì không đụng tới.
+	"""Chat kênh khác đang mang số này, mới nhất trước. Chat riêng của một người, nhóm chat, chat Sonneto thì không đụng tới,
+	chat Sales đã bấm Không phải hay Bỏ nối cũng vậy: số đó chưa chắc của người đang chat.
 	Một số nằm ở hai chat chưa chung hồ sơ thì chưa biết của ai: không trả chat nào, xét trên MỌI chat chứ không chỉ chat còn giờ nhắn
 	hay vừa nhắn số (Codex #1502). Dòng Form quảng cáo đứng riêng, khách vẫn có người gọi."""
 	if not so:
 		return []
-	ds = frappe.get_all(H.DT_HT, filters={"sdt": so, "kenh": ["not in", (KENH, H.P.RIENG) + H.SO.KENH], "khong_nhan": 0},
+	ds = frappe.get_all(H.DT_HT, filters={"sdt": so, "kenh": ["not in", (KENH, H.P.RIENG) + H.SO.KENH], "khong_nhan": 0, "khong_tu_noi": 0},
 		fields=["name", "kenh", "ma_khach_kenh", "khach_nhan_cuoi", "so_chua_doc", "tin_cuoi_luc", "khach"], order_by="tin_cuoi_luc desc", limit_page_length=10)
 	ds = [h for h in ds if not H.P.la_nhom(h.ma_khach_kenh)]
 	return ds if _mot_nguoi(ds) else []
@@ -195,7 +196,7 @@ def don_trung():
 	"""Khách điền form xong, một lúc sau mới nhắn qua kênh khác: phiếu form chuyển sang chat đó để Sales đọc câu trả lời ngay chỗ đang
 	chat, dòng Form quảng cáo rời Chưa trả lời và ghi khách đang ở kênh nào. Cả khách Sales đã liên hệ rồi. Không dời giờ nhắn của kênh kia."""
 	H, n = _hk(), 0
-	for h in frappe.get_all(H.DT_HT, filters={"kenh": KENH, "sdt": ["is", "set"], "khach_nhan_cuoi": [">=", add_to_date(now_datetime(), days=-NGAY_LUI)]},
+	for h in frappe.get_all(H.DT_HT, filters={"kenh": KENH, "khong_tu_noi": 0, "sdt": ["is", "set"], "khach_nhan_cuoi": [">=", add_to_date(now_datetime(), days=-NGAY_LUI)]},
 			fields=["name", "sdt", "khach_nhan_cuoi"], limit_page_length=0):
 		cua_phieu = {"hoi_thoai": h.name, "chieu": "Vào", "ma_tin": ["like", KENH + ":%"]}
 		kia = _da_nhan_tin(H, h.sdt, h.khach_nhan_cuoi) if frappe.db.exists(H.DT_TIN, cua_phieu) else ""
