@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1394 Mục "Cách nói với khách" trong màn Trợ lý trả lời khách (anh Việt 02/01/2027 chọn "Làm, có cả tải tài liệu").
+"""v1399 Mục "Cách nói với khách" trong màn Trợ lý trả lời khách (anh Việt 02/01/2027 chọn "Làm, có cả tải tài liệu").
 
 Quản lý Sales, Giám đốc sửa từng ý ngay trên app, trợ lý dùng từ tin khách kế tiếp, không cần deploy. Mỗi lần lưu là
 một bản mới trong Vagabond Cach Noi Khach nên quay lại bản nào cũng được. Tải Word, PDF lên thì máy đọc ở việc nền,

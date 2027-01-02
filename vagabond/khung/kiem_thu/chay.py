@@ -618,6 +618,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dia_nia_678,
 	# v680 mẫu in hoá đơn: bỏ (tiệm chịu ...), in mã GD-, lề ngang, QR nhỏ.
 	thu_in_hoa_don_680,
+	# v1394 mẫu bill in nhiệt mới: tên xếp ký tự, phông nhúng, các ca huỷ, tạm tính, làm món.
+	thu_bill_nhiet_1319,
 	# v680 mã chứng từ chung MÃ-yymmdd-nnnnnn từ 01/12/2026.
 	thu_ma_chung_tu_680,
 	# v681 lời chúc, cờ, thiệp theo từng chiếc bánh và ghi chú chọn nhanh của đơn web.
@@ -794,8 +796,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_skill_tra_loi_1334,
 	thu_skill_xa_xi_1384,
 	thu_nguyen_lieu_mon_1384,
-	# v1394 Cách nói với khách sửa trên app, rút ý từ tài liệu (anh Việt 02/01/2027).
-	thu_cach_noi_1394,
+	# v1399 Cách nói với khách sửa trên app, rút ý từ tài liệu (anh Việt 02/01/2027).
+	thu_cach_noi_1399,
 	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
 	thu_onboard_824,
 	# v888 phiếu onboard: chức danh, giờ chuẩn theo bộ phận, BHXH, thoả thuận thực tập (#793, anh Việt 17/12/2026).

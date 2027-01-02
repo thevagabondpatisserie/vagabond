@@ -1268,7 +1268,7 @@ function htkMucSoTayHtml(c, sua) {
     (sua && ds.length < 30 ? '<button class="hk-nb" data-mthem style="margin-top:8px">' + htkIc('plus', 16) + 'Thêm mục</button>' : '') + '</div>';
 }
 
-/* ==================== Cách nói với khách (v1394) ====================
+/* ==================== Cách nói với khách (v1399) ====================
    Anh Việt 02/01/2027: "Cứ mỗi lần cập nhật cái gì là lại phải deploy à?", chọn "Làm, có cả tải tài liệu". Một mục trong
    scrCaiDatTroLy, không thêm màn: sửa từng ý là trợ lý dùng từ tin khách kế tiếp; tải Word, PDF thì máy rút ý chờ duyệt;
    mỗi lần lưu là một bản, quay lại bản nào cũng được. Lưu riêng, không chờ nút Lưu cài đặt. el.hkCn: { d, loi, mo }. */

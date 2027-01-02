@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1394 Cách nói với khách, phần THUẦN (không chạm Frappe).
+"""v1399 Cách nói với khách, phần THUẦN (không chạm Frappe).
 
 Anh Việt 02/01/2027: "Cứ mỗi lần cập nhật cái gì là lại phải deploy à?... có thể đưa tài liệu vào để train luôn ở
 trên app?", chọn "Làm, có cả tải tài liệu". Mục D của skill_tra_loi_khach.md tách thành từng ý: các ý sửa được trên

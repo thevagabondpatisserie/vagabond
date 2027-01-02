@@ -59,7 +59,7 @@ CHUA_TEP_PY = {"mau_chuan.py"}
 # v1250: LUAT_TRA_BINH_LUAN, CHU_SUONG_SA (binh_luan_thuan.py) kể các chữ suồng sã để cấm trong câu trả lời khách, không hiện ra.
 # v1335: RE_HEN_KHACH, RE_XIN_KHACH, RE_CHAO_KHACH, DAU_CAU_KHACH (skill_tra_loi.py) là mẫu nhận chữ trong câu Sales gửi khách.
 # v1372: CHU_KHACH_KET (khach_bo_quen.py) là các chữ khách nhắn để kết thúc cuộc chat, dùng để nhận ra, không hiện ra.
-# v1394: LUAT_RUT_CACH_NOI (cach_noi_thuan.py) dặn mô hình viết câu mẫu tiệm nhắn khách, không hiện ra.
+# v1399: LUAT_RUT_CACH_NOI (cach_noi_thuan.py) dặn mô hình viết câu mẫu tiệm nhắn khách, không hiện ra.
 CHUA_HANG = ("RE_HEN_KHACH", "RE_XIN_KHACH", "RE_CHAO_KHACH", "DAU_CAU_KHACH", "LUAT_TRA_BINH_LUAN", "CHU_SUONG_SA", "LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH", "LUAT_GOI_Y_THEM", "LUAT_THEM",
 	"CAU_MON_MOI_MAU", "XUNG_HO_DAU_TEN", "CHU_DAP_LOI", "LUAT_SOAN_ZALO", "NHOM_NHAC_KHACH", "CHU_TIEM_HEN_BAO", "CHU_KHACH_THOI", "CHU_KHACH_XEM_LAI", "LUAT_TU_GUI",
 	"CHU_QUYET", "LOI_XUNG", "CAU_HEN", "SAI_KHI_ANH", "SAI_KHI_CHI", "RE_GOI_CHI", "RE_TU_ANH", "RE_THUA_ANH", "_KHONG_KEM", "LUAT_DUNG_VIEC", "_RE_CHO_DUYET",

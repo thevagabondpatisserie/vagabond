@@ -1,5 +1,5 @@
-/* v1394: mục Cách nói với khách trong màn Trợ lý trả lời khách. Dữ liệu bịa, dùng lại kịch bản 964.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1394_cach_noi.cjs --che-do bat --khung 390x844 --ra /tmp/anh1394
+/* v1399: mục Cách nói với khách trong màn Trợ lý trả lời khách. Dữ liệu bịa, dùng lại kịch bản 964.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1399_cach_noi.cjs --che-do bat --khung 390x844 --ra /tmp/anh1399
  */
 'use strict';
 var goc = require('./kich_ban_964_pancake.cjs').filter(function (m) { return m.ten === 'ket-noi-pancake'; })[0];

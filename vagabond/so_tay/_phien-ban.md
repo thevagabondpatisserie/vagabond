@@ -11,11 +11,25 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1394
+## v1399
 - Madeleine: dạy trợ lý cách nói với khách ngay trên app
 Mới: Quản lý Sales sửa cách nói của trợ lý ngay trên app, lưu là dùng; tải Word, PDF lên thì máy rút ý chờ duyệt. | Madeleine: dạy trợ lý cách nói với khách ngay trên app
 Sửa: Tiệm đã gửi món hay đang xin thông tin lên đơn thì trợ lý không soạn câu báo hết bánh nữa. | Madeleine: dạy trợ lý cách nói với khách ngay trên app
 Sửa: Khách nhắn đã quá 30 phút thì trợ lý không tự gửi gì, chờ Sales xem. | Madeleine: dạy trợ lý cách nói với khách ngay trên app
+
+## v1395
+- Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Việc Kế toán / Thu mua: Mở Công nợ phải thu, bấm Theo công ty. Dòng nào ghi Đã trả, chưa trừ vào hoá đơn thì đối chiếu trước khi đòi. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+
+## v1394
+- Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Sửa: Hoá đơn, phiếu tạm tính và phiếu làm món in theo mẫu mới, số bàn và số tiền in to, giấy không dài hơn mẫu cũ. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Việc Sales / Quầy: Tải lại app ở máy quầy, vào Cài đặt, Mẫu in ấn, bấm In thử hoá đơn cho khách và In thử phiếu làm món để xem lề trước khi bán; nhập Tên wifi cho khách và Mật khẩu wifi của điểm bán. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+
+## v1393
+- Phòng Sales trên Hôm nay của giám đốc
+Sửa: Trưởng phòng Sales ảo có tên Éclair Tôm Tươi. Khối Phòng Sales, người giao việc và thông báo giao việc, nhắc việc, báo cáo 21 giờ hiện tên này. | Phòng Sales trên Hôm nay của giám đốc
 
 ## v1392
 - Không đổi thao tác: máy chép nốt ảnh bánh khổ lớn còn nằm trên máy chủ Pancake về ERP, chạy nền đúng một lần.

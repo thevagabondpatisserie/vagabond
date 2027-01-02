@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1394 (anh Việt 02/01/2027, "Làm, có cả tải tài liệu"): Cách nói với khách sửa trên app, không cần deploy.
+"""v1399 (anh Việt 02/01/2027, "Làm, có cả tải tài liệu"): Cách nói với khách sửa trên app, không cần deploy.
 
 Ca kiểm: bản gốc giữ đúng từng chữ; ý tiệm sửa vào đúng hai chỗ dùng AI; phần cấm không bao giờ mất; hai người sửa
 cùng lúc không đè nhau; ý từ tài liệu không tự vào trợ lý; tin khách cũ không kích máy tự gửi; tiệm đã nhận khách thì
@@ -24,7 +24,7 @@ def _y(*ds):
 	return [{"ma": "m%d" % i, "chu": c} for i, c in enumerate(ds, 1)]
 
 
-@ca("v1394 tách rồi ghép mục D đúng từng chữ; ý tiệm sửa thay vào, lời dẫn và KHÔNG BAO GIỜ luôn còn; bỏ hết ý khác với chưa sửa")
+@ca("v1399 tách rồi ghép mục D đúng từng chữ; ý tiệm sửa thay vào, lời dẫn và KHÔNG BAO GIỜ luôn còn; bỏ hết ý khác với chưa sửa")
 def _ghep():
 	goc = SK.muc_d()[1]
 	dung("có từ 10 ý gốc (%d)" % len(goc), len(goc) >= 10)
@@ -39,7 +39,7 @@ def _ghep():
 	la("bộ đề bỏ mục D không bị ý tiệm sửa chen vào", SK.skill(bo_d=True, y=["abc"]), SK.skill(bo_d=True))
 
 
-@ca("v1394 ý tiệm sửa vào câu soạn sẵn và Gợi ý cho Sales; đọc bảng lỗi thì dùng ý gốc, trợ lý không đứng")
+@ca("v1399 ý tiệm sửa vào câu soạn sẵn và Gợi ý cho Sales; đọc bảng lỗi thì dùng ý gốc, trợ lý không đứng")
 def _hai_cho():
 	from vagabond import hop_thu_tro_ly as tl
 
@@ -58,7 +58,7 @@ def _hai_cho():
 		la("đã bỏ hết", N.dang_dung(), [])
 
 
-@ca("v1394 làm sạch và kiểm một ý: bỏ số thứ tự, gạch dài; quá ngắn, quá dài, trùng, quá nhiều thì nói rõ")
+@ca("v1399 làm sạch và kiểm một ý: bỏ số thứ tự, gạch dài; quá ngắn, quá dài, trùng, quá nhiều thì nói rõ")
 def _sach():
 	la("số, dòng trống", C.sach(" 3. Khách chê giá:  nói thật\n\n  Dạ em hiểu ạ "), "Khách chê giá: nói thật\n- Dạ em hiểu ạ")
 	la("gạch dài", C.sach("a \u2014 b \u2013 c"), "a - b - c")
@@ -72,7 +72,7 @@ def _sach():
 	dung("nhắc giảm giá, không chặn", C.nhac("Khách ngại giá thì giảm 10%") and not C.nhac("Khách ngại giá thì đồng cảm"))
 
 
-@ca("v1394 lịch sử ghi đúng ý nào thêm, sửa, bỏ; không đổi gì thì không đẻ bản mới")
+@ca("v1399 lịch sử ghi đúng ý nào thêm, sửa, bỏ; không đổi gì thì không đẻ bản mới")
 def _doi():
 	cu = _y("Chê giá: đồng cảm.", "Cần nghĩ: mở cửa.")
 	la("không đổi", C.doi_gi(cu, [dict(x) for x in cu]), "")
@@ -81,7 +81,7 @@ def _doi():
 	la("thứ tự", C.doi_gi(cu, cu[::-1]), "Đổi thứ tự các ý")
 
 
-@ca("v1394 ý duyệt từ tài liệu: thay đúng ý cũ, ý cũ không còn thì thêm cuối; mô hình trả sai dạng khác với không có ý nào")
+@ca("v1399 ý duyệt từ tài liệu: thay đúng ý cũ, ý cũ không còn thì thêm cuối; mô hình trả sai dạng khác với không có ý nào")
 def _rut():
 	y = _y("Chê giá: đồng cảm.", "Cần nghĩ: mở cửa.")
 	so = iter("abcdefghijklmnop")
@@ -107,7 +107,7 @@ def _docx(chu):
 	return b.getvalue()
 
 
-@ca("v1394 đọc tài liệu: Word, chữ đọc được; đời cũ, sai kiểu, rỗng, quá nặng, tệp chụp ảnh thì nói rõ phải làm gì; tài liệu dài báo đọc phần đầu")
+@ca("v1399 đọc tài liệu: Word, chữ đọc được; đời cũ, sai kiểu, rỗng, quá nặng, tệp chụp ảnh thì nói rõ phải làm gì; tài liệu dài báo đọc phần đầu")
 def _tep():
 	def loi(ten, b):
 		def nem_(m, *a, **k):
@@ -126,7 +126,7 @@ def _tep():
 		dung("%s: %s" % (ten, mong), mong in loi(ten, b))
 
 
-@ca("v1394 cổng chặn: khách nhắn quá 30 phút thì máy KHÔNG tự gửi câu soạn, KHÔNG gửi câu ngoài giờ; khách vừa nhắn vẫn như cũ")
+@ca("v1399 cổng chặn: khách nhắn quá 30 phút thì máy KHÔNG tự gửi câu soạn, KHÔNG gửi câu ngoài giờ; khách vừa nhắn vẫn như cũ")
 def _tin_cu():
 	from vagabond import hop_thu_tro_ly as tl
 	from vagabond.khung.kiem_thu.thu_skill_tra_loi_1334 import _chay
@@ -146,7 +146,7 @@ def _tin_cu():
 		la("cũ, ngoài giờ, không có câu", (goi, nk["buoc"]), ([], "cho_sales"))
 
 
-@ca("v1394 tiệm đã gửi món hay đang xin thông tin lên đơn thì không bày câu báo hết bánh; khách mới hỏi thì vẫn báo hết")
+@ca("v1399 tiệm đã gửi món hay đang xin thông tin lên đơn thì không bày câu báo hết bánh; khách mới hỏi thì vẫn báo hết")
 def _het():
 	ra = lambda c: {"chieu": "Ra", "noi_dung": c}  # noqa: E731
 	vao = {"chieu": "Vào", "noi_dung": "Mình chuyển khoản luôn nha"}
@@ -165,7 +165,7 @@ def _het():
 		la("không gửi, không bày câu", (goi, len(cho), nk["buoc"]), ([], 0, "cho_sales"))
 
 
-@ca("v1394 câu ngoài giờ gửi sau nửa đêm ghi sáng nay, trước nửa đêm vẫn sáng mai")
+@ca("v1399 câu ngoài giờ gửi sau nửa đêm ghi sáng nay, trước nửa đêm vẫn sáng mai")
 def _sang():
 	c = "Bộ phận Sales sẽ phản hồi từ 8 giờ sáng mai."
 	la("1:29", TT.sang_nay(c, "01:29", "08:00"), c.replace("sáng mai", "sáng nay"))
@@ -173,7 +173,7 @@ def _sang():
 	la("8:00", TT.sang_nay(c, "08:00", "08:00:00"), c)
 
 
-@ca("v1394 quyền: người chỉ xem không lưu, không duyệt, không tải tài liệu, không quay bản cũ")
+@ca("v1399 quyền: người chỉ xem không lưu, không duyệt, không tải tài liệu, không quay bản cũ")
 def _quyen():
 	from vagabond import hop_thu_khach as hk
 
