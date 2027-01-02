@@ -1167,3 +1167,4 @@ vagabond.patches.v1375_phieu_dem_chua_vao_so
 vagabond.patches.dong_bo_cau_truc #v1387
 vagabond.patches.dong_bo_cau_truc #v1388
 vagabond.patches.dong_bo_cau_truc #v1389
+vagabond.patches.dong_bo_cau_truc #v1390
