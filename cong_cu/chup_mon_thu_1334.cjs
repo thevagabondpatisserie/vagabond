@@ -38,8 +38,9 @@ function tra(m, a) {
     me_lon: che.trong ? [] : [Object.assign({}, gan1, { ten: 'TM2701-011', lan: 1, me_lon: 1, nhan: 5, ra_duoc: '29 cái', chot: 'Sửa tiếp', cho_xac: 1, cach_lam: 'Nướng thêm 4 phút, lò đầy khay', nhan_xet: 'Viền hơi sậm' }), Object.assign({}, gan1, { ten: 'TM2701-010', lan: 0, me_lon: 1, cu: 1, nhan: 5, ra_duoc: '28 cái', chot: 'Đạt' })],
     me_cho: che.nhieu ? Array.from({ length: 9 }, function (_x, i) { return { ten: 'TM2701-1' + i, lan: 10 + i, ngay: '2027-01-06', me_lon: 1, nhan: 10 }; }) : che.trong ? [] : [{ ten: 'TM2701-012', lan: 2, ngay: '2027-01-06', me_lon: 1, nhan: 10 }, { ten: 'TM2701-013', lan: 3, ngay: '2027-01-04', me_lon: 1, nhan: 5, cu: 1 }], nhan_san: [2, 3, 4, 5, 8, 10, 15, 20].map(function (k) { return { nhan: k, ra: 6 * k + ' cái' }; }) };
   if (t === 'thu_mon.cac_lan') return { mon: a.mon, ten_mon: 'Tart Chanh Dây', nhom: '', ket_luan: 'dang_thu', ds: [gan2, gan1], xem_gia: false, to_cho: [] };
+  if (t === 'thu_mon.mot_lan' && che.cheMa) return Object.assign({}, LAN2, { ten: 'TM2701-004', mon: 'M2', ten_mon: 'Bánh Nếp Xoài', lan: 0, me_lon: 1, trang_thai: 'Chờ xem lại', vi_sao: 'Phiếu mẻ lớn không rõ mã tờ. Chọn đúng phiếu đã in' });
   if (t === 'thu_mon.mot_lan' || t === 'thu_mon.xac_dong') return LAN2;
-  if (t === 'thu_mon.cho_xem') return { to: [Object.assign({}, gan1, { ten: 'TM2701-004', ten_giay: '', trang_thai: 'Chờ xem lại', vi_sao: 'Giấy không ghi tên món' })], anh: [{ ten: 'AT2701-0003', luc: '2027-01-05 09:12', so_anh: 2, loi: 'Máy chưa đọc được giấy này.' }], mon: [{ name: 'M1', ten_mon: 'Tart Chanh Dây' }], sua_duoc: true };
+  if (t === 'thu_mon.cho_xem') return { to: [Object.assign({}, gan1, { ten: 'TM2701-004', ten_giay: '', trang_thai: 'Chờ xem lại', vi_sao: 'Giấy không ghi tên món' })], anh: [{ ten: 'AT2701-0003', luc: '2027-01-05 09:12', so_anh: 2, loi: 'Máy chưa đọc được giấy này.' }], mon: che.cheMa ? [{ name: 'M2', ten_mon: 'Bánh Nếp Xoài' }] : [{ name: 'M1', ten_mon: 'Tart Chanh Dây' }], sua_duoc: true };
   if (t === 'thu_mon.in_to' || t === 'thu_mon.in_me_lon' || t === 'giay_bep.tep_in') return { html: giay, ten: 'TM2701-003', lan: 3 };
   return m === 'frappe.client.get_list' ? [] : TRA_THEM(t, a || {});
 }
@@ -122,6 +123,12 @@ function TRA_THEM(t, a) {
     await mo([]); che.trong = 1; await p.click('[data-gvtp="M2"]'); await p.waitForSelector('#mthInMe'); await chup('11-me-lon-trong');
     phai(!await p.$('.sh'), 'còn hộp mở'); await mo([]); che.nhieu = 1; await p.click('[data-gvtp="M2"]'); await p.waitForSelector('#mthInMe'); await p.click('#mthInMe'); await p.waitForSelector('.sh .shi');
     phai(await p.$('.sh input'), 'quá 8 phiếu chờ mà không có ô tìm'); await p.fill('.sh input', 'mẻ lớn 15'); phai((await p.$$('.sh .shi')).length === 1, 'ô tìm không lọc'); await chup('12-tim-phieu', '.sh');
+  });
+  await canh('phiếu mẻ lớn che mã', async function () {
+    await p.goto('http://app.test/bep'); await p.click('[data-nhom="RD"]'); await p.click('[data-go="MTHU"]'); await p.waitForSelector('#mthCho'); await p.click('#mthCho'); await p.waitForSelector('[data-mthlan="TM2701-004"]'); che = { cheMa: 1 };
+    await p.click('[data-mthlan="TM2701-004"]'); await p.waitForSelector('#mthXep'); await chup('13-che-ma'); goi = []; await p.click('#mthXep'); await p.waitForSelector('.sh .shi'); phai(!/Món thử mới/.test(await p.innerText('.sh')), 'còn mục Món thử mới');
+    await p.evaluate(function () { var o = [].slice.call(document.querySelectorAll('.sh .shi')); o[0].click(); }); await p.waitForTimeout(500); var c = await p.innerText('.sh'); await chup('14-chon-phieu', '.sh');
+    phai(/Mẻ lớn 2/.test(c) && !/lần thử mới/.test(c) && !/Lần 1/.test(c), 'danh sách còn lần thử: ' + c);
   });
   await canh('in bấm liền', async function () { await mo([M]); await p.waitForSelector('#mthInTo'); goi = []; che.cham = 400; await lien('#mthInTo'); await p.waitForTimeout(900); phai(dem('in_to') === 1, 'bấm 5 lần in ra ' + dem('in_to') + ' tờ'); });
   await canh('xác nhận bấm liền', async function () { await mo([M, L, '[data-mthd="2"]']); await p.waitForSelector('[data-mthok]'); await p.fill('[data-mthsl]', '5'); goi = []; che.cham = 400; await lien('[data-mthok]'); await p.waitForTimeout(900); phai(dem('xac_dong') === 1, 'bấm 5 lần gửi ' + dem('xac_dong') + ' lần'); });

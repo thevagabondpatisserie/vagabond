@@ -35367,7 +35367,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1411';
+var APPVER = '1410';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -83528,7 +83528,8 @@ async function mthXepTo(d, con) {
   };
   var items = ds.map(function (m) { return { value: m.name, label: m.ten_mon, icon: '🧪' }; });
   items.sort(function (a, b) { return (b.value === d.mon) - (a.value === d.mon); });
-  sheet('Giấy này là món nào', [{ value: '', label: 'Món thử mới' + (d.ten_giay ? ': ' + d.ten_giay : ''), phu: 'Chưa có trong danh sách', icon: '➕' }].concat(items), d.mon, async function (it) {
+  /* Phiếu mẻ lớn bị che mã: số đã nhân lên, nên chỉ xếp được vào một phiếu mẻ lớn đã in. */
+  sheet('Giấy này là món nào', (d.me_lon ? [] : [{ value: '', label: 'Món thử mới' + (d.ten_giay ? ': ' + d.ten_giay : ''), phu: 'Chưa có trong danh sách', icon: '➕' }]).concat(items), d.mon, async function (it) {
     if (!it.value) {
       var ten = d.ten_giay || await promptSheet('Tên món thử', 'Ví dụ: Tart chanh dây size 16');
       return ten ? gui({ ten_moi: ten }) : null;
@@ -83537,8 +83538,9 @@ async function mthXepTo(d, con) {
     busy(true);
     try { c = await api('vagabond.thu_mon.cac_lan', { mon: it.value }); busy(false); } catch (e) { busy(false); return baoTin(errMsg(e)); }
     var cac = c.ds.concat(c.to_cho, c.me_lon || [], c.me_cho || []).sort(function (a, b) { return (a.me_lon || 0) - (b.me_lon || 0) || b.lan - a.lan; });
-    if (!cac.length) return gui({ mon: it.value });
-    sheet('Giấy này là lần nào', [{ value: '', label: 'Một lần thử mới', phu: 'Chưa có trong các lần bên dưới', icon: '➕' }].concat(cac.map(function (x) {
+    if (d.me_lon) cac = cac.filter(function (x) { return x.me_lon; });
+    if (!cac.length) return d.me_lon ? baoTin('Món này chưa in phiếu mẻ lớn nào. Chọn món khác, hoặc bỏ tờ này.') : gui({ mon: it.value });
+    sheet(d.me_lon ? 'Giấy này là phiếu mẻ lớn nào' : 'Giấy này là lần nào', (d.me_lon ? [] : [{ value: '', label: 'Một lần thử mới', phu: 'Chưa có trong các lần bên dưới', icon: '➕' }]).concat(cac.map(function (x) {
       return { value: x.ten, label: (x.me_lon ? 'Mẻ lớn ' : 'Lần ') + x.lan + ' · ' + mthNgay(x.ngay), phu: (x.cu ? 'Công thức cũ. ' : '') + 'Chụp lại, hoặc ghi thêm vào tờ này', icon: '🔁' };
     })), null, function (l) { return gui(l.value ? { lan_cu: l.value } : { mon: it.value }); }, mthTim(cac));
   }, 'tim');

@@ -204,3 +204,56 @@ def _in_lai():
 	la("đang chốt A", in_lai("L1", A), "TM9")
 	la("đã chốt B: phiếu A chặn, phiếu B in lại được", (in_lai("L1", A, B), in_lai("L2", A, B)), ("CHẶN", "TM9"))
 	la("đang thử lại, chưa chốt", in_lai("L1", A, dict(B, chot="Sửa tiếp")), "CHẶN")
+
+
+@ca("v1410 phiếu mẻ lớn bị che mã thì Chờ xem lại, không thành lần thử mới; giấy thử tay không mã vẫn vào lần mới; người xếp tay cũng không biến nó thành lần thử")
+def _che_ma():
+	from vagabond import thu_mon as M
+
+	doc = lambda **k: T.doc_tra_loi({"mon": [dict({"anh": [1], "thu": True, "ten": "Bánh A", "dong": [{"ten": "Đường Cát", "so": "500", "dvt": "g", "chac": True}]}, **k)]}, 1, NAY)[0]  # noqa: E731
+	mon = [{"name": "M1", "ten_mon": "Bánh A"}]
+	xep = lambda m, to=None: (lambda q: (q["viec"], q["mon"]))(T.xep(m, to, mon, lambda ten: 0))  # noqa: E731
+	lon, tho = {"mon": "M1", "ten_mon": "Bánh A", "trang_thai": T.DA_IN, "me_lon": 1}, {"mon": "M1", "ten_mon": "Bánh A", "trang_thai": T.DA_IN, "me_lon": 0}
+	la("giấy thử viết tay", xep(doc()), ("lan_moi", "M1"))
+	la("phiếu mẻ lớn che mã", xep(doc(me_lon=True)), ("cho", "M1"))
+	la("che cả mã lẫn tên", xep(doc(me_lon=True, ten="")), ("cho", ""))
+	la("máy không nói là giấy thử vẫn chờ", xep(doc(me_lon=True, thu=False)), ("cho", "M1"))
+	la("phiếu mẻ lớn đúng mã", xep(doc(me_lon=True, ma_to="TM2701-009"), lon), ("to", "M1"))
+	la("mã đọc nhầm sang một tờ thử", xep(doc(me_lon=True, ma_to="TM2701-001"), tho), ("cho", "M1"))
+	dung("lời dặn máy đọc có hỏi loại phiếu", '"me_lon": <true' in T.HOI)
+
+	def nhan(m, to=None):
+		luu, gia = SimpleNamespace(mon="", lan=0, me_lon=0), MagicMock()
+		gia.get_all.return_value, gia.db.count.return_value, gia.new_doc.return_value = [Doi(x) for x in mon], 0, luu
+		gia.db.get_value.return_value = "Bánh A"
+		with patch.object(M, "frappe", gia), patch.object(M, "_khoa", lambda ten: to), patch.object(M, "_so_lan_moi", lambda *a: 2), patch.object(M, "_dien", lambda d, m, anh, dung, cho="": (d.me_lon, d.lan, bool(cho))):
+			return M._nhan(m, [], None)
+	la("lưu: thử tay, mẻ lớn che mã", (nhan(doc()), nhan(doc(me_lon=True))), ((0, 2, False), (1, 0, True)))
+	bo = SimpleNamespace(mon="M1", ten_giay="", trang_thai=T.DA_BO, me_lon=1)
+	la("mã của phiếu mẻ lớn đã bỏ, máy quên ghi loại: vẫn giữ là mẻ lớn", nhan(doc(ma_to="TM2701-009"), bo), (1, 0, True))
+
+	def tay(**k):
+		d, gia = SimpleNamespace(me_lon=1), MagicMock()
+		gia.throw.side_effect = ValueError
+		with patch.object(M, "frappe", gia), patch.object(M, "_lay_de_sua", lambda *a: d), patch.object(M, "_khoa", lambda ten: SimpleNamespace(trang_thai=T.DA_DOC, mon="M1", me_lon=0)):
+			try:
+				M.xep_to("X", **k)
+				return "QUA"
+			except ValueError:
+				return "CHẶN"
+	la("xếp tay thành lần mới, món mới, hay vào một lần thử", (tay(mon="M1"), tay(ten_moi="B"), tay(lan_cu="L1")), ("CHẶN",) * 3)
+
+
+@ca("v1410 lượng nhỏ không in thành 0: 0,002 kg và 2 g như nhau, lít và ml cũng vậy, đọc lại đúng đơn vị")
+def _luong_nho():
+	def mot(viet, dvt, kho="Gram"):
+		d = T.doc_tra_loi({"mon": [{"ten": "A", "dong": [{"ten": "Muối", "so": viet, "dvt": dvt, "chac": True}]}]}, 1, NAY)[0]["dong"][0]
+		return T.dung_dong(d, [{"ten": "Muối", "ma": "NVLX03", "dvt_kho": kho}], lambda t: [])
+	in_ra = lambda x, k=2: (lambda r: (r["thu"], r["can"]))(T.dong_me_lon([x], k)[0])  # noqa: E731
+	la("gram", [in_ra(mot("0,002", "kg")), in_ra(mot("2", "g")), in_ra(mot("0,01", "g")), in_ra(mot("0,004", "g"), 1)], [("2 g", "4 g"), ("2 g", "4 g"), ("0,01 g", "0,02 g"), ("0,004 g", "0,004 g")])
+	la("lít", [in_ra(mot("0,002", "lít", "Ml")), in_ra(mot("2", "ml", "Ml")), in_ra(mot("0,002", "lít", "Lít"))], [("2 Ml", "4 Ml")] * 3)
+	la("không mất số lẻ của kg", in_ra(mot("1,2345", "kg"), 1), ("1.234,5 g", "1.234 g"))
+	la("tờ thử kế tiếp cũng vậy", T.dong_in([mot("0,002", "kg")])[0]["truoc"], "2 g")
+	san = T.dong_me_lon([mot("0,002", "kg")], 2)
+	d = {"ten": "Muối", "viet": "4", "so": 4.0, "dvt": "", "chac": 1, "ro": 1}
+	la("bếp ghi 4, không ghi đơn vị", (lambda x: (x["sl"], x["chac"]))(T.dung_dong(d, san, lambda t: [])), (4.0, 1))

@@ -399,6 +399,7 @@ Lần thử gần nhất đã chốt Đạt thì nút mới hiện. Phiếu in s
 **Lưu ý**
 - Bếp cân khác số in quá 2% thì mẻ lớn sau in theo số đã chỉnh.
 - Dòng ghi Hỏi R&D là số trên tờ thử chưa rõ.
+- Chụp thấy rõ mã ở góc trên của phiếu. Mã bị che thì giấy nằm ở Tờ chờ xem lại: bấm [[Chọn món cho tờ này]], chọn đúng phiếu mẻ lớn đã in.
 - Bánh mẻ lớn đem bán thì trừ kho khi ghi sản xuất. Mẻ chỉ để thử: mở mẻ đó, bấm [[Chọn kho]] để có phiếu xuất.
 - Cân đủ 3 mẻ thì lấy trung bình để lập công thức. Công thức chỉ đổi khi người có quyền duyệt.
 

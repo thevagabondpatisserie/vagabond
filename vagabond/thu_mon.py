@@ -232,7 +232,7 @@ def _kho_dung(kho):
 def _nhan(m, anh, dung):
 	"""Lưu một món đọc được vào đúng lần thử. Trả tên lần thử."""
 	to = _khoa(m["ma_to"]) if T.RE_MA_TO.match(m["ma_to"]) else None
-	tin = {"mon": to.mon, "ten_mon": frappe.db.get_value(DT_MON, to.mon, "ten_mon") or to.ten_giay or "", "trang_thai": to.trang_thai} if to else None
+	tin = {"mon": to.mon, "ten_mon": frappe.db.get_value(DT_MON, to.mon, "ten_mon") or to.ten_giay or "", "trang_thai": to.trang_thai, "me_lon": cint(to.me_lon)} if to else None
 	cac_mon = frappe.get_all(DT_MON, filters={"da_bo": 0}, fields=["name", "ten_mon"], limit_page_length=0)
 	q = T.xep(m, tin, cac_mon, lambda mon: frappe.db.count(DT, {"mon": mon, "ngay": m["ngay"], "trang_thai": T.DA_DOC, "me_lon": 0}))
 	if q["viec"] == "to" and to.mon:
@@ -247,6 +247,8 @@ def _nhan(m, anh, dung):
 		d.mon = _mon_moi(m["ten"])
 	if q["viec"] != "cho":
 		d.lan = _so_lan_moi(d.mon)
+	elif m["me_lon"] or (tin and tin["me_lon"]):
+		d.me_lon = 1  # người xếp tay cũng chỉ được xếp vào một phiếu mẻ lớn
 	return _dien(d, m, anh, dung, cho=q["vi_sao"])
 
 
@@ -621,6 +623,8 @@ def xep_to(ten, mon=None, ten_moi=None, lan_cu=None):
 		c = _khoa(lan_cu)
 		if not c or c.trang_thai not in (T.DA_DOC, T.DA_IN) or not c.mon:
 			frappe.throw("Không tìm thấy lần thử đã chọn.")
+		if cint(d.me_lon) and not cint(c.me_lon):
+			frappe.throw("Giấy này là phiếu mẻ lớn, số đã nhân lên. Chọn một phiếu mẻ lớn, không phải lần thử.")
 		m = {k: d.get(k) for k in TRUONG_CHEP}
 		tt = _phieu_cua(c)
 		dong, lech = T.gop(_json(c.dong, []), _json(d.dong, []), {p for p, t in tt.items() if t == "so"})
@@ -637,6 +641,8 @@ def xep_to(ten, mon=None, ten_moi=None, lan_cu=None):
 		d.trang_thai, d.vi_sao = T.DA_BO, "Đã gộp vào tờ %s" % c.name
 		_luu(d)
 		dich = c.name
+	elif cint(d.me_lon):
+		frappe.throw("Giấy này là phiếu mẻ lớn. Chọn món rồi chọn đúng phiếu mẻ lớn đã in, hoặc bỏ tờ này.")
 	else:
 		if not mon:
 			t = T.ten_mon_sach(ten_moi)
