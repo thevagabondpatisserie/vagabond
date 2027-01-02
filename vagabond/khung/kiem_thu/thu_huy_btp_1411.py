@@ -46,6 +46,109 @@ def _tach_dem():
 	la("40,4 cái thành 40", [d["sl"] for d in tru if d["ma"] == "KEM"], [40.0])
 
 
+@ca("v1411 tách mẻ huỷ: kiểm kê xét theo từng kho. Kho dự phòng đã đếm không làm kho đang huỷ hết phải trừ")
+def _dem_tung_kho():
+	def t(ton, dem):
+		return H.tach("KEM", 200, _tp, [NL, TP], H.Con(lambda m, k: ton.get((m, k), 0)), lambda m, k: (m, k) in dem)
+	la("kho chọn đủ tồn, chưa đếm: trừ hết ở đó", t({("SUA", NL): 1000, ("BO", NL): 1000}, {("SUA", TP), ("BO", TP)}),
+		([{"ma": "SUA", "kho": NL, "sl": 100.0}, {"ma": "BO", "kho": NL, "sl": 100.0}], []))
+	la("kho chọn có một phần, phần còn lại thuộc kho đã đếm", t({("SUA", NL): 30, ("SUA", TP): 500, ("BO", NL): 100}, {("SUA", TP)}),
+		([{"ma": "SUA", "kho": NL, "sl": 30}, {"ma": "BO", "kho": NL, "sl": 100.0}], [{"ma": "SUA", "sl": 70.0, "ly_do": H.DEM}]))
+	la("kho chọn đã đếm: không lấy sang kho kia", t({("SUA", TP): 500, ("BO", NL): 100}, {("SUA", NL)})[1], [{"ma": "SUA", "sl": 100.0, "ly_do": H.DEM}])
+
+
+def _tinh(ton, dem, hut, ma="COT", sl=1000, **k):
+	"""Chạy tinh() thật, chỉ thay các phép đọc. dem: {(mã, kho): giờ đếm}; hut: {(mã, kho): số thiếu}."""
+	from vagabond import may_ghi_sx, moc_dem
+
+	with patch.object(H, "_la_btp", lambda ds: {m for m in ds if m in CT}), patch.object(H, "_thanh_phan_cua", lambda ct: _tp), patch.object(H, "_cac_kho", lambda m, kho, ct: [kho]), \
+			patch.object(H, "_ton", lambda m, kho: ton.get((m, kho), 0)), patch.object(H, "_nguyen", lambda m: False), patch.object(H, "_gia", lambda m: 1), patch.object(may_ghi_sx, "_kho_nguon", lambda *a: None), \
+			patch.object(H, "now_datetime", lambda: LUC), patch.object(xuat_kho, "_chan_qua_ton", lambda *a: None), \
+			patch.object(fr.db, "get_value", lambda *a, **k: None), patch.object(fr, "get_cached_value", lambda *a: "", create=True), \
+			patch.object(moc_dem, "cac_lan_dem", lambda cap, tu: {c: [x] for c, x in dem.items() if c in cap}), \
+			patch.object(moc_dem, "cac_lan_hut", lambda cap, tu: {c: [(dem[c], x)] for c, x in hut.items() if c in cap}):
+		r = H.tinh(NL, [{"ma": ma, "sl": sl}], "CT", **k)
+	return [(d["ma"], d["sl"]) for d in r["dong"]], [(d["ma"], d["sl"], d["ly_do"]) for d in r["chua"]], r["lan_dem"]
+
+
+LUC = dt.datetime(2027, 1, 2, 12, 0)
+DU = {(m, NL): 5000 for m in ("BOT", "SUA", "BO")}
+
+
+@ca("v1411 tách mẻ huỷ: bán thành phẩm đã kiểm kê thiếu thì nguyên liệu của nó không trừ lần nữa, kể cả khi nó không còn tồn; đếm khớp sổ thì vẫn tách")
+def _dem_trung_gian():
+	sang = dt.datetime(2027, 1, 2, 7, 30)
+	hoi = _tinh(DU, {("KEM", NL): sang}, {("KEM", NL): 300})
+	la("phải hỏi lúc làm mẻ", len(hoi[2]), 2)
+	trc, sau = hoi[2][1]["luc"], hoi[2][0]["luc"]
+	la("làm trước: 300 kem đã tính lúc đếm, 100 còn lại mới tách", _tinh(DU, {("KEM", NL): sang}, {("KEM", NL): 300}, luc_lam=trc)[:2],
+		([("BOT", 600.0), ("SUA", 50.0), ("BO", 50.0)], [("KEM", 300.0, H.DEM)]))
+	la("làm sau: tách đủ", _tinh(DU, {("KEM", NL): sang}, {("KEM", NL): 300}, luc_lam=sau)[:2], ([("BOT", 600.0), ("SUA", 200.0), ("BO", 200.0)], []))
+	la("kem đếm khớp sổ, không tồn: tách đủ, không hỏi thừa", _tinh(DU, {("KEM", NL): sang}, {}), ([("BOT", 600.0), ("SUA", 200.0), ("BO", 200.0)], [], []))
+	la("chính mẻ cốt đã đếm thiếu 400: chỉ tách 600", _tinh(DU, {("COT", NL): sang}, {("COT", NL): 400}, luc_lam=trc)[:2],
+		([("BOT", 360.0), ("SUA", 120.0), ("BO", 120.0)], [("COT", 400.0, H.DEM)]))
+	la("đếm thiếu cả mẻ: không trừ gì", _tinh(DU, {("COT", NL): sang}, {("COT", NL): 1000}, luc_lam=trc)[:2], ([], [("COT", 1000.0, H.DEM)]))
+	con_kem = {**DU, ("KEM", NL): 400}
+	la("sữa đếm rồi mà chỉ lộ ra khi kem đã đếm: vẫn tra được", _tinh(con_kem, {("KEM", NL): sang, ("SUA", NL): sang}, {}, luc_lam=trc)[:2],
+		([("BOT", 600.0), ("BO", 200.0)], [("SUA", 200.0, H.DEM)]))
+
+
+@ca("v1411 tin tuần: tuần chỉ có mẻ ghi nhận không trừ kho vẫn báo tiền tạm tính")
+def _tin_chi_ghi_nhan():
+	ra = ttc.soan_huy([], [], "2026-12-28", [{"tien": 500000}])
+	la("hai dòng", len(ra), 2)
+	dung("có tiền", "500.000" in ra[1])
+	la("không có gì thì như cũ", ttc.soan_huy([], [], "2026-12-28", []), ["Hàng huỷ: không có phiếu nào"])
+
+
+@ca("v1411 bấm lại sau khi rớt mạng: lần đầu chỉ ghi nhận thì lần sau nhận đúng bản ghi đó, không tính lại theo tồn mới; khác người, khác nội dung thì báo")
+def _gui_lai():
+	from types import SimpleNamespace
+
+	from vagabond import chong_gui_hai as C, giay_huy as G
+
+	kho, chay, khoa = {}, [], []
+
+	def sql(q, a=(), as_dict=False):
+		if "_lock(" in q:
+			khoa.append("mo" if "release" in q else "giu")
+			return [[1]]
+		return [x for x in kho.values() if x.ma_gui == a[0]] if "ma_gui" in q else []
+
+	def moi(**o):
+		kho["GH-1"] = SimpleNamespace(name="GH-1", nguoi_xu=o["nguoi_xu"], dau_gui=o["dau_gui"], ma_gui=o["ma_gui"])
+		return "GH-1"
+
+	def nem(c, *a, **k):
+		raise ValueError(c)
+
+	def tinh(*a):
+		chay.append(1)
+		return {"dong": [{"ma": "BOT", "sl": 1}] if kho else [], "chua": [{"ma": "BOT"}], "lan_dem": []}
+
+	def bam(ma="lan-gui-giay-0001", sl=5, ai="bep@vd"):
+		with patch.object(fr, "session", SimpleNamespace(user=ai)), patch.object(xuat_kho, "_duoc_xuat", lambda: None), patch.object(xuat_kho, "_cong_ty", lambda: "CT"), \
+				patch.object(xuat_kho, "thieu_ton", lambda *a: ["thiếu"]), patch.object(H, "tinh", tinh), patch.object(xuat_kho, "_phieu_moi", lambda *a: nem("tạo phiếu kho")), \
+				patch.object(G, "_moi", moi), patch.object(fr, "throw", nem), patch.object(C, "_da_co", lambda *a: None), patch.object(fr, "flags", SimpleFlags()), patch.object(fr, "message_log", [], create=True), \
+				patch.object(fr.db, "sql", sql), patch.object(fr.db, "commit", lambda: None, create=True), patch.object(fr.db, "rollback", lambda: None, create=True):
+			try:
+				return xuat_kho.luu_xuat_huy(kho=NL, ly_do="Khác", dong=json.dumps([{"ma": "COT", "sl": sl}]), ma_gui=ma)
+			except ValueError as e:
+				return str(e)
+
+	class SimpleFlags(dict):
+		__getattr__ = dict.get
+		__setattr__ = dict.__setitem__
+	dau = bam()
+	la("lần đầu", (dau["ghi_nhan"], len(chay)), ("GH-1", 1))
+	lai = bam()
+	la("lần sau nhận lại, không tính lại", (lai.get("ghi_nhan"), lai.get("da_co"), len(chay)), ("GH-1", 1, 1))
+	dung("người khác bị báo", "người khác" in bam(ai="khac@vd"))
+	dung("nội dung khác bị báo", "Lần bấm trước" in bam(sl=6))
+	dung("mã khác thì tính mới", "tạo phiếu kho" in bam(ma="lan-gui-giay-0002"))
+	la("khoá nào cũng mở", khoa.count("giu"), khoa.count("mo"))
+
+
 @ca("v1411 hỏi mẻ làm lúc nào: mỗi lần đếm một mốc, phiếu đếm cách nhau ít phút là một lần")
 def _hoi():
 	a, b = dt.datetime(2027, 1, 2, 7, 30), dt.datetime(2027, 1, 1, 7, 30)

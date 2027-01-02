@@ -9,6 +9,8 @@ theo món. Vẫn là phiếu xuất huỷ ghi sổ ngay, Nợ 6328, Có tài kho
 Không trừ hai lần:
   - bán thành phẩm còn tồn thì trừ tồn trước, chỉ phần thiếu mới tách;
   - nguyên liệu đã kiểm kê SAU lúc làm mẻ thì số đếm đã thiếu sẵn phần đó: không trừ, chỉ ghi lại;
+  - bán thành phẩm đã kiểm kê sau lúc đó thì chỉ phần đếm THIẾU so với sổ là đã tính; đếm khớp sổ nghĩa là sổ chưa
+    từng ghi mẻ đó, nên vẫn phải tách ra nguyên liệu;
   - bán thành phẩm đang có lệnh sản xuất mở, hay còn tồn ở kho khác: nhắc người lập, không chặn.
 Kho không đủ nguyên liệu thì trừ phần đủ, phần thiếu ghi lại kèm giá tạm tính, không chặn người làm.
 """
@@ -53,12 +55,14 @@ def gom(dong):
 	return list(ra.items())
 
 
-def tach(ma, sl, thanh_phan, cac_kho, con, da_dem, nguyen=lambda m: False, cap=1):
+def tach(ma, sl, thanh_phan, cac_kho, con, da_dem, nguyen=lambda m: False, hut=None, cap=1):
 	"""Nguyên liệu phải trừ để huỷ `sl` của `ma`. THUẦN, trừ dần vào `con` là tồn còn lại.
 
 	thanh_phan(ma, sl) -> [{ma, sl, ton (mã giữ tồn)}] hoặc None khi không có công thức để tách
 	con(ma, kho) -> tồn dùng được; con.tru(ma, kho, so)
 	da_dem(ma, kho) -> mã đã được kiểm kê ở kho đó sau lúc làm mẻ
+	hut(ma, kho) -> số đếm thiếu so với sổ, dùng cho bán thành phẩm; hut.tru như con. None: coi như thiếu đủ
+	Xét lần lượt từng kho: kho nào đã đếm thì phần còn lại tính vào lần đếm đó, kho chưa đếm thì trừ tồn.
 	Trả ([{ma, kho, sl}], [{ma, sl, ly_do}])."""
 	tru, chua = [], []
 	for d in thanh_phan(ma, sl) or []:
@@ -69,17 +73,24 @@ def tach(ma, sl, thanh_phan, cac_kho, con, da_dem, nguyen=lambda m: False, cap=1
 		if not d.get("ton"):
 			# Mã không giữ tồn: có công thức thì tách tiếp, không thì là nước máy, không có gì để trừ.
 			if sau(can):
-				_noi(tru, chua, tach(m, can, thanh_phan, cac_kho, con, da_dem, nguyen, cap + 1))
+				_noi(tru, chua, tach(m, can, thanh_phan, cac_kho, con, da_dem, nguyen, hut, cap + 1))
 			continue
 		if nguyen(m):
 			can = float(int(can + 0.5))
 			if can <= 0:
 				chua.append({"ma": m, "sl": flt(d["sl"]), "ly_do": THIEU})
 				continue
-		if any(da_dem(m, k) for k in cac_kho):
-			chua.append({"ma": m, "sl": round(can, 3), "ly_do": DEM})
-			continue
 		for k in cac_kho:
+			if da_dem(m, k):
+				phu = round(min(hut(m, k), can), 3) if hut and sau(can) else round(can, 3)
+				if phu > LI:
+					chua.append({"ma": m, "sl": phu, "ly_do": DEM})
+					if hut:
+						hut.tru(m, k, phu)
+					can = round(can - phu, 6)
+				if can <= LI:
+					break
+				continue
 			lay = round(min(con(m, k), can), 3)
 			if nguyen(m):
 				lay = float(int(lay + LI))
@@ -93,10 +104,18 @@ def tach(ma, sl, thanh_phan, cac_kho, con, da_dem, nguyen=lambda m: False, cap=1
 		if can <= LI:
 			continue
 		if sau(can):
-			_noi(tru, chua, tach(m, can, thanh_phan, cac_kho, con, da_dem, nguyen, cap + 1))
+			_noi(tru, chua, tach(m, can, thanh_phan, cac_kho, con, da_dem, nguyen, hut, cap + 1))
 		else:
 			chua.append({"ma": m, "sl": round(can, 3), "ly_do": THIEU})
 	return gop(tru, ("ma", "kho")), gop(chua, ("ma", "ly_do"))
+
+
+def cac_ma(ma, thanh_phan, cap=1):
+	"""Mọi mã có thể gặp khi tách `ma`, kể cả chính nó và bán thành phẩm trung gian. THUẦN."""
+	ra = {ma}
+	for d in (thanh_phan(ma, 1.0) if cap <= CAP_TOI_DA else None) or []:
+		ra |= cac_ma(d["ma"], thanh_phan, cap + 1)
+	return ra
 
 
 def _noi(tru, chua, them):
@@ -321,15 +340,30 @@ def tinh(kho, dong, cong_ty, luc_lam=None):
 	tp, noi = _thanh_phan_cua(cong_ty), {m: _cac_kho(m, kho, cong_ty) for m, _sl in can_tach}
 	goc_so = dict(con.so)
 
-	def chay(da_dem):
+	# Kiểm kê tra theo MỌI mã trong cây tách: bán thành phẩm trung gian đã tách hết thì không còn dòng nào mang mã nó.
+	cap, tu = {(x, k) for m, _sl in can_tach for x in cac_ma(m, tp) for k in noi[m]}, now_datetime() - datetime.timedelta(days=SO_NGAY_DEM)
+	lan = moc_dem.cac_lan_dem(cap, tu)
+	lan_hut = moc_dem.cac_lan_hut(lan, tu)
+
+	def chay(luc=None):
+		def da_dem(m, k):
+			return bool(luc and moc_dem.da_nam_trong_dem(luc, lan.get((m, k))))
 		con.so = dict(goc_so)
-		return [(m, sl) + tach(m, sl, tp, noi[m], con, da_dem, _nguyen) for m, sl in can_tach]
-	kq = chay(lambda m, k: False)
-	cap = {(d["ma"], k) for m, _sl, tru, chua in kq for d in tru + chua for k in noi[m]}
-	lan = moc_dem.cac_lan_dem(cap, now_datetime() - datetime.timedelta(days=SO_NGAY_DEM))
-	if luc_lam and lan:
-		luc = _doc_luc(luc_lam)
-		kq = chay(lambda m, k: bool(moc_dem.da_nam_trong_dem(luc, lan.get((m, k)))))
+		hut, kq = Con(lambda m, k: sum(so for t, so in lan_hut.get((m, k), []) if t > luc)), []
+		for m, sl in can_tach:
+			# Chính món bị huỷ đã đếm thiếu sau lúc làm mẻ: nguyên liệu của nó đã trừ khi ghi sản xuất.
+			phu = round(min(hut(m, kho), sl), 3) if da_dem(m, kho) else 0
+			tru, thieu = tach(m, round(sl - phu, 3), tp, noi[m], con, da_dem, _nguyen, hut) if sl - phu > LI else ([], [])
+			if phu > LI:
+				hut.tru(m, kho, phu)
+				thieu = [{"ma": m, "sl": phu, "ly_do": DEM}] + thieu
+			kq.append((m, sl, tru, thieu))
+		return kq
+	kq, lua = chay(), cac_lua_chon([x for ds in lan.values() for x in ds])
+	if all(chay(moc_dem._gio(x["luc"])) == kq for x in lua):
+		lua = []  # trả lời thế nào cũng ra một kết quả thì không hỏi
+	elif luc_lam:
+		kq = chay(_doc_luc(luc_lam))
 	chua, ten = [], {}
 	for m, sl, tru, thieu in kq:
 		ra += [dict(d, goc=m, goc_sl=sl) for d in tru]
@@ -337,8 +371,7 @@ def tinh(kho, dong, cong_ty, luc_lam=None):
 			t = ten.setdefault(d["ma"], frappe.db.get_value("Item", d["ma"], ["item_name", "stock_uom"], as_dict=True) or {})
 			chua.append(dict(d, goc=m, goc_sl=sl, goc_ten=frappe.get_cached_value("Item", m, "item_name") or m, ten=t.get("item_name") or d["ma"], dvt=t.get("stock_uom") or "",
 				tien=round(flt(d["sl"]) * _gia(d["ma"]), 2)))
-	return {"dong": ra, "chua": chua, "tach": can_tach,
-		"lan_dem": cac_lua_chon([x for ds in lan.values() for x in ds])}
+	return {"dong": ra, "chua": chua, "tach": can_tach, "lan_dem": lua}
 
 
 def tom_tat(kho, kq):

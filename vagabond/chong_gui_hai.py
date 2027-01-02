@@ -38,8 +38,8 @@ def dau_noi_dung(o):
 	return hashlib.sha256(json.dumps(sach, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()[:24]
 
 
-def _da_co(dt, ma):
-	return frappe.db.get_value(dt, {O_MA: ma}, ["name", "docstatus", "owner", O_DAU], as_dict=True)
+def _da_co(dt, ma, khoa=False):
+	return frappe.db.get_value(dt, {O_MA: ma}, ["name", "docstatus", "owner", O_DAU], as_dict=True, **({"for_update": True} if khoa else {}))
 
 
 def _tra_cu(cu, dau):
@@ -54,10 +54,12 @@ def _tra_cu(cu, dau):
 		"trang_thai": "Đã ghi sổ" if cint(cu.docstatus) == 1 else "Chờ ghi sổ"}
 
 
-def mot_lan(dt, bu=None):
+def mot_lan(dt, bu=None, khac=None):
 	"""Bọc một cửa lập phiếu: thêm tham số `ma_gui`. Đặt NGAY DƯỚI @frappe.whitelist().
 
 	`bu(ten_phieu, tham_so)`: thêm các ô riêng mà màn của cửa đó cần khi nhận lại phiếu cũ.
+	`khac(ma_gui, dau)`: cửa có lần gửi không thành phiếu `dt` mà thành bản ghi khác thì hàm này trả kết quả của
+	lần đó, None nếu chưa có. Hai loại bản ghi không chung ràng buộc duy nhất nên cửa này khoá theo mã lần gửi.
 	App bản cũ và mã gọi trong máy chủ không gửi `ma_gui` thì chạy y như trước."""
 	def boc(ham):
 		ky = inspect.signature(ham)
@@ -75,9 +77,20 @@ def mot_lan(dt, bu=None):
 				kq = _tra_cu(cu, dau)
 				kq.update(bu(cu.name, vao) if bu else {})
 				return kq
-			cu = _da_co(dt, ma_gui)
-			if cu:
-				return cu_roi(cu)
+
+			def tim_cu():
+				cu = _da_co(dt, ma_gui, bool(khac))
+				return cu_roi(cu) if cu else khac(ma_gui, dau) if khac else None
+			khoa = "vgb_gui_" + hashlib.sha256(ma_gui.encode()).hexdigest()[:40]
+			if khac and not frappe.db.sql("select get_lock(%s, 15)", (khoa,))[0][0]:
+				frappe.throw("Phiếu này đang được lưu. Chờ vài giây rồi bấm lại.")
+			try:
+				return tim_cu() or lam(a, k, ma_gui, dau, tim_cu)
+			finally:
+				if khac:
+					frappe.db.sql("select release_lock(%s)", (khoa,))
+
+		def lam(a, k, ma_gui, dau, tim_cu):
 			frappe.flags.vgb_lan_gui = {"dt": dt, "ma": ma_gui, "dau": dau}
 			so_tin = len(frappe.message_log)
 			try:
@@ -86,11 +99,11 @@ def mot_lan(dt, bu=None):
 				# Lần gửi song song vừa ghi xong: lần này vướng mã trùng, hoặc hụt tồn, hoặc đơn đã
 				# nhận đủ. Lùi hết rồi đọc lại, có phiếu của đúng mã này thì trả phiếu đó.
 				frappe.db.rollback()
-				cu = _da_co(dt, ma_gui)
+				cu = tim_cu()
 				if not cu:
 					raise
 				del frappe.message_log[so_tin:]
-				return cu_roi(cu)
+				return cu
 			finally:
 				frappe.flags.vgb_lan_gui = None
 		chay.__signature__ = ky.replace(parameters=list(ky.parameters.values()) + [

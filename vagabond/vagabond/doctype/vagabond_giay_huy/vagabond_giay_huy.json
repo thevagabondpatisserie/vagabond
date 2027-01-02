@@ -21,7 +21,8 @@
   "anh",
   "dong",
   "chua_tru",
-  "ma_gui"
+  "ma_gui",
+  "dau_gui"
  ],
  "fields": [
   {
@@ -136,12 +137,20 @@
    "unique": 1,
    "hidden": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "dau_gui",
+   "fieldtype": "Data",
+   "label": "Dấu nội dung lần gửi",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
   }
  ],
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2027-01-02 16:30:00.000000",
+ "modified": "2027-01-02 17:10:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Giay Huy",

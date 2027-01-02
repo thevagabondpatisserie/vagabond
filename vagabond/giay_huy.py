@@ -324,16 +324,32 @@ def gan_phieu(ten, x, doc):
 	frappe.db.set_value(DT, ten, {"trang_thai": T.DA_GHI, "phieu": doc.name, "nguoi_xu": frappe.session.user})
 
 
-def ghi_khong_tru(ten, kho, ly_do, chua, ngay=None):
+def ghi_khong_tru(ten, kho, ly_do, chua):
 	"""Mẻ huỷ không còn gì để trừ kho (đã nằm trong kiểm kê, hoặc kho không có): không có phiếu kho nào để ghi, nhưng tiền
 	tạm tính vẫn phải vào tổng kết tháng (anh Việt 02/01/2027: "ghi nhận hết mấy cái hàng hủy"). Không ghi sổ, không đổi tồn."""
-	o = {"trang_thai": T.KHONG_TRU, "kho": kho, "ly_do": ly_do, "chua_tru": _ghi(chua), "nguoi_xu": frappe.session.user}
+	lan = frappe.flags.get("vgb_lan_gui") or {}
+	# Ngày vào tổng kết là ngày ghi, như ngày của phiếu kho; tờ giấy không có ngày cũng không lọt khỏi tháng.
+	o = {"trang_thai": T.KHONG_TRU, "ngay": getdate(), "ma_gui": lan.get("ma"), "dau_gui": lan.get("dau"), "kho": kho, "ly_do": ly_do, "chua_tru": _ghi(chua), "nguoi_xu": frappe.session.user}
 	if ten:
 		frappe.db.set_value(DT, ten, o)
 		return ten
-	lan = (frappe.flags.get("vgb_lan_gui") or {}).get("ma")
-	cu = lan and frappe.db.get_value(DT, {"ma_gui": lan})
-	return cu or _moi(luc=now_datetime(), ngay=getdate(), ma_gui=lan or None, anh="[]", dong="[]", **o)
+	return _moi(luc=now_datetime(), anh="[]", dong="[]", **o)
+
+
+def ket_qua_ghi_nhan(ten):
+	return {"ok": 1, "name": "", "ghi_nhan": ten, "trang_thai": "Ghi nhận, không trừ kho"}
+
+
+def lan_cu(ma_gui, dau):
+	"""Lần gửi này trước đó đã thành một mẻ chỉ ghi nhận: trả đúng kết quả đó, không tính lại theo tồn kho mới."""
+	r = frappe.db.sql("select name, nguoi_xu, dau_gui from `tab%s` where ma_gui = %%s for update" % DT, (ma_gui,), as_dict=True)
+	if not r:
+		return None
+	if r[0].nguoi_xu != frappe.session.user:
+		frappe.throw("Mã lần gửi này thuộc người khác. Tải lại trang rồi lập phiếu.")
+	if r[0].dau_gui != dau:
+		frappe.throw("Lần bấm trước đã ghi nhận mẻ huỷ, màn chưa báo kịp vì rớt mạng. Vẫn cần thêm phiếu đang soạn thì bấm lưu lại.")
+	return dict(ket_qua_ghi_nhan(r[0].name), da_co=1)
 
 
 def viec():

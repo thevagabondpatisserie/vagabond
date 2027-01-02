@@ -14,7 +14,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days, flt, now_datetime, nowdate
 
-from vagabond import giay_huy as G, giay_huy_thuan as T, huy_btp as H, tai_chinh, xuat_kho
+from vagabond import giay_huy as G, giay_huy_thuan as T, huy_btp as H, kho_san_xuat, tai_chinh, xuat_kho
 from vagabond.de_xuat_cong_thuc import NHOM_BTP, NHOM_NL_CONG_THUC
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.gia_von_kiem_ke_547 import _phieu_kk
@@ -95,7 +95,8 @@ class _Canh:
 @contextlib.contextmanager
 def _canh(**k):
 	o = _Canh(**k)
-	with patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
+	# Ô Bếp phụ trách trên món chỉ có trên site: coi như món chưa khai bếp.
+	with patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), patch.object(kho_san_xuat, "_bep_cua_mon", lambda ma: None), \
 			patch.object(xuat_kho, "_duoc_xuat", lambda: True), patch.object(G, "_goi_ai", lambda anh: o.tra), patch.object(G, "_het_luot", lambda: False), \
 			patch.object(G, "kho_cua", lambda ma, bep: o.kho if bep else ""):
 		yield o
@@ -143,7 +144,7 @@ def _con_ton():
 @ca("v1411 thật: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ lần nữa; làm sau lần đếm thì trừ; chưa chọn thì không ghi gì")
 def _kiem_ke():
 	with _canh() as o:
-		luc = now_datetime() - timedelta(minutes=30)
+		luc = now_datetime()
 		_phieu_kk(o.ct, o.kho, [{"item_code": o.bot, "qty": 9000, "valuation_rate": 5000}], ngay=luc.date(), gio=str(luc.time()))
 		xem = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": o.cot, "sl": 1000}]))
 		la("máy hỏi, hai lựa chọn", len(xem["lan_dem"]), 2)
@@ -157,6 +158,42 @@ def _kiem_ke():
 		la("bột ghi lại kèm tiền tạm tính", [(x["ma"], x["sl"], x["ly_do"], x["tien"]) for x in ch], [(o.bot, 600.0, H.DEM, 3000000.0)])
 		o.huy(1000, luc_lam=sau)
 		la("làm sau lần đếm: trừ đủ", o.ton()[:3], (8400.0, 9600.0, 9600.0))
+
+
+@ca("v1411 thật: kem đã có trong sổ rồi đếm thiếu thì sữa, bơ của nó không trừ lần nữa; đếm khớp sổ thì vẫn tách; kho khác đã đếm không ảnh hưởng kho đang huỷ")
+def _kiem_ke_trung_gian():
+	for hut in (True, False):
+		with _canh() as o:
+			if hut:
+				_nhap(o.ct, o.kem, o.kho, 400)
+			luc = now_datetime()
+			_phieu_kk(o.ct, o.kho, [{"item_code": o.kem, "qty": 0 if hut else 50, "valuation_rate": 5000}], ngay=luc.date(), gio=str(luc.time()))
+			xem = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": o.cot, "sl": 1000}]))
+			la("máy hỏi", len(xem["lan_dem"]), 2)
+			p = o.huy(1000, luc_lam=xem["lan_dem"][1]["luc"])["name"]
+			la("đếm thiếu 400: chỉ trừ bột" if hut else "đếm dư: tách đủ, không lấy 50 g đếm được", o.ton()[:4], (9400.0, 10000.0, 10000.0, 0.0) if hut else (9400.0, 9800.0, 9800.0, 50.0))
+			la("ghi lại phần đã đếm", [(x["ma"], x["sl"], x["ly_do"]) for x in H.chua_tru(nowdate(), nowdate(), [p])], [(o.kem, 400.0, H.DEM)] if hut else [])
+	with _canh() as o:
+		kho2 = _kho(o.ct, "HUY2")
+		_nhap(o.ct, o.bot, kho2, 1000)
+		luc = now_datetime()
+		_phieu_kk(o.ct, kho2, [{"item_code": o.bot, "qty": 900, "valuation_rate": 5000}], ngay=luc.date(), gio=str(luc.time()))
+		with patch.object(H, "_cac_kho", lambda m, kho, ct: [kho, kho2]):
+			o.huy(1000, luc_lam=str(now_datetime() - timedelta(minutes=5)))
+		la("trừ đủ bột ở kho đang huỷ, kho kia giữ nguyên", (o.ton()[:3], _ton(o.bot, kho2)), ((9400.0, 9800.0, 9800.0), 900.0))
+
+
+@ca("v1411 thật: bấm lại cùng lần gửi sau khi kho đã nhập thêm thì nhận đúng mẻ đã ghi nhận, không lập phiếu kho")
+def _gui_lai():
+	with _canh(bot=0, sua=0, bo=0) as o:
+		ma = "ca1411" + frappe.generate_hash(length=20)
+		mot = o.huy(1000, ma_gui=ma)
+		_nhap(o.ct, o.bot, o.kho, 5000)
+		n = frappe.db.count("Stock Entry")
+		hai = o.huy(1000, ma_gui=ma)
+		la("cùng bản ghi, không phiếu mới, không đổi tồn", (hai["ghi_nhan"], hai["name"], frappe.db.count("Stock Entry") - n, o.ton()[0]), (mot["ghi_nhan"], "", 0, 5000.0))
+		dung("đổi số thì báo", "Lần bấm trước" in str(_la("Administrator", lambda: o.huy(900, ma_gui=ma))))
+		la("gửi mới thì trừ bình thường", bool(o.huy(1000, ma_gui=ma + "b")["name"]), True)
 
 
 @ca("v1411 thật: kho thiếu nguyên liệu thì trừ phần có, không âm, phần thiếu ghi lại; không còn gì để trừ thì chỉ ghi nhận, không phiếu kho, vẫn vào tổng kết tháng")

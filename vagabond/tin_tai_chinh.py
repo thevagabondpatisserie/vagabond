@@ -301,8 +301,10 @@ def soan_huy(ds, truoc, tu, chua=None):
 
 	if ds is None:
 		return ["Hàng huỷ: chưa đọc được"]
+	ngoai = ["Chưa tính ở trên, tạm tính: %s hàng huỷ đã nằm trong kiểm kê hoặc kho không đủ để trừ" % tien(
+		sum(_f(x.get("tien")) for x in chua))] if chua else []
 	if not ds:
-		return ["Hàng huỷ: không có phiếu nào"]
+		return ["Hàng huỷ: không có phiếu nào trừ kho" if chua else "Hàng huỷ: không có phiếu nào"] + ngoai
 	dau = "Hàng huỷ: %s, %d phiếu" % (tien(sum(_f(x.get("tien")) for x in ds)), len({x["phieu"] for x in ds}))
 	if truoc is not None:
 		dau += " (tuần trước %s)" % tien(sum(_f(x.get("tien")) for x in truoc))
@@ -318,10 +320,7 @@ def soan_huy(ds, truoc, tu, chua=None):
 	mon = {o["ma"]: o for o in theo_mon(ds)}
 	ra.append("Huỷ nhiều tiền nhất: %s" % _neu_top([(m, o["tien"]) for m, o in mon.items()], lambda m, t: "%s %s %s, %s" % (
 		rut(mon[m]["ten"], 40), so(mon[m]["sl"]), mon[m]["dvt"], tien(t)), "món"))
-	if chua:
-		ra.append("Chưa tính ở trên, tạm tính: %s nguyên liệu huỷ đã nằm trong kiểm kê hoặc kho không đủ để trừ" % tien(
-			sum(_f(x.get("tien")) for x in chua)))
-	return ra
+	return ra + ngoai
 
 
 # --- Tin 5: lãi lỗ tháng

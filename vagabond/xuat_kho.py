@@ -394,8 +394,14 @@ def xem_xuat_huy(kho=None, dong=None, luc_lam=None):
 	return huy_btp.tom_tat(kho, huy_btp.tinh(kho, sach, _cong_ty(), luc_lam))
 
 
+def _lan_ghi_nhan(ma_gui, dau):
+	from vagabond import giay_huy
+
+	return giay_huy.lan_cu(ma_gui, dau)
+
+
 @frappe.whitelist()
-@mot_lan("Stock Entry")
+@mot_lan("Stock Entry", khac=_lan_ghi_nhan)
 def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None, luc_lam=None, giay=None):
 	"""Lập phiếu xuất huỷ và ghi sổ ngay, tồn trừ cùng lúc (anh Việt chọn 29/12/2026).
 
@@ -425,7 +431,7 @@ def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None, luc_la
 		if not sach:
 			ten = giay_huy.ghi_khong_tru(giay, kho, ly_do, chua)
 			frappe.db.commit()
-			return {"ok": 1, "name": "", "ghi_nhan": ten, "trang_thai": "Ghi nhận, không trừ kho"}
+			return giay_huy.ket_qua_ghi_nhan(ten)
 	doc = _phieu_moi("huy", ct)
 	doc.from_warehouse = kho
 	doc.vgb_ly_do_huy = ly_do
