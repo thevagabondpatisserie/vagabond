@@ -215,3 +215,18 @@ def _():
 		k, muc = g.theo_don(g.doc_chuyen_be(_be(tt="Đơn hàng đã hủy", order_proof=bang)), DON)
 		la("nhận ra, đã huỷ", (k["viec"], muc >= 3), ("huy", True))
 	la("một cách lấy điểm giao cho cả hai nơi đọc", [x["dia_chi"] for x in g.doc_chuyen_be(_be(order_proof=None))["diem"]], [x["dia_chi"] for x in lc.doc_chuyen_be(_be(order_proof=None))["diem_giao"]])
+
+
+@ca("v1421: Be báo có bánh mang về mà không nói điểm nào thì KHÔNG tự ghi đã giao hay không giao được, kể cả khi điểm kia thiếu địa chỉ")
+def _():
+	a = {"address": "9 Đường Giả", "unix_delivered_at": 1798790400}
+	b = {"address": "", "unix_delivered_at": None}
+	nha = {"address": "9 Đường Giả", "phone": "+84900000009"}
+	for ten, diem, chinh in (("A rồi B", [a, b], None), ("B rồi A", [b, a], None), ("không điểm nào có địa chỉ", [dict(a, address=""), b], nha)):
+		k, muc = g.theo_don(g.doc_chuyen_be(_be(delivery=chinh, order_proof={"proof": {"deliveries": diem, "returned": {"address": "x"}}})), DON)
+		vd = {"kenh": "BE", "cuoc_ngoai": "CX", "tracking_url": "B1"}
+		luu = json.loads(g.o_luu(k, vd, dt.datetime(2027, 1, 1, 9)))
+		la(ten, (k["viec"], muc, luu["viec"], luu["kiem"]), ("", 0, "", 1))
+	k, muc = g.theo_don(g.doc_chuyen_be(_be(order_proof={"proof": {"deliveries": [a], "returned": {"address": "x"}}})), DON)
+	la("chỉ một điểm thì đúng là đơn này bị trả", (k["viec"], muc >= 3), ("hong", True))
+	la("thường ngày không có dấu hỏi tài xế", json.loads(g.o_luu(g.doc_chuyen_be(_be()), {"kenh": "BE"}, dt.datetime(2027, 1, 1, 9)))["kiem"], 0)

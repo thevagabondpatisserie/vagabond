@@ -134,8 +134,8 @@ def theo_don(k, don):
 	if k["viec"] == "hong":
 		if "hong" in tt or len(k["diem"]) == 1:
 			return k, cao
-		# Điểm hỏng là của đơn khác, hay không rõ của ai: xe còn chạy thì hỏi tiếp, chuyến đã khép thì nhắc.
-		return (k if k["het"] else dict(k, viec="", tt="Có điểm giao khác không giao được")), 0
+		# Điểm hỏng là của đơn khác, hay không rõ của ai: nhắc Sales hỏi tài xế (kiem) mà vẫn hỏi hãng tiếp tới khi chuyến khép.
+		return (k if k["het"] else dict(k, viec="", kiem=1, tt="Có điểm giao không giao được")), 0
 	return k, cao
 
 
@@ -152,7 +152,7 @@ def cua_cuoc(vd):
 
 
 def o_luu(k, vd, luc):
-	return json.dumps({"cuoc": cua_cuoc(vd), "tt": k["tt"], "ten": k["ten"], "sdt": k["sdt"], "bien": k["bien"], "xe": k["xe"], "viec": k["viec"],
+	return json.dumps({"cuoc": cua_cuoc(vd), "tt": k["tt"], "ten": k["ten"], "sdt": k["sdt"], "bien": k["bien"], "xe": k["xe"], "viec": k["viec"], "kiem": k.get("kiem") or 0,
 		"luc": luc.strftime("%H:%M"), "hoi": luc.isoformat()}, ensure_ascii=False)
 
 

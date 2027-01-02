@@ -83,12 +83,17 @@ def be_huy(v):
 
 
 def giao_be(v):
-	"""Các điểm giao có địa chỉ của chuyến Be; thiếu bảng điểm thì lấy nơi giao chính. THUẦN. Một nguồn cho lúc dán link và lúc theo dõi."""
+	"""MỌI điểm giao của chuyến Be, kể cả điểm thiếu địa chỉ, để không tưởng nhầm cuốc nhiều điểm là một điểm. THUẦN.
+
+	Không điểm nào có địa chỉ thì điểm đầu lấy nơi giao chính; biết chắc chỉ một điểm mới giữ giờ giao của điểm đó.
+	Một nguồn cho lúc dán link và lúc theo dõi."""
 	bc = v.get("order_proof") if isinstance(v.get("order_proof"), dict) else {}
 	bc = bc.get("proof") if isinstance(bc.get("proof"), dict) else {}
-	giao = [p for p in (bc.get("deliveries") if isinstance(bc.get("deliveries"), list) else []) if isinstance(p, dict) and p.get("address")]
+	giao = [p for p in (bc.get("deliveries") if isinstance(bc.get("deliveries"), list) else []) if isinstance(p, dict)]
 	chinh = v.get("delivery")
-	return giao or ([chinh] if isinstance(chinh, dict) and chinh.get("address") else [])
+	if any(p.get("address") for p in giao) or not (isinstance(chinh, dict) and chinh.get("address")):
+		return giao
+	return [dict(chinh, unix_delivered_at=giao[0].get("unix_delivered_at") if len(giao) == 1 else None)] + giao[1:]
 
 
 def doc_chuyen_be(v):
@@ -98,7 +103,7 @@ def doc_chuyen_be(v):
 	don = v.get("order") if isinstance(v, dict) and isinstance(v.get("order"), dict) else {}
 	if not re.match(r"^\d{6,20}$", str(don.get("engagement_id") or "")):
 		return None
-	giao = giao_be(v)
+	giao = [p for p in giao_be(v) if p.get("address")]
 	if not giao:
 		return None
 	so = lambda x: int(round(x)) if isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0 else None  # noqa: E731
