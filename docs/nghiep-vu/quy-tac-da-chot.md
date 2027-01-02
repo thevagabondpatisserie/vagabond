@@ -474,6 +474,7 @@
   Một nguồn `mua_vu_dem.luu`, mốc `mua_vu_dem_thuan.lech_han`; ca chốt `thu_mua_vu_dem_1229` (khung), `thu_truong_phong_sales_1229` (bench).
 - Hộp quà theo mùa không đếm trong tủ mỗi tối (v1418). Anh Việt 02/01/2027, khi web báo hết hộp Tết: "Còn 400 hộp chưa bán được mà", "hay là do cái màn kiểm bánh quá rối khiến cho người ta ghi nhầm".
   Cách hiểu của người làm, sửa được: số còn bán là số nhà in giao trừ số khách đặt; hỏng, mất thì quản lý Sales sửa ô Tồn đầu. Một nguồn `mua_vu_dem.cac_hop`.
+- Ghi 0 khi đếm tủ (v1419, bản vẽ chờ anh Việt duyệt 02/01/2027): hết món nào bấm Hết món đó. Nút ghi 0 hàng loạt chỉ hiện sau khi đã đếm một món, kê tên từng món, không bao giờ gồm bánh mùa.
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
   Bếp Pastry, Bếp Baker, Sonneto Lab, Kho; một người đếm là cả bộ phận xong. Xong nghĩa là đã nhập đủ món và chốt phiếu, không có lối Không làm được.

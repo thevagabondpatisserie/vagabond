@@ -2113,7 +2113,7 @@ Bếp làm một mẻ lớn (BTP sẵn và đủ decor) cho những ngày sau. T
 - Lịch Refill của bếp nằm cuối màn, dưới danh sách bánh.
 
 ## Đếm bánh cuối ngày ở quầy và tủ Sales
-Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu bánh, dư bánh, phiếu đếm, in phiếu đếm, chụp phiếu, chốt ngày, bánh trong tủ
+Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu bánh, dư bánh, hết bánh, chốt ngày, bánh trong tủ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2124,13 +2124,10 @@ Ghi số xong hệ thống mới báo khớp hay lệch.
 **Các bước**
 1. Mở tab của nơi mình, bấm [[Đếm bánh]].
 2. Đếm bánh còn trong tủ, gồm cả bánh khách đặt mà chưa lấy. Gõ số, bấm Enter hoặc sang ô khác là đã lưu.
-3. Món có nhiều ngày làm thì ghi đủ từng ngày. Món đã hết thì ghi 0, hoặc bấm [[Các món còn lại đã hết, ghi 0]].
-4. Món báo lệch: bấm [[Xem chỗ lệch]], sửa ở đơn hoặc bill bị quên, rồi chọn lý do.
-5. Đóng, bấm [[Chốt ngày]].
-
-**Đếm bằng giấy**
-1. Bấm [[In phiếu đếm]], đi đếm rồi viết số vào phiếu.
-2. Bấm [[Chụp phiếu đã đếm]]. Hệ thống điền sẵn, xem lại từng số rồi bấm Lưu.
+3. Món có nhiều ngày làm thì ghi đủ từng ngày. Món đã hết thì bấm [[Hết]] ở đúng món đó.
+4. Đếm xong, trong tủ không còn gì khác: bấm nút "Còn ... món trong tủ chưa đếm: đều hết", đọc tên từng món rồi bấm OK. Bánh mùa không nằm trong nút này.
+5. Món báo lệch: bấm [[Chọn lý do]], chọn lý do hoặc [[Xem chỗ lệch]].
+6. Đóng, mở [[Việc khác]], bấm [[Chốt ngày]].
 
 **Hay gặp**
 | Việc | Cách làm |
@@ -2148,6 +2145,18 @@ Ghi số xong hệ thống mới báo khớp hay lệch.
 - Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
 - Sales đếm trong hôm nay.
 
+## Đếm bánh bằng phiếu giấy
+Từ khoá: in phiếu đếm, chụp phiếu, đếm bằng giấy, phiếu đếm bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Kiểm bánh hôm nay (/kiem-banh), tấm [[Đếm bánh]] | [[In phiếu đếm]] |
+
+**Các bước**
+1. Bấm [[Đếm bánh]], mở dòng Cách đếm khác, bấm [[In phiếu đếm]].
+2. Đi đếm rồi viết số vào phiếu.
+3. Bấm [[Chụp phiếu đã đếm]]. Hệ thống điền sẵn, xem lại từng số rồi bấm Lưu.
+
 ## Chụp khay bánh, hệ thống điền số đếm
 Từ khoá: chụp khay, chụp tủ bánh, đếm bằng ảnh, đếm bánh bằng ảnh, ảnh khay, tự đếm, đếm bánh
 
@@ -2158,7 +2167,7 @@ Từ khoá: chụp khay, chụp tủ bánh, đếm bằng ảnh, đếm bánh b�
 Chụp từng khay, hệ thống nhận ra món, đếm và điền sẵn. Người đếm so lại với khay rồi mới lưu.
 
 **Các bước**
-1. Mở tab của nơi mình, bấm [[Đếm bánh]], bấm [[Chụp khay bánh]].
+1. Mở tab của nơi mình, bấm [[Đếm bánh]], mở dòng Cách đếm khác, bấm [[Chụp khay bánh]].
 2. Kéo khay ra, chụp thẳng từ trên xuống, thấy đủ bốn góc khay. Mỗi khay một ảnh, mỗi lần chọn tối đa 6 ảnh.
 3. Chờ khoảng nửa phút mỗi khay. Màn chỉ còn món có trên khay, số đã điền sẵn.
 4. So từng số với khay, sai thì gõ lại. Bấm Lưu.
@@ -2188,7 +2197,7 @@ Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ 
 **Các bước**
 1. Bếp làm bánh xong thì ghi cột Số thành phẩm, cột Hỏng, bỏ trên Sổ lệnh sản xuất. Làm mẻ BTP thì ghi ô Ra được theo size trên phiếu cân mẻ.
 2. Bếp chụp giấy, hoặc quét thành tệp PDF, gửi nhóm Zalo của bếp như mọi ngày. Khoảng 15 phút sau, nút [[Số từ giấy bếp]] hiện số món chờ ghi.
-3. Chọn đúng ngày của bánh, bấm [[Số từ giấy bếp]]. Bấm Xem giấy để so số với ảnh. Món chắc đã tích sẵn, món chữ cam thì đọc lý do rồi mới tích.
+3. Chọn đúng ngày của bánh, mở [[Việc khác]], bấm [[Số từ giấy bếp]]. Bấm Xem giấy để so số với ảnh. Món chắc đã tích sẵn, món chữ cam thì đọc lý do rồi mới tích.
 4. Bấm nút Ghi ở cuối tấm. Sổ lệnh vào ô Bếp làm, phiếu cân mẻ cộng vào BTP sẵn.
 5. Giấy chưa gửi nhóm thì bấm [[Chụp giấy trên tay]], mỗi lần tối đa 6 ảnh.
 
@@ -2219,6 +2228,32 @@ Từ khoá: chữ cam, không tích sẵn, giấy ghi khác, cái hỏng, ô Hu�
 - Bếp vừa đếm lại tủ thì phiếu đang xem không cộng nữa. Mở lại để xem số mới.
 - Ảnh giấy giữ 14 ngày. Ảnh khác trong nhóm không lưu.
 
+## Bảng Kiểm bánh gọn: mỗi bánh một dòng
+Từ khoá: kiểm bánh gọn, mỗi bánh một dòng, còn bán, bếp làm, btp sẵn, việc khác, không thấy nút thêm mã, không thấy nút đồng bộ, chốt ngày ở đâu, mở thẻ bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Bếp | Kiểm bánh hôm nay (/kiem-banh), tab Kiểm bánh ngày | [[Còn bán]], [[Bếp làm]], [[BTP sẵn]] |
+
+Mỗi bánh một dòng, chỉ hiện một con số của việc đang chọn.
+
+**Các bước**
+1. Xem bánh còn bán mấy cái: chọn [[Còn bán]].
+2. Sales ghi số cho bếp: chọn [[Bếp làm]], bấm vào số ngay trên dòng rồi gõ.
+3. Bếp sửa vỏ trong tủ: chọn [[BTP sẵn]], bấm vào số rồi gõ.
+4. Cần đủ mọi ô của một bánh (tồn, huỷ, khách chờ, web nhận): bấm vào tên bánh. Bấm lần nữa để gập.
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Tìm nút Thêm mã, Bánh còn bán, Số từ giấy bếp, Đồng bộ, Chốt ngày | Bấm [[Việc khác]] dưới nút Đếm bánh |
+| Tắt bán một bánh trên web | Bấm vào tên bánh, bấm Đang bán web |
+| Dòng bánh có nhãn màu | Có việc khác thường: Khách chờ, Nhận lố, Huỷ, Tắt web |
+
+**Lưu ý**
+- Hệ thống nhớ cách xem đã chọn lần trước.
+- Cách tính và quyền sửa từng ô giữ như cũ.
+
 ## Đếm một món bánh trên bảng Kiểm bánh
 Từ khoá: đếm một món, kiểm tay, đếm tiếp, xem cả danh sách, tìm lại món, nhảy món, đếm lại
 
@@ -2245,7 +2280,7 @@ Từ khoá: bánh mùa, bánh theo mùa, hộp Tết, khúc cây, đơn mùa kh�
 
 **Các bước**
 1. Mở Kiểm bánh, chọn ngày. Khung "Bánh mùa giao ngày này" nằm trên danh sách bánh, ghi món, số cái, số chờ chốt và mã đơn.
-2. Nhiều hơn ba món thì khung thu gọn, bấm vào đầu khung để mở.
+2. Khung thu gọn sẵn, bấm vào đầu khung để mở.
 3. Món cần ghi Bếp làm thì bấm [[Thêm vào bảng]]. Món thành một dòng như bánh khác, Đã đặt tự có ở lần đồng bộ tới.
 
 **Lưu ý**
@@ -2828,7 +2863,7 @@ Bánh mùa nằm chung tấm Đếm bánh với bánh thường. Số còn bán 
 2. Đếm hết bánh mùa trong tủ, gồm cả bánh khách đặt chưa lấy. Bánh ở quầy hệ thống tự cộng.
 3. Gõ xong là số còn bán đổi ngay, kể cả khi lệch. Không ai phải duyệt.
 4. Lệch hẳn thì hệ thống hỏi lại: đếm đúng bấm OK, chưa chắc bấm Huỷ rồi đếm lại.
-5. Món lệch: bấm [[Xem chỗ lệch]], chọn lý do.
+5. Món lệch: bấm [[Chọn lý do]].
 
 **Hay gặp**
 | Việc | Cách làm |
