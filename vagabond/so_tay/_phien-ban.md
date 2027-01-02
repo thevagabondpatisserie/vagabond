@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1407
+- Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+- Khách hỏi về hành tinh và quà của hộ chiếu bánh
+Sửa: Khách tính tiền tại quầy xong là thấy hành tinh ngay trên trang Thành viên, mờ và ghi Chờ. Bill ghi sổ xong thì hành tinh sáng lên và được chọn quà. | Hộ chiếu bánh, tích hành tinh theo giá trị hoá đơn (Le Passeport Vagabond)
+Việc Sales / Quầy: Gắn khách bằng số điện thoại trước khi tính tiền, rồi mời khách mở trang Thành viên xem hành tinh vừa có. | Khách hỏi về hành tinh và quà của hộ chiếu bánh
+
 ## v1395
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

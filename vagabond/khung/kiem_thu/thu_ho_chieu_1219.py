@@ -52,6 +52,14 @@ def _():
 	la("23 dấu", [H.con_duong(n, 10, x) for x in (0, 1, 2, 3)], [(10, n[:10]), (10, n[10:20]), (3, [21, 22, 23]), (0, [])])
 
 
+@ca("v1407 dấu chờ xác nhận: cộng dồn cùng phần lẻ của bill đã ghi sổ, không quá vòng đang đi, không âm, không có bill chờ thì bằng 0")
+def _():
+	cho = lambda ghi, nhap, xong=0: H.so_cho([_d(x, "HD%d" % i) for i, x in enumerate(ghi)], [_d(x, "N%d" % i, "2026-12-02") for i, x in enumerate(nhap)], 100000, 10, xong)  # noqa: E731
+	la("cộng dồn phần lẻ", [cho([60000], [50000]), cho([60000], [30000]), cho([], [250000]), cho([700000], [])], [1, 0, 2, 0])
+	la("đủ vòng thì dừng ở mười", [cho([800000], [1000000]), cho([1000000], [500000])], [2, 0])
+	la("đã đổi một quà thì tính ở vòng hai, trả hàng thiếu dấu không ra số âm", [cho([1100000], [200000], 1), cho([500000], [100000], 1)], [2, 0])
+
+
 @ca("v1224 món khách chọn: chương trình thu về đúng một món, giữ dòng điều kiện, giữ số lượng; không chọn thì nguyên vẹn, bản gốc không đổi")
 def _():
 	from vagabond.khuyen_mai import chi_mon, doc_hua, ghi_hua

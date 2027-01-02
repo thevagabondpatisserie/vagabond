@@ -78,6 +78,13 @@ def cac_dau(hoa_don, moi_dau):
 	return ra
 
 
+def so_cho(da_ghi, cho_ghi, moi_dau, can, xong):
+	"""Số dấu đang chờ xác nhận ở vòng khách đang đi (v1407): bill quầy đã thu tiền mà chưa ghi sổ thêm được bấy nhiêu dấu.
+	Chỉ để hiện mờ trên trang, KHÔNG dùng để cấp quà. Dấu tràn sang vòng sau thì chưa hiện."""
+	tong = len(cac_dau(list(da_ghi or []) + list(cho_ghi or []), moi_dau))
+	return max(0, min(can, tong - can * xong)) - con_duong(cac_dau(da_ghi, moi_dau), can, xong)[0]
+
+
 def con_duong(ngay, can, xong):
 	"""Vòng khách đang đi: (số dấu của vòng này, ngày từng dấu). xong là số phần quà đã nhận, mỗi phần tốn một vòng dấu."""
 	con = ngay[can * xong:][:can]

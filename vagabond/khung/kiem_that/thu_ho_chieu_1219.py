@@ -366,3 +366,45 @@ def _():
 		P.xet(kh)
 		P.xet(kh)
 		la("mô phỏng đếm cùng luật", frappe.db.count(Q.DT, {"ctkm": km}), 1)
+
+
+@ca("v1407 bench: bill quầy vừa thu tiền thì hành tinh chờ hiện ngay mà không sinh quà; tạm tính, chưa chọn cách trả, huỷ, công nợ, đơn không phải quầy, chuyển khoản chưa về tiền thì không; ghi sổ xong thì thành hành tinh thật")
+def _():
+	from vagabond import ban_hang as B
+
+	that, nhom = _that(), _nhom("Banh")
+	a, q1, q2 = _banh("Tarte Thử", nhom), _banh("Quà Thử 1", nhom, 60000, 10000), _banh("Quà Thử 2", nhom, 60000, 10000)
+	kh = _khach(SDT[0])
+
+	def nhap(tien, **k):
+		si = frappe.new_doc("Sales Invoice")
+		si.update(dict(dict(company=_nen()[0], customer=kh, posting_date=nowdate(), due_date=nowdate(), currency="VND", conversion_rate=1, ignore_pricing_rule=1,
+			custom_nguon="Tại chỗ", vgb_pt_thanh_toan="Tiền mặt"), **k))
+		si.append("items", {"item_code": a, "qty": 1, "rate": tien, "price_list_rate": tien})
+		si.flags.ignore_permissions = True
+		HT._luu(si)
+		frappe.db.set_value("Sales Invoice", si.name, dict({"vgb_pt_thanh_toan": "Tiền mặt", "vgb_huy": 0, "vgb_tam_tinh": 0, "custom_nguon": "Tại chỗ"}, **k), update_modified=False)
+		return si.name
+
+	with _canh():
+		km = _ct([q1, q2], moc=3)
+		xem = lambda: (lambda d: (d["co"], d["cho_ghi"], d["vong"]))(P.cho_trang(kh)["duong"][0])  # noqa: E731
+		_hd(kh, (a, 1, 150000))
+		la("chưa có bill chờ", xem(), (1, 0, 0))
+		for k in ({"vgb_tam_tinh": 1}, {"vgb_pt_thanh_toan": ""}, {"vgb_huy": 1}, {"vgb_pt_thanh_toan": "Công nợ"}, {"vgb_pt_thanh_toan": "Hàng tặng"}, {"custom_nguon": "GrabFood"}, {"custom_nguon": "Pancake"}):
+			nhap(200000, **k)
+			la("không hiện khi %s" % k, xem(), (1, 0, 0))
+		ck = nhap(50000, vgb_pt_thanh_toan="Chuyển khoản")
+		la("chuyển khoản chưa về tiền", xem(), (1, 0, 0))
+		with patch.object(B, "_sepay_cho_bill", lambda si: {"nhan": 50000 if si.name == ck else 0, "gd": []}):
+			la("tiền về đủ: cộng cùng phần lẻ thành một", xem(), (1, 1, 0))
+			hd = nhap(100000)
+			la("đủ ba nhưng hai còn chờ: chưa mở chọn quà", xem(), (1, 2, 0))
+			la("bấm thẳng vào máy chủ cũng không ra quà", (B18._goi(P.chon_qua, SDT[0], ct=km, mon=q1, vong=1)["ok"], P.xet(kh), frappe.db.count(Q.VC, {"ctkm": km}), frappe.db.count(Q.DT, {"ctkm": km})), (0, [], 0, 0))
+			frappe.db.set_value("Sales Invoice", hd, "vgb_huy", 1, update_modified=False)
+			la("huỷ bill thì mất", xem(), (1, 1, 0))
+		with patch.object(P, "_cho_ghi", side_effect=ValueError("giả")):
+			la("đọc bill chờ hỏng thì hành tinh thật vẫn hiện", xem(), (1, 0, 0))
+		_hd(kh, (a, 1, 150000))
+		la("ghi sổ đủ ba thì mới mở chọn quà", xem(), (3, 0, 1))
+	la("quyền, mã thật giữ nguyên", _that(), that)
