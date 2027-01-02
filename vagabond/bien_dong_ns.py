@@ -463,11 +463,13 @@ def ds(tu=None, den=None):
 		con = tai_san_ban_giao.con_giu_theo_nv([x["nhan_vien"] for x in nghi])
 		for x in nghi:
 			x["tai_san"] = con.get(x["nhan_vien"]) or []
-	from vagabond import onboard as ob_m, phieu_phat_ns, ttnb_thuong, de_nghi_chi
-	# v1273: phiếu phạt (chỉ ghi lỗi) nằm chung danh sách; phiếu thưởng lập ở Đề nghị chi như cũ.
+	from vagabond import onboard as ob_m, phieu_phat_ns, ttnb_thuong
+	# v1273: phiếu phạt (chỉ ghi lỗi) nằm chung danh sách; phiếu thưởng dùng khung nhập của Đề nghị chi.
 	dong += phieu_phat_ns.dong_man(vai, pv, tu, den)
+	# v1418 (anh Việt 02/01/2027): phiếu thưởng nằm ở đây, chỉ kế toán trưởng và giám đốc thấy.
+	dong += ttnb_thuong.dong_man(vai, tu, den)
 	kt = _cc().la_ke_toan_gd(vai)
-	return {"thuong": 1 if de_nghi_chi._vai() & ttnb_thuong.vai_lap() else 0, "dong": dong, "ke_toan": 1 if kt else 0, "hom_nay": str(hn), "luong": 1 if _thay_luong(vai) else 0,
+	return {"thuong": 1 if set(vai) & ttnb_thuong.vai_lap() else 0, "dong": dong, "ke_toan": 1 if kt else 0, "hom_nay": str(hn), "luong": 1 if _thay_luong(vai) else 0,
 		"ghi": 0 if chi_xem(vai, kt, ob_m.pns_thao_tac_duoc(vai)) else 1}
 
 

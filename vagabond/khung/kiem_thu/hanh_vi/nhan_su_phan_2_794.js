@@ -99,7 +99,7 @@ ca('bcThePns: chưa khoá, đã khoá, thiếu email, tháng chạy thử, lư�
   assert.ok(a.indexOf('Chưa có email Phòng Nhân sự') >= 0);
   assert.ok(a.indexOf('chạy thử song song iPOS') >= 0);
   assert.ok(a.indexOf('data-bcpnstai') < 0);
-  var b = that.bcThePns({ thang: '2027-01', ky: { khoa: 1, ban: 2, luc: '2027-02-02 07:10', tu_dong: 1 }, ngay_khoa_ky: 2, gui_luong_tu: '2027-01', co_email: 1, ke_toan: 1,
+  var b = that.bcThePns({ thang: '2027-01', ky: { khoa: 1, ban: 2, luc: '2027-02-02 07:10', tu_dong: 1 }, ngay_khoa_ky: 2, gui_luong_tu: '2027-01', co_email: 1, ke_toan: 1, xem_tep: 1, gui_duoc: 1,
     luot: [{ ban: 2, lan: 1, tt: 'Đã gửi', mau: 'g', luc: '07:12', nhan: 'pns@vi-du.vn', so_nguoi: 5 }] });
   assert.ok(b.indexOf('Đã khoá bản 2') >= 0 && b.indexOf('máy tự khoá') >= 0);
   assert.ok(b.indexOf('chạy thử') < 0 && b.indexOf('Chưa có email') < 0);
