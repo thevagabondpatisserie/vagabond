@@ -11,8 +11,10 @@ from frappe.utils import add_days, flt, today
 from vagabond import ban_hang, cua_don, soat_tu_don as S
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_bill_quay_cu_1229 import _bill
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
+from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh
 
 QUA = add_days(today(), -1)
 

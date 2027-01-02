@@ -132,6 +132,7 @@ def _tran():
 			if no:
 				raise ValueError("hỏng")
 			if ban:
+				thu.append("bận")
 				return {"bo_qua": "bận"}
 			thu.extend(o["id"] for o, _n in don_san)
 			co.extend(o["id"] for o, _n in don_san if o["id"] in tot)
@@ -147,7 +148,8 @@ def _tran():
 	la("đơn sau 45 đơn hỏng vẫn được lập, tờ nháp cũ vẫn đi", sorted(ra), ["HD-B1", "NHAP"])
 	ra, thu = chay([], ["C%03d" % i for i in range(130)])
 	la("đủ trần thì dừng", (len(ra), len(thu)), (41, 40))
-	la("khoá bận", sorted(chay([], ["B1"], ban=True)[0]), ["NHAP"])
+	ra, thu = chay([], ["D%03d" % i for i in range(90)], ban=True)
+	la("khoá bận thì hỏi một lần rồi để mai", (sorted(ra), thu), (["NHAP"], ["bận"]))
 	la("hỏng", chay([], ["B1"], no=True)[0], {})
 
 
