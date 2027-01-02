@@ -428,6 +428,29 @@ Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp g
 - Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất.
 - Bánh nằm sai bếp: sửa ô Bếp phụ trách trên món. Bánh chưa có công thức thì chưa in được bộ, tên hiện ở cuối danh sách.
 
+## Ghi Sổ lệnh sản xuất
+Từ khoá: sổ lệnh sản xuất, ghi sổ lệnh, làm xong, thiếu vì, làm thiếu bánh, giao D1, giao Sales, giao NVHTN, giao cho ai, nơi nhận, nhập kho nào, số bánh làm ra
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, Bếp phó, nhân viên bếp | In giấy cho bếp (/in-giay-cho-bep) | [[Sổ lệnh sản xuất có sẵn thành phẩm]] |
+
+**Các bước**
+1. In tờ có sẵn thành phẩm: đã có mã, tên, số Yêu cầu sản xuất, số từng nơi cần.
+2. Cuối ngày đếm bánh, ghi vào cột ★ LÀM XONG. Mỗi món một dòng.
+3. Bếp Pastry: ghi số bánh đã giao vào ô Giao D1, Giao Sales, Giao NVHTN. Không giao nơi nào thì ghi 0. Ghi số giao thì phải ghi cả LÀM XONG.
+4. Có bánh hỏng thì ghi cột Hỏng, bỏ.
+5. Làm ít hơn số cần thì tích một ô ở cột Thiếu vì: Hỏng, Thiếu nguyên liệu, Dời ngày, Khác.
+6. Chụp cả tờ giấy, gửi nhóm Zalo của bếp.
+
+**Lưu ý**
+- Chữ nhỏ "cần 5" trong ô Giao là số nơi đó xin. Ô xám là nơi không xin món này, giao thêm vẫn ghi được.
+- Bánh còn ở bếp thì không cần ghi riêng.
+- Tờ của bếp khác không có ô Giao: bếp đó vẫn lập phiếu chuyển kho.
+- Làm thêm rồi gửi tờ nữa thì ghi TỔNG cả ngày, vì tờ sau thay tờ trước.
+- Tờ trống dùng khi chưa có Yêu cầu sản xuất. Món trong tờ in sẵn mà không làm thì ghi 0.
+- Tờ in từ trước vẫn gửi được, hệ thống đọc được cả hai mẫu.
+
 ## In phiếu cân mẻ thành phẩm
 Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh thành phẩm, ruột bánh, bánh khuôn, công thức bánh
 
@@ -439,7 +462,7 @@ Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh 
 1. Trang chủ, [[In giấy cho bếp]], phần Phiếu cân mẻ, bấm [[+ Thành phẩm]], tìm và chọn bánh.
 2. Chọn số tờ, bấm [[In N tờ]]. In chung với bán thành phẩm được.
 3. Theo phiếu Yêu cầu sản xuất: chọn ngày, bấm [[Máy soạn phiếu ngày ...]], chọn chip [[Thành phẩm]], chạm bánh cần in rồi bấm [[In phiếu cân mẻ: ...]] ở đáy màn.
-4. Bếp ghi số cái làm lần đó và số cân lấy ra thật, tổng cho cả số bánh.
+4. Bếp ghi ô ★ Cân cho mấy bánh (chữ nhỏ trong ô nhắc số phiếu cần) và số cân lấy ra thật, tổng cho cả số bánh.
 5. [[Sổ lệnh sản xuất có sẵn thành phẩm]] (sau khi máy soạn): có sẵn mã, tên, số trên phiếu, mỗi bếp một tờ. Bếp ghi ngày làm và số đếm thật.
 6. [[Danh mục thành phẩm]]: in dán cạnh Sổ lệnh để chép Mã món.
 
@@ -496,6 +519,35 @@ Từ khoá: máy tự ghi, tự hoàn tất lệnh, ghi sản xuất theo số b
 - Bếp vẫn hoàn tất lệnh tay được.
 - Hoá đơn trước ngày bật và bánh huỷ không được ghi.
 - Đếm kho bếp trước hoặc sau khi làm bánh đều được, số đếm giữ nguyên.
+
+## Máy ghi kho bánh Pastry theo Sổ lệnh bếp
+Từ khoá: Sổ lệnh sản xuất, số làm xong, giao D1, giao Sales, giao NVHTN, phiếu chuyển bánh, bánh dư, dòng lệch
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp Pastry | Nhóm Zalo bếp | Không có |
+| Kế toán giá thành | Dữ liệu hao hụt (/du-lieu-hao-hut) | [[Xuất Excel cho kế toán]] |
+
+Chạy từ ngày ở ô "Bếp Pastry ghi kho theo Sổ lệnh từ ngày" (Vagabond Settings). Trống hoặc chưa tới ngày thì máy chỉ chạy thử: báo số trên tờ, không ghi kho. So khớp với ảnh rồi mới điền ngày.
+
+**Các bước**
+1. Bếp ghi ngày làm, số làm xong, số giao từng nơi. Chụp cả tờ gửi nhóm trước 23 giờ.
+2. 23:35 máy nhập số làm xong vào kho Pastry - Thành phẩm, lập phiếu chuyển theo số giao. Bánh dư nằm lại kho bếp.
+3. Nơi nhận đếm, xác nhận ở màn Hàng chuyển về kho tôi.
+4. Sáng kế toán giá thành chỉ xem mục "Sổ lệnh bếp Pastry lệch, cần xem".
+
+**Hay gặp**
+| Việc | Máy làm gì |
+|---|---|
+| Quên gửi tờ | Ghi theo số bán. Hôm sau gửi bù thì ghi phần còn thiếu, muộn hơn thì không tự ghi |
+| Món không có trên tờ, chưa ghi giao, chữ không rõ | Ghi theo số bán |
+| Chụp lại tờ | Lấy tờ sau. Số nhỏ đi thì để người xem |
+| Đã ghi phiếu tay trong ngày | Chỉ ghi phần còn thiếu |
+| Vừa kiểm kê bánh đó | Không ghi theo tờ |
+
+**Lưu ý**
+- Kế toán huỷ phiếu máy thì máy không ghi lại.
+- Bếp Baker không đổi.
 
 ## Máy tự chuyển nguyên liệu về kho quầy mỗi đêm
 Từ khoá: máy tự chuyển, nguyên liệu quầy, món nước, District 1, D1, chưa trừ kho, phiếu điều chuyển, túi sốt Lab

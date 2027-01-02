@@ -1226,6 +1226,12 @@
 - 02/01/2027 14:31, anh Việt hỏi "không được lên nhắn tin hả em, chỉ có gọi điện hả?". Facebook không cho nhắn trước người chỉ điền form, nên thêm nút Nhắn Zalo mở khung chat Zalo theo số khách.
 - Cách hiểu của người làm, sửa được: khách điền form trước, nhắn tin kèm số sau thì phiếu form chuyển sang chat đó. Một số nằm ở hai chat chưa chung hồ sơ thì không tự ghép.
 
+## Máy ghi kho bánh bếp Pastry theo Sổ lệnh bếp (anh Việt 02/01/2027, v1420)
+- Anh chọn "Ghi thẳng, chạy thử 2 đêm trước", thay cách ghi theo số bán của riêng bếp Pastry. Máy ghi thẳng theo ảnh tờ bếp chụp, không có bước bấm duyệt; đây là chính sách tự động anh đã duyệt (H10.5). Chạy thử đêm 05 và 06/01/2027 không ghi gì, đạt thì ghi thật từ 07/01/2027. Ô ngày để trống là chạy thử: máy không tự chuyển sang ghi thật, chỉ điền ngày sau khi đã so hai đêm thử với ảnh và khớp.
+- Bếp ghi một tờ mỗi ngày: món, số làm ra, số giao D1, Sales, NVHTN. Máy nhập kho bếp đúng số làm ra rồi lập phiếu chuyển theo số giao, phần dư nằm lại kho bếp. Kế toán kho mỗi sáng chỉ xem dòng lệch.
+- Ngày thiếu tờ, món không có trên tờ, dòng đọc chưa rõ, bánh đã kiểm kê: không ghi theo tờ, giữ cách ghi theo số bán và Kiểm bánh. Ngày đã ghi theo tờ thì số Kiểm bánh của bánh đó ngày đó không dùng nữa, kể cả các đêm sau.
+- Chỉ ghi phần sổ còn thiếu so với tờ. Không sửa, không huỷ phiếu đã có. Một nguồn: `sx_theo_giay.py`.
+
 ## Thông tin lương, thưởng chỉ kế toán trưởng và giám đốc xem (anh Việt 02/01/2027, v1418)
 
 - Nguyên văn: "Phần này đã chốt là sẽ vào ở trong phân hệ nhân sự và phải khóa lại để chỉ có mỗi kế toán và giám đốc thôi. Đây là những thông tin lương rất là nhạy cảm, tại sao em lại vẫn đưa vào trong phần thanh toán nội bộ."

@@ -538,7 +538,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_don_chua_ghi_1183,
 	thu_chung_cu_tang_1183,
 	# v1134 máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026).
-	thu_may_ghi_sx_1134, thu_tu_chuyen_nvl_1170, thu_chuyen_ve_quay_1230,
+	thu_may_ghi_sx_1134, thu_sx_theo_giay_1416, thu_tu_chuyen_nvl_1170, thu_chuyen_ve_quay_1230,
 	# v1020 thuế 8% hay 10% và ký hiệu hoá đơn theo ngày (chị Dung 24/12/2026).
 	thu_thue_ky_hieu_1020,
 	# v1054 thuế đơn mua, phiếu nhập, Gom yêu cầu mua theo ngày (anh Việt 25/12/2026).

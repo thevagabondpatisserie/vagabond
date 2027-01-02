@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 import frappe
 from frappe.utils import add_days, add_to_date, cint, get_datetime, getdate, now_datetime
 
-from vagabond import giay_bep_so_banh as G, giay_bep_so_banh_thuan as T, pancake_tin as PT, zalo_gd as Z
+from vagabond import giay_bep, giay_bep_so_banh as G, giay_bep_so_banh_thuan as T, pancake_tin as PT, zalo_gd as Z
 
 DT = "Vagabond Giay Bep"
 KHOA = "vgb_giay_bep_zalo"
@@ -374,7 +374,10 @@ def cho(ngay=None):
 			"to": G._json(r.kq or "[]"), "khoa": G._json(r.khoa or "[]"), "xong": G._json(r.xong or "[]")})
 	kq = T.gop_giay(cac, ngay, nay)
 	dong, du = G._soat(kq, ngay, nay, duoc)
-	return {"ngay": str(ngay), "dong": dong, "la": kq["la"], "khac": 0, "du": du, "hong": kq["hong"]}
+	# Bánh máy chưa biết lúc đọc giấy thì không ghép được, không kể là giấy chưa ghi.
+	biet = {b["ma"] for r in cac for b in r["banh"]}
+	yc = [y for y in giay_bep.yeu_cau_banh(ngay) if y["ma"] in biet] if kq["giay_sx"] else []
+	return {"ngay": str(ngay), "dong": dong, "la": kq["la"], "khac": 0, "du": du, "hong": kq["hong"], "yc": T.so_yeu_cau(yc, kq["giay_sx"])}
 
 
 @frappe.whitelist()

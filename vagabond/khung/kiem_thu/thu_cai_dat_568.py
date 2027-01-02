@@ -192,6 +192,7 @@ def _():
 		"vgb_sx_621_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_may_ghi_sx_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_dung_chuyen_quay": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
+		"vgb_sx_theo_giay_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_tach_doanh_thu_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"vgb_phai_thu_kenh_tu": ("tab_ke_toan", "vgb_sec_hach_toan_kho"),
 		"tk_chi_phi_qua_tang": ("tab_ke_toan", "sec_qua_tang"),

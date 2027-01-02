@@ -207,7 +207,9 @@ def _ycsx():
 	sl = giay_bep.tep_ycsx(ngay, "so_lenh")
 	la("số tờ in bằng số tờ màn báo", (sl["so_to"], sl["html"].count('<div class="to">')), (t["lenh_to"], t["lenh_to"]))
 	dung("có hai bánh, không có BTP", ">%s<" % mon in sl["html"] and ">%s<" % mon_trong in sl["html"] and btp not in sl["html"])
-	dung("Định làm là 8", '<td class="">8<span' in sl["html"])
+	dung("Yêu cầu là 8, có nơi nhận", '<td class="">8<span' in sl["html"] and ("<small>Cho " in sl["html"] or 'class="yc"' in sl["html"]))
+	la("so với giấy dùng cùng số", {x["ma"]: x["can"] for x in giay_bep.yeu_cau_banh(ngay)}.get(mon), 8.0)
+	dung("phiếu thành phẩm in số phiếu cần", "cần 8</span>" in giay_bep.tep_can_me_chon(json.dumps([mon]), 0, ngay)["html"])
 	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
 		frappe.db.set_value("Item", mon, "custom_bep_phu_trach", "Bếp Pastry", update_modified=False)
 		dung("món khai Bếp Pastry vào tờ Bếp Pastry", "<div>Bếp Pastry</div>" in giay_bep.tep_ycsx(ngay, "so_lenh")["html"])
@@ -220,7 +222,7 @@ def _ycsx():
 		giay_bep.tep_bo_banh(ngay, json.dumps([mon])), giay_bep.tep_can_me_chon(json.dumps([btp, mon]), 1))],
 		[giay_bep.tep_bo_banh(ngay, json.dumps([mon]))["so_to"], 1])
 	rb = giay_bep.tep_bo_banh(ngay, json.dumps([mon]))
-	dung("chỉ in bánh: cần 1.200 g, dòng ráp ghi theo Kg", "Hôm nay cần: 1.200 gram (3 mẻ)" in rb["html"] and "0,15 kg" in rb["html"])
+	dung("chỉ in bánh: cần 1.200 g, dòng ráp ghi theo Kg", "Phiếu này cần: 1.200 gram (3 mẻ)" in rb["html"] and "0,15 kg" in rb["html"])
 	dung("tờ ráp chỉ in cho 1 cái, không in lượng nhân sẵn 1,2 kg (anh Việt 27/12/2026)", "Phiếu yêu cầu: 8 cái" in rb["html"] and "1,2 kg" not in rb["html"])
 	la("số tờ khớp giấy", rb["so_to"], rb["html"].count('<div class="to">'))
 	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
