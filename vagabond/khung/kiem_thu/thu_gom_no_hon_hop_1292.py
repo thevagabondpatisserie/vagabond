@@ -160,8 +160,8 @@ def _thieu_phieu_tra_ngay():
 def _dau():
 	from vagabond import thu_tien as tt
 
-	def luu(ref, cu=None, dau=0, o="vgb_thu_luc_ghi_so", tay=0, may=0):
-		d = _fr._dict(doctype="Payment Entry", name="PE-1", reference_no=ref, vgb_thu_luc_ghi_so=dau, vgb_thu_cong_no=tay, flags={tt.CO_MAY_GHI_TRA_NO: may},
+	def luu(ref, cu=None, dau=0, o="vgb_thu_luc_ghi_so", tay=0, may=""):
+		d = _fr._dict(doctype="Payment Entry", name="PE-1", reference_no=ref, vgb_thu_luc_ghi_so=dau, vgb_thu_cong_no=tay, flags={tt.CO_MAY_GHI_PHAN: may},
 			references=[_fr._dict(reference_doctype="Sales Invoice", reference_name="SI-H")])
 		d.is_new = lambda: cu is None
 		d.set = lambda k, v: d.update({k: v})
@@ -173,8 +173,9 @@ def _dau():
 	la("sửa lần nữa", luu("FTGIA0009", {"reference_no": "FTGIA0001", "vgb_thu_luc_ghi_so": 1}), 1)
 	la("tự gắn tay thì bỏ", luu("FTGIA0002", None, 1), 0)
 	la("khoá của hoá đơn khác", luu("THU:SI-H2:ghi_so|Chuyển khoản"), 0)
-	la("v1390 dấu trả công nợ: máy đặt, lưu lại vẫn giữ, tự gắn tay thì bỏ", [luu("FT1", o=tt.O_TRA_NO, may=1),
+	la("v1390 dấu trả công nợ: máy đặt, lưu lại vẫn giữ, tự gắn tay thì bỏ", [luu("FT1", o=tt.O_TRA_NO, may="no"),
 		luu("FT1", {"reference_no": "FT1", tt.O_TRA_NO: 1}, o=tt.O_TRA_NO), luu("FT1", o=tt.O_TRA_NO, tay=1)], [1, 1, 0])
+	la("máy thu phần trả ngay: dấu trả ngay, không dấu trả nợ", [luu("FT1", may="ngay"), luu("FT1", o=tt.O_TRA_NO, may="ngay")], [1, 0])
 
 
 @ca("v1292 phiếu gom tờ trả hỗn hợp thiếu phiếu thu phần trả ngay (nợ 300.000) và tờ nợ 500.000: thu 800.000 chia đúng 300.000 và 500.000, không dồn vào một tờ")
@@ -231,7 +232,7 @@ def _chia_theo_gd():
 	nk, tra = c571._dung_he()
 	try:
 		with c531._gan(gan):
-			kq = ms.ghi_thu(gd, {"hoa_don": cu, "cac_hoa_don": [cu], "ca_to": 1, "tien": 4750000})
+			kq = ms.ghi_thu(gd, {"hoa_don": cu, "cac_hoa_don": [cu], "phan": "ca_to", "tien": 4750000})
 	finally:
 		tra()
 	la("sao kê thường lập phiếu cho cả tờ", (kq["ok"], [x[0] for x in nk].count("insert")), (1, 1))

@@ -6,6 +6,7 @@ Không đường ghi sổ mới: máy và nút chọn hoá đơn chỉ lập phi
 Mọi hoá đơn, khách, dòng sao kê là đồ giả của riêng ca; nguồn toàn hệ thay qua _DongBo.
 """
 import json
+from unittest.mock import patch
 
 import frappe
 from frappe.utils import flt
@@ -15,9 +16,12 @@ from vagabond import sao_ke_duyet as skd
 from vagabond import thu_tien as tt
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_gom_no_hon_hop_1292 import _no, _to
-from vagabond.khung.kiem_that.thu_hach_toan_ban_1266 import _dung, _gl, _hd, _khach
+from vagabond.khung.kiem_that.thu_hach_toan_ban_1266 import _dung, _gl, _hd, _khach, _moc
+from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
+from vagabond.khung.kiem_that.thu_khop_tay_577 import _chuyen_khoan
 from vagabond.khung.kiem_that.thu_phieu_thu_unc_534 import _Tep
 from vagabond.khung.kiem_that.thu_sao_ke_but_toan_718 import _DongBo, _but_toan, _hai_tk, _nem, _sao_ke
+from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
 
 PE, SI = "Payment Entry", "Sales Invoice"
 
@@ -62,6 +66,54 @@ def _hon_hop():
 			la("sổ cái: Nợ ngân hàng, Có 131 của khách", _gl(PE, ds[0].name), {(a.account, ""): 300000.0, (hd.debit_to, kh): -300000.0})
 			la("dư nợ hoá đơn", flt(frappe.db.get_value(SI, hd.name, "outstanding_amount")), 700000.0)
 			la("màn Công nợ hết đòi tờ này", _no(kh), [])
+
+
+def _to_hai_phan(ngay, no):
+	"""Tờ trả ngay `ngay` mà phiếu thu chưa lập được, còn nợ `no`."""
+	ct, _vat, mau, _tk, mon = _dung()
+	_moc()
+	ba, kh = _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)), _khach()
+	_chuyen_khoan(ct, ba.name)
+	with patch.object(tt, "ghi_thu_tien", side_effect=RuntimeError("kiểm 1390")):
+		hd = _hd(ct, mau, "Chuyển khoản", [(mon, ngay + no)], khach=kh, vgb_thanh_toan_nhieu=[
+			dict(pt="Chuyển khoản", so_tien=ngay), dict(pt="Công nợ", so_tien=no)])
+	so = _so()
+	frappe.db.set_value(SI, hd.name, "custom_hddt_so", so)
+	return ba, kh, hd, so
+
+
+@ca("v1390 bench (Codex #1482) tờ thiếu phiếu thu phần trả ngay: khách chuyển đúng phần trả ngay nhỏ hơn công nợ, qua máy soạn lẫn kế toán chọn, ghi sổ xong màn Công nợ vẫn đòi đủ công nợ; hai phần bằng nhau thì phải nói phần nào")
+def _phan_tra_ngay():
+	# (trả ngay, công nợ, tiền, lối vào, phần kế toán chọn, (dấu trả ngay, dấu trả nợ), Công nợ còn đòi)
+	for ngay, no, tien, loi_vao, phan, dau, con in (
+			(300000, 700000, 300000, "may", "", (1, 0), 700000.0),
+			(300000, 700000, 300000, "chon", "", (1, 0), 700000.0),
+			(300000, 700000, 200000, "chon", "no", (0, 1), 500000.0),
+			(500000, 500000, 500000, "chon", "ngay", (1, 0), 500000.0),
+			(500000, 500000, 500000, "chon", "no", (0, 1), 0.0),
+			(300000, 700000, 1000000, "may", "", (0, 0), 0.0)):
+		nhan = "trả ngay %d, nợ %d, chuyển %d, %s %s: " % (ngay, no, tien, loi_vao, phan)
+		ba, kh, hd, so = _to_hai_phan(ngay, no)
+		cl = _DongBo([ba], [ba])
+		cl.hoa_don = (hd.name,)
+		with cl:
+			g = _sao_ke(ba, vao=tien, noi_dung="KIEM THAT 1390 TT HD %s" % so)
+			la(nhan + "máy soạn", _man(g)["may_soan"], 0 if phan else 1)
+			if loi_vao == "may":
+				skd.duyet_doi_tac(g.name)
+			else:
+				if phan:
+					_nem(nhan + "chưa nói phần nào", lambda: skd.lap_thu_hoa_don(g.name, json.dumps([hd.name])), "phần nào")
+				skd.lap_thu_hoa_don(g.name, json.dumps([hd.name]), phan)
+			ds = _phieu(g)
+			la(nhan + "một phiếu nháp, đúng số, đúng dấu", [(p.docstatus, flt(p.paid_amount), (p.get(tt.O_GHI_SO), p.get(tt.O_TRA_NO))) for p in ds], [(0, float(tien), dau)])
+			mong = [(hd.name, con)] if con else []
+			la(nhan + "Công nợ khi còn nháp", _no(kh), mong)
+			with _Tep() as t:
+				la(nhan + "ghi sổ", tt.ghi_so_phieu_thu(ds[0].name, unc=[t.file_url]).get("ok"), 1)
+				la(nhan + "sổ cái", _gl(PE, ds[0].name), {(ba.account, ""): float(tien), (hd.debit_to, kh): -float(tien)})
+				la(nhan + "dư hoá đơn", flt(frappe.db.get_value(SI, hd.name, "outstanding_amount")), float(ngay + no - tien))
+				la(nhan + "Công nợ sau ghi sổ", _no(kh), mong)
 
 
 @ca("v1390 bench kế toán tự chọn hoá đơn: hai tờ hai mã khách cùng công ty thì mỗi khách một phiếu nháp; trả dư, tờ đã hết nợ, người không có quyền ghi sổ, chứng từ ghi tay nghi trùng đều không lập gì")

@@ -941,7 +941,7 @@ function scrSaoKeChoXem(r) {
     back();
   };
   var hd = document.getElementById('skcTraHd');
-  if (hd) hd.onclick = function () { skcHd = { r: r, chon: {}, tim: '' }; go(scrSaoKeChoHoaDon); };
+  if (hd) hd.onclick = function () { skcHd = { r: r, chon: {}, tim: '', phan: '' }; go(scrSaoKeChoHoaDon); };
   var tt = document.getElementById('skcTraTruoc');
   if (tt) tt.onclick = function () { skcTt = { r: r, khach: null, anh: [], phieu: '' }; go(scrSaoKeChoTraTruoc); };
 }
@@ -988,15 +988,29 @@ async function scrSaoKeChoLoat(ds, tongSo) {
    mã số thuế trong nội dung, hoặc đúng số tiền; gõ tìm thì ra mọi tờ còn nợ. Chỉ lập phiếu thu NHÁP. */
 var skcHd = null;
 
-/* THUẦN: câu và quyền bấm theo tổng đã chọn. */
-function skcTongHd(tien, chon) {
-  var ten = Object.keys(chon), tong = 0;
-  ten.forEach(function (k) { tong += +chon[k].no || +chon[k].con || 0; });
-  var toi = ten.reduce(function (a, k) { return a + Math.max(+chon[k].no || 0, +chon[k].con || 0); }, 0);
+/* THUẦN: câu và quyền bấm theo tổng đã chọn. Cùng luật với khop_cong_no.phan_thu: tờ vừa có công nợ vừa có phần
+   khách trả ngay chưa có phiếu thu thì bày hai phần cho kế toán chọn (hoi = 1), đúng bằng một phần thì chọn sẵn. */
+function skcTongHd(tien, chon, chonPhan) {
+  var ten = Object.keys(chon), ngay = 0, con = 0;
+  ten.forEach(function (k) { con += +chon[k].con || 0; ngay += +chon[k].tra_ngay || 0; });
+  var no = con - ngay, so = 'Đã chọn ' + ten.length + ' hoá đơn', bang = function (a) { return Math.abs(a - tien) < 1; };
   if (!ten.length) return { duoc: 0, cau: 'Chưa chọn hoá đơn nào.' };
-  if (tien > toi + 1) return { duoc: 0, cau: 'Đã chọn ' + ten.length + ' hoá đơn, còn nợ ' + money(toi) + ' đ. Khách chuyển dư ' + money(tien - toi) + ' đ: chọn thêm hoá đơn khách trả cùng lần này.' };
-  if (tien > tong - 1) return { duoc: 1, cau: 'Đã chọn ' + ten.length + ' hoá đơn, đủ ' + money(tien) + ' đ.' };
-  return { duoc: 1, cau: 'Đã chọn ' + ten.length + ' hoá đơn, còn nợ ' + money(tong) + ' đ. Khách trả một phần, sau khoản này còn ' + money(tong - tien) + ' đ.' };
+  if (tien > con + 1) return { duoc: 0, cau: so + ', còn nợ ' + money(con) + ' đ. Khách chuyển dư ' + money(tien - con) + ' đ: chọn thêm hoá đơn khách trả cùng lần này.' };
+  var phan = '', hoi = 0;
+  if (ngay < 1) phan = 'no';
+  else if (no < 1 || bang(con)) phan = 'ca_to';
+  else {
+    if (tien > Math.max(no, ngay) + 1) return { duoc: 0, cau: so + ': công nợ ' + money(no) + ' đ, phần trả ngay chưa có phiếu thu ' + money(ngay) + ' đ. Khách chuyển lớn hơn từng phần mà chưa đủ cả hai: kiểm lại với khách.' };
+    hoi = 1;
+    if ((chonPhan === 'no' && tien <= no + 1) || (chonPhan === 'ngay' && tien <= ngay + 1)) phan = chonPhan;
+    else if (bang(no) !== bang(ngay)) phan = bang(no) ? 'no' : 'ngay';
+    if (!phan) return { duoc: 0, hoi: 1, no: no, ngay: ngay, phan: '', cau: so + '. Khách đang trả phần nào?' };
+  }
+  var tong = phan === 'no' ? no : phan === 'ngay' ? ngay : con, ra = { duoc: 1 };
+  if (hoi) { ra.hoi = 1; ra.no = no; ra.ngay = ngay; ra.phan = phan; }
+  if (phan === 'ngay') so += ', phần trả ngay';
+  ra.cau = tien > tong - 1 ? so + ', đủ ' + money(tien) + ' đ.' : so + ', còn nợ ' + money(tong) + ' đ. Khách trả một phần, sau khoản này còn ' + money(tong - tien) + ' đ.';
+  return ra;
 }
 
 /* Màn con của scrSaoKeChoXem: chọn hoá đơn mà khoản tiền vào này trả. */
@@ -1006,14 +1020,18 @@ async function scrSaoKeChoHoaDon() {
   var dau = '<div class="card" style="padding:12px 14px"><b>' + h(hsNgayVn(r.ngay)) + ' · ' + money(r.tien) + ' đ</b>' +
     '<div style="font-size:13px;color:#475467;margin-top:4px;overflow-wrap:anywhere">' + h(r.mo_ta || '') + '</div></div>';
   frame(td, dau + '<input class="tin" id="skcHdTim" type="search" placeholder="Tên công ty, mã số thuế, số hoá đơn" aria-label="Tìm hoá đơn còn nợ" style="min-height:44px;font-size:16px">' +
-    '<div id="skcHdDs"></div>', { footer: '<div id="skcHdTong" role="status" style="font-size:14px;padding:0 4px 8px"></div><button class="btn" id="skcHdOk" style="min-height:44px">Lập phiếu thu nháp</button>' });
+    '<div id="skcHdDs"></div>', { footer: '<div id="skcHdTong" role="status" style="font-size:14px;padding:0 4px 8px"></div><div id="skcHdPhan"></div><button class="btn" id="skcHdOk" style="min-height:44px">Lập phiếu thu nháp</button>' });
   var o = document.getElementById('skcHdTim'), ds = document.getElementById('skcHdDs'), ok = document.getElementById('skcHdOk');
   var luot = 0, hen = null, rows = [];
   o.value = t.tim;
 
   function veTong() {
-    var x = skcTongHd(+r.tien || 0, t.chon);
+    var x = skcTongHd(+r.tien || 0, t.chon, t.phan);
     document.getElementById('skcHdTong').textContent = x.cau;
+    document.getElementById('skcHdPhan').innerHTML = x.hoi ? '<div style="font-size:13px;color:#475467;padding:0 4px 6px">Khách đang trả phần</div><div style="padding-bottom:10px">' +
+      kmHangChip([['no', 'Công nợ', x.no], ['ngay', 'Trả ngay', x.ngay]].filter(function (o) { return (+r.tien || 0) <= o[2] + 1; }).map(function (o) {
+        return posChipNut('data-skcphan="' + o[0] + '"', o[1] + ' ' + money(o[2]) + ' đ', x.phan === o[0]);
+      }).join('')) + '</div>' : '';
     ok.disabled = !x.duoc;
   }
   function ve(kq) {
@@ -1029,7 +1047,7 @@ async function scrSaoKeChoHoaDon() {
         '<div class="hub-i" aria-hidden="true" style="background:#f5f7fa">' + (on ? '✅' : '⬜') + '</div>' +
         '<div class="hub-t" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;overflow-wrap:anywhere">' + h(x.ten_xhd || x.ten_khach || x.name) + '</div>' +
         '<div class="t2" style="white-space:normal">' + (x.so ? 'Hoá đơn số ' + h(x.so) : 'Chưa có số hoá đơn') + ' · ' + h(hsNgayVn(x.ngay)) + (x.ten_xhd && x.ten_khach && x.ten_khach !== x.ten_xhd ? ' · người đặt ' + h(x.ten_khach) : '') + '</div>' +
-        '<div class="t2" style="white-space:normal"><b style="color:#101828">Còn nợ ' + money(+x.no || +x.con) + ' đ</b> ' + (d.indexOf('so') >= 0 ? '<span class="vxtag d">Đúng số hoá đơn</span> ' : '') + (d.indexOf('mst') >= 0 ? '<span class="vxtag d">Đúng mã số thuế</span> ' : '') +
+        '<div class="t2" style="white-space:normal"><b style="color:#101828">Còn nợ ' + money(+x.no || +x.con) + ' đ</b> ' + (+x.no && +x.tra_ngay ? 'và phần trả ngay ' + money(+x.tra_ngay) + ' đ chưa có phiếu thu ' : '') + (d.indexOf('so') >= 0 ? '<span class="vxtag d">Đúng số hoá đơn</span> ' : '') + (d.indexOf('mst') >= 0 ? '<span class="vxtag d">Đúng mã số thuế</span> ' : '') +
         (d.indexOf('ten') >= 0 ? '<span class="vxtag d">Đúng tên</span> ' : '') + (+x.dung_tien ? '<span class="vxtag d">Đúng số tiền</span>' : '') + '</div></div></div>';
     }).join('') + '</div>' + (+kq.con_nua ? '<div style="font-size:13px;color:#475467;padding:0 4px 10px">Còn ' + kq.con_nua + ' hoá đơn nữa, gõ thêm chữ để thu hẹp.</div>' : '');
   }
@@ -1050,14 +1068,19 @@ async function scrSaoKeChoHoaDon() {
   ds.addEventListener('click', function (e) {
     var el = e.target.closest('[data-skchd]'); if (!el) return;
     var x = rows[+el.getAttribute('data-skchd')]; if (!x) return;
+    t.phan = '';
     if (t.chon[x.name]) delete t.chon[x.name]; else t.chon[x.name] = x;
     var giu = rows; ve({ rows: giu, con_nua: (t.kq || {}).con_nua }); veTong();
   });
+  document.getElementById('skcHdPhan').addEventListener('click', function (e) {
+    var el = e.target.closest('[data-skcphan]'); if (!el) return;
+    t.phan = el.getAttribute('data-skcphan'); veTong();
+  });
   ok.onclick = async function () {
     var ten = Object.keys(t.chon);
-    if (!await hoiCo('Lập phiếu thu nháp', skcTongHd(+r.tien || 0, t.chon).cau + '\n\nMáy lập phiếu thu nháp trỏ đúng hoá đơn này, chưa vào sổ. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ phải thu, thẻ Tiền đã về.', 'Lập phiếu thu nháp')) return;
+    if (!await hoiCo('Lập phiếu thu nháp', skcTongHd(+r.tien || 0, t.chon, t.phan).cau + '\n\nMáy lập phiếu thu nháp trỏ đúng hoá đơn này, chưa vào sổ. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ phải thu, thẻ Tiền đã về.', 'Lập phiếu thu nháp')) return;
     busy(true);
-    try { var kq = await api('vagabond.sao_ke_duyet.lap_thu_hoa_don', { giao_dich: r.name, ds: JSON.stringify(ten) }); busy(false); toast(kq.loi_nhan, 6000); skcGhiDau(r.name, kq); }
+    try { var kq = await api('vagabond.sao_ke_duyet.lap_thu_hoa_don', { giao_dich: r.name, ds: JSON.stringify(ten), phan: t.phan }); busy(false); toast(kq.loi_nhan, 6000); skcGhiDau(r.name, kq); }
     catch (er) { busy(false); return baoTin((er && er.message) || 'Chưa lập được phiếu thu. Tải lại rồi thử lại.'); }
     skcHd = null;
     back();

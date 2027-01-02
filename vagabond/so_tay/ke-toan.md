@@ -1104,6 +1104,7 @@ Máy dò số hoá đơn, tên công ty, mã số thuế trong nội dung chuy�
 
 **Lưu ý**
 - Hoá đơn của nhiều mã khách: mỗi mã khách một phiếu thu.
+- Hoá đơn vừa có công nợ vừa có phần trả ngay chưa có phiếu thu: màn hiện chip [[Công nợ]] và [[Trả ngay]], bấm đúng phần khách đang trả. Chọn sai thì công nợ của khách bị trừ nhầm.
 - Bút toán đã ghi sổ từ trước không đổi.
 
 ## Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn

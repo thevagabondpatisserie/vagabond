@@ -98,8 +98,8 @@ function SK(rows, them) {
 }
 
 
-var HD1 = { name: 'SI-MAU-1', so: '1234', ten_xhd: 'CÔNG TY MẪU', ten_khach: 'Chị Mẫu', ngay: '2026-12-10', con: 1000000, no: 300000, dau: ['so', 'ten'], dung_tien: 1, chon: 1 };
-var HD2 = { name: 'SI-MAU-2', so: '1235', ten_xhd: 'CÔNG TY MẪU', ten_khach: 'Chị Mẫu', ngay: '2026-12-11', con: 200000, no: 200000, dau: ['ten'], dung_tien: 0, chon: 0 };
+var HD1 = { name: 'SI-MAU-1', so: '1234', ten_xhd: 'CÔNG TY MẪU', ten_khach: 'Chị Mẫu', ngay: '2026-12-10', con: 1000000, no: 300000, tra_ngay: 700000, dau: ['so', 'ten'], dung_tien: 1, chon: 1 };
+var HD2 = { name: 'SI-MAU-2', so: '1235', ten_xhd: 'CÔNG TY MẪU', ten_khach: 'Chị Mẫu', ngay: '2026-12-11', con: 200000, no: 200000, tra_ngay: 0, dau: ['ten'], dung_tien: 0, chon: 0 };
 async function mo(dong, kq, lap) {
   TRA = { 'vagabond.sao_ke_cho.danh_sach': SK([dong]), 'vagabond.sao_ke_duyet.hoa_don_cho': kq, 'vagabond.sao_ke_duyet.lap_thu_hoa_don': lap || { ok: 1, ma: 'PE-MAU', nhan: 'Đã lập phiếu thu nháp PE-MAU, chờ ảnh chuyển khoản khách gửi', loi_nhan: 'ok' } };
   var m = dungMoi();
@@ -128,6 +128,23 @@ var id = function (m, x) { return m.tai.getElementById(x); };
     bam(m.khung.querySelectorAll('[data-skchd]')[0]);
     dung('bỏ tick', chu(id(m, 'skcHdTong')) === 'Chưa chọn hoá đơn nào.' && id(m, 'skcHdOk').disabled === true);
     bang('trả một phần', m.g.skcTongHd(50000, { a: HD2 }), { duoc: 1, cau: 'Đã chọn 1 hoá đơn, còn nợ 200.000 đ. Khách trả một phần, sau khoản này còn 150.000 đ.' });
+  });
+
+  await ca('tờ vừa công nợ vừa phần trả ngay, tiền không đúng phần nào: phải chọn phần rồi mới bấm được, gửi đúng phần; đổi hoá đơn thì hỏi lại', async function () {
+    var HN = Object.assign({}, HD1, { con: 1000000, no: 500000, tra_ngay: 500000 });
+    var m = await mo(Object.assign({}, KHAC, { tien: 500000 }), { rows: [HN, HD2], con_nua: 0 });
+    dung('hỏi: ' + chu(id(m, 'skcHdTong')), chu(id(m, 'skcHdTong')).indexOf('Khách đang trả phần nào') >= 0 && id(m, 'skcHdOk').disabled === true);
+    bang('hai nút', m.khung.querySelectorAll('[data-skcphan]').length, 2);
+    bam(q(m, '[data-skcphan="ngay"]'));
+    dung('chọn xong: ' + chu(id(m, 'skcHdTong')), chu(id(m, 'skcHdTong')).indexOf('phần trả ngay, đủ 500.000') >= 0 && !id(m, 'skcHdOk').disabled);
+    bam(m.khung.querySelectorAll('[data-skchd]')[1]);
+    bang('đổi hoá đơn thì bỏ lựa chọn cũ', m.g.skcHd.phan, '');
+    bam(m.khung.querySelectorAll('[data-skchd]')[1]); bam(q(m, '[data-skcphan="ngay"]'));
+    bam(id(m, 'skcHdOk')); await tick(); await tick();
+    bang('gửi phần', goiCua(m, 'vagabond.sao_ke_duyet.lap_thu_hoa_don').map(function (x) { return x.ts.phan; }), ['ngay']);
+    var H7 = { a: { con: 1000000, no: 700000, tra_ngay: 300000 } };
+    bang('đúng phần trả ngay: chọn sẵn, đổi được', [m.g.skcTongHd(300000, H7).phan, m.g.skcTongHd(300000, H7, 'no').phan], ['ngay', 'no']);
+    bang('200.000: hỏi; 500.000: phần trả ngay không đủ chỗ; 800.000: không nhận', [m.g.skcTongHd(200000, H7).hoi, m.g.skcTongHd(500000, H7, 'ngay').duoc, m.g.skcTongHd(500000, H7, 'no').duoc, m.g.skcTongHd(800000, H7, 'no').duoc], [1, 0, 1, 0]);
   });
 
   await ca('gõ tìm: tờ đã tick không mất, ô tìm không bị thay; không có gì thì có câu chỉ đường', async function () {

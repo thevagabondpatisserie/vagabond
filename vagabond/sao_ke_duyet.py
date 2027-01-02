@@ -395,16 +395,17 @@ def hoa_don_cho(giao_dich, tim=""):
 
 
 @frappe.whitelist(methods=["POST"])
-def lap_thu_hoa_don(giao_dich, ds):
-	"""Lập phiếu thu NHÁP trỏ đúng các hoá đơn kế toán đã chọn. Không ghi sổ."""
+def lap_thu_hoa_don(giao_dich, ds, phan=""):
+	"""Lập phiếu thu NHÁP trỏ đúng các hoá đơn kế toán đã chọn. Không ghi sổ. phan: kế toán nói khách trả phần
+	công nợ ("no") hay phần trả ngay ("ngay"), để trống thì máy tự nhận (khop_cong_no.phan_thu)."""
 	_kiem_ghi()
 	ds = doc_ds(ds)
 	if not ds:
 		frappe.throw("Chưa chọn hoá đơn nào.")
-	return _mot_luot(lambda: _lap_thu(giao_dich, ds))
+	return _mot_luot(lambda: _lap_thu(giao_dich, ds, phan))
 
 
-def _lap_thu(giao_dich, ds):
+def _lap_thu(giao_dich, ds, phan):
 	from vagabond import khop_cong_no as K
 
 	g, r, cty = _dong_khach_tra(giao_dich, khoa=True)
@@ -412,10 +413,14 @@ def _lap_thu(giao_dich, ds):
 	la_ = [x for x in ds if x not in co]
 	if la_:
 		frappe.throw("Hoá đơn %s không còn nợ. Tải lại danh sách rồi chọn lại." % ", ".join(la_))
-	no, con = (sum(flt(co[x][k]) for x in ds) for k in ("no", "con"))
-	if flt(r["tien"]) > max(no, con) + K.LECH:
-		frappe.throw(K.cau_du(r["tien"], max(no, con)))
-	kq = K.lap_phieu(g, ds, "Kế toán chọn hoá đơn trên màn Sao kê chưa có chứng từ.", K.thu_ca_to([co[x] for x in ds], r["tien"]))
+	to = [co[x] for x in ds]
+	con = sum(flt(h["con"]) for h in to)
+	if flt(r["tien"]) > con + K.LECH:
+		frappe.throw(K.cau_du(r["tien"], con))
+	phan = K.phan_thu(to, r["tien"], phan)
+	if not phan:
+		frappe.throw(K.cau_hoi_phan(to, r["tien"]))
+	kq = K.lap_phieu(g, ds, "Kế toán chọn hoá đơn trên màn Sao kê chưa có chứng từ.", phan)
 	cau = "Đã lập phiếu thu nháp %s, chờ ảnh chuyển khoản khách gửi" % kq["pe"]
 	return {"ok": 1, "ma": kq["pe"], "nhan": cau, "loi_nhan": cau + "."}
 

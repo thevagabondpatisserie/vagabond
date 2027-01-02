@@ -213,7 +213,7 @@ def khoa_chong_trung(si_name, nguon):
 
 O_GHI_SO = "vgb_thu_luc_ghi_so"
 O_TRA_NO = "vgb_thu_cong_no"
-CO_MAY_GHI_TRA_NO = "vgb_may_ghi_tra_no"
+CO_MAY_GHI_PHAN = "vgb_may_ghi_phan"
 
 TRUONG_MOI = {
 	"Payment Entry": [
@@ -934,9 +934,9 @@ def giu_dau_ghi_so(doc, method=None):
 	if doc.doctype != PE:
 		return
 	cu = {} if doc.is_new() else (frappe.db.get_value(PE, doc.name, ["reference_no", O_GHI_SO, O_TRA_NO], as_dict=True) or {})
-	doc.set(O_TRA_NO, 1 if int(cu.get(O_TRA_NO) or 0) or doc.flags.get(CO_MAY_GHI_TRA_NO) else 0)
+	doc.set(O_TRA_NO, 1 if int(cu.get(O_TRA_NO) or 0) or doc.flags.get(CO_MAY_GHI_PHAN) == "no" else 0)
 	moi = {"reference_no": doc.get("reference_no")}
-	doc.set(O_GHI_SO, 1 if any(la_phieu_ghi_so(p, r.get("reference_name")) for p in (cu, moi)
+	doc.set(O_GHI_SO, 1 if doc.flags.get(CO_MAY_GHI_PHAN) == "ngay" or any(la_phieu_ghi_so(p, r.get("reference_name")) for p in (cu, moi)
 		for r in (doc.get("references") or []) if r.get("reference_doctype") == SI) else 0)
 
 
@@ -2152,15 +2152,16 @@ def ham_dinh_unc(tep):
 	return dinh
 
 
-def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_bo=None, ca_to=False):
+def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_bo=None, phan="no"):
 	"""Lập MỘT phiếu thu nháp cho nhiều hoá đơn theo một giao dịch ngân hàng.
 
 	Ném lỗi kèm lý do bằng lời khi không lập được, TRƯỚC khi đổi bất cứ thứ
 	gì, để người gọi không đánh dấu "đã thu" khi chưa có chứng từ.
 	Trả dict {pe, tien, hd: [(hoá đơn, phân bổ)]}. `so_tien` chỉ còn để
 	tương thích lời gọi: số tiền lấy từ giao dịch đã khoá (Codex #437 vòng 5).
-	Mặc định là thu cho phiếu đòi nợ: mỗi tờ chỉ nhận phần công nợ. `ca_to`: khớp sao kê theo số hoá đơn,
-	không qua phiếu đòi nợ, nhận cả phần trả ngay chưa có phiếu thu (Codex #1343).
+	Mặc định là thu cho phiếu đòi nợ: mỗi tờ chỉ nhận phần công nợ (phan "no").
+	Khớp sao kê thẳng vào hoá đơn (khop_cong_no.phan_thu): "ngay" là phần khách trả ngay chưa có phiếu thu,
+	"ca_to" là cả tờ (Codex #1343, #1482).
 
 	ĐIỀU KIỆN CỦA ERPNEXT MÀ HÀM NÀY DỰA VÀO (Codex #437 vòng 7, AGENTS.md
 	mục 5). Đối chiếu ERPNext de591661b9ba0bd3f62ac25b99b5c85c723515f6 (bản
@@ -2226,11 +2227,11 @@ def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_
 	# Phần đã có phiếu thu NHÁP phủ thì không chia vào lần nữa, nhưng phần
 	# còn lại của cùng hoá đơn thì vẫn chia (Codex #437 vòng 3: trả góp).
 	nhap = phan_bo_nhap_theo_hd([h.name for h in hd], khoa=True)
-	if ca_to:
-		con_hd = {h.name: con_chua_phu(h.outstanding_amount, nhap.get(h.name)) for h in hd}
-	else:
+	con_hd = {h.name: con_chua_phu(h.outstanding_amount, nhap.get(h.name)) for h in hd}
+	if phan != "ca_to":
 		from vagabond import cong_no
-		con_hd = cong_no.con_lap_phieu(hd, nhap, khoa=True)
+		cn = cong_no.con_lap_phieu(hd, nhap, khoa=True)
+		con_hd = cn if phan == "no" else {k: max(0.0, v - flt(cn.get(k))) for k, v in con_hd.items()}
 	for h in hd:
 		h.con_phu = con_hd[h.name]
 	hd = [h for h in hd if h.con_phu > LECH]
@@ -2284,7 +2285,7 @@ def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_
 			pe.reference_date = g.date
 			pe.paid_to = b["account"]
 			pe.bank_account = g.bank_account
-			pe.flags[CO_MAY_GHI_TRA_NO] = not ca_to
+			pe.flags[CO_MAY_GHI_PHAN] = phan
 			if nhom:
 				pe.vgb_nhom_gd = nhom
 				pe.flags[CO_MAY_GHI_NHOM] = True

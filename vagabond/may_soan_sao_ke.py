@@ -573,7 +573,7 @@ def _soan_thu(r, cty, cho, ref):
 		return
 	if r.get("tk") and _nghi_trung(r, cho):
 		return
-	r.update(cach="thu", may_soan=1, hoa_don=dx["chac"][0], cac_hoa_don=dx["chac"], ca_to=1 if dx["ca_to"] else 0,
+	r.update(cach="thu", may_soan=1, hoa_don=dx["chac"][0], cac_hoa_don=dx["chac"], phan=dx["phan"],
 		may_viec="%s Máy lập phiếu thu nháp; đính ảnh chuyển khoản khách gửi rồi ghi sổ." % dx["cau"])
 
 
@@ -628,7 +628,7 @@ def ghi_ho_so(g, r):
 
 def ghi_thu(g, r):
 	"""Phiếu thu NHÁP, chưa vào sổ: ghi sổ ở Công nợ, Tiền đã về, sau khi có ảnh chuyển khoản khách gửi."""
-	kq = khop_cong_no.lap_phieu(g, r["cac_hoa_don"], "Máy khớp theo nội dung chuyển khoản.", bool(r["ca_to"]))
+	kq = khop_cong_no.lap_phieu(g, r["cac_hoa_don"], "Máy khớp theo nội dung chuyển khoản.", r["phan"])
 	cau = "Đã lập phiếu thu nháp %s, chờ ảnh chuyển khoản khách gửi" % kq["pe"]
 	return {"ok": 1, "ma": kq["pe"], "nhan": cau, "loi_nhan": cau + "."}
 

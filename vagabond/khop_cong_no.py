@@ -45,6 +45,10 @@ def _bang(a, b):
 	return abs(_f(a) - _f(b)) < LECH
 
 
+def _vn(x):
+	return "{:,.0f}".format(_f(x)).replace(",", ".")
+
+
 def so_hoa_don_trong(mo_ta):
 	"""Các số hoá đơn khách ghi trong nội dung chuyển khoản ("VAT 1234 T09 2026"). THUẦN."""
 	return {x for x in _RE_SO_HD.findall(str(mo_ta or "")) if x}
@@ -91,8 +95,7 @@ def nguoi_mua(h):
 
 def dung_tien(h, tien):
 	"""Khoản này đúng bằng phần còn nợ nào của tờ: dư sổ cái, phần công nợ, hay phần trả ngay chưa có phiếu thu. THUẦN."""
-	con, no = _f(h.get("con")), _f(h.get("no"))
-	return any(x > 0 and _bang(x, tien) for x in (con, no, con - no))
+	return any(x > 0 and _bang(x, tien) for x in (_f(h.get("con")), _f(h.get("no")), _f(h.get("tra_ngay"))))
 
 
 def to_hop(ds, tien):
@@ -110,19 +113,47 @@ def to_hop(ds, tien):
 	return ra[0] if ra else []
 
 
-def thu_ca_to(to, tien):
-	"""Tiền lớn hơn phần công nợ của các tờ thì thu cả phần khách trả ngay chưa có phiếu thu; không thì là trả công nợ.
+def phan_thu(to, tien, chon=""):
+	"""Khoản này là tiền gì của các tờ: "no" trả công nợ, "ngay" phần khách trả ngay chưa có phiếu thu, "ca_to" cả hai,
+	"" là chưa đủ căn cứ, phải để kế toán nói (`chon`). THUẦN, một chỗ quyết cho máy soạn lẫn kế toán chọn.
 
-	THUẦN, một chỗ quyết cho cả máy soạn lẫn kế toán chọn: phiếu trả công nợ được đánh dấu để màn Công nợ thôi đòi."""
-	return _f(tien) > sum(_f(h.get("no")) for h in to) + LECH
+	Ghi nhầm phần trả ngay thành trả nợ thì màn Công nợ bớt nợ hai lần, ghi nhầm chiều kia thì đòi lại khoản khách
+	vừa trả (Codex #1482). Nên chỉ tự nhận khi tờ chỉ còn một phần, hoặc tiền đúng bằng đúng một phần; kế toán
+	nói khác thì theo kế toán."""
+	no, ngay = hai_phan(to)
+	if ngay < LECH:
+		return "no"
+	if no < LECH or _bang(no + ngay, tien):
+		return "ca_to"
+	if (chon == "no" and _f(tien) <= no + LECH) or (chon == "ngay" and _f(tien) <= ngay + LECH):
+		return chon
+	la_no, la_ngay = _bang(no, tien), _bang(ngay, tien)
+	if la_no != la_ngay:
+		return "no" if la_no else "ngay"
+	return ""
+
+
+def hai_phan(to):
+	"""(tổng công nợ, tổng phần trả ngay chưa có phiếu thu) của các tờ. THUẦN."""
+	ngay = sum(_f(h.get("tra_ngay")) for h in to)
+	return sum(_f(h.get("con")) for h in to) - ngay, ngay
+
+
+def cau_hoi_phan(to, tien):
+	"""Câu báo khi phan_thu chưa quyết được. THUẦN."""
+	no, ngay = hai_phan(to)
+	cau = "Hoá đơn đã chọn còn công nợ %s đ và phần trả ngay %s đ chưa có phiếu thu. " % (_vn(no), _vn(ngay))
+	if _f(tien) > max(no, ngay) + LECH:
+		return cau + "Khoản %s đ lớn hơn từng phần mà chưa đủ cả hai: kiểm lại với khách rồi chọn lại hoá đơn." % _vn(tien)
+	return cau + "Chọn khách đang trả phần nào."
 
 
 def de_xuat(ds, mo_ta, tien, ngay=""):
 	"""Khoản tiền vào này trả hoá đơn nào. THUẦN.
 
-	ds: hoá đơn còn nợ [{"name","so","mst","ten_xhd","khach","ten_khach","ngay","con","no"}], `con` là dư sổ cái chưa
-	có phiếu thu, `no` là số màn Công nợ phải thu bày (0 khi tờ không phải công nợ).
-	Trả {"chac": [tên], "ca_to": bool, "cau": câu cho người đọc, "goi_y": [dòng kèm "dau", "dung_tien", "chon"]}.
+	ds: hoá đơn còn nợ [{"name","so","mst","ten_xhd","khach","ten_khach","ngay","con","no","tra_ngay"}], `con` là dư sổ cái chưa
+	có phiếu thu, `no` là số màn Công nợ phải thu bày trừ phiếu thu nháp (0 khi tờ không phải công nợ).
+	Trả {"chac": [tên], "phan": phan_thu, "cau": câu cho người đọc, "cho_chon": [tên, đúng tờ mà chưa rõ trả phần nào], "goi_y": [dòng kèm "dau", "dung_tien", "chon"]}.
 
 	Chắc khi:
 	1. nội dung ghi số hoá đơn, và đúng MỘT tờ mang số đó khớp số tiền;
@@ -134,14 +165,19 @@ def de_xuat(ds, mo_ta, tien, ngay=""):
 	co = [(h, dau_hieu(h, mo_ta)) for h in ds or []]
 	# Số hoá đơn đếm lại từ đầu mỗi năm: máy chỉ tự nhận tờ phát hành tới ngày chuyển, tờ sau thì người chọn.
 	toi_ngay = [(h, d) for h, d in co if not ngay or str(h.get("ngay") or "")[:10] <= ngay]
-	ra = {"chac": [], "ca_to": False, "cau": "", "goi_y": []}
+	ra = {"chac": [], "phan": "", "cau": "", "goi_y": [], "cho_chon": []}
 
 	def chac(to, cau):
-		ra.update(chac=[h["name"] for h in to], ca_to=thu_ca_to(to, tien), cau=cau)
+		phan = phan_thu(to, tien)
+		if phan:
+			ra.update(chac=[h["name"] for h in to], phan=phan, cau=cau)
+		else:
+			ra["cho_chon"] = [h["name"] for h in to]
 
 	khop = [h for h, d in toi_ngay if d["so"] and dung_tien(h, tien)]
 	if len(khop) == 1:
-		chac(khop, "Khách trả đúng số còn nợ của hoá đơn %s (số %s)." % (khop[0]["name"], khop[0].get("so")))
+		chac(khop, "Khách trả đúng %s của hoá đơn %s (số %s)." % (
+			"phần trả ngay chưa có phiếu thu" if phan_thu(khop, tien) == "ngay" else "số còn nợ", khop[0]["name"], khop[0].get("so")))
 	elif not khop:
 		du = [h for h, d in toi_ngay if d["so"] and (d["mst"] or d["ten"]) and _f(h.get("con")) > 0]
 		tong = sum(_f(h["con"]) for h in du)
@@ -158,7 +194,7 @@ def de_xuat(ds, mo_ta, tien, ngay=""):
 			chac(dung, "Nội dung có tên hay mã số thuế của %s, đúng số còn nợ của hoá đơn %s." % (ten, dung[0]["name"]))
 		elif not dung and len(toi) > 1 and _bang(sum(_f(h["no"]) for h in toi), tien):
 			chac(toi, "Khách %s trả đủ %d hoá đơn đang nợ." % (ten, len(toi)))
-	san = set(ra["chac"]) or set(to_hop(toi, tien) if len({nguoi_mua(h) for h in cua}) == 1 else [])
+	san = set(ra["chac"] or ra["cho_chon"]) or set(to_hop(toi, tien) if len({nguoi_mua(h) for h in cua}) == 1 else [])
 	for h, d in co:
 		dt = dung_tien(h, tien)
 		if d["so"] or d["mst"] or d["ten"] or dt:
@@ -170,11 +206,8 @@ def de_xuat(ds, mo_ta, tien, ngay=""):
 
 def cau_du(tien, no):
 	"""Câu báo khi khách chuyển nhiều hơn các tờ đã chọn. THUẦN."""
-	def vn(x):
-		return "{:,.0f}".format(_f(x)).replace(",", ".")
-
 	return ("Khách chuyển %s đ, các hoá đơn đã chọn còn nợ %s đ, dư %s đ. Chọn thêm hoá đơn khách trả cùng lần này. Khách trả dư "
-		"thật thì chưa lập ở đây được: kế toán quyết phần dư trước." % (vn(tien), vn(no), vn(_f(tien) - _f(no))))
+		"thật thì chưa lập ở đây được: kế toán quyết phần dư trước." % (_vn(tien), _vn(no), _vn(_f(tien) - _f(no))))
 
 
 def loc_tim(ds, tim):
@@ -188,19 +221,27 @@ def loc_tim(ds, tim):
 # ------------------------------------------------------------ phần chạm hệ
 
 _O_HD = ["name", "custom_hddt_so as so", "vgb_xhd_mst as mst", "vgb_xhd_ten as ten_xhd", "customer", "customer_name as ten_khach",
-	"vgb_khach_no", "posting_date as ngay", "outstanding_amount as du_no"]
+	"vgb_khach_no", "posting_date as ngay", "outstanding_amount as du_no", "grand_total", "vgb_pt_thanh_toan"]
 
 
 def _gan_o(rows, no=None):
 	"""Dòng hoá đơn đọc từ hệ thành dòng của de_xuat."""
+	import frappe
+
+	from vagabond import cong_no
 	from vagabond import thu_tien as tt
 
 	nhap = tt.phan_bo_nhap_theo_hd([r["name"] for r in rows]) if rows else {}
+	# Phần công nợ còn lập phiếu thu được: cùng phép với lúc lập phiếu, đã trừ phiếu thu nháp.
+	cn = cong_no.con_lap_phieu([frappe._dict(r, outstanding_amount=r.get("du_no"), posting_date=r.get("ngay")) for r in rows], nhap) if rows else {}
 	ra = []
 	for r in rows:
+		con = tt.con_chua_phu(r.get("du_no"), nhap.get(r["name"]))
+		if con <= 0:
+			continue
 		ra.append({"name": r["name"], "so": r.get("so") or "", "mst": r.get("mst") or "", "ten_xhd": r.get("ten_xhd") or "",
 			"khach": r.get("vgb_khach_no") or r.get("customer") or "", "ten_khach": r.get("ten_khach") or "", "ngay": str(r.get("ngay") or "")[:10],
-			"con": tt.con_chua_phu(r.get("du_no"), nhap.get(r["name"])), "no": _f((no or {}).get(r["name"]))})
+			"con": con, "no": min(_f((no or {}).get(r["name"])), _f(cn.get(r["name"]))), "tra_ngay": max(0.0, con - _f(cn.get(r["name"])))})
 	return ra
 
 
@@ -244,9 +285,9 @@ def ung_vien(cty, mo_ta, cho=None):
 	return cho[k] + [h for h in theo_so(cty, so_hoa_don_trong(mo_ta)) if h["name"] not in co]
 
 
-def lap_phieu(g, ten, ghi_chu, ca_to):
+def lap_phieu(g, ten, ghi_chu, phan):
 	"""Phiếu thu NHÁP trỏ đúng các hoá đơn. Mọi phép kiểm sau khoá (dư nợ, phiếu nháp, tài khoản, số dư của dòng sao kê)
 	nằm ở thu_tien.lap_phieu_thu_theo_gd; hoá đơn của nhiều mã khách thì mỗi khách một phiếu."""
 	from vagabond import thu_tien
 
-	return thu_tien.lap_phieu_thu_theo_gd(ten, g, _f(g.unallocated_amount), ghi_chu, tach_khach=True, ca_to=ca_to)
+	return thu_tien.lap_phieu_thu_theo_gd(ten, g, _f(g.unallocated_amount), ghi_chu, tach_khach=True, phan=phan)
