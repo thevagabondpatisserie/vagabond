@@ -197,12 +197,13 @@ def hop_nay(ngay):
 	return {ma for doc in mua_nay(ngay) for ma in cac_hop(doc)}
 
 
-def ma_dem(doc):
+def ma_dem(doc, hop):
 	"""Món nào của mùa phải đếm: món đã có hàng vào, và món chưa ai ghi số làm mà vẫn có người mua (v1270: Panettone, khúc cây
 	làm cho Noel còn bán sang mùa Tết). Món chỉ có trong danh mục, chưa làm, chưa bán thì không bắt đếm.
-	Đã đếm lần nào trong mùa thì giữ lại, kể cả khi đơn cuối cùng bị huỷ: bánh vẫn nằm trong tủ (Codex #1318)."""
+	Đã đếm lần nào trong mùa thì giữ lại, kể cả khi đơn cuối cùng bị huỷ: bánh vẫn nằm trong tủ (Codex #1318).
+	hop: hop_nay(ngay), hộp của MỌI mùa đang chạy. Hai mùa trùng ngày mà chỉ một mùa khai hộp thì mùa kia cũng không đếm hộp đó."""
 	da = {x.ma_hang for x in doc.get("chot_ton") or [] if cint(x.get("ap_mua"))}
-	return {d.ma_hang for d in doc.dong if d.ma_hang in da or T.phai_dem(d)} - cac_hop(doc)
+	return {d.ma_hang for d in doc.dong if d.ma_hang in da or T.phai_dem(d)} - set(hop)
 
 
 def _da_co_so(doc, ma):
@@ -217,10 +218,10 @@ def _ban_het(doc, d):
 
 def con_phai_dem(ngay):
 	"""(món mùa chưa đếm, món đã đếm) của ngày này."""
-	con, xong = [], []
+	con, xong, hop = [], [], hop_nay(ngay)
 	for doc in mua_nay(ngay):
 		het = {d.ma_hang for d in doc.dong if _ban_het(doc, d)}
-		for ma in sorted(ma_dem(doc)):
+		for ma in sorted(ma_dem(doc, hop)):
 			if _dong_dem(doc, ma, ngay) is not None:
 				xong.append(ma)
 			elif ma not in het:
@@ -250,10 +251,11 @@ def phieu(ngay):
 	"""Các dòng bánh mùa của tấm Đếm bánh, cùng khuôn với kiem_cuoi_ngay._dong. Món chưa đếm không có số máy."""
 	from vagabond import kiem_cuoi_ngay_thuan as K
 
-	ra = {}
+	ra, hop = {}, hop_nay(ngay)
 	for doc in mua_nay(ngay):
+		dem = ma_dem(doc, hop)
 		for d in doc.dong:
-			if d.ma_hang in ra or d.ma_hang not in ma_dem(doc):
+			if d.ma_hang in ra or d.ma_hang not in dem:
 				continue
 			x = _dong_dem(doc, d.ma_hang, ngay)
 			ten, size = K.tach_size(d.ten_banh or d.ma_hang)
@@ -311,10 +313,11 @@ def luu(ngay, cac_dong, chac=()):
 
 	ngay, xong, luc, hoi = str(getdate(ngay)), set(), now_datetime().replace(microsecond=0), []
 	so_quay, ghi_quay = _so_quay(set(cac_dong), ngay)
+	hop = hop_nay(ngay)
 	for ten in M.mua_dang_chay(ngay):
 		# Hai người đếm cùng lúc, hay đang có lượt đồng bộ: giữ khoá rồi mới đọc.
 		doc = frappe.get_doc(M.DT, ten, for_update=True)
-		cua = {m: n for m, n in cac_dong.items() if m in ma_dem(doc) and m not in xong and not any(h["ma"] == m for h in hoi)}
+		cua = {m: n for m, n in cac_dong.items() if m in ma_dem(doc, hop) and m not in xong and not any(h["ma"] == m for h in hoi)}
 		if not cua:
 			continue
 		cat, dm_doi = _doc_cat(doc), _khai(doc)
@@ -500,9 +503,12 @@ def tinh_hinh(doc=None):
 	from vagabond import mua_vu_web, tat_ban_web
 
 	ra, hom_nay = [], getdate()
+	hop_ngay = hop_nay(hom_nay)
 	for doc in [doc] if doc is not None else mua_nay(hom_nay):
 		cat, moi, sx = _doc_cat(doc), dem_moi_nhat(doc), sx_toi(doc, str(hom_nay))
-		la_hop, dem = cac_hop(doc), ma_dem(doc)
+		la_hop = cac_hop(doc)
+		khong_dem = hop_ngay | la_hop
+		dem = ma_dem(doc, khong_dem)
 		tat, loai = tat_ban_web.bang([d.ma_hang for d in doc.dong]), mua_vu_web.loai_cua_mua(doc)
 		mo = {}
 		for n, ds in (cat.get("mo") or {}).items():
@@ -510,7 +516,7 @@ def tinh_hinh(doc=None):
 				if n < str(hom_nay):
 					mo.setdefault(ma, []).append(n)
 		for d in doc.dong:
-			hop = d.ma_hang in la_hop
+			hop = d.ma_hang in khong_dem
 			if not (T.phai_dem(d) if hop else d.ma_hang in dem) or cint(d.khong_tran):
 				continue
 			x, dat = None if hop else moi.get(d.ma_hang), (cat.get("dat") or {}).get(d.ma_hang) or {}
