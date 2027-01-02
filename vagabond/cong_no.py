@@ -366,12 +366,34 @@ def ds_khach_no(tim="", xem="", ky="", tu="", den=""):
 	if xem != "cong_ty":
 		return bang_khach_no(tim, cong_ty=_cong_ty_doc_cn())
 	hd = []
-	kq = bang_khach_no(cong_ty=_cong_ty_doc_cn(), het_hd=hd)
-	kq["cong_ty"] = _theo_cong_ty(hd, tim, ky, tu, den)
+	cong_ty = _cong_ty_doc_cn()
+	kq = bang_khach_no(cong_ty=cong_ty, het_hd=hd)
+	kq["cong_ty"] = _theo_cong_ty(hd, tim, ky, tu, den, cong_ty)
 	return kq
 
 
-def _theo_cong_ty(hd, tim="", ky="", tu="", den=""):
+def _tien_chua_tru(cong_ty=None):
+	"""Tiền khách đã trả, đã ghi Có phải thu mà chưa trừ vào hoá đơn nào, kèm mã số thuế
+	của khách đứng tên (v1390). Nguồn là sổ công nợ khách của ERPNext: khoản chưa trừ thì
+	bút toán hay phiếu thu trỏ về chính nó. Phiếu huỷ, phiếu đã trừ hết không có ở đây.
+	Hồ sơ khách không ghi mã số thuế thì lấy công ty Mặc định đã khai cho khách đó."""
+	ds = frappe.db.sql("""select against_voucher_type loai, against_voucher_no ma, party,
+			min(posting_date) ngay, -sum(amount) tien
+		from `tabPayment Ledger Entry`
+		where delinked=0 and party_type='Customer' and account_type='Receivable'
+			and against_voucher_type in ('Journal Entry', 'Payment Entry')""" + (" and company=%(cong_ty)s" if cong_ty else "") + """
+		group by against_voucher_type, against_voucher_no, party having sum(amount) < -0.5""", {"cong_ty": cong_ty}, as_dict=True)
+	khach = sorted({r["party"] for r in ds})
+	if not khach:
+		return []
+	mst = {r["khach"]: r["mst"] for r in frappe.get_all("Vagabond Cong Ty Khach", filters={"khach": ["in", khach], "mac_dinh": 1, "an": 0},
+		fields=["khach", "mst"], limit_page_length=0)}
+	mst.update({r["name"]: r["tax_id"] for r in frappe.get_all("Customer", filters={"name": ["in", khach]},
+		fields=["name", "tax_id"], limit_page_length=0) if (r["tax_id"] or "").strip()})
+	return [dict(r, tien=flt(r["tien"]), mst=mst.get(r["party"]) or "") for r in ds]
+
+
+def _theo_cong_ty(hd, tim="", ky="", tu="", den="", cong_ty=None):
 	"""Gắn người mua, số hoá đơn điện tử, phiếu đang giữ vào từng tờ rồi gom theo mã số thuế."""
 	from vagabond import gom_phap_nhan as gpn
 	from vagabond.khung.cong_cu_ds import khoang_ky
@@ -388,10 +410,11 @@ def _theo_cong_ty(hd, tim="", ky="", tu="", den=""):
 			hddt_so=m.get("custom_hddt_so") or "", phieu=giu.get(d["name"]) or "")
 	tu, den = khoang_ky(ky, nowdate(), tu, den)
 	ds, tong, tong_loc = gpn.gom_theo_mst(hd, tim, tu, den)
+	chua_tru = gpn.gan_chua_tru(ds, _tien_chua_tru(cong_ty))
 	hom_nay = getdate(nowdate())
 	for v in ds:
 		v["so_ngay"] = (hom_nay - getdate(v["cu_nhat"])).days if v["cu_nhat"] else 0
-	return {"ds": ds, "tong": tong, "tong_loc": tong_loc, "so_hd": sum(v["so_hd"] for v in ds),
+	return {"ds": ds, "tong": tong, "tong_loc": tong_loc, "chua_tru": chua_tru, "so_hd": sum(v["so_hd"] for v in ds),
 		"tien_gom": sum(v["tien_gom"] for v in ds), "dang_loc": 1 if (tim or "").strip() or tu or den else 0}
 
 
@@ -669,6 +692,14 @@ COT_CONG_TY = [
 	{"k": "da_thu", "nhan": "Đã thu (đ)", "kieu": "tien"},
 	{"k": "da_ve", "nhan": "Tiền đã về, chờ ghi sổ (đ)", "kieu": "tien"},
 	{"k": "tien", "nhan": "Còn phải đòi (đ)", "kieu": "tien"},
+	{"k": "chua_tru", "nhan": "Đã trả, chưa trừ vào hoá đơn (đ)", "kieu": "tien"},
+]
+COT_CHUA_TRU = [
+	{"k": "mst", "nhan": "Mã số thuế", "kieu": "chu"},
+	{"k": "cty", "nhan": "Công ty", "kieu": "chu"},
+	{"k": "ngay", "nhan": "Ngày ghi sổ", "kieu": "ngay"},
+	{"k": "ma", "nhan": "Chứng từ", "kieu": "chu"},
+	{"k": "tien", "nhan": "Chưa trừ vào hoá đơn (đ)", "kieu": "tien"},
 ]
 COT_CONG_TY_HD = [
 	{"k": "mst", "nhan": "Mã số thuế", "kieu": "chu"},
@@ -700,16 +731,19 @@ COT_VE = [
 
 def xuat_no(tim="", xem="", ky="", tu="", den="", **khac):
 	"""Adapter Excel tab Đang nợ (khung/cong_cu_ds.MAN_XUAT). Một dòng một hoá đơn.
-	Cách xem theo công ty thì hai trang: theo mã số thuế, và từng hoá đơn."""
+	Cách xem theo công ty thì hai trang: theo mã số thuế, và từng hoá đơn; có tiền đã
+	trả mà chưa trừ vào hoá đơn thì thêm trang thứ ba (v1390)."""
 	if xem == "cong_ty":
-		bang, tung_to = [], []
+		bang, tung_to, chua_tru = [], [], []
 		for v in ds_khach_no(tim=tim, xem=xem, ky=ky, tu=tu, den=den)["cong_ty"]["ds"]:
 			x = dict(v, nguoi=", ".join(v["nguoi"]) if v["mst"] else "%d người đặt" % len(v["nguoi"]))
 			for k in ("tong_don", "da_thu", "da_ve"):
 				x[k] = sum(flt(d.get(k)) for d in v["hd"])
 			bang.append(x)
 			tung_to += [dict(d, cty=v["ten"], ghi_chu="Mã số thuế trên hoá đơn sai dạng" if d.get("mst_sai") else "") for d in v["hd"]]
-		return ("Cong-no-theo-cong-ty", COT_CONG_TY, bang, [("Tung-hoa-don", COT_CONG_TY_HD, tung_to)])
+			chua_tru += [dict(k, mst=v["mst"], cty=v["ten"]) for k in v["khoan_chua_tru"]]
+		return ("Cong-no-theo-cong-ty", COT_CONG_TY, bang, [("Tung-hoa-don", COT_CONG_TY_HD, tung_to)] + (
+			[("Da-tra-chua-tru", COT_CHUA_TRU, chua_tru)] if chua_tru else []))
 	kq = ds_khach_no(tim=tim)
 	dong = []
 	for k in kq["khach"]:

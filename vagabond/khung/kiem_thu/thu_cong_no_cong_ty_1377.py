@@ -74,6 +74,9 @@ TO = {
 MUA = {"T1": (A, "Công ty TNHH Mẫu A", "101"), "T2": ("", "Bán cho người tiêu dùng", "102"), "T3": (A, "Công ty TNHH Mẫu A", "")}
 
 
+KHOAN = []
+
+
 def _chay(f):
 	"""Chạy thật ds_khach_no, xuat_no; chỉ thay cửa quyền và cửa đọc bảng. T3 đã nằm trong phiếu P9."""
 	from vagabond import quyen_vao
@@ -92,7 +95,7 @@ def _chay(f):
 
 	with mock.patch.object(quyen_vao, "kiem_doc_o", lambda *a, **k: goi.append("quyen")), mock.patch.object(cn, "_cong_ty_doc_cn", lambda: None), \
 			mock.patch.object(cn, "_hd_no_tho", lambda *a: [Doi(r) for r in TO.values()]), mock.patch.object(cn, "_hd_da_gom", lambda: {"T3"}), \
-			mock.patch.object(cn, "_phieu_giu_hd", lambda ds: {"T3": "P9"}), mock.patch.object(cn, "tinh_con_doi", tinh), \
+			mock.patch.object(cn, "_phieu_giu_hd", lambda ds: {"T3": "P9"}), mock.patch.object(cn, "_tien_chua_tru", lambda ct: list(KHOAN)), mock.patch.object(cn, "tinh_con_doi", tinh), \
 			mock.patch.object(fr, "get_all", doc), mock.patch.object(cn, "nowdate", lambda: "2027-01-01"):
 		return f(), goi, tt
 
@@ -118,8 +121,8 @@ def _excel():
 	ten, cot, bang, them = ra
 	from vagabond.khung.cong_cu_ds import dung_bang
 	la("trang một", dung_bang(cot, bang)[1:], [
-		[A, "Công ty TNHH Mẫu A", "Người Một, Người Hai", 2, "01/12/2026", 1300, 400, 0, 900],
-		["", "Khách lẻ", "1 người đặt", 1, "02/12/2026", 500, 0, 0, 500]])
+		[A, "Công ty TNHH Mẫu A", "Người Một, Người Hai", 2, "01/12/2026", 1300, 400, 0, 900, 0],
+		["", "Khách lẻ", "1 người đặt", 1, "02/12/2026", 500, 0, 0, 500, 0]])
 	_ten, cot2, tung = them[0]
 	b = dung_bang(cot2, tung)
 	la("trang hai, tờ đầu", b[1], [A, "Công ty TNHH Mẫu A", "Người Một", "T1", "101", "01/12/2026", 1000, 400, 0, 600, "", ""])
@@ -127,3 +130,36 @@ def _excel():
 	cu, _g, _t = _chay(lambda: cn.xuat_no())
 	la("bản theo người đặt", (len(cu), cu[0], [x["name"] for x in cu[2]]), (3, "Cong-no-phai-thu", ["T1", "T2"]))
 
+
+
+CT = [
+	{"ma": "PKT-2", "loai": "Journal Entry", "ngay": "2026-12-24", "tien": 600.0, "mst": "010 000 0001"},
+	{"ma": "PT-1", "loai": "Payment Entry", "ngay": "2026-12-03", "tien": 250.0, "mst": A},
+	{"ma": "PKT-3", "loai": "Journal Entry", "ngay": "2026-12-05", "tien": 99.0, "mst": ""},
+	{"ma": "PKT-4", "loai": "Journal Entry", "ngay": "2026-12-05", "tien": 88.0, "mst": "0100000009"},
+]
+
+
+@ca("v1390 tiền đã trả chưa trừ: lên đúng dòng công ty theo mã số thuế, KHÔNG bớt số nợ, không rơi vào Khách lẻ")
+def _chua_tru():
+	ds, tong, _l = gpn.gom_theo_mst(HD)
+	no = [(v["mst"], v["tien"]) for v in ds]
+	la("tổng chỉ của công ty đang hiện", gpn.gan_chua_tru(ds, CT), 850.0)
+	la("từng dòng", [(v["mst"], v["chua_tru"], [k["ma"] for k in v["khoan_chua_tru"]]) for v in ds], [(B, 0, []), (A, 850.0, ["PT-1", "PKT-2"]), ("", 0, [])])
+	la("số nợ giữ nguyên", ([(v["mst"], v["tien"]) for v in ds], tong), (no, 6257.0))
+
+
+@ca("v1390 cửa màn và Excel: có khoản chưa trừ thì thêm cột có số và trang thứ ba; không có thì vẫn hai trang")
+def _chua_tru_cua():
+	from vagabond.khung.cong_cu_ds import dung_bang
+	KHOAN[:] = CT
+	try:
+		kq, _g, _t = _chay(lambda: cn.ds_khach_no(xem="cong_ty"))
+		ra, _g, _t = _chay(lambda: cn.xuat_no(xem="cong_ty"))
+	finally:
+		KHOAN[:] = []
+	c = kq["cong_ty"]
+	la("màn", (c["chua_tru"], c["ds"][0]["chua_tru"], c["tong"]), (850.0, 850.0, kq["tong_ca_phieu"]))
+	la("cột cuối trang một", [r[-1] for r in dung_bang(ra[1], ra[2])], ["Đã trả, chưa trừ vào hoá đơn (đ)", 850, 0])
+	la("trang ba", dung_bang(*ra[3][1][1:])[1:], [[A, "Công ty TNHH Mẫu A", "03/12/2026", "PT-1", 250], [A, "Công ty TNHH Mẫu A", "24/12/2026", "PKT-2", 600]])
+	la("không có khoản nào: hai trang", len(_chay(lambda: cn.xuat_no(xem="cong_ty"))[0][3]), 1)

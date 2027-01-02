@@ -28396,6 +28396,17 @@ async function cnGomChung() {
 
 /* v1377: danh sách theo mã số thuế. Kế toán xem cả tờ đã nằm trong phiếu đề
    nghị thanh toán, vì khách vẫn đang nợ; tờ nào đã gom thì ghi mã phiếu. */
+/* v1390: tiền khách đã trả, đã ghi sổ mà chưa trừ vào hoá đơn nào. Chỉ hiện để kế toán đối chiếu. */
+function cnChuaTru(v) {
+  if (!v.chua_tru) return '';
+  return '<div data-cnctkhoan="1" style="padding:10px 0;border-bottom:1px solid #f0f2f6;font-size:13px;color:#b45309;line-height:1.5;overflow-wrap:anywhere">' +
+    (v.khoan_chua_tru || []).map(function (k) {
+      return '<div style="display:flex;gap:10px"><span style="flex:1;min-width:0">' + h(String(k.ngay || '').slice(0, 10).split('-').reverse().join('/')) + ' · ' + h(k.ma) + '</span>' +
+        '<b style="white-space:nowrap">' + money(k.tien) + ' đ</b></div>';
+    }).join('') +
+    '<div style="color:#667085">Khoản này có thể là tiền của các hoá đơn dưới đây, hoặc tiền cọc. Kế toán đối chiếu rồi trừ vào đúng hoá đơn.</div></div>';
+}
+
 function cnCongTyDs(ct) {
   var ds = ct.ds || [];
   if (!ds.length) {
@@ -28404,7 +28415,8 @@ function cnCongTyDs(ct) {
   }
   var html = '<div data-cncttong="1" class="sec">' + (ct.dang_loc ? 'Khớp bộ lọc: ' : 'Tổng cộng: ') + money(ct.tong_loc || 0) + ' đ · ' + ct.so_hd + ' hoá đơn</div>' +
     '<div style="font-size:13px;color:#667085;line-height:1.5;margin:0 4px 10px">' +
-    (ct.tien_gom ? 'Gồm cả ' + money(ct.tien_gom) + ' đ đã nằm trong phiếu đã gửi, chờ tiền. ' : '') + 'Số còn nợ tính tới lúc này.</div>';
+    (ct.tien_gom ? 'Gồm cả ' + money(ct.tien_gom) + ' đ đã nằm trong phiếu đã gửi, chờ tiền. ' : '') + 'Số còn nợ tính tới lúc này.' +
+    (ct.chua_tru ? '<div data-cnctct="1" style="color:#b45309;font-weight:600;margin-top:4px">Có ' + money(ct.chua_tru) + ' đ khách đã trả mà chưa trừ vào hoá đơn. Số nợ bên dưới chưa bớt khoản này.</div>' : '') + '</div>';
   ds.forEach(function (v) {
     var mo = cnCtyMo === v.mst;
     html += '<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden">' +
@@ -28412,11 +28424,12 @@ function cnCongTyDs(ct) {
       '<div style="flex:1;min-width:0"><b style="font-size:15px;line-height:1.35">' + h(v.ten) + '</b>' +
       '<div style="font-size:13px;color:#475467;margin-top:3px">' + (v.mst ? 'MST ' + h(v.mst) : 'Hoá đơn không có mã số thuế') + '</div>' +
       '<div style="font-size:13px;color:#667085;margin-top:2px;overflow-wrap:anywhere">' + v.so_hd + ' hoá đơn · ' +
-      (v.nguoi.length > 2 ? v.nguoi.length + ' người đặt' : 'người đặt: ' + h(v.nguoi.join(', '))) + '</div></div>' +
+      (v.nguoi.length > 2 ? v.nguoi.length + ' người đặt' : 'người đặt: ' + h(v.nguoi.join(', '))) + '</div>' +
+      (v.chua_tru ? '<div style="font-size:13px;color:#b45309;font-weight:600;margin-top:2px">Đã trả ' + money(v.chua_tru) + ' đ, chưa trừ vào hoá đơn</div>' : '') + '</div>' +
       '<b style="font-size:16px;white-space:nowrap">' + money(v.tien) + ' đ</b>' +
       '<span style="color:#c3c8d4;font-size:20px">' + (mo ? '▾' : '▸') + '</span></div>';
     if (mo) {
-      html += '<div style="border-top:1px solid #f0f2f6;padding:4px 14px 12px">' + (v.hd || []).map(function (d) {
+      html += '<div style="border-top:1px solid #f0f2f6;padding:4px 14px 12px">' + cnChuaTru(v) + (v.hd || []).map(function (d) {
         return '<div data-cncthd="' + h(d.name) + '" style="padding:10px 0;border-bottom:1px solid #f6f7f9;font-size:13px;color:#667085;line-height:1.5;overflow-wrap:anywhere">' +
           '<div style="display:flex;gap:10px;font-size:14px;color:#1d2939"><b style="flex:1;min-width:0;font-weight:600">' + h(d.ten_khach) + '</b>' +
           '<b style="white-space:nowrap">' + money(d.tien) + ' đ</b></div>' +
@@ -35219,7 +35232,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1383';
+var APPVER = '1390';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
