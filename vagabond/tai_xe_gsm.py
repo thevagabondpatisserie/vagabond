@@ -122,22 +122,29 @@ def theo_don(k, don):
 	Chuyến nhiều điểm: điểm của đơn này giao xong là đơn này xong, không chờ các điểm sau. Trùng điểm số thì mọi điểm trùng phải cùng xong."""
 	muc = [chac_diem(d, don) for d in k["diem"]]
 	cao = max(muc, default=0)
-	if cao < 3:
-		return k, 0
-	cua = [d for d, m in zip(k["diem"], muc) if m == cao]
-	tt = {d["tt"] for d in cua}
-	# Hãng báo mang bánh về mà không nói điểm nào hỏng thì không lấy dấu đã giao của điểm làm chứng.
-	ro = k["viec"] != "hong" or any(d["tt"] == "hong" for d in k["diem"])
-	if tt == {"xong"} and ro:
-		luc = [d["luc"] for d in cua if d["luc"]]
-		return dict(k, viec="xong", tt="Đã giao", xong_luc=max(luc) if luc else None), cao
-	if k["viec"] == "hong":
-		if "hong" in tt or len(k["diem"]) == 1:
+	# Chỉ trùng địa chỉ (3 điểm) mà cuốc còn điểm không địa chỉ, không số khách thì điểm đó cũng có thể là của đơn này.
+	mo_ho = cao == 3 and any(m < 3 and not d.get("dia_chi") and not d.get("sdt") for d, m in zip(k["diem"], muc))
+	if cao >= 3 and not mo_ho:
+		cua = [d for d, m in zip(k["diem"], muc) if m == cao]
+		tt = {d["tt"] for d in cua}
+		# Hãng báo mang bánh về mà không nói điểm nào hỏng thì không lấy dấu đã giao của điểm làm chứng.
+		ro = k["viec"] != "hong" or any(d["tt"] == "hong" for d in k["diem"])
+		if tt == {"xong"} and ro:
+			luc = [d["luc"] for d in cua if d["luc"]]
+			return dict(k, viec="xong", tt="Đã giao", xong_luc=max(luc) if luc else None), cao
+		# Hãng báo xong cả chuyến mà riêng điểm của đơn chưa có dấu xong thì chưa đủ chắc, rơi xuống dưới.
+		if k["viec"] in ("", "huy") or k["viec"] == "hong" and ("hong" in tt or len(k["diem"]) == 1):
 			return k, cao
+	if k["viec"] == "hong" and len(k["diem"]) > 1 and not k["het"]:
 		# Điểm hỏng là của đơn khác, hay không rõ của ai: nhắc Sales hỏi tài xế (kiem) mà vẫn hỏi hãng tiếp tới khi chuyến khép.
-		return (k if k["het"] else dict(k, viec="", kiem=1, tt="Có điểm giao không giao được")), 0
-	# Hãng báo xong cả chuyến mà riêng điểm của đơn chưa có dấu xong: chưa đủ chắc.
-	return k, 0 if k["viec"] == "xong" else cao
+		return dict(k, viec="", kiem=1, tt="Có điểm giao không giao được"), 0
+	return k, 0
+
+
+def nguoi_nhan_cua(don):
+	"""Đơn nhìn từ NGƯỜI NHẬN. THUẦN. Đơn tặng có người đặt khác người nhận, mà xe giao cho người nhận: số, tên người đặt khớp
+	một điểm khác trên cuốc thì điểm đó là đơn khác của họ."""
+	return dict(don, khach=don.get("nguoi_nhan") or don.get("khach"), sdt=don.get("sdt_nhan") or don.get("sdt"))
 
 
 def la_link(vd):
@@ -220,8 +227,8 @@ def _dung_don(doc, k, don, muc):
 	cua = [d for d in k["diem"] if chac_diem(d, don) == muc]
 	for x in cuoc_ngoai._don_trong_ngay(doc.ngay_giao):
 		if x.name != doc.name and not (doc.cuoc_ngoai and x.cuoc_ngoai == doc.cuoc_ngoai):
-			x["dia_chi"] = cuoc_ngoai._noi_cua(x, diem)
-			if any(chac_diem(d, x) > muc for d in cua):
+			kia = dict(nguoi_nhan_cua(x), dia_chi=cuoc_ngoai._noi_cua(x, diem))
+			if any(chac_diem(d, kia) > muc for d in cua):
 				return False
 	return True
 
@@ -231,6 +238,7 @@ def _viec_link(doc, k, chay):
 	from vagabond import cuoc_ngoai, pickup
 
 	don = {o: doc.get(o) for o in ("ma_don", "khach", "nguoi_nhan", "sdt", "sdt_nhan")}
+	don = nguoi_nhan_cua(don)
 	don["dia_chi"] = cuoc_ngoai._noi_cua(doc, pickup.ds())
 	k, muc = theo_don(k, don)
 	tu = k["viec"] and chay and muc and not (k["viec"] == "huy" and doc.da_doi_soat) and _dung_don(doc, k, don, muc)

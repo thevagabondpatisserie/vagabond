@@ -245,3 +245,27 @@ def _():
 	la("không số, không địa chỉ: không biết điểm nào là của đơn, không tự đổi", [(k["viec"], m) for k, m in [doc([a(som, phone_no=""), b(tre)])]], [("xong", 0)])
 	la("trả hàng mà không nhận ra điểm: không tự đổi", [m for k, m in [doc([a(som, phone_no=""), b(None)], returned={"address": "x"})]], [0])
 	la("lúc dán link vẫn đọc được nơi giao chính", [x["dia_chi"] for x in lc.doc_chuyen_be(_be(delivery=nha, order_proof={"proof": {"deliveries": [a(None), b(None)]}}))["diem_giao"]], ["9 Đường Giả"])
+
+
+@ca("v1421: đơn tặng: điểm của NGƯỜI ĐẶT giao xong không làm đơn gửi người nhận thành Đã giao")
+def _():
+	som = 1798790400
+	x = lambda u: {"address": "", "name": "Khách Giả", "phone_no": "+84900000009", "unix_delivered_at": u}  # noqa: E731
+	y = lambda u: {"address": "", "phone_no": "+84900000020", "unix_delivered_at": u}  # noqa: E731
+	qua = g.nguoi_nhan_cua(dict(DON, khach="Khách Giả", sdt="0900000009", nguoi_nhan="Bạn Được Tặng", sdt_nhan="0900000020", dia_chi="30 Đường Quà"))
+	doc = lambda *diem: [(k["viec"], m >= 3) for k, m in [g.theo_don(g.doc_chuyen_be(_be(delivery=None, order_proof={"proof": {"deliveries": list(diem)}})), qua)]][0]  # noqa: E731
+	la("người đặt đã nhận phần của mình, người được tặng chưa", [doc(x(som), y(None)), doc(y(None), x(som))], [("", True)] * 2)
+	la("người được tặng nhận rồi", [doc(x(None), y(som)), doc(y(som), x(None))], [("xong", True)] * 2)
+	la("không ghi người nhận riêng thì người đặt là người nhận", [g.nguoi_nhan_cua(dict(DON, nguoi_nhan=""))[o] for o in ("khach", "sdt")], ["Khách Giả", "0900000009"])
+
+
+@ca("v1421: chưa nhận ra điểm của đơn mà hãng báo có bánh mang về thì vẫn hỏi tiếp; hãng bổ sung số khách là nhận ra")
+def _():
+	vd, luc = {"kenh": "BE", "cuoc_ngoai": "CX", "tracking_url": "B1"}, dt.datetime(2027, 1, 1, 9, 5, 30)
+	diem = lambda sdt, u: {"address": "", "phone_no": sdt, "unix_delivered_at": u}  # noqa: E731
+	doc = lambda *d: g.theo_don(g.doc_chuyen_be(_be(delivery=None, order_proof={"proof": {"deliveries": list(d), "returned": {"address": "x"}}})), DON)  # noqa: E731
+	k, muc = doc(diem("", 1798790400), diem("", None))
+	sau = dict(vd, tai_xe=g.o_luu(k, vd, luc), tai_xe_luc=luc)
+	la("nhắc, hỏi tiếp, giữ dấu xe chạy", (k["viec"], muc, k.get("kiem"), g.den_luot(sau, luc + dt.timedelta(minutes=1)), g.da_thay_chay(sau)), ("", 0, 1, True, True))
+	la("nhận ra rồi nhưng vẫn chưa rõ ai bị trả", [(a["viec"], b) for a, b in [doc(diem("+84900000009", 1798790400), diem("", None))]], [("", 0)])
+	la("chỉ trùng địa chỉ mà còn điểm không rõ của ai: không tự đổi", [(a["viec"], b) for a, b in [g.theo_don(dict(g.doc_chuyen_be(_be()), diem=[_diem("9 Đường Giả", "xong"), _diem("")]), DON)]], [("", 0)])
