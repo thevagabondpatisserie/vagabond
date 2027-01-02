@@ -201,7 +201,9 @@ def _():
 
 	man = "kt-man-" + frappe.generate_hash(length=10)
 	dem = lambda: frappe.get_all("View Log", filters={"reference_name": man}, fields=["viewed_by", "reference_doctype"])
-	with patch.object(V, "MAN_VCL", man):
+	# Site có chứng từ thật: không nguồn việc nào được chạy, không đọc việc giao hay kho của tài khoản. Chỉ View Log là thật.
+	with patch.object(V, "MAN_VCL", man), patch.object(V, "vai_cua", lambda *a: {"Sales Manager"}), patch.object(V, "thay_duoc", lambda *a: False), \
+			patch.object(V, "_giao_dich_danh", lambda *a: set()), patch.object(V, "_kho_cua", lambda *a: []), patch.object(V, "_bo_phan", lambda *a: []):
 		V.dem()
 		V.danh_sach()
 		la("đếm số, màn khác đọc danh sách", dem(), [])
