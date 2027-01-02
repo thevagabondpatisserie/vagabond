@@ -556,14 +556,15 @@ def tinh_trang(thang=None):
 		cap_nhat(ten)
 	cc = _cc()
 	cd = cc._cd()
-	from vagabond import onboard as ob_m
+	from vagabond import luong_kin, onboard as ob_m
 	ds = frappe.get_all(DT, filters={"thang": thang}, fields=["name", "ban", "lan_thu", "trang_thai", "gui_luc", "nguoi_nhan", "loi",
 		"so_nguoi"], order_by="ban desc", limit_page_length=0)
 	ky = _ky(thang) or {}
 	return {"thang": thang, "ky": {"khoa": int(ky.get("khoa") or 0), "ban": int(ky.get("ban") or 0), "tu_dong": int(ky.get("tu_dong") or 0),
 		"luc": str(ky.get("khoa_luc") or "")[:16]}, "luot": [dong_tinh_trang(r) for r in ds],
 		"ngay_khoa_ky": cd["ngay_khoa_ky"], "gui_luong_tu": cd["gui_luong_tu"],
-		"co_email": 1 if ob_m._cai_dat().get("email_phong_nhan_su") else 0, "ke_toan": 1 if cc.la_ke_toan_gd(vai) else 0}
+		"co_email": 1 if ob_m._cai_dat().get("email_phong_nhan_su") else 0, "ke_toan": 1 if cc.la_ke_toan_gd(vai) else 0,
+		"xem_tep": 1 if luong_kin.duoc_xem(vai) or cc.VAI_PNS in vai else 0, "gui_duoc": 1 if luong_kin.duoc_xem(vai) else 0}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -571,8 +572,9 @@ def gui_lai(thang=None):
 	"""Kế toán gửi lại tệp của bản mới nhất (sau khi sửa email, hoặc Phòng Nhân sự xin lại). Khoá dòng
 	lượt gửi rồi mới đọc: đang gửi thì không xếp thêm; bấm hai lần chỉ một lần gửi."""
 	cc = _cc()
-	if not cc.la_ke_toan_gd():
-		frappe.throw("Chỉ Kế toán và giám đốc gửi lại tệp tính lương.", frappe.PermissionError)
+	from vagabond import luong_kin
+	if not luong_kin.duoc_xem(cc._vai()):
+		frappe.throw("Chỉ kế toán trưởng và giám đốc gửi lại tệp tính lương.", frappe.PermissionError)
 	thang = _thang_dung(thang)
 	ky = _ky(thang) or {}
 	if not int(ky.get("khoa") or 0):
@@ -592,8 +594,12 @@ def gui_lai(thang=None):
 
 @frappe.whitelist(methods=["POST"])
 def tai_tep(thang=None):
-	"""Tải tệp tính lương của tháng ĐÃ KHOÁ (Kế toán, giám đốc, tài khoản xem của Phòng Nhân sự)."""
-	_kiem_xem()
+	"""Tải tệp tính lương của tháng ĐÃ KHOÁ (kế toán trưởng, giám đốc, tài khoản xem của Phòng Nhân sự)."""
+	vai = _kiem_xem()
+	from vagabond import luong_kin
+	if not (luong_kin.duoc_xem(vai) or _cc().VAI_PNS in vai):
+		frappe.throw("Tệp tính lương có tiền thưởng, hoa hồng của từng người nên chỉ kế toán trưởng, giám đốc và Phòng Nhân sự tải được.",
+			frappe.PermissionError)
 	thang = _thang_dung(thang)
 	ky = _ky(thang) or {}
 	if not int(ky.get("khoa") or 0):

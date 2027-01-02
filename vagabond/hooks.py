@@ -1741,6 +1741,14 @@ permission_query_conditions = {
 	# v1144: chat Zalo riêng chỉ chủ số Zalo đọc được, chặn cả System Manager.
 	"Vagabond Hoi Thoai": "vagabond.chat_rieng.dieu_kien_ht",
 	"Vagabond Tin Nhan": "vagabond.chat_rieng.dieu_kien_tin",
+	# v1418: lương, thưởng, hoa hồng chỉ kế toán trưởng, giám đốc và chính chủ đọc được (anh Việt 02/01/2027).
+	"Vagabond De Nghi Chi": "vagabond.luong_kin.dieu_kien_phieu",
+	"Vagabond De Nghi Chi Dong": "vagabond.luong_kin.dieu_kien_dong",
+	"Vagabond KPI Phieu": "vagabond.luong_kin.dieu_kien_kpi",
+	"Vagabond KPI Dong": "vagabond.luong_kin.dieu_kien_kpi_dong",
+	# Việc được giao và sổ tin chép lại số tiền của phiếu: khoá theo phiếu. Phiếu khác không đổi gì.
+	"ToDo": "vagabond.luong_kin.dieu_kien_viec",
+	"Vagabond Tin Kenh": "vagabond.luong_kin.dieu_kien_tin",
 }
 has_permission = {
 	"Vagabond Atelier App": "vagabond.atelier.co_quyen_doc_app",
@@ -1750,6 +1758,10 @@ has_permission = {
 	"Vagabond Brief Thiet Ke": "vagabond.brief_thiet_ke.co_quyen_doc",
 	"Vagabond Hoi Thoai": "vagabond.chat_rieng.co_quyen",
 	"Vagabond Tin Nhan": "vagabond.chat_rieng.co_quyen",
+	"Vagabond De Nghi Chi": "vagabond.luong_kin.co_quyen_phieu",
+	"Vagabond KPI Phieu": "vagabond.luong_kin.co_quyen_kpi",
+	"ToDo": "vagabond.luong_kin.co_quyen_viec",
+	"Vagabond Tin Kenh": "vagabond.luong_kin.co_quyen_tin",
 }
 
 # v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.

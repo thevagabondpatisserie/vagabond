@@ -356,7 +356,9 @@ def qua_han_quan_ly(so_ngay_cho, quan_ly_con_lam=True):
 # ------------------------------------------------------------ cấu hình gốc
 
 VAI_GIAM_DOC = {"System Manager", "Giám đốc", "AP Giám đốc"}
-VAI_KE_TOAN = {"Accounts Manager", "Accounts User", "Kế toán"}
+# Anh Việt 02/01/2027: lương, thưởng, hoa hồng chỉ kế toán trưởng và giám đốc xem. Trùng luong_kin.VAI_KE_TOAN_TRUONG
+# (bỏ System Manager, đã có ở trên), ca kiểm chốt.
+VAI_KE_TOAN = {"AP Kiểm soát (FIN)"}
 VAI_QUAN_LY = {"Sales Manager", "Quản lý cửa hàng", "Bếp trưởng"}
 VAI_XEM = VAI_GIAM_DOC | VAI_KE_TOAN | VAI_QUAN_LY
 
@@ -539,7 +541,7 @@ from vagabond.lib import cfg, cfg_o  # noqa: E402
 # Truoc 04/09/2026 ten cfg_o bi day sang sau dau thang cua noqa, nhin luot
 # tuong da nhap ca hai. Python khong bao gi luc nap mo dun, chi khi co nguoi
 # mo man KPI thi `cau_hinh()` goi `cfg_o` va ca man tra ve loi 500.
-from vagabond import hoa_hong_lap, hoa_hong_may, tep_dinh_kem  # noqa: E402
+from vagabond import hoa_hong_lap, hoa_hong_may, luong_kin, tep_dinh_kem  # noqa: E402
 
 DT = "Vagabond KPI Phieu"
 
@@ -555,8 +557,30 @@ def _la_gd():
 def _kiem_quyen():
 	if not (_vai() & VAI_XEM):
 		frappe.throw(
-			"Phân hệ KPI chỉ mở cho quản lý, kế toán và ban giám đốc."
+			"Phân hệ KPI chỉ mở cho quản lý, kế toán trưởng và ban giám đốc."
 		)
+
+
+# Ô tiền trên phiếu: quản lý trực tiếp chấm điểm thì không thấy.
+O_GIAU = ("hoa_hong", "hoa_hong_tho", "vgb_hh_gioi_thieu", "vgb_hh_gioi_thieu_don", "hh_gioi_thieu", "phieu_chi", "thang_luong", "bi_tran",
+	"so_lieu")
+
+
+def muc_xem(nguoi, bo):
+	"""2: xem đủ (chính chủ, kế toán trưởng, giám đốc). 1: quản lý trực tiếp, chỉ phiếu chấm tiêu chí của người mình
+	quản lý và không thấy tiền. 0: không mở."""
+	if nguoi == frappe.session.user or luong_kin.duoc_xem(_vai()):
+		return 2
+	cham = bo not in hoa_hong_may.VAI and bo not in ("tu_khai", "gioi_thieu")
+	return 1 if cham and _vai() & VAI_QUAN_LY and _quan_ly_cua(nguoi) == frappe.session.user else 0
+
+
+def _mo(ma, **kw):
+	"""Đọc một phiếu, chặn người không được xem."""
+	doc = frappe.get_doc(DT, ma, **kw)
+	if not muc_xem(doc.nguoi, doc.bo):
+		frappe.throw("Phiếu này chỉ mở cho kế toán trưởng, giám đốc và chính người nhận.", frappe.PermissionError)
+	return doc
 
 
 def cau_hinh():
@@ -791,6 +815,8 @@ def dung_phieu(ky=None, nguoi=None, bo="sales"):
 	nguoi = (nguoi or "").strip()
 	if not nguoi:
 		frappe.throw("Chưa chọn người để dựng phiếu.")
+	if nguoi == frappe.session.user and not luong_kin.duoc_xem(_vai()) or not muc_xem(nguoi, bo):
+		frappe.throw("Chỉ dựng phiếu cho người mình quản lý trực tiếp.", frappe.PermissionError)
 	bo = (bo or "sales").strip()
 	if bo not in (cf.get("bo") or {}):
 		frappe.throw("Không có bộ tiêu chí %s." % bo)
@@ -954,7 +980,12 @@ def duoc_bam(doc):
 	if doc.nguoi == toi and not _la_gd():
 		return False, "Không ai tự duyệt phiếu KPI của chính mình."
 
+	if not muc_xem(doc.nguoi, doc.bo):
+		return False, "Phiếu này chỉ mở cho kế toán trưởng, giám đốc và chính người nhận."
 	if tt == TT_QUAN_LY:
+		# Phiếu máy tính và phiếu giới thiệu chỉ có tiền, quản lý không mở được: kế toán trưởng hoặc giám đốc xác nhận.
+		if doc.bo in hoa_hong_may.VAI or doc.bo == "gioi_thieu":
+			return bool(vai & luong_kin.VAI_XEM), "Bước này chờ kế toán trưởng hoặc giám đốc xác nhận."
 		ql = _quan_ly_cua(doc.nguoi)
 		return duyet_buoc_quan_ly(
 			vai, bool(ql) and ql == toi, _con_lam_viec(ql), _so_ngay_cho(doc)
@@ -978,7 +1009,7 @@ def duoc_bam(doc):
 def cham(ma=None, du_lieu=None):
 	"""Quản lý chấm phần định tính và ghi nhận xét. Chỉ ở bước quản lý."""
 	_kiem_quyen()
-	doc = frappe.get_doc(DT, ma)
+	doc = _mo(ma)
 	if cint(doc.dong_bang):
 		frappe.throw("Phiếu đã chốt, không chấm lại được.")
 	if doc.trang_thai != TT_QUAN_LY:
@@ -1032,7 +1063,7 @@ def _gan_don(doc, ds):
 def duyet(ma=None, ghi_chu=None):
 	"""Bấm duyệt một bước. Máy tự biết đang ở bước nào."""
 	_kiem_quyen()
-	doc = frappe.get_doc(DT, ma)
+	doc = _mo(ma)
 	duoc, vi_sao = duoc_bam(doc)
 	if not duoc:
 		frappe.throw(vi_sao)
@@ -1096,7 +1127,7 @@ def tra_lai(ma=None, ly_do=None):
 	ly_do = (ly_do or "").strip()
 	if not ly_do:
 		frappe.throw("Phải ghi lý do trả lại để người nhận biết sửa chỗ nào.")
-	doc = frappe.get_doc(DT, ma)
+	doc = _mo(ma)
 	if doc.trang_thai == TT_VAO_LUONG:
 		_rut_khoi_luong(doc)
 	else:
@@ -1205,7 +1236,7 @@ def _rut_khoi_luong(doc):
 def cong_luong(ma=None):
 	"""Cộng phiếu đã duyệt vào bảng lương: phiếu duyệt trước v1378, phiếu kỳ cũ, hoặc người vừa nối hồ sơ."""
 	_kiem_quyen()
-	doc = frappe.get_doc(DT, ma)
+	doc = _mo(ma)
 	if doc.trang_thai != TT_DUYET:
 		frappe.throw("Chỉ phiếu đã giám đốc duyệt mới cộng vào lương được.")
 	if (doc.get("phieu_chi") or "").strip():
@@ -1264,6 +1295,10 @@ def danh_sach(ky=None, bo=None, trang_thai=None):
 		order_by="hoa_hong desc, diem_tong desc",
 		limit_page_length=0, ignore_permissions=True,
 	)
+	# Lọc và bỏ tiền ở máy chủ. Quản lý chỉ thấy phiếu chấm tiêu chí của người mình quản lý.
+	xem_tien = luong_kin.duoc_xem(_vai())
+	if not xem_tien:
+		ds = sorted((r for r in ds if muc_xem(r["nguoi"], r["bo"])), key=lambda r: r["ten_nguoi"] or "")
 	cf = cau_hinh()
 	sl = so_lieu_tu_dong(ky)
 	# v638: khoản hoa hồng giới thiệu cộng thêm của từng phiếu (ô riêng).
@@ -1272,12 +1307,17 @@ def danh_sach(ky=None, bo=None, trang_thai=None):
 	gt = gioi_thieu.hh_theo_phieu([r["name"] for r in ds])
 	for r in ds:
 		r["hh_gioi_thieu"] = gt.get(r["name"], 0)
+	tong, tong_gt = (sum(flt(r[o]) for r in ds) for o in ("hoa_hong", "hh_gioi_thieu"))
+	for r in ds:
+		if muc_xem(r["nguoi"], r["bo"]) != 2:
+			for o in O_GIAU:
+				r.pop(o, None)
 	return {
-		"ky": ky, "tu": str(tu), "den": str(den),
+		"ky": ky, "tu": str(tu), "den": str(den), "xem_tien": 1 if xem_tien else 0,
 		"ky_truoc": ky_truoc(ky),
 		"ds": ds,
-		"tong_hoa_hong": round(sum(flt(r["hoa_hong"]) for r in ds), 0),
-		"tong_hh_gioi_thieu": round(sum(flt(r["hh_gioi_thieu"]) for r in ds), 0),
+		"tong_hoa_hong": round(tong, 0) if xem_tien else None,
+		"tong_hh_gioi_thieu": round(tong_gt, 0) if xem_tien else None,
 		"so_phieu": len(ds),
 		"bo": [{"k": k, "ten": v + ", máy tính", "co_hoa_hong": 1} for k, v in hoa_hong_may.VAI.items()] +
 			[{"k": k, "ten": v.get("ten"), "co_hoa_hong": cint(v.get("co_hoa_hong"))} for k, v in (cf.get("bo") or {}).items()],
@@ -1298,6 +1338,8 @@ def chi_tiet(ma=None):
 	doc = frappe.get_doc(DT, ma)
 	if doc.nguoi != frappe.session.user:
 		_kiem_quyen()
+		doc = _mo(ma)
+	xem = muc_xem(doc.nguoi, doc.bo)
 	ra = doc.as_dict()
 	for k in list(ra.keys()):
 		if k.startswith("_"):
@@ -1331,6 +1373,12 @@ def chi_tiet(ma=None):
 		da = _don_da_gan(doc.ky, tru_phieu=doc.name)
 		ra["chua_gan"] = [x for x in (sl.get("chua_gan") or []) if x["ma"] not in da][:200]
 		ra["da_gan"] = _doc_ds(doc.get("don_gan_tay"))
+	ra["xem_tien"] = 1 if xem == 2 else 0
+	if xem != 2:
+		for o in O_GIAU + ("tien_phieu",):
+			ra.pop(o, None)
+		if ra["ky_truoc"]:
+			ra["ky_truoc"] = {k: v for k, v in kt.items() if k != "hoa_hong"}
 	return ra
 
 
@@ -1451,7 +1499,7 @@ def cai_dat():
 	cf = cau_hinh()
 	return {
 		"cf": {k: v for k, v in cf.items() if k != "may"},
-		"may": hoa_hong_lap.cai_dat_may(),
+		"may": hoa_hong_lap.cai_dat_may() if luong_kin.duoc_xem(_vai()) else None,
 		"sua_duoc": 1 if _la_gd() else 0,
 		"canh_bao": kiem_bac(cf.get("bac"), cf.get("san")),
 		"tong_trong_so": {k: tong_trong_so(v) for k, v in (cf.get("bo") or {}).items()},
@@ -1514,7 +1562,7 @@ def thu_may(ky=None, muc=None):
 def bo_app(ma=None, bo=1):
 	"""Kế toán bỏ (hoặc tính lại) khoản app giao hàng của phiếu Marketing: app huỷ đơn quá 3% hoặc điểm dưới 4,7."""
 	_kiem_quyen()
-	doc = frappe.get_doc(DT, ma, for_update=True)
+	doc = _mo(ma, for_update=True)
 	if doc.bo != hoa_hong_may.MARKETING or doc.trang_thai not in (TT_QUAN_LY, TT_KE_TOAN):
 		frappe.throw("Chỉ bỏ khoản app ở phiếu Marketing chưa qua bước kế toán.")
 	if not (_vai() & (VAI_KE_TOAN | VAI_GIAM_DOC)) or (doc.nguoi == frappe.session.user and not _la_gd()):
@@ -1541,5 +1589,6 @@ def nguoi_dung():
 	):
 		if r["name"] in ("Administrator", "Guest"):
 			continue
-		ra.append({"ma": r["name"], "ten": r.get("full_name") or r["name"]})
+		if r["name"] != frappe.session.user and muc_xem(r["name"], "") or luong_kin.duoc_xem(_vai()):
+			ra.append({"ma": r["name"], "ten": r.get("full_name") or r["name"]})
 	return {"ds": ra}

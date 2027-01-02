@@ -36,7 +36,7 @@ def ung_vien(loai, doc, kq):
 
 def khop(loai, ma, dong):
     from vagabond import doi_soat_sepay as dss
-    b=dss.kiem_quyen_luong(loai,ghi=True)
+    b=dss.kiem_quyen_luong(loai,ghi=True,ma_phieu=ma)
     if loai=='cong_no':
         from vagabond.bo_sao_ke_thu import khop as khop_thu
         import hashlib
@@ -201,7 +201,7 @@ def duoc_bo(loai, doc):
 def bo(loai, ma):
     """Bỏ toàn bộ chỗ giữ của phiếu, không huỷ hoặc tháo bút toán thay kế toán."""
     from vagabond import doi_soat_sepay as dss
-    b=dss.kiem_quyen_luong(loai,ghi=True)
+    b=dss.kiem_quyen_luong(loai,ghi=True,ma_phieu=ma)
     if loai=='cong_no':
         from vagabond.bo_sao_ke_thu import bo as bo_thu
         return bo_thu(ma)
