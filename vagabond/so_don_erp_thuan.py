@@ -266,8 +266,9 @@ def hien(ma, o, tao_vn, sua_vn):
 			con_thu=_tron(gia_pancake.con_phai_thu(o)), **hai_ma)
 	o = dict(o, tien_diem=_tron(o.get("giam_diem")), total_discount=_tron(so(o.get("total_discount")) + so(o.get("giam_diem"))))
 	o.pop("giam_diem", None)
+	o.pop("diem_cho_lai", None)
 	if o.pop("cu_pancake", None):
-		o["pancake_chot"] = {"ck": so(cu.get("ck_chot")), "moc": str(cu.get("moc") or "")}  # ghi_ngan_hang đọc
+		o["pancake_chot"] = {"ck": so(cu.get("ck_chot")), "moc": str(cu.get("moc") or ""), "mo": cu.get("mo") or {}, "chua_ro": int(cu.get("chua_ro") or 0)}  # ghi_ngan_hang, soat_moi đọc
 	return dict(o, id=ma, **hai_ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
 		so_don_erp=1, customer={"name": o.get("bill_full_name") or ""})
 
@@ -303,7 +304,7 @@ def ghi_ngan_hang(o, gd):
 	tay = so(o.get("transfer_money"))
 	# Đơn cũ chép từ Pancake (v1350): phần "ck" trong ô Chuyển khoản là tiền Pancake đã nhận từ trước mốc "moc". Tiền chuyển SAU
 	# mốc là lần trả mới của khách, không trừ vào phần đó; chuyển trước mốc mà sao kê về muộn thì chính là khoản đó. Không đủ
-	# giờ để biết thì coi là khoản cũ (không cộng hai lần) và cua_don báo người soát.
+	# giờ để biết thì coi là khoản cũ (không cộng hai lần); thật sự mơ hồ (phai_hoi) thì cua_don ghi dấu cho Kế toán.
 	chot = o.get("pancake_chot") or {}
 	them_cu = sum(max(0, moi[g["name"]] - so((o.get("bank_payments") or {}).get(g["name"]))) for g in gd
 		if g["name"] in moi and not sau_moc(g, chot.get("moc"))) if chot else 0
@@ -329,10 +330,36 @@ def sau_moc(g, moc):
 	return None if not ngay or ngay == moc[:10] else ngay > moc[:10]
 
 
-def can_soat(o, gd):
-	"""Khoản vừa về đơn cũ mà không biết là cọc cũ hay lần trả mới, trong khi đơn đang giữ tiền cọc từ Pancake."""
+def phai_hoi(ds, da_ghi, no):
+	"""Các dòng sao kê không đủ giờ (máy đang coi là khoản cọc cũ) có phải nhờ người xem hay không. Anh Việt 01/01/2027: máy tự
+	lo loại này, không báo từng đơn. ds: số tiền từng dòng. da_ghi: phần chuyển khoản Pancake đã ghi mà chưa thấy trên sao kê
+	có giờ. no: đơn còn thiếu bao nhiêu sau khi coi các dòng này là khoản cũ.
+
+	Máy tự kết luận khi đơn không còn nợ, khi Pancake chưa ghi khoản nào (cả dòng là tiền thật, đã tính đủ), hay khi dòng nằm gọn
+	trong số Pancake đã ghi: cùng ngày, không lớn hơn khoản đó. Chỉ hỏi khi còn nợ mà tiền về nhiều hơn số Pancake ghi, hoặc
+	tiền về đúng bằng số còn thiếu: cọc một nửa rồi trả nốt nửa kia trong cùng ngày."""
+	ds = [_tron(v) for v in ds if _tron(v) > 0]
+	no, da_ghi = _tron(no), _tron(da_ghi)
+	return bool(ds) and no > 0 and da_ghi > 0 and (sum(ds) > da_ghi or sum(ds) == no or no in ds)
+
+
+def soat_moi(o, gd):
+	"""Các dòng vừa về đơn cũ đổi sổ theo dõi thế nào: {mo, chua_ro} để cua_don.sua ghi vào đơn, None là không có gì đổi.
+	mo = {"ds": tiền các dòng thiếu giờ chưa ai xác nhận, "da": phần chuyển khoản Pancake đã ghi mà chưa dòng có giờ nào giải thích}.
+	Giữ qua các lượt quét: hai dòng về hai lượt phải ra cùng kết luận với hai dòng về cùng lượt (Codex #1467)."""
 	chot, co = o.get("pancake_chot") or {}, o.get("bank_payments") or {}
-	return so(chot.get("ck")) > 0 and any(g["name"] not in co and so(g["tien"]) > 0 and sau_moc(g, chot.get("moc")) is None for g in gd or [])
+	than = ghi_ngan_hang(o, gd)
+	if not chot or not than:
+		return None
+	moi = [(_tron(g["tien"]), sau_moc(g, chot.get("moc"))) for g in gd if g["name"] not in co and _tron(g["tien"]) > 0]
+	tay, mo = so(o.get("transfer_money")), chot.get("mo") or {}
+	cu, them = list(mo.get("ds") or []), [v for v, s in moi if s is None]
+	# Ô Chuyển khoản có thể vừa được sửa thấp xuống: không coi Pancake đã ghi nhiều hơn phần còn trên đơn cộng phần đã trừ.
+	da = max(0, min(so(mo["da"]) if "da" in mo else so(chot.get("ck")), tay + sum(cu)) - sum(v for v, s in moi if s is False))
+	tang = sum(max(0, so(v) - so(co.get(k))) for k, v in than["bank_payments"].items())
+	no = so(o.get("con_thu")) - tang + tay - so(than.get("transfer_money", tay))
+	# Lượt nào cũng xét lại từ đầu trên mọi dòng đang giữ: kết luận chỉ theo tiền đã về, không theo thứ tự về.
+	return {"mo": {"ds": cu + them, "da": _tron(da)}, "chua_ro": int(phai_hoi(cu + them, da, no))}
 
 
 def tu_ngan_hang(o):

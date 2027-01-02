@@ -1961,6 +1961,7 @@ function vclVe(kq) {
     (kq.tong ? 'Đang chờ bạn xử lý <b>' + kq.tong + '</b> việc' : 'Không có việc nào đang chờ bạn') +
     (kq.so_dich_danh ? ', trong đó <b>' + kq.so_dich_danh + '</b> giao đích danh cho bạn' : '') +
     ' · vai <b>' + h(kq.vai_chinh || '') + '</b></div>';
+  body += vclFinancier(kq);
 
   /* Chip loại phiếu. Chỉ bày loại người này ĐƯỢC THẤY và ĐANG CÓ việc: bày
      ra chip rồi bấm vào không có gì là một cách nói dối nhẹ nhàng. */
@@ -2051,6 +2052,16 @@ function vclVe(kq) {
   raGanThe(b, ds);
 }
 
+/* THUẦN: thẻ kế toán AI ở đầu màn (v1398, anh Việt chọn tên và hình 02/01/2027). Chỉ hiện với người có việc Kế toán,
+   không theo chip đang lọc. */
+function vclFinancier(kq) {
+  if (!((kq && kq.chip_loai) || []).some(function (c) { return /^kt_/.test(c.k); })) return '';
+  return '<div id="vclFin" class="card" style="display:flex;flex-direction:row;align-items:center;gap:12px;margin:8px 12px;padding:10px 14px">' +
+    '<img src="/assets/vagabond/images/nhan_vien_ao/financier.webp?v=' + APPVER + '" alt="" width="56" height="54" style="flex:none">' +
+    '<div style="min-width:0"><div style="font-weight:700;font-size:15px">Financier Kiểm Kế</div>' +
+    '<div style="font-size:13px;line-height:1.45;color:var(--ui-text-2,#475467)">Mỗi sáng máy tự ghi sổ khoản giám đốc đã duyệt chi và đủ chứng từ. Dưới đây là phần cần Kế toán xem.</div></div></div>';
+}
+
 /* THUẦN: tên dòng việc. Mã phiếu thì hiện mã; mã nội bộ kiểu bo_sung, xac_nhan thì không bao giờ hiện ra màn (anh Việt
    29/12/2026 "tiêu đề nó lại là những cái chữ không dấu"): máy chủ quên gửi tên thì lấy tên nhóm. */
 function vclTieuDe(x) {
@@ -2064,7 +2075,7 @@ function vclIcon(l) {
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
     ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', don_event: '🎉', bai_dang: '📣', brief: '🎨', ke_hoach_mkt: '🗓️', tim_khach_si: '📞', giam_gia_app: '🏷️', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
     chu_ky: '✍️', lich_tuan: '📅', bao_tri: '🧊', tai_san: '📷', xe_giao: '🛵', meta_tru_the: '🧾', danh_gia_google: '⭐',
-    kt_sao_ke: '🏧', kt_hoa_don: '🔗', kt_don_treo: '⏳', kt_but_toan: '📒'
+    kt_sao_ke: '🏧', kt_hoa_don: '🔗', kt_don_treo: '⏳', kt_soat_tien: '💰', kt_but_toan: '📒'
   }[l] || '';
 }
 
@@ -2162,7 +2173,9 @@ function vclMo(x) {
   /* v1361: bước chờ Kế toán: mở đúng màn, lọc sẵn đúng nhóm việc, xoá bộ lọc cũ để không che mất việc. */
   if (l === 'kt_sao_ke') return go(function () { skcLoc.chieu = x.chieu || ''; skcLoc.nhom = x.nhom_sk || ''; skcLoc.so_ngay = 0; skcLoc.tim = ''; return scrSaoKeCho(); });
   if (l === 'kt_hoa_don') return go(function () { dcmNhom = x.nhom_hd || ''; dcmNgay = 60; dcmTim = ''; return scrDoiChieuMua(); });
-  if (l === 'kt_don_treo') return go(function () { dtNgay = 14; dtHomNay = 0; dtLoc = 'san_sang'; return scrDonTreo(); });
+  if (l === 'kt_don_treo') return go(function () { dtPhan = x.mo === 'don_sot' ? 'sot' : ''; dtNgay = 14; dtHomNay = 0; dtLoc = 'san_sang'; return scrDonTreo(); });
+  /* v1389: mở thẳng đơn cần soát tiền, tìm ở mọi ngày. */
+  if (l === 'kt_soat_tien') return go(function () { SDD_MO = { ma: x.don, ngay: '' }; return scrSoDonDatTruoc(); });
   if (l === 'kt_but_toan' && x.mo === 'meta') return go(function () { return scrDsMetaThang(x.ky); });
   if (l === 'kt_but_toan') return go(async function () {
     CP2.tt = x.mo === 'khai_242' ? 'Chờ khai số tháng' : ''; CP2.nguon = ''; CP2.khoang = ''; CP2.tim = '';
@@ -3370,7 +3383,7 @@ function vgbGo(k) {
   if (k === 'NBANH') return go(scrNhanBanh);
   if (k === 'KK') return go(scrKkList);
   if (k === 'DS') return go(scrDoanhSo);
-  if (k === 'DTREO') { dtHomNay = 0; return go(scrDonTreo); }
+  if (k === 'DTREO') { dtHomNay = 0; dtPhan = ''; return go(scrDonTreo); }
   if (k === 'DSCK') return go(scrDoiSoatCk);
   if (k === 'TCTQ') return go(scrTcTongQuan);
   if (k === 'TCTIEN') return go(scrTcTien);

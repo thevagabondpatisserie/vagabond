@@ -120,8 +120,17 @@ def _da_nhan(ma, b):
 	return nhan, ban_hang._can_ck(b), bool(nhieu_ma)
 
 
-def _nguoi(d):
-	"""Người nhận của một điểm bán, cùng phép chọn ca với chuông chat."""
+def qua_cua(u):
+	"""Người này được đứng màn Tính tiền (cua_tinh_tien, một luật với cửa của màn)."""
+	from vagabond import cua_tinh_tien
+
+	return cua_tinh_tien.duoc_tinh_tien(frappe.get_roles(u), cua_tinh_tien._bo_phan(u))
+
+
+def _nguoi(d, chi_quay=True):
+	"""Người nhận của một điểm bán, cùng phép chọn ca với chuông chat.
+	chi_quay (v1408): điểm có quầy thì chỉ người qua được cửa màn Tính tiền, xét SAU khi chọn ca để không gọi thu ngân đang
+	nghỉ. Ca không có ai như vậy thì giữ cả ca: thà báo nhầm người còn hơn không ai biết."""
 	from vagabond import chuong_chat
 
 	if d["ma"] == SALES:
@@ -133,7 +142,8 @@ def _nguoi(d):
 	trong_ca = chuong_chat._dang_lam(nay)
 	if not chuong_chat.GIO_TU <= nay.hour < chuong_chat.GIO_DEN:
 		ds = [u for u in ds if u in trong_ca]
-	return chuong_chat.chon_nguoi(ds, trong_ca, set())
+	ra = chuong_chat.chon_nguoi(ds, trong_ca, set())
+	return [u for u in ra if qua_cua(u)] or ra if chi_quay and d.get("quay") else ra
 
 
 def bao(ma_bt):

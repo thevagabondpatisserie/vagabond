@@ -1,4 +1,4 @@
-/* v1385: nạp NGUYÊN app_bep.js, mở màn thật, bấm nút thật. Dữ liệu giả. In JSON, thu_may_lo_nhap_kho_1385.py chốt. */
+/* v1420: nạp NGUYÊN app_bep.js, mở màn thật, bấm nút thật. Dữ liệu giả. In JSON, thu_may_lo_nhap_kho_1385.py chốt. */
 'use strict';
 const { appMoi, nghi } = require('./kho_nhan_chuyen_838.js');
 const P = x => JSON.parse(JSON.stringify(x === undefined ? null : x));

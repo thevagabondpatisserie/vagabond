@@ -67,7 +67,7 @@ KHO_PHAI_NHAN = ("Kho D1", "Kho NVHTN")
 
 DU = "Đã nhận đủ"
 THIEU = "Nhận thiếu"
-# v1385 (anh Việt chọn 02/01/2027): quá 48 giờ không ai báo thiếu thì máy đóng việc. KHÔNG phải lời khai đã nhận đủ:
+# v1420 (anh Việt chọn 02/01/2027): quá 48 giờ không ai báo thiếu thì máy đóng việc. KHÔNG phải lời khai đã nhận đủ:
 # không ghi số thực nhận, không đụng sổ kho, và kho nhận vẫn khai lệch được sau đó.
 TU_DONG = "Máy tự đóng"
 GIO_TU_DONG = 48

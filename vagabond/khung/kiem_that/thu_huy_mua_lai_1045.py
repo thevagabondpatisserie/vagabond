@@ -80,7 +80,7 @@ def _mua_lai():
 	w = _dung()
 	la("đặt đủ thì Gom không còn", _cho(w), [])
 	pn = _nhan(w)
-	# v1385: phiếu nháp chỉ tính là kho đang nhận khi có dấu hiệu hàng về, ở đây là hoá đơn của chuyến 4 món A.
+	# v1420: phiếu nháp chỉ tính là kho đang nhận khi có dấu hiệu hàng về, ở đây là hoá đơn của chuyến 4 món A.
 	from vagabond.khung.kiem_that.thu_nhan_du_1053 import _hd
 
 	_hd(w.ncc, [(w.a, 4, 1000)], today())
@@ -91,7 +91,11 @@ def _mua_lai():
 	truoc = (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"))
 	goc = frappe.session.user
 	try:
-		frappe.set_user(_nguoi_thu_mua())
+		nguoi = _nguoi_thu_mua()
+		# ERPNext từ 16.30 soát quyền đọc Món khi lưu phiếu xin. Vai Thu mua riêng của app không kèm quyền đó,
+		# người làm Thu mua có thêm vai mua hàng chuẩn.
+		frappe.get_doc("User", nguoi).add_roles("Purchase User")
+		frappe.set_user(nguoi)
 		kq = don_mua_cho.huy_phan_chua_giao(w.po.name, "NCC giả hết hàng", 1)
 		lai = don_mua_cho.huy_phan_chua_giao(w.po.name, "NCC giả hết hàng", 1)
 	finally:

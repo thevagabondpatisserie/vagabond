@@ -195,6 +195,7 @@ from vagabond.khung.kiem_that import thu_de_xuat_cong_thuc_656  # noqa: F401,E40
 from vagabond.khung.kiem_that import thu_doc_so_cong_thuc_880  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_nguyen_lieu_916  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_an_toan_mon_928  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_chuan_bao_quan_1403  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_cap_898  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_giay_bep_929  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_in_bep_948  # noqa: F401,E402
@@ -251,7 +252,9 @@ from vagabond.khung.kiem_that import thu_sao_ke_duyet_728  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tra_no_the_925  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_may_soan_sao_ke_1230  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_may_nhan_tien_ra_1339  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_khop_cong_no_1390  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_viec_ke_toan_1348  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_may_ghi_khoan_duyet_1397  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_viec_da_duyet_1373  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lich_su_don_731  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_meta_don_that_762  # noqa: F401,E402
@@ -313,6 +316,7 @@ from vagabond.khung.kiem_that import thu_kho_nhan_chuyen_838  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_du_1053  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_nguoi_dat_1298  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tu_noi_1337  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ghi_so_kiem_ke_1375  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_gia_mua_884  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_atelier_889  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_atelier_ai_917  # noqa: F401,E402
@@ -402,6 +406,7 @@ from vagabond.khung.kiem_that import thu_gop_kenh_1060  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tim_tin_1345  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tin_tu_bat_1372  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_khong_sot_tin_1372  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_form_quang_cao_1406  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_zalo_ca_nhan_1066  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bot_tin_nhom_1071  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tat_nhat_ky_1381  # noqa: F401,E402
@@ -481,6 +486,8 @@ from vagabond.khung.kiem_that import thu_tra_truoc_tu_dong_1198  # noqa: F401,E4
 from vagabond.khung.kiem_that import thu_can_phan_cong_1159  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_tien_quay_1190  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hai_ma_bill_1190  # noqa: F401,E402
+# v1408 bàn gọi báo điện thoại người trong ca, không vào nhóm Zalo.
+from vagabond.khung.kiem_that import thu_bao_ban_1405  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_du_tien_1184  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
 # v1168 bộ lọc đã lưu (riêng, dùng chung), bản vá gieo bộ chung, bộ lọc mới của Chat tư vấn khách.
@@ -496,6 +503,8 @@ from vagabond.khung.kiem_that import thu_don_mua_hoa_don_1186  # noqa: F401,E402
 # v1192 Zalo của giám đốc: bảng thật, quyền, mã hoá, đọc tới gửi.
 from vagabond.khung.kiem_that import thu_zalo_gd_1192  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_zalo_gd_hen_1222  # noqa: F401,E402
+# v1406 gọi người soạn ngay: ô mới, mã mã hoá, gọi một lần.
+from vagabond.khung.kiem_that import thu_zalo_gd_goi_1405  # noqa: F401,E402
 # v1213 Thư của giám đốc: Cài đặt thật, mật khẩu mã hoá, quyền.
 from vagabond.khung.kiem_that import thu_thu_gd_1213  # noqa: F401,E402
 # v1200 đặt in: báo giá, Thu mua duyệt giá, in lại, nối đơn mua, chỉ xem hoá đơn.
@@ -579,3 +588,11 @@ from vagabond.khung.kiem_that import thu_kpi_tu_khai_1379  # noqa: F401,E402
 
 # v1383 đối soát đối tác: máy tự khớp tiền, tự đọc lại tệp, tự xác nhận; không ghi sổ.
 from vagabond.khung.kiem_that import thu_doi_soat_may_tu_lo_1378  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_hoa_hong_may_1380  # noqa: F401,E402
+
+from vagabond.khung.kiem_that import thu_nguyen_lieu_mon_1384  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_cach_noi_1399  # noqa: F401,E402
+
+# v1401 hết ngày thiếu gì cũng ghi sổ: sổ cái đúng, không tự sinh phiếu thu; soát đơn sót từ đơn và từ tiền.
+from vagabond.khung.kiem_that import thu_xuat_khong_chan_1391  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_soat_tu_don_1391  # noqa: F401,E402

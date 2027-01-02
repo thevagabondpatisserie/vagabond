@@ -56,6 +56,9 @@ def _lan_thu():
 	la("một cái", M.cac_lan_thu(1.0, True), [1.0])
 	la("gram", M.cac_lan_thu(1.5, False, 3), [1.5, 0.75, 0.375])
 	la("không", M.cac_lan_thu(0, True), [])
+	la("Món, Cái, PCS không bật số nguyên vẫn đếm nguyên", [M.dem_nguyen(d, 0) for d in ("Món", "Cái", "PCS", "Hũ")], [True] * 4)
+	la("gram, ML lẻ được", [M.dem_nguyen(d, 0) for d in ("Gram", "ML", "Kg", "")], [False] * 4)
+	la("đơn vị bật số nguyên", (M.dem_nguyen("Nos", 1), M.dem_nguyen("Gram", 1)), (True, True))
 	la("tròn lên", (M.lam_tron(2.2, True), M.lam_tron(2.0000001, True), M.lam_tron(2.2, False)), (3.0, 2.0, 2.2))
 
 
@@ -200,3 +203,19 @@ def _nhat_ky_theo_luot():
 		la("chạy lại vẫn thiếu: không cộng đôi", thieu(), [("B", 5.0)])
 		M._ghi_nhat_ky("2026-12-28", {"da": {("B", SALES): 5}, "hd": 1, "chua": {}})
 		la("lượt cuối đủ: hết thiếu", thieu(), [])
+
+
+@ca("v1391 thử số nhỏ hơn mà gặp lỗi khác: vẫn giữ lý do thiếu nguyên liệu của lần thử đầu")
+def _giu_ly_do():
+	def hong(ma, bom, sl, *a):
+		raise frappe.ValidationError("kho Bếp chưa đủ nguyên liệu. Bột thử cần 9" if sl > 4 else "Lỗi khác của ERPNext")
+	db = NS(savepoint=lambda d: None, commit=lambda: None)
+	with um.patch.object(M, "_lam", hong), um.patch.object(M.frappe, "db", db, create=True), \
+			um.patch.object(M.frappe, "generate_hash", lambda length=10: "x", create=True), \
+			um.patch.object(M.frappe, "flags", {}, create=True), um.patch.object(M.frappe, "local", NS(), create=True), \
+			um.patch.object(M.frappe, "get_traceback", lambda: "", create=True), \
+			um.patch.object(M, "_la_thieu", lambda e: "chưa đủ nguyên liệu" in str(e)), \
+			um.patch("vagabond.lo_hang.lui_diem_luu", lambda *a: None), um.patch("vagabond.loi_csdl.chet_giao_dich", lambda e: False):
+		dat, ly_do = M._thu_lam("B", "BOM-B", 9.0, True, "K", "D", "TV", "", False)
+	la("không ghi gì", dat, 0)
+	la("đủ hai lý do, thiếu nguyên liệu đứng trước", ly_do, "kho Bếp chưa đủ nguyên liệu. Bột thử cần 9; Lỗi khác của ERPNext")

@@ -182,7 +182,7 @@ def go_anh_nhan(name=None, truong=None):
 
 @frappe.whitelist()
 def phieu_cho_nhan():
-	"""Tên các phiếu nhập nháp Kho phải đếm: hàng đã về (v1385). Số trên ô Nhập kho đọc hàm này."""
+	"""Tên các phiếu nhập nháp Kho phải đếm: hàng đã về (v1420). Số trên ô Nhập kho đọc hàm này."""
 	from vagabond import hang_ve
 
 	_kiem_quyen()

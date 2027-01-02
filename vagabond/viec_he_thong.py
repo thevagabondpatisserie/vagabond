@@ -318,7 +318,7 @@ def _dem_nhap(b, tu):
 			and (pr.docstatus = 0 or (pr.docstatus = 1 and pr.posting_date = %(nay)s))
 			and i.warehouse in %(kho)s order by pr.name""",
 		{"tu": tu, "nay": b.nay, "kho": tuple(b.kho)}, as_dict=True)
-	# v1385: chỉ phiếu có dấu hiệu hàng đã về mới là việc của Kho (hang_ve.py); đã bấm Hàng chưa về hôm nay thì thôi.
+	# v1420: chỉ phiếu có dấu hiệu hàng đã về mới là việc của Kho (hang_ve.py); đã bấm Hàng chưa về hôm nay thì thôi.
 	from vagabond import hang_ve
 
 	dem = hang_ve.can_dem([d.name for d in ds if not d.docstatus])
@@ -656,7 +656,7 @@ def con_treo(ma, cac_ma):
 	if ma == "chot_ket":
 		return ds(ca_quay.CA, trang_thai=ca_quay.TT_DANG_MO)
 	if ma == "nhan_hang":
-		# v1385: máy tự đóng sau 48 giờ không phải là người đã nhận, nên không thành Xong muộn.
+		# v1420: máy tự đóng sau 48 giờ không phải là người đã nhận, nên không thành Xong muộn.
 		from vagabond.nhan_dieu_chuyen import TU_DONG
 
 		return ds("Stock Entry", docstatus=1, vgb_huy=["!=", 1], vgb_nhan_tt=TU_DONG) + ds("Stock Entry", docstatus=1, vgb_huy=["!=", 1], vgb_nhan_tt=["is", "not set"])

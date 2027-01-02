@@ -10,7 +10,7 @@ from vagabond.khung.kiem_that.nen import ca, dung, la
 
 
 def _user(tag):
-    email = 'quyen-a-' + tag + '@example.invalid'
+    email = 'quyen-a-' + tag + '@example.com'
     u = frappe.get_doc({'doctype': 'User', 'email': email, 'first_name': 'Người thử quyền',
                        'user_type': 'Website User', 'send_welcome_email': 0})
     u.insert(ignore_permissions=True)

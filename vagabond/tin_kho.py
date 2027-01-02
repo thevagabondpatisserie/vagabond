@@ -316,7 +316,7 @@ def nhac_don_mua_tre_hen():
 			% d.tre_ngay if d.can_chon else (", kho đang nhận, phiếu nhập chưa ghi sổ" if d.get("dang_nhan") else ""))
 			for d in ds]
 		dong = kenh_zalo.cat_dong(dong, 8, "đơn")
-		# v1385 (anh Việt chọn 02/01/2027): việc của Thu mua, báo trên app, không vào nhóm Zalo.
+		# v1420 (anh Việt chọn 02/01/2027): việc của Thu mua, báo trên app, không vào nhóm Zalo.
 		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "%d đơn mua trễ hẹn chưa về đủ" % len(ds), dong,
 			link=_app("/don-mua-hang"), khoa="dmh-tre:%s" % hom_nay,
 			ma_tin="tm_don_mua_tre_hen", nguon="Purchase Order", chi_app=1)
@@ -379,7 +379,7 @@ def khi_lap_phieu_nhap(doc, method=None):
 		# Codex #495 vòng 4: phiếu trả hàng nhà cung cấp (is_return) là hàng ĐI, không báo nhập.
 		if cint(doc.get("docstatus")) != 0 or getattr(doc.flags, "vgb_nhap_ngay", False) or cint(doc.get("is_return")):
 			return
-		# v1385: Thu mua lập sẵn phiếu lúc đặt thì hàng chưa về, chưa có gì để đếm. Có dấu hiệu hàng về máy mới báo (hang_ve.bao_can_dem).
+		# v1420: Thu mua lập sẵn phiếu lúc đặt thì hàng chưa về, chưa có gì để đếm. Có dấu hiệu hàng về máy mới báo (hang_ve.bao_can_dem).
 		from vagabond import hang_ve
 
 		if not hang_ve.la_co_dau_hieu(doc):
@@ -397,7 +397,7 @@ def khi_lap_phieu_nhap(doc, method=None):
 
 
 def bao_can_dem(ten, v, nguoi):
-	"""v1385: hàng của phiếu nháp đã về (v: hang_ve.xep). Riêng người giữ kho, chỉ trong app, không Zalo."""
+	"""v1420: hàng của phiếu nháp đã về (v: hang_ve.xep). Riêng người giữ kho, chỉ trong app, không Zalo."""
 	try:
 		p = frappe.db.get_value("Purchase Receipt", ten, ["supplier", "supplier_name"], as_dict=True) or {}
 		hang = dong_hang(hang_tu_items(frappe.get_all("Purchase Receipt Item", filters={"parent": ten}, fields=["item_code", "item_name", "qty", "uom", "stock_uom"],

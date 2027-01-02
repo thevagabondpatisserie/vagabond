@@ -281,7 +281,7 @@ def _loc_pn_song():
 
 
 def _loc_da_ve(ts):
-	"""v1385: chỉ phiếu nháp mà hàng ĐÃ tới mới là "Kho đang nhận" (hang_ve.py). Phiếu Thu mua lập sẵn lúc đặt không được
+	"""v1420: chỉ phiếu nháp mà hàng ĐÃ tới mới là "Kho đang nhận" (hang_ve.py). Phiếu Thu mua lập sẵn lúc đặt không được
 	che đơn trễ hẹn."""
 	from vagabond import hang_ve
 

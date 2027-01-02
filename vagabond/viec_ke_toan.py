@@ -7,7 +7,8 @@ Zalo, kế toán phải tự mở từng màn mới biết còn việc:
 
   kt_sao_ke    Sao kê chưa có chứng từ: khoản máy soạn sẵn chờ Duyệt, khoản còn phải tự lập;
   kt_hoa_don   Đối chiếu hoá đơn mua: chờ ghi sổ, lệch tiền, chờ đối chiếu, không thấy phiếu nhập;
-  kt_don_treo  Đơn còn treo: đơn ngày cũ đã đủ điều kiện, chỉ chờ ghi sổ;
+  kt_don_treo  Đơn còn treo: đơn ngày cũ đã đủ điều kiện, chỉ chờ ghi sổ; đơn sót hoá đơn (soat_tu_don, v1401);
+  kt_soat_tien Đơn thời Pancake còn nợ, tiền về không rõ là cọc cũ hay khách trả thêm (v1389);
   kt_but_toan  Bảng kê 242 và Chi phí Meta: khoản chờ khai số tháng, bút toán tháng chờ ghi sổ.
 
 Mỗi NHÓM việc là một dòng, không phải mỗi chứng từ một dòng: mấy chục khoản sao kê sẽ đẩy trôi hồ sơ
@@ -22,7 +23,7 @@ from frappe.utils import cint, flt
 NGAY_HOA_DON = 60
 NGAY_DON = 14
 HAN_NHO = 300
-LOAI = ("kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_but_toan")
+LOAI = ("kt_sao_ke", "kt_hoa_don", "kt_don_treo", "kt_soat_tien", "kt_but_toan")
 
 # Câu việc cần làm của từng nhóm sao kê, ngắn hơn câu của tin 08:00 vì bấm vào là tới đúng nhóm đó.
 VIEC_SAO_KE = {
@@ -98,6 +99,19 @@ def gom_don_treo(ds):
 		if d.get("ly_do") == "san_sang" and not cint(d.get("hom_nay"))]
 	return [_dong("kt_don_treo", "don_treo_san_sang", "Hoá đơn bán ra", "%d đơn đủ điều kiện, chờ ghi sổ" % len(gs),
 		"Mở từng đơn kiểm ngày lập rồi ghi sổ", gs)] if gs else []
+
+
+def gom_don_sot(ds):
+	"""THUẦN: một dòng cho mọi đơn sót hoá đơn, mở màn Đơn còn treo ở phần Đơn sót."""
+	return [_dong("kt_don_treo", "don_sot", "Hoá đơn bán ra", "%d đơn sót hoá đơn" % len(ds),
+		"Mở từng đơn: lập hoá đơn, hoặc ghi lý do rồi đánh dấu đã soát", ds, mo="don_sot")] if ds else []
+
+
+def gom_soat_tien(ds):
+	"""THUẦN: một dòng cho mọi đơn còn phải soát tiền, bấm vào mở đơn giao sớm nhất. ds: cua_don.don_cho_soat."""
+	gs = [{"ngay": d.get("giao_luc"), "tien": flt(d.get("phai_tra")) - flt(d.get("da_tra"))} for d in ds or []]
+	return [_dong("kt_soat_tien", "soat_tien", "Đơn cần soát tiền", "%d đơn chưa rõ khách trả thêm hay là tiền cọc" % len(gs),
+		"Mở đơn %s, xem sao kê rồi bấm Ghi đã trả, nhập tổng khách đã chuyển khoản" % ds[0]["name"], gs, don=ds[0]["name"])] if gs else []
 
 
 def _chu_ky(ky):
@@ -180,9 +194,9 @@ def hoa_don():
 
 
 def don_treo():
-	from vagabond import ban_hang
+	from vagabond import ban_hang, soat_tu_don
 
-	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON))
+	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON)) + gom_don_sot(soat_tu_don.cho_viec())
 
 
 def but_toan():
@@ -202,7 +216,13 @@ def but_toan():
 	return ra + dong_meta(_ky_meta())
 
 
-HAM = {"kt_sao_ke": sao_ke, "kt_hoa_don": hoa_don, "kt_don_treo": don_treo, "kt_but_toan": but_toan}
+def soat_tien():
+	from vagabond import cua_don
+
+	return gom_soat_tien(cua_don.don_cho_soat())
+
+
+HAM = {"kt_sao_ke": sao_ke, "kt_hoa_don": hoa_don, "kt_don_treo": don_treo, "kt_soat_tien": soat_tien, "kt_but_toan": but_toan}
 
 
 def _cong_ty():

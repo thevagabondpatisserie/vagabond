@@ -1,4 +1,4 @@
-"""v1385 (anh Việt chọn 02/01/2027 "Máy lo giấy tờ, Kho đếm một lần"): phiếu nhập nháp nào hàng đã về, phiếu nào còn chờ.
+"""v1420 (anh Việt chọn 02/01/2027 "Máy lo giấy tờ, Kho đếm một lần"): phiếu nhập nháp nào hàng đã về, phiếu nào còn chờ.
 
 Phép thuần của hang_ve.py và màn Nhập kho thật (hanh_vi/may_lo_nhap_kho_1385.js). Ghi sổ thật ở khung/kiem_that cùng tên."""
 
@@ -26,7 +26,7 @@ def _h(ten, ngay, **can):
 	return {"ten": ten, "ngay": ngay, "tao": ngay + " 08:00:00", "can": can}
 
 
-@ca("v1385 một phiếu nháp thuộc nhóm nào: chờ hàng, cần đếm hay hàng giao dư")
+@ca("v1420 một phiếu nháp thuộc nhóm nào: chờ hàng, cần đếm hay hàng giao dư")
 def _xep():
 	from vagabond import hang_ve as hv
 
@@ -51,7 +51,7 @@ def _xep():
 	la("Kho bấm Hàng chưa về hôm nay thì thôi, hôm qua thì hỏi lại", (x(hd, chua_ve=NAY)[0], x(hd, chua_ve="2027-01-01")[0]), ("cho", "dem"))
 
 
-@ca("v1385 hoá đơn của chuyến đã nhận không báo nhầm là hàng mới về")
+@ca("v1420 hoá đơn của chuyến đã nhận không báo nhầm là hàng mới về")
 def _tru():
 	from vagabond import hang_ve as hv
 
@@ -68,7 +68,7 @@ def _tru():
 	la("không sửa số liệu đưa vào", goc["con"], {"A": 10})
 
 
-@ca("v1385 gắn hoá đơn vào phiếu: một tờ không làm chứng cho hai phiếu; số điền sẵn theo đơn vị của dòng")
+@ca("v1420 gắn hoá đơn vào phiếu: một tờ không làm chứng cho hai phiếu; số điền sẵn theo đơn vị của dòng")
 def _gan():
 	from vagabond import hang_ve as hv
 
@@ -82,7 +82,7 @@ def _gan():
 	la("hoá đơn 12 cái là 1 thùng", hv.gan_hoa_don([thung], [_h("H1", "2026-12-31", A=12)])["P1"]["sl"], {"P1-1": 1.0})
 
 
-@ca("v1385 Thu mua lập sẵn phiếu lúc đặt thì không báo Kho; hàng tới trước mặt thì báo như cũ")
+@ca("v1420 Thu mua lập sẵn phiếu lúc đặt thì không báo Kho; hàng tới trước mặt thì báo như cũ")
 def _bao():
 	from vagabond import hang_ve as hv, nhan_du, tin_kho
 
@@ -106,7 +106,7 @@ def _bao():
 		la("lịch báo đúng hai phiếu", (hv.bao_can_dem(), [x[0] for x in goi_bao]), (2, ["P1", "P4"]))
 
 
-@ca("v1385 tin Đếm hàng chỉ trong app, riêng người giữ kho, mở thẳng phiếu, không vào nhóm Zalo")
+@ca("v1420 tin Đếm hàng chỉ trong app, riêng người giữ kho, mở thẳng phiếu, không vào nhóm Zalo")
 def _tin():
 	from vagabond import tin_kho
 
@@ -124,7 +124,7 @@ def _tin():
 	dung("mở thẳng phiếu", k["link"].endswith("/nhap-kho?mo=PNK-GIA"))
 
 
-@ca("v1385 bỏ phiếu nháp của phần giao dư nằm trong giao dịch duyệt: không tự chốt, nhập hỏng thì lùi được cả (Codex #1475)")
+@ca("v1420 bỏ phiếu nháp của phần giao dư nằm trong giao dịch duyệt: không tự chốt, nhập hỏng thì lùi được cả (Codex #1475)")
 def _bo_nhap_tay():
 	from vagabond import bao_ve_hddt, chung_tu, nhan_du
 
@@ -143,7 +143,7 @@ def _bo_nhap_tay():
 		la("nút huỷ phiếu thường vẫn chốt ngay như cũ", chot, [1])
 
 
-@ca("v1385 màn Nhập kho thật: hai khối, lọc, điền sẵn số hoá đơn, mất mạng không giấu phiếu, mở thẳng từ tin")
+@ca("v1420 màn Nhập kho thật: hai khối, lọc, điền sẵn số hoá đơn, mất mạng không giấu phiếu, mở thẳng từ tin")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "may_lo_nhap_kho_1385.js")], capture_output=True, text=True, timeout=110)
 	la("node chạy được", (r.returncode, r.stderr[:500]), (0, ""))

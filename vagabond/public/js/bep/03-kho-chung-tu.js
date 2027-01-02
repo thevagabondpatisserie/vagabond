@@ -1792,7 +1792,7 @@ async function doReceive(mr, src, dst, opt) {
 
 function errMsg(e) {
   var m = (e && (e.message || e._server_messages || '')) + '';
-  try { var a = JSON.parse(e._server_messages); m = JSON.parse(a[0]).message; } catch (x) { }
+  try { var a = JSON.parse(e._server_messages); m = (typeof cauChan === 'function' && cauChan(a)) || JSON.parse(a[0]).message; } catch (x) { }
   /* v649: <br> của câu máy chủ thành xuống dòng thật (trước đây bị xoá nên ra
      "Pastry - Nguyên liệu - TVĐếm xong..."), trần 180 lên 320 ký tự để câu
      chặn kiểm kê còn đủ số phiếu và việc cần làm. */

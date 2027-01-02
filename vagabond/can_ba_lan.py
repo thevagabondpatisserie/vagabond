@@ -151,6 +151,12 @@ def _ghi_phieu(g, phieu, dm):
 	from vagabond import giay_nop_thuan as N
 
 	hom = (get_datetime(g.luc) - datetime.timedelta(hours=6)).date()
+	# Ngày ở lượt phân loại, theo món. Món có hai phiếu khác ngày trong một lượt thì không biết phiếu nào, bỏ.
+	dau = {}
+	for t in json.loads(getattr(g, "kq", None) or "[]"):
+		m = isinstance(t, dict) and t.get("loai") == "can_me" and N.tim_mon(str(t.get("ma_btp") or "").strip().upper(), t.get("ten"), dm)
+		if m:
+			dau.setdefault(m["ma"], set()).add(N.doc_ngay(t.get("ngay"), hom))
 	hop = []
 	for p in phieu:
 		m = N.tim_mon(p["ma"], p["ten"], dm) or (N.tim_mon("", p["ten"], dm) if p["ma"] else None)
@@ -158,9 +164,8 @@ def _ghi_phieu(g, phieu, dm):
 			hop.append((m, p))
 	me_ct, n = _me_cong_thuc({m["ma"] for m, _p in hop}), 0
 	for i, (m, p) in enumerate(hop):
-		ngay = N.doc_ngay(p["ngay"], hom)
-		if not ngay or not -30 <= (ngay - hom).days <= 1:
-			ngay = hom
+		d = dau.get(m["ma"]) or ()
+		ngay = T.chon_ngay(N.doc_ngay(p["ngay"], hom), next(iter(d)) if len(d) == 1 else None, hom)
 		if _khong_them_ngay(m["ma"], ngay):
 			continue
 		n += 1

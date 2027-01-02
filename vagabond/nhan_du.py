@@ -16,7 +16,7 @@ Nay Kho gõ đúng số đếm được:
       Nhập kho phần dư        đơn được xác nhận, phiếu nhập được ghi sổ, hàng vào kho.
       Trả nhà cung cấp        đơn nháp bị huỷ kèm lý do, hàng không vào sổ.
 
-v1385: Thu mua xác nhận đơn phần dư ở bất kỳ nút nào (app, Desk) cũng là duyệt, máy nhập kho luôn.
+v1420: Thu mua xác nhận đơn phần dư ở bất kỳ nút nào (app, Desk) cũng là duyệt, máy nhập kho luôn.
 Không có đường nào tự ghi phần dư vào kho mà không có người ở phân hệ Thu mua bấm.
 Đơn gốc giữ nguyên số đặt, không ai sửa số cũ.
 """
@@ -211,7 +211,7 @@ def cho_duyet(ncc=None, cong_ty=None):
 	o = ["name", "supplier", "supplier_name", "transaction_date", "grand_total", O_TU_PHIEU + " as tu_phieu"]
 	xep = {"order_by": "transaction_date asc, name asc", "limit_page_length": 0}
 	ra = frappe.get_all("Purchase Order", filters=loc, fields=o, **xep)
-	# v1385: đơn đã xác nhận mà phần dư chưa vào kho (máy nhập hỏng, hoặc xác nhận trước bản này) vẫn là việc chờ.
+	# v1420: đơn đã xác nhận mà phần dư chưa vào kho (máy nhập hỏng, hoặc xác nhận trước bản này) vẫn là việc chờ.
 	return ra + [x for x in frappe.get_all("Purchase Order", filters=dict(loc, docstatus=1, status=["not in", ("Closed", "Completed")], per_received=["<", 0.01]), fields=o, **xep)]
 
 
@@ -278,7 +278,7 @@ def _kiem_goc(po):
 
 
 def khi_xac_nhan_don(doc, method=None):
-	"""Hook Purchase Order on_submit, v1385 (anh Việt chọn 02/01/2027: Thu mua duyệt phần giao dư là máy nhập luôn).
+	"""Hook Purchase Order on_submit, v1420 (anh Việt chọn 02/01/2027: Thu mua duyệt phần giao dư là máy nhập luôn).
 
 	Trước đây chỉ nút Nhập kho phần dư mới ghi phiếu nhập. Xác nhận đơn ở nút thường hay trên Desk thì phần dư không vào
 	kho, rồi có người lập phiếu nháp tay và nằm mãi. Người xác nhận phải là Thu mua, như nút kia. Nhập hỏng thì đơn vẫn

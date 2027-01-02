@@ -97,7 +97,7 @@ def _chan_that():
 	pn = make_purchase_receipt(cu.name)
 	pn.insert(ignore_permissions=True)
 	la("phiếu nhập còn nháp", pn.docstatus, 0)
-	# v1385: Thu mua lập sẵn phiếu lúc đặt không che đơn trễ hẹn; có hoá đơn hay ảnh phiếu giao mới là kho đang nhận.
+	# v1420: Thu mua lập sẵn phiếu lúc đặt không che đơn trễ hẹn; có hoá đơn hay ảnh phiếu giao mới là kho đang nhận.
 	la("phiếu lập sẵn, hàng chưa về: đơn vẫn là chưa giao", don_mua_cho.tinh_trang(cu.name)["dang_nhan"], 0)
 	from vagabond.khung.kiem_that.thu_nhan_du_1053 import _hd
 

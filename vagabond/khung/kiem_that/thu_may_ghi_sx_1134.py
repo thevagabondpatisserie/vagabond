@@ -130,6 +130,28 @@ def _tron_chuoi():
 	dung("phiếu nói rõ máy ghi", "Máy tự ghi đêm" in (se.remarks or ""))
 
 
+@ca("v1391 bánh tính theo Món (không bật số nguyên), kho bếp đủ 1 trong 3: máy ghi đúng 1 bánh trọn, không thử 1,5 cái, còn 2 nêu lý do thiếu nguyên liệu")
+@_sach_may
+def _dem_theo_mon():
+	w = _dung(nvl=400)
+	mon = _luu(frappe.get_doc({"doctype": "UOM", "uom_name": "KT1388 " + frappe.generate_hash(length=6), "must_be_whole_number": 0})).name
+	frappe.db.set_value("Item", w.tp, "stock_uom", mon, update_modified=False)
+	frappe.db.set_value("BOM", w.cha.name, "uom", mon, update_modified=False)
+	frappe.clear_document_cache("Item", w.tp)
+	frappe.clear_document_cache("BOM", w.cha.name)
+	hd = _ban(w, 3)
+	_bat(M.O_TU)
+	kq = M.chay(chi_hd=[hd.name], dem={}, commit=False)
+	k = (w.tp, w.kho_tp)
+	la("ghi được đúng 1: %r" % kq.get("chua"), kq.get("da"), {k: 1.0})
+	la("còn 2 chưa ghi", (kq["chua"].get(k) or {}).get("so"), 2.0)
+	dung("lý do là thiếu nguyên liệu: %r" % kq["chua"], "chưa đủ nguyên liệu" in kq["chua"][k]["ly_do"] and "phân số" not in kq["chua"][k]["ly_do"])
+	la("lệnh ghi đúng đơn vị của món", frappe.db.get_value("Work Order", {"production_item": w.tp, "docstatus": 1}, "stock_uom"), mon)
+	la("nguyên liệu còn 400 - 330", _ton(w.nvl, w.bep), 70.0)
+	gl = _gl("Stock Entry", _phieu_may(w.tp)[0])
+	la("Nợ kho điểm bán, Có 154 đúng giá một bánh", (_so(gl, w.tk_tp), _so(gl, w.tk154)), (330000.0, -330000.0))
+
+
 @ca("v1134 kho bếp chỉ đủ một bánh: máy ghi 1, phần thiếu nêu lý do, không để lại lệnh dở; hoá đơn trừ một phần")
 @_sach_may
 def _thieu_nvl():

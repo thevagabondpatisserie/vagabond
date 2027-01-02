@@ -1,4 +1,4 @@
-"""v1385 (anh Việt chọn 02/01/2027 "Máy lo giấy tờ, Kho đếm một lần") chạy THẬT trên ERPNext.
+"""v1420 (anh Việt chọn 02/01/2027 "Máy lo giấy tờ, Kho đếm một lần") chạy THẬT trên ERPNext.
 
 1. Phiếu nháp lập sẵn là chờ hàng; hoá đơn đúng món về thì thành cần đếm, kèm số để điền. Máy không tự ghi sổ.
 2. Xác nhận đơn phần giao dư ở nút thường thì phần dư vào kho đúng một lần, sổ cái Nợ kho, Có hàng về chưa có hoá đơn.
@@ -26,7 +26,7 @@ def _phieu_nhap_cua(don, ds=1):
 	return sorted(set(frappe.get_all("Purchase Receipt Item", filters={"purchase_order": don, "docstatus": ds}, pluck="parent", limit_page_length=0)))
 
 
-@ca("v1385 thật: phiếu lập sẵn là chờ hàng; hoá đơn về thì cần đếm đúng một phiếu, điền sẵn số; ghi sổ rồi hoá đơn đó không báo nhầm phiếu kia")
+@ca("v1420 thật: phiếu lập sẵn là chờ hàng; hoá đơn về thì cần đếm đúng một phiếu, điền sẵn số; ghi sổ rồi hoá đơn đó không báo nhầm phiếu kia")
 def _phan_loai():
 	ct = cong_ty()
 	kho, _tk = _kho_rieng(ct, "1385A")
@@ -66,7 +66,7 @@ def _phan_loai():
 	la("phiếu đã ghi sổ ra khỏi danh sách; hoá đơn đó không báo nhầm phiếu kia", (nhom(), hang_ve.phan_loai([kia.name])[kia.name]["nhom"]), (["cho"], "cho"))
 
 
-@ca("v1385 thật: xác nhận đơn phần giao dư ở nút thường thì phần dư vào kho đúng một lần, sổ cái đúng tài khoản")
+@ca("v1420 thật: xác nhận đơn phần giao dư ở nút thường thì phần dư vào kho đúng một lần, sổ cái đúng tài khoản")
 def _xac_nhan_thuong():
 	ct, kho, tk, ma, _pr, ra = _nhan_du_qua_phieu()
 	cho = frappe.db.get_value("Company", ct, "stock_received_but_not_billed")
@@ -83,7 +83,7 @@ def _xac_nhan_thuong():
 	la("hết chờ duyệt", nhan_du.cho_duyet(du.supplier), [])
 
 
-@ca("v1385 thật: nhập phần dư hỏng hay người khác Thu mua xác nhận thì kho không đổi, việc còn treo; bấm Nhập kho thì bỏ phiếu nháp tay, nhập một lần")
+@ca("v1420 thật: nhập phần dư hỏng hay người khác Thu mua xác nhận thì kho không đổi, việc còn treo; bấm Nhập kho thì bỏ phiếu nháp tay, nhập một lần")
 def _xac_nhan_roi_moi_nhap():
 	from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 
@@ -121,7 +121,7 @@ def _xac_nhan_roi_moi_nhap():
 	la("bấm lần hai không nhập thêm", (nhan_du.duyet(du.name)["phieu"], _so_sle(ma)), (r["phieu"], n))
 
 
-@ca("v1385 thật: người ngoài Thu mua xác nhận đơn phần dư thì máy không tự nhập kho")
+@ca("v1420 thật: người ngoài Thu mua xác nhận đơn phần dư thì máy không tự nhập kho")
 def _khong_phai_thu_mua():
 	_ct, kho, _tk, ma, _pr, ra = _nhan_du_qua_phieu()
 	nen._DA_TAO.append(("Purchase Order", ra["don_du"][0]))
@@ -132,7 +132,7 @@ def _khong_phai_thu_mua():
 	la("kho giữ 10, chưa có phiếu nhập", (_ton(ma, kho), _phieu_nhap_cua(du.name)), (10.0, []))
 
 
-@ca("v1385 thật: phiếu chuyển quá 48 giờ máy tự đóng, sổ kho không đổi; khai thiếu sau đó vẫn ra phiếu trả; người đã khai thì máy không đè")
+@ca("v1420 thật: phiếu chuyển quá 48 giờ máy tự đóng, sổ kho không đổi; khai thiếu sau đó vẫn ra phiếu trả; người đã khai thì máy không đè")
 def _tu_dong():
 	ct, di, nhan, a, b = _nen()
 	try:

@@ -44,8 +44,8 @@ var cfdTab = '';         /* ma rieng cua tab tinh tien nay */
 var cfdHen = null;       /* id nhip tim */
 var cfdGoiCuoi = null;   /* goi tin gui gan nhat, de tra loi khi co ai xin */
 var cfdSongLuc = 0;      /* luc cuoi cung man hinh khach bao no con song */
-var CFD_QC_NHIP = 600000; /* hỏi máy chủ danh sách quảng cáo mười phút một lần */
-var cfdQcGoi = null, cfdQcLuc = 0;
+var CFD_QC_NHIP = 300000; /* hỏi máy chủ danh sách quảng cáo năm phút một lần: món hết thì gỡ */
+var cfdQcGoi = null, cfdQcLuc = 0, cfdQcDiem = '';
 
 function cfdCo() {
   try { return typeof BroadcastChannel === 'function'; } catch (e) { return false; }
@@ -73,7 +73,7 @@ function cfdKenh() {
     /* Man hinh khach vua mo, chua co gi de ve: gui lai ngay goi cuoi cung. */
     if (m.loai === 'xin') { if (cfdQcGoi) cfdPhat(cfdQcGoi); if (cfdGoiCuoi) cfdPhat(cfdGoiCuoi); return; }
     /* No bao con song: khoi tren man tinh tien doi chu ngay. */
-    if (m.loai === 'song') { cfdSongLuc = Date.now(); cfdVeChip(); return; }
+    if (m.loai === 'song') { cfdSongLuc = Date.now(); cfdToan = m.to; cfdVeChip(); return; }
   };
   return cfdBang;
 }
@@ -118,6 +118,8 @@ function cfdDungGoi(don, quay, phaiThu, qr, tab, luc, giamVi) {
     luc: Number(luc) || 0,
     man: mon.length ? 'don' : 'chao',
     quay: String(quay.ten || quay.ma || ''),
+    /* Mã điểm bán: trang khách đối chiếu để không giữ món, giá của quầy khác. */
+    ma_quay: String(quay.ma || ''),
     mon: mon,
     tong: tong,
     giam: Math.max(0, tong - tra),
@@ -160,6 +162,8 @@ function cfdGoiCamOn(quay, thu, tab, luc, diem) {
     luc: Number(luc) || 0,
     man: 'cam_on',
     quay: String(quay.ten || quay.ma || ''),
+    /* Mã điểm bán: trang khách đối chiếu để không giữ món, giá của quầy khác. */
+    ma_quay: String(quay.ma || ''),
     mon: [],
     tong: Number(thu) || 0,
     giam: 0,
@@ -201,7 +205,7 @@ function cfdNhipBat() {
 function cfdDay(don, quay, phaiThu, nguon, laApp, giamVi) {
   if (!cfdCo()) return;
   cfdLaBill = false;
-  cfdQuangCao();
+  cfdQuangCao((quay && quay.ma) || '');
   var qr = null;
   if (!laApp && don && posLaCk(don.pt) && phaiThu > 0) {
     /* Truyen ma diem vao ca ba cho. De rong la ba ham roi ve tai khoan
@@ -266,14 +270,17 @@ function cfdXoaBill() {
 
    Trang khách không gọi API nào, nên tab này hỏi máy chủ hộ (man_khach.quang_cao)
    rồi phát sang. Hỏng thì im: màn khách vẫn chạy danh sách nó đã nhớ. */
-function cfdQuangCao() {
+function cfdQuangCao(diem) {
+  /* Đổi điểm bán thì hỏi lại ngay: mỗi quầy còn một kiểu món. */
+  if (diem && diem !== cfdQcDiem) { cfdQcDiem = diem; cfdQcLuc = 0; cfdQcGoi = null; }
   if (!cfdCo() || Date.now() - cfdQcLuc < CFD_QC_NHIP) return;
+  var hoi = cfdQcDiem;
   cfdQcLuc = Date.now();
-  api('vagabond.man_khach.quang_cao', {}).then(function (r) {
-    if (!r || !Array.isArray(r.ds)) return;
-    cfdQcGoi = { gt: CFD_GT, loai: 'quang_cao', luc: Date.now(), ds: r.ds };
+  api('vagabond.man_khach.quang_cao', { diem: hoi }).then(function (r) {
+    if (hoi !== cfdQcDiem || !r || !Array.isArray(r.ds)) return;
+    cfdQcGoi = { gt: CFD_GT, loai: 'quang_cao', tab: cfdMaTab(), ma_quay: hoi, luc: Date.now(), ds: r.ds };
     cfdPhat(cfdQcGoi);
-  }).catch(function () { cfdQcLuc = Date.now() - CFD_QC_NHIP + 60000; });
+  }).catch(function () { if (hoi === cfdQcDiem) cfdQcLuc = Date.now() - CFD_QC_NHIP + 60000; });
 }
 
 /* ------------------------------------------------ tự mở lại mỗi sáng
@@ -298,6 +305,51 @@ function cfdTuMo() {
       if (q && q.state === 'granted') setTimeout(function () { document.addEventListener('click', moKhiCham, true); }, 1500);
     }).catch(function () { });
   } catch (e) { }
+}
+
+/* ------------------------------------------------ tự phủ kín màn phụ
+
+   Felix 02/01/2027: màn phụ máy Gpos không cảm ứng, không ai chạm vào được, nên
+   cửa sổ còn lộ thanh địa chỉ và thanh tác vụ. Chrome chỉ cho phủ kín trong một cú
+   chạm, nhưng cho cửa sổ này CHUYỂN cú chạm của nó sang cửa sổ kia (delegate).
+   Trang khách chưa phủ kín thì nhắn xin qua window.opener; cú chạm kế tiếp của thu
+   ngân được chuyển sang. Nhắn qua opener nên tải lại app vẫn còn nối được.
+
+   Mỗi lần chuyển là tiêu mất cú chạm đó, nên: nghe ở lượt nổi bọt (nút thu ngân
+   bấm đã chạy xong), và quá ba lần không được thì thôi. */
+var CFD_TO_LAN = 3;
+var cfdToan = undefined;  /* trang khách báo đã phủ kín chưa; trang bản cũ không báo */
+var cfdCua = null, cfdXinToLuc = 0, cfdToLan = 0;
+function cfdNhanXinTo(e) {
+  var m = e && e.data;
+  if (!m || e.origin !== location.origin || m.gt !== CFD_GT || !e.source) return;
+  if (m.loai === 'xin_to') { cfdCua = e.source; cfdXinToLuc = Date.now(); cfdToan = false; cfdVeChip(); }
+  if (m.loai === 'da_to') {
+    cfdCua = e.source; cfdXinToLuc = 0; cfdToLan = 0; cfdToan = true; cfdVeChip();
+    /* Cửa sổ vừa phủ kín có thể lấy tiêu điểm: trả về cho thu ngân gõ tiếp. */
+    try { window.focus(); } catch (e1) { }
+  }
+}
+function cfdChuyenCham() {
+  if (!cfdXinToLuc || Date.now() - cfdXinToLuc > CFD_SONG_HAN || cfdToLan >= CFD_TO_LAN) return false;
+  if (!cfdCua || cfdCua.closed) return false;
+  /* Nút vừa bấm đã dùng mất cú chạm (mở cửa sổ in): chờ cú sau, không tính lượt. */
+  if (navigator.userActivation && !navigator.userActivation.isActive) return false;
+  cfdToLan++;
+  cfdXinToLuc = 0;
+  try {
+    cfdCua.postMessage({ gt: CFD_GT, loai: 'phu_kin' }, { targetOrigin: location.origin, delegate: 'fullscreen' });
+    return true;
+  } catch (e) { return false; }
+}
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('message', cfdNhanXinTo);
+  document.addEventListener('click', cfdChuyenCham);
+  /* Tải lại hay đóng app: báo màn khách thôi bám mã tab này, không thì nó bỏ qua
+     tab mới tới chín mươi giây. */
+  window.addEventListener('pagehide', function () {
+    if (cfdBang && cfdGoiCuoi) cfdPhat({ gt: CFD_GT, loai: 'roi', tab: cfdMaTab() });
+  });
 }
 
 function cfdCamOn(thu, diem) {
@@ -335,8 +387,11 @@ function cfdVeChip() {
      dang duoc dat che do Duplicate nen no chi soi lai man cua thu ngan;
      ba cau nay la ba viec can lam de no thanh man hinh rieng. */
   o.textContent = song
-    ? 'Đang bật, khách nhìn thấy giỏ hàng và mã QR.'
-    : 'Chưa mở. Bấm Mở, máy tự đặt sang màn hình phụ; chạm vào màn đó một lần để phóng to. '
+    ? (cfdToan === false
+      ? (cfdCua && cfdToLan < CFD_TO_LAN ? 'Đang bật. Bấm tiếp một lần ở màn này là màn khách phủ kín.'
+        : 'Đang bật, chưa phủ kín. Đưa chuột sang màn khách bấm một lần.')
+      : 'Đang bật, khách nhìn thấy giỏ hàng và mã QR.')
+    : 'Chưa mở. Bấm Mở, máy tự đặt sang màn hình phụ rồi phủ kín ở lần bấm kế tiếp. '
     + 'Windows phải để màn hình phụ ở chế độ Extend (Win+P), không phải Duplicate.';
   o.style.color = song ? '#0f766e' : '#667085';
 }
@@ -389,6 +444,9 @@ function cfdDacTinhCuaSo(man) {
 /* tuDong: máy tự mở lại đầu ca, không mở được thì im chứ không hiện lời nhắc. */
 async function cfdMo(tuDong) {
   var w = null;
+  /* Màn khách đang mở mà chưa phủ kín: dùng luôn cú bấm này, khỏi mở lại. */
+  cfdToLan = 0;
+  if (!tuDong && cfdSong() && cfdChuyenCham()) return;
   /* screen.isExtended khong can xin quyen: false chac chan la may chi co
      mot man hinh (hoac Duplicate). Noi ngay, dung mo. */
   try {
@@ -415,7 +473,7 @@ async function cfdMo(tuDong) {
   if (!w) {
     /* Duong cu: trinh duyet cu, hoac bi tu choi quyen. */
     try { w = window.open(CFD_TRANG, 'vgbManKhach'); } catch (e2) { w = null; }
-    if (w) toast('Đã mở. Kéo cửa sổ đó sang màn hình phụ rồi chạm vào nó một lần để phóng toàn màn hình.', 7000);
+    if (w) toast('Đã mở. Kéo cửa sổ đó sang màn hình phụ rồi bấm tiếp một lần ở màn này để phủ kín.', 7000);
   }
   if (!w) {
     toast('Trình duyệt chặn mở cửa sổ. Mở tay địa chỉ ' + CFD_TRANG + ' rồi kéo sang màn hình phụ.', 6000);
