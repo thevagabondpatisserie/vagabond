@@ -51,10 +51,10 @@ Quyền đọc khách điền form (mục "Quyền truy cập dữ liệu khách
 
 ## Kiểm sau khi dán mã mới
 
-1. Gửi đi: từ Madeleine trả lời một cuộc chat thử của tiệm trên từng kênh Facebook, Instagram của Vagabond và Sonneto. Tin vào không chứng minh được mã mới, vì tin vào đi bằng khoá ứng dụng, chỉ tin gửi đi mới dùng mã.
+1. Gửi đi: từ Madeleine trả lời một cuộc chat thử của tiệm trên từng kênh Facebook, Instagram của Vagabond và Sonneto. Tin vào không chứng minh được mã mới, vì tin vào đi bằng khoá ứng dụng, chỉ tin gửi đi mới dùng mã. Trước khi tính đạt, xem nguồn gửi của từng kênh: kênh đang qua Pancake, hoặc Sonneto còn mã riêng cũ trong Cài đặt, thì tin thử thành công mà không đi qua mã mới. Chỉ đạt khi tin đi thẳng qua Meta bằng mã Trang lấy từ mã mới và bên thử nhận được.
 2. Tin khách mới vẫn vào Madeleine trên các kênh đó.
 3. Màn Bình luận hết báo thiếu quyền Facebook; lượt đọc số 05:24 có số Facebook, Instagram.
-4. Đọc thử form quảng cáo bằng mã mới, không báo thiếu quyền; rồi bật kênh Form quảng cáo trước 12/01/2027 và so tổng số khách với Meta Business Suite.
+4. Đọc thử khách đã điền của một form bằng mã mới, không chỉ liệt kê được form; rồi bật kênh Form quảng cáo trước 12/01/2027 và so tổng số khách với Meta Business Suite.
 5. Mã cũ chỉ thu hồi sau khi bốn việc trên đạt. Tới lúc đó mã cũ vẫn dùng được, dán lại là quay về như trước.
 
 ## Nguồn
