@@ -68,7 +68,7 @@ class _Canh:
 		for m, sl in ((self.bot, bot), (self.sua, sua), (self.bo, bo)):
 			if sl:
 				_nhap(self.ct, m, self.kho, sl)
-		self.tra, self.giay = {}, []
+		self.tra, self.giay, self.phieu = {}, [], []
 
 	def ton(self):
 		return tuple(_ton(m, self.kho) for m in (self.bot, self.sua, self.bo, self.kem, self.cot))
@@ -76,9 +76,16 @@ class _Canh:
 	def huy(self, sl, ma=None, **k):
 		r = xuat_kho.luu_xuat_huy(kho=self.kho, ly_do=LY, dong=json.dumps([{"ma": ma or self.cot, "sl": sl}]), anh=k.pop("anh", "/files/gia.jpg"), **k)
 		for dt, n in (("Stock Entry", r.get("name")), (G.DT, r.get("ghi_nhan"))):
+			if n:
+				self.phieu.append(n)
 			if n and (dt, n) not in _DA_TAO:
 				_DA_TAO.append((dt, n))
 		return r
+
+	def dem(self):
+		"""Số phiếu kho, dòng sổ kho, bút toán thuộc kho của ca, không đếm chứng từ khác trên site."""
+		so = frappe.get_all("Stock Ledger Entry", filters={"warehouse": self.kho}, pluck="voucher_no", limit_page_length=0)
+		return (frappe.db.count("Stock Entry", {"from_warehouse": self.kho}), len(so), frappe.db.count("GL Entry", {"voucher_no": ["in", so + self.phieu + [""]]}))
 
 	def gui(self, *to):
 		"""Bếp chụp giấy gửi nhóm Pastry, máy đọc ra các tờ này."""
@@ -103,10 +110,13 @@ class _Canh:
 
 @contextlib.contextmanager
 def _canh(**k):
-	o = _Canh(**k)
+	o, doc_that = _Canh(**k), H.chua_tru
+	# huy_btp.tinh tự đọc các lần huỷ trước trong kỳ, không nhận danh sách: trong ca chỉ được thấy phiếu, giấy ca đã ghi (#592).
+	rieng = lambda tu, den, phieu=None: doc_that(tu, den, list(o.phieu) if phieu is None else phieu)
 	# Ô Bếp phụ trách trên món chỉ có trên site: coi như món chưa khai bếp.
 	with patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), patch.object(kho_san_xuat, "_bep_cua_mon", lambda ma: None), \
 			patch.object(xuat_kho, "_duoc_xuat", lambda: True), patch.object(G, "_goi_ai", lambda anh: o.tra), patch.object(G, "_het_luot", lambda: False), \
+			patch.object(H, "chua_tru", rieng), \
 			patch.object(G, "kho_cua", lambda ma, bep: o.kho if bep else ""):
 		yield o
 
@@ -201,19 +211,19 @@ def _kiem_ke_con_ton():
 			luc = now_datetime()
 			_phieu_kk(o.ct, o.kho, [{"item_code": ma, "qty": 1000, "valuation_rate": 5000}], ngay=luc.date(), gio=str(luc.time()))
 			la("kiểm kê đã về 1.000", _ton(ma, o.kho), 1000.0)
-
-			def dem():
-				return tuple(frappe.db.count(d, {"company": o.ct}) for d in ("Stock Entry", "Stock Ledger Entry", "GL Entry"))
 			xem = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]))
 			la("xem: hỏi hàng bỏ lúc nào, hai lựa chọn", (xem["bo"], len(xem["lan_dem"])), (1, 2))
 			sau, trc = (x["luc"] for x in xem["lan_dem"])
+			ngoai = G.ghi_khong_tru(None, o.kho, LY, [{"ma": ma, "kho": o.kho, "sl": 500, "luc": trc, "ly_do": H.DEM, "tien": 1}])
+			_DA_TAO.append((G.DT, ngoai))
+			la("chứng từ huỷ ngoài ca không lọt vào phép tính của ca", len(xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]))["lan_dem"]), 2)
 			xt = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]), trc)
 			la("xem, bỏ trước: không dòng nào trừ", (xt["so_dong"], [(x["ma"], x["sl"], x["ly_do"]) for x in xt["chua"]]), (0, [(ma, 500.0, H.DEM)]))
-			n = dem()
+			n = o.dem()
 			dung("chưa chọn thì dừng", "trước hay sau lần đếm" in str(_la("Administrator", lambda: o.huy(500, ma=ma))))
 			r = o.huy(500, ma=ma, luc_lam=trc, ghi_chu="mẻ sáng")
 			la("ảnh chứng minh và ghi chú vẫn giữ", frappe.db.get_value(G.DT, r["ghi_nhan"], ["anh_chung_minh", "ghi_chu"]), ("/files/gia.jpg", "mẻ sáng"))
-			la("bỏ trước: giữ 1.000, không phiếu, không sổ kho, không bút toán", (r["name"], _ton(ma, o.kho), dem()), ("", 1000.0, n))
+			la("bỏ trước: giữ 1.000, không phiếu, không sổ kho, không bút toán", (r["name"], _ton(ma, o.kho), o.dem()), ("", 1000.0, n))
 			la("tiền tạm tính vẫn ghi", [(x["ma"], x["sl"], x["tien"]) for x in H.chua_tru(nowdate(), nowdate(), [r["ghi_nhan"]])], [(ma, 500.0, 2500000.0)])
 			xem = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]))
 			la("số thiếu đã dùng hết: lần huỷ sau không hỏi, trừ thật", (xem["lan_dem"], xem["so_dong"]), ([], 1))
@@ -236,9 +246,9 @@ def _gui_lai():
 		ma = "ca1411" + frappe.generate_hash(length=20)
 		mot = o.huy(1000, ma_gui=ma)
 		_nhap(o.ct, o.bot, o.kho, 5000)
-		n = frappe.db.count("Stock Entry")
+		n = o.dem()[0]
 		hai = o.huy(1000, ma_gui=ma)
-		la("cùng bản ghi, không phiếu mới, không đổi tồn", (hai["ghi_nhan"], hai["name"], frappe.db.count("Stock Entry") - n, o.ton()[0]), (mot["ghi_nhan"], "", 0, 5000.0))
+		la("cùng bản ghi, không phiếu mới, không đổi tồn", (hai["ghi_nhan"], hai["name"], o.dem()[0] - n, o.ton()[0]), (mot["ghi_nhan"], "", 0, 5000.0))
 		dung("đổi số thì báo", "Lần bấm trước" in str(_la("Administrator", lambda: o.huy(900, ma_gui=ma))))
 		la("gửi mới thì trừ bình thường", bool(o.huy(1000, ma_gui=ma + "b")["name"]), True)
 
@@ -250,9 +260,9 @@ def _thieu():
 		la("trừ phần có", o.ton()[:3], (0.0, 0.0, 9800.0))
 		la("phần thiếu", sorted((x["ma"], x["sl"], x["ly_do"]) for x in H.chua_tru(nowdate(), nowdate(), [p])), sorted([(o.bot, 500.0, H.THIEU), (o.sua, 200.0, H.THIEU)]))
 	with _canh(bot=0, sua=0, bo=0) as o:
-		n = frappe.db.count("Stock Entry")
+		n = o.dem()[0]
 		r = o.huy(1000)
-		la("không lập phiếu kho, có ghi nhận", (r["name"], bool(r["ghi_nhan"]), frappe.db.count("Stock Entry") - n), ("", True, 0))
+		la("không lập phiếu kho, có ghi nhận", (r["name"], bool(r["ghi_nhan"]), o.dem()[0] - n), ("", True, 0))
 		la("vào tổng kết tháng", sorted(x["ma"] for x in H.chua_tru(nowdate(), nowdate(), [r["ghi_nhan"]])), sorted([o.bot, o.sua, o.bo]))
 		dung("nguyên liệu lẻ vượt tồn vẫn bị chặn như cũ", "vượt quá tồn kho" in str(_la("Administrator", lambda: o.huy(5, ma=o.bot))))
 
