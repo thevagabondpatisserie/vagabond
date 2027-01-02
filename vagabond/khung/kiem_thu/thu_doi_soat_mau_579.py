@@ -119,6 +119,14 @@ def _():
 	la("căn cứ, ngày trả", (kq["dong"][0]["ma_can_cu"], kq["dong"][0]["ngay_tien_ve"]), ("Cấn trừ phí tối thiểu 08/2026", "2026-09-15"))
 	kq = M.doc(_payoo_xlsx(gop=330000000, phi=5445000, tien_phi=-300000000))
 	la("mọi số chia hết cho 1.000: có thể đã qua Sheets, không đoán", (len(kq["dong"]), len(kq["dong_loi"])), (0, 2))
+	# Codex #1485: dòng đánh số cột dạng số, dòng cộng không phải bằng chứng về đơn vị.
+	for ten, chen in (("dòng đánh số", list(range(1, 24))), ("dòng lạ có số lẻ", ["Cộng"] + [None] * 11 + [330005445, 5445] + [None] * 9)):
+		t = _payoo_xlsx(gop=330000000, phi=5445000, tien_phi=-300000000)
+		t["trang"][0]["o"].insert(1, chen)
+		la(ten + ": vẫn không nhận số gấp 1.000", len(M.doc(t)["dong"]), 0)
+	t = _payoo_xlsx()
+	t["trang"][0]["o"].insert(1, list(range(1, 24)))
+	la("tệp thật có dòng đánh số vẫn đọc đủ", (len(M.doc(t)["dong"]), M.doc(t)["dong_loi"]), (2, []))
 	for ten, k in (("tiền trả dương", dict(tien_phi=300000)), ("ghi chú không nói phí", dict(ghi_chu="Cấn trừ khác")),
 			("loại tác nghiệp có tên", dict(loai="Hoàn tiền"))):
 		kq = M.doc(_payoo_xlsx(**k))

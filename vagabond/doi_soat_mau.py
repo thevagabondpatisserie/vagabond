@@ -445,8 +445,11 @@ def _bo_nhay(v):
 def _o_so_la_dong(hang_ds, cot):
 	"""THUẦN. Ô số Excel có chắc là đồng nguyên không. Bản qua Google Sheets gấp
 	1.000 lần nên MỌI số đều chia hết cho 1.000; chỉ cần một số không chia hết
-	(phí 5.445) là cả tệp chưa qua Sheets. Không có số nào như vậy thì không đoán."""
+	(phí 5.445) là cả tệp chưa qua Sheets. Không có số nào như vậy thì không đoán.
+	Chỉ xét dòng giao dịch: dòng đánh số cột 1, 2, 3 không nói gì về đơn vị tiền."""
 	for hang in hang_ds:
+		if chuan(o_tai(hang, cot["loai"])) != "thanh toan":
+			continue
 		for k in ("gop", "phi", "phi_gop", "nhan"):
 			v = o_tai(hang, cot.get(k))
 			if isinstance(v, (int, float)) and not isinstance(v, bool) and _so(v) % 1000 != 0:
