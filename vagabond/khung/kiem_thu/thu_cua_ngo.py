@@ -417,7 +417,7 @@ CUA_NGO = {
 	"mon_moi.py": ["bao_ca_cong_ty", "the", "can_hoc", "hoi", "tra_loi", "lam", "nguoi_giao", "giao", "doi_ngay"],
 	"can_ba_lan.py": ["tien_do", "ghi_tay", "can_lai"],
 	"giay_nop.py": ["danh_dau", "thuong", "luu_thuong", "soan_phieu"],
-	"thu_mon.py": ["ds_mon", "cac_lan", "mot_lan", "cho_xem", "anh", "xac_dong", "tim_ma", "ds_kho", "chon_kho", "soan_lai", "xep_to", "bo_to", "doc_lai", "in_to"],
+	"thu_mon.py": ["ds_mon", "cac_lan", "mot_lan", "cho_xem", "anh", "xac_dong", "tim_ma", "ds_kho", "chon_kho", "soan_lai", "xep_to", "bo_to", "doc_lai", "in_to", "in_me_lon"],
 	"giay_bep_zalo.py": ["khung", "luu_nhom", "cho", "anh"],
 	"kiem_kho.py": [
 		"bang", "chot", "con_lai", "diem_ds", "them_dong", "tim_mon",

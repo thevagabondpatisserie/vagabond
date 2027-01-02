@@ -9,7 +9,10 @@ Anh Việt chọn 01/01/2027: "Trước là đọc giấy, lưu từng lần th�
 - Vagabond Anh Thu: một lô ảnh bếp gửi. Vagabond Lan Thu: một lần thử, tên bản ghi là mã in trên tờ. Món là Vagabond Gia Thu sẵn có.
   Để riêng chứ không làm bảng con của phiếu giá, vì tờ chờ xem lại chưa biết món nào, và ghi vào phiếu giá sẽ đá người đang sửa giá.
 - Phiếu xuất luôn là NHÁP, mục đích Mẫu thử R&D. Ghi sổ vẫn là thao tác của quản lý kho ở màn Xuất dùng nội bộ.
-- Số trên giấy chưa chắc thì không vào phiếu tới khi có người xác nhận."""
+- Số trên giấy chưa chắc thì không vào phiếu tới khi có người xác nhận.
+
+v1410 Phiếu mẻ lớn (anh Việt chọn 02/01/2027 "Làm luôn"): R&D chốt Đạt trên tờ thử thì in phiếu đã nhân số cho bếp nướng mẻ lớn. Cùng bảng Lần thử,
+cờ me_lon = 1, đánh số riêng, nên giấy gửi về đi chung đường đọc. Mẻ lớn không đổi kết luận của món và không tự soạn phiếu xuất kho."""
 
 import json
 
@@ -195,11 +198,11 @@ def _khoa(ten, dt=DT):
 	return frappe.get_doc(dt, ten)
 
 
-def _so_lan_moi(mon):
-	"""Số lần tiếp theo, tính cả tờ đã in và tờ đã bỏ để không hai tờ nào trùng số. Khoá món trước khi đếm."""
+def _so_lan_moi(mon, me_lon=0):
+	"""Số lần tiếp theo, tính cả tờ đã in và tờ đã bỏ để không hai tờ nào trùng số. Khoá món trước khi đếm. Mẻ lớn đếm riêng."""
 	if not _khoa(mon, DT_MON):
 		frappe.throw("Không tìm thấy món thử này.")
-	return cint(frappe.db.sql("select max(lan) from `tab%s` where mon = %%s for update" % DT, (mon,))[0][0]) + 1
+	return cint(frappe.db.sql("select max(lan) from `tab%s` where mon = %%s and ifnull(me_lon, 0) = %%s for update" % DT, (mon, me_lon))[0][0]) + 1
 
 
 def _mon_moi(ten):
@@ -231,7 +234,7 @@ def _nhan(m, anh, dung):
 	to = _khoa(m["ma_to"]) if T.RE_MA_TO.match(m["ma_to"]) else None
 	tin = {"mon": to.mon, "ten_mon": frappe.db.get_value(DT_MON, to.mon, "ten_mon") or to.ten_giay or "", "trang_thai": to.trang_thai} if to else None
 	cac_mon = frappe.get_all(DT_MON, filters={"da_bo": 0}, fields=["name", "ten_mon"], limit_page_length=0)
-	q = T.xep(m, tin, cac_mon, lambda mon: frappe.db.count(DT, {"mon": mon, "ngay": m["ngay"], "trang_thai": T.DA_DOC}))
+	q = T.xep(m, tin, cac_mon, lambda mon: frappe.db.count(DT, {"mon": mon, "ngay": m["ngay"], "trang_thai": T.DA_DOC, "me_lon": 0}))
 	if q["viec"] == "to" and to.mon:
 		return _dien(to, m, anh, dung)
 	if q["viec"] == "to":
@@ -298,11 +301,13 @@ def _soan(ten, tay=False):
 	if not d or d.trang_thai != T.DA_DOC or not d.kho:
 		return ""
 	so, tt = _json(d.phieu, {}), _phieu_cua(d)
+	if cint(d.me_lon) and not so and not tay:
+		return ""  # bánh mẻ lớn đem bán thì trừ kho khi ghi sản xuất, máy tự soạn nữa là trừ hai lần
 	dong, nhap, moi = T.chia_phieu(_json(d.dong, []), tt, tay)
 	if moi and not nhap:
 		can = T.tong_theo_phieu(dong, "+")
 		p = xuat_noi_bo.dung_nhap(d.kho, xuat_noi_bo.muc_dich_theo_ma(MUC_DICH), xuat_noi_bo.bo_phan_goi_y(MUC_DICH),
-			"Món thử %s, lần %d, tờ %s" % (frappe.db.get_value(DT_MON, d.mon, "ten_mon"), d.lan, d.name),
+			"Món thử %s, %s %d, tờ %s" % (frappe.db.get_value(DT_MON, d.mon, "ten_mon"), "mẻ lớn" if cint(d.me_lon) else "lần", d.lan, d.name),
 			[{"ma": m, "sl": sl, "them": _o_dvt(m)} for m, sl in can.items()], frappe.db.get_value("Warehouse", d.kho, "company"))
 		for x in dong:
 			if x["phieu"] == "+":
@@ -392,10 +397,11 @@ def _gon(r):
 	return {"ten": r.name, "lan": r.lan, "ngay": str(r.ngay or ""), "trang_thai": r.trang_thai, "chot": r.chot or "", "nguoi": r.nguoi or "",
 		"nem": [{"ten": t, "chon": n[k]} for n in [_json(r.nem, {})] for k, t, _c in T.NEM if n.get(k)], "cach_lam": r.cach_lam or "",
 		"nhan_xet": r.nhan_xet or "", "so_dong": len(dong), "cho_xac": sum(1 for x in dong if not T.du_xuat(x) and not x.get("khong_xuat")),
-		"phieu": list(_json(r.phieu, {})), "ten_giay": r.ten_giay or "", "vi_sao": r.vi_sao or ""}
+		"phieu": list(_json(r.phieu, {})), "ten_giay": r.ten_giay or "", "vi_sao": r.vi_sao or "",
+		"me_lon": cint(r.get("me_lon")), "nhan": flt(r.get("nhan"))}
 
 
-O_GON = ["name", "mon", "lan", "ngay", "trang_thai", "chot", "nguoi", "nem", "cach_lam", "nhan_xet", "dong", "phieu", "ten_giay", "vi_sao", "creation"]
+O_GON = ["name", "mon", "lan", "ngay", "trang_thai", "chot", "nguoi", "nem", "cach_lam", "nhan_xet", "dong", "phieu", "ten_giay", "vi_sao", "creation", "me_lon", "nhan", "ra_duoc", "tu_lan"]
 KET_LUAN = ("dang_thu", "chua_thu", "dat", "bo")
 
 
@@ -418,13 +424,16 @@ def ds_mon(tu_khoa="", bat_dau=0, trang_thai="", nhom="", khoang=""):
 	loc = tim_kiem.them_loc(loc, DT_MON, tu, ["name", "ten_mon"])
 	ds = frappe.get_all(DT_MON, filters=loc, fields=["name", "ten_mon", "nhom"], order_by="modified desc", limit_page_length=G.TOI_DA_THU + 1)
 	vuot, ds = len(ds) > G.TOI_DA_THU, ds[:G.TOI_DA_THU]
-	lan = {}
+	lan, me = {}, {}
 	for r in frappe.get_all(DT, filters={"mon": ["in", [d.name for d in ds] or [""]], "trang_thai": T.DA_DOC}, fields=O_GON, order_by="lan asc", limit_page_length=0):
-		lan.setdefault(r.mon, []).append(r)
+		if r.get("me_lon"):
+			me.setdefault(r.mon, []).append(r.tu_lan)
+		else:
+			lan.setdefault(r.mon, []).append(r)
 	tat = []
 	for d in ds:
 		cac = lan.get(d.name) or []
-		tat.append({"name": d.name, "ten_mon": d.ten_mon, "nhom": d.nhom or "", "trang_thai": T.ket_luan(cac), "so_lan": len(cac),
+		tat.append({"name": d.name, "ten_mon": d.ten_mon, "nhom": d.nhom or "", "trang_thai": T.ket_luan(cac), "so_lan": len(cac), "so_me_lon": (me.get(d.name) or []).count(cac[-1].name) if cac else 0,
 			"gan": _gon(cac[-1]) if cac else None})
 	ra = G.loc_trang_thu(tat, tt, nh, bd)
 	if gia:
@@ -447,7 +456,8 @@ def cac_lan(mon):
 	d = frappe.db.get_value(DT_MON, mon, ["name", "ten_mon", "nhom", "da_bo"], as_dict=True)
 	if not d:
 		frappe.throw("Không tìm thấy món thử này.")
-	rows = frappe.get_all(DT, filters={"mon": mon, "trang_thai": ["in", [T.DA_DOC, T.DA_IN]]}, fields=O_GON, order_by="lan desc", limit_page_length=0)
+	tat = frappe.get_all(DT, filters={"mon": mon, "trang_thai": ["in", [T.DA_DOC, T.DA_IN]]}, fields=O_GON, order_by="lan desc", limit_page_length=0)
+	rows, me = [r for r in tat if not r.me_lon], [r for r in tat if r.me_lon]
 	doc = [r for r in rows if r.trang_thai == T.DA_DOC]
 	ds = [_gon(r) for r in doc]
 	gia = _xem_gia()
@@ -456,8 +466,15 @@ def cac_lan(mon):
 	# Chỗ đổi so với lần liền trước, để nhìn một dòng là biết lần này thử gì.
 	for i, x in enumerate(ds):
 		x["doi"] = T.khac_lan_truoc(_json(doc[i].dong, []), _json(doc[i + 1].dong, [])) if i + 1 < len(doc) else []
-	return {"mon": d.name, "ten_mon": d.ten_mon, "nhom": d.nhom or "", "ket_luan": T.ket_luan(list(reversed(doc))), "ds": ds, "xem_gia": gia,
-		"to_cho": [{"ten": r.name, "lan": r.lan, "ngay": str(getdate(r.creation))} for r in rows if r.trang_thai == T.DA_IN]}
+	cho = lambda cac: [{"ten": r.name, "lan": r.lan, "ngay": str(getdate(r.creation)), "me_lon": cint(r.me_lon), "nhan": flt(r.nhan), "cu": 1 if r.me_lon and r.tu_lan != nay else 0} for r in cac if r.trang_thai == T.DA_IN]  # noqa: E731
+	# Ba mẻ là ba mẻ của công thức đang chốt. R&D thử lại thì mẻ cũ chỉ còn để tra.
+	nay = doc[0].name if doc else ""
+	kl = T.ket_luan(list(reversed(doc)))
+	return {"mon": d.name, "ten_mon": d.ten_mon, "nhom": d.nhom or "", "ket_luan": kl, "ds": ds, "xem_gia": gia, "to_cho": cho(rows),
+		"me_lon": [dict(_gon(r), ra_duoc=r.ra_duoc or "", cu=0 if r.tu_lan == nay else 1) for r in me if r.trang_thai == T.DA_DOC],
+		"me_da": sum(1 for r in me if r.trang_thai == T.DA_DOC and r.tu_lan == nay), "me_cho": cho(me), "me_du": T.ME_LON_DU,
+		"me_trong": sum(1 for x in _san_me_lon(mon, 1)["dong"] if x["can_so"] is None) if kl == "dat" else 0,
+		"nhan_san": [{"nhan": k, "ra": T.ra_nhan(doc[0].ra_duoc, k)} for k in T.NHAN_SAN] if kl == "dat" else []}
 
 
 @frappe.whitelist()
@@ -682,16 +699,58 @@ def in_to(mon, in_lai=None):
 	_kiem_xem()
 	if in_lai:
 		d = _khoa(in_lai)
-		if not d or d.mon != mon or d.trang_thai != T.DA_IN:
+		if not d or d.mon != mon or d.trang_thai != T.DA_IN or cint(d.me_lon):
 			frappe.throw("Tờ này đã có giấy gửi về. In tờ mới.")
 	else:
 		lan = _so_lan_moi(mon)
-		truoc = frappe.get_all(DT, filters={"mon": mon, "trang_thai": T.DA_DOC}, fields=["dong"], order_by="lan desc", limit_page_length=1)
+		truoc = frappe.get_all(DT, filters={"mon": mon, "trang_thai": T.DA_DOC, "me_lon": 0}, fields=["dong"], order_by="lan desc", limit_page_length=1)
 		dong = T.dong_in(_json(truoc[0].dong, [])) if truoc else T.dong_in(_dong_phieu_gia(mon))
 		d = frappe.get_doc({"doctype": DT, "mon": mon, "lan": lan, "trang_thai": T.DA_IN, "in_san": _ghi(dong), "dong": "[]", "anh": "[]", "nem": "{}", "phieu": "{}"})
 		_luu(d)
 	frappe.db.commit()
 	return {"html": T.html_to(d.name, frappe.db.get_value(DT_MON, mon, "ten_mon"), d.lan, _json(d.in_san, [])), "ten": d.name, "lan": d.lan}
+
+
+def _goc_me_lon(mon):
+	"""(mọi tờ đã đọc, các lần thử, lần thử gần nhất). Lần thử gần nhất phải chốt Đạt mới có phiếu mẻ lớn, in mới hay in lại."""
+	tat = frappe.get_all(DT, filters={"mon": mon, "trang_thai": T.DA_DOC}, fields=O_GON, order_by="lan asc", limit_page_length=0)
+	thu = [r for r in tat if not r.me_lon]
+	if T.ket_luan(thu) != "dat":
+		frappe.throw("Lần thử gần nhất chưa chốt Đạt. Đánh dấu ô Đạt trên tờ thử, chụp gửi lại nhóm Zalo rồi in phiếu mẻ lớn.")
+	return tat, thu, thu[-1]
+
+
+def _san_me_lon(mon, nhan):
+	"""Nội dung in của phiếu mẻ lớn. Mẻ lớn trước của chính lần thử đó mà bếp đã chỉnh số thì theo số đã chỉnh."""
+	tat, thu, goc = _goc_me_lon(mon)
+	me = [r for r in tat if r.me_lon and r.tu_lan == goc.name]
+	return {"nhan": nhan, "tu_lan": goc.lan, "goc": goc.name, "ra": T.ra_nhan(goc.ra_duoc, nhan), "nhan_xet": goc.nhan_xet or "",
+		"cach_lam": [("%s %d" % (t, r.lan), r.cach_lam) for t, ds in (("Lần", thu), ("Mẻ lớn", me)) for r in ds if r.cach_lam],
+		"dong": T.dong_me_lon(_json(goc.dong, []), nhan, [(_json(r.dong, []), flt(r.nhan)) for r in me])}
+
+
+@frappe.whitelist(methods=["POST"])
+def in_me_lon(mon, nhan=None, in_lai=None):
+	"""HTML phiếu mẻ lớn: số của lần thử đã chốt Đạt nhân lên. in_lai: mã phiếu đã in mà chưa có giấy gửi về."""
+	_kiem_xem()
+	if in_lai:
+		d = _khoa(in_lai)
+		if not d or d.mon != mon or d.trang_thai != T.DA_IN or not cint(d.me_lon):
+			frappe.throw("Phiếu này đã có giấy gửi về. In phiếu mới.")
+		if d.tu_lan != _goc_me_lon(mon)[2].name:
+			frappe.throw("Phiếu này in theo công thức cũ. Bếp trưởng đã chốt công thức khác, in phiếu mới.")
+		san = _json(d.in_goc, {})
+	else:
+		k = T.chuan_nhan(nhan)
+		if not k:
+			frappe.throw("Chọn số lần nhân từ mẻ thử, lớn hơn 0 và không quá %d." % T.NHAN_TOI_DA)
+		lan = _so_lan_moi(mon, 1)
+		san = _san_me_lon(mon, k)
+		d = frappe.get_doc({"doctype": DT, "mon": mon, "lan": lan, "me_lon": 1, "nhan": k, "tu_lan": san["goc"], "trang_thai": T.DA_IN, "in_goc": _ghi(san),
+			"in_san": _ghi(san["dong"]), "dong": "[]", "anh": "[]", "nem": "{}", "phieu": "{}"})
+		_luu(d)
+	frappe.db.commit()
+	return {"html": T.html_me_lon(d.name, frappe.db.get_value(DT_MON, mon, "ten_mon"), d.lan, san), "ten": d.name, "lan": d.lan}
 
 
 def _dong_phieu_gia(mon):

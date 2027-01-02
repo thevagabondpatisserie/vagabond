@@ -32,7 +32,7 @@ Có ba loại tờ:
 - "can_me": Phiếu cân mẻ của một bán thành phẩm. Tờ in theo bộ bánh có nhiều bán thành phẩm (mục A, B, C...) thì mỗi mục là một phiếu riêng, kể cả mục gạch chéo hay để trống: dong để trống. Lấy số ở ô Ra được theo từng Size (số cái), không lấy số gram. Mỗi size có số là một dòng; ghép với bánh cùng tên và cùng cỡ trong danh sách.
   Trang sổ tay hay giấy trắng viết tay ghi số cân nguyên liệu của một món cũng là "can_me": mỗi món một phiếu, ten chép đúng tên món như viết trên giấy, dong để trống.
   Phiếu cân mẻ có dải đen chữ THÀNH PHẨM ở đầu tờ và ô "Làm bao nhiêu" chỉ ghi nguyên liệu lấy ra: vẫn là "can_me", thanh_pham là true, dong để trống, ten và ma_btp là tên và mã bánh in ở đầu tờ. Tờ của BÁN thành phẩm (đầu tờ in CÂN MẺ, có ô Ra được) thì thanh_pham là false.
-- "thu_mon": giấy ghi một lần THỬ món mới: tờ in có chữ TỜ THỬ MÓN, hoặc giấy viết tay có ghi chữ "thử", "test" hay "lần thử". Chỉ ghi ten, anh, dong để trống; phần này đọc sau. Riêng loại này anh là DANH SÁCH mọi ảnh có tờ đó, ví dụ [1, 2] khi nửa trên ở ảnh 1 và nửa dưới ở ảnh 2. Giấy này không phải "can_me".
+- "thu_mon": giấy ghi một lần THỬ món mới: tờ in có chữ TỜ THỬ MÓN hoặc PHIẾU MẺ LỚN, hoặc giấy viết tay có ghi chữ "thử", "test" hay "lần thử". Chỉ ghi ten, anh, dong để trống; phần này đọc sau. Riêng loại này anh là DANH SÁCH mọi ảnh có tờ đó, ví dụ [1, 2] khi nửa trên ở ảnh 1 và nửa dưới ở ảnh 2. Giấy này không phải "can_me".
 Tờ khác thì loai là "khac", dong để trống.
 
 Trả về DUY NHẤT một khối JSON:

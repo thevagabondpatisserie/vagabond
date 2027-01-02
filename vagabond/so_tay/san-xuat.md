@@ -373,6 +373,35 @@ Từ khoá: món đang thử, hàng dùng thử, tờ chờ xem lại, xác nh�
 - Số như 1.500 luôn chờ xác nhận vì có thể là 1,5.
 - Tiền hàng chỉ người xem được giá vốn mới thấy.
 
+## Phiếu mẻ lớn: giao công thức đã chốt cho bếp
+Từ khoá: phiếu mẻ lớn, mẻ lớn, nhân công thức, bàn giao công thức, chốt công thức, nướng mẻ lớn, R&D, bếp pastry, cân thật
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, R&D | Món đang thử (/mon-dang-thu) | [[In phiếu mẻ lớn]] |
+
+Lần thử gần nhất đã chốt Đạt thì nút mới hiện. Phiếu in sẵn số cần cân, cách làm và lưu ý của R&D.
+
+**Các bước**
+1. R&D đánh dấu Đạt trên tờ thử, chụp gửi nhóm Zalo.
+2. Mở [[Món đang thử]], chọn món, bấm [[In phiếu mẻ lớn]].
+3. Chọn số lần nhân từ mẻ thử.
+4. Bếp cân tới đâu ghi vào cột Cân thật tới đó; ghi chỗ phải chỉnh, ra được, bỏ đi.
+5. R&D đánh dấu Đạt hoặc Sửa tiếp. Chụp cả tờ, gửi nhóm Zalo.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Lần thử gần nhất chưa chốt Đạt. ... | Đánh dấu ô Đạt trên tờ thử, chụp gửi lại |
+| Phiếu này đã có giấy gửi về. In phiếu mới. | Bấm In phiếu mẻ lớn, chọn In phiếu mới |
+| Phiếu này in theo công thức cũ. ... | Bếp trưởng đã chốt công thức khác. Chọn In phiếu mới |
+
+**Lưu ý**
+- Bếp cân khác số in quá 2% thì mẻ lớn sau in theo số đã chỉnh.
+- Dòng ghi Hỏi R&D là số trên tờ thử chưa rõ.
+- Bánh mẻ lớn đem bán thì trừ kho khi ghi sản xuất. Mẻ chỉ để thử: mở mẻ đó, bấm [[Chọn kho]] để có phiếu xuất.
+- Cân đủ 3 mẻ thì lấy trung bình để lập công thức. Công thức chỉ đổi khi người có quyền duyệt.
+
 ## In thành bộ theo bánh
 Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp giấy theo bánh, in theo bếp, bếp pastry, bếp baker
 

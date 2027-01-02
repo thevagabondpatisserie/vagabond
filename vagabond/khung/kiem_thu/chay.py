@@ -1102,6 +1102,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_huy_khong_lap_lai_1331,
 	# v1343 món thử R&D đọc từ giấy bếp: lần thử, phiếu xuất nháp.
 	thu_mon_thu_1334,
+	thu_me_lon_1402,
 	thu_app_ngung_1342,
 	# v1350 gỡ hẳn Pancake (anh Việt 01/01/2027).
 	thu_go_pancake_1338,
