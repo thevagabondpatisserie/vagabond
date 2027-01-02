@@ -48,6 +48,17 @@ nhập" chứng minh thư do một tài khoản ĐÃ ĐĂNG NHẬP trên máy đ
 minh là chính account@. Muốn chắc tuyệt đối thì bật DKIM cho tên miền của tiệm
 trên Mắt Bão và để máy chỉ nhận thư account@ có chữ ký.
 
+## Đọc thẳng Gmail của tiệm (v1413, anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc")
+
+- Shinhan gửi báo cáo vào Gmail của tiệm; chuyển tiếp sang doisoat@ có ngày bị từ chối.
+- Sau mỗi lượt đọc doisoat@, máy đọc thư mục Tất cả thư của Gmail (cờ `\\All`), 45 ngày gần nhất,
+  chỉ tìm FROM các tên miền ở Người gửi tin cậy. Thư khác không tải về. Thư đối tác không có tệp
+  hay bảng sao kê thì không cất.
+- Mốc đọc riêng (`vgb_ds_gmail`). Kiểm chữ ký, ARC, đọc tệp đi chung đường với doisoat@.
+- Cùng Message-ID, giờ gửi, tên miền mà bản kia đã xác thực xong thì bỏ qua.
+- Thư bị chặn từ Gmail chỉ ghi sổ, không nhắn nhóm.
+- Cần mật khẩu ứng dụng Google (Giám đốc tự dán ở Cài đặt lõi). Để trống là không đọc.
+
 ## Tải tay
 
 Vẫn giữ, nhưng "có duyệt": người tải ghi lý do, nguồn mang nhãn "Chờ duyệt" và

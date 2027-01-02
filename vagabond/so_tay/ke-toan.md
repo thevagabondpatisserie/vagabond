@@ -2173,7 +2173,7 @@ Mỗi giờ máy tự làm phần kế toán từng phải bấm từng nguồn.
 - Đọc lại tệp còn lỗi mỗi khi cách đọc được sửa.
 - Shinhan trả mỗi máy thẻ một khoản: máy cộng các khoản cùng ngày trả rồi so với báo cáo.
 - GrabFood có đơn tiền mặt: tiền về đúng bằng báo cáo thì nhận luôn.
-- GrabFood thiếu đúng bằng một lượt voucher Dine-Out bị làm lại (lượt sau trong 15 phút đã có bill): máy ghi Đã thấy tiền về, lượt bỏ đi thành Không áp dụng, có ghi lý do.
+- GrabFood thiếu đúng bằng một lượt voucher Dine-Out bị làm lại (lượt sau trong 15 phút đã có bill): máy ghi Đã thấy tiền về, lượt bỏ đi thành Không áp dụng kèm lý do. Đã chọn tay cũng vậy.
 - Nguồn đủ năm bước xanh: máy tự xác nhận. Cần ngay thì bấm [[Xác nhận đã đối soát]].
 
 **Tin Zalo**
@@ -2182,12 +2182,34 @@ Gửi 09:00 ngày làm việc, mỗi việc nhắc một lần:
 - Lệch tiền về máy không tìm ra lý do; báo đã chuyển quá 2 ngày làm việc mà chưa thấy tiền.
 
 **Khi có tin**
-1. Báo cáo chưa về: tìm thư của đối tác trong hộp thư của tiệm, chuyển tiếp tới doisoat@. Không có thì hỏi đối tác hoặc tải tay tệp gốc.
+1. Báo cáo chưa về: máy đã tìm doisoat@ và Gmail của tiệm, vẫn thiếu thì hỏi đối tác hoặc tải tay tệp gốc.
 2. Lệch tiền về: mở nguồn xem hai con số và lý do, hỏi đối tác phần chênh.
 
 **Lưu ý**
 - Chỉ đổi trạng thái đối soát, không tạo hay sửa chứng từ, không ghi sổ.
 - Số liệu đổi thì xác nhận tự gỡ, đủ bước lại thì máy xác nhận lại.
+
+## Đối soát đối tác: máy đọc thẳng Gmail của tiệm
+Từ khoá: Gmail, hộp thư gốc, thư Shinhan không về, báo cáo Shinhan thiếu, mật khẩu ứng dụng, chuyển tiếp bị từ chối, doisoat
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Cài đặt lõi, mục Hộp thư đối soát | Mật khẩu ứng dụng của Gmail |
+| Kế toán | Đối soát nhà cung cấp | Chỉ xem dòng Gmail của tiệm |
+
+Ngân hàng gửi báo cáo vào Gmail của tiệm. Bản chuyển tiếp sang doisoat@ có ngày bị từ chối nên thiếu báo cáo. Máy đọc thẳng Gmail mỗi 15 phút.
+
+**Nối một lần (Giám đốc)**
+1. Đăng nhập Gmail của tiệm, mở myaccount.google.com/apppasswords. Trang báo không dùng được thì bật Xác minh 2 bước trước.
+2. Đặt tên ERP, bấm Tạo, chép 16 chữ.
+3. Mở Cài đặt lõi, mục Hộp thư đối soát, dán vào ô Mật khẩu ứng dụng của Gmail, bấm Lưu.
+4. Mở Đối soát nhà cung cấp, bấm [[Thử kết nối hộp thư]].
+
+**Lưu ý**
+- Lượt đầu đọc lại 45 ngày, báo cáo còn thiếu tự vào.
+- Máy chỉ tìm thư của Người gửi tin cậy có tệp báo cáo, không đánh dấu đã đọc, không xoá, không lưu thư khác.
+- Thư có ở cả hai hộp chỉ nhận một lần.
+- Đổi mật khẩu Google thì mật khẩu ứng dụng mất hiệu lực, phải tạo lại.
 
 ## Đối soát beFood: tải tay Báo cáo kinh doanh
 Từ khoá: beFood, befood, Be Food, báo cáo kinh doanh, tải tay, mẫu chưa nhận, đối soát beFood, 1317, phải thu đối tác beFood

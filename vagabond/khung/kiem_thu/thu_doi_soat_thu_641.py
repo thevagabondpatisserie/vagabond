@@ -460,7 +460,8 @@ def _():
 	with patch.object(T, "_frappe", lambda: fr), patch.object(V, "_chan", lambda *a, **k: None), \
 			patch.object(V, "_cong_ty_xem", lambda: ["A"]), \
 			patch.object(T, "cau_hinh", lambda: dict(bat=1, dia_chi="", lich=[], nguoi_gui=[])), \
-			patch.object(T, "trang_thai", lambda: {"ngay_bat": "2026-11-01"}), patch.object(T, "la_giam_doc", lambda: False):
+			patch.object(T, "trang_thai", lambda: {"ngay_bat": "2026-11-01"}), patch.object(T, "_ch_gmail", lambda ch=None: None), \
+			patch.object(T, "la_giam_doc", lambda: False):
 		for l in ("chan", "tai_tay", "chua_ve"):
 			V.ds_thu(l)
 		V.hop_thu()

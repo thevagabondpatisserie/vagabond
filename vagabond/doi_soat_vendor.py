@@ -1323,6 +1323,13 @@ def _tien_ve(nguon):
 		g = khop.con_hop_le(nguon.mau, chon.get("gd"), x["tu"], x["den"], x["gd"], x["da_dung"], **x["luat"])
 		if g:
 			tt, ghi = khop.ket_qua_chon(can_ve, g)
+			if tt == "Lệch tiền về" and nguon.mau == "grabfood":
+				# v1413 (anh Việt 02/01/2027): kế toán chọn tay đúng giao dịch thì máy vẫn
+				# tự giải thích phần thiếu vì voucher làm lại, chỉ xét giao dịch đã chọn.
+				gt = _voucher_lam_lai(nguon, can_ve, dict(x, gd=[y for y in x["gd"] if y["name"] == g["name"]]),
+					str(nguon.ngay_tien_ve or ""))
+				if gt:
+					tt, ghi = gt[0], "Kế toán chọn giao dịch %s. %s" % (g["name"], gt[2])
 			nguon.db_set({"trang_thai_tien": tt, "giao_dich_ngan_hang": "\n".join(g.get("ten") or [g["name"]])})
 			_ghi_them(nguon.name, tien_ve=ghi, lech_tien=dict(gd=g["name"], nhan=g["tien"], bao=can_ve)
 				if tt == "Lệch tiền về" else None)
@@ -2519,7 +2526,7 @@ def doc_hop_thu_ngay():
 	ch = doi_soat_thu.cau_hinh()
 	if not ch["bat"]:
 		frappe.throw("Hộp thư đối soát đang tắt. Quản trị bật ở Cài đặt lõi, mục Hộp thư đối soát.")
-	return doi_soat_thu.doc_hop_thu(ch)
+	return doi_soat_thu.doc_tat_ca(ch)
 
 
 @frappe.whitelist()

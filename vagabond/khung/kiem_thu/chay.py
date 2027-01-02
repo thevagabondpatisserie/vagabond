@@ -1117,6 +1117,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_xuat_khong_chan_1391,
 	# v1401 soát đơn sót hoá đơn đi từ đơn và từ tiền.
 	thu_soat_tu_don_1391,
+	thu_doi_soat_gmail_1390,
 )
 
 
