@@ -175,7 +175,7 @@ def _viec_gap():
 	la("không nói hai lần", s.count("<b>43</b>"), 1)
 	s = goi(T.o_so({"mua": [_mon("A", 9)], "don": {"tong": 20, "gan": 12, "tra": 0}}))
 	dung("hết khách chờ số: đơn lên đầu, khách chờ ghi chưa đọc được", "<b>20</b><span>đơn giao hôm nay<br>12 chưa phân công" in dau(s) and "<b>?</b>" in s and "chưa đọc được" in s)
-	dung("đọc hỏng hết thì không bịa việc gấp", "Hôm nay chưa có gì gấp" not in dau(goi(T.o_so({}))) and "Chưa đọc được số" in dau(goi(T.o_so({}))))
+	dung("đọc hỏng hết thì không bịa việc gấp", "Hôm nay chưa có gì gấp" not in dau(goi(T.o_so({}))) and "Chưa đủ số để báo" in dau(goi(T.o_so({}))))
 	dung("mọi thứ ổn", "Hôm nay chưa có gì gấp" in goi(T.o_so({"mua": [_mon("A", 9)], "don": {"tong": 2, "gan": 0, "tra": 0}, "khach": 0})))
 	dung("tắt thì nói đang nghỉ, không khay bánh", "Đang nghỉ" in goi([], che=T.TAT) and 'class="khay"' not in goi([], che=T.TAT))
 	for n, lop in ((3, None), (4, "mb dai"), (5, "mb to")):

@@ -1886,7 +1886,7 @@ function hslDau(d) {
   return '<div class="dau"><img class="hinh" src="/assets/vagabond/images/nhan_vien/eclair.webp?v=' + APPVER + '" alt="">' +
     '<div class="ten">' + h(HSL_TEN) + '</div><div class="vai">' + h('Trưởng phòng Sales' + (d.luc ? ' · ' + d.luc : '')) + '</div>' +
     (d.che_do === 'tat' ? '<div class="gap"><span>Đang nghỉ. Bật lại ở Cách giao việc bên dưới.</span></div>' :
-      g ? '<div class="gap" ' + hslNut(g.x.mo) + '><b>' + h(hslSo(g.x.so)) + '</b><span>' + h(g.chu) + '<br>' + h(g.phu) + '</span></div>' : '<div class="gap"><span>' + ((d.o || []).some(function (x) { return x.so === '?'; }) ? 'Chưa đọc được số, kéo xuống để tải lại.' : 'Hôm nay chưa có gì gấp.') + '</span></div>') +
+      g ? '<div class="gap" ' + hslNut(g.x.mo) + '><b>' + h(hslSo(g.x.so)) + '</b><span>' + h(g.chu) + '<br>' + h(g.phu) + '</span></div>' : '<div class="gap"><span>' + ((d.o || []).some(function (x) { return x.so === '?'; }) ? 'Chưa đủ số để báo, xem dòng có dấu hỏi.' : 'Hôm nay chưa có gì gấp.') + '</span></div>') +
     '<div class="cac">' + b.con.map(function (v) { return '<div class="dong" ' + hslNut(v.x.mo) + '><b>' + h(hslSo(v.x.so)) + '</b><span>' + h(v.chu) + (v.x.mau === 'g' ? '' : '<i>, ' + h(v.phu) + '</i>') + '</span><span aria-hidden="true" style="flex:none">›</span></div>'; }).join('') + '</div></div>';
 }
 /* Tên gọn cho khay ảnh: bỏ chữ Bánh ở đầu và phần quy cách sau dấu phẩy. Tên đủ vẫn đọc được ở màn mở ra. */
