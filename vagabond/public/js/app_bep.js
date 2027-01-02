@@ -62085,6 +62085,8 @@ function cfdDungGoi(don, quay, phaiThu, qr, tab, luc, giamVi) {
     luc: Number(luc) || 0,
     man: mon.length ? 'don' : 'chao',
     quay: String(quay.ten || quay.ma || ''),
+    /* Mã điểm bán: trang khách đối chiếu để không giữ món, giá của quầy khác. */
+    ma_quay: String(quay.ma || ''),
     mon: mon,
     tong: tong,
     giam: Math.max(0, tong - tra),
@@ -62127,6 +62129,8 @@ function cfdGoiCamOn(quay, thu, tab, luc, diem) {
     luc: Number(luc) || 0,
     man: 'cam_on',
     quay: String(quay.ten || quay.ma || ''),
+    /* Mã điểm bán: trang khách đối chiếu để không giữ món, giá của quầy khác. */
+    ma_quay: String(quay.ma || ''),
     mon: [],
     tong: Number(thu) || 0,
     giam: 0,
@@ -62235,15 +62239,15 @@ function cfdXoaBill() {
    rồi phát sang. Hỏng thì im: màn khách vẫn chạy danh sách nó đã nhớ. */
 function cfdQuangCao(diem) {
   /* Đổi điểm bán thì hỏi lại ngay: mỗi quầy còn một kiểu món. */
-  if (diem && diem !== cfdQcDiem) { cfdQcDiem = diem; cfdQcLuc = 0; }
+  if (diem && diem !== cfdQcDiem) { cfdQcDiem = diem; cfdQcLuc = 0; cfdQcGoi = null; }
   if (!cfdCo() || Date.now() - cfdQcLuc < CFD_QC_NHIP) return;
   var hoi = cfdQcDiem;
   cfdQcLuc = Date.now();
   api('vagabond.man_khach.quang_cao', { diem: hoi }).then(function (r) {
     if (hoi !== cfdQcDiem || !r || !Array.isArray(r.ds)) return;
-    cfdQcGoi = { gt: CFD_GT, loai: 'quang_cao', tab: cfdMaTab(), luc: Date.now(), ds: r.ds };
+    cfdQcGoi = { gt: CFD_GT, loai: 'quang_cao', tab: cfdMaTab(), ma_quay: hoi, luc: Date.now(), ds: r.ds };
     cfdPhat(cfdQcGoi);
-  }).catch(function () { cfdQcLuc = Date.now() - CFD_QC_NHIP + 60000; });
+  }).catch(function () { if (hoi === cfdQcDiem) cfdQcLuc = Date.now() - CFD_QC_NHIP + 60000; });
 }
 
 /* ------------------------------------------------ tự mở lại mỗi sáng

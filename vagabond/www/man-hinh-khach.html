@@ -394,7 +394,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
   var QC_NHO = 'vgbManKhachQc';
   var QC_GIU = 8000;               /* mỗi trang tám giây */
   var QC_HAN = 3 * 86400000;       /* quá ba ngày không ai phát lại thì coi là cũ, giá có thể đã đổi */
-  var qcDs = [], qcVi = -1, qcLuc = 0, qcHong = {}, qcChu = '', qcDangHien = null;
+  var qcDs = [], qcVi = -1, qcLuc = 0, qcHong = {}, qcChu = '', qcDangHien = null, qcDiem = '';
 
   function homNay() {
     var d = new Date();
@@ -406,15 +406,39 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     var nay = homNay();
     return qcDs.filter(function (x) { return x && anhOn(x.anh) && !qcHong[x.anh] && !(x.den && x.den < nay); });
   }
-  function qcCo() { return !!qc && qcLoc().length > 0; }
+  /* qcTrong: vừa gỡ trang của quầy cũ, hình thay chưa tải xong. Lúc đó hiện lời chào, không để khung trống. */
+  var qcTrong = false, qcLuot = 0;
+  function qcCo() { return !!qc && !qcTrong && qcLoc().length > 0; }
+  function qcTheoQuay(x) { return !!x && (x.loai === 'moi' || x.loai === 'banh'); }
 
-  function qcNhan(ds, luc) {
+  function qcNhan(ds, luc, diem) {
     if (!Array.isArray(ds)) return;
+    diem = String(diem || '');
+    /* Đổi quầy: trang đang hiện mang món, giá quầy cũ thì gỡ khỏi màn NGAY, và bỏ hình đang tải dở
+       của danh sách cũ để danh sách mới được tải liền. */
+    if (diem !== qcDiem) {
+      if (qcTheoQuay(qcDangHien)) { Array.prototype.slice.call(qc.children || []).forEach(function (o) { qc.removeChild(o); }); qcDangHien = null; qcTrong = true; }
+      qcLuot++; qcDangTai = false; qcChu = '';
+    }
+    qcDiem = diem;
     var chu = JSON.stringify(ds);
     qcLuc = Number(luc) || 0;
     if (chu !== qcChu) { qcChu = chu; qcDs = ds.slice(0, 20); qcHong = {}; qcVi = -1; qcTiep(); }
-    try { localStorage.setItem(QC_NHO, JSON.stringify({ luc: qcLuc, ds: qcDs })); } catch (e) { }
+    try { localStorage.setItem(QC_NHO, JSON.stringify({ luc: qcLuc, diem: qcDiem, ds: qcDs })); } catch (e) { }
     qcDoiChe();
+  }
+  /* Đổi sang quầy khác mà danh sách của quầy đó chưa tới (mạng chậm, hỏng): gỡ ngay
+     món theo tồn và giá của quầy cũ. Bánh mùa, ưu đãi, hình chung thì vẫn chạy. */
+  function qcBoMonQuay(diem) {
+    qcNhan(qcDs.filter(function (x) { return x && !qcTheoQuay(x); }), qcLuc, diem);
+  }
+  /* Chọn danh sách cho tab vừa phát trạng thái. Chỉ dùng lại danh sách đúng điểm. */
+  function qcTheoNguon(m, doiTab) {
+    var g = qcTheoTab[tabNghe], diem = String(m.ma_quay || '');
+    diemNghe = diem || (doiTab ? '' : diemNghe);
+    if (!doiTab && (!diem || diem === qcDiem)) return;
+    if (g && (!diem || g.ma_quay === diem)) qcNhan(g.ds, g.luc, g.ma_quay);
+    else if (!diem || diem !== qcDiem) qcBoMonQuay(diem);
   }
   /* Có hay hết quảng cáo thì bố cục đổi theo ngay, không đợi bill kế. */
   function qcDoiChe() {
@@ -445,6 +469,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     to.innerHTML = qcHtml(x);
     var cu = Array.prototype.slice.call(qc.children || []);
     qc.appendChild(to);
+    if (qcTrong) { qcTrong = false; qcDoiChe(); }
     setTimeout(function () { to.className += ' hien'; }, 30);
     setTimeout(function () { cu.forEach(function (o) { if (o.parentNode === qc) qc.removeChild(o); }); }, 1000);
   }
@@ -458,10 +483,10 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     /* So đúng trang đang hiện, không so vị trí: trang đang hiện có thể vừa hết hạn. */
     if (ds.length === 1 && ds[0] === qcDangHien && qc.children.length) return;
     qcVi = (qcVi + 1) % ds.length;
-    var x = ds[qcVi], anh = new Image(), xong = false;
+    var x = ds[qcVi], anh = new Image(), xong = false, luot = qcLuot;
     qcDangTai = true;
     function het(tot) {
-      if (xong) return;
+      if (xong || luot !== qcLuot) return;
       xong = true; qcDangTai = false;
       if (tot && qcLoc().indexOf(x) >= 0) { qcBay(x); return; }
       if (!tot) { qcHong[x.anh] = 1; qcVi--; qcDoiChe(); }
@@ -493,19 +518,19 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     try { Promise.resolve(document.documentElement.requestFullscreen()).then(function () { noiCha('da_to'); }, function () { }); } catch (e1) { }
   });
 
-  var qcTheoTab = {};
+  var qcTheoTab = {}, diemNghe = '';
   function nhan(m) {
     if (!m || m.gt !== GT) return;
     /* Món quảng cáo theo tồn và giá của từng quầy, nên chỉ chạy danh sách của tab đang
        bám. Danh sách tab khác cất lại, lúc chuyển sang bám tab đó thì dùng. */
     if (m.loai === 'quang_cao') {
       if (m.tab) qcTheoTab[m.tab] = m;
-      if (!m.tab || !tabNghe || m.tab === tabNghe) qcNhan(m.ds, m.luc);
+      if ((!m.tab || !tabNghe || m.tab === tabNghe) && (!diemNghe || !m.ma_quay || m.ma_quay === diemNghe)) qcNhan(m.ds, m.luc, m.ma_quay);
       return;
     }
     /* Tab đang bám vừa tải lại hoặc đóng: nhường ngay cho tab kế tiếp. */
     if (m.loai === 'roi') {
-      if (m.tab && m.tab === tabNghe) { nhanLuc = 0; tabNghe = ''; goi = null; ve(); }
+      if (m.tab && m.tab === tabNghe) { nhanLuc = 0; tabNghe = ''; diemNghe = ''; goi = null; ve(); }
       return;
     }
     if (m.loai !== 'trang_thai') return;
@@ -515,7 +540,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     if (tabNghe && m.tab !== tabNghe && im < HET_HAN) return;
     var doiTab = tabNghe !== (m.tab || '');
     tabNghe = m.tab || '';
-    if (doiTab && qcTheoTab[tabNghe]) qcNhan(qcTheoTab[tabNghe].ds, qcTheoTab[tabNghe].luc);
+    qcTheoNguon(m, doiTab);
     nhanLuc = Date.now();
     goi = m;
     ve();
@@ -544,7 +569,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
 
   try {
     var nho = JSON.parse(localStorage.getItem(QC_NHO) || 'null');
-    if (nho) qcNhan(nho.ds, nho.luc);
+    if (nho) qcNhan(nho.ds, nho.luc, nho.diem);
   } catch (e) { }
   veChao();
 
@@ -595,7 +620,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
   setInterval(function () {
     if (!nhanLuc) return;
     if (Date.now() - nhanLuc < HET_HAN) return;
-    nhanLuc = 0; tabNghe = ''; goi = null;
+    nhanLuc = 0; tabNghe = ''; diemNghe = ''; goi = null;
     ve();
   }, 1000);
 
