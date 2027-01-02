@@ -192,6 +192,11 @@ def cac_hop(doc):
 	return M.ma_la_hop(_khai(doc)[0])
 
 
+def hop_nay(ngay):
+	"""Mã hộp quà của mọi mùa đang chạy. Hộp thêm tay vào bảng Kiểm bánh ngày cũng không phải đếm (Codex #1515)."""
+	return {ma for doc in mua_nay(ngay) for ma in cac_hop(doc)}
+
+
 def ma_dem(doc):
 	"""Món nào của mùa phải đếm: món đã có hàng vào, và món chưa ai ghi số làm mà vẫn có người mua (v1270: Panettone, khúc cây
 	làm cho Noel còn bán sang mùa Tết). Món chỉ có trong danh mục, chưa làm, chưa bán thì không bắt đếm.
