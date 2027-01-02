@@ -47,11 +47,11 @@ function mo(x) {
   function ve(x) { var el = mo(x); ctx.htkVeSoan(el, 'HT-1', o); return el; }
   function co(el, q) { return !!el.querySelector(q); }
   var el = ve();
-  kq.cho = { goi: el.querySelector('[data-goi1]').getAttribute('href'), nut: [co(el, '[data-dagoi]'), co(el, '[data-goilai]'), co(el, '[data-ldon]')], o_soan: co(el, 'textarea') };
+  kq.cho = { goi: el.querySelector('[data-goi1]').getAttribute('href'), zalo: el.querySelector('[data-nhanzl]').getAttribute('href'), nut: [co(el, '[data-dagoi]'), co(el, '[data-goilai]'), co(el, '[data-ldon]')], o_soan: co(el, 'textarea') };
   el = ve({ cho_tra_loi: 0 });
   kq.da = [co(el, '[data-goi1]'), co(el, '[data-dagoi]'), co(el, '[data-goilai]')];
   el = ve({ sdt: '' });
-  kq.khong_so = [co(el, '[data-goi1]'), co(el, '[data-dagoi]')];
+  kq.khong_so = [co(el, '[data-goi1]'), co(el, '[data-nhanzl]'), co(el, '[data-dagoi]')];
   el = ve(); traApi = { ok: 1 };
   await el.querySelector('[data-dagoi]').onclick();
   kq.da_goi = goiApi[goiApi.length - 1]; kq.sau = [dem.gui, dem.nap];

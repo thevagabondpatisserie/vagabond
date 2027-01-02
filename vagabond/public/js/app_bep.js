@@ -123160,7 +123160,7 @@ function htkCss() {
     '.hk-cn .cn b{display:block;font-size:14px;color:var(--ui-ink,#121619)}.hk-cn .cn span{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hk-cn .k{padding:12px 14px;font-size:13px;line-height:1.45;color:var(--ui-text-2,#5a6070)}',
     '.hk-soan .viec .chip{min-height:44px;padding:0 4px;font-size:13px;font-weight:600;justify-content:center;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}',
     '.hk-soan .o{position:relative;display:flex;gap:8px;align-items:flex-end}',
-    '.hk-lgf{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#0B7C93;color:#fff;flex:none}.hk-goif{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hk-goif .btn{flex:1 1 140px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;margin:0;text-decoration:none;white-space:nowrap}.hk-goif a.btn{flex-basis:100%}.hk-goif .xong{flex:1}',
+    '.hk-lgf{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#0B7C93;color:#fff;flex:none}.hk-goif{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.hk-goif .btn{min-height:48px;height:48px;padding:0 8px;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;margin:0;text-decoration:none;white-space:nowrap}.hk-goif [data-ldon]:last-child:nth-child(odd){grid-column:1/-1}',
     '.hk-soan textarea{flex:1;min-height:48px;max-height:160px;border:1px solid var(--ui-line,#d0d5dd);border-radius:22px;background:#fff;padding:12px 16px;font-size:15px;line-height:1.4;resize:none;font-family:inherit}',
     '.hk-soan .gui{width:48px;height:48px;border-radius:50%;border:0;background:var(--ui-ink,#121619);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font-size:20px}',
     '.hk-soan .gui[disabled]{opacity:.4;cursor:not-allowed}',
@@ -124440,12 +124440,12 @@ async function htkNapLai(el, ht, o) {
 
 function htkCaoTa(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight + 2) + 'px'; }
 
-/* v1406 (anh Việt chọn 02/01/2027): khách điền form quảng cáo mà chưa nhắn tin. Meta chỉ cho số điện thoại nên chỗ ô soạn là nút gọi. THUẦN. */
+/* v1406 (anh Việt chọn 02/01/2027): khách điền form quảng cáo mà chưa nhắn tin. Facebook không cho nhắn trước, chỉ cho số điện thoại, nên chỗ ô soạn là nút gọi và nút mở Zalo theo số. THUẦN. */
 function htkGoiFormHtml(x, rong) {
   var so = String(x.sdt || '').replace(/[^\d+]/g, ''), cho = +x.cho_tra_loi || +x.hua_nhan_lai;
-  return '<div class="nhac">' + (!so ? 'Form này chưa có số điện thoại Việt Nam. Xem các ô khách đã điền ở trên.' : cho ? 'Khách điền form quảng cáo, chưa nhắn tin. Gọi điện để tư vấn.' : 'Khách điền form quảng cáo, đã được gọi.') + '</div><div class="hk-goif">' +
-    (so ? '<a class="btn" href="tel:' + h(so) + '" data-goi1>' + htkIc('phone', 18) + 'Gọi ' + h(so) + '</a>' : '') +
-    (cho ? '<button class="btn gh" data-dagoi>Đã gọi khách</button><button class="btn gh" data-goilai>Nhắc gọi lại</button>' : '<span class="xong">' + htkTt('xa', 'Đã gọi') + '</span>') +
+  return '<div class="nhac">' + (!so ? 'Form này chưa có số điện thoại Việt Nam. Xem các ô khách đã điền ở trên.' : cho ? 'Khách điền form quảng cáo, chưa nhắn tin. Gọi hoặc nhắn Zalo để tư vấn.' : 'Khách điền form quảng cáo, đã được liên hệ.') + '</div><div class="hk-goif">' +
+    (so ? '<a class="btn" href="tel:' + h(so) + '" data-goi1 title="Gọi ' + h(so) + '">' + htkIc('phone', 18) + 'Gọi điện</a><a class="btn" href="https://zalo.me/' + h(so) + '" target="_blank" rel="noopener" data-nhanzl>' + htkIc('message-circle', 18) + 'Nhắn Zalo</a>' : '') +
+    (cho ? '<button class="btn gh" data-dagoi>Đã liên hệ</button><button class="btn gh" data-goilai>Nhắc lại sau</button>' : '<span class="xong">' + htkTt('xa', 'Đã liên hệ') + '</span>') +
     (rong ? '' : '<button class="btn gh" data-ldon>Lên đơn</button>') + '</div>';
 }
 function htkVeGoiForm(el, ht, o, soan) {
@@ -124460,10 +124460,10 @@ function htkVeGoiForm(el, ht, o, soan) {
     try { await api(ham, goi); toast(xong); if (o.sauGui) o.sauGui(); await htkNapLai(el, ht, o); }
     catch (e) { toast(htkLoi(e), 5000); nut.disabled = false; }
   }
-  if (da) da.onclick = function () { return lam(da, 'vagabond.form_quang_cao.da_goi', { ht: ht }, 'Đã ghi là đã gọi khách.'); };
+  if (da) da.onclick = function () { return lam(da, 'vagabond.form_quang_cao.da_goi', { ht: ht }, 'Đã ghi là đã liên hệ khách.'); };
   if (lai) lai.onclick = async function () {
     var gio = await htkChonGioHen();
-    if (gio !== null) return lam(lai, HTK_M + 'hua_nhan_lai', { ht: ht, bat: 1, hen_luc: gio }, 'Đã đặt giờ nhắc gọi lại.');
+    if (gio !== null) return lam(lai, HTK_M + 'hua_nhan_lai', { ht: ht, bat: 1, hen_luc: gio }, 'Đã đặt giờ nhắc.');
   };
   if (don) don.onclick = function () { return o.khach(1); };
 }
@@ -127345,7 +127345,7 @@ function htkZaloKy(z) {
 }
 function htkKnTt(kn, k) {
   if (!kn.bat) return 'Madeleine đang tắt';
-  if (k.ma === 'form_qc') return k.nhan ? 'Máy lấy khách mới 5 phút một lần, Sales gọi điện' : 'Đang tắt';
+  if (k.ma === 'form_qc') return k.nhan ? 'Máy lấy khách mới 5 phút một lần, Sales gọi hoặc nhắn Zalo' : 'Đang tắt';
   if (k.nhan && k.gui) return 'Nhận tin và trả lời trong app';
   if (k.nhan) return 'Chỉ nhận tin, trả lời trên Pancake';
   return 'Đang tắt';

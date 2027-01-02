@@ -40,7 +40,7 @@ def _cua(so, kenh=F.KENH):
 		"hua_nhan_lai", "goi_y_cho", "han_nhan"])
 
 
-@ca("1406 khách điền form: một dòng ở Chưa trả lời, bấm Đã gọi thì rời; đọc lại không ghi hai lần; đúng một hồ sơ trùng số thì nối")
+@ca("1406 khách điền form: một dòng ở Chưa trả lời, bấm Đã liên hệ thì rời; đọc lại không ghi hai lần; đúng một hồ sơ trùng số thì nối")
 def _moi():
 	so, so2 = _so(), _so()
 	k = _khach(so2)
@@ -68,9 +68,9 @@ def _moi():
 		la("nối hồ sơ trùng số", _cua(so2)[0].khach, k)
 		try:
 			F.da_goi(_ht("facebook", _so(), 5))
-			dung("Đã gọi ở kênh khác phải bị chặn", False)
+			dung("Đã liên hệ ở kênh khác phải bị chặn", False)
 		except frappe.ValidationError:
-			dung("Đã gọi ở kênh khác bị chặn", True)
+			dung("Đã liên hệ ở kênh khác bị chặn", True)
 
 
 @ca("1406 khách đã có chat: điền xong nhắn luôn thì không thành dòng thứ hai, không dựng lại Chưa trả lời; chat còn giờ nhắn thì nối vào và báo; hết giờ thì thành dòng gọi")

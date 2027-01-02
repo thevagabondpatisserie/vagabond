@@ -13,7 +13,7 @@ function du(cho, sdt) {
   m.ht = Object.assign({}, m.ht, ds.ds[0], { nguon_qc: '' });
   m.tin = [{ name: 'F1', chieu: 'Vào', loai: 'Chữ', nguon: 'Khách', trang_thai: 'Đã nhận', luc: '2026-11-20 09:28:00',
     noi_dung: 'Khách điền form quảng cáo "Hộp Tết minh hoạ":\nHọ tên: Khách Minh Hoạ\nSố điện thoại: ' + (sdt || '') + '\nBạn cần bao nhiêu hộp? 20 tới 50 hộp' }];
-  m.ghi_chu = cho ? [] : [{ name: 'N1', noi_dung: 'Đã gọi khách.', luc: '2026-11-20 09:29:00', nguoi: '', ten_nguoi: 'Sales ca sáng' }];
+  m.ghi_chu = cho ? [] : [{ name: 'N1', noi_dung: 'Đã liên hệ khách.', luc: '2026-11-20 09:29:00', nguoi: '', ten_nguoi: 'Sales ca sáng' }];
   Object.assign(m, { con_cu: 0, du_thao: [], gui_bat: 0, cua_so: { mo: 1, con_giay: 2500000, mien_phi: 1, chu: 'Còn 29 ngày' } });
   return d;
 }
@@ -35,7 +35,7 @@ function kiem(mong) {
     return t.evaluate(function (mong) {
       var loi = [], s = document.querySelector('.hk-soan');
       function co(q, n) { var c = s.querySelectorAll(q).length; if (c !== n) loi.push(q + ': mong ' + n + ', thấy ' + c); }
-      co('textarea', 0); co('[data-goi1]', mong.goi); co('[data-dagoi]', mong.nut); co('[data-goilai]', mong.nut);
+      co('textarea', 0); co('[data-goi1]', mong.goi); co('[data-nhanzl]', mong.goi); co('[data-dagoi]', mong.nut); co('[data-goilai]', mong.nut);
       var a = s.querySelector('[data-goi1]');
       if (a && a.getAttribute('href') !== 'tel:0900000123') loi.push('link gọi sai: ' + a.getAttribute('href'));
       s.querySelectorAll('.btn').forEach(function (b) { var r = b.getBoundingClientRect(); if (r.height < 44) loi.push('nút thấp: ' + b.textContent); if (b.scrollWidth > b.clientWidth + 1) loi.push('chữ tràn: ' + b.textContent); });

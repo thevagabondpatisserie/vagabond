@@ -1168,3 +1168,4 @@
 
 - Anh Việt chọn "Vào thẳng Madeleine": nằm chung Chưa trả lời, nhãn Form quảng cáo, có số để Sales bấm gọi. Khách đã có chat thì nối vào chat cũ.
 - Cách hiểu của người làm, sửa được: chat cũ hết giờ nhắn thì thành dòng gọi điện; khách điền xong nhắn luôn thì không dựng dòng thứ hai; trợ lý không đọc, máy không tự gửi gì cho khách form.
+- 02/01/2027 14:31, anh Việt hỏi "không được lên nhắn tin hả em, chỉ có gọi điện hả?". Facebook không cho nhắn trước người chỉ điền form, nên thêm nút Nhắn Zalo mở khung chat Zalo theo số khách.

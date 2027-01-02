@@ -105,14 +105,14 @@ def _loi():
 	dung("nêu quyền", "leads_retrieval" in tt[0][1] and tt[0][0] is False)
 
 
-@ca("v1406 khung chat form quảng cáo chạy thật: nút Gọi đúng số, Đã gọi và Nhắc gọi lại gọi đúng cửa, lỗi thì mở lại nút; công tắc chỉ có Nhận")
+@ca("v1406 khung chat form quảng cáo chạy thật: nút Gọi, Nhắn Zalo đúng số, Đã liên hệ và Nhắc lại sau gọi đúng cửa, lỗi thì mở lại nút; công tắc chỉ có Nhận")
 def _man():
 	import os
 	import subprocess
 
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "form_quang_cao_1406.js")], capture_output=True, timeout=60)
 	la("kết quả", json.loads(r.stdout.decode("utf-8") or "{}"), {
-		"cho": {"goi": "tel:0900000123", "nut": [True, True, True], "o_soan": False}, "da": [True, False, False], "khong_so": [False, True],
+		"cho": {"goi": "tel:0900000123", "zalo": "https://zalo.me/0900000123", "nut": [True, True, True], "o_soan": False}, "da": [True, False, False], "khong_so": [False, False, True],
 		"da_goi": ["vagabond.form_quang_cao.da_goi", {"ht": "HT-1"}], "sau": [1, 1], "loi": [False, 1],
 		"lai": ["vagabond.hop_thu_khach.hua_nhan_lai", {"ht": "HT-1", "bat": 1, "hen_luc": "2027-01-03 09:00:00"}], "len_don": 1,
 		"cong_tac": ["fqc_nhan"], "goi_luu": {"bat": 1, "fqc_nhan": 1}, "tt": [True, True]})

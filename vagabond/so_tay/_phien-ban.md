@@ -13,8 +13,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1406
 - Madeleine: khách điền form quảng cáo
-Mới: Madeleine: khách điền form trong quảng cáo Facebook mà chưa nhắn tin tự vào Chưa trả lời, có sẵn số để Sales bấm gọi. | Madeleine: khách điền form quảng cáo
-Việc Sales / Quầy: Thấy khách có nhãn Form quảng cáo thì bấm Gọi, gọi xong bấm Đã gọi khách. Khách chưa nghe máy thì bấm Nhắc gọi lại. | Madeleine: khách điền form quảng cáo
+Mới: Madeleine: khách điền form trong quảng cáo Facebook mà chưa nhắn tin tự vào Chưa trả lời, có sẵn số để Sales gọi hoặc nhắn Zalo. | Madeleine: khách điền form quảng cáo
+Việc Sales / Quầy: Thấy khách có nhãn Form quảng cáo thì bấm Gọi điện hoặc Nhắn Zalo, xong bấm Đã liên hệ. Khách chưa nghe máy thì bấm Nhắc lại sau. | Madeleine: khách điền form quảng cáo
 
 ## v1395
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

@@ -254,7 +254,7 @@ def chay(H, loi_gian, giau_khoa):
 
 @frappe.whitelist(methods=["POST"])
 def da_goi(ht=None):
-	"""Nút Đã gọi khách: dòng Form quảng cáo rời Chưa trả lời, ghi ai gọi lúc nào. Bấm hai lần không ghi hai dòng."""
+	"""Nút Đã liên hệ: dòng Form quảng cáo rời Chưa trả lời, ghi ai liên hệ lúc nào. Bấm hai lần không ghi hai dòng."""
 	H = _hk()
 	H._kiem(ht)
 	h = frappe.db.get_value(H.DT_HT, ht, ["name", "kenh", "cho_tra_loi", "hua_nhan_lai", "sales", "giai_doan"], as_dict=True, for_update=True) if ht else None
@@ -268,7 +268,7 @@ def da_goi(ht=None):
 	if h.giai_doan == "Mới hỏi":
 		cap["giai_doan"] = "Tư vấn"
 	frappe.db.set_value(H.DT_HT, ht, cap)
-	frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": ht, "chieu": "Nội bộ", "loai": "Chữ", "noi_dung": "Đã gọi khách.", "luc": now_datetime(),
+	frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": ht, "chieu": "Nội bộ", "loai": "Chữ", "noi_dung": "Đã liên hệ khách.", "luc": now_datetime(),
 		"ma_tin": "noi:goi:" + frappe.generate_hash(length=16), "nguon": "Sales", "nguoi": frappe.session.user, "trang_thai": "Đã nhận"}).insert(ignore_permissions=True)
 	frappe.db.commit()
 	H.bao_man(ht)

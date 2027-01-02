@@ -788,7 +788,7 @@ def kiem_truoc_gui(h, chu, c, bay_gio):
 		return ("Tin có dãy số %s giống số tài khoản ngân hàng nên hệ thống không gửi. Gửi mã QR hoặc link "
 			"thanh toán của đơn thay cho số tài khoản." % so)
 	if h.kenh == t.FQ.KENH:
-		return "Khách điền form quảng cáo chưa nhắn tin nên không trả lời ở đây được. Gọi điện cho khách."
+		return "Khách điền form quảng cáo chưa nhắn tin nên không trả lời ở đây được. Gọi điện hoặc nhắn Zalo cho khách."
 	if not gui_bat(c, h.kenh):
 		return ("Kênh %s chưa bật trả lời từ hệ thống (đang chạy song song với Pancake). Trả lời trên Pancake, "
 			"hoặc nhờ quản trị hệ thống bật ở Cài đặt Madeleine." % t.TEN_KENH[h.kenh])
