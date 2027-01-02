@@ -168,11 +168,24 @@ def _ngat():
 def _trong(c, k, tt):
 	"""Sau bàn giao: 30 phút một lần đọc đơn vừa đổi bên Pancake, đủ 14 ngày thì thôi."""
 	luc, toi = now_datetime(), get_datetime(tt.get("doc_toi") or tt.get("ngat") or now_datetime())
-	if luc - toi < datetime.timedelta(minutes=PHUT_TRONG):
+	if luc - max(toi, get_datetime(tt.get("doc_thu") or toi)) < datetime.timedelta(minutes=PHUT_TRONG):
 		return
-	kq = _chep(_keo(c, k, "updated_at", toi - datetime.timedelta(minutes=LUI_PHUT), luc))
-	het = luc >= get_datetime(tt.get("ngat") or luc) + datetime.timedelta(days=NGAY_TRONG)
-	_ghi_tt(doc_toi=str(luc)[:19], **({"don_xong": 1} if het else {}))
+	het = {"don_xong": 1} if luc >= get_datetime(tt.get("ngat") or luc) + datetime.timedelta(days=NGAY_TRONG) else {}
+	try:
+		ds = _keo(c, k, "updated_at", toi - datetime.timedelta(minutes=LUI_PHUT), luc)
+	except Exception as e:
+		# Gói Pancake POS đã ngưng thì lần nào cũng hỏng: nửa giờ thử lại một lần, mỗi ngày ghi sổ lỗi một dòng, hết 14 ngày
+		# thì thôi. Mốc doc_toi đứng yên nên Pancake chỉ trục trặc tạm thì lượt sau vẫn đọc đủ.
+		from vagabond.lib import giau_khoa
+
+		if str(tt.get("doc_thu") or "")[:10] != str(luc)[:10]:
+			frappe.log_error(title="Chuyển Pancake về ERP: chưa đọc được đơn bên Pancake", message=giau_khoa(str(e)))
+		_ghi_tt(doc_thu=str(luc)[:19], **het)
+		frappe.db.commit()
+		return
+	# Khách nhắn là Pancake tự mở một đơn nháp rỗng: không có gì để chép, không rung chuông Sales. Ai điền món vào thì lượt sau chép.
+	kq = _chep([o for o in ds if not (isinstance(o, dict) and T.rong(o)) or cua_don.la_ma(T.ma(o))])
+	_ghi_tt(doc_toi=str(luc)[:19], doc_thu="", **het)
 	frappe.db.commit()
 	for o, v in kq:
 		_bao(o, v)
