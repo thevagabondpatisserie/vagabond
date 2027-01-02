@@ -1535,11 +1535,11 @@ Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, �
 **Màn có gì**
 | Phần | Đọc thế nào |
 |---|---|
-| Bốn ô số | Chấm đỏ là cần xử, dấu ? là chưa đọc được hoặc chưa đếm |
-| Bánh mùa | Xanh đậm đã bán, xanh nhạt còn bán kịp, đỏ có thể thừa, sọc xám số chưa chắc |
+| Số lớn cạnh hình Éclair | Việc gấp nhất lúc này. Số khác ở dòng dưới, dấu ? là chưa có số |
+| Bánh mùa | Vạch vàng đã bán, xanh còn, cam có thể thừa, xám số chưa chắc. Món hết gom một dòng |
 | Việc của Sales | Thẻ tự sang cột khi người nhận bấm, không kéo tay |
 
-Thanh tính theo tỉ lệ từng món. 21 giờ có một thông báo tóm tắt.
+21 giờ có một thông báo tóm tắt.
 
 **Ba chế độ**
 | Nút | Éclair làm gì |
@@ -1549,9 +1549,9 @@ Thanh tính theo tỉ lệ từng món. 21 giờ có một thông báo tóm tắ
 | [[Tắt]] | Không giao việc, không báo cáo tối |
 
 **Các bước**
-1. Bấm một ô số, một món hay một thẻ việc để mở đúng màn của nó.
+1. Bấm số, món hay thẻ việc để mở đúng màn.
 2. Xem cột Chờ giao: việc nào, cho ai, vì sao.
-3. Thấy chọn đúng nhiều ngày thì bấm [[Tự giao]].
+3. Thấy chọn đúng nhiều ngày thì mở Cách giao việc, bấm [[Tự giao]].
 
 **Lưu ý**
 - Bật Tự giao thì thẻ Việc của ca của Sales có thêm đếm bánh mùa, phân công đơn sắp tới giờ, nhắc khách trả tiền. Ba việc này chỉ nhắc, không giữ người ở lại, không tính điểm.

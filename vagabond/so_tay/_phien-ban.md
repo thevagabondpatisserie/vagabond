@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1412
+- Phòng Sales trên Hôm nay của giám đốc
+Sửa: Khối Éclair Tôm Tươi vẽ lại: việc gấp nhất nằm đầu bằng số lớn cạnh hình Éclair, bánh mùa xem bằng ảnh, món hết gom một dòng. | Phòng Sales trên Hôm nay của giám đốc
+
 ## v1411
 - Madeleine: khách điền form quảng cáo
 Mới: Madeleine: khách điền form trong quảng cáo Facebook mà chưa nhắn tin tự vào Chưa trả lời, có sẵn số để Sales gọi hoặc nhắn Zalo. | Madeleine: khách điền form quảng cáo
