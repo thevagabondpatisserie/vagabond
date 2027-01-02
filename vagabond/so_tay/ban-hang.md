@@ -5187,22 +5187,22 @@ Từ khoá: cách nói với khách, dạy trợ lý, sửa câu trợ lý, tả
 - PDF chụp ảnh, quét giấy thì chép chữ vào Word rồi tải.
 
 ## Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
-Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề tự gửi, Sales gửi nguyên văn, nên mở
+Từ khoá: thêm câu mẫu, duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề tự gửi, Sales gửi nguyên văn, nên mở
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý Sales, giám đốc | Cài đặt trợ lý, nút Câu mẫu trợ lý | [[Duyệt]] |
+| Quản lý Sales, giám đốc | Cài đặt trợ lý, nút Câu mẫu trợ lý | [[Thêm câu mẫu]], [[Duyệt]] |
 
 **Các bước**
 1. Cài đặt trợ lý, bấm [[Câu mẫu trợ lý]].
-2. Chọn chip Chờ duyệt, chủ đề, khoảng ngày; gõ ô tìm. Mỗi câu bấm [[Duyệt]], [[Sửa]] hoặc [[Bỏ]]. Một người duyệt là đủ.
-3. Lần đầu bấm [[Rút câu mẫu từ hội thoại cũ]]: máy lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (cả khách hỏi rồi im, khiếu nại).
-4. Bảng trên cùng: 14 ngày Sales gửi nguyên văn, sửa, bỏ câu trợ lý theo chủ đề. Chủ đề có nhãn Nên mở thì bật công tắc để trợ lý tự gửi ở Duyệt tin quan trọng.
-
-5. Sales chèn câu từ bong bóng Gợi ý cho Sales, sửa rồi gửi: mỗi đêm máy đưa câu đã sửa vào chip Chờ duyệt (nguồn Sales sửa).
+2. Bấm [[Thêm câu mẫu]], dán mỗi dòng một câu. Chỗ đổi theo khách ghi trong ngoặc vuông: [tên], [ngày], [giá]. Quản lý Sales, giám đốc lưu là trợ lý dùng ngay; Sales gửi thì chờ duyệt. 42 câu giám đốc duyệt đã có sẵn ở chip Đã duyệt.
+3. Chọn chip Chờ duyệt, chủ đề, khoảng ngày; gõ ô tìm. Mỗi câu bấm [[Duyệt]], [[Sửa]] hoặc [[Bỏ]]. Một người duyệt là đủ.
+4. Lần đầu bấm [[Rút câu mẫu từ hội thoại cũ]]: máy lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (cả khách hỏi rồi im, khiếu nại).
+5. Bảng dưới danh sách: 14 ngày Sales gửi nguyên văn, sửa, bỏ câu trợ lý theo chủ đề. Chủ đề có nhãn Nên mở thì bật công tắc để trợ lý tự gửi ở Duyệt tin quan trọng.
+6. Sales chèn câu từ bong bóng Gợi ý cho Sales, sửa rồi gửi: mỗi đêm máy đưa câu đã sửa vào chip Chờ duyệt (nguồn Sales sửa).
 
 **Lưu ý**
-- Chỉ câu đã duyệt mới vào tư liệu trợ lý.
+- Chỉ câu đã duyệt mới vào tư liệu trợ lý. Câu còn ngoặc vuông chưa điền thì luôn chờ Sales, không tự gửi.
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
 
 ## Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember

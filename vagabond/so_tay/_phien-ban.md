@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1422
+- Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
+Mới: Thêm câu mẫu cho trợ lý ngay trên app, mỗi dòng một câu, lưu là dùng. Đã nạp sẵn 42 câu giám đốc duyệt. | Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
+Việc Sales / Quầy: Có câu nói với khách hay thì bấm Thêm câu mẫu, quản lý Sales duyệt rồi trợ lý dùng. | Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
+
 ## v1416
 - Madeleine: biết khách nào mới chỉ có máy trả lời
 - Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món

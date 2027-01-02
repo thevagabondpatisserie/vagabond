@@ -259,6 +259,49 @@ def khoi_cau_mau(ds):
 		"- [%s] %s" % (t.TEN_CHU_DE.get(x.get("chu_de"), x.get("chu_de") or "Chung"), str(x.get("cau")).strip()[:300]) for x in ds)
 
 
+# v1422 (anh Việt 02/01/2027 "Sau này chỉ việc thêm vào thôi"): câu quản lý Sales, giám đốc tự thêm trên app. Khác câu Sales
+# đã gửi ở chỗ có người chọn để dùng, nên trợ lý đọc ĐỦ, không chỉ 8 câu cùng chủ đề.
+NGUON_TU_THEM = "Tự thêm"
+TRAN_TU_THEM = 120
+DAI_TU_THEM = (8, 500)
+CHU_TU_THEM = """CÂU THE VAGABOND ĐÃ CHỌN. Gặp đúng lúc ghi trong ngoặc tròn thì ưu tiên dùng, giữ giọng, sửa vừa đủ cho khớp khách:
+- "chị" trong câu là ví dụ: khách là anh thì đổi thành anh, chưa biết thì bỏ cách gọi.
+- Chỗ trong ngoặc vuông như [ngày], [giá] phải thay bằng điều có thật trong tư liệu. Không có thì bỏ ý đó, không để lại ngoặc vuông.
+- Câu mẫu không phải tư liệu về hôm nay: còn bánh, giá, giờ giao vẫn theo các mục khác."""
+
+
+def ngoac_vuong(chu):
+	"""THUẦN: <ngày> đổi thành [ngày]. Frappe coi ngoặc nhọn là thẻ HTML nên xoá mất chữ khi lưu."""
+	return re.sub(r"<\s*([^<>\n]{1,40}?)\s*>", r"[\1]", str(chu or ""))
+
+
+def tach_cau_them(chu):
+	"""THUẦN: ô dán nhiều câu, mỗi dòng một câu. Bỏ số thứ tự, gạch đầu dòng, dòng trống, câu lặp. Trả (câu dùng được, câu quá ngắn hay quá dài)."""
+	ra, loi = [], []
+	for d in ngoac_vuong(chu).splitlines():
+		d = " ".join(re.sub(r"^\s*(?:\d{1,3}[.)]\s+|[-*•]\s+)+", "", d).split())
+		if not d or d in ra or d in loi:
+			continue
+		(ra if DAI_TU_THEM[0] <= len(d) <= DAI_TU_THEM[1] else loi).append(d)
+	return ra, loi
+
+
+def khoi_tu_them(ds):
+	"""THUẦN: khối câu tự thêm, đứng ở phần không đổi giữa các lượt (đọc cache) nên thứ tự không theo khách."""
+	if not ds:
+		return ""
+	return CHU_TU_THEM + "\n" + "\n".join("- [%s]%s %s" % (t.TEN_CHU_DE.get(x.get("chu_de"), "Chung"),
+		" (%s)" % str(x["khi_nao"]).strip()[:120] if str(x.get("khi_nao") or "").strip() else "", str(x.get("cau")).strip()) for x in ds) + "\n\n"
+
+
+_RE_CHO_TRONG = re.compile(r"\[[^\[\]\n]{1,40}\]")
+
+
+def con_cho_trong(chu):
+	"""THUẦN: câu soạn còn chỗ chưa điền như [ngày], [giá]. Không bao giờ tự gửi, Sales điền rồi gửi."""
+	return bool(_RE_CHO_TRONG.search(str(chu or "")))
+
+
 def khoi_so_tay(muc, chung=""):
 	"""Sổ tay chia mục: [{tieu_de, noi_dung}]; ô sổ tay cũ thành mục Chung, không mất chữ."""
 	phan = []

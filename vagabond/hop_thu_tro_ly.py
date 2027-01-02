@@ -25,6 +25,7 @@ from vagabond import chat_rieng
 from vagabond import form_qc_ten as FQ
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
+from vagabond import tro_ly_tu_lieu_thuan as TT
 
 TRAN_NGAY = 400  # số câu soạn tối đa một ngày, chặn tiền API chạy quá tay
 TRE_PHUT = 30  # tin khách cũ hơn mức này thì máy không tự gửi gì, chờ Sales
@@ -271,8 +272,8 @@ def soan(ht, ep=0):
 	tra_loi = kq["tra_loi"]
 	if TL.bat(c):
 		tra_loi, da_bo = SK.bo_cau_hen(tra_loi, kq["chu_de"])
-		if da_bo or kq["can_tra"] or SK.thuc_ep(tra_loi):
-			# Câu vừa bị cắt, AI tự nói còn điều phải tra, hay câu giục khách (v1385): không bao giờ tự gửi.
+		if da_bo or kq["can_tra"] or SK.thuc_ep(tra_loi) or TT.con_cho_trong(tra_loi):
+			# Câu vừa bị cắt, AI tự nói còn điều phải tra, câu giục khách (v1385), hay còn chỗ [ngày] chưa điền: không bao giờ tự gửi.
 			kq["can_nguoi"] = 1
 		if not tra_loi:
 			hop_thu_goi_y.ghi_loai_tu_chu_de(ht, kq["chu_de"], vao[-1].luc)

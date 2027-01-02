@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cau Mau Tro Ly",
- "modified": "2026-12-14 23:00:00.000000",
+ "modified": "2027-01-02 23:30:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Câu mẫu Sales cho Trợ lý trả lời khách học giọng văn: quản lý Sales hoặc Giám đốc duyệt mới dùng. Chữ đã che số điện thoại, email.",
@@ -49,6 +49,7 @@
  "field_order": [
   "chu_de",
   "cau_khach",
+  "khi_nao",
   "cau",
   "nguon",
   "trang_thai",
@@ -71,6 +72,12 @@
    "label": "Khách hỏi"
   },
   {
+   "fieldname": "khi_nao",
+   "fieldtype": "Small Text",
+   "label": "Khi nào dùng",
+   "description": "Ví dụ: khách chê giá. Trợ lý đọc dòng này để biết lúc nào dùng câu."
+  },
+  {
    "fieldname": "cau",
    "fieldtype": "Small Text",
    "label": "Câu mẫu",
@@ -81,7 +88,7 @@
    "fieldname": "nguon",
    "fieldtype": "Select",
    "label": "Nguồn",
-   "options": "Sales gửi\nSales sửa\nRút từ hội thoại\nPancake",
+   "options": "Sales gửi\nSales sửa\nRút từ hội thoại\nPancake\nTự thêm",
    "in_list_view": 1
   },
   {

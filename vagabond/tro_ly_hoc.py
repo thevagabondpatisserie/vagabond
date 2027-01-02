@@ -135,7 +135,7 @@ def ds_cau_mau(trang_thai=None, chu_de=None, tim=None, so_ngay=None):
 		loc["cau"] = ["like", "%%%s%%" % str(tim)[:60]]
 	dem_tt = dem_nhom.dem_theo(DT, "trang_thai", dict(moc))
 	dem_cd = dem_nhom.dem_theo(DT, "chu_de", dict(moc, trang_thai=tt))
-	ds = frappe.get_all(DT, filters=loc, fields=["name", "chu_de", "cau", "cau_khach", "nguon", "trang_thai", "duyet_boi",
+	ds = frappe.get_all(DT, filters=loc, fields=["name", "chu_de", "cau", "cau_khach", "khi_nao", "nguon", "trang_thai", "duyet_boi",
 		"modified"], order_by="modified desc", limit_page_length=100)
 	for x in ds:
 		x["modified"] = str(x.modified)
@@ -153,9 +153,10 @@ def duyet_cau_mau(ten=None, trang_thai=None, cau=None):
 		frappe.throw("Trạng thái không hợp lệ.")
 	d = frappe.get_doc(DT, str(ten or ""))
 	if cau is not None:
-		c = T.che(cau).strip()
-		if not (DAI_TOI_THIEU <= len(c) <= DAI_TOI_DA):
-			frappe.throw("Câu mẫu từ %d tới %d ký tự." % (DAI_TOI_THIEU, DAI_TOI_DA))
+		c = T.ngoac_vuong(T.che(cau).strip())
+		thap = T.DAI_TU_THEM[0] if d.nguon == T.NGUON_TU_THEM else DAI_TOI_THIEU
+		if not (thap <= len(c) <= DAI_TOI_DA):
+			frappe.throw("Câu mẫu từ %d tới %d ký tự." % (thap, DAI_TOI_DA))
 		d.cau = c
 	d.trang_thai = trang_thai
 	d.duyet_boi = frappe.session.user
@@ -163,6 +164,32 @@ def duyet_cau_mau(ten=None, trang_thai=None, cau=None):
 	d.save(ignore_permissions=True)
 	frappe.db.commit()
 	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def them_cau_mau(chu=None, khi_nao=None):
+	"""Nút Thêm câu mẫu: dán nhiều câu, mỗi dòng một câu. Quản lý Sales, Giám đốc thêm là dùng ngay; Sales thêm thì chờ duyệt."""
+	hop_thu._kiem()
+	cau, loi = T.tach_cau_them(T.che(chu))
+	if loi:
+		frappe.throw("Mỗi câu từ %d tới %d ký tự, chưa lưu câu nào. Xem lại: %s" % (T.DAI_TU_THEM + (frappe.utils.escape_html(loi[0][:80]),)))
+	if not cau:
+		frappe.throw("Chưa có câu nào. Mỗi dòng ghi một câu.")
+	duyet = hop_thu._co(hop_thu.VAI_CAI)
+	them = [x for x in cau if _them_mot(x, "", khi_nao, duyet)]
+	frappe.db.commit()
+	return {"ok": 1, "them": len(them), "da_co": len(cau) - len(them), "duyet": 1 if duyet else 0}
+
+
+def _them_mot(cau, chu_de, khi_nao, duyet):
+	"""Ghi một câu tự thêm. None: câu y hệt đang dùng hay đang chờ. Câu từng bị bỏ thì được thêm lại."""
+	if frappe.db.exists(DT, {"cau": cau, "nguon": T.NGUON_TU_THEM, "trang_thai": ["!=", "Bỏ"]}):
+		return None
+	d = frappe.get_doc({"doctype": DT, "chu_de": chu_de or "", "khi_nao": T.ngoac_vuong(T.che(khi_nao or "").strip())[:120], "cau": cau,
+		"nguon": T.NGUON_TU_THEM, "trang_thai": "Đã duyệt" if duyet else "Chờ duyệt"})
+	if duyet:
+		d.duyet_boi, d.duyet_luc = frappe.session.user, now_datetime()
+	return d.insert(ignore_permissions=True).name
 
 
 # ---------------------------------------------------------------- rút câu mẫu từ hội thoại cũ

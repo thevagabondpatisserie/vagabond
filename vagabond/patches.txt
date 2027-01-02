@@ -1193,3 +1193,5 @@ vagabond.patches.dong_bo_cau_truc #v1411
 vagabond.patches.dong_bo_cau_truc #v1412
 vagabond.patches.dong_bo_cau_truc #v1413
 vagabond.patches.dong_bo_cau_truc #v1416
+vagabond.patches.dong_bo_cau_truc #v1422
+vagabond.patches.v1422_cau_mau_da_duyet

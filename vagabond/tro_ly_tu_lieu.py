@@ -124,8 +124,14 @@ def khoi_khach(h, xung):
 
 # ---------------------------------------------------------------- câu mẫu, sổ tay
 def cau_mau_da_duyet(tran=60):
-	return frappe.get_all(DT_CAU_MAU, filters={"trang_thai": "Đã duyệt"}, fields=["chu_de", "cau"],
+	return frappe.get_all(DT_CAU_MAU, filters={"trang_thai": "Đã duyệt", "nguon": ["!=", T.NGUON_TU_THEM]}, fields=["chu_de", "cau"],
 		order_by="modified desc", limit_page_length=tran)
+
+
+def cau_tu_them():
+	"""Câu tự thêm đang dùng: mới nhất TRAN_TU_THEM câu, xếp theo lúc thêm để hai lượt liền nhau ra đúng từng byte."""
+	return frappe.get_all(DT_CAU_MAU, filters={"trang_thai": "Đã duyệt", "nguon": T.NGUON_TU_THEM},
+		fields=["chu_de", "khi_nao", "cau"], order_by="creation desc, name desc", limit_page_length=T.TRAN_TU_THEM)[::-1]
 
 
 def muc_so_tay(c):
@@ -202,7 +208,7 @@ def dung_hai_phan(c, h, tin, xung, loai=None, bay_gio=None):
 	cm = T.khoi_cau_mau(T.chon_cau_mau(_an_toan("câu mẫu", cau_mau_da_duyet, []), loai))
 	if cm:
 		phan.append(cm)
-	return (phan_so_tay(so_tay(c)), "\n\n".join(phan) + "\n"), mon
+	return (phan_so_tay(so_tay(c)) + T.khoi_tu_them(_an_toan("câu tự thêm", cau_tu_them, [])), "\n\n".join(phan) + "\n"), mon
 
 
 def mon_thieu_mo_ta():
