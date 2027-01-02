@@ -183,11 +183,16 @@ def _():
 	pickup.ds, cn._don_trong_ngay = lambda *a, **k: [], lambda ngay, them=(): [D(x) for x in trong_ngay]
 	try:
 		k0 = g.doc_chuyen(_v("IN PROCESS"))
-		lam = lambda viec, chay=True, ten="", **o: g._viec_link(D(DON, name="VD1", cuoc_ngoai="CX1", ngay_giao="2027-01-01", **o), dict(k0, viec=viec, diem=[_diem("9 Đường Giả", viec if viec != "huy" else "", ten=ten)]), chay)[1]  # noqa: E731
+		lam = lambda viec, chay=True, ten="", sdt="", **o: g._viec_link(D(dict(DON, **o), name="VD1", cuoc_ngoai="CX1", ngay_giao="2027-01-01"), dict(k0, viec=viec, diem=[_diem("9 Đường Giả", viec if viec != "huy" else "", ten=ten, sdt=sdt)]), chay)[1]  # noqa: E731
 		la("đã thấy chạy, chưa thấy", [lam("xong"), lam("xong", False), lam("huy", False), lam("")], ["xong", "", "", ""])
 		la("đã đối soát: giao xong vẫn ghi, huỷ thì không", [lam(x, da_doi_soat=1) for x in ("xong", "huy")] + [lam("huy")], ["xong", "", "huy"])
 		trong_ngay.append(dict(DON, name="VD2", cuoc_ngoai="", khach="Khách Hai", nguoi_nhan="Khách Hai", sdt="0900000010"))
 		la("cùng nhà, link ghi tên khách của đơn kia", [lam("xong", ten="Khách Hai"), lam("xong", ten="Khách Giả"), lam("xong")], ["", "xong", "xong"])
+		qua = {"nguoi_nhan": "Bạn Được Tặng", "sdt_nhan": "0900000020", "dia_chi": "30 Đường Quà"}
+		la("đơn tặng: xe tới chỗ người đặt thì chưa phải đã giao", lam("xong", ten="Khách Giả", sdt="0900000009", **qua), "")
+		trong_ngay[0].update(qua)
+		la("đơn kia là đơn tặng nơi khác, chỉ trùng số người đặt: không tranh điểm này", lam("xong", sdt="0900000010"), "xong")
+		trong_ngay[0].update(nguoi_nhan="Khách Hai", sdt_nhan="", dia_chi=DON["dia_chi"])
 		trong_ngay[0]["cuoc_ngoai"] = "CX1"
 		la("đơn kia đi chung cuốc thì không phải dán nhầm", lam("xong", ten="Khách Hai"), "xong")
 	finally:
@@ -256,6 +261,7 @@ def _():
 	doc = lambda *diem: [(k["viec"], m >= 3) for k, m in [g.theo_don(g.doc_chuyen_be(_be(delivery=None, order_proof={"proof": {"deliveries": list(diem)}})), qua)]][0]  # noqa: E731
 	la("người đặt đã nhận phần của mình, người được tặng chưa", [doc(x(som), y(None)), doc(y(None), x(som))], [("", True)] * 2)
 	la("người được tặng nhận rồi", [doc(x(None), y(som)), doc(y(som), x(None))], [("xong", True)] * 2)
+	la("nhìn từ người nhận", (qua["khach"], qua["sdt"]), ("Bạn Được Tặng", "0900000020"))
 	la("không ghi người nhận riêng thì người đặt là người nhận", [g.nguoi_nhan_cua(dict(DON, nguoi_nhan=""))[o] for o in ("khach", "sdt")], ["Khách Giả", "0900000009"])
 
 

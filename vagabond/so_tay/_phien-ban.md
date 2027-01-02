@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
 Sửa: Đặt xe trên app GreenSM, Be rồi dán link lúc xe đang chạy thì đơn tự đổi theo app của hãng: giao xong là Đã giao, không phải bấm tay. Link không khớp đơn thì vẫn chỉ nhắc. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
 Việc Sales / Quầy: Đặt xe xong dán link ngay vào Ghi cuốc xe, đừng đợi xe giao xong. Đơn nào hiện khung vàng thì kiểm rồi bấm Đã giao. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
+
 ## v1418
 - Phiếu thưởng: lập từ màn Biến động nhân sự
 - Thưởng nhân viên cộng vào kỳ lương
