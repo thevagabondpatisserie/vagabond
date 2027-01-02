@@ -1225,3 +1225,9 @@
 - Cách hiểu của người làm, sửa được: chat cũ hết giờ nhắn thì thành dòng gọi điện; khách điền xong nhắn luôn thì không dựng dòng thứ hai; trợ lý không đọc, máy không tự gửi gì cho khách form. Phiếu đã nằm trong chat Facebook, Instagram cũng vậy: Sales thấy, trợ lý chỉ đọc tin khách nhắn.
 - 02/01/2027 14:31, anh Việt hỏi "không được lên nhắn tin hả em, chỉ có gọi điện hả?". Facebook không cho nhắn trước người chỉ điền form, nên thêm nút Nhắn Zalo mở khung chat Zalo theo số khách.
 - Cách hiểu của người làm, sửa được: khách điền form trước, nhắn tin kèm số sau thì phiếu form chuyển sang chat đó. Một số nằm ở hai chat chưa chung hồ sơ thì không tự ghép.
+
+## Giao và nhắc brief thiết kế, brief quay video (anh Việt 02/01/2027, v1421)
+
+- Brief phải "dồn dí designer" và người quay "trong tuần, không gửi vào thứ Bảy và Chủ nhật". 08:20 thứ Hai tới thứ Sáu nhắc từng brief đang ở người làm, chưa tới hạn cũng nhắc; cuối tuần không báo họ.
+- Một nguồn: `brief_thiet_ke.nhac_gi` và `_bao`. Ca chốt `thu_brief_thiet_ke_949`.
+- Cách hiểu của người làm, sửa được: người duyệt vẫn được báo cả tuần; tin đã duyệt, đã huỷ vẫn gửi người làm ngay.

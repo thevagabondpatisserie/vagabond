@@ -67,7 +67,7 @@ def _phu():
 	la("link xấu", [B.chuan_link(x) for x in ("javascript:alert(1)", "https://a b", "https://a.vn/\"x", "")], [""] * 4)
 	la("ô đã đổi", B.khac({"ten": "A", "han": "2026-12-22"}, {"ten": "A", "han": "2026-12-23"}), ["Cần xong trước"])
 	la("designer lên đầu", [x["ten"] for x in B.xep_nguoi([{"ten": "A"}, {"ten": "B", "bo_phan": "Marketing"}, {"ten": "C", "chuc_danh": "Graphic Designer"}])], ["C", "B", "A"])
-	for v in ("giao", "doi", "tra", "nop", "gd", "xong", "tep_goc", "huy", "nhac"):
+	for v in ("giao", "doi", "tra", "nop", "gd", "xong", "tep_goc", "huy", "nhac", "cho_lam"):
 		td, _x = B.tin(v, _d())
 		dung("tin %s có tên việc" % v, "Bài mẫu" in td)
 	la("đang ở đâu", [B.giu(x) for x in B.TRANG_THAI], ["Designer", "Designer", "Marketing", "Designer", "Giám đốc", "", ""])
@@ -91,6 +91,27 @@ def _bao():
 		B._bao(_Phieu(), "gd", ["gd@vagabond.invalid"])
 		B._bao(_Phieu(), "gd", [None, ""])
 	la("tin đúng mã, đúng người, đúng bước", goi, [("mkt_brief", [["ds@vagabond.invalid"]], "BTK-GIA|" + B.TT_LAM), ("bgd_brief_cho_duyet", [["gd@vagabond.invalid"]], "BTK-GIA|" + B.TT_GD)])
+
+
+@ca("v1421 người làm chỉ bị báo, bị nhắc thứ Hai tới thứ Sáu; người duyệt như cũ; cuối tuần không mất tin duyệt, huỷ")
+def _trong_tuan():
+	import unittest.mock as um
+	sau, bay, cn, hai = "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"
+	la("nhắc việc chưa tới hạn", [B.nhac_gi(B.TT_CHO_NHAN, "2027-01-08", x) for x in (sau, bay, cn, hai)], [("cho_lam", B.TT_CHO_NHAN), None, None, ("cho_lam", B.TT_CHO_NHAN)])
+	la("quá hạn cuối tuần dồn sang thứ Hai", [B.nhac_gi(B.TT_LAM, bay, x) for x in (bay, cn, hai)], [None, None, ("nhac", "Quá hạn 2 ngày, " + B.TT_LAM.lower())])
+	la("hạn hôm nay", B.nhac_gi(B.TT_SUA, hai, hai), ("nhac", "Hạn là hôm nay, " + B.TT_SUA.lower()))
+	la("chờ duyệt: tới hạn mới nhắc, cả cuối tuần", [B.nhac_gi(B.TT_DUYET, bay, x) for x in (sau, bay)], [None, ("nhac", "Hạn là hôm nay, " + B.TT_DUYET.lower())])
+	la("đã đóng thì thôi", [B.nhac_gi(x, sau, hai) for x in (B.TT_XONG, B.TT_HUY)], [None, None])
+	d = {"name": "BTK-GIA", "ten": "Giả", "loai": B.L_VIDEO, "trang_thai": B.TT_CHO_NHAN, "han": hai, "nguoi_lam": "ds"}
+
+	def bao(hn):
+		goi = []
+		with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: goi.append(k["nguoi_giu"][0])), um.patch.object(B, "_link", lambda ma: ma), um.patch.object(B, "_hom_nay", lambda: B.ngay(hn)):
+			for v in ("giao", "doi", "tra", "nhac", "cho_lam", "xong", "huy"):
+				B._bao(d, v, ["ds", "mkt"] if v == "tra" else ["ds"])
+		return goi
+	la("thứ Bảy, Chủ nhật: chỉ người giao nhận tin trả lại, người làm chỉ nhận duyệt và huỷ", [bao(bay), bao(cn)], [[["mkt"], ["ds"], ["ds"]]] * 2)
+	la("thứ Hai báo đủ", len(bao(hai)), 7)
 
 
 @ca("v949 màn Brief thiết kế chạy thật: gửi, ghim, nộp, trả lại, duyệt, mở từ tin Zalo")
