@@ -110,8 +110,10 @@
 .hc-o{list-style:none;margin:0;padding:0}
 .hc-o li{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;color:#F7F2CE}
 .hc-o img{display:block;width:100%;height:auto}
-.hc-o time{position:absolute;left:50%;top:100%;transform:translate(-50%,-62%);padding:2px 7px 1px;border-radius:99px;background:#F7F2CE;color:#0B2B38;font:400 15px/1.15 'Vagabond Sans',var(--sans);letter-spacing:.04em}
-.hc-ban.day time{display:none}
+.hc-o .cho img{opacity:.42}
+.hc-o time,.hc-cho{position:absolute;left:50%;top:100%;transform:translate(-50%,-62%);padding:2px 7px 1px;border-radius:99px;background:#F7F2CE;color:#0B2B38;font:400 15px/1.15 'Vagabond Sans',var(--sans);letter-spacing:.04em}
+.hc-o .hc-cho{background:#4FDBF2}
+.hc-ban.day :is(time,.hc-cho){display:none}
 .hc-trong{display:grid;place-items:center;width:74%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(247,242,206,.75);background:#0E4A5A;font:400 24px/1 'Vagabond Sans',var(--sans)}
 .hc-ban.day .hc-trong{width:92%;font-size:17px}
 .hc-o .ke .hc-trong{border-color:#4FDBF2;background:#4FDBF2;color:#0B2B38;box-shadow:0 0 0 5px #0E4A5A,0 0 0 6.5px #4FDBF2}
@@ -139,7 +141,7 @@
 .tv .hc-nhan{width:100%;margin-top:18px;border:0;border-radius:99px;background:var(--cyan);color:#000;font-size:15px}.tv .hc-nhan:disabled{background:#1f1f1f;color:var(--paper);cursor:default}
 .trang-dich-vu .hc-luat{margin:16px 0 0;font-size:14px;line-height:1.55}
 @media(min-width:900px){.hc-khoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);grid-template-rows:auto 1fr;column-gap:56px}.hc-khoi .hc-dau{flex-direction:column;align-items:flex-start;gap:32px;margin-bottom:18px}.hc-bia{width:190px}.hc-ban{grid-column:2;grid-row:1/3;align-self:start}.hc-chu .hc-so{font-size:60px}
-.hc-o time{font-size:20px;padding:3px 10px 2px}.hc-trong{font-size:34px}.hc-ban.day .hc-trong{font-size:24px}.trang-dich-vu .hc-dich b{font-size:26px;padding:6px 16px 4px}}
+.hc-o :is(time,.hc-cho){font-size:20px;padding:3px 10px 2px}.hc-trong{font-size:34px}.hc-ban.day .hc-trong{font-size:24px}.trang-dich-vu .hc-dich b{font-size:26px;padding:6px 16px 4px}}
 .chip-tt{font:13px var(--qualy);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:4px 8px}
 .chip-tt.xanh{border-color:var(--cyan-dim);color:var(--cyan-bright)}.chip-tt.xam{color:var(--fog)}
 .diem-ve{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}

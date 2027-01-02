@@ -173,7 +173,7 @@ def _nhat_ky_theo_luot():
 		kho.append(NS(nhip=nhip, ma_don=ma_don, doi_tuong=doi_tuong, ten_doi_tuong=ten, gia_tri_moi=str(moi), ghi_chu=ghi_chu))
 
 	def lay(dt, filters=None, order_by="", limit_page_length=0, **k):
-		if dt == "Stock Entry":  # v1412: phiếu chuyển bánh theo Sổ lệnh, ca này không có
+		if dt == "Stock Entry":  # v1416: phiếu chuyển bánh theo Sổ lệnh, ca này không có
 			return []
 
 		def dat(d):

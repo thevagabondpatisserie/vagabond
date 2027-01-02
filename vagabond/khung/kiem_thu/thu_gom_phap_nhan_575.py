@@ -240,6 +240,7 @@ def _():
 	dung("chung một mã nhóm khác rỗng", len({p.vgb_nhom_gd for p in lap}) == 1 and lap[0].vgb_nhom_gd)
 	la("tổng", kq["tien"], 7600000.0)
 	la("trả cả hai tên", kq["cac_pe"], ["APP-26-10-0001", "APP-26-10-0002"])
+	la("phiếu nào cũng mang dấu trả công nợ (Codex #1482)", [p.flags[tt.CO_MAY_GHI_PHAN] for p in lap], ["no", "no"])
 
 
 @ca("v576 thật (Codex #442): một khách thì vẫn MỘT phiếu thu, không gắn nhóm")

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1412 Ghi sản xuất bếp Pastry theo Sổ lệnh bếp chụp (anh Việt giao 02/01/2027). Phần THUẦN.
+"""v1416 Ghi sản xuất bếp Pastry theo Sổ lệnh bếp chụp (anh Việt giao 02/01/2027). Phần THUẦN.
 
 Bếp ghi một tờ mỗi ngày: món, số làm xong, giao đi mỗi nơi mấy cái. Đêm đó máy nhập số làm xong vào kho thành phẩm
 của bếp rồi lập phiếu chuyển theo số giao; phần dư nằm lại kho bếp. Trước đó máy chỉ biết số bán, nên bánh làm

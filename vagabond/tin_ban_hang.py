@@ -136,20 +136,23 @@ def bao_thong_tin_hd_sai(si, loi):
 def nhac_tien_chua_gan():
 	"""Lịch 08:00: khoản tiền vào tài khoản chính công ty quá GIO_CHUA_GAN giờ chưa thuộc chứng từ nào."""
 	try:
-		from vagabond import sao_ke_cho
+		from vagabond import nhip_nhac, sao_ke_cho
 		from vagabond import tien_chua_chung_tu as tcc
 
 		# Anh Việt 19/11/2026: chỉ tài khoản chính công ty (quỹ tạm ứng có luồng
 		# hoàn ứng riêng, trước đây lọt vào tin này), và chỉ khoản từ mốc
 		# MOC_NHAC; khoản cũ hơn kế toán bỏ qua. v718: phép đọc dời về sao_ke_cho,
 		# cùng nguồn với màn Sao kê chưa có chứng từ.
-		ds = sao_ke_cho.tien_vao(GIO_CHUA_GAN)
-		if not ds:
+		if nhip_nhac.hom_nay_nghi():
 			return
-		kq = tcc.soan_vao(ds, GIO_CHUA_GAN, hom_nay=nowdate())
-		if not kq:
+		ds = tcc.can_lam(sao_ke_cho.tien_vao(GIO_CHUA_GAN), tcc.NHOM_VAO, nowdate())
+		ten = [g["ten"] for g in ds]
+		gui, moi, dau = nhip_nhac.xet("vao", ten)
+		if not gui:
 			return
-		kenh_zalo.bao("viec", "cong_no", kq[0], kq[1],
-			link=_url("/sao-ke-chua-co-chung-tu"), khoa="tien-chua-gan:%s" % nowdate(), ma_tin="kt_tien_chua_gan")
+		kq = tcc.soan_vao(ds, nowdate(), moi)
+		kenh_zalo.bao("viec", "cong_no", kq[0], kq[1], link=_url("/sao-ke-chua-co-chung-tu"),
+			khoa="tien-chua-gan:%s" % nowdate(), ma_tin="kt_tien_chua_gan", dau=dau)
+		nhip_nhac.nho("vao", ten, "kt_tien_chua_gan", dau)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "tin_ban_hang: tien chua gan")

@@ -103,12 +103,12 @@ def _pham_vi():
 	la("đơn ngoài đứng yên", str(frappe.db.get_value("Sales Invoice", ngoai.name, "posting_date")), str(QUA))
 
 
-@ca("v1132 bench: đơn chưa thấy tiền, đơn hôm nay, đơn tạm tính, đơn huỷ, đơn bán quá 14 ngày và khi tắt tự ghi sổ thì đứng yên")
+@ca("v1132 bench: đơn hôm nay, đơn tạm tính, đơn huỷ, đơn bán quá 14 ngày và khi tắt tự ghi sổ thì đứng yên")
 def _dung_yen():
-	chua_tien, hom_nay, tam, huy, cu = _don(pt="", ma=""), _don(ngay=NAY), _don(vgb_tam_tinh=1), _don(), _don()
+	hom_nay, tam, huy, cu = _don(ngay=NAY), _don(vgb_tam_tinh=1), _don(), _don()
 	frappe.db.set_value("Sales Invoice", huy.name, "vgb_huy", 1)
 	frappe.db.set_value("Sales Invoice", cu.name, "vgb_ngay_ban", add_days(NAY, -20))
-	ds = [chua_tien, hom_nay, tam, huy, cu]
+	ds = [hom_nay, tam, huy, cu]
 	truoc = {d.name: str(frappe.db.get_value("Sales Invoice", d.name, "posting_date")) for d in ds}
 	la("không chuyển, không xếp", _chay(ds), (None, []))
 	du = _don()

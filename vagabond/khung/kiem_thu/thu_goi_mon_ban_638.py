@@ -252,6 +252,7 @@ class Kho:
 		self.khoa = {}
 		self.khoa_ten = {}
 		self.goi_khoa = []
+		self.xep = []  # v1408: việc báo quầy đã xếp
 		self.cua = threading.local()
 		self.so = 0
 		self.mu = threading.Lock()
@@ -397,6 +398,7 @@ def _he(kho, bay=BAY, mo=True, gt=None):
 				patch.object(kiem_kho, "banh_tren_quay", side_effect=lambda ma, ngay=None: [dict(x) for x in BANH] if ma == "TCV" else []), \
 				patch.object(diem_ban, "gia_rieng", return_value={}), \
 				patch.object(kenh_zalo, "bao", side_effect=lambda *a, **k: tin.append((a, k))), \
+				patch("vagabond.bao_ban.xep", side_effect=lambda loai, ten: kho.xep.append((loai, ten))), \
 				patch("vagabond.lien_ket_app.goc_app", return_value="https://app.vagabond.test"):
 			yield tin
 	finally:
@@ -452,12 +454,7 @@ def _goi():
 		la("token khách băm", d["token_bam"], g.bam(r["token"]))
 		r2 = _gui(ten="Lan")
 		la("bấm hai lần cùng nonce: cùng đơn, không thêm bản ghi", (r2["ma"], r2.get("lap_lai"), len(kho.dong)), (r["ma"], 1, 1))
-		la("tin Zalo đúng một lần, đúng mã tin", [k["ma_tin"] for a, k in tin], ["bh_goi_mon_tai_ban"])
-		a, k = tin[0]
-		dung("tin không có số tiền (luật bộ phận Bán hàng)", not any(kenh_zalo.MAU_TIEN.search(x) for x in [a[2]] + list(a[3])))
-		dung("tin nêu bàn, điểm, món, link app", "Bàn 5" in a[2] and "District 1" in a[2] and any("Trà Hoa Lài x2 (Ít đá)" in x for x in a[3])
-			and "https://app.vagabond.test/ban-tai-quay" in a[3][-1])
-		la("hỏi lại trước khi gửi", (k["kiem"], kenh_zalo.DIEU_KIEN["goi_mon_cho"]), ("goi_mon_cho", "vagabond.goi_mon_ban.con_cho_nhan"))
+		la("v1408: xếp báo đúng một lần, chưa nhắn nhóm Zalo", (kho.xep, tin), ([("mon", r["ma"])], []))
 		_gui(nonce="B" * 32)
 		_gui(nonce="C" * 32)
 		r = _gui(nonce="D" * 32)
@@ -1083,7 +1080,7 @@ def _chuong(nonce="C" * 32, ban=5, ly_do="Xin tính tiền", **kw):
 	return g.goi_nhan_vien(diem="TCV", ban=ban, k=kw.pop("k", _k(ban)), ly_do=ly_do, nonce=nonce, **kw)
 
 
-@ca("v639 chuông gọi nhân viên: k sai, ngoài giờ, lý do lạ không ghi; ghi một lời kèm tin Zalo nhóm quầy (không tiền, có kiểm lại); cùng nonce không ghi thêm; bàn gọi 3 lần trong 10 phút thì chặn")
+@ca("v639 chuông gọi nhân viên: k sai, ngoài giờ, lý do lạ không ghi; ghi một lời và xếp báo quầy; cùng nonce không ghi thêm; bàn gọi 3 lần trong 10 phút thì chặn")
 def _goi_nhan_vien():
 	kho = Kho()
 	with _he(kho, mo=False):
@@ -1096,12 +1093,7 @@ def _goi_nhan_vien():
 		la("ghi một lời", (r["ok"], len(kho.tg), r["luc"]), (1, 1, "10:00"))
 		d = kho.tg[r["ma"]]
 		la("bản ghi", (d["diem"], d["ban"], d["ly_do"], d["trang_thai"], len(d["chi_tiet"])), ("TCV", "5", "Xin tính tiền", "Chờ xử lý", 120))
-		la("tin Zalo đúng mã", [k["ma_tin"] for a, k in tin], ["bh_khach_can_tro_giup"])
-		a, k = tin[0]
-		dung("tin nêu bàn, điểm, lý do, chữ khách, link app", "Bàn 5" in a[2] and "District 1" in a[2] and "Xin tính tiền" in a[2]
-			and any("xin thêm ghế em bé" in x for x in a[3]) and "https://app.vagabond.test/ban-tai-quay" in a[3][-1])
-		dung("không số tiền", not any(kenh_zalo.MAU_TIEN.search(x) for x in [a[2]] + list(a[3])))
-		la("hỏi lại trước khi gửi", (k["kiem"], kenh_zalo.DIEU_KIEN["tro_giup_cho"], k["khoa"]), ("tro_giup_cho", "vagabond.goi_mon_ban.con_tro_giup", "tro-giup:" + r["ma"]))
+		la("v1408: xếp báo đúng một lần, chưa nhắn nhóm Zalo", (kho.xep, tin), ([("giup", r["ma"])], []))
 		dung("còn chờ", g.con_tro_giup(r["ma"]))
 		r2 = _chuong()
 		la("cùng nonce: cùng lời, không thêm", (r2["ma"], r2.get("lap_lai"), len(kho.tg)), (r["ma"], 1, 1))
@@ -1110,7 +1102,7 @@ def _goi_nhan_vien():
 		r = _chuong(nonce="F" * 32)
 		dung("lần thứ tư trong 10 phút chặn", r["ok"] == 0 and "vừa gọi 3 lần" in r["cau"])
 		la("vẫn 3 lời, bàn khác vẫn gọi được", (len(kho.tg), _chuong(nonce="G" * 32, ban=7)["ok"]), (3, 1))
-		la("tin Zalo mỗi lời một tin", len(tin), 4)
+		la("mỗi lời xếp một lần", len(kho.xep), 4)
 
 
 @ca("Codex PR #542 vòng 1: hai khách cùng bàn bấm chuông cùng lúc (nonce khác), cùng đếm 2 lời đã có rồi cùng qua: phải khoá theo bàn, chỉ MỘT lời được ghi, khoá luôn nhả")

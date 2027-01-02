@@ -26,6 +26,8 @@ var ctx = {
   api: function (m, a) {
     /* v751: mục Sổ địa chỉ khách đọc tiến độ nhập khi màn vẽ; không thuộc mục Kết nối kênh. */
     if (m === 'vagabond.so_dia_chi.tien_do') return Promise.resolve({});
+    /* v1399: mục Cách nói với khách tự nạp khi màn vẽ; không thuộc mục Kết nối kênh. */
+    if (m === 'vagabond.cach_noi.xem') return Promise.resolve({});
     goiApi.push([m, a]);
     if (hoan) return new Promise(function (ok) { hoan.ok = ok; });
     var tra = typeof traApi === 'function' ? traApi(m, a) : traApi;

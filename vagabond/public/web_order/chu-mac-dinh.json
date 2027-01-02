@@ -11195,6 +11195,21 @@
     "nhom": "thanh_vien",
     "mac_dinh": "{co}/{can} hành tinh"
   },
+  "tv1407_cho": {
+    "ten": "Hộ chiếu bánh: nhãn trên hành tinh chờ xác nhận",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chờ"
+  },
+  "tv1407_dang_cho": {
+    "ten": "Hộ chiếu bánh: số hành tinh chờ xác nhận",
+    "nhom": "thanh_vien",
+    "mac_dinh": "{so} hành tinh đang chờ xác nhận, thường xong trong ngày."
+  },
+  "tv1407_du_cho": {
+    "ten": "Hộ chiếu bánh: đủ hành tinh nhưng còn chờ xác nhận",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã đủ {can} hành tinh. Quà sẽ mở khi các hành tinh được xác nhận."
+  },
   "tv1219_ten": {
     "ten": "Hộ chiếu bánh",
     "nhom": "thanh_vien",

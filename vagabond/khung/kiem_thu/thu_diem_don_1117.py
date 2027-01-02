@@ -25,6 +25,7 @@ from vagabond import diem_don_thuan as T  # noqa: E402
 from vagabond import diem_otp  # noqa: E402
 from vagabond import so_don_erp_thuan as S  # noqa: E402
 from vagabond import trang_don_thuan as TT  # noqa: E402
+from vagabond.thu_ho_quay import con_sau_quay  # noqa: E402
 
 SDT2 = "0900000118"
 MA, SDT, LINK = "VGB2612E0042", "0900000117", "vgb2612e0042-k7m2xq9p"
@@ -131,7 +132,7 @@ class _Kho:
 					um.patch.object(D, "_khach_duoc", lambda sdt: self.khach if sdt == SDT else {"name": "KH2"} if sdt == SDT2 else None),
 					_mo_dun_gia("khach_hang", _ghi_so_diem=lambda kh, d, loai, hd=None, gc="": self.so.append((kh, d, loai, gc))),
 					_mo_dun_gia("diem_web", phien_dung_so=lambda sdt: self.phien and sdt == self.so_phien, _so_du_khoa=self.so_du), um.patch.object(diem_otp, "_so_du", self.so_du),
-					_mo_dun_gia("the_so_don", con_phai_tra=lambda ma, o=None: max(0, o["con_thu"] - self.quay)), _mo_dun_gia("zalo_kich_ban", cho_hoan_diem=lambda *a: self.zalo.append(a)),
+					_mo_dun_gia("the_so_don", con_phai_tra=lambda ma, o=None: con_sau_quay(o, {"so": self.quay}) if self.quay else o["con_thu"]), _mo_dun_gia("zalo_kich_ban", cho_hoan_diem=lambda *a: self.zalo.append(a)),
 					_mo_dun_gia("kenh_khach", kenh_mo=lambda c: self.kenh), _mo_dun_gia("thanh_toan", chuan_bi_yeu_cau=lambda ma: self.yc.append(self.don()["con_thu"])),
 					_mo_dun_gia("hop_thu_don", DT="Vagabond Don Hop Thu", _du_lieu=lambda d: json.loads(d["du_lieu"])),
 					_mo_dun_gia("trang_don", tim=lambda m: the if m == LINK else None, quen_tien=lambda ma: None, xem=lambda m: {"ok": 1})):
@@ -247,6 +248,124 @@ def _tra_lai():
 	k.hd = 1
 	k.chay(lambda: C.sua(MA, {"bank_payments": {"G": 430000}}))
 	_khop("đã ghi sổ hoá đơn", k, 200000)
+
+
+@ca("v1404 Sales sửa nhầm rồi sửa lại: điểm khách đã dùng về đúng như cũ, đơn đã trả đủ không thành thiếu tiền; sửa qua lại nhiều lần sổ điểm vẫn khớp")
+def _sua_nham():
+	# Đúng việc Loan Anh báo 02/01/2027: khách dùng ít điểm, trả thẻ đủ, Sales bỏ nhầm phí giao rồi đặt lại.
+	k = _Kho(diem=11400)
+	k.chay(lambda: D.dung(LINK, "11400"))
+	k.chay(lambda: C.sua(MA, {"bank_payments": {"G": 418600}}))
+	la("đã trả đủ", (k.don()["con_thu"], k.don()["total_price_after_sub_discount"]), (0, 418600))
+	for _i in range(3):
+		k.chay(lambda: C.sua(MA, {"shipping_fee": 0}))
+		_khop("bỏ phí giao", k, 0)
+		k.chay(lambda: C.sua(MA, {"note": "gọi trước"}))
+		_khop("sửa ghi chú không đụng điểm", k, 0)
+		k.chay(lambda: C.sua(MA, {"shipping_fee": 30000}))
+		_khop("đặt lại phí giao", k, 11400)
+		la("khách không thiếu, không dư", (k.don()["con_thu"], k.don()["total_price_after_sub_discount"], k.so_du(), "diem_cho_lai" in k.don()), (0, 418600, 0, False))
+	dung("có vết", "giữ lại 11.400 điểm" in k.vet[-1])
+
+	def sua_phi(k, *ds):
+		for p in ds:
+			k.chay(lambda: C.sua(MA, {"shipping_fee": p}))
+
+	k = _Kho(diem=11400)
+	k.chay(lambda: D.dung(LINK, "11400"))
+	k.chay(lambda: C.sua(MA, {"bank_payments": {"G": 418600}}))
+	sua_phi(k, 25000)
+	_khop("trả một phần", k, 6400)
+	sua_phi(k, 20000)
+	_khop("trả thêm một phần", k, 1400)
+	sua_phi(k, 30000)
+	_khop("cộng dồn đủ hai lần trả", k, 11400)
+	la("đủ tiền", k.don()["con_thu"], 0)
+
+	k = _Kho()
+	k.chay(lambda: D.dung(LINK, "200000"))
+	for sl, giu in ((3, 150000), (4, 200000), (5, 200000)):
+		k.chay(lambda: C.sua(MA, {"items": [{"variation_id": "A", "quantity": sl}]}))
+		_khop("chưa trả tiền, %s món" % sl, k, giu)
+
+
+@ca("v1404 không tự giữ lại điểm khi: khách đã trả đủ theo số cũ, đã tiêu điểm đó, đổi người đặt, đơn huỷ, khách tự bỏ điểm, quầy đã thu, hoá đơn đã ghi sổ")
+def _khong_giu_lai():
+	def co(tra=418600):
+		k = _Kho(diem=11400)
+		k.chay(lambda: D.dung(LINK, "11400"))
+		if tra:
+			k.chay(lambda: C.sua(MA, {"bank_payments": {"G": tra}}))
+		return k
+
+	k = co(430000)
+	_khop("trả theo số cũ", k, 0)
+	k.chay(lambda: C.sua(MA, {"items": [{"variation_id": "A", "quantity": 5}]}))
+	_khop("trả theo số cũ rồi thêm món", k, 0)
+
+	def sau(ham, giu=0):
+		k = co()
+		k.chay(lambda: C.sua(MA, {"shipping_fee": 0}))
+		ham(k)
+		k.chay(lambda: C.sua(MA, {"shipping_fee": 30000}))
+		_khop("giữ %s" % giu, k, giu)
+		return k
+
+	sau(lambda k: k.so.append(("KH", -11400, "Tru", "")))
+	sau(lambda k: k.so.append(("KH", -5000, "Tru", "")), 1400)  # còn 6.400 điểm; phần khách trả thêm không dưới 10.000
+	sau(lambda k: k.chay(lambda: C.sua(MA, {"bill_phone_number": SDT2})))
+	sau(lambda k: setattr(k, "khach", None))
+	sau(lambda k: setattr(k, "hd", 1))
+	sau(lambda k: setattr(k, "quay", 11400))
+	k = sau(lambda k: k.chay(lambda: C.sua(MA, {"status": 6}, ly_do="Khách đổi ý")))
+	k.chay(lambda: C.sua(MA, {"status": 1, "shipping_fee": 40000}))
+	_khop("mở lại đơn đã huỷ", k, 0)
+
+	k = co(0)
+	k.chay(lambda: C.sua(MA, {"items": [{"variation_id": "A", "quantity": 1}], "total_discount": 88000}))
+	_khop("bớt món chưa trả tiền", k, 2000)
+	k.chay(lambda: D.bo(LINK))
+	k.chay(lambda: C.sua(MA, {"items": [{"variation_id": "A", "quantity": 4}], "total_discount": 0}))
+	_khop("khách tự bỏ điểm thì thôi", k, 0)
+
+
+@ca("v1404 Codex #1500: quầy thu hộ rồi Sales ghi lại đúng khoản đó vào ô tiền mặt thì chỉ tính một lần khi giữ lại điểm")
+def _quay_ghi_lai():
+	for ten, than in (("chưa ghi lại", {}), ("đã ghi lại", {"cash": 130000})):
+		k = _Kho()
+		k.chay(lambda: D.dung(LINK, "200000"))
+		k.chay(lambda: C.sua(MA, {"items": [{"variation_id": "A", "quantity": 2}]}))
+		_khop(ten + ", bớt món", k, 100000)
+		k.quay = 130000
+		k.chay(lambda: C.sua(MA, dict(than, note="a")))
+		k.chay(lambda: C.sua(MA, {"items": [{"variation_id": "A", "quantity": 4}]}))
+		_khop(ten + ", đặt lại món", k, 200000)
+
+
+@ca("v1404 thẻ Sửa đơn xem trước ra đúng tổng sẽ lưu, kể cả phần điểm trả lại và giữ lại; xem trước không ghi gì")
+def _xem_truoc():
+	def xem(k, sl, phi, sdt=SDT):
+		p = {"mon": [{"ma": "A", "gia": 100000, "sl": sl}], "phi_giao": phi, "sdt": sdt}
+
+		def ham():
+			frappe.db.get_value = lambda *a, **kw: k.doc["du_lieu"]
+			return D.tong_sua(MA, p)["tong"]
+
+		return k.chay(ham)
+
+	k = _Kho(diem=11400)
+	k.chay(lambda: D.dung(LINK, "11400"))
+	k.chay(lambda: C.sua(MA, {"bank_payments": {"G": 418600}}))
+	for phi, mong in ((0, 400000), (30000, 418600), (50000, 438600)):
+		la("xem trước phí %s" % phi, (xem(k, 4, phi), len(k.so)), (mong, len(k.so)))
+		k.chay(lambda: C.sua(MA, {"shipping_fee": phi}))
+		la("lưu phí %s" % phi, k.don()["total_price_after_sub_discount"], mong)
+	# Codex #1500: vừa đặt lại phí giao vừa đổi người đặt thì điểm của người cũ không giữ lại, xem trước phải thấy trước.
+	k.chay(lambda: C.sua(MA, {"shipping_fee": 0}))
+	la("xem trước khi đổi người đặt", xem(k, 4, 30000, "0900 000 118"), 430000)
+	k.chay(lambda: C.sua(MA, {"shipping_fee": 30000, "bill_phone_number": SDT2}))
+	_khop("đổi người đặt", k, 0)
+	la("lưu đúng số đã xem", k.don()["total_price_after_sub_discount"], 430000)
 
 
 @ca("v1117 lưới định kỳ: đơn huỷ hay quá ngày nhận mà chưa trả thì trả điểm một lần; trả lúc nhận, đã trả một phần, bánh đã đi hoặc không có vận đơn thì giữ nguyên")

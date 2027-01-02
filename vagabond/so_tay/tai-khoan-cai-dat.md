@@ -822,7 +822,7 @@ Từ khoá: tin gộp, gom tin Zalo, nhật ký kho, nhật ký cuối ngày, ti
 |---|---|---|
 | Quản trị hệ thống chọn nhóm nhận | Cài đặt lõi và API (/cai-dat-loi-va-api) | [[Chọn tin nhận]] |
 
-Tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc một dòng.
+Tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc một dòng. Việc kế toán: mỗi việc một tin.
 
 **Giờ gộp**
 | Giờ | Tin trong hộp Chọn tin nhận | Gồm |
@@ -1535,11 +1535,11 @@ Từ khoá: trưởng phòng sales ảo, điều hành sales, báo cáo tối, �
 **Màn có gì**
 | Phần | Đọc thế nào |
 |---|---|
-| Bốn ô số | Chấm đỏ là cần xử, dấu ? là chưa đọc được hoặc chưa đếm |
-| Bánh mùa | Xanh đậm đã bán, xanh nhạt còn bán kịp, đỏ có thể thừa, sọc xám số chưa chắc |
+| Số lớn cạnh hình Éclair | Việc gấp nhất lúc này. Số khác ở dòng dưới, dấu ? là chưa có số |
+| Bánh mùa | Vạch vàng đã bán, xanh còn, cam có thể thừa, xám số chưa chắc. Món hết gom một dòng |
 | Việc của Sales | Thẻ tự sang cột khi người nhận bấm, không kéo tay |
 
-Thanh tính theo tỉ lệ từng món. 21 giờ có một thông báo tóm tắt.
+21 giờ có một thông báo tóm tắt.
 
 **Ba chế độ**
 | Nút | Éclair làm gì |
@@ -1549,9 +1549,9 @@ Thanh tính theo tỉ lệ từng món. 21 giờ có một thông báo tóm tắ
 | [[Tắt]] | Không giao việc, không báo cáo tối |
 
 **Các bước**
-1. Bấm một ô số, một món hay một thẻ việc để mở đúng màn của nó.
+1. Bấm số, món hay thẻ việc để mở đúng màn.
 2. Xem cột Chờ giao: việc nào, cho ai, vì sao.
-3. Thấy chọn đúng nhiều ngày thì bấm [[Tự giao]].
+3. Thấy chọn đúng nhiều ngày thì mở Cách giao việc, bấm [[Tự giao]].
 
 **Lưu ý**
 - Bật Tự giao thì thẻ Việc của ca của Sales có thêm đếm bánh mùa, phân công đơn sắp tới giờ, nhắc khách trả tiền. Ba việc này chỉ nhắc, không giữ người ở lại, không tính điểm.
@@ -1610,6 +1610,28 @@ Từ khoá: zalo giám đốc, nối zalo pancake, trả lời zalo thay giám �
 - Chỉ tin của chat nhân viên đã chọn mới gửi cho AI (v1310). Cuộc không muốn hệ thống đọc thì vào [[Cài đặt]], bấm [[Thêm cuộc không đọc]]. Đọc lại cũng ở đó.
 - Tin máy không tự trả lời được thì trả lời thẳng trên Zalo. Tin bot trong nhóm không tính là chờ.
 - Chat có chữ VGB trong tên thì luôn được đọc để báo tin chưa trả lời, kể cả nhóm có đối tác (v1358). Nhóm chưa chọn thì máy chỉ đọc, không nhắn vào. Câu chỉ "Dạ" không tính. Nhắn vào chat là hết báo.
+
+## Tin Zalo của giám đốc: gọi Claude ngay khi có tin chờ
+Từ khoá: gọi claude ngay, mã kết nối claude, fire url, token claude, tin nhân viên chờ lâu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), dòng Zalo của giám đốc ở cuối màn | [[Cài đặt]], [[Lưu]] |
+
+**Trước đây:** tin máy không tự trả lời được thì chờ tới lượt Claude vào đọc, mỗi giờ một lần.
+**Từ nay (v1406):** nhân viên ngừng nhắn 2 phút là hệ thống gọi Claude vào đọc. Chưa khai mã thì vẫn như cũ.
+
+**Bật, làm một lần**
+1. Mở claude.ai/code/routines, chọn lịch tổng hợp Zalo, bấm Edit.
+2. Ở dòng Trigger bấm dấu cộng, chọn API. Chép ô Fire URL. Bấm Generate token rồi chép mã, mã chỉ hiện một lần.
+3. Mở Hôm nay của giám đốc, kéo xuống cuối, bấm [[Cài đặt]]. Dán vào ô Địa chỉ gọi và ô Mã kết nối Claude, bấm [[Lưu]].
+
+**Lưu ý**
+- Lời gọi chỉ báo có tin chờ, không kèm nội dung tin, tên, số điện thoại.
+- Từ 7 giờ tới 19 giờ. Hai lần gọi cách nhau ít nhất 5 phút, một ngày tối đa 40 lần, mỗi tin gọi một lần.
+- Câu chỉ "Dạ", tin bot, tin giám đốc đã đáp thì không gọi.
+- Chữ đỏ dưới tên mục là mã hỏng, làm theo câu ghi ở đó. Mỗi giờ Claude vẫn vào một lần.
+- Muốn tắt thì bấm [[Ngừng gọi Claude ngay]].
 
 ## Tin Zalo của giám đốc: máy tự trả lời nhân viên
 Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, nhắn nhân viên từ zalo giám đốc

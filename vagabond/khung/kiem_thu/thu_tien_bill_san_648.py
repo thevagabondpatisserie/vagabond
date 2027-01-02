@@ -192,11 +192,12 @@ def _():
 		defaults=NS(get_global_default=lambda k: "CT"))
 	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia, create=True), \
 			patch.object(T, "_frappe", lambda: gia_f), patch.object(T, "_link", lambda: "/bep/doi-soat"), \
+			patch.object(T, "_nhac", lambda ten, doc, ham, ma: ham(doc(), "DAU")), \
 			patch.object(V, "_cong_ty_demo", lambda: ""), patch.object(V, "du_lieu_bill", lambda tu, den, ct, hom: ds), \
 			patch.object(diem_ban, "ten_diem", lambda: {"TCV": "Trần Cao Vân"}):
-		T.bao_bill_lech("2026-11-15")
-	la("một tin cho GrabFood ngày 09/11", [g[0] for g in gui], ["ds_bill:grab:2026-11-09"])
+		T.bao_bill_lech("2026-11-15", "2026-11-14")
+	la("một tin", [g[0] for g in gui], ["ds_bill:2026-11-15:DAU"])
 	t, d = gui[0][1], gui[0][2]
-	la("tiêu đề chỉ đếm bill lệch thật", t, "1 bill GrabFood ngày 09/11 không khớp báo cáo đối tác")
+	la("tiêu đề chỉ đếm bill lệch thật", t, "1 bill không khớp báo cáo đối tác")
 	dung("bill cùng tiền theo cách so mới không bị nhắc", not any("HDB-26-11-01815" in x for x in d))
 	dung("dòng lệch thật ghi số bill và số báo cáo", any("SI-X" in x and "lệch tiền" in x and "báo cáo ghi 150.000" in x for x in d))

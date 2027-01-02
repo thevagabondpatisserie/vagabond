@@ -45,7 +45,7 @@ class _G(dict):
 	__getattr__ = dict.get
 
 
-def _luot(mo_ta=MA, gio=10, cache=None, chia=(), trong_ca=("q2@vi-du.test",), bill=None, khoa="", nhan=0, sao_ke=None, **g):
+def _luot(mo_ta=MA, gio=10, cache=None, chia=(), trong_ca=("q2@vi-du.test",), bill=None, khoa="", nhan=0, sao_ke=None, khong_quay=(), **g):
 	import vagabond
 	from vagabond import chuong_chat, diem_ban, doi_soat_ck, thong_bao
 
@@ -62,6 +62,7 @@ def _luot(mo_ta=MA, gio=10, cache=None, chia=(), trong_ca=("q2@vi-du.test",), bi
 		get_all=lambda dt, **k: ([_G(bill)] if bill else []) if dt == b.SI else [u for u in k["filters"]["name"][1] if u != "q1@vi-du.test" or gio != 11])
 	with patch.object(ttn, "dong_cua", lambda n: list(chia)), patch.object(b, "frappe", gia), patch.object(diem_ban, "ds", lambda *a: DS), patch.object(doi_soat_ck, "bang_dau_he", lambda: [{"dau": "Q1GIA", "khoa": khoa}] if khoa else []), \
 		patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(vagabond, "ban_hang", bh, create=True), patch.object(chuong_chat, "_sales", lambda: ["s1@vi-du.test"]), \
+		patch.object(b, "qua_cua", lambda u: u not in khong_quay), \
 		patch.object(chuong_chat, "_dang_lam", lambda n: set(trong_ca)), patch.object(thong_bao, "gui", lambda *a, **k: tin.append(a) or {"gui": 1}):
 		return b.bao("BT-1"), tin
 
@@ -73,6 +74,8 @@ def _ai():
 	la("ngoài giờ", (ai(gio=23, trong_ca=()), ai(gio=22), ai(gio=6, trong_ca=())), ([], ["q2@vi-du.test"], []))
 	la("Sales", ai(mo_ta="SOLQ4PFX"), ["s1@vi-du.test"])
 	la("tài khoản đã khoá", ai(gio=11, trong_ca=()), ["q2@vi-du.test"])
+	hai = ("q1@vi-du.test", "q2@vi-du.test")
+	la("v1408: người không được tính tiền thì thôi; cả ca không ai được thì vẫn báo cả ca", (ai(trong_ca=hai, khong_quay=("q1@vi-du.test",)), ai(trong_ca=hai, khong_quay=hai)), (["q2@vi-du.test"], list(hai)))
 
 
 HAI = "Khách ghi hai mã trong một lần chuyển tại 9TCV. Đối soát tay trước khi chốt bill."

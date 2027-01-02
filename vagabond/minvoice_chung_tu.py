@@ -1819,29 +1819,28 @@ def canh_bao_tac_nhip():
 		tac = nhip_da_tac(cho, gio)
 		if not tac and not cint(trung.get("so_to_thua")):
 			return
-		from vagabond import kenh_zalo
+		from vagabond import kenh_zalo, nhip_nhac
 
+		if nhip_nhac.hom_nay_nghi():
+			return
 		dong = []
 		if tac:
 			dong += [
-				"Nhịp dựng chứng từ đang tắc: %s hoá đơn điện tử đầu vào xếp hàng mà %s tiếng nay hệ "
-				"không dựng thêm được chứng từ nào." % (cho, int(gio)),
-				"Mở màn Hoá đơn mua hàng trên Desk, bấm Đồng bộ M-Invoice. Vẫn không nhúc nhích thì "
-				"báo quản trị hệ thống, nhiều khả năng nhịp tự động đã tắt.",
+				"%s hoá đơn đang chờ, %s tiếng nay máy chưa tạo thêm được tờ nào." % (cho, int(gio)),
+				"Mở Hoá đơn mua hàng trên Desk, bấm Đồng bộ M-Invoice. Vẫn đứng thì báo quản trị hệ thống.",
 			]
 		if cint(trung.get("so_to_thua")):
 			dong += [
-				"Có chứng từ trùng: %s tờ hoá đơn điện tử đang có nhiều hơn một chứng từ trỏ về, thừa %s tờ."
+				"%s hoá đơn bị tạo hai lần, thừa %s tờ. ĐỪNG GHI SỔ: giữ tờ tạo trước, tick Đã huỷ cho tờ sau."
 				% (trung.get("so_nhom"), trung.get("so_to_thua")),
-				"ĐỪNG GHI SỔ khi còn trùng, ghi sổ là mua vào đếm hai lần. Giữ tờ dựng trước, tick Đã huỷ cho tờ sau.",
 			]
 			dong += kenh_zalo.cat_dong(
-				["Đang trùng: " + " và ".join(n.get("ten") or []) for n in (trung.get("ds") or [])], 10, "nhóm")
+				[" và ".join(n.get("ten") or []) for n in (trung.get("ds") or [])], 5, "hoá đơn")
 		kenh_zalo.bao_hoac_ghi_loi(
 			"canh_bao", "hoa_don",
-			"Hoá đơn điện tử đầu vào: %s" % " và ".join(
-				(["nhịp dựng chứng từ đang tắc"] if tac else [])
-				+ (["có chứng từ trùng"] if cint(trung.get("so_to_thua")) else [])),
+			"Hoá đơn đầu vào: %s" % " và ".join(
+				(["máy ngừng tạo chứng từ"] if tac else [])
+				+ (["có tờ bị trùng"] if cint(trung.get("so_to_thua")) else [])),
 			dong, link=frappe.utils.get_url("/hoa-don-mua"),
 			khoa="hd-dau-vao:%s" % frappe.utils.nowdate(), ma_tin="hd_dau_vao",
 		)

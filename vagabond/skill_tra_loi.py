@@ -23,18 +23,39 @@ _NHO = {}
 MUC_D = "\nD. CÁCH NÓI ĐỂ KHÁCH THÍCH"
 
 
-def skill(bo_d=False):
-	"""Chữ skill, đọc tệp một lần cho mỗi tiến trình. bo_d: bỏ mục D, chỉ bộ đề dùng để so hai bản."""
+def _tep():
 	if "chu" not in _NHO:
 		with open(TEP, encoding="utf-8") as f:
 			_NHO["chu"] = f.read().strip()
-	return _NHO["chu"].split(MUC_D)[0].strip() if bo_d else _NHO["chu"]
+	return _NHO["chu"]
 
 
-def cho_goi_y():
+def muc_d():
+	"""THUẦN: (lời dẫn khoá, [ý gốc], phần khoá cuối) của mục D trong tệp."""
+	from vagabond import cach_noi_thuan as C
+
+	return C.tach(_tep().split(MUC_D, 1)[1])
+
+
+def skill(bo_d=False, y=None):
+	"""Chữ skill, đọc tệp một lần cho mỗi tiến trình. bo_d: bỏ mục D, chỉ bộ đề dùng để so hai bản.
+	y: các ý "Cách nói với khách" tiệm đang dùng (cach_noi.dang_dung); None là dùng ý gốc trong tệp, danh sách
+	rỗng là tiệm đã bỏ hết ý. Lời dẫn và phần KHÔNG BAO GIỜ luôn lấy từ tệp, không sửa được trên app."""
+	from vagabond import cach_noi_thuan as C
+
+	dau = _tep().split(MUC_D, 1)[0].strip()
+	if bo_d:
+		return dau
+	if y is None:
+		return _tep()
+	dan, _goc, khoa = muc_d()
+	return dau + "\n" + MUC_D + C.ghep(dan, y, khoa)
+
+
+def cho_goi_y(y=None):
 	"""Khối nối vào lời dặn Gợi ý cho Sales: chỉ áp cho câu chèn được của việc hoi_thieu."""
 	return ("\nCâu \"cau\" của việc hoi_thieu viết đúng theo skill dưới đây (skill nhắc tới \"tra_loi\" là nói câu này; "
-		"không thêm khoá can_tra hay khoá nào khác vào JSON):\n" + skill() + "\n")
+		"không thêm khoá can_tra hay khoá nào khác vào JSON):\n" + skill(y=y) + "\n")
 
 
 # ---------------------------------------------------------------- tin không có chữ
@@ -99,6 +120,60 @@ RE_THUC_EP = re.compile(r"nhanh tay|kẻo (hết|lỡ)|sắp hết|sắp cháy|c
 def thuc_ep(chu):
 	"""THUẦN: câu soạn có giục khách, khoe điều không có số liệu hay so với tiệm khác không."""
 	return bool(RE_THUC_EP.search(re.sub(r"[\s\u200b\u2060\ufeff]+", " ", unicodedata.normalize("NFC", str(chu or "")))))
+
+
+# ---------------------------------------------------------------- chuyện sức khoẻ, hứa giờ giao: luôn chờ Sales
+# Codex #1488: lời khoá trong skill chỉ là lời dặn mô hình. Ý sửa trên app viết sai mà mô hình làm theo thì câu trấn an
+# dị ứng, câu hứa giờ giao tới khách rồi, quay lại bản cũ không lấy về được. Nên có cửa chặn bằng mã, không tuỳ mô hình.
+# Bắt rộng có chủ ý: nhận thừa chỉ tốn Sales một lần bấm, nhận thiếu là câu sai tới khách.
+RE_SUC_KHOE = re.compile(r"dị ứng|\bdi ung\b|allerg|không dung nạp|gluten|lactose|celiac|tiểu đường|\btieu duong\b|đường huyết|diabet|"
+	r"\bkiêng\b|\bkieng\b|ăn chay|thuần chay|\bvegan\b|rượu|\bruou\b|\bcồn\b|alcohol|\brum\b|\bliqueur\b|"
+	r"\b(bầu|bau)\b(?! (không khí|khong khi|trời|troi|chọn|chon|cử|cu)\b)|\bthai\b|pregnan|cho con bú|\bcho con bu\b|sữa mẹ|breast ?feed|sau sinh|"
+	r"\bbệnh\b|\bbenh\b|ngộ độc|\bngo doc\b|ngứa|mẩn|(không|ko|k|hông) ăn được (sữa|trứng|hạt|đậu|bơ|bột)|"
+	r"(ăn|dùng) [^.!?\n]{0,20}an toàn|an toàn (cho|với)", re.I)
+# Hẹn một giờ cụ thể: câu có chuyện giao hàng VÀ một mốc giờ, mốc đứng trước hay sau đều tính. Khung giờ giao chung
+# cả ngày của tiệm viết đúng dạng "từ 8 giờ đến 21 giờ" được bỏ ra trước nên vẫn tự gửi; mọi cách viết khác là hẹn.
+_SO_GIO = r"(\d{1,2}|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mươi|lăm|mốt)"
+_MOC = _SO_GIO + r"\s*([:.]\d{2}\b|h\b|h\d{2}\b|giờ\b|gio\b|g\b|phút\b|tiếng\b|rưỡi\b|hours?\b|minutes?\b|[ap]\.?m\b|o'clock)( ?(rưỡi|\d{2}\b))?"
+RE_KHUNG_GIO = re.compile(r"(?<![\d:.,])(0?[6-9]|10) ?(h|giờ|:00|h00|am)( sáng)? ?(đến|tới|-|to|until) ?"
+	r"((1[89]|2[0-3]) ?(h|giờ|:00|h00|:30|h30)|0?[6-9] ?(giờ tối|h tối|pm))(?![\w:])", re.I)
+RE_MOC_GIO = re.compile(r"(?<![\d.,])" + _MOC + r"|\b(at|by|before|within) \d{1,2}\b", re.I)
+RE_GIAO = re.compile(r"\bgiao\b|\bship\b|gửi tới|có mặt|bánh [^.!?\n]{0,15}\b(tới|đến)\b|nhận (được )?(bánh|hàng|đơn)|deliver|arrive|receive", re.I)
+
+
+def _gon(chu):
+	return re.sub(r"[\s\u200b\u2060\ufeff]+", " ", unicodedata.normalize("NFC", str(chu or "")))
+
+
+def phai_sales_xem(chu, tin, chu_de=""):
+	"""THUẦN: lý do câu soạn không được tự gửi, rỗng là không dính. Xét cả câu soạn lẫn mọi tin khách đang đọc, vì khách
+	nói dị ứng ở tin trước thì câu tư vấn sau vẫn phải có người xem. Khách đang hỏi chuyện giao thì mốc giờ nào trong
+	câu soạn cũng là hẹn, không cần câu có chữ giao."""
+	if any(RE_SUC_KHOE.search(_gon(x)) for x in [chu] + [x.get("noi_dung") for x in tin or [] if x.get("chieu") == "Vào"]):
+		return "Có chuyện dị ứng, rượu hay sức khoẻ, Sales xem rồi gửi"
+	vao = [x.get("noi_dung") for x in tin or [] if x.get("chieu") == "Vào"]
+	hoi_giao = chu_de == "gio_giao" or bool(vao and RE_GIAO.search(_gon(vao[-1])))
+	if any((hoi_giao or RE_GIAO.search(c)) and RE_MOC_GIO.search(RE_KHUNG_GIO.sub(" ", c)) for c in re.split(r"[!?]+|\.(?!\d)", _gon(chu))):
+		return "Câu có hẹn giờ giao, Sales xem rồi gửi"
+	return ""
+
+
+# ---------------------------------------------------------------- nói hết bánh khi tiệm đã nhận
+# 02/01/2027: hai khách đã được Sales gửi món, xin thông tin lên đơn, mà câu soạn lại báo "đã hết" theo số trên web.
+# "hết" nói chuyện khác (dùng hết trong ngày, trước hết, đến hết ngày 5) thì không phải báo hết bánh.
+RE_HET_KHAC = re.compile(r"\b(chưa|không|chưa bao giờ|dùng|ăn|uống|thưởng thức|trước|tới|đến|cho tới|cho đến|đọc|xem|hỏi|kể|ghi|chọn|trả lời) hết\b|"
+	r"\bhết (hạn|sức|mình|lòng|giờ|đông|lạnh|bao nhiêu|tổng|\d+([.,]\d{3}|k\b))", re.I)
+RE_HET_BANH = re.compile(r"\bhết\b|\bsold out\b", re.I)
+RE_DA_NHAN_KHACH = re.compile(r"\[thẻ món\]|lên đơn|bổ sung đơn|thông tin thanh toán|xác nhận đơn", re.I)
+SO_TIN_XET = 12
+
+
+def het_du_da_nhan(chu, tin):
+	"""THUẦN: câu soạn báo hết bánh trong khi tiệm vừa gửi món hay xin thông tin lên đơn cho khách. tin: cũ trước."""
+	if not RE_HET_BANH.search(RE_HET_KHAC.sub(" ", unicodedata.normalize("NFC", str(chu or "")))):
+		return False
+	return any(x.get("chieu") == "Ra" and RE_DA_NHAN_KHACH.search(unicodedata.normalize("NFC", str(x.get("noi_dung") or "")))
+		for x in list(tin or [])[-SO_TIN_XET:])
 
 
 DAI_TOI_DA = 220

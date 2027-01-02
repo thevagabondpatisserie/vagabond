@@ -105,8 +105,8 @@ def _chu():
 	la("dòng", dong[:3], ["Ngô Hoàng Ngọc Dung kiểm quỹ tiền mặt công ty lúc 16:30",
 		"Máy tính: 45.200.000 đ · Đếm được: 42.700.000 đ", "Lý do: Chi chưa nhập app · \"Trả tiền ga\""])
 	td2, dong2 = q.soan_nop_chua_khop([{"name": "PQ-26-11-00001", "so_tien": 20000000, "ten_tai_khoan": "MB Bank ···1568", "ngay": "2026-11-01"}])
-	la("dòng đầu", dong2[0], "1 phiếu, tổng 20.000.000 đ, quá 2 ngày chưa khớp SePay")
-	la("dòng phiếu", dong2[1], "PQ-26-11-00001 · 20.000.000 đ · MB Bank ···1568 · nộp 01/11")
+	la("tiêu đề", td2, "Tiền mặt đã nộp ngân hàng, chưa thấy về: 1 phiếu, 20.000.000 đ")
+	la("dòng phiếu", dong2[0], "01/11 nộp 20.000.000 đ vào MB Bank ···1568 (PQ-26-11-00001)")
 	cn = q.dong_cuoi_ngay([{"luc": "2026-11-02 10:00:00", "lech": 0}, {"luc": "2026-11-02 16:30:00", "lech": -150000, "ly_do": "chi_chua_nhap",
 		"trang_thai": "Đã ghi"}, {"luc": "2026-11-02 17:00:00", "lech": -2500000, "ly_do": "chua_ro", "trang_thai": "Chờ duyệt"}])
 	la("cuối ngày", cn, ["Kiểm quỹ 10:00: khớp", "Kiểm quỹ 16:30: thiếu 150.000 đ (Chi chưa nhập app)",

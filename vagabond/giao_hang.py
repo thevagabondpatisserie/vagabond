@@ -168,8 +168,21 @@ def _lui_ve_trong_han(moc):
 	return int(lui.timestamp())
 
 
+def so_lien_he(c):
+	"""Số của The Vagabond đưa cho tài xế mọi hãng, dạng 84xxxxxxxxx. MỘT nguồn: số hotline khách đang dùng.
+
+	Trước v1402 lấy ô số đăng nhập Ahamove (ahamove_mobile), nên tài xế GreenSM gọi vào số không ai ở
+	Sales nghe (Sales báo 02/01/2027). Ô đó từ nay chỉ để đăng nhập Ahamove. Hotline là số 1900, 1800
+	(hãng không nhận) thì mới lùi về ô đó."""
+	from vagabond.greensm import so_quoc_te
+	from vagabond.thu_khung import hotline
+
+	return (so_quoc_te(hotline()) or so_quoc_te(c.get("ahamove_mobile"))).lstrip("+")
+
+
 def _hoi_ahamove(c, diem_lay, diem_khach, luc_giao):
 	"""Goi Ahamove mot lan. Tra ve (data, loi)."""
+	sdt = so_lien_he(c)
 	reqs = []
 	if c.dung_dich_vu_de_vo:
 		reqs.append({"_id": c.ma_dich_vu + "-FRAGILE"})
@@ -180,12 +193,12 @@ def _hoi_ahamove(c, diem_lay, diem_khach, luc_giao):
 			{
 				"lat": diem_lay["lat"], "lng": diem_lay["lng"],
 				"address": diem_lay["dia_chi"], "name": diem_lay["ten"],
-				"mobile": c.ahamove_mobile,
+				"mobile": sdt,
 			},
 			{
 				"lat": diem_khach["lat"], "lng": diem_khach["lng"],
 				"address": diem_khach.get("dia_chi") or "", "name": "Khach",
-				"mobile": c.ahamove_mobile,
+				"mobile": sdt,
 			},
 		],
 		"services": [{"_id": c.ma_dich_vu, "requests": reqs}],

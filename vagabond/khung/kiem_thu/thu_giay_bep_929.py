@@ -145,11 +145,11 @@ def _danh_muc_ma_chung():
 	la("không có mã gom thì giữ nguyên", g.gom_ma_chung(ds[:2], {}, {}), ds[:2])
 
 
-@ca("v929 phiếu cân mẻ in sẵn: mỗi món đủ số tờ, có ô Bếp, Nhập kho nào, luật 3 lần cân, số công thức đúng")
+@ca("v929 phiếu cân mẻ in sẵn: mỗi món đủ số tờ, có ô Bếp, không hỏi kho, luật 3 lần cân, số công thức đúng")
 def _in_san():
 	h = g.html_can_me_in_san(BTP, 3)
 	la("2 món x 3 tờ", h.count('<div class="trang">'), 6)
-	la("ô Nhập kho nào mỗi tờ", h.count('<td class="n">Nhập kho nào</td>'), 6)
+	dung("không còn ô hỏi kho (bếp hiểu nhầm là tờ giao hàng, 01/01/2027)", "Nhập kho" not in h)
 	la("ô Bếp mỗi tờ", h.count('<td class="n">Bếp</td>'), 6)
 	la("luật 3 lần cân ở mọi tờ, hết câu mỗi mẻ một tờ", (h.count("Mỗi món chỉ cân 3 lần"), "Mỗi mẻ BTP làm là một tờ" in h), (6, False))
 	la("đầu tờ ghi đang cân lần mấy", [h.count("<b>Lần cân %d trên 3</b>" % i) for i in (1, 2, 3)], [2, 2, 2])
@@ -198,7 +198,7 @@ def _me_cong_thuc_1048():
 
 @ca("v929 bốn mẫu tĩnh có ô vàng bắt buộc và gọi in đúng một lần")
 def _tinh():
-	for ten, mau, can in (("cân mẻ trống", g.MAU_CAN_ME, "MỘT MẺ RA ĐƯỢC"), ("sổ lệnh", g.MAU_SO_LENH, "SỐ THÀNH PHẨM"),
+	for ten, mau, can in (("cân mẻ trống", g.MAU_CAN_ME, "MỘT MẺ RA ĐƯỢC"), ("sổ lệnh", g.MAU_SO_LENH, "LÀM XONG"),
 			("sổ kho", g.MAU_SO_KHO, "Bữa ăn nhân viên"), ("xuất event", g.MAU_XUAT_EVENT, "Dư trả lại kho")):
 		h = g.html_tinh(mau)
 		dung(ten + " có " + can, can in h)
@@ -386,13 +386,16 @@ def _den_trang_975():
 		dung(ten + ": CSS in chữ gram trong ô cân", 'td.g::after { content:"gram"' in h)
 		la(ten + ": mọi ô cân lấy ra có đơn vị g", h.count('<td class="g"></td>') + h.count('<td class="moi g"></td>'), 11 if ten == "cân mẻ trống" else 1 + 3)
 		dung(ten + ": không còn ô gõ tay số cái chung", "ghi theo từng size, khuôn" not in h)
-		dung(ten + ": dặn người làm, nhập kho", '<span class="goi">họ tên người cân</span>' in h and "kho cất BTP làm xong" in h)
+		dung(ten + ": dặn người làm, không hỏi kho", '<span class="goi">họ tên người cân</span>' in h and "Nhập kho" not in h)
 		dung(ten + ": ký ghi tên, bếp trưởng cân lại ô ★", "Người làm ký, ghi rõ tên" in h and "đã cân lại ô ★" in h)
 	h = to["cân mẻ trống"]
 	dung("cân mẻ trống: Bếp chọn ô đánh dấu", "&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1" in h)
-	dung("cân mẻ trống: bỏ ô Cất vào kho trùng Nhập kho nào", "Cất vào kho nào" not in h and h.count("Nhập kho nào") == 1)
 	dung("cân mẻ trống: tên nguyên liệu không viết tắt", "không viết tắt" in h)
-	dung("sổ lệnh: cột ★ số thành phẩm", "★ SỐ THÀNH PHẨM" in to["sổ lệnh"])
+	h = to["sổ lệnh"]
+	dung("sổ lệnh: cột ★ làm xong, đủ ba ô Giao, không hỏi kho", "★ LÀM XONG" in h and all(x in h for x in (">Giao D1<", ">Giao Sales<", ">Giao NVHTN<", "không giao nơi nào thì ghi 0")) and "Nhập kho" not in h and "Thành phẩm D1" not in h)
+	la("sổ lệnh: 14 dòng trống đều có ô tích Thiếu vì, cùng một khuôn với tờ in sẵn", h.count(g.O_THIEU), 14)
+	dung("sổ lệnh: vẫn còn chỗ ghi thay nguyên liệu", "thay nguyên liệu, làm khác công thức" in h)
+	la("event: 12 dòng lấy, 4 dòng trả đều đánh dấu kho, không phải tự nghĩ tên", to["xuất event"].count("&#9744; bếp &#9744; kho tổng"), 16)
 	# Anh Việt 22/12: mọi ô bếp viết đều có đơn vị in sẵn.
 	h = g.html_can_me_in_san([{"ma": "BTPB90001", "ten": "Kem thử", "dong": [
 		{"ma": "NVL90001", "ten": "Đường thử", "sl": 100, "dvt": "Gram"}, {"ma": "NVL90002", "ten": "Trứng thử", "sl": 2, "dvt": "Quả"}]}], 1)
@@ -440,6 +443,8 @@ def _thanh_pham_1036():
 	dung("dặn số bánh ghi ở Sổ lệnh, không ghi hai lần", "Số bánh làm ra vẫn ghi ở <b>Sổ lệnh sản xuất</b>" in h and "không ghi lần nữa từ tờ này" in h)
 	dung("không có ô khiến ghi sản xuất lần hai", all(c not in h for c in ("MỘT MẺ RA ĐƯỢC", "Nhập kho nào", "Ra được bao nhiêu", "Size 16</td>")))
 	dung("ghi đúng bản công thức, cho mấy cái", "<th>Công thức cho 1 cái</th>" in h and "theo công thức BOM-BAWC90001-001 đang dùng" in h)
+	dung("ô số bánh nói rõ là cân cho mấy bánh; chưa chọn ngày thì không in số phiếu", "★ Cân cho mấy bánh" in h and "phiếu ngày" not in h)
+	dung("có phiếu Yêu cầu thì in số cần", "phiếu ngày 26/12 cần 5</span>" in g.html_can_me_in_san([dict(tp, can=5, can_ngay="26/12")], 1))
 	la("hai dòng cụm có ô ghi số cái lấy sẵn", h.count('<tr class="cum">'), 2)
 	dung("đánh số chỉ dòng cân", '<td class="stt">5</td>' in h and '<td class="stt">6</td>' not in h)
 	dung("lượng rất nhỏ không in thành 0", ">dưới 0,01 gram<" in h and ">0 gram<" not in h)
@@ -457,7 +462,7 @@ def _thanh_pham_1036():
 @ca("v1036 danh mục thành phẩm theo nhóm hàng; Sổ lệnh sản xuất có sẵn thành phẩm trên phiếu, mỗi bếp tờ riêng")
 def _so_lenh_1036():
 	mon = [{"ma": "BAWC9%04d" % i, "ten": "Bánh thử %02d" % i, "nhom": "Tart" if i % 2 else "", "can": i + 1, "dvt": "cái",
-		"bep": "Bếp Pastry" if i < 15 else "Bếp Baker" if i < 17 else ""} for i in range(18)]
+		"bep": "Bếp Pastry" if i < 15 else "Bếp Baker" if i < 17 else "", "noi": [("Kho Quầy thử - TV", 1), ("Kho B <x> - TV", i)]} for i in range(18)]
 	h = g.html_danh_muc_tp(mon, "25/12/2026")
 	dung("đủ mã, nhóm có số đếm, món chưa có nhóm vẫn in", all(m["ma"] in h for m in mon) and "Tart <span>(9)" in h and "Chưa có nhóm <span>(9)" in h)
 	dung("18 món, có trong LOAI_MAU", "18 món đang có công thức" in h and "danh_muc_tp" in g.LOAI_MAU)
@@ -467,9 +472,22 @@ def _so_lenh_1036():
 	la("không sót, không lặp món", sorted(m["ma"] for _b, d in to for m in d), sorted(m["ma"] for m in mon))
 	h = g.html_so_lenh_ycsx("26/12/2026", 7, mon + [{"ma": "BAWC99999", "ten": "Bánh <cân>", "can": 2.5, "dvt": "kg", "bep": "Bếp Baker"}])
 	la("bốn tờ, mỗi tờ 16 dòng", (h.count('<div class="to">'), h.count('<td class="stt">')), (4, 64))
-	dung("số trên phiếu vào Định làm, ô đếm thật để trống", '<td class="">18<span class="dvr">cái</span></td><td class="vang"><span class="dvr">cái</span></td>' in h)
+	dung("số trên phiếu vào Yêu cầu, ô đếm thật để trống", '<td class="">18<span class="dvr">cái</span></td><td class="vang"><span class="dvr">cái</span></td>' in h)
 	dung("đơn vị khác cái in đúng, thoát tên", '2,5<span class="dvr">kg</span>' in h and "Bánh &lt;cân&gt;" in h)
 	dung("ghi ngày cần, ngày làm để bếp ghi", "Bánh cần cho ngày 26/12/2026, từ 7 phiếu" in h and "Ngày làm:" in h)
+	la("tờ in sẵn: nơi nhận in dưới tên món, số nhiều trước, bỏ số 0", (h.count("<small>Cho B &lt;x&gt;: 17, Quầy thử: 1</small>"), h.count("<small>Cho Quầy thử: 1</small>"), h.count("<small>Cho ")), (1, 1, 18))
+	la("tờ in sẵn: mọi dòng có ô tích, cột yêu cầu ghi ngày cần", (h.count(g.O_THIEU), h.count("Yêu cầu<small>cho 26/12</small>"), h.count("Cần làm<small>")), (64, 4, 0))
+	la("chưa biết kho của ô Giao: tờ Pastry vẫn đủ ba cột, bếp khác không có", (h.count(">Giao D1<"), h.count('class="yc"')), (3, 0))
+	s = g.html_so_lenh_ycsx("26/12/2026", 1, [
+		{"ma": "P1", "ten": "Tart thử", "can": 9, "dvt": "cái", "bep": "Bếp Pastry", "noi": [("K1", 5), ("K2", 3), ("Kho Khác - TV", 1), ("K1", 0)]},
+		{"ma": "B1", "ten": "Bánh mì thử", "can": 4, "dvt": "cái", "bep": "Bếp Baker", "noi": [("K1", 4)]}], {"K1": "D1", "K2": "NVHTN"})
+	baker, pastry = s.split('<div class="to">')[1:]
+	o = lambda lop, yc: '<td class="%s">%s<span class="dvr">cái</span></td>' % (lop, '<span class="yc">cần %d</span>' % yc if yc else "")
+	dung("tờ Pastry: ô Giao in số nơi đó cần, nơi không xin thì xám, đúng thứ tự cột", '<td class="vang"><span class="dvr">cái</span></td>' + o("", 5) + o("xam", 0) + o("", 3) + o("", 0) in pastry)
+	dung("kho không có ô Giao vẫn in dưới tên món", "<small>Cho Khác: 1</small>" in pastry)
+	dung("tờ Baker: không cột, không lời dặn Giao, vẫn in nơi nhận", "Giao" not in baker and "<small>Cho K1: 4</small>" in baker and 'class="yc"' not in baker)
+	la("đầu cột và ô mỗi dòng bằng nhau", [(t.count("<th"), t.split("</tr>")[1].count("<td")) for t in (baker, pastry)], [(8, 8), (11, 11)])
+	la("tên nơi nhận gọn", [g.ten_noi_nhan(x) for x in ("Kho Cửa hàng A - TV", "Bếp - Lab - TV", "", None)], ["Cửa hàng A", "Bếp - Lab", "", ""])
 	la("chỉ tờ chưa khai bếp còn ô đánh dấu bếp", (h.count("☐ Pastry"), h.count("Món chưa khai bếp phụ trách")), (1, 1))
 	la("gọi in một lần, một trang HTML, không dòng ví dụ", (h.count("window.print"), h.count("</html>"), h.count('class="vd"')), (1, 1, 0))
 	dung("không em dash", "\u2014" not in h and "\u2013" not in h)

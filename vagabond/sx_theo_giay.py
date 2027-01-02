@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1412 Ghi kho bánh bếp Pastry theo Sổ lệnh bếp chụp, phần chạm hệ. Luật và phép tính ở sx_theo_giay_thuan.py.
+"""v1416 Ghi kho bánh bếp Pastry theo Sổ lệnh bếp chụp, phần chạm hệ. Luật và phép tính ở sx_theo_giay_thuan.py.
 
 Chỉ lượt đêm của may_ghi_sx gọi `chay`, trong khoá và cờ của lượt đó. Giấy do giay_bep_zalo đọc sẵn từ nhóm Zalo bếp.
 
@@ -32,9 +32,9 @@ def moc():
 
 
 def _kho_noi():
-	"""{nơi trên tờ: kho nhận}."""
-	from vagabond import diem_ban
-	return {k: kho for k, ma in (("D1", "TCV"), ("SALES", "SALES"), ("NVHTN", "NVHTN")) for kho in [(diem_ban.theo_ma(ma) or {}).get("kho_tang")] if kho}
+	"""{nơi trên tờ: kho nhận}, cùng nguồn với ô Giao in trên tờ."""
+	from vagabond import giay_bep
+	return giay_bep.kho_cua_o_giao()
 
 
 def _kho_bep():
