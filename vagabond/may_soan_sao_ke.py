@@ -566,10 +566,11 @@ def _soan_thu(r, cty, cho, ref):
 		r["viec"] = "Đã có phiếu thu %s cho khoản này. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ phải thu, thẻ Tiền đã về." % cu
 		r["da_co_phieu"] = cu
 		return
-	r["so_goi_y"] = len(dx["goi_y"])
+	goi_y = khop_cong_no.con_nhan_duoc(dx["goi_y"])
+	r["so_goi_y"] = len(goi_y)
 	if not dx["chac"]:
-		if any(h["dau"] for h in dx["goi_y"]):
-			r["viec"] = "Có thể khách trả hoá đơn còn nợ. Bấm Khách trả hoá đơn còn nợ, máy đã tìm sẵn %d hoá đơn để chọn." % len(dx["goi_y"])
+		if any(h["dau"] for h in goi_y):
+			r["viec"] = "Có thể khách trả hoá đơn còn nợ. Bấm Khách trả hoá đơn còn nợ, máy đã tìm sẵn %d hoá đơn để chọn." % len(goi_y)
 		return
 	if r.get("tk") and _nghi_trung(r, cho):
 		return

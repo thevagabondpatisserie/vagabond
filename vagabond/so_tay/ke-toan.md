@@ -1085,14 +1085,14 @@ Từ khoá: khách trả công nợ, clear công nợ, tên công ty trong nội
 |---|---|---|
 | Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | [[Khách trả hoá đơn còn nợ]] |
 
-Máy dò số hoá đơn, tên công ty, mã số thuế trong nội dung chuyển khoản với các hoá đơn còn nợ. Chắc thì máy soạn sẵn, chưa chắc thì bày ra để chọn.
+Máy dò số hoá đơn, tên, mã số thuế trong nội dung với hoá đơn còn nợ. Chắc thì soạn sẵn, chưa chắc thì bày ra để chọn.
 
 **Các bước**
 1. Mở Kế toán, bấm Sao kê chưa có chứng từ, chip [[Tiền vào]].
 2. Khoản máy soạn sẵn: đọc dòng máy sẽ làm gì rồi bấm duyệt.
 3. Khoản khác: bấm vào khoản, bấm [[Khách trả hoá đơn còn nợ]]. Đánh dấu hoá đơn khách trả, hoặc gõ tên công ty, số hoá đơn để tìm.
 4. Đọc dòng tổng (đủ, trả một phần), bấm [[Lập phiếu thu nháp]].
-5. Mở Công nợ phải thu, thẻ [[Tiền đã về]], đính ảnh chuyển khoản khách gửi rồi ghi sổ. Ghi sổ xong hoá đơn mới hết nợ.
+5. Mở Công nợ phải thu, thẻ [[Tiền đã về]], đính ảnh khách gửi rồi ghi sổ. Ghi sổ xong hoá đơn mới hết nợ.
 
 **Vì sao bị chặn**
 | Hệ thống báo | Cách gỡ |
@@ -1104,7 +1104,7 @@ Máy dò số hoá đơn, tên công ty, mã số thuế trong nội dung chuy�
 
 **Lưu ý**
 - Hoá đơn của nhiều mã khách: mỗi mã khách một phiếu thu.
-- Hoá đơn vừa có công nợ vừa có phần trả ngay chưa có phiếu thu: màn hiện chip [[Công nợ]] và [[Trả ngay]], bấm đúng phần khách đang trả. Chọn sai thì công nợ của khách bị trừ nhầm.
+- Hoá đơn vừa có công nợ vừa có phần trả ngay chưa có phiếu thu: bấm chip [[Công nợ]] hoặc [[Trả ngay]] đúng phần khách đang trả.
 - Bút toán đã ghi sổ từ trước không đổi.
 
 ## Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn

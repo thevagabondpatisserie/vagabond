@@ -237,8 +237,6 @@ def _gan_o(rows, no=None):
 	ra = []
 	for r in rows:
 		con = tt.con_chua_phu(r.get("du_no"), nhap.get(r["name"]))
-		if con <= 0:
-			continue
 		ra.append({"name": r["name"], "so": r.get("so") or "", "mst": r.get("mst") or "", "ten_xhd": r.get("ten_xhd") or "",
 			"khach": r.get("vgb_khach_no") or r.get("customer") or "", "ten_khach": r.get("ten_khach") or "", "ngay": str(r.get("ngay") or "")[:10],
 			"con": con, "no": min(_f((no or {}).get(r["name"])), _f(cn.get(r["name"]))), "tra_ngay": max(0.0, con - _f(cn.get(r["name"])))})
@@ -273,6 +271,11 @@ def theo_so(cty, cac_so, trong=None):
 	if trong is not None:
 		loc["name"] = ["in", list(trong) or [""]]
 	return _gan_o(frappe.get_all("Sales Invoice", filters=loc, fields=_O_HD, limit_page_length=0))
+
+
+def con_nhan_duoc(ds):
+	"""Các tờ còn lập được phiếu thu, bỏ tờ phiếu thu nháp đã phủ đủ. THUẦN."""
+	return [h for h in ds or [] if _f(h.get("con")) > 0]
 
 
 def ung_vien(cty, mo_ta, cho=None):
