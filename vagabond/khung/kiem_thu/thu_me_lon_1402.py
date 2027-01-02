@@ -52,7 +52,7 @@ def _doc_ve():
 	la("một phẩy rưỡi", [(x["so"], x["chac"]) for x in [_dong("Bột Mì", "1.500", [dict(san(2)[0], can_so=1.5)])]], [(1.5, 1)])
 	la("lệch xa số in", _dong("Bột Mì", "1.500", san(600))["chac"], 0)
 	la("nét mờ", _dong("Bột Mì", "1.500", san(1500), chac=False)["chac"], 0)
-	la("đơn vị khác số in", T.dung_dong({"ten": "Bột Mì", "viet": "1.500", "so": 1500.0, "dvt": "kg", "chac": 0, "ro": 1}, san(1500), lambda t: [])["chac"], 0)
+	la("giấy ghi kg mà số in là g thì không tự nhận", T._theo_so_in({"viet": "1.500", "so": 1500.0, "dvt": "kg", "chac": 0, "ro": 1}, san(1500)[0])["chac"], 0)
 	dung("lời dặn máy đọc cấm lấy cột Cần cân", '"Mẻ thử", "Cần cân"' in T.HOI and "PHIẾU MẺ LỚN" in T.HOI)
 
 
