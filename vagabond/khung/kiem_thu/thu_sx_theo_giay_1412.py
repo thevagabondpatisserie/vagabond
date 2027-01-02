@@ -56,6 +56,7 @@ def _chup_lai():
 	c = _luot([_to([_dong(10, {"SALES": 10})])], 21)
 	dung("hai tờ hai nơi", T.gop([a, c], D)["BATH00001"]["nhac"])
 	dung("làm như cũ mà giao ít đi", T.gop([a, _luot([_to([_dong(7, {"D1": 4, "SALES": 3})])], 21)], D)["BATH00001"]["nhac"])
+	dung("giao như cũ mà làm ít đi", T.gop([a, _luot([_to([_dong(6, {"D1": 5})])], 21)], D)["BATH00001"]["nhac"])
 	dung("lần ba", T.gop([b, a, b], D)["BATH00001"]["nhac"])
 	mo = _luot([_to([_dong(7, {"D1": None})])], 14)
 	la("lần đầu mờ, chụp lại rõ: dùng được", T.gop([mo, a], D)["BATH00001"]["nhac"], [])
