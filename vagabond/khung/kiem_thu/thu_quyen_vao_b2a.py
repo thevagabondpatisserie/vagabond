@@ -267,7 +267,7 @@ CUA_DOC = {
     'CRMHQ': [('crm', 'ds_chien_dich_hieu_qua'), ('crm', 'hieu_qua_chien_dich')],
     'CRMZL': [('zalo_kich_ban', 'ds_kich_ban'), ('zalo_kich_ban', 'ds_tin'), ('crm', 'ho_so_tin')],
     'MAUZL': [('mau_zalo', 'ds'), ('mau_zalo', 'xem'), ('mau_zalo', 'doc_ban')],
-    'QCMETA': [('meta_tru_the', 'danh_sach_qc'), ('meta_tru_the', 'xem_qc'), ('meta_tru_the', 'tai_bien_lai_qc'), ('quang_cao_meta', 'tong_quan'), ('quang_cao_meta', 'chi_tiet_ngay'), ('quang_cao_meta_gio', 'tong_hop')],
+    'QCMETA': [('meta_tru_the', 'danh_sach_qc'), ('meta_tru_the', 'xem_qc'), ('meta_tru_the', 'tai_bien_lai_qc'), ('quang_cao_meta', 'tong_quan'), ('quang_cao_meta', 'chi_tiet_ngay'), ('quang_cao_meta_gio', 'tong_hop'), ('quang_cao_meta_gio', 'de_xuat_thang')],
     'GRABLAI': [('grab_lai', 'lai_grab'), ('grab_qc', 'ds_nhap')],
     'GIAMGIA': [('giam_gia_app', 'de_xuat'), ('giam_gia_app', 'danh_sach'), ('giam_gia_app', 'chi_tiet')],
     'MONDK': [('goi_y_mua', 'man_hinh'), ('goi_y_mua', 'danh_muc'), ('goi_y_mua', 'duoi_muc_giu'), ('goi_y_mua', 'bao_cao_goi_y')],
@@ -284,7 +284,7 @@ def _tu_choi(fn):
         raise AssertionError('Cửa đọc đã bỏ vẫn mở')
 
 
-@ca('B2a 36 cửa: giữ vai đọc nhưng bỏ ô, chặn trước SQL và trước lớp lấy dữ liệu')
+@ca('B2a 37 cửa: giữ vai đọc nhưng bỏ ô, chặn trước SQL và trước lớp lấy dữ liệu')
 def tat_ca_cua():
     import importlib
     import frappe
@@ -292,7 +292,7 @@ def tat_ca_cua():
     cs = _cs(); cs['dong'] = []
     from vagabond.khung.kiem_thu.thu_quyen_b2b1 import CUA
     assert set(CUA_DOC) | set(CUA) == q.O_THU_DUOC
-    assert sum(map(len, CUA_DOC.values())) == 36
+    assert sum(map(len, CUA_DOC.values())) == 37
     with ExitStack() as s:
         s.enter_context(patch.object(frappe.session, 'user', 'thu@example.invalid'))
         s.enter_context(chinh_sach_thu(cs))

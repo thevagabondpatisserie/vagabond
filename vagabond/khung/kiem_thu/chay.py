@@ -750,6 +750,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v839 đối soát: dòng nguồn không nén chữ, ghi chú OnePay chưa có hoá đơn, Đọc lại tệp tải tay lỗi (chị Dung 16/12/2026).
 	thu_doi_soat_giao_dien_836,
 	thu_chi_the_khac_840,
+	thu_de_xuat_thang_qc_1389,
 	# v798 hồ sơ giám đốc không bắt buộc bằng THPT, sơ yếu lý lịch (anh Việt 12/12/2026).
 	thu_ho_so_giam_doc_798,
 	# v945 tài khoản nhận lương của hồ sơ iPOS báo "TPBank không có trong danh mục" (kế toán 22/12/2026).

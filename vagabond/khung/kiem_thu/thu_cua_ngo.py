@@ -1105,7 +1105,7 @@ CUA_NGO = {
 	# v674 Chi phí quảng cáo Meta theo ngày (Marketing). dong_bo_tu_dong chạy theo lịch,
 	# dong_bo_tai_khoan đọc mã bí mật: KHÔNG mở ra ngoài.
 	"quang_cao_meta.py": ["chi_tiet_ngay", "doc_lai_ngay", "tong_quan"],
-	"quang_cao_meta_gio.py": ["ap_dung", "danh_dau", "tong_hop"],
+	"quang_cao_meta_gio.py": ["ap_dung", "danh_dau", "de_xuat_thang", "luu_de_xuat_thang", "tong_hop"],
 	"meta_tru_the.py": ["danh_sach_qc", "xem_qc", "tai_bien_lai_qc", "danh_sach", "doc_lai", "duyet", "gan_bien_lai", "duyet_may_soat_du", "lap_ca_loat", "lap_ho_so", "tai_bien_lai", "tra_lai", "xem"],
 	# v805 (#760): bản tin sáng. `nhip` là điểm nhịp công khai (allow_guest, chỉ trả
 	# ngày và trạng thái) cho máy giám sát ngoài; còn lại đòi quyền xem.

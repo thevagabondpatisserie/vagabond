@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1389
+- Đề xuất tháng trên màn Quảng cáo Meta
+Mới: Thẻ Gợi ý của màn Quảng cáo Meta có Đề xuất tháng: danh sách việc cần chỉnh trong tháng, mỗi việc có nút Đã chỉnh, Bỏ qua. | Đề xuất tháng trên màn Quảng cáo Meta
+Việc Marketing: Mở Quảng cáo Meta, thẻ Gợi ý, làm từng việc trong Đề xuất tháng rồi bấm Đã chỉnh hoặc Bỏ qua. | Đề xuất tháng trên màn Quảng cáo Meta
+
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
 - Đối chiếu tiền về của đối tác giao đồ ăn
