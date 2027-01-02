@@ -554,10 +554,10 @@ def _khach_nhan_trong_luc_gui():
 	# chỉ mốc khách nhắn cuối đổi mới cho biết khách đã nhắn thêm.
 	som = BAY_GIO - dt.timedelta(seconds=2)
 	la("tin khách mốc sớm hơn lúc gửi vẫn giữ chờ", t.cap_sau_gui(BAY_GIO - dt.timedelta(hours=1), {"khach_nhan_cuoi": som,
-		"tin_cuoi_luc": som, "giai_doan": "Tư vấn", "sales": "a"}, "Dạ", BAY_GIO, "b"), {})
+		"tin_cuoi_luc": som, "giai_doan": "Tư vấn", "sales": "a"}, "Dạ", BAY_GIO, "b"), {"may_dap": 0})
 	la("không có tin khách mới: xoá chờ như cũ", t.cap_sau_gui(BAY_GIO, {"khach_nhan_cuoi": BAY_GIO, "tin_cuoi_luc": BAY_GIO,
 		"giai_doan": "Tư vấn", "sales": "a"}, "Dạ", BAY_GIO, "b"), {"tin_cuoi": "Bạn: Dạ", "tin_cuoi_luc": BAY_GIO,
-		"tin_cuoi_chieu": "Ra", "cho_tra_loi": 0, "so_chua_doc": 0})
+		"tin_cuoi_chieu": "Ra", "cho_tra_loi": 0, "so_chua_doc": 0, "may_dap": 0})
 
 
 @ca("v729 Codex #671: mất phản hồi sau khi gửi (hết giờ chờ) thì dòng Chưa rõ, GIỮ khoá: bấm lại cùng câu không gửi lần hai; tin vọng cùng câu chuyển thành Đã gửi")
