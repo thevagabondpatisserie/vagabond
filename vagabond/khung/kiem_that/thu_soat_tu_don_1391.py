@@ -121,3 +121,15 @@ def _tu_xu():
 		la("trả đúng tờ để ghi sổ", list(ra), [co[0].name])
 		S.tu_xu(chi=chi)
 		la("chạy lại không lập thêm", frappe.db.count("Sales Invoice", {"custom_pancake_id": giao}), 1)
+
+
+@ca("v1415 bench (Codex #1510): tờ máy ghi sổ khi người mua sai: còn sai thì còn nhắc, Sales sửa đúng trước lúc phát hành thì tự hết")
+def _nguoi_mua_da_sua():
+	hd = _bill()
+	frappe.db.set_value("Sales Invoice", hd.name, {"docstatus": 1, "outstanding_amount": 0, "vgb_thieu_khi_ghi": "nguoi_mua", "vgb_xhd_ten": "Công ty TNHH Giả Lập Xanh",
+		"vgb_xhd_mst": "0100000004", "vgb_xhd_dia_chi": "1 Đường Thử, TP Giả", "vgb_xhd_email": ""})
+	chi = {"hd": [hd.name]}
+	nhac = lambda: [r["ma"] for r in S.quet(chi) if r["nhom"] == "thieu"]  # noqa: E731
+	la("còn sai", nhac(), [hd.name])
+	ban_hang.luu_xhd(hd.name, ten="Công ty TNHH Giả Lập Xanh", mst="0100000003", dia_chi="1 Đường Thử, TP Giả")
+	la("đã sửa", nhac(), [])

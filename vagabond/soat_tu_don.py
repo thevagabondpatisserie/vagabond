@@ -101,7 +101,7 @@ def tu_so_don(don, co_hd, tien_ve, hom_nay):
 
 def tu_phieu_dat(ds, co_hd, hom_nay):
 	"""THUẦN: đơn sỉ web, thiết kế riêng, đơn chat (Sales Order có mã riêng) đã qua ngày giao, chưa có hoá đơn."""
-	return [_dong("dat", d["ma"], "hop_dong", d.get("delivery_date"), d.get("grand_total"), "Đơn sỉ, thiết kế riêng", ten=d.get("customer_name") or "", mo=d["name"])
+	return [_dong("dat", d["ma"], "hop_dong", d.get("delivery_date"), d.get("grand_total"), "Đơn sỉ, thiết kế riêng", ten=d.get("customer_name") or "", mo=d["name"], kieu=d.get("kieu") or "")
 		for d in ds if d.get("ma") and d["ma"] not in co_hd and d.get("status") != "Closed" and flt(d.get("grand_total")) > 0
 		and MOC <= _ngay(d.get("delivery_date")) < hom_nay]
 
@@ -142,12 +142,12 @@ def tu_hoa_don(ds, hom_nay, tu_14, quay_bat):
 	return ra
 
 
-def tu_thieu(ds, khach_le, tien_ve, ma_dung=None):
+def tu_thieu(ds, khach_le, tien_ve, ma_dung=None, mua_dung=None):
 	"""THUẦN: tờ máy xuất lúc hết ngày còn thiếu gì, tính theo tình trạng BÂY GIỜ. Tờ hôm nay cũng kê: đã xuất rồi."""
 	ra = []
 	for r in ds:
 		ve = max([flt(tien_ve.get(str(r.get(o) or "").strip().upper())) for o in ("name", "vgb_ma_tham_chieu", "custom_pancake_display_id")])
-		con = xuat_khong_chan.con_thieu(r, khach_le, ve, ma_dung)
+		con = xuat_khong_chan.con_thieu(r, khach_le, ve, ma_dung, mua_dung)
 		if con and not cint(r.get("is_return")):
 			quay = (r.get("vgb_quay") or "").strip()
 			ra.append(_dong("thieu", r["name"], "thieu_sau", r.get("posting_date"), r.get("grand_total"), "Quầy " + quay if quay else "Hoá đơn Sales",
@@ -292,7 +292,7 @@ def _da_co_chu(rows):
 
 def quet(chi=None):
 	"""Mọi đơn sót của sáu nguồn, chưa trừ dấu đã soát. Lỗi đọc thì NÉM: im lặng trả thiếu là lại sót."""
-	from vagabond import ban_hang
+	from vagabond import ban_hang, minvoice_an_toan
 
 	nay = _hom_nay()
 	don = _doc("Vagabond So Don", _pham_vi([["trang_thai", "not in", list(sdt.DA_HUY)]], chi, "don"),
@@ -301,7 +301,7 @@ def quet(chi=None):
 	o_ma = [o for o in ("vgb_si_ma", "vgb_tkr_ma", "vgb_cht_ma") if frappe.db.has_column("Sales Order", o)]
 	dat = []
 	for o in o_ma:
-		dat += [dict(r, ma=str(r[o]).strip().upper()) for r in _doc("Sales Order", _pham_vi([["docstatus", "=", 1], [o, "is", "set"]], chi, "dat"),
+		dat += [dict(r, ma=str(r[o]).strip().upper(), kieu=o[4:-3]) for r in _doc("Sales Order", _pham_vi([["docstatus", "=", 1], [o, "is", "set"]], chi, "dat"),
 			["name", "customer_name", "delivery_date", "grand_total", "status", o])]
 	hdg = _doc("Hop Dong Ban Hang", _pham_vi([["ngay_su_kien", ">=", MOC]], chi, "hop_dong"), ["name", "ten", "ten_khach", "trang_thai", "ngay_su_kien", "gia_tri"])
 
@@ -330,12 +330,13 @@ def quet(chi=None):
 
 	return (tu_so_don(don, co_hd, tien_ve, nay) + tu_phieu_dat(dat, co_hd, nay) + tu_hop_dong(hdg, gan_hd, nay)
 		+ tu_hoa_don(hd, nay, str(add_days(nay, -14)), ban_hang._quay_tu_ghi_so()) + tien
-		+ tu_thieu(thieu, ban_hang.KHACH_LE, tien_ve, ban_hang._ma_dung_dang))
+		+ tu_thieu(thieu, ban_hang.KHACH_LE, tien_ve, ban_hang._ma_dung_dang, minvoice_an_toan.nguoi_mua_dung))
 
 
 COT_HD = ["name", "docstatus", "posting_date", "grand_total", "customer_name", "vgb_quay", "vgb_huy", "vgb_tam_tinh", "is_return",
 	"custom_hddt_so", "custom_pancake_id", "custom_pancake_display_id", "vgb_pt_thanh_toan", "vgb_tang_duyet"]
-COT_THIEU = [xuat_khong_chan.O, "customer", "outstanding_amount", "vgb_ma_tham_chieu", "vgb_khach_no", "vgb_gd_sepay", "custom_nguon"]
+COT_THIEU = [xuat_khong_chan.O, "customer", "outstanding_amount", "vgb_ma_tham_chieu", "vgb_khach_no", "vgb_gd_sepay", "custom_nguon",
+	"vgb_xhd_ten", "vgb_xhd_mst", "vgb_xhd_dia_chi", "vgb_xhd_email"]
 
 
 def ket_qua(chi=None):

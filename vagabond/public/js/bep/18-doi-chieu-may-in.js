@@ -1721,6 +1721,10 @@ function dsTuoi(ngay, nay) { return Math.max(0, Math.round((new Date(nay + 'T00:
 function dsMoDong(r) {
   if (r.nhom === 'don') { SDD_MO = { ma: r.mo, ngay: '' }; return go(scrSoDonDatTruoc); }
   if (r.nhom === 'hd' || r.nhom === 'thieu') return dtMoDon(r.mo, String(r.nguon || '').indexOf('Quầy') === 0);
+  /* v1415: đơn sỉ web, bánh thiết kế riêng mở thẳng chi tiết đơn đó; đơn chat cũ tìm theo mã ở Đơn hàng. */
+  if (r.nhom === 'dat' && r.kieu === 'si') { bsiMo = r.mo; return go(scrDonSiWebCt); }
+  if (r.nhom === 'dat' && r.kieu === 'tkr') { ddtMo = r.mo; return go(scrDonDatTruocCt); }
+  if (r.nhom === 'dat') { SDD_MO = { ma: r.ma, ngay: '' }; return go(scrSoDonDatTruoc); }
   if (r.nhom === 'hop_dong') return go(function () { return scrHdView(r.mo); });
   return baoTin('Khoản ' + money(r.tien) + ' đ ngày ' + dtNgayVn(r.ngay) + ', ' + (r.nhom === 'tien' ? 'nội dung ghi mã ' + (r.hien || '') : 'đơn ' + r.ma) + '.\n\n' + (r.viec || ''));
 }

@@ -55,6 +55,18 @@ def nguoi_mua(si):
 	return _nguoi_mua(si, "", "", "")
 
 
+def nguoi_mua_dung(si):
+	"""Thông tin người mua trên tờ đúng nguyên vẹn, không phải bỏ phần nào. Cùng phép với lúc xuất (v1415)."""
+	mst = chuoi(si.get("vgb_xhd_mst"))
+	if xuat_khong_chan.mst_sai_so_kiem(mst):
+		return False
+	try:
+		_nguoi_mua(si, mst, si.get("vgb_xhd_dia_chi"), chuoi(si.get("vgb_xhd_email")))
+	except ValueError:
+		return False
+	return True
+
+
 def _nguoi_mua(si, mst, dia_chi, mail):
 	ten = chuoi(si.get("vgb_xhd_ten"))
 	if mst:
