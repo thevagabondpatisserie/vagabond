@@ -360,7 +360,7 @@ def _xa_gom_bien():
 	la("việc đã xong bỏ qua, việc còn lại giữ để gửi lại", [d["trang_thai"] for d in so.dong], [kz.BO_QUA, "Hoãn gom"])
 	gui = _xa_gom(so, hom.replace(hour=9, minute=35), im)
 	dung("lượt sau gửi việc còn lại", len(gui) == 1 and "kt_ds_bill_lech" in gui[0][1] and "kt_tien_chua_gan" not in gui[0][1])
-	dung("tiêu đề việc kế toán buổi sáng", "Việc kế toán buổi sáng (09:00)" in gui[0][1])
+	la("v1393: việc kế toán đi nguyên văn một tin riêng", gui[0][1], so.dong[1]["noi_dung"] + "\n" + tin_gop.KE_TOAN_AI)
 
 
 @ca("v817 _gui_mot: tin thuộc lượt gom không gửi ngay mà giữ Hoãn gom; tin khác gửi ngay như cũ")

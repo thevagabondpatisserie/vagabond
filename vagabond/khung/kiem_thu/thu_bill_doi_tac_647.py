@@ -153,7 +153,7 @@ def _():
 
 # ------------------------------------------------------------ tin Zalo 08:30
 
-@ca("v647 tin Zalo bill không khớp: một tin mỗi kênh mỗi ngày, khoá theo kênh và ngày, chỉ ba trạng thái cần xử lý")
+@ca("v647, v1393 tin Zalo bill không khớp: mọi kênh mọi ngày chung một tin, nhớ theo kênh và ngày, chỉ ba trạng thái cần xử lý")
 def _():
 	import sys
 
@@ -166,23 +166,33 @@ def _():
 		dict(_b("B3", "payoo", "2026-11-08", 320000, "C", diem="SALES"), trang_thai="Không có trên báo cáo", ghi_chu=""),
 		dict(_b("B4", "payoo", "2026-11-09", 1, "D"), trang_thai="Chờ báo cáo", ghi_chu=""),
 		dict(_b("B5", "grab", "2026-11-09", 1, "E"), trang_thai="Khớp", ghi_chu="")]
-	gui, hoi = [], []
+	gui, hoi, viec = [], [], []
 	gia = NS(bao_hoac_ghi_loi=lambda loai, cd, t, d, **k: gui.append((k["khoa"], k["ma_tin"], t, d)))
+
+	def nhac(ten, doc, ham, ma):
+		x = doc()
+		viec.append(([i["khoa"] for i in x], ma))
+		ham(x, "DAU")
+
 	gia_f = NS(utils=NS(add_days=lambda d, n: "2026-11-%02d" % (int(d[8:]) + n)), get_all=lambda *a, **k: ["CT"],
 		defaults=NS(get_global_default=lambda k: "CT"))
 	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia, create=True), \
 			patch.object(T, "_frappe", lambda: gia_f), patch.object(T, "_link", lambda: "/bep/doi-soat"), \
-			patch.object(V, "_cong_ty_demo", lambda: ""), \
+			patch.object(T, "_nhac", nhac), patch.object(V, "_cong_ty_demo", lambda: ""), \
 			patch.object(V, "du_lieu_bill", lambda tu, den, ct, hom: hoi.append((tu, den, ct)) or ds), \
 			patch.object(diem_ban, "ten_diem", lambda: {"TCV": "Trần Cao Vân", "SALES": "Sales Online"}):
-		T.bao_bill_lech(HOM)
+		T.bao_bill_lech(HOM, "2026-11-09")
 	la("dò 7 ngày tới hôm qua", hoi, [("2026-11-03", "2026-11-09", ["CT"])])
-	la("hai tin, khoá theo kênh và ngày", [(g[0], g[1]) for g in gui], [("ds_bill:payoo:2026-11-08", "kt_ds_bill_lech"),
-		("ds_bill:shinhan:2026-11-08", "kt_ds_bill_lech")])
-	t, d = gui[1][2], gui[1][3]
-	dung("tiêu đề nói số bill, kênh, ngày", t == "2 bill Thẻ Shinhan POS ngày 08/11 không khớp báo cáo đối tác")
+	la("nhớ theo kênh và ngày", viec, [(["bill|payoo|2026-11-08", "bill|shinhan|2026-11-08"], "kt_ds_bill_lech")])
+	la("một tin", [(g[0], g[1]) for g in gui], [("ds_bill:%s:DAU" % HOM, "kt_ds_bill_lech")])
+	t, d = gui[0][2], gui[0][3]
+	la("tiêu đề nói số bill", t, "3 bill không khớp báo cáo đối tác")
+	dung("dòng có kênh và ngày", any(x.startswith("Thẻ Shinhan POS 08/11, ") for x in d))
+	nhieu = T.tin_bill_lech([("Thẻ Shinhan POS", "2026-11-08", ds[:2] * 3), ("GrabFood", "2026-11-07", ds[:1])])
+	la("nhiều bill thì mỗi kênh một ngày một dòng", (nhieu[0], nhieu[1][:2]), ("7 bill không khớp báo cáo đối tác",
+		["Thẻ Shinhan POS 08/11: 6 bill, 1.980.000 đ", "GrabFood 07/11: 1 bill, 450.000 đ"]))
 	dung("dòng có điểm, mã bill, trạng thái", any("Trần Cao Vân B1" in x and "sai mã" in x for x in d))
-	dung("dòng cuối nói ai làm gì", "Điểm bán kiểm phương thức" in d[-1])
+	dung("dòng cuối nói ai làm gì", "Kiểm cách trả và mã chuẩn chi" in d[-1])
 
 
 @ca("v647 nhac_sang 08:30 gọi bao_bill_lech; lỗi ở phần bill không chặn các tin trước, chỉ ghi Error Log")
@@ -191,16 +201,18 @@ def _():
 
 	import vagabond
 	from vagabond import doi_soat_thu as T
+	from vagabond import nhip_nhac
 	loi, goi, muc = [], [], []
 	gia_f = NS(utils=NS(nowdate=lambda: HOM, add_days=lambda d, n: d), get_all=lambda *a, **k: [],
 		log_error=lambda title=None, **k: loi.append(title))
 	gia = NS(bao_hoac_ghi_loi=lambda *a, **k: None)
 	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia, create=True), \
 			patch.object(T, "_frappe", lambda: gia_f), patch.object(T, "_nhac", lambda ten, *a: muc.append(ten)), \
-			patch.object(T, "bao_bill_lech", lambda hom: goi.append(hom) or 1 / 0):
+			patch.object(T, "bao_bill_lech", lambda hom, tu: goi.append((hom, tu)) or 1 / 0), \
+			patch.object(nhip_nhac, "ham_nghi", lambda: lambda d: T.nghi(d)):
 		T.nhac_sang()
 	la("ba mục trước vẫn chạy", muc, ["nhắc thư chưa về", "nhắc lệch tiền", "nhắc tiền chưa về"])
-	la("đã gọi đúng ngày", goi, [HOM])
+	la("đã gọi đúng ngày, kèm ngày làm việc liền trước", goi, [(HOM, "2026-11-09")])
 	la("chỉ một lỗi, đúng tên", loi, ["Đối soát: nhắc bill không khớp báo cáo đối tác"])
 
 

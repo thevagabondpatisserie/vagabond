@@ -317,8 +317,17 @@ def _tien_ra_that():
 		nowdate=lambda: "2026-11-02")
 	for v in vat:
 		v.start()
+	from vagabond import nhip_nhac, sao_ke_cho
+
+	nho = []
 	try:
-		ttc.nhac_tien_ra()
+		with um.patch.object(nhip_nhac, "hom_nay_nghi", lambda: True):
+			ttc.nhac_tien_ra()
+		la("ngày nghỉ không đọc, không gửi", (hoi, z.goi), ([], []))
+		with um.patch.object(nhip_nhac, "hom_nay_nghi", lambda: False), um.patch.object(nhip_nhac, "nho", lambda *a: nho.append(a)), \
+				um.patch.object(sao_ke_cho, "danh_dau_may_soan", lambda ds, chieu: ds), \
+				um.patch.object(nhip_nhac, "xet", lambda loai, ten: (True, 1, "DAU")):
+			ttc.nhac_tien_ra()
 	finally:
 		for v in vat:
 			v.stop()
@@ -330,8 +339,9 @@ def _tien_ra_that():
 	la("khoá theo ngày", g["khoa"], "tien-ra-chua-gan:2026-11-02")
 	# v675: chỉ hỏi khoản từ mốc 01/11/2026 (anh Việt chốt 19/11); dòng tổng ghi mốc.
 	la("mốc ngày nhắc", hoi[0][1][0], "2026-11-01")
-	la("dòng tổng: ô trống coi như cả khoản chưa gắn", g["dong"][0],
-		"2 khoản, tổng 8.053.933 đ, ra khỏi tài khoản công ty từ 01/11/2026, quá 24 giờ chưa có chứng từ")
+	la("tiêu đề: ô trống coi như cả khoản chưa gắn, nói số khoản mới", g["tieu_de"],
+		"Tiền ra chưa có chứng từ: 2 khoản, 8.053.933 đ (1 khoản mới)")
+	la("nhớ khoản đã nhắc", nho, [("ra", ["B1", "B2"], "kt_tien_ra_chua_gan", "DAU")])
 
 
 @ca("v628 tin 3 chạy thật: chot_ca ghi tin két lệch SAU khi lưu ca và TRƯỚC commit")

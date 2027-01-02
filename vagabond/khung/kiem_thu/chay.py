@@ -1093,6 +1093,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_tinh_tien_1369,
 	# v1383 đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận (anh Việt 01/01/2027).
 	thu_doi_soat_may_tu_lo_1378,
+	# v1393 tin Kế toán buổi sáng: ngắn, mỗi việc một tin, nghỉ thứ Bảy, Chủ nhật, lễ (anh Việt 02/01/2027).
+	thu_tin_ke_toan_gon_1393,
 )
 
 

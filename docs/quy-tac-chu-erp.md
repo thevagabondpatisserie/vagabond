@@ -41,6 +41,8 @@ Cách viết hoa:
 - **Bộ phận** viết hoa chữ đầu như tên riêng: Kế toán, Thu mua, Bếp, Kho, Kho tổng, Quầy, Marketing.
 - **Chức danh** viết thường trong câu: "báo kế toán trưởng", "chỉ giám đốc được duyệt". Đứng đầu nhãn thì viết hoa chữ đầu như mọi nhãn.
 
+Tên trợ lý ảo giám đốc đặt (kế toán AI Financier Kiểm Kế) được hiện; lần đầu trên màn thì ghi kèm vai.
+
 Ngoại lệ được giữ tên người: tên người lập, người duyệt, người ghi sổ trong dấu vết phiếu (AGENTS 2b.11), vì đó là dữ liệu chứ không phải câu chữ của app.
 
 ### B1b. Gọi khách và người giao hàng (anh Việt chốt 21/12/2026)

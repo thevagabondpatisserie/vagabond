@@ -1146,6 +1146,30 @@ def chia_lo_gui(con):
 	return ra
 
 
+def dong_ten_viec(noi_dung):
+	"""THUẦN: một dòng chỉ tên việc và đường mở, bỏ biểu tượng và loại tin. Cho tin "Còn N việc nữa"."""
+	d = dong_gop(noi_dung)
+	for bt, ten in LOAI.values():
+		if d.startswith("%s %s: " % (bt, ten.upper())):
+			return d[len("%s %s: " % (bt, ten.upper())):]
+	return d
+
+
+def lo_tung_viec(con, chu):
+	"""THUẦN (v1393): mỗi việc một tin nguyên văn, ký tên kế toán AI; quá TOI_DA_TIN_RIENG + 1 việc thì phần sau chung một tin.
+
+	Cảnh báo đứng trước việc thường. Trả [(nội dung, [chỉ số trong con], None)], không việc nào bị bỏ."""
+	xep = sorted(chu, key=lambda i: 0 if str(con[i].get("noi_dung") or "").startswith(LOAI["canh_bao"][0]) else 1)
+	rieng = len(xep) if len(xep) <= tin_gop.TOI_DA_TIN_RIENG + 1 else tin_gop.TOI_DA_TIN_RIENG
+	ra = [(con[i].get("noi_dung") or "", [i], None) for i in xep[:rieng]]
+	con_lai = xep[rieng:]
+	if con_lai:
+		ra += [(tin, [con_lai[k] for k in j], None) for tin, j in chia_lo_gop(
+			[dong_ten_viec(con[i].get("noi_dung")) for i in con_lai], "Còn việc nữa, mở Việc cần làm để xem", "viec")]
+	ky = "\n" + tin_gop.KE_TOAN_AI
+	return [(t + ky if len(t) + len(ky) <= TOI_DA_KY_TU else t, j, a) for t, j, a in ra]
+
+
 def soan_lo_gom(con, ngay=""):
 	"""THUẦN (v817): các tin giữ tới giờ gom của MỘT nhóm thành những lần gửi.
 
@@ -1164,6 +1188,9 @@ def soan_lo_gom(con, ngay=""):
 		if loai_gom in tin_gop.GOM_NGUYEN_VAN:
 			for tin, j in tin_gop.noi_nguyen_van([con[i].get("noi_dung") for i in chu], TOI_DA_KY_TU):
 				ra.append((tin, [chu[k] for k in j], None))
+			continue
+		if loai_gom in tin_gop.GOM_TUNG_VIEC:
+			ra += lo_tung_viec(con, chu)
 			continue
 		ten = TIN_GOP[g][1] if g in TIN_GOP else "Tin gộp"
 		loai = "viec" if loai_gom[:1] == "v" else ("canh_bao" if loai_gom[:1] == "c" else "ban_tin")
@@ -2101,12 +2128,16 @@ def _nhan_lo_gom(chat_id, ma_lo, bay_gio):
 	# Codex #779 P2: lọc tới giờ TRƯỚC khi cắt lô. Đọc theo trang các dòng đang giữ (chỉ
 	# tên, mã, giờ tạo), gom đủ LO_GOP dòng đã tới giờ; dòng chưa tới giờ (vd. nhật ký
 	# 22:00) đứng trước không chắn dòng tới giờ (vd. việc kho 06:00) phía sau.
-	ten, dau = [], 0
+	from vagabond import nhip_nhac
+
+	ten, dau, la_nghi = [], 0, None
 	while len(ten) < LO_GOP:
 		ds = frappe.get_all("Vagabond Tin Kenh", filters={"chat_id": chat_id, "trang_thai": HOAN_GOM},
 			fields=["name", "ma_tin", "creation"], order_by="creation asc, name asc",
 			limit_start=dau, limit_page_length=LO_GOP)
-		ten += [r.name for r in ds if tin_gop.den_luot_gom(r.get("ma_tin"), r.get("creation"), bay_gio)]
+		if la_nghi is None and any(tin_gop.LOAI_CUA_MA.get(r.get("ma_tin")) in tin_gop.NGHI_CUOI_TUAN for r in ds):
+			la_nghi = nhip_nhac.ham_nghi()
+		ten += [r.name for r in ds if tin_gop.den_luot_gom(r.get("ma_tin"), r.get("creation"), bay_gio, la_nghi)]
 		if len(ds) < LO_GOP:
 			break
 		dau += LO_GOP

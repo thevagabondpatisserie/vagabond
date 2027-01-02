@@ -361,6 +361,15 @@ def rut_nhat_ky(rows, tin_gop):
 # Loại gom gửi NGUYÊN VĂN từng tin nối nhau (bản tin dài có sẵn mẫu riêng); loại khác
 # gửi mỗi tin một dòng (dòng đầu và đường mở).
 GOM_NGUYEN_VAN = {"b1"}
+# v1393 (anh Việt 02/01/2027, ảnh tin 09:00 của Kế toán: "rối như canh hẹ, lùng ca lùng cùng chẳng hiểu gì cả"):
+# loại này mỗi việc MỘT tin riêng, không nối nhiều việc vào một dòng. Nhiều việc quá thì TOI_DA_TIN_RIENG
+# tin đầu đi riêng, phần còn lại chung một tin chỉ ghi tên việc và đường mở (bot có hạn mức tin mỗi tháng).
+GOM_TUNG_VIEC = {"v15"}
+TOI_DA_TIN_RIENG = 3
+# Tên kế toán AI, anh Việt chọn 02/01/2027. Ký cuối mỗi tin việc kế toán buổi sáng.
+KE_TOAN_AI = "Financier Kiểm Kế"
+# Việc của văn phòng: thứ Bảy, Chủ nhật, ngày lễ không gửi, dồn sang giờ gom ngày làm việc kế tiếp.
+NGHI_CUOI_TUAN = {"v15"}
 
 
 def _phut(hhmm):
@@ -382,10 +391,23 @@ def han_gom(tao, cac_gio):
 	return goc.replace(hour=0, minute=0) + _dt.timedelta(days=1, minutes=cac[0])
 
 
-def den_luot_gom(ma_tin, tao, bay_gio):
-	"""THUẦN: tin giữ của mã `ma_tin` tạo lúc `tao` đã tới lượt gửi chưa."""
+def den_luot_gom(ma_tin, tao, bay_gio, la_nghi=None):
+	"""THUẦN: tin giữ của mã `ma_tin` tạo lúc `tao` đã tới lượt gửi chưa. la_nghi(ngày): văn phòng nghỉ
+	ngày đó; việc của văn phòng (NGHI_CUOI_TUAN) rơi vào ngày nghỉ thì lùi tới giờ gom ngày làm việc kế."""
+	import datetime as _dt
+
 	gio = GIO_GOM.get(ma_tin)
-	return bool(gio) and bay_gio >= han_gom(tao, gio)
+	if not gio:
+		return False
+	han = han_gom(tao, gio)
+	if la_nghi and LOAI_CUA_MA.get(ma_tin) in NGHI_CUOI_TUAN:
+		if la_nghi(bay_gio.date()):
+			return False
+		for _i in range(30):
+			if not la_nghi(han.date()):
+				break
+			han += _dt.timedelta(days=1)
+	return bay_gio >= han
 
 
 def chia_theo_dong_gom(ds, gop):
