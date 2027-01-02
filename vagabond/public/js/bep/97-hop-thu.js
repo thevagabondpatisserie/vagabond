@@ -218,6 +218,7 @@ function htkCss() {
     '.hk-bg{font-size:13px;color:var(--ui-text-3,#8a90a0);margin:0 4px 12px}',
     '.hk-bb[data-tinra]{box-sizing:border-box;min-height:44px}',
     '.hk-bg.p{text-align:right}',
+    '.hk-may{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ui-midnight,#3b3b9a);vertical-align:bottom}',
     '.hk-bg .hk-xem{font-weight:600;color:var(--ui-text-2,#4b5563)}',
     '.hk-goi{border:1.5px solid var(--ui-midnight,#3b3b9a);border-radius:22px;background:#F4F4FC;padding:12px 14px 14px;margin:8px 0 12px}',
     '.hk-goi .h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ui-midnight,#3b3b9a);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}',
@@ -760,17 +761,18 @@ function htkNhanPhu(r) {
   if (loai && r.loai_mau === 'do') return loai;
   if (r.tt === 'hua_nhan_lai' && r.hen_luc) return htkTt('vi', 'Nhắc ' + htkGio(r.hen_luc), 'clock');
   if (+r.cho_nhac) return htkTt('ai', 'Nên nhắn lại', 'sparkles');
+  if (+r.may_dap && r.tt !== 'may_tra_loi') return htkTt('ai', 'Máy đã trả lời', 'sparkles');
   if (+r.co_du_thao) return htkTt('ai', 'Trợ lý đã soạn', 'sparkles');
   if (loai) return loai;
   return r.giai_doan && r.giai_doan !== 'Mới hỏi' && r.tt !== 'cho_thanh_toan' && !htkLaSo(r.kenh) ? htkTt('vi', r.giai_doan) : '';
 }
 function htkDong(r, chon) {
-  var chip = [htkTt(r.tt_mau, r.tt_chu)].concat(+r.la_nhom ? [htkTt('xm', 'Nhóm chat')] : []).concat(r.kenh === 'zalo_rieng' ? [htkTt('vi', 'Chỉ bạn thấy', 'lock')] : []).concat(r.kenh === 'form_qc' ? [htkTt('vi', 'Form quảng cáo')] : []), phu = htkNhanPhu(r), soMoi = +r.so_chua_doc || 0;
+  var chip = [htkTt(r.tt_mau, r.tt_chu, r.tt === 'may_tra_loi' ? 'sparkles' : '')].concat(+r.la_nhom ? [htkTt('xm', 'Nhóm chat')] : []).concat(r.kenh === 'zalo_rieng' ? [htkTt('vi', 'Chỉ bạn thấy', 'lock')] : []).concat(r.kenh === 'form_qc' ? [htkTt('vi', 'Form quảng cáo')] : []), phu = htkNhanPhu(r), soMoi = +r.so_chua_doc || 0;
   if (phu) chip.push(phu);
   /* v1060: khách nhắn nhiều kênh là một dòng; các kênh khác hiện bằng biểu tượng. */
   if ((r.kenh_khac || []).length) chip.push('<span class="hk-kk" title="Khách còn nhắn qua ' + h(r.kenh_khac.map(function (k) { return HTK_TEN_KENH[k] || k; }).join(', ')) + '">' + r.kenh_khac.map(function (k) { return htkLogo(k, 16); }).join('') + '</span>');
-  /* v1025: máy chủ đã ghi sẵn "Bạn: " ở dòng xem trước tin Ra (xem_truoc), đừng thêm lần hai. */
-  var truoc = r.tin_cuoi_chieu === 'Ra' && (r.tin_cuoi || '').indexOf('Bạn: ') !== 0 ? 'Bạn: ' : '';
+  /* v1025: máy chủ đã ghi sẵn "Bạn: ", "Madeleine: " hay "Tự động: " ở dòng xem trước tin Ra (xem_truoc), đừng thêm lần hai. */
+  var truoc = r.tin_cuoi_chieu === 'Ra' && !/^(Bạn|Madeleine|Tự động): /.test(r.tin_cuoi || '') ? 'Bạn: ' : '';
   var hieu = htkHieu(r.kenh);
   return '<div class="hk-d ' + hieu.ma + (chon ? ' chon' : '') + '" data-ht="' + h(r.name) + '" role="button" tabindex="0" data-phim="1"><span class="hk-xh"><span>' + hieu.ten + '</span></span>' + htkAv(r) +
     '<div class="hk-t"><div class="n"><span>' + h(r.ten_hien || 'Khách') + '</span>' +
@@ -1162,17 +1164,17 @@ function htkVeDaiTin(el, ht, o) {
     var bam = ra && x.kenh !== 'zalo_rieng' && !htkLaSo(x.kenh) && t.trang_thai === 'Đã gửi' && (t.loai || 'Chữ') === 'Chữ' && t.noi_dung;
     if (!ra && t.nguoi_gui) html += '<div class="hk-ngn">' + h(t.nguoi_gui) + '</div>';
     html += '<div class="hk-bb ' + (ra ? 't' : 'k') + (loi ? ' loi' : '') + '" data-tin="' + h(t.name) + '"' + (bam ? ' data-tinra="' + h(t.name) + '" role="button" tabindex="0" data-phim="1" title="Lưu làm câu mẫu, đánh giá"' : '') + '>' + htkTrich(t.trich, x.ten_hien) + nd + '</div>';
-    var phu = htkGio(t.luc);
+    var phu = htkGio(t.luc), may = ra && t.nguon === 'Trợ lý' && !t.ten_nguoi;
     if (ra) {
       var ai = t.nguon === 'Trợ lý' ? (t.ten_nguoi ? t.ten_nguoi + ', dùng gợi ý' : 'Trợ lý soạn và tự gửi') :
         t.nguon === 'Trang hoặc Pancake' ? 'Gửi từ Pancake hoặc Trang' : t.nguon === 'Hệ thống' ? (t.nguoi_gui || 'Hệ thống gửi') : (t.ten_nguoi || 'Sales');
-      phu = ai + ' · ' + phu;
+      phu = (may ? '' : ai) + ' · ' + phu;
       if (t.danh_gia) phu += ' · ' + htkChuDanhGia(t.danh_gia);
       if (t.trang_thai === 'Đang gửi') phu += ' · đang gửi';
       if (t.trang_thai === 'Lỗi') phu += ' · Chưa gửi được: ' + (t.loi || 'kênh từ chối');
       else if (t.trang_thai === 'Chưa rõ') phu += ' · Chưa biết khách đã nhận chưa: xem trên Messenger, Zalo hoặc Pancake trước khi gửi lại';
     }
-    html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + htkKenhTin(m, t) + h(phu) + daXem(t) + '</div>';
+    html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + htkKenhTin(m, t) + (may ? '<b class="hk-may">' + htkIc('sparkles', 14) + 'Trợ lý soạn và tự gửi</b>' : '') + h(phu) + daXem(t) + '</div>';
   });
   html += nhom.map(function (y) { return htkChoHtml(y, htkTinCua(m.tin, y)); }).join('');
   /* v810 (#774): một dòng nói lượt trợ lý gần nhất làm gì và vì sao (chờ duyệt, trễ, lỗi, chưa soạn). */

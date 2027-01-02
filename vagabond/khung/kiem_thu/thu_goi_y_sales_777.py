@@ -289,6 +289,7 @@ def _doc_mot(tin, ai, moc=MOC):
 	from vagabond import hop_thu_don as D
 	from vagabond import hop_thu_goi_y as M
 	from vagabond import hop_thu_tro_ly, lib
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import loc_hoac
 
 	ghi = {}
 
@@ -301,7 +302,7 @@ def _doc_mot(tin, ai, moc=MOC):
 	va = [um.patch.object(M, "bat", lambda c: 1), um.patch.object(M.hop_thu, "cd", lambda: Doi(goi_y_bat=1, tu_dien_bat=1)),
 		um.patch.object(lib, "cfg", lambda: Doi()), um.patch.object(lib, "key", lambda c, f: "khoa-gia"),
 		um.patch.object(D, "so_dien_hom_nay", lambda: 0), um.patch.object(D, "_dem_dien", lambda: 1),
-		um.patch.object(frappe, "get_all", lambda *a, **k: list(reversed(tin))),
+		um.patch.object(frappe, "get_all", lambda *a, **k: loc_hoac(list(reversed(tin)), k.get("or_filters"))[:k.get("limit_page_length") or None]),
 		um.patch.object(M, "_moc_don", lambda ht: moc), um.patch.object(M.hop_thu, "cau_mau", lambda c: []),
 		um.patch.object(D, "_mon_cho_ai", lambda: MON), um.patch.object(D, "_tim_mon", lambda ten, n: []),
 		um.patch.object(D, "_gia_mon", lambda ds: {m: {"ten": {"OURS": "Bánh Ours", "GW": "Bánh Greenwood"}.get(m, m), "gia": 450000, "anh": ""} for m in ds}),

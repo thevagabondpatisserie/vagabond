@@ -49,6 +49,8 @@ Tên trợ lý ảo giám đốc đặt thì được hiện, vì không phải 
 
 ### B1b. Gọi khách và người giao hàng (anh Việt chốt 21/12/2026)
 - Chữ gửi khách không ghi "anh/chị" chung chung. Biết tên thì gọi theo tên; không có tên thì dùng "Quý khách".
+- Trong CHAT (trợ lý, kịch bản nút bấm; anh Việt 02/01/2027, mới hơn hai dòng trên): luôn xưng em và gọi đúng anh, chị, "Dạ em chào chị Lan", không "Kính chào", không "Quý khách". Chưa rõ thì hỏi "Dạ em đang nói chuyện với anh hay chị <tên khách> ạ?"; khách chưa đáp thì viết câu không kèm cách gọi.
+- Chữ gửi khách theo giọng Nam, không dùng "chiếc" (anh Việt 02/01/2027): nói bánh, mẫu, ổ.
 - Không dùng chữ "shipper". Người của tiệm là "nhân viên giao hàng", người của hãng là "tài xế".
 - `cong_cu/chot_chan.py` (C12) báo đỏ khi dòng mới có "anh chị" hay "shipper" trong chữ hiện ra. Tên chức vụ Shipper trên site thì ghi "gói Shipper", "chức vụ Shipper".
 - Chữ trên trang khách viết trang trọng, kiểu hành chính (anh Việt 27/12/2026): dùng "The Vagabond" thay "tiệm", "Quý khách vui lòng...", "Trân trọng cảm ơn Quý khách". Không viết "giúp tiệm", "ngay", "nha", "nhé", "là xong", "ngon miệng". Câu ngắn xuống dòng ở cụm có nghĩa, không cắt đôi từ ghép. Áp cả cho chữ mặc định của tin máy gửi khách trong chat (anh chọn đổi cả 13 tin 27/12/2026). Anh nhắc lại 31/12/2026: "tất cả không dùng chữ tiệm mà dùng The Vagabond", áp cho mọi trang, thư, tin khách đọc; chỉ giữ tên loại hình "tiệm bánh ngọt" trong mô tả trên Google. Máy chặn: `thu_chu_the_vagabond_1283`.

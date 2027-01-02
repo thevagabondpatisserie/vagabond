@@ -9,7 +9,7 @@ from vagabond import doi_chieu_tin as D
 from vagabond import form_quang_cao as F
 from vagabond import hop_thu_thuan as t
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, la
-from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO, CD_BAT, Kho, Moi, _ht_mo
+from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO, CD_BAT, Kho, Moi, _ht_mo, loc_hoac
 from vagabond.khung.kiem_thu.thu_khong_sot_tin_1372 import _gio
 
 
@@ -159,3 +159,31 @@ def _tro_ly_khong_doc():
 	with patch.object(tl.t, "hoi_thoai_theo_luot", lambda ds: hoi.append([x.noi_dung for x in ds]) or that(ds)):
 		TL._soan(kho, {"tra_loi": "Dạ tiệm xem giúp ạ.", "chu_de": "hoi_gia"}, ["Bánh còn không tiệm"])
 	la("soạn tin", hoi, [["Bánh còn không tiệm"]])
+
+
+@ca("1406 chat dài vừa đủ giới hạn đọc, phiếu form mới nhất: tin khách cũ nhất vẫn tới trợ lý, tin không có mã vẫn giữ")
+def _phieu_khong_chiem_cho():
+	import frappe
+
+	from vagabond import hop_thu_don as HD, hop_thu_goi_y as HG, hop_thu_tro_ly as tl, tro_ly_hoc
+	from vagabond.khung.kiem_thu import thu_dien_tu_chat_754 as DC, thu_goi_y_sales_777 as GY, thu_tro_ly_810 as TL
+
+	def day(n):
+		ra = [Doi(name="R%d" % i, chieu="Ra", noi_dung="Tiệm đáp %d" % i, luc="2026-12-10 10:01:%02d" % i, ma_tin=None if i % 2 else "facebook:r%d" % i) for i in range(n - 1)]
+		return [Doi(name="T0", chieu="Vào", noi_dung="Bánh còn không tiệm", luc="2026-12-10 10:00:00", ma_tin="facebook:m1")] + ra + [
+			Doi(name="P1", chieu="Vào", noi_dung="Khách điền form quảng cáo:\nGhi chú: CHỈ Ở PHIẾU", luc="2026-12-10 10:05:00", ma_tin="form_qc:L1")]
+
+	def du(chu, n):
+		return ("Bánh còn không" in chu, chu.count("Tiệm đáp"), "CHỈ Ở PHIẾU" in chu) == (True, n - 1, False)
+	dung("gợi ý Sales", du(GY._doc_mot(day(HG.SO_TIN), {"loai": "Hỏi giá", "tom_tat": "x", "viec": []}, moc=None)[1], HG.SO_TIN))
+	with patch.object(frappe.db, "get_value", lambda dt, ten, cot, *a, **kw: "facebook" if cot == "kenh" else None):
+		dung("Điền từ chat", du(DC._chay(day(HD.SO_TIN_DIEN))[1]["goi"][0][1], HD.SO_TIN_DIEN))
+	kho, hoi = TL._kho(), []
+	for i, x in enumerate(day(tl.SO_TIN)[1:]):
+		kho.bang["Vagabond Tin Nhan"][x.name] = dict(x, hoi_thoai="HT-1", trang_thai="Đã gửi" if x.chieu == "Ra" else "Đã nhận", luc=BAY_GIO - dt.timedelta(seconds=500 - i))
+	that = tl.t.hoi_thoai_theo_luot
+	with patch.object(tl.t, "hoi_thoai_theo_luot", lambda ds: hoi.append("\n".join(x.noi_dung for x in ds)) or that(ds)):
+		TL._soan(kho, {"tra_loi": "Dạ tiệm xem giúp ạ.", "chu_de": "hoi_gia"}, ["Bánh còn không tiệm"])
+	dung("soạn tin", len(hoi) == 1 and du(hoi[0], tl.SO_TIN))
+	with patch.object(frappe, "get_all", lambda *a, **k: loc_hoac([x for x in reversed(day(2)) if x.chieu == "Vào"], k.get("or_filters"))[:k["limit_page_length"]]):
+		la("câu khách kèm câu mẫu", tro_ly_hoc._khach_truoc(Doi(hoi_thoai="HT-1", luc=BAY_GIO)), "Bánh còn không tiệm")

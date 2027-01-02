@@ -301,7 +301,7 @@ def ghi_tin(tin, nguon="Meta"):
 			if so:
 				cap["sdt"] = so
 	elif moi_nhat:
-		cap["cho_tra_loi"] = 0
+		cap.update({"cho_tra_loi": 0, "may_dap": 0})
 		if cint(h.get("hua_nhan_lai")):
 			from vagabond import nhac_khach
 
@@ -900,7 +900,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	# lúc chờ (commit trước khi gọi kênh đã nhả khoá).
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
 	h2 = frappe.db.get_value(DT_HT, ht, ["khach_nhan_cuoi", "tin_cuoi_luc", "giai_doan", "sales"], as_dict=True) or {}
-	ht_cap = t.cap_sau_gui(h.khach_nhan_cuoi, h2, chu, bay_gio, nguoi, thong_bao=1 if nguon == "Hệ thống" else 0)
+	ht_cap = t.cap_sau_gui(h.khach_nhan_cuoi, h2, chu, bay_gio, nguoi, nguon)
 	if ht_cap:
 		frappe.db.set_value(DT_HT, ht, chat_rieng.cap_tin_cuoi(ht_cap, chu_rieng), update_modified=True)
 	_tinh_du_thao(ht)
@@ -1065,6 +1065,7 @@ def _ds_dong(r, bay_gio_giay):
 	r["tt_chu"], r["tt_mau"] = t.TT_DONG[r["tt"]]
 	# v1335: đã trả lời khách rồi thì nhãn "Trợ lý đã soạn" không còn đúng (câu soạn cũ không bày nữa).
 	r["co_du_thao"] = 1 if cint(r.get("co_du_thao")) and (cint(r.get("cho_tra_loi")) or cint(r.get("cho_nhac"))) else 0
+	r["may_dap"] = t.con_may(r)
 	r["con"] = t.chu_con_lai(han - bay_gio_giay) if han > bay_gio_giay else "Hết giờ nhắn"
 	r["tin_cuoi_luc"] = str(r.get("tin_cuoi_luc") or "")
 	r["han_nhan"] = str(r.get("han_nhan") or "")
@@ -1074,7 +1075,7 @@ def _ds_dong(r, bay_gio_giay):
 
 COT_DS = ("name", "kenh", "ten_hien", "ten_kenh_khach", "anh_dai_dien", "khach", "sdt", "sales", "giai_doan",
 	"hua_nhan_lai", "hen_luc", "tin_cuoi", "tin_cuoi_luc", "tin_cuoi_chieu", "han_nhan", "cho_tra_loi",
-	"so_chua_doc", "co_du_thao", "cho_nhac", "loai_chat", "ma_khach_kenh", "chu_rieng", "tin_cuoi_kin")
+	"so_chua_doc", "may_dap", "co_du_thao", "cho_nhac", "loai_chat", "ma_khach_kenh", "chu_rieng", "tin_cuoi_kin")
 
 
 def _dem_khach(where, ts, gop):
@@ -1234,8 +1235,8 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 			ht, h = moi, frappe.db.get_value(DT_HT, moi, "*", as_dict=True)
 	# Lấy TRƯỚC khi đọc tin: khách nhắn thêm hay có người Đánh dấu chưa đọc giữa chừng thì modified đã đổi, phần đánh dấu ở
 	# dưới không xoá. So modified chứ không so số đếm: người khác đọc xong rồi khách nhắn tiếp thì số quay về đúng số cũ (Codex #1097).
-	chua_doc = {x.name: x for x in frappe.get_all(DT_HT, filters={"name": ["in", cac_ht], "so_chua_doc": [">", 0]},
-		fields=["name", "so_chua_doc", "modified"], limit_page_length=0)}
+	chua_doc = {x.name: x for x in frappe.get_all(DT_HT, filters={"name": ["in", cac_ht]}, or_filters={"so_chua_doc": [">", 0], "may_dap": 1},
+		fields=["name", "so_chua_doc", "may_dap", "modified"], limit_page_length=0)}
 	loc = {"hoi_thoai": ["in", cac_ht], "trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ"]], "chieu": ["!=", "Nội bộ"]}
 	if truoc:
 		loc["luc"] = ["<", truoc]
@@ -1275,7 +1276,7 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 			x["mon_kem"] = []
 	if chua_doc and cint(xem) and not truoc:
 		for x in chua_doc.values():
-			frappe.db.sql("update `tab%s` set so_chua_doc = 0, doc_luc = %%s where name = %%s and modified = %%s" % DT_HT, (bay_gio, x.name, x.modified))
+			frappe.db.sql("update `tab%s` set so_chua_doc = 0, may_dap = 0, doc_luc = %%s where name = %%s and modified = %%s" % DT_HT, (bay_gio, x.name, x.modified))
 		frappe.db.commit()
 		bao_man(ht)
 		chua_doc = {}
@@ -1302,7 +1303,7 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
 	h["ten_sales"] = ten.get(h.get("sales") or "", "")
 	return {
-		"ht": h, "chua_doc": sum(cint(x.so_chua_doc) for x in chua_doc.values()), "tin": tin, "con_cu": con_cu, "du_thao": du_thao, "ghi_chu": ghi_chu,
+		"ht": h, "chua_doc": sum(max(cint(x.so_chua_doc), cint(x.may_dap)) for x in chua_doc.values()), "tin": tin, "con_cu": con_cu, "du_thao": du_thao, "ghi_chu": ghi_chu,
 		"cua_so": cs, "gui_bat": 1 if gui_bat(c, h["kenh"]) else 0,
 		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
 		"cau_mau": cau_mau(c),

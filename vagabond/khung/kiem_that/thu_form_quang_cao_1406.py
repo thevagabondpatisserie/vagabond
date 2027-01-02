@@ -221,3 +221,25 @@ def _tro_ly_khong_doc():
 		tin = frappe._dict(hoi_thoai=chat, luc=now_datetime())
 		la("câu khách kèm câu mẫu", (kin in tro_ly_hoc._khach_truoc(tin), "Bánh còn không" in tro_ly_hoc._khach_truoc(tin)), (False, True))
 		la("giờ tin khách cuối của Gợi ý khớp tin trợ lý đọc", G._tin_khach_cuoi(chat), frappe.db.get_value(H.DT_TIN, {"hoi_thoai": chat, "ma_tin": ["not like", "form_qc:%"], "chieu": "Vào"}, "luc"))
+
+
+@ca("1406 chat dài vừa đủ giới hạn đọc rồi có phiếu form mới hơn: trợ lý vẫn đọc tới tin khách cũ nhất, không đọc phiếu")
+def _phieu_khong_chiem_cho():
+	from vagabond import hop_thu_don as D, hop_thu_goi_y as G, hop_thu_tro_ly as L
+
+	kin = "KTFORM" + frappe.generate_hash(length=10)
+	with _rieng():
+		for n, doc_chat in ((L.SO_TIN, lambda ht: L.soan(ht, ep=1)), (G.SO_TIN, G.doc_mot), (D.SO_TIN_DIEN, D.dien_tu_chat)):
+			so = _so()
+			chat = _nhan(so, "Bánh còn không, số %s" % so)
+			for i in range(n - 1):
+				frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": chat, "chieu": "Ra", "loai": "Chữ", "noi_dung": "Tiệm đáp %d" % i, "nguon": "Sales", "trang_thai": "Đã gửi",
+					"ma_tin": "kt1406:" + frappe.generate_hash(length=12) if i % 2 else None, "luc": add_to_date(now_datetime(), minutes=-4)}).insert(ignore_permissions=True)
+			F.ghi(dict(_x(so, 2), chu="Khách điền form quảng cáo:\nGhi chú: " + kin))
+			la("phiếu nằm trong chat", sum(kin in x for x in _phieu(chat)), 1)
+			with _mo_hinh() as doc:
+				try:
+					doc_chat(chat)
+				except frappe.ValidationError:
+					pass  # Điền từ chat báo lỗi khi mô hình giả dừng lượt.
+			la("giới hạn %d dòng" % n, [("Bánh còn không" in x, x.count("Tiệm đáp"), kin in x) for x in doc], [(True, n - 1, False)])

@@ -64,6 +64,8 @@ TT_HUA = "hua_nhan_lai"
 TT_CHO_TT = "cho_thanh_toan"
 TT_HET_GIO = "het_gio"
 TT_DA_TRA_LOI = "da_tra_loi"
+# Trợ lý tự trả lời mà chưa nhân viên nào mở xem (anh Việt 02/01/2027): không được trông như Sales đã trả lời.
+TT_MAY = "may_tra_loi"
 # v1219: khách hỏi dở đã có câu nhắn lại soạn sẵn. Chỉ là chip lọc, dòng vẫn mang trạng thái chính.
 TT_NHAC = "nen_nhan_lai"
 TT_DONG = {
@@ -73,17 +75,20 @@ TT_DONG = {
 	TT_CHO_TT: ("Chờ thanh toán", "va"),
 	TT_HET_GIO: ("Hết giờ nhắn", "xm"),
 	TT_DA_TRA_LOI: ("Đã trả lời", "xa"),
+	TT_MAY: ("Máy đã trả lời", "ai"),
 }
 # Chip lọc hàng một, theo thứ tự trên màn. "cua_toi": Sales phụ trách là mình (người trả lời đầu tiên tự
 # thành Sales phụ trách, cap_sau_gui); v751 đưa lên thứ hai như các hộp chat khác (anh Việt 08/12).
-LOC_TT = ("", "cua_toi", TT_CHUA_TRA_LOI, TT_DA_DOC, TT_NHAC, TT_CHO_TT, TT_HUA, TT_HET_GIO)
+LOC_TT = ("", "cua_toi", TT_CHUA_TRA_LOI, TT_DA_DOC, TT_MAY, TT_NHAC, TT_CHO_TT, TT_HUA, TT_HET_GIO)
 TEN_LOC_TT = {"": "Tất cả", TT_CHUA_TRA_LOI: "Chưa trả lời", TT_DA_DOC: "Đã đọc, chưa trả lời", "cua_toi": "Của tôi", TT_HUA: "Hứa nhắn lại",
-	TT_NHAC: "Nên nhắn lại", TT_CHO_TT: "Chờ thanh toán", TT_HET_GIO: "Hết giờ nhắn"}
+	TT_MAY: "Máy đã trả lời", TT_NHAC: "Nên nhắn lại", TT_CHO_TT: "Chờ thanh toán", TT_HET_GIO: "Hết giờ nhắn"}
 # v1116 (anh Việt chọn 27/12/2026 "Đọc xong là rời danh sách"): khách ở Chưa trả lời khi còn tin CHƯA AI ĐỌC. Mở đọc rồi mà
 # chưa trả lời thì sang Đã đọc, chưa trả lời để cuối ca lướt lại, không mất khách. MỘT nguồn cho danh sách, số trang chủ,
 # chuông Chat khách (chuong_chat), nút Khách chờ tiếp theo (khach_cho) và Cần làm hôm nay.
 DK_CHUA_DOC = "h.cho_tra_loi = 1 and ifnull(h.so_chua_doc, 0) > 0"
 DK_DA_DOC = "h.cho_tra_loi = 1 and ifnull(h.so_chua_doc, 0) = 0 and ifnull(h.hua_nhan_lai, 0) = 0"
+# Khách nhắn tiếp thì về Chưa trả lời, không đếm ở đây nữa. Cùng luật với con_may() của từng dòng.
+DK_MAY = "h.may_dap = 1 and ifnull(h.cho_tra_loi, 0) = 0"
 # Chip khoảng ngày (theo tin cuối): số ngày, 0 là mọi lúc.
 LOC_NGAY = (1, 7, 30, 0)
 TEN_LOC_NGAY = {1: "Hôm nay", 7: "7 ngày", 30: "30 ngày", 0: "Mọi lúc"}
@@ -282,7 +287,12 @@ def trang_thai_dong(ht, bay_gio):
 		return TT_CHO_TT
 	if het:
 		return TT_HET_GIO
-	return TT_DA_TRA_LOI
+	return TT_MAY if con_may(ht) else TT_DA_TRA_LOI
+
+
+def con_may(ht):
+	"""THUẦN: khách mới chỉ có trợ lý tự trả lời, chưa nhân viên nào mở xem. Cùng luật với DK_MAY."""
+	return 1 if int(ht.get("may_dap") or 0) and not int(ht.get("cho_tra_loi") or 0) else 0
 
 
 # Thứ tự danh sách Chat tư vấn khách: tin mới nhất luôn trên cùng (anh Việt 24/12/2026, v1003). Trước đó
@@ -357,6 +367,7 @@ def _dk_tt(tt, nguoi, bay_gio_sql):
 		TT_DA_DOC: (DK_DA_DOC + " and h.han_nhan > %s", [bay_gio_sql]),
 		TT_HUA: ("h.hua_nhan_lai = 1", []),
 		TT_NHAC: ("h.cho_nhac = 1", []),
+		TT_MAY: (DK_MAY, []),
 		TT_CHO_TT: ("h.giai_doan = 'Thanh toán'", []),
 		TT_HET_GIO: ("(h.han_nhan is null or h.han_nhan <= %s) and (h.cho_tra_loi = 1 or h.hua_nhan_lai = 1)", [bay_gio_sql]),
 		"cua_toi": ("h.sales = %s", [nguoi or ""]),
@@ -598,12 +609,22 @@ def doc_zalo(goi):
 	return [t] if t["ma_khach"] and t["ma_tin"] else []
 
 
-def xem_truoc(chieu, noi_dung, loai="Chữ"):
-	"""Dòng xem trước trong danh sách: tin Ra có chữ 'Bạn:' đứng đầu."""
+def la_may_gui(nguon, nguoi):
+	"""THUẦN: trợ lý tự gửi, không nhân viên nào bấm. Sales bấm gửi câu trợ lý soạn thì có nguoi, tính là Sales trả lời."""
+	return nguon == "Trợ lý" and not nguoi
+
+
+def ai_gui(nguon, nguoi):
+	"""THUẦN: chữ đứng đầu dòng xem trước của tin Ra. Người bấm thì "Bạn", máy tự gửi thì nói rõ là máy."""
+	return "Madeleine" if la_may_gui(nguon, nguoi) else "Tự động" if nguon == "Hệ thống" and not nguoi else "Bạn"
+
+
+def xem_truoc(chieu, noi_dung, loai="Chữ", ai="Bạn"):
+	"""Dòng xem trước trong danh sách: tin Ra có chữ 'Bạn:', 'Madeleine:' hay 'Tự động:' đứng đầu (ai_gui)."""
 	chu = " ".join(str(noi_dung or "").split())
 	if not chu:
 		chu = _chu_tep(loai)
-	return (("Bạn: " if chieu == "Ra" else "") + chu)[:140]
+	return ((ai + ": " if chieu == "Ra" else "") + chu)[:140]
 
 
 def tim_sdt(chu):
@@ -936,26 +957,31 @@ def cau_con_dung(du_thao, tra_loi_cuoi):
 	return ra
 
 
-def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, thong_bao=0):
+def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, nguon="Sales"):
 	"""Phần ghi lên hội thoại sau khi kênh nhận tin. THUẦN.
 
 	nhan_cuoi_truoc: mốc khách nhắn cuối đọc TRƯỚC khi gọi kênh; h_moi: hội
 	thoại đọc lại trong khoá SAU khi gọi kênh. Khách nhắn thêm trong lúc chờ
 	kênh (mốc đổi) thì giữ nguyên Chưa trả lời, số chưa đọc và tin cuối của
 	khách; tin cuối chỉ ghi khi không lùi thời gian (Codex #671).
-	thong_bao (v757, Codex #694): tin máy tự gửi (nguồn Hệ thống: câu hẹn ngoài giờ,
+	nguon "Hệ thống" (v757, Codex #694): tin máy tự gửi (câu hẹn ngoài giờ,
 	tin theo sự kiện) không phải câu trả lời: giữ Chưa trả lời, số chưa đọc, giai
-	đoạn và Sales phụ trách, chỉ cập nhật tin cuối."""
-	h_moi = h_moi or {}
+	đoạn và Sales phụ trách, chỉ cập nhật tin cuối.
+	Trợ lý tự trả lời: bật may_dap tới khi nhân viên mở khách ra xem hoặc tự trả lời."""
+	h_moi, thong_bao, may = h_moi or {}, nguon == "Hệ thống", la_may_gui(nguon, nguoi)
 	cap = {}
 	khach_nhan_them = (h_moi.get("khach_nhan_cuoi") or None) != (nhan_cuoi_truoc or None)
 	cuoi = h_moi.get("tin_cuoi_luc")
 	if not khach_nhan_them and (not cuoi or cuoi <= bay_gio):
-		cap.update({"tin_cuoi": xem_truoc("Ra", chu), "tin_cuoi_luc": bay_gio, "tin_cuoi_chieu": "Ra"})
+		cap.update({"tin_cuoi": xem_truoc("Ra", chu, ai=ai_gui(nguon, nguoi)), "tin_cuoi_luc": bay_gio, "tin_cuoi_chieu": "Ra"})
 		if not thong_bao:
 			cap.update({"cho_tra_loi": 0, "so_chua_doc": 0})
+			if may:
+				cap["may_dap"] = 1
 	if thong_bao:
 		return cap
+	if not may:
+		cap["may_dap"] = 0
 	if h_moi.get("giai_doan") == "Mới hỏi":
 		cap["giai_doan"] = "Tư vấn"
 	if not h_moi.get("sales") and nguoi and nguoi != "Guest":

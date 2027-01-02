@@ -55,7 +55,7 @@ def _kiem_duyet():
 def _khach_truoc(tin):
 	"""Câu khách ngay trước tin Sales (cùng hội thoại), đã che. Trợ lý đọc câu này nên bỏ qua phiếu form quảng cáo."""
 	r = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": tin.hoi_thoai, "chieu": "Vào", "luc": ["<=", tin.luc]},
-		fields=["noi_dung", "ma_tin"], order_by="luc desc", limit_page_length=20)
+		fields=["noi_dung", "ma_tin"], or_filters=FQ.LOC_KHONG_PHIEU, order_by="luc desc", limit_page_length=1)
 	r = FQ.bo_phieu(r)
 	return T.che(r[0].noi_dung)[:300] if r else ""
 
