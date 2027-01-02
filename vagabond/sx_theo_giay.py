@@ -26,7 +26,7 @@ NGAY_MUON = 1
 
 
 def moc():
-	"""Ngày bắt đầu ghi theo Sổ lệnh, None là tắt."""
+	"""Ngày bắt đầu GHI THẬT theo Sổ lệnh, None là chỉ chạy thử."""
 	from vagabond import hach_toan_kho as hk
 	return hk._ngay(hk._moc(M.O_GIAY_TU))
 
@@ -101,29 +101,42 @@ def chay(ngay, commit=True, ca=None):
 	"""Ghi phần sổ còn thiếu so với Sổ lệnh. Trả {"lam": {mã: số}, "phieu": [phiếu chuyển], "lech": {(mã, nơi): (số, câu)},
 	"ro": {mã: {ngày làm}}} của các dòng đã ghi theo tờ, để phần Kiểm bánh ngày đó không ghi lại.
 
-	ca: dữ liệu của ca kiểm {"cac", "kho_bep", "noi", "tu", "bep_cua"}; None là đọc thật. Chưa tới ngày bắt đầu thì chỉ tính thử."""
+	ca: dữ liệu của ca kiểm {"cac", "kho_bep", "noi", "tu", "bep_cua"}; None là đọc thật.
+
+	Ô ngày trống hay chưa tới thì chỉ chạy thử: báo số sẽ ghi, không ghi kho. Anh Việt chốt chạy thử ĐẠT mới ghi thật, nên không có
+	đường tự chuyển từ thử sang thật: người đã so bản thử với ảnh mới điền ngày (QA #1509)."""
 	ca = ca or {}
 	kq = {"lam": {}, "phieu": [], "lech": {}, "ro": {}}
-	tu = ca.get("tu") or moc()
-	if not tu:
-		return kq
+	tu = ca["tu"] if "tu" in ca else moc()
 	from vagabond import kho_san_xuat as ksx
-	nay, tu = getdate(ngay), getdate(tu)
+	nay, tu = getdate(ngay), getdate(tu) if tu else None
 	kho_bep, noi = ca.get("kho_bep") or _kho_bep(), ca.get("noi") or _kho_noi()
 	if not kho_bep or not frappe.db.exists("Warehouse", {"name": kho_bep, "is_group": 0, "disabled": 0}):
 		return kq
 	cac, bep_cua = ca["cac"] if "cac" in ca else _cac_to(nay), ca.get("bep_cua") or ksx._bep_cua_mon
-	thu = tu > nay
+	thu = not tu or tu > nay
 	for i in range(NGAY_MUON, -1, -1):
 		d = nay - timedelta(days=i)
-		if d < tu and not thu:
+		if not thu and d < tu:
 			continue
 		to = {ma: x for ma, x in T.gop(cac, d).items() if (bep_cua(ma) or "") == BEP}
-		if to:
+		if to and thu and not any(x["giao"] for x in to.values()):
+			_them(kq, "", "", len(to), "chạy thử: %s" % T.LD_CHUA_GIAO)
+		elif to:
 			_mot_ngay(kq, d, ngay, to, kho_bep, noi, commit, thu)
 	for cau in T.to_hong(cac, nay, max(nay - timedelta(days=NGAY_MUON), tu) if not thu else nay - timedelta(days=NGAY_MUON)):
 		_them(kq, "", "", 1, cau)
 	return kq
+
+
+def _chan_thu(ma, kho):
+	"""Chạy thử không ghi sổ nên chỉ biết các chỗ chặn sẵn của _lam_mot_banh; nguyên liệu đủ hay thiếu thì chưa kiểm."""
+	bom = M._cong_thuc(ma)
+	if not bom:
+		return M.LD_KHONG_CT
+	if M._lenh_mo(ma):
+		return M.LD_LENH_MO
+	return "" if M._kho_nguon(ma, bom, frappe.db.get_value("Warehouse", kho, "company")) else M.LD_KHO_NGUON
 
 
 def _mot_ngay(kq, d, ngay, to, kho_bep, noi, commit, thu):
@@ -148,7 +161,7 @@ def _mot_ngay(kq, d, ngay, to, kho_bep, noi, commit, thu):
 			continue
 		if thu:
 			if lam or any(can.values()):
-				_them(kq, ma, "", x["so"], "chạy thử: sẽ nhập %s%s" % (T._g(lam), "".join(", chuyển %s %s" % (T.TEN_NOI[k], T._g(v)) for k, v in can.items() if v)))
+				_them(kq, ma, "", x["so"], T.cau_thu(lam, can, _chan_thu(ma, kho_bep) if lam else ""))
 			continue
 		# Dấu để các đêm sau không ghi lại ngày này theo Kiểm bánh. Lưu TRƯỚC khi ghi kho, cùng lần commit; không lưu được thì không ghi.
 		if str(d) not in da_dau.get(ma, ()) and not nk.ghi(M.NHIP, str(d), M.DAU_GIAY, ma, "Ghi kho theo Sổ lệnh bếp"):

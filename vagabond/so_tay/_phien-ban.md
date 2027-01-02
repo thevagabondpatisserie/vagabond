@@ -13,7 +13,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1416
 - Máy ghi kho bánh Pastry theo Sổ lệnh bếp
-Mới: Bếp Pastry ghi số làm xong và số giao từng nơi trên Sổ lệnh sản xuất, đêm đó máy tự nhập kho bếp và lập phiếu chuyển. Chỉ chạy khi đã khai ngày bắt đầu. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
+Mới: Bếp Pastry ghi số làm xong và số giao từng nơi trên Sổ lệnh sản xuất, đêm đó máy tự nhập kho bếp và lập phiếu chuyển. Chưa điền ngày bắt đầu thì chỉ chạy thử, không ghi kho. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
 Việc Kế toán / Thu mua: Mỗi sáng mở Dữ liệu hao hụt, chỉ xem các dòng Sổ lệnh bếp Pastry lệch, cần xem. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
 
 ## v1414

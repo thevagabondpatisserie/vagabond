@@ -127,15 +127,15 @@ def _kiem_banh_theo_ngay():
 	la("không có tờ: như cũ", _ke_hoach("2027-01-06", {"B": {"2027-01-04": 8}}, {}, vao), {("B", "S"): 1})
 
 
-def _chay_to(tu, ghi=lambda *a: "NK1", da_lam=None, lam=None, dem=None):
+def _chay_to(tu, ghi=lambda *a: "NK1", da_lam=None, lam=None, dem=None, chan="", giao=None):
 	from types import SimpleNamespace as NS
 	from unittest.mock import patch
 	from vagabond import moc_dem, nhat_ky_dong_bo as nk, sx_theo_giay as G
 	with patch.object(G.frappe, "db", NS(exists=lambda *a, **k: 1)), patch.object(G, "_da_ghi", lambda *a: (da_lam or {}, {})), patch.object(G, "_ton", lambda *a: 0), \
 			patch.object(moc_dem, "cac_lan_dem", lambda *a: dem or {}), patch.object(G, "getdate", _la_ngay), patch.object(M, "_da_ghi_theo_to", lambda *a: {}), \
 			patch.object(M, "_luc", lambda n, g: datetime(n.year, n.month, n.day)), patch.object(nk, "ghi", ghi), patch.object(M, "_lam_mot_banh", lam or (lambda *a: 1 / 0)), \
-			patch.object(G.frappe, "flags", {}):
-		return G.chay("2027-01-05", False, {"cac": [_luot([_to([_dong(7, {"D1": 0})])])], "kho_bep": "K", "noi": {"D1": "K1"}, "tu": tu, "bep_cua": lambda m: "pastry"})
+			patch.object(G.frappe, "flags", {}), patch.object(G, "_chan_thu", lambda *a: chan):
+		return G.chay("2027-01-05", False, {"cac": [_luot([_to([_dong(7, {"D1": 0} if giao is None else giao)])])], "kho_bep": "K", "noi": {"D1": "K1"}, "tu": tu, "bep_cua": lambda m: "pastry"})
 
 
 @ca("v1416 dấu đã ghi theo tờ: lưu trước khi ghi kho, lưu cả khi Khải đã bấm đủ; không lưu được, chạy thử, bánh đã kiểm kê thì không ghi và không nhận là đã ghi")
@@ -149,8 +149,13 @@ def _dau():
 	r = _chay_to("2027-01-01", lambda *a: None)
 	la("không lưu được dấu", (r["lam"], r["ro"], len(r["lech"])), ({}, {}, 1))
 	viec.clear()
-	r = _chay_to("2027-01-07", ghi)
-	la("chạy thử", (r["lam"], r["phieu"], r["ro"], viec, r["lech"][("BATH00001", "")][1]), ({}, [], {}, [], "chạy thử: sẽ nhập 7"))
+	for tu in ("2027-01-07", None):
+		r = _chay_to(tu, ghi)
+		la("chạy thử, ngày bắt đầu %s" % tu, (r["lam"], r["phieu"], r["ro"], viec, r["lech"][("BATH00001", "")][1]),
+			({}, [], {}, [], "chạy thử: theo tờ cần nhập thêm 7; chưa kiểm nguyên liệu có đủ không"))
+	la("chạy thử có chỗ chặn", _chay_to(None, ghi, chan="thiếu công thức")["lech"][("BATH00001", "")][1], "chạy thử: theo tờ cần nhập thêm 7; sẽ chưa ghi được vì thiếu công thức")
+	la("chạy thử, tờ chưa ghi giao", _chay_to(None, ghi, giao={})["lech"], {("", ""): (1, "chạy thử: %s" % T.LD_CHUA_GIAO)})
+	la("câu chạy thử khi sổ đã có bánh, chỉ thiếu chuyển", T.cau_thu(0, {"D1": 3, "SALES": 0}), "chạy thử: theo tờ cần nhập thêm 0, chuyển D1 3; bánh đã có trên sổ")
 	la("đã kiểm kê", (_chay_to("2027-01-01", ghi, dem={("BATH00001", "K"): ["x"]})["ro"], viec), ({}, []))
 
 

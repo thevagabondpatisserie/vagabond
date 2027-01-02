@@ -327,7 +327,8 @@ TRUONG_MOI = {
 				"Máy vẫn ghi sản xuất cho bếp như thường.")),
 		dict(fieldname=O_GIAY_TU, label="Bếp Pastry ghi kho theo Sổ lệnh từ ngày", fieldtype="Date", insert_after=O_DUNG_QUAY,
 			description=("Từ ngày này, mỗi đêm máy nhập số bánh bếp Pastry ghi trên Sổ lệnh sản xuất vào kho thành phẩm của bếp, rồi "
-				"lập phiếu chuyển theo số giao. Ngày chưa tới thì máy chỉ tính thử, không ghi. Để trống là tắt, bánh ghi theo số bán.")),
+				"lập phiếu chuyển theo số giao. Để trống hoặc ngày chưa tới thì máy chỉ chạy thử: báo số sẽ ghi, không ghi kho, bánh vẫn ghi "
+				"theo số bán. Chỉ điền ngày khi đã so bản chạy thử với ảnh tờ giấy và khớp.")),
 	],
 	"Stock Entry": [
 		dict(fieldname=O_MAY, label="Máy tự ghi mỗi đêm", fieldtype="Check", read_only=1, no_copy=1,

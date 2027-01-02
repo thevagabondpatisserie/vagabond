@@ -93,6 +93,12 @@ def con_lam(so, da):
 	return con if con > LI else 0.0
 
 
+def cau_thu(lam, can, chan=""):
+	"""Câu của đêm chạy thử: nói TỜ GHI gì so với sổ, không hứa sẽ ghi được vì chưa kiểm nguyên liệu."""
+	return "chạy thử: theo tờ cần nhập thêm %s%s; %s" % (_g(lam), "".join(", chuyển %s %s" % (TEN_NOI[k], _g(v)) for k, v in can.items() if v),
+		"sẽ chưa ghi được vì %s" % chan if chan else "chưa kiểm nguyên liệu có đủ không" if lam else "bánh đã có trên sổ")
+
+
 def chia_giao(giao, da, co):
 	"""({nơi: số chuyển ngay}, {nơi: số thiếu bánh để chuyển}). da: {nơi: số đã vào kho đó trong ngày}; co: bánh đang ở kho bếp."""
 	chuyen, thieu, co = {}, {}, max(0.0, float(co or 0))

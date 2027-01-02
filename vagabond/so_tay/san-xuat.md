@@ -528,7 +528,7 @@ Từ khoá: Sổ lệnh sản xuất, số làm xong, giao D1, giao Sales, giao 
 | Bếp Pastry | Nhóm Zalo bếp | Không có |
 | Kế toán giá thành | Dữ liệu hao hụt (/du-lieu-hao-hut) | [[Xuất Excel cho kế toán]] |
 
-Chạy từ ngày ở ô "Bếp Pastry ghi kho theo Sổ lệnh từ ngày" (Vagabond Settings). Trống là tắt. Ngày chưa tới thì máy chỉ tính thử.
+Chạy từ ngày ở ô "Bếp Pastry ghi kho theo Sổ lệnh từ ngày" (Vagabond Settings). Trống hoặc chưa tới ngày thì máy chỉ chạy thử: báo số trên tờ, không ghi kho. So khớp với ảnh rồi mới điền ngày.
 
 **Các bước**
 1. Bếp ghi ngày làm, số làm xong, số giao từng nơi. Chụp cả tờ gửi nhóm trước 23 giờ.
