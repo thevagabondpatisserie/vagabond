@@ -65,11 +65,14 @@ def _chay(treo, bat=1, hong=(), chi_don=None):
 	"""Chạy hàm thật tu_keo_don_hom_truoc với _keo_va_xep thật, chỉ giả cửa ngoài."""
 	import sys
 	so = NS(doi=[], xep=[], tin=[], loi=[])
-	si = {r.name: D(name=r.name, docstatus=0, posting_date=r.posting_date) for r in treo}
+	si = {r.name: D(name=r.name, docstatus=0, posting_date=r.posting_date, flags=NS()) for r in treo}
 
 	def doi_ngay(s, ngay, ly_do, cach):
 		if s.name in hong:
 			raise ValueError("không lưu được")
+		# v1391: kiem_truoc_khi_luu chỉ cho tờ thiếu thông tin lưu lại khi có cờ này.
+		if getattr(s.flags, "vgb_thieu", None) != []:
+			raise ValueError("Hoá đơn chưa chọn phương thức thanh toán")
 		s.posting_date = ngay
 		so.doi.append((s.name, ngay, cach))
 	kz = NS(bao_hoac_ghi_loi=lambda *a, **kw: so.tin.append((a, kw)))

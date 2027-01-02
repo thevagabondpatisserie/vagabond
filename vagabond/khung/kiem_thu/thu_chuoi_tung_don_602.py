@@ -600,8 +600,8 @@ def _sales_da_giao():
 @ca("v602 kéo đơn treo: đổi ngày qua cửa giữ ngày bán gốc, rồi xếp ghi sổ; bill quầy gọi đích danh cũng kéo được")
 def _keo():
 	da_doi, xep = [], []
-	si = {"HDB-1": D(name="HDB-1", docstatus=0, posting_date="2026-10-17"),
-		"Q-1": D(name="Q-1", docstatus=0, posting_date="2026-10-17"),
+	si = {"HDB-1": D(name="HDB-1", docstatus=0, posting_date="2026-10-17", flags=NS()),
+		"Q-1": D(name="Q-1", docstatus=0, posting_date="2026-10-17", flags=NS()),
 		"HDB-TT": D(name="HDB-TT", docstatus=0, posting_date="2026-10-17", vgb_tam_tinh=1)}
 	f = NS(get_doc=lambda dt, ten: si[ten], local=NS(message_log=[]), get_roles=lambda: ["Accounts Manager"],
 		whitelist=lambda *a, **kw: (lambda h: h),

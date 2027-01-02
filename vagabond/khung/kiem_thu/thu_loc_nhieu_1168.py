@@ -174,6 +174,7 @@ _BO_QUA = {
 	"04-tao-phieu.js": {"Trạng thái": "ba tab hàng việc của người duyệt"},
 	"06-nhap-kho-kiem-ke.js": {"Cách xem": _IT, "Ngày lập phiếu": "khoảng ngày"},
 	"09-tinh-tien-quay.js": {"Tài khoản": _THAO_TAC},
+	"18-doi-chieu-may-in.js": {"Xem": "chọn một phần của màn, mỗi phần một danh sách và việc riêng"},
 	"19-ho-so-tt.js": {"Loại chi phí": _IT},
 	"20-danh-muc-quyen.js": {"Gợi ý": _IT},
 	"21-ke-toan-khac.js": {"Sao kê": _IT, "Chiều tiền": _IT},

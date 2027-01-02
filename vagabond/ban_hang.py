@@ -4677,6 +4677,8 @@ def _keo_va_xep(ds, ly_do, cach, nguon, nhan=None, toi_da=None):
 			if si.docstatus != 0 or cint(si.get("vgb_huy")) or cint(si.get("vgb_tam_tinh")) or si.get("custom_hddt_so"):
 				continue
 			if str(si.posting_date) != moi:
+				# v1391: đổi ngày là lưu lại, cũng gặp phép kiểm lúc lưu; tờ thiếu thông tin không được kẹt ở đây.
+				si.flags.vgb_thieu = []
 				_doi_ngay_ban_nhap(si, moi, ly_do, cach)
 				keo.append(ten)
 			frappe.db.commit()

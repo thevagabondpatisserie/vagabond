@@ -1498,7 +1498,7 @@ Từ khoá: sót hoá đơn, đơn chưa có hoá đơn, đã giao chưa xuất 
 |---|---|---|
 | Kế toán, Sales | Đơn còn treo (/don-con-treo), chip Xem, chọn Sót hoá đơn | [[Đánh dấu đã soát]] |
 
-Mỗi đêm hệ thống soát từ đơn đặt và từ tiền đã về, kể từ 01/08/2026. Đơn nào qua ngày mà chưa có hoá đơn thì nằm ở đây, đơn lâu nhất lên đầu. Tin 23:55 báo số đơn còn sót.
+Mỗi đêm hệ thống soát từ đơn đặt và từ tiền đã về, kể từ 01/08/2026. Đơn qua ngày chưa có hoá đơn nằm ở đây. Tin 23:55 báo số còn sót.
 
 **Các bước**
 1. Mở Đơn còn treo, bấm chip Xem, chọn Sót hoá đơn.
@@ -1510,7 +1510,7 @@ Mỗi đêm hệ thống soát từ đơn đặt và từ tiền đã về, kể
 | Lý do | Việc cần làm |
 |---|---|
 | Đã giao, chưa có hoá đơn | Kế toán lập hoá đơn |
-| Đã thu tiền, qua ngày giao, chưa bấm Đã giao | Sales: đã giao thì bấm Đã giao, không giao thì huỷ đơn và hoàn tiền |
+| Đã thu tiền, qua ngày giao, chưa bấm Đã giao | Sales: bấm Đã giao, hoặc huỷ đơn và hoàn tiền |
 | Qua ngày giao, chưa giao và chưa thu | Sales: bấm Đã giao hoặc huỷ đơn |
 | Hợp đồng qua ngày, chưa có hoá đơn | Kế toán gắn hoá đơn vào hợp đồng hoặc lập hoá đơn |
 | Hoá đơn còn nháp, máy không tự ghi sổ | Kế toán kiểm ngày, tiền, thuế suất rồi ghi sổ hoặc huỷ |
