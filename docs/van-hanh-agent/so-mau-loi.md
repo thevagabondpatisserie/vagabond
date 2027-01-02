@@ -41,6 +41,8 @@ H8. SỔ MẪU LỖI CODEX. Mỗi dòng: loại, câu hỏi kiểm, PR đã dín
 14. Giá trị rỗng hợp lệ bị thay mặc định: 0, chuỗi rỗng, False có bị "or mặc định" nuốt mất không? (#581)
 15. Dữ liệu thật và phạm vi ca kiểm (mới 22/11): ca kiểm, tài liệu có chép dữ liệu thật từ site không? Ca bench hay hàm lịch trong ca có đọc, sửa, ghi sổ bản ghi thật không, khi ca chạy trên site? Phải dùng dữ liệu giả, cách ly khoá bản ghi, truyền danh sách bản ghi của ca, và có phép kiểm chứng minh bản ghi thật giữ nguyên. (#592)
 16. Làm lại cái đã có (mới 22/12): màn, sheet, thẻ, nhóm, loại hay danh mục mới có trùng việc với chỗ đang có không? Người rà tự tìm trong sổ tay và bep/ theo việc người dùng làm, không chỉ tin dòng "Màn mới" của bàn giao. Trùng mà chưa ghi anh Việt đã chọn, hoặc thiếu dòng "Màn mới", là lỗi chặn. Chốt chặn C11 in ra mọi màn mới và màn khai là màn con: người rà mở từng màn con xem có thật chỉ mở từ màn cha, hay là màn mới né việc hỏi anh. (#951)
+17. Làm ngược luật đã chốt (mới 02/01/2027): mảng đang sửa có luật nào anh Việt đã chốt không? Grep [quy-tac-da-chot.md](/docs/nghiep-vu/quy-tac-da-chot.md) theo tên việc, tên tệp. Anh vừa chốt luật mới thì tìm mọi chỗ mã cũ đang làm ngược và sửa trong cùng PR, không chỉ làm đúng chỗ anh chỉ. Mẫu ML-004 tới ML-008 giữ các luật anh đã phải nhắc lại.
+18. Kết luận khi chưa nhìn đủ (mới 02/01/2027): câu "hết", "còn 0", "không còn", "đã soát hết" trên màn, trong tin hay trong bàn giao dựa trên phạm vi nào? Mã thay thế, khoảng ngày, trần số dòng, bản ghi chưa nhập có bị bỏ không? Số 0 do người đếm khác với số 0 do chưa ai đếm. Ca phải có đủ hai trường hợp: thật sự hết, và chỉ là chưa thấy.
 
 ## Mẫu chạy được (#1120)
 

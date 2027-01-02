@@ -107,5 +107,175 @@
    "tu": "\tif tt == \"cho_tt\":\n\t\treturn \"tra\"",
    "thanh": "\tif tt == \"cho_tt\" and not r.get(\"tu_lay\"):\n\t\treturn \"tra\""
   }
+ },
+ {
+  "ma": "ML-004",
+  "loai": 17,
+  "ten": "Phép kiểm lại giữ hoá đơn, không cho ghi sổ hay xuất",
+  "ap_dung": {
+   "tep": [
+    "vagabond/xuat_khong_chan.py",
+    "vagabond/ban_hang.py",
+    "vagabond/soat_tu_don.py",
+    "vagabond/minvoice_an_toan.py",
+    "vagabond/thanh_toan_nhieu.py",
+    "vagabond/hddt_bu.py"
+   ],
+   "chu": [
+    "_chuan_bi_ghi_so\\(",
+    "xuat_khong_chan"
+   ]
+  },
+  "sai": "Thêm một phép kiểm ném lỗi ở đường ghi sổ cuối ngày: thiếu cách trả, thiếu mã, sai mã số thuế là tờ nằm nháp.",
+  "dung": "Anh Việt 23/12/2026, nhắc lại 02/01/2027: thiếu gì cũng xuất, thiếu thì ghi lại để nhắc sau. Phép kiểm mới đi qua xuat_khong_chan.qua. Vẫn đứng lại: đơn huỷ, tạm tính, 0 đồng, đơn tặng chờ duyệt.",
+  "chung_cu": [
+   "https://github.com/thevagabondpatisserie/vagabond/blob/main/docs/nghiep-vu/quy-tac-da-chot.md"
+  ],
+  "ca": [
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_xuat_khong_chan_1391.py",
+    "ten": "v1401 LUẬT: hết ngày thì thiếu gì cũng ghi sổ được, chỉ để lại điều còn thiếu; trong ngày lưu đơn vẫn nhắc như cũ"
+   },
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_xuat_khong_chan_1391.py",
+    "ten": "v1401 CHỐT: mọi phép kiểm trong cửa ghi sổ đều đi qua đường không chặn; thêm phép mới mà quên bọc thì ca này đỏ"
+   }
+  ],
+  "dua_loi_lai": {
+   "tep": "vagabond/xuat_khong_chan.py",
+   "tu": "\tif ds_thieu(doc) is None:\n\t\treturn ham(*a, **k)\n\timport frappe",
+   "thanh": "\tif doc is not None:\n\t\treturn ham(*a, **k)\n\timport frappe"
+  }
+ },
+ {
+  "ma": "ML-005",
+  "loai": 17,
+  "ten": "Số đếm hằng ngày lại phải chờ người khác nhận",
+  "ap_dung": {
+   "tep": [
+    "vagabond/mua_vu_dem.py",
+    "vagabond/mua_vu_dem_thuan.py"
+   ],
+   "chu": [
+    "cho_chot"
+   ]
+  },
+  "sai": "Lưu số đếm xong để trạng thái chờ nhận, chờ kế toán hay quản lý bấm mới có hiệu lực.",
+  "dung": "Anh Việt 26/12/2026, nhắc lại 01/01/2027: đếm là vào số ngay. Lệch hẳn thì hỏi lại chính người đếm một câu, không chặn, không nói số hệ thống.",
+  "chung_cu": [
+   "https://github.com/thevagabondpatisserie/vagabond/blob/main/docs/nghiep-vu/quy-tac-da-chot.md"
+  ],
+  "ca": [
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_mua_vu_dem_1229.py",
+    "ten": "v1368 lưu số đếm là vào số ngay dù lệch, không ai phải nhận; đếm lại thì thay lần trước và vẫn so với số máy gốc"
+   }
+  ],
+  "dua_loi_lai": {
+   "tep": "vagabond/mua_vu_dem.py",
+   "tu": "\"ap_mua\": 1, \"cho_chot\": 0, \"chot_boi\": \"\",",
+   "thanh": "\"ap_mua\": 1, \"cho_chot\": 1, \"chot_boi\": \"\","
+  }
+ },
+ {
+  "ma": "ML-006",
+  "loai": 17,
+  "ten": "Bán thành phẩm cân đủ 3 lần mà vẫn đòi cân, vẫn in phiếu",
+  "ap_dung": {
+   "tep": [
+    "vagabond/can_ba_lan.py",
+    "vagabond/can_ba_lan_thuan.py"
+   ],
+   "chu": [
+    "can_ba_lan"
+   ]
+  },
+  "sai": "Thêm một cửa in hay một chỗ nhắc giấy mà không hỏi món đã đủ số lần cân chưa.",
+  "dung": "Anh Việt 01/01/2027: cân 3 lần ở 3 ngày là lấy trung bình, thôi in, thôi đòi giấy ở mọi cửa. Một nguồn can_ba_lan.da_can.",
+  "chung_cu": [
+   "https://github.com/thevagabondpatisserie/vagabond/blob/main/docs/nghiep-vu/quy-tac-da-chot.md"
+  ],
+  "ca": [
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_can_ba_lan_1343.py",
+    "ten": "v1346 đếm lần cân: ba NGÀY khác nhau mới đủ, hai tờ cùng ngày là một lần và lấy tờ sau; phiếu thiếu số không tính; trung bình cộng đúng"
+   },
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_can_ba_lan_1343.py",
+    "ten": "v1346 CHẶN ở mọi cửa máy chủ: món đủ 3 lần KHÔNG vào ô chọn, không in riêng, không in theo phiếu, không in chung; món còn thiếu vẫn in; chỉ còn món đủ thì báo làm theo công thức"
+   }
+  ],
+  "dua_loi_lai": {
+   "tep": "vagabond/can_ba_lan_thuan.py",
+   "tu": "\nSO_LAN = 3\n",
+   "thanh": "\nSO_LAN = 30\n"
+  }
+ },
+ {
+  "ma": "ML-007",
+  "loai": 17,
+  "ten": "Phiếu giám đốc đã duyệt vẫn nằm ở Việc cần làm của giám đốc",
+  "ap_dung": {
+   "tep": [
+    "vagabond/viec_can_lam.py",
+    "vagabond/hom_nay_gd_thuan.py",
+    "vagabond/ho_so_tt.py",
+    "vagabond/tra_truoc.py"
+   ],
+   "chu": [
+    "ben_cho",
+    "tach_cho_giam_doc"
+   ]
+  },
+  "sai": "Giám đốc mang cả vai kế toán nên màn lọc theo vai hiện luôn bước chờ kế toán, chờ chuyển tiền.",
+  "dung": "Anh Việt 01/01/2027: duyệt xong thì phiếu rời màn người duyệt. Nguồn việc có bước chờ bên khác thì ghi ben_cho.",
+  "chung_cu": [
+   "https://github.com/thevagabondpatisserie/vagabond/blob/main/docs/nghiep-vu/quy-tac-da-chot.md"
+  ],
+  "ca": [
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_viec_da_duyet_1373.py",
+    "ten": "v1374 Việc cần làm của giám đốc mang cả vai kế toán: chỉ còn bước chờ giám đốc; đã duyệt chờ chi, chờ kế toán kiểm, nháp của thu mua đều rời màn, số đếm và chip khớp"
+   }
+  ],
+  "dua_loi_lai": {
+   "tep": "vagabond/viec_can_lam.py",
+   "tu": "\treturn T.tach_luot(ds)[0], [x for x in ds",
+   "thanh": "\treturn ds, [x for x in ds"
+  }
+ },
+ {
+  "ma": "ML-008",
+  "loai": 17,
+  "ten": "Chữ gửi khách lại xưng tiệm thay vì The Vagabond",
+  "ap_dung": {
+   "tep": [
+    "vagabond/templates/*",
+    "vagabond/trang/*",
+    "vagabond/www/*",
+    "vagabond/public/web_vue/*",
+    "vagabond/tin_tu_dong_thuan.py",
+    "vagabond/hoi_truoc_giao_thuan.py",
+    "vagabond/hop_thu_thuan.py",
+    "vagabond/public/js/bep/97-hop-thu.js"
+   ],
+   "chu": []
+  },
+  "sai": "Trang, thư hay tin gửi khách ghi tiệm, giúp tiệm.",
+  "dung": "Anh Việt 27/12/2026, nhắc lại 31/12/2026: trang và tin gửi khách ghi The Vagabond. Trang hay tệp tin khách mới thì thêm vào danh sách quét của ca.",
+  "chung_cu": [
+   "https://github.com/thevagabondpatisserie/vagabond/blob/main/docs/nghiep-vu/quy-tac-da-chot.md"
+  ],
+  "ca": [
+   {
+    "tep": "vagabond/khung/kiem_thu/thu_chu_the_vagabond_1283.py",
+    "ten": "v1283 mọi trang, thư, tin gửi khách ghi The Vagabond, không còn chữ tiệm đứng một mình"
+   }
+  ],
+  "dua_loi_lai": {
+   "tep": "vagabond/templates/theo_doi_giao.html",
+   "tu": "<span>Nhắn The Vagabond qua Zalo</span>",
+   "thanh": "<span>Nhắn tiệm qua Zalo</span>"
+  }
  }
 ]

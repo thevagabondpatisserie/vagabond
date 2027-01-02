@@ -179,8 +179,9 @@ def doc_tep(goc):
 
 def chep_rieng(goc, dich):
 	"""Chép phần mã sang thư mục tạm. Mã thật không bị đụng, kể cả khi lượt thử bị ngắt giữa chừng."""
-	shutil.copytree(os.path.join(goc, "vagabond"), os.path.join(dich, "vagabond"),
-		ignore=shutil.ignore_patterns("__pycache__", "node_modules", "*.jpg", "*.jpeg", "*.png", "*.webp", "*.woff2", "*.mp4", "*.pdf"))
+	# cong_cu đi kèm: ca quét chữ dùng chung phép đọc của chot_chan.
+	for g in [g for g in ("vagabond", "cong_cu") if os.path.isdir(os.path.join(goc, g))]:
+		shutil.copytree(os.path.join(goc, g), os.path.join(dich, g), ignore=shutil.ignore_patterns("__pycache__", "node_modules", "*.jpg", "*.jpeg", "*.png", "*.webp", "*.woff2", "*.mp4", "*.pdf"))
 
 
 def thu_do(goc, m):

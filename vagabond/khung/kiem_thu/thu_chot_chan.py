@@ -253,6 +253,25 @@ def _nhac_that():
 		shutil.rmtree(tam, ignore_errors=True)
 
 
+@ca("chốt chặn C14: luật mới phải ghi đã tìm chỗ cũ và ca nào giữ; luật nhắc lại phải có ca thật; mục cũ không bị hỏi lại")
+def _luat_moi():
+	def soi(than, them=None, dau="## Luật giả (anh Việt 08/01/2027)"):
+		chu = "# Sổ\n\n## Mục cũ\n- không có gì\n\n" + dau + "\n" + than + "\n\n## Mục sau\n- Chỗ cũ: của mục sau\n- Máy giữ: thu_cua_muc_sau"
+		dong = chu.split("\n")
+		them = [(CC.TEP_LUAT, i, d) for i, d in enumerate(dong, 1) if (d in them if them is not None else 6 <= i <= 6 + than.count("\n") + 1)]
+		return [(s, "Chỗ cũ" in c, "nhắc lại" in c) for _t, s, c in CC.kiem_luat_moi(them, chu)]
+	la("thiếu cả hai, không mượn dòng của mục sau", soi("- Nguyên văn"), [(6, True, False), (6, False, False)])
+	la("đủ", soi("- Chỗ cũ: đã tìm a.py, không còn\n- Máy giữ: `thu_luat_gia_1`"), [])
+	la("kiểu Ca chốt đang dùng vẫn nhận", soi("- Chỗ cũ: không có\n- Một nguồn x. Ca chốt `thu_luat_gia_1` (khung)."), [])
+	la("chưa viết được ca thì nói lý do", [len(soi("- Chỗ cũ: không có\n- Máy giữ: " + x)) for x in ("chưa, vì là luật giọng văn", "chưa", "chưa, vì ", "sẽ làm")], [0, 1, 1, 1])
+	la("dòng để trống không tính", soi("- Chỗ cũ:\n- Máy giữ: thu_a"), [(6, True, False)])
+	lai = "- Anh Việt nhắc lại 09/01/2027"
+	la("nhắc lại thì lý do không đủ", soi("- Chỗ cũ: không có\n- Máy giữ: chưa, vì khó\n" + lai, [lai]), [(6, False, True)])
+	la("nhắc lại đã có ca", soi("- Ca chốt: `thu_a_1`\n" + lai, [lai]), [])
+	la("sửa chữ trong mục cũ thì thôi", soi("- Nguyên văn", ["- Nguyên văn"]), [])
+	la("tệp khác thì thôi", CC.kiem_luat_moi([("docs/khac.md", 1, "## Luật")], "## Luật"), [])
+
+
 @ca("chốt chặn C10: chỉ cảnh báo khi PR xoá nhiều dòng một tệp")
 def _xoa():
 	r = CC.xoa_nhieu("3\t120\tAGENTS.md\n10\t5\tx.py\n-\t-\tanh.png\n")

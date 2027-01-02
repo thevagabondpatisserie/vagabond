@@ -58,7 +58,8 @@ grep APPVER vagabond/public/js/bep/12-van-don.js && tail -3 vagabond/patches.txt
 ## Nhớ lời anh Việt
 Anh chê hoặc chốt một luật dùng nhiều nơi thì ghi ngay trong lượt đó, không đợi anh nhắc lại:
 1. Luật nghiệp vụ vào [quy-tac-da-chot.md](docs/nghiep-vu/quy-tac-da-chot.md), luật chữ vào [quy-tac-chu-erp.md](docs/quy-tac-chu-erp.md), luật cách làm vào tệp này. Ghi kèm ngày. Không ghi dữ liệu thật hay chuyện riêng vì repo công khai; phần đó vào bộ nhớ dự án.
-2. Cùng một lời chê lặp lần thứ hai thì viết thành phép kiểm máy (ca kiểm hoặc `chot_chan.py`), không chỉ thêm chữ vào luật.
+2. Cùng một lời chê lặp lần thứ hai thì viết thành phép kiểm máy, không chỉ thêm chữ vào luật: ca kiểm cộng một mẫu trong [mau-loi.json](docs/van-hanh-agent/mau-loi.json), hoặc `chot_chan.py`.
+3. Mục luật mới trong quy-tac-da-chot.md có hai dòng, thiếu thì chốt chặn C14 báo: `- Chỗ cũ: <đã tìm ở đâu, còn chỗ nào làm ngược, đã sửa chưa>` và `- Máy giữ: <tên ca>`. Không viết ca được thì ghi `- Máy giữ: chưa, vì <lý do>`.
 
 ## Phiên bản, bản vá, sổ tay
 - Đặt số theo `origin/main` đọc ngay trước khi đặt:
@@ -94,7 +95,7 @@ PYTHONPATH=/tmp/chanreq sh kiem_truoc_deploy.sh
 - Chạy pyflakes trên tệp Python đã đụng.
 - Đột biến (cố tình làm hỏng chỗ vừa sửa để thử ca kiểm) chỉ bắt buộc với các việc rủi ro nêu trên; ghi đúng số bắt được. Việc khác: ca kiểm đỏ trên mã cũ, xanh trên mã mới là đủ.
 - Bench CI đỏ thì đọc đúng ca đỏ trước khi kết luận.
-- Chốt chặn tự động `cong_cu/chot_chan.py` chạy trong CI. Nó kiểm APPVER lùi, mất dòng patches.txt, em dash, dữ liệu thật và bí mật trên dòng thêm mới. Từ 28/12/2026 chặn thêm ba điều anh đã nhắc nhiều lần: màn mới chưa khai (C11), chữ "anh chị" và "shipper" (C12), mời nhắn Zalo trong luồng đặt bánh (C13).
+- Chốt chặn tự động `cong_cu/chot_chan.py` chạy trong CI. Nó kiểm APPVER lùi, mất dòng patches.txt, em dash, dữ liệu thật và bí mật trên dòng thêm mới. Từ 28/12/2026 chặn thêm ba điều anh đã nhắc nhiều lần: màn mới chưa khai (C11), chữ "anh chị" và "shipper" (C12), mời nhắn Zalo trong luồng đặt bánh (C13). Từ 08/01/2027 chặn thêm luật mới thiếu Chỗ cũ, Máy giữ (C14).
 
 ## Làm việc với bên rà
 - Gọi bằng comment trên đúng PR, không trong issue.
