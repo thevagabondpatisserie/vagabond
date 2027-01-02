@@ -970,6 +970,7 @@ async function htkNapHt(el, ht, o, doi) {
       (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].trang_thai !== m2.tin[m2.tin.length - 1].trang_thai);
     if (htkTheoKhach(el, ht, o)) return;
     htkVeCho(el, ht, o);
+    htkGoiFormMoi(el, ht, o);
     var quaMoi = (el.hkQuaVe || '[]') !== JSON.stringify(m2.kenh_ds || []);
     var khenMoi = !+(cu.danh_gia || {}).goi_y !== !+(m2.danh_gia || {}).goi_y;
     if (!doi && !quaMoi && !khenMoi && JSON.stringify(cu.goi_y_gop || 0) === JSON.stringify(m2.goi_y_gop || 0)) return;
@@ -1532,8 +1533,15 @@ function htkGoiFormHtml(x, rong) {
     (cho ? '<button class="btn gh" data-dagoi>Đã liên hệ</button><button class="btn gh" data-goilai>Nhắc lại sau</button>' : '<span class="xong">' + htkTt('xa', 'Đã liên hệ') + '</span>') +
     (rong ? '' : '<button class="btn gh" data-ldon>Lên đơn</button>') + '</div>';
 }
+function htkGoiFormDau(x) { return [+x.cho_tra_loi || 0, +x.hua_nhan_lai || 0, x.sdt || ''].join('|'); }
+/* Khung đang mở mà khách điền thêm form, hay người khác vừa bấm Đã liên hệ: hàng nút đổi theo, không phải đóng mở lại (Codex #1502). */
+function htkGoiFormMoi(el, ht, o) {
+  var x = (el.hkM || {}).ht || {};
+  if (x.kenh === 'form_qc' && el.hkGoiVe !== htkGoiFormDau(x)) htkVeSoan(el, ht, o);
+}
 function htkVeGoiForm(el, ht, o, soan) {
   var x = el.hkM.ht;
+  el.hkGoiVe = htkGoiFormDau(x);
   soan.innerHTML = htkQuaHtml(el.hkM, ht) + htkGoiFormHtml(x, htkRong());
   soan.querySelectorAll('[data-qua]').forEach(function (b) {
     b.onclick = function () { HTK_TAY = { ht: b.dataset.qua, moc: htkMocKhach(el.hkM) }; return htkDoiKenh(el, b.dataset.qua, o); };
@@ -2292,6 +2300,7 @@ async function htkTaiNgam(m, ht, xuong, xem) {
     var day = xuong || htkODay(m.o.cuon);
     m.el.hkM = htkGiuCu(m.el.hkM, d);
     htkVeDaiTin(m.el, ht, m.o);
+    htkGoiFormMoi(m.el, ht, m.o);
     if (day) htkXuongDay(m.o.cuon);
   } catch (e) { }
 }

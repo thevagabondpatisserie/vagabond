@@ -114,5 +114,5 @@ def _man():
 	la("kết quả", json.loads(r.stdout.decode("utf-8") or "{}"), {
 		"cho": {"goi": "tel:0900000123", "zalo": "https://zalo.me/0900000123", "nut": [True, True, True], "o_soan": False}, "da": [True, False, False], "khong_so": [False, False, True],
 		"da_goi": ["vagabond.form_quang_cao.da_goi", {"ht": "HT-1"}], "sau": [1, 1], "loi": [False, 1],
-		"lai": ["vagabond.hop_thu_khach.hua_nhan_lai", {"ht": "HT-1", "bat": 1, "hen_luc": "2027-01-03 09:00:00"}], "len_don": 1,
+		"lai": ["vagabond.hop_thu_khach.hua_nhan_lai", {"ht": "HT-1", "bat": 1, "hen_luc": "2027-01-03 09:00:00"}], "len_don": 1, "ve_lai": [False, True, False, True],
 		"cong_tac": ["fqc_nhan"], "goi_luu": {"bat": 1, "fqc_nhan": 1}, "tt": [True, True]})

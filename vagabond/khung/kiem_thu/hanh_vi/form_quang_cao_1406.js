@@ -62,6 +62,20 @@ function mo(x) {
   await el.querySelector('[data-goilai]').onclick();
   kq.lai = goiApi[goiApi.length - 1];
   el.querySelector('[data-ldon]').onclick(); kq.len_don = dem.don;
+  /* Codex #1502: khung để mở, khách điền thêm form (tải ngầm) rồi người khác bấm Đã liên hệ (nhịp 15 giây). */
+  ctx.htkVeDaiTin = ctx.htkXuongDay = ctx.htkVeCho = ctx.htkNgheDoc = function () {};
+  ctx.htkTheoKhach = ctx.htkMocCu = function () { return false; }; ctx.htkODay = function () { return false; };
+  var nhip = null; ctx.htkHen = function (e, ms, ham) { nhip = ham; };
+  function goi(c, l) { return { ht: { name: 'HT-1', kenh: 'form_qc', sdt: '0900000123', cho_tra_loi: c, hua_nhan_lai: 0 }, kenh_ds: [], cua_so: { mo: 1, mien_phi: 1 }, tin: [], du_thao: [], l: l }; }
+  el = mo({ cho_tra_loi: 0 }); traApi = goi(0);
+  await ctx.htkNapHt(el, 'HT-1', o);
+  var truoc = co(el, '[data-dagoi]');
+  traApi = goi(1); await ctx.htkTaiNgam({ el: el, o: o }, 'HT-1', 0, 0);
+  var ngam = co(el, '[data-dagoi]');
+  traApi = goi(0); await nhip();
+  var sau = co(el, '[data-dagoi]');
+  traApi = goi(1); await nhip();
+  kq.ve_lai = [truoc, ngam, sau, co(el, '[data-dagoi]')];
   var k = { ma: 'form_qc', ten: 'Form quảng cáo', o_nhan: 'fqc_nhan', o_gui: '', nhan: 1, gui: 0 }, kn = { bat: 1, kenh: [k], form_qc: { luc: '2027-01-02 09:00:00', ok: 0, chu: 'Thiếu quyền <b>' } };
   var ve2 = ctx.htkKnKenhHtml([k], kn, '');
   kq.cong_tac = (ve2.match(/data-kn="([^"]*)"/g) || []).map(function (s) { return s.slice(9, -1); });
