@@ -7,7 +7,7 @@ Zalo, kế toán phải tự mở từng màn mới biết còn việc:
 
   kt_sao_ke    Sao kê chưa có chứng từ: khoản máy soạn sẵn chờ Duyệt, khoản còn phải tự lập;
   kt_hoa_don   Đối chiếu hoá đơn mua: chờ ghi sổ, lệch tiền, chờ đối chiếu, không thấy phiếu nhập;
-  kt_don_treo  Đơn còn treo: đơn ngày cũ đã đủ điều kiện, chỉ chờ ghi sổ; đơn sót hoá đơn (soat_tu_don, v1391);
+  kt_don_treo  Đơn còn treo: đơn ngày cũ đã đủ điều kiện, chỉ chờ ghi sổ; đơn sót hoá đơn (soat_tu_don, v1394);
   kt_but_toan  Bảng kê 242 và Chi phí Meta: khoản chờ khai số tháng, bút toán tháng chờ ghi sổ.
 
 Mỗi NHÓM việc là một dòng, không phải mỗi chứng từ một dòng: mấy chục khoản sao kê sẽ đẩy trôi hồ sơ

@@ -272,7 +272,7 @@ CUA_NGO = {
 		"xhd_khach_tra_mst", "ghi_hoa_don_thay_the", "go_hoa_don_thay_the", "bien_ban_thay_the",
 		"dinh_bien_ban_thay_the", "go_bien_ban_thay_the", "tai_bien_ban_thay_the", "tim_don",
 	],
-	# v1391 đơn sót hoá đơn: danh_sach đọc như màn Đơn còn treo, danh_dau chỉ Kế toán.
+	# v1394 đơn sót hoá đơn: danh_sach đọc như màn Đơn còn treo, danh_dau chỉ Kế toán.
 	"soat_tu_don.py": ["danh_dau", "danh_sach"],
 	"can_tru_san.py": ["diem_ban", "doi_chieu", "thu_lai"],
 	# v673 cấn trừ hoá đơn phí đối tác theo đối soát (chị Dung 18/11/2026).

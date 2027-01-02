@@ -35,7 +35,7 @@ def da_gui(si):
 def nguoi_mua(si):
 	"""Không bổ sung email từ danh mục khách hoặc kết quả tìm kiếm khác đơn.
 
-	v1391: tờ đã ghi sổ theo đường không chặn mà thông tin người mua sai (mã nguoi_mua ở ô vgb_thieu_khi_ghi) thì BỎ đúng
+	v1394: tờ đã ghi sổ theo đường không chặn mà thông tin người mua sai (mã nguoi_mua ở ô vgb_thieu_khi_ghi) thì BỎ đúng
 	phần sai rồi xuất, không giữ tờ lại. Người sửa lại thông tin cho đúng thì phép kiểm qua, tờ mang đủ thông tin."""
 	mst, dia_chi, mail = chuoi(si.get("vgb_xhd_mst")), si.get("vgb_xhd_dia_chi"), chuoi(si.get("vgb_xhd_email"))
 	bo_sai = "nguoi_mua" in chuoi(si.get("vgb_thieu_khi_ghi")).split(",")

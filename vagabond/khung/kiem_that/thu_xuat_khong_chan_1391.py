@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
-"""v1391 bench: hết ngày, tờ còn thiếu thông tin vẫn ghi sổ THẬT.
+"""v1394 bench: hết ngày, tờ còn thiếu thông tin vẫn ghi sổ THẬT.
 
 Cổng kế toán H10.5. Chính sách tự động anh Việt chốt 02/01/2027: không phép kiểm nào được chặn xuất hoá đơn, sai thì
 huỷ hoặc xuất bù. Đối chiếu từ tờ nháp tới sổ cái: Nợ phải thu đúng tổng, Có doanh thu, Có thuế đúng tài khoản, KHÔNG
 tự sinh phiếu thu, KHÔNG giữ khoản tiền nào của ngân hàng. Chỉ chạm bill của ca, quầy KT1229, không phát hành
 hoá đơn điện tử."""
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import flt
 
@@ -57,7 +59,7 @@ def _so_dung(nhan, hd, thieu):
 	la(nhan + ": ghi đúng điều còn thiếu", hd.get(xuat_khong_chan.O), ",".join(thieu))
 
 
-@ca("v1391 bench: bill quầy thiếu phương thức, chuyển khoản chưa thấy tiền, thiếu số dư, công nợ chưa chọn khách vẫn ghi sổ; cả tiền nằm ở phải thu")
+@ca("v1394 bench: bill quầy thiếu phương thức, chuyển khoản chưa thấy tiền, thiếu số dư, công nợ chưa chọn khách vẫn ghi sổ; cả tiền nằm ở phải thu")
 def _bon_kieu():
 	for pt in ("Số dư trả trước", "Công nợ"):
 		if not frappe.db.exists("Mode of Payment", pt):
@@ -69,12 +71,16 @@ def _bon_kieu():
 	hd = _bill()
 	frappe.db.set_value("Sales Invoice", hd.name, "vgb_pt_thanh_toan", "Số dư trả trước")
 	dung("thiếu số dư: vẫn ghi sổ, có ghi lại", "thieu_so_du" in str(_ghi(hd).get(xuat_khong_chan.O)) and hd.docstatus == 1)
+	# Site mới đặt mã khách theo số chạy nên tên khách lẻ khác mã; trên site thật hai thứ trùng nhau.
+	le = ban_hang._khach_le()
 	hd = _bill()
-	frappe.db.set_value("Sales Invoice", hd.name, {"vgb_pt_thanh_toan": "Công nợ", "customer": ban_hang._khach_le()})
-	dung("công nợ khách lẻ: vẫn ghi sổ, có ghi lại", "thieu_khach_no" in str(_ghi(hd).get(xuat_khong_chan.O)) and hd.docstatus == 1)
+	frappe.db.set_value("Sales Invoice", hd.name, {"vgb_pt_thanh_toan": "Công nợ", "customer": le})
+	with patch.object(ban_hang, "KHACH_LE", le):
+		_ghi(hd)
+	dung("công nợ khách lẻ: vẫn ghi sổ, có ghi lại", "thieu_khach_no" in str(hd.get(xuat_khong_chan.O)) and hd.docstatus == 1)
 
 
-@ca("v1391 bench: tiền về sai ngân hàng, hai bill một khoản tiền, khoản ghi hai mã: bill nào cũng ghi sổ, khoản tiền chỉ một bill giữ hoặc không ai giữ")
+@ca("v1394 bench: tiền về sai ngân hàng, hai bill một khoản tiền, khoản ghi hai mã: bill nào cũng ghi sổ, khoản tiền chỉ một bill giữ hoặc không ai giữ")
 def _tien():
 	ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(cong_ty())).name
 	r = _ref()
@@ -94,7 +100,7 @@ def _tien():
 	_so_dung("khoản hai mã", _ghi(a), ["chua_ve_tien"])
 
 
-@ca("v1391 bench: đơn Sales chưa chọn phương thức của hôm trước cũng đi; đơn đủ thông tin không bị ghi dấu thiếu")
+@ca("v1394 bench: đơn Sales chưa chọn phương thức của hôm trước cũng đi; đơn đủ thông tin không bị ghi dấu thiếu")
 def _sales():
 	hd = _don(pt="", ma="")
 	_ghi(hd)
@@ -104,10 +110,8 @@ def _sales():
 	la("đơn đủ", du.get(xuat_khong_chan.O) or "", "")
 
 
-@ca("v1391 bench: nhân viên bấm Ghi sổ giữa ngày không bị chặn và được nhắc bổ sung; lưu đơn thiếu phương thức vẫn được nhắc như cũ")
+@ca("v1394 bench: nhân viên bấm Ghi sổ giữa ngày không bị chặn và được nhắc bổ sung; lưu đơn thiếu phương thức vẫn được nhắc như cũ")
 def _bam_tay():
-	from unittest.mock import patch
-
 	hd = _bill(pt="", ma="", ngay=NAY)
 	with patch.object(ban_hang, "_kiem_quyen_ghi_so", lambda *a, **k: None), patch.object(ban_hang, "_tu_xuat_hddt", lambda *a, **k: (0, None)):
 		kq = ban_hang.pos_ghi_so(hd.name)

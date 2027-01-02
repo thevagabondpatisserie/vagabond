@@ -946,7 +946,7 @@ doc_events = {
 			# v607: cấn phần trả bằng số dư vào phiếu nạp của khách, cũ trước.
 			"vagabond.tra_truoc_khach.can_tru_khi_ghi_so",
 			"vagabond.hang_tang_so_cai.truoc_khi_ghi_so",
-			# v1391: để lại điều còn thiếu của tờ xuất theo đường không chặn. Sau mọi phép kiểm.
+			# v1394: để lại điều còn thiếu của tờ xuất theo đường không chặn. Sau mọi phép kiểm.
 			"vagabond.xuat_khong_chan.ghi_dau",
 			# v1266: khách trả qua Grab, thẻ... thì ghi Nợ đối tác. CUỐI cùng: cần dư nợ sau cấn ứng trước.
 			"vagabond.hach_toan_ban.dat_phai_thu",

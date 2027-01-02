@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1391: soát đơn sót hoá đơn đi từ ĐƠN và từ TIỀN (anh Việt 02/01/2027 "soát mấy lần rồi mà vẫn sót").
+"""v1394: soát đơn sót hoá đơn đi từ ĐƠN và từ TIỀN (anh Việt 02/01/2027 "soát mấy lần rồi mà vẫn sót").
 
 Chạy phép thuần thật của soat_tu_don và màn thật. Trên site: kiem_that/thu_soat_tu_don_1391.py.
 Bẫy: đơn đã giao chưa có tờ nào không hiện; có cửa sổ ngày trượt nên đơn cũ rơi mất; tờ nháp của đợt chạy thử bị đưa
@@ -20,7 +20,7 @@ def _don(ma, **kw):
 	return dict(dict(name=ma, trang_thai=1, giao_luc="2026-10-05 10:00:00", creation="2026-10-01", ten_khach="Khách Giả", sdt="0900000001", phai_tra=500000, da_tra=0), **kw)
 
 
-@ca("v1391 sổ đơn: qua ngày giao mà chưa có tờ nào thì hiện, đơn ba tháng trước vẫn hiện; huỷ, 0 đồng, đã có tờ, chưa tới ngày thì không")
+@ca("v1394 sổ đơn: qua ngày giao mà chưa có tờ nào thì hiện, đơn ba tháng trước vẫn hiện; huỷ, 0 đồng, đã có tờ, chưa tới ngày thì không")
 def _so_don():
 	def loai(d, co=(), tien=None):
 		r = S.tu_so_don([d], set(co), tien or {}, NAY)
@@ -35,7 +35,7 @@ def _so_don():
 	la("không trần số đơn", len(S.tu_so_don([_don("D%d" % i) for i in range(1234)], set(), {}, NAY)), 1234)
 
 
-@ca("v1391 đơn sỉ, thiết kế riêng, hợp đồng: qua ngày mà chưa có hoá đơn thì hiện; đã đóng, đã huỷ, đã gắn hoá đơn thì không")
+@ca("v1394 đơn sỉ, thiết kế riêng, hợp đồng: qua ngày mà chưa có hoá đơn thì hiện; đã đóng, đã huỷ, đã gắn hoá đơn thì không")
 def _dat():
 	p = lambda **k: dict(dict(name="SO1", ma="BSI1", customer_name="Quán Giả", delivery_date="2026-12-01", grand_total=1000, status="To Deliver"), **k)
 	for nhan, d, co, mong in (("đơn sỉ", p(), set(), 1), ("đã có hoá đơn", p(), {"BSI1"}, 0), ("đã đóng", p(status="Closed"), set(), 0), ("chưa tới ngày", p(delivery_date=NAY), set(), 0)):
@@ -45,7 +45,7 @@ def _dat():
 		la(nhan, len(S.tu_hop_dong([d], co, NAY)), mong)
 
 
-@ca("v1391 hoá đơn: nháp ngoài tầm danh sách cũ và tờ ghi sổ chưa có số hoá đơn điện tử thì hiện; đợt chép Fabi, chạy thử thì không")
+@ca("v1394 hoá đơn: nháp ngoài tầm danh sách cũ và tờ ghi sổ chưa có số hoá đơn điện tử thì hiện; đợt chép Fabi, chạy thử thì không")
 def _hoa_don():
 	def co(**k):
 		r = S.tu_hoa_don([dict(dict(name="H", docstatus=0, posting_date="2026-12-30", grand_total=9, vgb_quay="TCV", custom_hddt_so=""), **k)], NAY, "2026-12-19", {"TCV", "NVHTN"})
@@ -58,7 +58,7 @@ def _hoa_don():
 		la(nhan, co(**k), mong)
 
 
-@ca("v1391 tiền về mang mã không còn chủ thì hiện; một mã còn chủ là đủ; đọc được mã đơn, mã bill, mã số đơn cũ")
+@ca("v1394 tiền về mang mã không còn chủ thì hiện; một mã còn chủ là đủ; đọc được mã đơn, mã bill, mã số đơn cũ")
 def _tien():
 	g = lambda ma, ngay="2026-12-01": dict(name="GD", date=ngay, deposit=96000, ma=S.ma_trong(ma))
 	la("mã bill mất", [(r["loai"], r["hien"]) for r in S.tu_tien([g("CK TCVAAAAA cam on")], set(), NAY)], [("tien_mat_bill", "TCVAAAAA")])
@@ -68,7 +68,7 @@ def _tien():
 	dung("mã số đơn cũ", S.ma_trong("S12O345T") == {"345"})
 
 
-@ca("v1391 tờ máy xuất lúc hết ngày còn thiếu gì thì hiện kèm điều thiếu, kể cả tờ hôm nay; bổ sung xong hoặc tiền đã về thì tự rời danh sách")
+@ca("v1394 tờ máy xuất lúc hết ngày còn thiếu gì thì hiện kèm điều thiếu, kể cả tờ hôm nay; bổ sung xong hoặc tiền đã về thì tự rời danh sách")
 def _thieu():
 	def con(tien=None, **k):
 		r = dict(dict(name="H1", posting_date=NAY, grand_total=100, outstanding_amount=100, customer="LE", vgb_thieu_khi_ghi="chua_pt,chua_ve_tien", vgb_ma_tham_chieu="TCVAAAAA"), **k)
@@ -79,7 +79,7 @@ def _thieu():
 	la("đã thu hết", con(outstanding_amount=0), [])
 
 
-@ca("v1391 dấu đã soát chỉ còn giá trị khi tình trạng và số tiền y như lúc soát; gợi ý bill chỉ nhắc, không tự bỏ đơn")
+@ca("v1394 dấu đã soát chỉ còn giá trị khi tình trạng và số tiền y như lúc soát; gợi ý bill chỉ nhắc, không tự bỏ đơn")
 def _dau():
 	r = S.tu_so_don([_don("A", trang_thai=3)], set(), {}, NAY)
 	dau = lambda **k: {"don:A": dict(dict(loai="giao_chua_hd", tien=500000, ly_do="đã có bill", nguoi="x"), **k)}
@@ -90,7 +90,7 @@ def _dau():
 	la("gợi ý, đơn vẫn nằm lại", (len(g), g[0].get("goi_y")), (1, "B1"))
 
 
-@ca("v1391 tin 23:55: nối dòng đơn sót vào tin cũ, không còn việc khác thì thành tin riêng, không sót thì im; soát hỏng thì nói ra")
+@ca("v1394 tin 23:55: nối dòng đơn sót vào tin cũ, không còn việc khác thì thành tin riêng, không sót thì im; soát hỏng thì nói ra")
 def _tin():
 	r = S.tu_so_don([_don("A", trang_thai=3), _don("B")], set(), {}, NAY)
 	sot = S.soan_tin(r, lambda n: "%d" % n)
@@ -108,7 +108,7 @@ def _tin():
 	la("Việc cần làm một dòng", [(d["so"], d["mo"]) for d in viec_ke_toan.gom_don_sot(r)], [(2, "don_sot")])
 
 
-@ca("v1391 soát chỉ đọc: tệp không có lệnh ghi nào ngoài dấu đã soát; chỉ Kế toán đánh dấu, phải có lý do")
+@ca("v1394 soát chỉ đọc: tệp không có lệnh ghi nào ngoài dấu đã soát; chỉ Kế toán đánh dấu, phải có lý do")
 def _chi_doc():
 	nguon = Path(S.__file__).read_text(encoding="utf-8")
 	truoc = nguon.split("def _ghi_dau(")[0]
@@ -130,7 +130,7 @@ def _chi_doc():
 			dung("lý do quá ngắn", "vì sao" in str(e))
 
 
-@ca("v1391 màn Đơn còn treo, phần Sót hoá đơn: link tin mở đúng phần, lọc, mở đơn, đánh dấu gửi đúng khoá; người không có quyền không thấy nút")
+@ca("v1394 màn Đơn còn treo, phần Sót hoá đơn: link tin mở đúng phần, lọc, mở đơn, đánh dấu gửi đúng khoá; người không có quyền không thấy nút")
 def _man():
 	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "soat_tu_don_1391.js")], capture_output=True, text=True, timeout=120)
 	la("chạy được", (r.returncode, r.stderr[-600:]), (0, ""))

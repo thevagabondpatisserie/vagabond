@@ -282,7 +282,7 @@ def chon_de_xep(rows, ly_do_cua, het_ngay=False):
 	rows: các dòng đơn nháp (dict). ly_do_cua(row) -> mã lý do của
 	ghi_so_dieu_kien. Bỏ những đơn cần NGƯỜI xử (rai_bo_qua): xếp chúng chỉ
 	sinh lỗi lặp mỗi 5 phút. het_ngay: hết ngày thì đơn thiếu gì cũng xếp, chỉ trừ
-	xuat_khong_chan.KHONG_GHI (v1391). Giữ thứ tự, bỏ trùng."""
+	xuat_khong_chan.KHONG_GHI (v1394). Giữ thứ tự, bỏ trùng."""
 	ra, da = [], set()
 	for r in rows or []:
 		ten = str((r or {}).get("name") or "").strip()
@@ -312,7 +312,7 @@ def con_duoc_ghi_so(si, ngay):
 
 
 def soan_bao_dong(ngay, gio, so, tien):
-	"""Tin MÁY KẸT: đơn phải xuất trong ngày (kể cả còn thiếu thông tin, v1391) mà máy chưa ghi sổ xong. THUẦN. Không có đơn nào thì None.
+	"""Tin MÁY KẸT: đơn phải xuất trong ngày (kể cả còn thiếu thông tin, v1394) mà máy chưa ghi sổ xong. THUẦN. Không có đơn nào thì None.
 
 	v1183: đơn chờ người xử không nằm ở tin này, đã có tin 23:55 (don_chua_ghi.soan_tin_toi)."""
 	if not int(so or 0):

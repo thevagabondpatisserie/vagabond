@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1391 bench: soát đơn sót hoá đơn trên bảng thật của ERPNext, chỉ đọc bản ghi của ca (tham số chi).
+"""v1394 bench: soát đơn sót hoá đơn trên bảng thật của ERPNext, chỉ đọc bản ghi của ca (tham số chi).
 
 Bắt điều bản giả không thấy: cột có thật, bộ lọc ô trống của số hoá đơn điện tử, dấu đã soát ghi được và tự hết
 giá trị khi số tiền đổi."""
@@ -29,7 +29,7 @@ def _ma():
 	return "VGB2612E9" + "".join(str(ord(c) % 10) for c in frappe.generate_hash(length=3))
 
 
-@ca("v1391 bench: đơn đã giao không có tờ nào thì lộ ra, có tờ nháp mang mã đơn thì thôi; đơn huỷ không tính; không đọc đơn ngoài ca")
+@ca("v1394 bench: đơn đã giao không có tờ nào thì lộ ra, có tờ nháp mang mã đơn thì thôi; đơn huỷ không tính; không đọc đơn ngoài ca")
 def _don():
 	a, b, huy = _ma() + "1", _ma() + "2", _ma() + "3"
 	for m, tt in ((a, 3), (b, 3), (huy, 6)):
@@ -50,7 +50,7 @@ def _don():
 	la("gỡ dấu", frappe.db.exists(S.DT, "don:" + a), None)
 
 
-@ca("v1391 bench: tờ đã ghi sổ chưa có số hoá đơn điện tử và tờ xuất còn thiếu thông tin đều lộ ra; có số rồi thì thôi")
+@ca("v1394 bench: tờ đã ghi sổ chưa có số hoá đơn điện tử và tờ xuất còn thiếu thông tin đều lộ ra; có số rồi thì thôi")
 def _hoa_don():
 	hd = _bill()
 	hd.flags.vgb_thieu = []
@@ -66,7 +66,7 @@ def _hoa_don():
 	la("bổ sung xong thì hết", S.quet(chi), [])
 
 
-@ca("v1391 bench: tiền về mang mã bill không còn bill nào thì lộ ra; bill quay lại thì hết")
+@ca("v1394 bench: tiền về mang mã bill không còn bill nào thì lộ ra; bill quay lại thì hết")
 def _tien():
 	ma = "TCV" + "".join("ACDEFGHJKLMNPQRSTUVWXY3456789"[ord(c) % 29] for c in frappe.generate_hash(length=5))
 	dung("mã chưa ai dùng", not frappe.db.exists("Sales Invoice", {"vgb_ma_tham_chieu": ma}))

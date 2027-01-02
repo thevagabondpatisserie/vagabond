@@ -2780,7 +2780,7 @@ def kiem_truoc_khi_luu(doc, method=None):
 
 	nguon = (doc.get("custom_nguon") or "").strip()
 	if xuat_khong_chan.ds_thieu(doc) is not None:
-		# v1391: đang ghi sổ theo đường không chặn. Phương thức đã xét ở _chuan_bi_ghi_so.
+		# v1394: đang ghi sổ theo đường không chặn. Phương thức đã xét ở _chuan_bi_ghi_so.
 		if not nguon:
 			xuat_khong_chan.them(doc, "thieu_nguon")
 		return
@@ -3083,7 +3083,7 @@ def _chuan_bi_ghi_so(si, sepay=None, cho_cho_duyet=False, chi_soat=False):
 	"""
 	if si.get("vgb_huy") or si.get("vgb_tam_tinh"):
 		frappe.throw("Đơn đã huỷ hoặc còn tạm tính. Kiểm lại trạng thái trước khi lưu đơn hoặc ghi sổ.")
-	# v1391: tờ mang danh sách flags.vgb_thieu thì các phép kiểm dưới chỉ ghi lại điều thiếu, không chặn (xuat_khong_chan).
+	# v1394: tờ mang danh sách flags.vgb_thieu thì các phép kiểm dưới chỉ ghi lại điều thiếu, không chặn (xuat_khong_chan).
 	qua, chap_nhan = xuat_khong_chan.qua, xuat_khong_chan.them
 	pt = qua(si, "pt_sai_nguon", _nan_pt_theo_nguon, si)
 	if pt is None:
@@ -3440,7 +3440,7 @@ def _ly_do_xep(r, khach_le=""):
 
 
 def _bo_chan_khi_het_ngay(si):
-	"""Đơn ngày trước, hoặc đã tới giờ chuỗi cuối ngày: thiếu gì cũng ghi sổ và xuất (v1391). Trong ngày thì còn chờ bổ sung."""
+	"""Đơn ngày trước, hoặc đã tới giờ chuỗi cuối ngày: thiếu gì cũng ghi sổ và xuất (v1394). Trong ngày thì còn chờ bổ sung."""
 	from vagabond import ngay_ban
 
 	if xuat_khong_chan.den_luc(now_datetime().strftime("%H:%M"), _gio_hop_le(cfg().get("tu_ghi_so_gio")), ngay_ban.ngay_dem(si), nowdate()):
@@ -4677,7 +4677,7 @@ def _keo_va_xep(ds, ly_do, cach, nguon, nhan=None, toi_da=None):
 			if si.docstatus != 0 or cint(si.get("vgb_huy")) or cint(si.get("vgb_tam_tinh")) or si.get("custom_hddt_so"):
 				continue
 			if str(si.posting_date) != moi:
-				# v1391: đổi ngày là lưu lại, cũng gặp phép kiểm lúc lưu; tờ thiếu thông tin không được kẹt ở đây.
+				# v1394: đổi ngày là lưu lại, cũng gặp phép kiểm lúc lưu; tờ thiếu thông tin không được kẹt ở đây.
 				si.flags.vgb_thieu = []
 				_doi_ngay_ban_nhap(si, moi, ly_do, cach)
 				keo.append(ten)
@@ -4700,7 +4700,7 @@ SO_NGAY_KEO = 14
 def _duoc_tu_keo(r, hom_nay):
 	"""THUẦN: máy có tự chuyển đơn còn treo này sang hôm nay không.
 
-	Mọi đơn bán của ngày trước, kể cả còn thiếu thông tin (v1391, anh Việt 02/01/2027: không phép kiểm nào được chặn
+	Mọi đơn bán của ngày trước, kể cả còn thiếu thông tin (v1394, anh Việt 02/01/2027: không phép kiểm nào được chặn
 	xuất hoá đơn). Chỉ trừ phiếu tạm tính, đơn tặng chưa duyệt, đơn 0 đồng chưa có giá. Tính theo ngày bán gốc
 	(vgb_ngay_ban): đơn ghi sổ hỏng hoài thì quá SO_NGAY_KEO ngày là thôi, để người xem ở mục Đơn sót hoá đơn. Đơn bán
 	năm trước KHÔNG tự chuyển: sang 01/01/2027 thuế 8% thành 10%, chuyển ngày là sai thuế suất, kế toán quyết."""
@@ -4821,7 +4821,7 @@ def canh_bao_don_treo(chi_don=None):
 		cu = _nhap_qua_lau(chi_don) if getdate(nowdate()).weekday() == 0 else (0, 0)
 		# Đơn đã giao mà lập hoá đơn hỏng thì không có nháp nào để đếm, trước đây chỉ nằm trong Error Log (v1350).
 		chua_lap = json.loads(cache_get("bh_loi_%s" % nowdate()) or "[]") if chi_don is None else []
-		# v1391: soát từ ĐƠN và từ TIỀN, không cửa sổ ngày: đơn chưa từng có tờ hoá đơn nào cũng phải lộ ra.
+		# v1394: soát từ ĐƠN và từ TIỀN, không cửa sổ ngày: đơn chưa từng có tờ hoá đơn nào cũng phải lộ ra.
 		from vagabond import soat_tu_don
 
 		sot = soat_tu_don.dong_tin() if chi_don is None else []

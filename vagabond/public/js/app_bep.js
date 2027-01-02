@@ -35219,7 +35219,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1391';
+var APPVER = '1394';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -50093,7 +50093,7 @@ var DT_MAU = {
 /* Bill quầy mở màn bill của quầy, đơn Sales mở màn chi tiết đơn. */
 function dtMoDon(ten, quay) { return go(function () { return quay ? scrPosBill(ten) : scrDsView(ten, false); }); }
 
-/* v1391, anh Việt 02/01/2027 "soát mấy lần rồi mà vẫn sót": phần Sót hoá đơn nằm ngay trong màn Đơn còn treo, soát từ
+/* v1394, anh Việt 02/01/2027 "soát mấy lần rồi mà vẫn sót": phần Sót hoá đơn nằm ngay trong màn Đơn còn treo, soát từ
    đơn và từ tiền chứ không từ tờ hoá đơn. dtPhan: '' chưa ghi sổ, 'sot' còn phải xử, 'soat' đã soát. */
 var dtPhan = '', dsS = { ly: '', nguon: '', ngay: 0 };
 var DS_MAU = {

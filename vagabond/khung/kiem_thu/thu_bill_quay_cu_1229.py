@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """v1229: máy tự ghi bù cả bill quầy ngày cũ (anh Việt đồng ý 30/12/2026, sau một bill quầy đủ tiền nằm nháp 9 ngày).
-Ghi sổ thật: kiem_that/thu_bill_quay_cu_1229.py. Phép soát trước khi dời ngày đã bỏ ở v1391: không phép kiểm nào được
+Ghi sổ thật: kiem_that/thu_bill_quay_cu_1229.py. Phép soát trước khi dời ngày đã bỏ ở v1394: không phép kiểm nào được
 giữ hoá đơn lại; ca của đường mới ở thu_xuat_khong_chan_1391.
 
 Bẫy: tiền mặt của bill đổi ngày bị đòi nộp quỹ hai lần."""

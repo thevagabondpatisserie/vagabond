@@ -1093,9 +1093,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_tinh_tien_1369,
 	# v1383 đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận (anh Việt 01/01/2027).
 	thu_doi_soat_may_tu_lo_1378,
-	# v1391 không phép kiểm nào được giữ hoá đơn lại (anh Việt 02/01/2027).
+	# v1394 không phép kiểm nào được giữ hoá đơn lại (anh Việt 02/01/2027).
 	thu_xuat_khong_chan_1391,
-	# v1391 soát đơn sót hoá đơn đi từ đơn và từ tiền.
+	# v1394 soát đơn sót hoá đơn đi từ đơn và từ tiền.
 	thu_soat_tu_don_1391,
 )
 

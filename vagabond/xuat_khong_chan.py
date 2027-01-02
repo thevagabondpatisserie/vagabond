@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Hết ngày là ghi sổ và xuất hoá đơn, còn thiếu gì thì nhắc sau (v1391).
+"""Hết ngày là ghi sổ và xuất hoá đơn, còn thiếu gì thì nhắc sau (v1394).
 
 Anh Việt 02/01/2027: "tất cả các phép kiểm dù dưới hình thức nào không được phép chặn việc xuất hóa đơn. Cứ xuất
 rồi sau đấy nếu như mà có sai thì tự hủy hoặc là đi xuất bù. Dù sót phương thức thanh toán, sót bất cứ cái gì đều
