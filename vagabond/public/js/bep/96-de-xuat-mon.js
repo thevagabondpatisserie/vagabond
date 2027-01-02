@@ -355,8 +355,14 @@ function dxmHtmlAt(f, dm, gy, suy) {
   ra += hang(dm.di_ung.map(function (x) { var c = ung.indexOf(x.ma) >= 0; return posChipNut('data-dxmat="di_ung:' + x.ma + '" aria-pressed="' + c + '"', (c ? '✓ ' : '') + h(x.ten), c); })
     .concat([posChipNut('data-dxmat="di_ung:khong" aria-pressed="' + (f.di_ung === 'khong') + '"', 'Không có nhóm nào', f.di_ung === 'khong')]));
   if (suy.length) ra += '<div class="mut" style="' + DXM_CHU + ';margin-top:7px">Công thức đang có: ' + h(suy.map(ten).join(', ')) + '. Các nhóm này luôn được chọn.</div>';
-  if (gy.mon && !(f.moc_han && +f.han_gio && f.bao_quan)) ra += '<div style="margin-top:14px">' + dxmNutNho('data-dxmat="gy_mon:1"', 'Dùng hạn và bảo quản của ' + h(gy.mon.ten)) + '</div>';
-  return ra + nh('Hạn dùng tính từ lúc') + mot('moc_han', dm.moc) + nh('Dùng trong') + mot('han_gio', dm.gio.map(function (g) { return { ma: g.gio, ten: g.gio + ' giờ' + (g.gio >= 24 ? ' (' + g.phu + ')' : '') }; })) +
+  var gio = dm.gio, g0 = +f.han_gio;
+  if (g0 && !gio.some(function (g) { return g.gio === g0; })) gio = gio.concat([{ gio: g0, phu: g0 % 24 ? '' : g0 / 24 + ' ngày' }]);
+  if (gy.mon && !(f.moc_han && g0 && f.bao_quan)) {
+    var g1 = gy.mon.han_gio, tenO = function (ds, m) { return (ds.filter(function (x) { return x.ma === m; })[0] || {}).ten || ''; };
+    if (gy.mon.chuan) ra += '<div style="' + DXM_CHU + ';color:#92400e;margin-top:14px">Hệ thống đề xuất theo nhóm ' + h(gy.mon.ten) + ': ' + h(tenO(dm.bao_quan, gy.mon.bao_quan)) + ', ' + (g1 % 24 ? g1 + ' giờ' : g1 / 24 + ' ngày') + ' từ lúc ' + h(tenO(dm.moc, gy.mon.moc_han).toLowerCase()) + '. Để trống thì dùng số này.</div>';
+    ra += '<div style="margin-top:' + (gy.mon.chuan ? 9 : 14) + 'px">' + dxmNutNho('data-dxmat="gy_mon:1"', gy.mon.chuan ? 'Dùng đề xuất này' : 'Dùng hạn và bảo quản của ' + h(gy.mon.ten)) + '</div>';
+  }
+  return ra + nh('Hạn dùng tính từ lúc') + mot('moc_han', dm.moc) + nh('Dùng trong') + mot('han_gio', gio.map(function (g) { return { ma: g.gio, ten: g.gio + ' giờ' + (g.gio >= 24 && g.phu ? ' (' + g.phu + ')' : '') }; })) +
     nh('Bảo quản') + mot('bao_quan', dm.bao_quan);
 }
 /* Một lần chạm chip. Chạm lại chip đang chọn thì bỏ chọn. THUẦN, sửa thẳng f. */

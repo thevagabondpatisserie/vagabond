@@ -127,10 +127,11 @@ def _gan_an_toan(mon):
 			return
 		da_chon = set(frappe.get_all("Item", filters={"name": ["in", ma], at.O_AN_TOAN: ["is", "set"]},
 			pluck="name", limit_page_length=0))
+		doc = at.doc_nhieu(da_chon)
 		for m in mon:
 			if m.get("nguon") == "item" and m["ma"] in da_chon:
-				m["di_ung_vi"] = at.chu_cho_khach(m["ma"])["di_ung"]
-				m["di_ung_en"] = at.chu_cho_khach(m["ma"], en=True)["di_ung"]
+				m["di_ung_vi"] = at.chu_cua([doc[m["ma"]]])["di_ung"]
+				m["di_ung_en"] = at.chu_cua([doc[m["ma"]]], en=True)["di_ung"]
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "chon_mon: doc di ung")
 

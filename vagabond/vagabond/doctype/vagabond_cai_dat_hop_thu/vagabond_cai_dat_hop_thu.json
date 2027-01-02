@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-30 00:30:00.000000",
+ "modified": "2027-01-02 14:10:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Madeleine (Chat tư vấn khách): kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -44,6 +44,7 @@
   "zcn_nhan",
   "zcr_nhan",
   "wa_nhan",
+  "fqc_nhan",
   "cb_kenh",
   "fb_gui",
   "ig_gui",
@@ -208,6 +209,11 @@
    "fieldname": "wa_nhan",
    "fieldtype": "Check",
    "label": "Nhận tin WhatsApp"
+  },
+  {
+   "fieldname": "fqc_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận khách điền form quảng cáo"
   },
   {
    "fieldname": "cb_kenh",

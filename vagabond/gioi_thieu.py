@@ -77,15 +77,15 @@ NHAN_TT = {"ghi_so": "Đã ghi sổ", "cho": "Chờ", "huy": "Đơn huỷ", "hoa
 
 MA_PHI_GIAO = "DVBH00001"  # trùng phi_giao.MA_PHI_GIAO, ca kiểm chốt
 
-# Ai thấy bảng toàn tiệm và đưa vào phiếu KPI: đúng bộ vai mở phân hệ KPI
-# (kpi.VAI_XEM, ca kiểm chốt hai bên bằng nhau).
+# Ai mở bảng toàn tiệm (phủ kpi.VAI_XEM, ca kiểm chốt). Số tiền hoa hồng, xuất Excel và đưa vào phiếu KPI chỉ
+# luong_kin.VAI_XEM (anh Việt 02/01/2027); quản lý vẫn thấy đơn để đổi người giới thiệu.
 # Codex PR #541 vòng 5: vai quản lý cửa hàng THẬT trên site là "VGB - Quản lý
 # cửa hàng" (vai_cua_hang.VAI_QLCH, đọc lại trên site 05/11/2026: không có vai
 # tên "Quản lý cửa hàng"). Ca kiểm chốt trùng hằng bên vai_cua_hang.
 VAI_QLCH = "VGB - Quản lý cửa hàng"
 VAI_XEM = {
 	"System Manager", "Giám đốc", "AP Giám đốc",
-	"Accounts Manager", "Accounts User", "Kế toán",
+	"AP Kiểm soát (FIN)", "Accounts Manager", "Accounts User", "Kế toán",
 	"Sales Manager", "Quản lý cửa hàng", "Bếp trưởng", VAI_QLCH,
 }
 # Ai đổi được người giới thiệu của một đơn: Giám đốc và quản lý bán hàng.
@@ -406,6 +406,8 @@ def ke_hoach_kpi(rows, phieu):
 
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate  # noqa: E402
+
+from vagabond import luong_kin  # noqa: E402
 
 try:
 	from frappe.rate_limiter import rate_limit  # noqa: E402
@@ -841,7 +843,12 @@ def toan_tiem(ky=None):
 
 	for o in bang:
 		o["ten_nguoi"] = ten_nguoi.ten(o["nguoi"])
-	return {"ky": ky, "bang": bang, "ds": rows, "tong": tong_hop(rows),
+	tong, tien = tong_hop(rows), 1 if luong_kin.duoc_xem(_vai()) else 0
+	if not tien:
+		for o in bang + rows + list(tong.values()):
+			for k in ("hoa_hong", "hoa_hong_cho", "pt"):
+				o.pop(k, None)
+	return {"ky": ky, "bang": bang, "ds": rows, "tong": tong, "xem_tien": tien,
 		"doi_duoc": 1 if (_vai() & VAI_DOI) else 0, "bat": 1 if bat() else 0}
 
 
@@ -910,7 +917,8 @@ def doi_nguoi(ma=None, nguoi=None, ly_do=None):
 		_vet(DT_HD, ma, "Người giới thiệu: %s (trước đó %s). Lý do: %s." % (
 			ten_nguoi.ten(nguoi) if nguoi else "gỡ bỏ", ten_nguoi.ten(cu) if cu else "chưa có", ly_do))
 		frappe.db.commit()
-		return {"ok": 1, "ma": ma, "nguoi": nguoi, "ten": ten_nguoi.ten(nguoi) if nguoi else "", "hoa_hong": so}
+		return {"ok": 1, "ma": ma, "nguoi": nguoi, "ten": ten_nguoi.ten(nguoi) if nguoi else "",
+			"hoa_hong": so if luong_kin.duoc_xem(_vai()) else None}
 	if not frappe.db.exists(DT_DW, ma):
 		frappe.throw("Không tìm thấy đơn %s." % ma)
 	dw = frappe.db.get_value(DT_DW, ma, ["name", "dien_thoai", "sales_invoice", O_DW_NGUOI, O_DW_PT], as_dict=True)
@@ -949,7 +957,7 @@ def dua_vao_kpi(ky=None):
 	"""
 	from vagabond import hoa_hong_lap, kpi, ten_nguoi
 
-	kpi._kiem_quyen()
+	luong_kin.chan_neu_khong_xem(_vai())
 	ky, rows = _dong_thang(ky)
 	viec = ke_hoach_kpi(rows, _phieu_thang(ky))
 	luc = now_datetime()
@@ -1009,7 +1017,7 @@ def hh_theo_phieu(ten_phieu):
 
 def xuat_ds(ky=None, **khac):
 	"""Adapter Xuất Excel (khung/cong_cu_ds.MAN_XUAT): mỗi đơn một dòng của tháng."""
-	_kiem_xem()
+	luong_kin.chan_neu_khong_xem(_vai())
 	ky, rows = _dong_thang(ky)
 	cot = [{"k": "ten_nguoi", "nhan": "Nhân viên"}, {"k": "hien", "nhan": "Mã đơn"},
 		{"k": "ngay", "nhan": "Ngày", "kieu": "ngay"}, {"k": "nhan_loai", "nhan": "Loại đơn"},

@@ -2100,11 +2100,13 @@ def _noi_giao(doc):
 	if doc.get("diem_pickup"):
 		d = pickup.tim(doc.diem_pickup, pickup.ds())
 		if d and d.get("dia_chi"):
+			from vagabond.giao_hang import so_lien_he
+
 			c = cfg()
 			return {
 				"dia_chi": d["dia_chi"],
 				"ten": "The Vagabond %s" % (d.get("ngan") or ""),
-				"sdt": c.ahamove_mobile or "",
+				"sdt": so_lien_he(c),
 				"cod": 0.0,
 				"toi_diem": 1,
 			}
@@ -2591,7 +2593,7 @@ def _kiem_diem_lay(doc, diem_lay):
 
 def _ahamove_dat_don(doc, service_id=None, them_reqs=None, diem_lay=None):
 	from vagabond.dia_chi import geocode
-	from vagabond.giao_hang import _token as _aha_token
+	from vagabond.giao_hang import _token as _aha_token, so_lien_he
 
 	c = cfg()
 	if not (key(c, "ahamove_api_key") and c.ahamove_base and c.ahamove_mobile):
@@ -2613,10 +2615,10 @@ def _ahamove_dat_don(doc, service_id=None, them_reqs=None, diem_lay=None):
 	body = {
 		"order_time": 0,
 		"path": [
-			dict(lay, mobile=c.ahamove_mobile, name="The Vagabond", address=lay["dia_chi"]),
+			dict(lay, mobile=so_lien_he(c), name="The Vagabond", address=lay["dia_chi"]),
 			{
 				"lat": toa["lat"], "lng": toa["lng"], "address": noi["dia_chi"],
-				"name": noi["ten"], "mobile": noi["sdt"] or c.ahamove_mobile,
+				"name": noi["ten"], "mobile": noi["sdt"] or so_lien_he(c),
 				"cod": noi["cod"],
 			},
 		],
@@ -2652,6 +2654,7 @@ def _gsm_diem(c, doc, diem_lay=None):
 	"""Hai điểm GreenSM cho một vận đơn: bếp và nơi giao (một nguồn _noi_giao)."""
 	from vagabond import greensm
 	from vagabond.dia_chi import geocode
+	from vagabond.giao_hang import so_lien_he
 
 	noi = _noi_giao(doc)
 	if not (noi["dia_chi"] or "").strip():
@@ -2663,7 +2666,7 @@ def _gsm_diem(c, doc, diem_lay=None):
 		frappe.throw("Không tìm được toạ độ cho địa chỉ này, vui lòng sửa lại địa chỉ.")
 	bep = _diem_lay(c, diem_lay)
 	ma = doc.ma_don or doc.name
-	lay = greensm.diem("PICK UP", bep["lat"], bep["lng"], bep["ten"], c.ahamove_mobile, bep["dia_chi"],
+	lay = greensm.diem("PICK UP", bep["lat"], bep["lng"], bep["ten"], so_lien_he(c), bep["dia_chi"],
 		ghi_chu="Mã đơn %s" % ma, hang=True)
 	giao = greensm.diem("DROP OFF", toa["lat"], toa["lng"], noi["ten"], noi["sdt"], noi["dia_chi"],
 		ghi_chu=("Đơn %s %s" % (ma, doc.gio_giao or "")).strip())

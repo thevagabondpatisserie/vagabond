@@ -4720,10 +4720,12 @@ def ds_phieu_noi_bo(tu_khoa="", so_ngay=180, gioi_han=60, so_tien=0, noi_dung=""
 	    và chặn lần nữa lúc nối.
 	"""
 	_kiem(VAI_LAP | VAI_FIN | VAI_GD, "đọc phiếu thanh toán nội bộ")
-	loc = {
+	from vagabond import luong_kin
+
+	loc = luong_kin.bo_kin({
 		"trang_thai": ["in", list(TT_PHIEU_NOI_BO)],
 		"ho_so_tt": ["in", ["", None]],
-	}
+	}, man_chi=True)
 	if cint(so_ngay) > 0:
 		loc["creation"] = [">=", add_days(nowdate(), -cint(so_ngay))]
 	q = (tu_khoa or "").strip()
@@ -4785,6 +4787,8 @@ def xem_phieu_noi_bo(phieu=None):
 	if not phieu or not frappe.db.exists(DNC, phieu):
 		frappe.throw("Không tìm thấy phiếu thanh toán nội bộ %s." % (phieu or "(trống)"))
 	d = frappe.get_doc(DNC, phieu)
+	from vagabond import luong_kin
+	luong_kin.chan_xem(d)
 	if d.trang_thai not in TT_PHIEU_NOI_BO:
 		frappe.throw(
 			"Phiếu %s đang ở trạng thái \"%s\" nên chưa nối được. Chỉ nối phiếu "

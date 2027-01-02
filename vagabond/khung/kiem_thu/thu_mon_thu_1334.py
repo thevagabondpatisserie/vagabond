@@ -239,7 +239,7 @@ def _quyen():
 			goi = [c.func.id for c in ast.walk(n) if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)]
 			dung(n.name + " kiểm quyền", bool({"_kiem_xem", "_kiem_sua", "_lay_de_sua"} & set(goi)))
 			ghi = any("POST" in ast.dump(x) for x in n.decorator_list)
-			dung(n.name + ": cửa ghi phải kiểm quyền sửa (in tờ thì bếp nào cũng in được)", not ghi or n.name == "in_to" or bool({"_kiem_sua", "_lay_de_sua"} & set(goi)))
+			dung(n.name + ": cửa ghi phải kiểm quyền sửa (in tờ thì bếp nào cũng in được)", not ghi or n.name in ("in_to", "in_me_lon") or bool({"_kiem_sua", "_lay_de_sua"} & set(goi)))
 
 
 @ca("v1343 chữ chìm: mọi tờ bếp ghi tay đều có, tệp trộn thì mỗi tờ đúng loại, là ảnh in được chứ không phải màu nền")
@@ -249,7 +249,7 @@ def _chu_chim():
 	from vagabond import chu_nen as C, giay_bep_thuan as G
 	la("loại giấy ghi tay", sorted(set(G.LOAI_MAU) - set(C.NHAN)), ["danh_muc", "danh_muc_nvl", "danh_muc_tp"])
 	la("hai loại khác nhau không chung chữ", C.NHAN["can_me"] == C.TP, False)
-	chu = lambda ht: [unquote(x.split('" style=')[0]).split("</text>")[0].split(">")[-1] for x in ht.split('<img class="chim" ')[1:]]  # noqa: E731
+	chu = lambda ht: [unquote(x.split('" style=')[0]).split("</title>")[0].split(">")[-1] for x in ht.split('<img class="chim" ')[1:]]  # noqa: E731
 	la("tờ thử món", (chu(T.html_to()), chu(T.html_to("TM2701-001", "Tart", 1))), (["THỬ MÓN"], ["THỬ MÓN"]))
 	dong = [{"ten": "Đường Cát", "ma": "NVLX01", "sl": 120, "dvt": "Gram"}]
 	tron = C.chim(G.html_can_me_chon([{"ma": "BTPX01", "ten": "Kem", "me": 1, "dvt": "Gram", "dong": dong},
@@ -257,6 +257,9 @@ def _chu_chim():
 	la("tệp trộn", chu(tron), ["BTP", "THÀNH PHẨM", "BTP"])
 	for loai, mau in (("so_lenh", G.MAU_SO_LENH), ("so_kho", G.MAU_SO_KHO), ("xuat_event", G.MAU_XUAT_EVENT), ("can_me", G.MAU_CAN_ME)):
 		la(loai, chu(C.chim(G.html_tinh(mau), loai)), [C.NHAN[loai]])
+	from vagabond.chu_nen_net import NET
+	la("chữ nào cũng có nét vẽ sẵn, không mượn phông của máy", sorted(set("".join(C.NHAN.values()) + C.TP) - set(NET)), [])
+	dung("không còn chữ gõ bằng phông trong ảnh", "font-family" not in unquote(C._hinh("THỬ MÓN")) and "<text" not in unquote(C._hinh("THỬ MÓN")))
 	la("danh mục dán tường giữ nguyên", C.chim("<body>x", "danh_muc"), "<body>x")
 	ma = (GOC / "giay_bep.py").read_text()
 	dung("cửa in nào cũng qua chữ chìm", all("chim(" in d or "danh_muc" in d or "html_to()" in d for d in ma.splitlines() if 'return {"html"' in d))
@@ -271,7 +274,7 @@ def _giu_so_kho():
 	from vagabond import thu_mon as M
 	o = lambda ma, qty: SimpleNamespace(item_code=ma, qty=qty, expense_account="", cost_center="")  # noqa: E731
 	se = SimpleNamespace(items=[o("A", 100), o("B", 50)], flags=SimpleNamespace(), save=lambda: None)
-	d = SimpleNamespace(trang_thai=T.DA_DOC, kho="K", phieu=json.dumps({"P": {"A": 100, "B": 50}}), dong="[]", lech="")
+	d = SimpleNamespace(trang_thai=T.DA_DOC, me_lon=0, kho="K", phieu=json.dumps({"P": {"A": 100, "B": 50}}), dong="[]", lech="")
 	gia = MagicMock()
 	gia.get_doc.return_value = se
 	gia.db.get_value.return_value = "Đường"

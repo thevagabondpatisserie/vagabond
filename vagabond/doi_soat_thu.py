@@ -9,7 +9,8 @@ mục việc cần làm của giám đốc là được để anh duyệt, nhưn
 
 Luồng một thư:
   bộ lọc Roundcube gửi BẢN SAO nguyên vẹn -> hộp doisoat@ -> máy chủ ERP đọc mỗi
-  15 phút qua IMAP (chỉ đọc, không đánh dấu, không xoá) -> lưu nguyên bản .eml chỉ
+  15 phút qua IMAP (chỉ đọc, không đánh dấu, không xoá; v1413: đọc thẳng thêm Gmail
+  của tiệm, nơi Shinhan gửi thư gốc) -> lưu nguyên bản .eml chỉ
   đọc -> kiểm chữ ký số DKIM (doi_soat_dkim) -> đối tác đúng tên miền và chữ ký
   hợp lệ thì đọc tệp đính kèm qua ĐÚNG MỘT lối doi_soat_vendor._nhan_byte như tải
   tay -> khớp tiền, nối chứng từ -> xác nhận.
@@ -64,6 +65,13 @@ SO_LOI_BAO = 2
 # thư forward tự động"). Gieo vào Cài đặt một lần; anh sửa trên trang Cài đặt.
 NOI_BO_MAC_DINH = ("account@thevagabondpatisserie.com", "thevagabondbakery@gmail.com")
 NGUON_NOI_BO = "Chuyển tiếp nội bộ"
+# v1413 (anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc"): Shinhan gửi thẳng vào
+# Gmail của tiệm, bản chuyển tiếp sang doisoat@ có ngày bị máy chủ từ chối (10 báo
+# cáo tháng 12). Máy đọc thẳng Gmail, chỉ tìm thư từ tên miền đối tác tin cậy.
+GMAIL_MAC_DINH = NOI_BO_MAC_DINH[1]
+GMAIL_MAY, GMAIL_CONG = "imap.gmail.com", 993
+GMAIL_SO_NGAY = 45
+THANG_IMAP = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 # Người gửi tin cậy mặc định (tên hiện, tên miền, bắt buộc chữ ký). Gieo vào bảng
 # Cài đặt một lần khi bảng còn trống; anh sửa trên app.
@@ -736,19 +744,35 @@ def tin_gia_danh(nguon, nguoi_gui, luc, ly_do):
 		"Có thể là thư giả. Đừng mở tệp đính kèm, đừng làm theo nội dung thư."])
 
 
-def _gon_dong(dong, ten):
-	return dong[:8] + (["và %s %s nữa" % (len(dong) - 8, ten)] if len(dong) > 8 else [])
+def _gon_dong(dong, ten, toi_da=5):
+	return dong[:toi_da] + (["và %s %s nữa" % (len(dong) - toi_da, ten)] if len(dong) > toi_da else [])
+
+
+def gom_thieu_thu(ds):
+	"""THUẦN (v1397). Mỗi đối tác một dòng: một báo cáo thì ghi rõ, nhiều thì đếm và ghi từ ngày nào tới ngày nào.
+	Trước đó tin kê từng báo cáo, 10 dòng Shinhan giống hệt nhau (anh Việt 02/01/2027)."""
+	theo = {}
+	for x in ds:
+		theo.setdefault(x["vendor"], []).append(x)
+	ra = []
+	for v, cac in theo.items():
+		if len(cac) == 1:
+			ra.append("%s: %s" % (v, cac[0]["viec"]))
+			continue
+		ngay = sorted(m.group() for m in (re.search(r"\d{4}-\d{2}-\d{2}", str(x.get("khoa") or "")) for x in cac) if m)
+		ra.append("%s: %s báo cáo%s" % (v, len(cac), ", từ %s tới %s" % (_dm(ngay[0]), _dm(ngay[-1])) if len(ngay) == len(cac) else ""))
+	return ra
 
 
 def tin_thieu_thu(ds):
 	"""THUẦN. Tin 2 (v1383): thư đã quá hạn thật, mỗi thư chỉ nhắc một lần."""
-	return ("%s báo cáo đối tác quá hạn chưa về" % len(ds), _gon_dong(["%s: %s" % (x["vendor"], x["viec"]) for x in ds], "báo cáo") + [
-		"Tìm thư của đối tác trong hộp thư của tiệm rồi chuyển tiếp tới %s. Không có thì hỏi đối tác, hoặc tải tay tệp gốc." % HOP])
+	return ("Còn thiếu %s báo cáo của đối tác" % len(ds), _gon_dong(gom_thieu_thu(ds), "đối tác") + [
+		"Tìm trong hộp thư của tiệm rồi chuyển tiếp tới %s. Không có thì xin đối tác gửi lại." % HOP])
 
 
-def tin_hop_thu_loi(tu_luc, ly_do):
+def tin_hop_thu_loi(tu_luc, ly_do, hop=HOP):
 	"""THUẦN. Tin 3: không đọc được hộp thư."""
-	return ("ERP không đọc được hộp thư %s từ %s" % (HOP, _gio(tu_luc)), [
+	return ("ERP không đọc được hộp thư %s từ %s" % (hop, _gio(tu_luc)), [
 		"Lý do: %s" % ly_do,
 		"Trong lúc này thư đối soát vẫn nằm trong hộp thư, không mất. Giám đốc mở Cài đặt lõi để khai lại mật khẩu."])
 
@@ -788,19 +812,15 @@ def tin_lech_tien(ds):
 	ds: [{vendor, ky, bao, nhan}]."""
 	def mot(x):
 		lech = int(x["nhan"]) - int(x["bao"])
-		return "%s, %s: báo %s, về %s, %s %s" % (x["vendor"], x["ky"], _tien(x["bao"]), _tien(x["nhan"]),
-			"thiếu" if lech < 0 else "dư", _tien(abs(lech)))
-	return ("Lệch tiền về: %s đợt cần hỏi đối tác" % len(ds), _gon_dong([mot(x) for x in ds], "đợt") + [
-		"Máy đã trừ đơn tiền mặt và voucher làm lại mà vẫn lệch. Mở nguồn xem chi tiết rồi hỏi đối tác phần chênh."])
+		return "%s, %s: %s %s" % (x["vendor"], x["ky"], "thiếu" if lech < 0 else "dư", _tien(abs(lech)))
+	return ("Đối tác trả lệch tiền: %s đợt" % len(ds), _gon_dong([mot(x) for x in ds], "đợt") + [
+		"Máy đã tìm mà chưa ra lý do. Mở từng đợt xem, rồi hỏi đối tác phần chênh."])
 
 
 def tin_chua_thay_tien(ds):
 	"""THUẦN. Tin 6: đợt đối tác báo đã chuyển mà ngân hàng chưa thấy tiền."""
-	dong = ["%s, %s: %s" % (x["vendor"], x["ky"], _tien(x["tien"])) for x in ds[:8]]
-	if len(ds) > 8:
-		dong.append("và %s đợt nữa" % (len(ds) - 8))
-	dong.append("Tổng chưa về: %s. Hỏi đối tác hoặc xem sao kê." % _tien(sum(x["tien"] for x in ds)))
-	return ("Chưa thấy tiền về: %s đợt đối tác báo đã chuyển" % len(ds), dong)
+	return ("Đối tác báo đã chuyển, chưa thấy tiền: %s đợt, %s" % (len(ds), _tien(sum(x["tien"] for x in ds))),
+		_gon_dong(["%s, %s: %s" % (x["vendor"], x["ky"], _tien(x["tien"])) for x in ds], "đợt") + ["Xem sao kê, chưa có thì hỏi đối tác."])
 
 
 def tin_phi_cao(vendor, ky, ct, thang):
@@ -818,26 +838,25 @@ def _so(x):
 
 def tin_don_thieu_erp(ds):
 	"""THUẦN. Tin 8: giao dịch đối tác đã thu mà ERP chưa có đơn."""
-	dong = ["%s %s%s: %s" % (x["vendor"], _dm(x["ngay"]), (" " + str(x["gio"])[:5]) if x.get("gio") else "",
-		_tien(x["tien"])) for x in ds[:8]]
-	if len(ds) > 8:
-		dong.append("và %s giao dịch nữa" % (len(ds) - 8))
-	dong.append("Cửa hàng kiểm đơn của các giờ này; có đơn thì kế toán bấm Đối chiếu lại.")
-	return ("%s giao dịch đối tác đã thu mà ERP chưa có đơn" % len(ds), dong)
+	return ("Đối tác đã thu tiền, app chưa có đơn: %s giao dịch" % len(ds), _gon_dong(["%s %s%s: %s" % (x["vendor"], _dm(x["ngay"]),
+		(" " + str(x["gio"])[:5]) if x.get("gio") else "", _tien(x["tien"])) for x in ds], "giao dịch") + [
+		"Hỏi cửa hàng đơn của các giờ này, có đơn thì bấm Đối chiếu lại."])
 
 
-def tin_bill_lech(ten_kieu, ngay, ds, ten_diem=None):
+def tin_bill_lech(nhom, ten_diem=None):
 	"""THUẦN. v647: bill thu ngân chọn thẻ/sàn mà báo cáo đối tác không khớp.
-	Mỗi tin một kênh, một ngày; ghi mã bill để điểm bán mở đúng bill sửa."""
+	nhom: [(tên kênh, ngày, [bill])]. v1397: mọi kênh, mọi ngày chung MỘT tin. Ít bill thì ghi rõ từng bill
+	kèm số đối tác ghi (v648, điểm bán so được ngay); nhiều thì mỗi kênh một ngày một dòng."""
 	ten_diem = ten_diem or {}
-	# v648: dòng lệch tiền ghi luôn số báo cáo đối tác, điểm bán so được ngay trên Zalo.
-	dong = ["%s %s %s: %s%s" % (ten_diem.get(x.get("diem"), x.get("diem") or ""), x["name"], _tien(x["tien"]),
-		x["trang_thai"].lower(), (", báo cáo ghi %s" % _tien(x["tien_bao_cao"])) if x.get("tien_bao_cao") is not None else "")
-		for x in ds[:8]]
-	if len(ds) > 8:
-		dong.append("và %s bill nữa" % (len(ds) - 8))
-	dong.append("Điểm bán kiểm phương thức và mã chuẩn chi trên bill; sửa xong kế toán bấm Đối chiếu lại báo cáo.")
-	return ("%s bill %s ngày %s không khớp báo cáo đối tác" % (len(ds), ten_kieu, _dm(ngay)), dong)
+	tong = sum(len(b) for _t, _n, b in nhom)
+	if tong <= 5:
+		dong = ["%s %s, %s %s: %s, %s%s" % (t, _dm(n), ten_diem.get(x.get("diem"), x.get("diem") or ""), x["name"], _tien(x["tien"]),
+			x["trang_thai"].lower(), (", báo cáo ghi %s" % _tien(x["tien_bao_cao"])) if x.get("tien_bao_cao") is not None else "")
+			for t, n, b in nhom for x in b]
+	else:
+		dong = _gon_dong(["%s %s: %s bill, %s" % (t, _dm(n), len(b), _tien(sum(x["tien"] for x in b))) for t, n, b in nhom], "dòng", 6)
+	return ("%s bill không khớp báo cáo đối tác" % tong, dong + [
+		"Kiểm cách trả và mã chuẩn chi trên bill, sửa xong bấm Đối chiếu lại."])
 
 
 def tin_tai_tay(nguoi, vendor, ky, so_dong, tien, ly_do, tu_thu=False):
@@ -846,6 +865,44 @@ def tin_tai_tay(nguoi, vendor, ky, so_dong, tien, ly_do, tu_thu=False):
 		"%s vừa tải tay 1 tệp đối soát, chờ Giám đốc duyệt" % (nguoi or "Kế toán"))
 	return (dau, ["%s %s, %s dòng, %s" % (vendor, ky, so_dong, _tien(tien)),
 		"Lý do: %s" % (ly_do or "không ghi")])
+
+
+# ------------------------------------------------------------ THUẦN: Gmail gốc
+
+def cau_hinh_gmail(ch, dia_chi, mat_khau):
+	"""THUẦN. Cấu hình đọc thẳng Gmail của tiệm từ cấu hình chung; chưa khai mật
+	khẩu ứng dụng hoặc việc đọc thư đang tắt thì None. Google hiện mật khẩu ứng
+	dụng thành bốn cụm cách nhau dấu cách, dán nguyên vẫn dùng được."""
+	mk = re.sub(r"\s+", "", mat_khau or "")
+	if not (ch.get("bat") and mk):
+		return None
+	return dict(ch, gmail=1, dia_chi=(dia_chi or "").strip() or GMAIL_MAC_DINH, mat_khau=mk,
+		may_chu=GMAIL_MAY, cong=GMAIL_CONG, thu_muc="")
+
+
+def thu_muc_tat_ca(dong):
+	"""THUẦN. Tên thư mục "Tất cả thư" của Gmail từ trả lời lệnh LIST. Nhận bằng cờ
+	\\All vì tên đổi theo ngôn ngữ; đọc ở đây để thư đã lưu trữ hay gắn nhãn vẫn
+	thấy. Không có cờ thì đọc Hộp thư đến."""
+	for d in dong or []:
+		d = d.decode("latin-1") if isinstance(d, bytes) else str(d or "")
+		m = re.match(r'\s*\(([^)]*)\)\s+(?:"[^"]*"|NIL)\s+(.+?)\s*$', d)
+		if m and "\\all" in m.group(1).lower().split():
+			return m.group(2).strip('"')
+	return "INBOX"
+
+
+def cau_tim_gmail(cuoi, tu_ngay, nguoi_gui):
+	"""THUẦN. Mỗi tên miền đối tác một câu tìm IMAP. Thư riêng của tiệm và khách
+	không bao giờ được tải về."""
+	d = tu_ngay
+	since = "%02d-%s-%04d" % (d.day, THANG_IMAP[d.month - 1], d.year)
+	mien = []
+	for n in nguoi_gui or []:
+		for m in n.get("mien") or []:
+			if re.fullmatch(r"[a-z0-9.-]+", m or "") and m not in mien:
+				mien.append(m)
+	return [("UID", "%d:*" % (int(cuoi or 0) + 1), "SINCE", since, "FROM", '"%s"' % m) for m in mien]
 
 
 # ------------------------------------------------------------ THUẦN: máy chủ IMAP
@@ -922,23 +979,34 @@ def cau_hinh():
 
 
 KHOA_TRANG_THAI = "vgb_ds_hop_thu"
+KHOA_GMAIL = "vgb_ds_gmail"
 
 
-def trang_thai():
+def _ch_gmail(ch=None):
+	"""Cấu hình đọc Gmail gốc, None khi chưa khai."""
+	frappe = _frappe()
+	s = frappe.get_doc(CAI_DAT)
+	try:
+		mk = s.get_password("ds_gmail_mat_khau", raise_exception=False) or ""
+	except Exception:
+		mk = ""
+	return cau_hinh_gmail(ch or cau_hinh(), s.get("ds_gmail_dia_chi"), mk)
+
+
+def trang_thai(khoa=KHOA_TRANG_THAI):
 	frappe = _frappe()
 	try:
-		return json.loads(frappe.db.get_global(KHOA_TRANG_THAI) or "{}")
+		return json.loads(frappe.db.get_global(khoa) or "{}")
 	except ValueError:
 		return {}
 
 
-def _ghi_trang_thai(**k):
-	frappe = _frappe()
-	d = trang_thai()
+def _ghi_trang_thai(khoa=KHOA_TRANG_THAI, **k):
+	d = trang_thai(khoa)
 	d.update(k)
 	from vagabond import ghi_moc
 
-	ghi_moc.ghi(KHOA_TRANG_THAI, json.dumps(d, default=str))
+	ghi_moc.ghi(khoa, json.dumps(d, default=str))
 	return d
 
 
@@ -1057,7 +1125,7 @@ def _ket_noi(ch):
 	may, cong = chon_may_chu(ch["dia_chi"], ch["may_chu"], ch["cong"], hop)
 	if not may:
 		raise RuntimeError("Chưa khai máy chủ thư (IMAP) cho hộp thư đối soát.")
-	mk = _mat_khau()
+	mk = ch["mat_khau"] if ch.get("gmail") else _mat_khau()
 	if not ch["dia_chi"] or not mk:
 		raise RuntimeError("Chưa khai địa chỉ hoặc mật khẩu hộp thư đối soát.")
 	m = imaplib.IMAP4_SSL(may, cong, timeout=30)
@@ -1066,6 +1134,26 @@ def _ket_noi(ch):
 	# danh tính của mốc đọc.
 	m.vgb_may, m.vgb_cong = may, cong
 	return m
+
+
+def _uid_moi(m, ch, cuoi):
+	"""UID các thư mới hơn mốc. doisoat@ đọc mọi thư; Gmail chỉ tìm thư đối tác."""
+	if not ch.get("gmail"):
+		cau = [("UID %s:*" % (cuoi + 1),)]
+	else:
+		frappe = _frappe()
+		cau = cau_tim_gmail(cuoi, frappe.utils.getdate(frappe.utils.add_days(frappe.utils.nowdate(), -GMAIL_SO_NGAY)),
+			ch["nguoi_gui"])
+	ra = set()
+	for c in cau:
+		kq, du = m.uid("search", None, *c)
+		if kq != "OK":
+			if ch.get("gmail"):
+				# Một câu tìm hỏng mà đi tiếp thì mốc vượt qua thư của đối tác đó.
+				raise RuntimeError("Gmail không trả kết quả tìm thư (%s)." % kq)
+			continue
+		ra.update(int(x) for x in ((du or [b""])[0] or b"").split() if int(x) > cuoi)
+	return sorted(ra)
 
 
 def _chon_thu_muc(m, thu_muc):
@@ -1086,7 +1174,23 @@ def doc_dinh_ky():
 	if not ch["bat"]:
 		return
 	frappe.set_user("Administrator")
-	doc_hop_thu(ch)
+	doc_tat_ca(ch)
+
+
+def doc_tat_ca(ch):
+	"""doisoat@ trước, Gmail gốc sau. Một hộp lỗi không chặn hộp kia."""
+	ra = doc_hop_thu(ch)
+	g = _ch_gmail(ch)
+	if not g:
+		return ra
+	rg = doc_hop_thu(g)
+	loi = [x for x in (ra.get("loi"), ("Gmail của tiệm: %s" % rg["loi"]) if rg.get("loi") else "") if x]
+	kq = dict(so_thu=(ra.get("so_thu") or 0) + (rg.get("so_thu") or 0))
+	if loi:
+		kq["loi"] = " ".join(loi)
+	if ra.get("dang_chay") or rg.get("dang_chay"):
+		kq["dang_chay"] = 1
+	return kq
 
 
 def doc_hop_thu(ch=None):
@@ -1094,16 +1198,19 @@ def doc_hop_thu(ch=None):
 	khoá có tên để nút "Đọc hộp thư ngay" và lịch không chạy chồng."""
 	frappe = _frappe()
 	ch = ch or cau_hinh()
+	kh = {"khoa": KHOA_GMAIL} if ch.get("gmail") else {}
 	r = frappe.db.sql("select get_lock('vgb_ds_hop_thu', 0)")
 	if not r or r[0][0] != 1:
 		return dict(so_thu=0, dang_chay=1)
 	so = 0
 	loi_thu = ""
 	try:
-		tt = trang_thai()
+		tt = trang_thai(**kh)
 		try:
 			m = _ket_noi(ch)
 			try:
+				if ch.get("gmail"):
+					ch = dict(ch, thu_muc=thu_muc_tat_ca(m.list()[1]))
 				uv = _chon_thu_muc(m, ch["thu_muc"])
 				danh = danh_hop(getattr(m, "vgb_may", ""), getattr(m, "vgb_cong", 0), ch.get("dia_chi"), ch["thu_muc"])
 				moc = moc_doc(tt, uv, danh)
@@ -1111,13 +1218,12 @@ def doc_hop_thu(ch=None):
 				if moc["doi"]:
 					# Codex #544 vòng 2, 3: ghi mốc của thư mục mới NGAY, để lượt sau
 					# không lấy UID của thư mục cũ áp cho thư mục mới.
-					_ghi_trang_thai(uidvalidity=uv, hop=danh, uid=0, loi_uid={}, dns_tu={})
+					_ghi_trang_thai(**kh, uidvalidity=uv, hop=danh, uid=0, loi_uid={}, dns_tu={})
 					frappe.db.commit()
 				elif tt.get("hop") != danh:
-					_ghi_trang_thai(hop=danh)
+					_ghi_trang_thai(**kh, hop=danh)
 					frappe.db.commit()
-				kq, du = m.uid("search", None, "UID %s:*" % (cuoi + 1))
-				uids = sorted(int(x) for x in (du[0] or b"").split() if int(x) > cuoi) if kq == "OK" else []
+				uids = _uid_moi(m, ch, cuoi)
 				for uid in uids[:TOI_DA_MOI_LUOT]:
 					# Lỗi kết nối khi lấy thư đi ra nhánh lỗi cả lượt (không vượt mốc).
 					kq, du = m.uid("fetch", str(uid), "(BODY.PEEK[])")
@@ -1143,7 +1249,7 @@ def doc_hop_thu(ch=None):
 							loi_uid[str(uid)] = lan
 							loi_thu = ("Thư UID %s chưa kiểm được chữ ký vì tra khoá lỗi tạm (%s), sẽ thử lại." if dns else
 								"Thư UID %s xử lý lỗi lần %s (%s), sẽ thử lại.") % ((uid, str(e)[:120]) if dns else (uid, lan, str(e)[:120]))
-							_ghi_trang_thai(uidvalidity=uv, uid=cuoi, loi_uid=loi_uid, dns_tu=dns_tu, loi=loi_thu)
+							_ghi_trang_thai(**kh, uidvalidity=uv, uid=cuoi, loi_uid=loi_uid, dns_tu=dns_tu, loi=loi_thu)
 							frappe.db.commit()
 							break
 						_ghi_thu_loi(tho or ("X-Vagabond: thu UID %s UIDVALIDITY %s khong lay duoc noi dung\r\n\r\n" % (
@@ -1152,7 +1258,7 @@ def doc_hop_thu(ch=None):
 					cuoi = uid
 					loi_uid.pop(str(uid), None)
 					dns_tu.pop(str(uid), None)
-					_ghi_trang_thai(uidvalidity=uv, uid=uid, loi_uid=loi_uid, dns_tu=dns_tu)
+					_ghi_trang_thai(**kh, uidvalidity=uv, uid=uid, loi_uid=loi_uid, dns_tu=dns_tu)
 					frappe.db.commit()
 			finally:
 				try:
@@ -1161,28 +1267,29 @@ def doc_hop_thu(ch=None):
 					pass
 		except Exception as e:
 			frappe.db.rollback()
-			_loi_hop_thu(tt, e)
+			_loi_hop_thu(tt, e, **({"ch": ch} if kh else {}))
 			return dict(so_thu=so, loi=str(e) if isinstance(e, RuntimeError) else ly_do_imap(e))
 		bay = str(frappe.utils.now_datetime())[:19]
-		con_loi = trang_thai().get("loi") if loi_thu else ""
-		_ghi_trang_thai(doc_luc=bay, loi=con_loi or "", so_loi=0, loi_tu="", ngay_bat=tt.get("ngay_bat") or bay[:10])
+		con_loi = trang_thai(**kh).get("loi") if loi_thu else ""
+		_ghi_trang_thai(**kh, doc_luc=bay, loi=con_loi or "", so_loi=0, loi_tu="", ngay_bat=tt.get("ngay_bat") or bay[:10])
 		frappe.db.commit()
 		return dict(so_thu=so)
 	finally:
 		frappe.db.sql("select release_lock('vgb_ds_hop_thu')")
 
 
-def _loi_hop_thu(tt, e):
+def _loi_hop_thu(tt, e, ch=None):
+	kh = {"khoa": KHOA_GMAIL} if ch else {}
 	frappe = _frappe()
 	ly = str(e) if isinstance(e, RuntimeError) else ly_do_imap(e)
 	so = int(tt.get("so_loi") or 0) + 1
 	tu = tt.get("loi_tu") or str(frappe.utils.now_datetime())[:19]
-	_ghi_trang_thai(loi=ly, so_loi=so, loi_tu=tu, loi_luc=str(frappe.utils.now_datetime())[:19])
+	_ghi_trang_thai(**kh, loi=ly, so_loi=so, loi_tu=tu, loi_luc=str(frappe.utils.now_datetime())[:19])
 	if so == SO_LOI_BAO:
 		from vagabond import kenh_zalo
 
-		t, d = tin_hop_thu_loi(tu, ly)
-		kenh_zalo.bao_hoac_ghi_loi("canh_bao", "he_thong", t, d, link=_link(), khoa="ds_hop_thu_loi:%s" % tu,
+		t, d = tin_hop_thu_loi(tu, ly, *(["Gmail %s" % ch["dia_chi"]] if ch else []))
+		kenh_zalo.bao_hoac_ghi_loi("canh_bao", "he_thong", t, d, link=_link(), khoa="ds_%s_loi:%s" % ("gmail" if ch else "hop_thu", tu),
 			ma_tin="ht_ds_hop_thu_loi")
 	frappe.db.commit()
 
@@ -1281,6 +1388,16 @@ def _quyet(tho, t, ch):
 	return quyet_noi_bo(t["dia_chi"].lower(), t["so_from"], chu_ky, qua_may_chu_dang_nhap(td, t["dia_chi"])), chu_ky
 
 
+def _da_co_ban_kia(t):
+	"""v1413: cùng một thư vào cả Gmail lẫn doisoat@ thì nhận một lần. Chỉ coi là đã
+	có khi bản kia ĐÃ được xác thực và xử lý xong: thư giả mạo mượn mã thư không
+	làm mất thư thật."""
+	if not (t.get("message_id") and t.get("gui_luc") and t.get("mien")):
+		return False
+	return bool(_frappe().db.get_value(DT_THU, {"message_id": t["message_id"], "gui_luc": t["gui_luc"],
+		"ten_mien": t["mien"][:140], "ket_qua": ["in", [KQ_XAC_THUC, KQ_KHONG_TEP]], "xong": 1}, "name"))
+
+
 def _xu_ly(tho, uid, ch, kiem_lai=False, giu_xac_thuc=False):
 	"""Một thư: ghi sổ thư, lưu bản gốc, kiểm chữ ký, nhận tệp hợp lệ.
 
@@ -1296,6 +1413,15 @@ def _xu_ly(tho, uid, ch, kiem_lai=False, giu_xac_thuc=False):
 	if cu and cu.xong and not kiem_lai:
 		return None
 	t = doc_thu(tho)
+	if ch.get("gmail") and not dong_cua(t["mien"], ch["nguoi_gui"]):
+		# Câu tìm FROM của IMAP khớp cả tên hiển thị; không phải đối tác thì không lưu gì.
+		return None
+	if not kiem_lai and not cu and _da_co_ban_kia(t):
+		return None
+	if ch.get("gmail") and not (t["tep"] or tep_tu_than(t)):
+		# Gmail còn thư quảng cáo, thông báo của chính đối tác: không có tệp hay bảng
+		# sao kê thì không cất gì. doisoat@ giữ nguyên luật cũ.
+		return None
 	qd, chu_ky = _quyet(tho, t, ch)
 	if qd.get("noi_bo") and qd["ket_qua"] == KQ_XAC_THUC:
 		t = doc_thu(tho, vao_long=True)
@@ -1325,7 +1451,8 @@ def _xu_ly(tho, uid, ch, kiem_lai=False, giu_xac_thuc=False):
 	if len(tho) <= TOI_DA_BYTE_THU and not (cu and cu.tep_goc):
 		thu.db_set("tep_goc", _luu_tep_an_toan("thu-%s.eml" % thu.name, tho, thu.name))
 	if qd["ket_qua"] == KQ_CHAN:
-		if qd["bao_zalo"]:
+		# Gmail đã tự lọc thư giả vào Spam; thư bị chặn ở đây vẫn vào sổ, không nhắn nhóm.
+		if qd["bao_zalo"] and not ch.get("gmail"):
 			from vagabond import kenh_zalo
 
 			ten_nguon = ("hộp thư nội bộ %s" % t["dia_chi"]) if qd.get("noi_bo") else qd["nguon"]
@@ -1722,8 +1849,17 @@ def hop_thu_tom_tat(cong_ty=None):
 	else:
 		trang = "chay"
 	return dict(trang=trang, dia_chi=ch["dia_chi"], doc_luc=tt.get("doc_luc") or "", loi=tt.get("loi") or "",
-		ve_hom_nay=ve, chua_ve=len(thieu), bi_chan=chan, cho_duyet=cho, thieu=thieu[:20],
+		gmail=_gmail_tom_tat(ch), ve_hom_nay=ve, chua_ve=len(thieu), bi_chan=chan, cho_duyet=cho, thieu=thieu[:20],
 		quan_tri=1 if "System Manager" in _vai() else 0, giam_doc=1 if la_giam_doc() else 0)
+
+
+def _gmail_tom_tat(ch):
+	"""Một dòng về Gmail gốc trên khối Hộp thư: chưa nối, lỗi, hay đọc lúc nào."""
+	g = _ch_gmail(ch)
+	if not g:
+		return dict(noi=0, doc_luc="", loi="")
+	tt = trang_thai(KHOA_GMAIL)
+	return dict(noi=1, doc_luc=tt.get("doc_luc") or "", loi=tt.get("loi") or "")
 
 
 def _nguon_gan_day(so_ngay=40, cong_ty=None):
@@ -1957,9 +2093,14 @@ def nhac_sang():
 	không tự xử được và đã quá hạn thật, mỗi việc nhắc một lần; thay hai lượt nhắc thư
 	12:30, 18:30 và tin lệch tiền gửi ngay."""
 	frappe = _frappe()
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nhip_nhac
 
+	nghi_vp = nhip_nhac.ham_nghi()
 	hom = frappe.utils.nowdate()
+	if nghi_vp(hom):
+		return
+	# Những ngày nghỉ vừa qua không có tin: đọc bù từ ngày làm việc gần nhất.
+	tu = str(nhip_nhac.ngay_lam_truoc(_d(hom), nghi_vp))
 
 	def gui_thu(ds, dau):
 		t, d = tin_thieu_thu(ds)
@@ -1982,9 +2123,9 @@ def nhac_sang():
 	try:
 		hqua = frappe.utils.add_days(hom, -1)
 		ds = [dict(vendor=x.vendor, ngay=str(x.ngay), gio=str(x.gio or ""), tien=float(x.tien_hang or 0))
-			for x in frappe.get_all("Vagabond Doi Soat Dong", filters={"ngay": hqua, "nhom": "Tiền bán", "loai": "ban",
+			for x in frappe.get_all("Vagabond Doi Soat Dong", filters={"ngay": ["between", [tu, hqua]], "nhom": "Tiền bán", "loai": "ban",
 				"trang_thai_khop": "Không thấy chứng từ", "nguon": ["is", "set"]},
-				fields=["vendor", "ngay", "gio", "tien_hang"], order_by="gio asc", limit_page_length=200)]
+				fields=["vendor", "ngay", "gio", "tien_hang"], order_by="ngay asc, gio asc", limit_page_length=0)]
 		if ds:
 			t, d = tin_don_thieu_erp(ds)
 			kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_thieu_erp:%s" % hqua,
@@ -1992,30 +2133,34 @@ def nhac_sang():
 	except Exception:
 		frappe.log_error(title="Đối soát hộp thư: nhắc giao dịch chưa có đơn")
 	try:
-		bao_bill_lech(hom)
+		bao_bill_lech(hom, tu)
 	except Exception:
 		frappe.log_error(title="Đối soát: nhắc bill không khớp báo cáo đối tác")
 
 
-def bao_bill_lech(hom):
-	"""v647: bill 7 ngày qua chọn thẻ/sàn mà báo cáo đối tác không có, sai mã hay
-	lệch tiền. Một tin cho mỗi kênh và ngày, khoá theo kênh và ngày: báo cáo về
-	muộn thì sáng hôm sau mới đủ căn cứ và tin của ngày đó đi lúc ấy, một lần."""
+def bao_bill_lech(hom, tu):
+	"""v647: bill chọn thẻ/sàn mà báo cáo đối tác không có, sai mã hay lệch tiền. v1397: một tin mỗi sáng cho
+	mọi kênh, mỗi kênh một ngày chỉ nhắc một lần: báo cáo về muộn thì ngày đó lên ở sáng đủ căn cứ.
+	tu: ngày làm việc gần nhất trước hôm nay, xét lùi thêm 6 ngày (ngày thường là 7 ngày qua)."""
 	frappe = _frappe()
 	from vagabond import diem_ban, doi_soat_khop as khop, doi_soat_vendor as V, kenh_zalo
 
-	ds = V.du_lieu_bill(frappe.utils.add_days(hom, -7), frappe.utils.add_days(hom, -1),
-		V.bo_demo(frappe.get_all("Company", pluck="name"), V._cong_ty_demo(),
-			frappe.defaults.get_global_default("company")), hom)
-	nhom = {}
-	for x in ds:
-		if x["trang_thai"] in khop.TT_BILL_CAN_XU_LY:
-			nhom.setdefault((x["kieu"], x["ngay"]), []).append(x)
-	ten_diem = diem_ban.ten_diem()
-	for (kieu, ngay), cac in sorted(nhom.items()):
-		t, d = tin_bill_lech(khop.TEN_KIEU.get(kieu, kieu), ngay, cac, ten_diem)
-		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_bill:%s:%s" % (kieu, ngay),
+	def doc():
+		ds = V.du_lieu_bill(frappe.utils.add_days(tu, -6), frappe.utils.add_days(hom, -1),
+			V.bo_demo(frappe.get_all("Company", pluck="name"), V._cong_ty_demo(),
+				frappe.defaults.get_global_default("company")), hom)
+		nhom = {}
+		for x in ds:
+			if x["trang_thai"] in khop.TT_BILL_CAN_XU_LY:
+				nhom.setdefault((x["kieu"], str(x["ngay"])), []).append(x)
+		return [dict(khoa="bill|%s|%s" % k, kieu=k[0], ngay=k[1], bill=b) for k, b in sorted(nhom.items())]
+
+	def gui(ds, dau):
+		t, d = tin_bill_lech([(khop.TEN_KIEU.get(x["kieu"], x["kieu"]), x["ngay"], x["bill"]) for x in ds], diem_ban.ten_diem())
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_bill:%s:%s" % (hom, dau), dau=dau,
 			ma_tin="kt_ds_bill_lech")
+
+	_nhac("nhắc bill không khớp báo cáo đối tác", doc, gui, "kt_ds_bill_lech")
 
 
 def thu_ket_noi():
@@ -2024,12 +2169,22 @@ def thu_ket_noi():
 	if "System Manager" not in _vai():
 		frappe.throw("Chỉ quản trị thử kết nối hộp thư.", frappe.PermissionError)
 	ch = cau_hinh()
+	kq = _thu_mot_hop(ch)
+	g = _ch_gmail(ch)
+	if kq["ok"] and g:
+		kg = _thu_mot_hop(g)
+		if not kg["ok"]:
+			return dict(ok=0, loi="Gmail của tiệm: %s" % kg["loi"])
+		kq["so_gmail"] = kg["so_thu"]
+	return kq
+
+
+def _thu_mot_hop(ch):
 	try:
 		m = _ket_noi(ch)
 		try:
-			_chon_thu_muc(m, ch["thu_muc"])
-			kq, du = m.uid("search", None, "ALL")
-			so = len((du[0] or b"").split()) if kq == "OK" else 0
+			_chon_thu_muc(m, thu_muc_tat_ca(m.list()[1]) if ch.get("gmail") else ch["thu_muc"])
+			so = len(_uid_moi(m, ch, 0))
 		finally:
 			try:
 				m.logout()

@@ -22,6 +22,7 @@ import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
 from vagabond import chat_rieng
+from vagabond import form_qc_ten as FQ
 from vagabond import goi_y_sales_thuan as G
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
@@ -113,8 +114,8 @@ def doc_mot(ht):
 		_ghi_loi(ht, "hết lượt đọc tự động trong ngày (để dành cho nút Điền từ chat)")
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"], "trang_thai": ["not in", TT_TIN_BO]},
-		fields=["name", "chieu", "noi_dung", "luc"], order_by="luc desc, creation desc", limit_page_length=SO_TIN)
-	tin = [x for x in reversed(tin) if str(x.noi_dung or "").strip()]
+		fields=["name", "chieu", "noi_dung", "luc", "ma_tin"], order_by="luc desc, creation desc", limit_page_length=SO_TIN)
+	tin = [x for x in FQ.bo_phieu(reversed(tin)) if str(x.noi_dung or "").strip()]
 	vao = [x for x in tin if x.chieu == "Vào"]
 	if not vao:
 		return ""
@@ -140,11 +141,12 @@ def doc_mot(ht):
 	co_san = tra_banh.mon_cho_ai()
 	if co_san is not None:
 		them += tra_banh.khoi_ai(co_san)
+	from vagabond import cach_noi
 	from vagabond import skill_tra_loi as SK
 	from vagabond import tro_ly_tu_lieu as TL
 
 	# v1335: cùng skill với câu trợ lý soạn sẵn, cùng công tắc.
-	luat = t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM + (SK.cho_goi_y() if TL.bat(c) else "")
+	luat = t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM + (SK.cho_goi_y(cach_noi.dang_dung()) if TL.bat(c) else "")
 	D._dem_dien()
 	try:
 		chu = hop_thu_tro_ly._goi(cg, luat, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC, viec="goi_y_sales")
@@ -250,9 +252,9 @@ def _nhap_du(ht):
 
 
 def _tin_khach_cuoi(ht):
-	"""Lúc tin khách mới nhất mà trợ lý sẽ đọc (cùng bộ lọc doc_mot: tin Vào, không bỏ, có chữ)."""
+	"""Lúc tin khách mới nhất mà trợ lý sẽ đọc (cùng bộ lọc doc_mot: tin Vào, không bỏ, có chữ, không phải phiếu form)."""
 	r = frappe.db.sql("""select max(luc) from `tab%s` where hoi_thoai = %%s and chieu = 'Vào'
-		and trang_thai not in %%s and trim(ifnull(noi_dung, '')) != ''""" % hop_thu.DT_TIN, (ht, tuple(TT_TIN_BO)))
+		and trang_thai not in %%s and trim(ifnull(noi_dung, '')) != '' and ifnull(ma_tin, '') not like %%s""" % hop_thu.DT_TIN, (ht, tuple(TT_TIN_BO), FQ.KENH + ":%"))
 	return r[0][0] if r and r[0][0] else None
 
 
@@ -280,7 +282,7 @@ def cho_hoi_thoai(h):
 def _cho_hoi_thoai(h):
 	c = hop_thu.cd()
 	gy = G.doc_luu(h.get("goi_y"))
-	doc = not chat_rieng.la_rieng(h) and not hop_thu.SO.la(h.get("kenh"))  # chat riêng, chat Sonneto: trợ lý không đọc
+	doc = not chat_rieng.la_rieng(h) and not hop_thu.t.may_im(h.get("kenh"))  # chat riêng, chat Sonneto, form quảng cáo: trợ lý không đọc
 	ra = {"bat": bat(c) and doc, "tu_dien": tu_dien_bat(c) and doc, "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
 		"loai_ai": gy.get("loai") or "", "loai_ds": [{"ma": x, "giai_thich": G.GIAI_THICH_LOAI[x], "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
 		"mau": G.MAU_LOAI.get(h.get("loai_chat") or "", "xm"), "tom_tat": "", "viec": [], "luc": "", "dang_doc": 0, "ly_do": ""}

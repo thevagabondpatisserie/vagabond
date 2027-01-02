@@ -197,9 +197,9 @@ def _mot_luot():
 		_luu(x, {"trang_thai": T.CHUA_RO})
 	frappe.db.commit()
 	n = 0
-	from vagabond import zalo_gd_hen as H
+	from vagabond import zalo_gd_goi as G, zalo_gd_hen as H
 
-	for viec, ham in (("gửi tin hẹn", lambda: H.gui_den_gio(c)), ("đọc tin", lambda: _doc(c)), ("soạn câu trả lời", lambda: _soan(c)), ("tự trả lời nhân viên", lambda: _tu_gui(c))):
+	for viec, ham in (("gửi tin hẹn", lambda: H.gui_den_gio(c)), ("đọc tin", lambda: _doc(c)), ("soạn câu trả lời", lambda: _soan(c)), ("tự trả lời nhân viên", lambda: _tu_gui(c)), ("gọi người soạn", lambda: G.goi(c))):
 		try:
 			so = ham()
 			n += so if viec == "đọc tin" else 0
@@ -538,13 +538,13 @@ def _goi_man(c):
 		return {"khai": 1} if not _chu_con_dung(c.get("chu")) and _duoc_khai(chat_rieng.nguoi_xem()) else None
 	ds = frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", T.DANG_MO], "khong_doc": 0},
 		fields=["name", "tin_cuoi", "la_nhom", "muc", "trang_thai", "luc", "kin"], order_by="luc desc", limit_page_length=0)
-	from vagabond import zalo_gd_hen as H
+	from vagabond import zalo_gd_goi as G, zalo_gd_hen as H
 
 	# Dòng bản cũ đã xếp chờ chỉ vì tin của bot: không hiện nữa.
 	ds = [x for x in ds if x.trang_thai != T.CHO_DUYET or T.chua_dap(_mo(x.kin, c.chu).get("tin"))]
 	ds.sort(key=lambda x: 0 if x.muc == T.QUYET else 1)
 	bo = frappe.get_all(DT_TIN, filters={"chu": c.chu, "khong_doc": 1}, fields=["name", "kin"], order_by="modified desc", limit_page_length=0)
-	return {"bat": cint(c.bat), "trang": c.trang or "", "co_ma": 1 if _tok(c) else 0, "tt": frappe.cache().get_value(KHOA_TT) or {},
+	return {"bat": cint(c.bat), "trang": c.trang or "", "co_ma": 1 if _tok(c) else 0, "tt": frappe.cache().get_value(KHOA_TT) or {}, "goi": G.cho_man(c),
 		"hen": H.ds(c), "nv": len(nhan_vien(c)), "giay": len(_mo(c.get("giay_nhom"), c.chu)), "da_gui": _mo(c.get("nhat_ky"), c.chu).get("ds") or [], "ds": [_mot(x, c.chu) for x in ds], "bo": [{"ma": x.name, "ten": _mo(x.kin, c.chu).get("ten") or "Người nhắn"} for x in bo]}
 
 
@@ -557,7 +557,7 @@ def cho_man():
 
 @frappe.whitelist(methods=["POST"])
 @_kin
-def luu(trang=None, ma=None, bat=None):
+def luu(trang=None, ma=None, bat=None, goi_dia_chi=None, goi_ma=None, goi_bo=None):
 	"""Khai mã Pancake, bật tắt. Người khai đầu tiên là chủ; chủ còn làm thì người khác không giành được."""
 	u = chat_rieng.nguoi_xem()
 	if not _duoc_khai(u):
@@ -574,7 +574,7 @@ def luu(trang=None, ma=None, bat=None):
 			# Người nhận, tin hẹn của số cũ cũng bỏ: gửi từ số khác là sai người gửi.
 			for bang in (DT_TIN, "Vagabond Zalo Giam Doc Hen"):
 				frappe.db.delete(bang, {"chu": d.chu or u})
-			d.danh_ba = d.nhan_vien = d.nhat_ky = d.goi_chi = d.giay_nhom = d.giay_nho = ""
+			d.danh_ba = d.nhan_vien = d.nhat_ky = d.goi_chi = d.giay_nhom = d.giay_nho = d.goi_dia_chi = d.goi_ma = d.goi_tt = ""
 		d.trang, d.ma, d.moc = "" if d.chu != u else d.trang, "", 0
 	if trang:
 		if not P.RE_TRANG_ZCN.match(trang):
@@ -591,6 +591,9 @@ def luu(trang=None, ma=None, bat=None):
 	if d.bat and (doi or not truoc):
 		# Bật lại thì chỉ nhận tin từ lúc này, không dội tin của mấy ngày tắt.
 		d.tu, d.moc = int(time.time()), 0
+	from vagabond import zalo_gd_goi
+
+	zalo_gd_goi.dat(d, goi_dia_chi, goi_ma, goi_bo)
 	d.flags.vgb_zalo_gd = True
 	d.save(ignore_permissions=True)
 	frappe.db.commit()

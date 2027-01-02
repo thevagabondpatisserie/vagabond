@@ -28,7 +28,7 @@ def _vai_toan_bo():
 
 
 def _user(tag, ten, vai, bp=None, web=False, profile=None):
-    email = 'b1-%s-%s@example.invalid' % (tag, ten)
+    email = 'b1-%s-%s@example.com' % (tag, ten)
     fields = {'role_profiles': [{'role_profile': profile}]} if profile and frappe.get_meta('User').has_field('role_profiles') else ({'role_profile_name': profile} if profile else {})
     frappe.get_doc(dict({'doctype': 'User', 'email': email, 'first_name': 'Người thử ' + ten,
                     'enabled': 1, 'user_type': 'Website User' if web else 'System User',

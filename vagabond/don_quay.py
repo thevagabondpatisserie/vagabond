@@ -1106,6 +1106,7 @@ def _xong_trong_khoa(ma):
 
 def _gsm_diem(c, r, d):
 	from vagabond import greensm
+	from vagabond.giao_hang import so_lien_he
 
 	toa = toa_do_diem(d)
 	if not toa:
@@ -1119,7 +1120,7 @@ def _gsm_diem(c, r, d):
 		wo = dict(wo, lat=g.get("lat"), lng=g.get("lng"))
 	if not (wo.get("lat") and wo.get("lng")):
 		frappe.throw("Không tìm được toạ độ địa chỉ khách. Gọi xe bằng app GreenSM.")
-	lay = greensm.diem("PICK UP", toa["lat"], toa["lng"], toa["ten"], c.get("ahamove_mobile"), toa["dia_chi"], hang=True)
+	lay = greensm.diem("PICK UP", toa["lat"], toa["lng"], toa["ten"], so_lien_he(c), toa["dia_chi"], hang=True)
 	giao = greensm.diem("DROP OFF", float(wo["lat"]), float(wo["lng"]), r.get("ho_ten") or "Khách", r.get("dien_thoai"),
 		snap.get("dia_chi") or "")
 	return lay, giao

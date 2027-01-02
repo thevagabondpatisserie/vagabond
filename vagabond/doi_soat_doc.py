@@ -129,12 +129,31 @@ def _giong_chu(noi_dung):
 	return b"\x00" not in mau
 
 
+# v1413: dấu đầu tệp UTF-16 (FF FE) khi bị đọc nhầm là cp1250 rồi lưu lại UTF-8.
+DAU_1250 = "\u02d9\u0163".encode("utf-8")
+
+
+def go_ma_1250(noi_dung):
+	"""THUẦN. Tệp UTF-16 từng bị lưu nhầm qua cp1250 (một tệp Payoo tháng 3/2026) thì
+	trả lại byte gốc; mỗi byte gốc là đúng một ký tự nên gỡ ra không mất gì. Tệp khác,
+	hay có chữ lạ, thì giữ nguyên để báo lỗi như thường."""
+	if not noi_dung.startswith(DAU_1250):
+		return noi_dung
+	# Năm byte cp1250 không có chữ được giữ thành ký tự điều khiển cùng số.
+	nguoc = {bytes([i]).decode("cp1250", errors="ignore") or chr(i): i for i in range(256)}
+	try:
+		return bytes(nguoc[c] for c in noi_dung.decode("utf-8"))
+	except (KeyError, UnicodeDecodeError):
+		return noi_dung
+
+
 def doc_csv(noi_dung):
 	"""CSV/TAB thành một trang. Thử UTF-8 (có/không BOM) rồi UTF-16.
 
 	Dấu phân cách chọn theo dòng đầu có nhiều ô nhất trong ba ứng viên; không
 	dùng csv.Sniffer vì nó hay nhận nhầm dấu chấm trong số tiền.
 	"""
+	noi_dung = go_ma_1250(noi_dung)
 	chu = None
 	for ma in ("utf-8-sig", "utf-16"):
 		try:

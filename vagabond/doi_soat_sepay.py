@@ -155,7 +155,7 @@ def cau_loi_sau_khop(e, vet=""):
 def khai(loai, doctype, chieu, ma_do, so_tien, dang_cho, khi_khop=None,
 		ten_man="", truong_gd="ma_gd", loc_chiem=None,
 		truong_nguoi="", truong_luc="", loi_giao_dich=None, loi_phieu=None,
-		quyen_doc=None, quyen_ghi=None):
+		quyen_doc=None, quyen_ghi=None, quyen_phieu=None):
 	"""Khai một luồng đối soát vào sổ chung.
 
 	  loai       khoa ngan, man hinh goi cua ngo bang khoa nay
@@ -169,6 +169,7 @@ def khai(loai, doctype, chieu, ma_do, so_tien, dang_cho, khi_khop=None,
 	  truong_gd  truong luu ma giao dich ngan hang tren phieu
 	  quyen_doc  ham kiem quyen xem ung vien (khong ghi gi), bo trong la cong chung
 	  quyen_ghi  ham kiem quyen khop tay, tu dong khop; bo trong la cong chung
+	  quyen_phieu ham nhan MA phieu, nem loi khi nguoi goi khong duoc xem dung phieu do
 
 	Codex #400 v5: cua ngo chung nhan `loai` tu nguoi goi, nen quyen PHAI di
 	theo luong da khai. Kiem bang cong chung thi vai "Bo phan dat hang" goi
@@ -181,7 +182,7 @@ def khai(loai, doctype, chieu, ma_do, so_tien, dang_cho, khi_khop=None,
 		"truong_gd": truong_gd, "loc_chiem": loc_chiem or {},
 		"truong_nguoi": truong_nguoi, "truong_luc": truong_luc,
 		"loi_giao_dich": loi_giao_dich, "loi_phieu": loi_phieu,
-		"quyen_doc": quyen_doc, "quyen_ghi": quyen_ghi,
+		"quyen_doc": quyen_doc, "quyen_ghi": quyen_ghi, "quyen_phieu": quyen_phieu,
 	}
 
 
@@ -191,8 +192,10 @@ def _cong_chung():
 	_kiem_quyen()
 
 
-def kiem_quyen_luong(loai, ghi):
-	"""Kiem quyen THEO LUONG da khai. Goi truoc moi lan doc phieu.
+def kiem_quyen_luong(loai, ghi, ma_phieu=None):
+	"""Kiem quyen THEO LUONG da khai, roi theo DUNG PHIEU. Goi truoc moi lan doc phieu.
+
+	v1418: phieu luong, thuong cung nam trong luong ttnb nen cong vao luong la chua du.
 
 	Luong khong khai quyen rieng (ttnb) giu nguyen cong chung nhu truoc.
 	"""
@@ -200,6 +203,8 @@ def kiem_quyen_luong(loai, ghi):
 	b = _ban(loai)
 	ham = b.get("quyen_ghi" if ghi else "quyen_doc") or _cong_chung
 	ham()
+	if ma_phieu and b.get("quyen_phieu"):
+		b["quyen_phieu"](ma_phieu)
 	return b
 
 
@@ -530,7 +535,7 @@ def tu_dong(loai, ma_phieu=None, so_ngay=45):
 	dấu vừa ghi, và phiếu nằm mãi ở "Chờ chi" dù tiền đã rời tài khoản. Hai
 	sự thật khác hẳn nhau, không được gộp làm một.
 	"""
-	b = kiem_quyen_luong(loai, ghi=True)
+	b = kiem_quyen_luong(loai, ghi=True, ma_phieu=ma_phieu)
 
 	loc = dict(b["dang_cho"])
 	if ma_phieu:
@@ -570,6 +575,10 @@ def tu_dong(loai, ma_phieu=None, so_ngay=45):
 			xem.append(bo)
 
 	frappe.db.commit()
+	if loai == "ttnb":
+		# Cả mẻ vẫn khớp đủ, kể cả phiếu lương; chỉ không kể phiếu mà người bấm không được xem.
+		from vagabond import luong_kin
+		da_khop_rows, xem = luong_kin.bo_ket_qua_khop(da_khop_rows, xem)
 	return {"da_khop": da, "da_khop_rows": da_khop_rows[:5], "xem_lai": xem[:50], "so_phieu_quet": len(cho)}
 
 
@@ -619,7 +628,7 @@ def ung_vien(loai, ma_phieu, so_ngay=45, tu_khoa="", tai_khoan="", thu_tu="goi_y
 	if loai == "app":
 		from vagabond.doi_chieu_app import ung_vien_chung
 		return ung_vien_chung(ma_phieu, so_ngay, tu_khoa, tai_khoan, thu_tu, bat_dau)
-	b = kiem_quyen_luong(loai, ghi=False)
+	b = kiem_quyen_luong(loai, ghi=False, ma_phieu=ma_phieu)
 	doc = frappe.get_doc(b["doctype"], ma_phieu)
 	ma = str(b["ma_do"](doc) or "").strip()
 	tien = flt(b["so_tien"](doc))
@@ -639,7 +648,7 @@ def ung_vien(loai, ma_phieu, so_ngay=45, tu_khoa="", tai_khoan="", thu_tu="goi_y
 @frappe.whitelist()
 def khop_tay(loai, ma_phieu, ma_gd):
 	"""Cửa cũ một dòng chuẩn hóa thành bộ, cùng kiểm quyền/khóa/phân bổ."""
-	b = kiem_quyen_luong(loai, ghi=True)
+	b = kiem_quyen_luong(loai, ghi=True, ma_phieu=ma_phieu)
 	from vagabond.bo_sao_ke_luong import khop
 	if isinstance(ma_gd,list) or (isinstance(ma_gd,str) and ma_gd.lstrip().startswith("[")):
 		return khop(loai,ma_phieu,ma_gd)

@@ -774,7 +774,7 @@ def _nut_dang_ky_trang():
 	la("có nút và dòng giải thích", (k.get("co_nut"), k.get("co_giai_thich")), (True, True))
 	la("người chỉ xem không thấy nút", k.get("xem_khong_nut"), True)
 	la("đang bấm: khoá nút, đổi chữ", k.get("dang_bam"), [True, "Đang đăng ký..."])
-	la("gọi đúng hàm", k.get("goi"), ["vagabond.hop_thu_khach.dang_ky_trang"])
+	la("gọi đúng hàm", [g for g in k.get("goi") or [] if "cach_noi" not in g], ["vagabond.hop_thu_khach.dang_ky_trang"])
 	la("báo đạt có tên Trang và Instagram", k.get("bao_dat"), ["Đã đăng ký nhận tin Trang Trang Giả, Instagram @tiem_gia."])
 	la("Trang chưa nối Instagram thì nói rõ", k.get("chua_noi_ig"), ["Đã đăng ký nhận tin Trang Trang Giả, Trang chưa nối Instagram."])
 	la("lỗi: báo câu lỗi của hệ thống", k.get("bao_loi"), ["Token Facebook thiếu quyền nhắn tin."])
@@ -851,8 +851,8 @@ def _ket_noi_kenh():
 	la("Sales Manager: thấy tình trạng, không sửa được", kn["sua"], 0)
 	la("cờ khoá: App Secret đã khai, Verify token chưa, WhatsApp có", (kn["khoa"]["meta_app_secret"], kn["khoa"]["meta_verify_token"], kn["khoa"]["wa_app_secret"]), (1, 0, 1))
 	la("không trả chữ khoá ra màn", BI_MAT in json.dumps(r) or "WA-GIA" in json.dumps(r), False)
-	la("đủ tám kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
-		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("facebook_so", "fbso_nhan", "fbso_gui"), ("instagram_so", "igso_nhan", "igso_gui"), ("tiktok", "tt_nhan", "tt_gui"), ("zalo", "zl_nhan", "zl_gui"), ("zalo_cn", "zcn_nhan", "zcn_gui"), ("whatsapp", "wa_nhan", "wa_gui")])
+	la("đủ chín kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
+		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("facebook_so", "fbso_nhan", "fbso_gui"), ("instagram_so", "igso_nhan", "igso_gui"), ("tiktok", "tt_nhan", "tt_gui"), ("zalo", "zl_nhan", "zl_gui"), ("zalo_cn", "zcn_nhan", "zcn_gui"), ("whatsapp", "wa_nhan", "wa_gui"), ("form_qc", "fqc_nhan", "")])
 	goi = json.dumps({"bat": 1, "ig_nhan": 1, "meta_verify_token": "token-moi"})
 	e, _ = loi_cua(lambda: chay(("Sales Manager",), lambda hk: hk.luu_ket_noi(goi), cd))
 	la("Sales Manager không lưu được, không ghi gì", (e or "").startswith("Chỉ quản trị hệ thống"), True)
