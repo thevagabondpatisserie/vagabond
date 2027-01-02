@@ -60,7 +60,7 @@ Sửa: Sales sửa nhầm phí giao hay món rồi sửa lại thì số điểm
 - Chuẩn chung bảo quản, hạn dùng của từng loại bánh
 - Thẻ Bánh: dị ứng và bảo quản
 Mới: Mỗi loại bánh có chuẩn chung về bảo quản, hạn dùng, dị ứng. Hệ thống đề xuất sẵn theo nhóm bánh, không ai sửa thì dùng luôn. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
-Mới: Tem bánh có hạn dùng và dị ứng cho mọi bánh; trang đặt bánh báo rõ bánh có rượu. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+Mới: Tem bánh có hạn dùng và dị ứng cho mọi bánh, chữ dài thì có tem phụ; trang đặt bánh báo rõ bánh có rượu. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
 Việc Bếp / Kho: Croissant, chocolatine, bánh nướng có nhân giữ tủ đông tối đa 30 ngày, nướng lại thẳng từ tủ đông. Cần khác thì chọn lại ở Hướng dẫn chế biến. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
 
 ## v1402

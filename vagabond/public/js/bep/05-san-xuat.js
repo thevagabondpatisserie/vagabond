@@ -2687,6 +2687,7 @@ function scrMfgLabel() {
       (hsd ? ' &nbsp; <b>HSD</b> ' + dmy(hsd) + ' ' + ghh : '') + '</div>' +
       (bq ? '<div class="bq">' + h(bq) + '</div>' : '') +
       '<div class="bcd">' + (L.batch ? h(L.batch) : 'Ngày: ..................') + '</div></div>' +
+      (L.xem && L.xem.phu ? '<div class="rcvh">Chữ dị ứng dài, không vừa một tem. Mỗi cái bánh ra thêm ' + L.xem.phu + ' tem phụ: dán cạnh tem chính.</div>' : '') +
       '<div class="card"><div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số tem cần in</div>' +
       '<div class="qr"><div class="stp"><button data-m>&minus;</button>' +
       '<input type="text" data-oso="1" inputmode="numeric" id="mln" value="' + L.n + '"><button data-p>+</button></div>' +

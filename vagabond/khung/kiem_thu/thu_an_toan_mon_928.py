@@ -457,7 +457,7 @@ def _tem_theo_gio_san_xuat():
 		dung("in trước: HSD tính từ lúc in", "14:00" in html)
 		# Màn xem trước đọc cùng đường dữ liệu với trang in: giờ và dòng bảo quản.
 		la("xem trước lệnh đã xong", T.xem_tem(lenh="WO-GIA-1"),
-			{"luc": "2026-12-21 08:00:00", "bao_quan": "BẢO QUẢN TỦ MÁT 8 - 12°C"})
+			{"luc": "2026-12-21 08:00:00", "bao_quan": "BẢO QUẢN TỦ MÁT 8 - 12°C", "phu": 0})
 		la("xem trước in trước", T.xem_tem(lenh="WO-GIA-1", truoc=1)["luc"], "2026-12-21 10:00:00")
 		dung("tem in cùng dòng bảo quản", "BẢO QUẢN TỦ MÁT 8 - 12°C" in T.trang(lenh="WO-GIA-1"))
 	finally:

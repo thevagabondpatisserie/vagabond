@@ -125,6 +125,8 @@ def _la():
 def _chu():
 	la("web", A.chu_di_ung(["gluten", "sua", "hanh_nhan"], C.VET), "Gluten (lúa mì, lúa mạch, yến mạch), Sữa, Hạnh nhân. Có thể lẫn vết: Trứng, Đậu phộng, Đậu nành, Mè (vừng), các loại hạt")
 	la("tem", A.chu_di_ung(["gluten", "ho_tran"], ["me"], ngan=True), "Gluten, Hồ trăn. Có thể lẫn vết: Mè")
+	la("#1506: tem giữ nguyên văn chữ Khác, kể cả trong ngoặc", A.chu_di_ung(["ho_tran"], ["me"], vet_khac="hỗn hợp hạt (có hạt lupin)", ngan=True),
+		"Hồ trăn. Có thể lẫn vết: Mè, hỗn hợp hạt (có hạt lupin)")
 	la("hai loại hạt thì vẫn kể tên", A.chu_di_ung([], ["hanh_nhan", "hat_phi"]), "Có thể lẫn vết: Hạnh nhân, Hạt phỉ")
 
 
@@ -137,3 +139,29 @@ def _web():
 	la("lời dặn khác thì vẫn báo rượu", W(at, "Trứng. Có cà phê.", "")[0], "Trứng, Sữa. " + A.CAU_RUOU + " Có cà phê.")
 	la("người đã chọn thì theo Món", W(dict(at, chuan=0), "Trứng. Có cà phê.", "Câu Marketing."), (at["di_ung"], "Câu chuẩn."))
 	la("chưa có gì thì chữ Marketing", W({}, "Trứng.", "Câu Marketing."), ("Trứng.", "Câu Marketing."))
+
+
+@ca("v1403 (#1506): chữ dị ứng dài trên tem không bị cắt, quá dài thì in tem phụ")
+def _tem_dai():
+	import datetime
+	import re
+	from vagabond import tem_lenh as T
+
+	def tem(chu, n=1):
+		return T.html_tem(T.du_lieu_tem({"name": "THU1", "item_name": "Bánh Thử", "_di_ung_tem": chu}, datetime.datetime(2026, 10, 3, 9, 30), "", n))
+
+	def chu_alg(h):
+		return re.findall(r'<div class="alg"><b>Dị ứng:</b> ([^<]*)</div>', h)
+	dung("khối dị ứng không còn bị chặn chiều cao hay giấu phần tràn", "max-height" not in re.search(r"\.alg \{[^}]*\}", T.CSS).group(0) and "overflow: hidden" not in re.search(r"\.alg \{[^}]*\}", T.CSS).group(0))
+	ngan = A.chu_di_ung(A.MA_DI_UNG[:3], A.MA_DI_UNG[3:12], ngan=True)
+	la("chữ thường dùng: bố cục cũ", T.bo_tri_di_ung(ngan), ("", ngan, []))
+	dai = A.chu_di_ung(A.MA_DI_UNG[:8], A.MA_DI_UNG[8:], vet_khac=("phấn hoa (có hạt lupin), " * 9)[:A.KHAC_TOI_DA].strip(), ngan=True)
+	la("nhiều nhóm cộng chữ Khác dài hết cỡ: vẫn một tem", T.bo_tri_di_ung(dai), ("a5", dai, []))
+	dung("còn NSX, HSD, mã vạch", all(x in tem(dai) for x in (">NSX<", ">HSD<", 'class="b39s"')))
+	qua = " ".join("CHẤT%03d" % i for i in range(120))
+	h = tem(qua, 2)
+	c = chu_alg(h)
+	la("quá dài: tem chính chỉ sang tem phụ, tem phụ đủ từng chữ", (c[0], " ".join(c[1:len(c) // 2])), ("ĐỌC TEM PHỤ DÁN KÈM", qua))
+	la("mỗi bánh một bộ tem", (h.count("Tem phụ, dán kèm"), len(c)), (2 * (len(c) // 2 - 1), 2 * (len(c) // 2)))
+	la("chữ liền không dấu cách cũng đủ", "".join(T.chia_dong("W" * 200)), "W" * 200)
+	la("không có dị ứng thì không có dòng", chu_alg(tem("")), [])

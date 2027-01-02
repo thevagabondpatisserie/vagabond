@@ -655,7 +655,7 @@ Từ khoá: in tem, tem HACCP, tem nhãn, nhãn bánh, NSX, HSD, hạn dùng, m�
 |---|---|---|
 | Bếp | Sản xuất (/san-xuat), chi tiết lệnh | [[In tem]] |
 
-Tem ghi tên món, khối lượng tịnh, điều kiện bảo quản, chất gây dị ứng, NSX, HSD, mã vạch món. Từ 03/10/2026 tem không cần lô: dòng lô cũ đổi thành "Ngày: ......" để bếp điền tay.
+Tem ghi tên món, khối lượng tịnh, điều kiện bảo quản, chất gây dị ứng, NSX, HSD, mã vạch món. Từ 03/10/2026 tem không cần lô: dòng lô cũ đổi thành "Ngày: ......" để bếp điền tay. Dị ứng dài thì tem bỏ dòng này; dài nữa thì ra thêm tem phụ, dán cạnh tem chính.
 
 **Các bước**
 1. Mở lệnh, bấm [[In tem]] hoặc [[In lại tem]]. Bấm [[Hoàn tất]] xong máy cũng tự mở màn In tem HACCP.

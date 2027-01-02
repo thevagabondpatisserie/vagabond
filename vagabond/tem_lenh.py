@@ -13,6 +13,7 @@ rồi gọi sang.
 """
 
 import datetime
+import unicodedata
 from html import escape
 
 import frappe
@@ -200,7 +201,13 @@ html, body { margin: 0; padding: 0; background: #fff; }
 .kl { font-size: 6.4pt; white-space: nowrap; }
 .bq { font-size: 6.4pt; font-weight: 700; border: .3mm solid #000; border-radius: .8mm; padding: .2mm 1.2mm; white-space: nowrap; }
 .bq .ic { width: 2.8mm; height: 2.8mm; vertical-align: -.6mm; }
-.alg { font-size: 5.2pt; line-height: 1.1; margin-top: .4mm; max-height: 4.2mm; overflow: hidden; }
+.alg { font-size: 5.2pt; line-height: 1.1; margin-top: .4mm; overflow-wrap: anywhere; }
+/* Cảnh báo dài: nhường chỗ từ dòng ghi tay, rồi dòng nhắc, không bao giờ cắt chữ cảnh báo. */
+.a3 .ngay, .a5 .ngay, .a5 .warn { display: none; }
+.a5 .bx .k, .a5 .bx .v { line-height: 1.15; font-size: 7pt; padding-top: .1mm; padding-bottom: .1mm; }
+.a5 .tn { font-size: 8.5pt; max-height: 6.7mm; }
+.phu .alg { font-size: 6.4pt; margin-top: 1mm; }
+.phu .ft { margin-top: auto; }
 .bxs { display: flex; flex-direction: column; gap: .6mm; margin-top: .6mm; }
 .bx { border: .45mm solid #000; border-radius: 1.4mm; display: flex; align-items: stretch; overflow: hidden; }
 .bx .k { display: flex; align-items: center; font-size: 7pt; font-weight: 800; padding: 0 1.6mm; background: #000; color: #fff; }
@@ -214,6 +221,48 @@ html, body { margin: 0; padding: 0; background: #fff; }
 """
 
 
+ALG_RONG = 57.0  # mm, bề ngang chữ trên tem 62mm đã trừ lề, chừa 1mm
+ALG_DONG = 5     # quá số dòng này thì in thêm tem phụ
+
+
+def _rong_chu(s, pt):
+	"""Bề ngang ước lượng (mm) theo DejaVu Sans, phông rộng nhất trong danh sách của tem. THUẦN."""
+	r = 0.0
+	for c in s:
+		g = unicodedata.normalize("NFD", c)[0]
+		r += .99 if g in "WMmw@%" else .33 if g in " ,.;:ijlI'|" else .42 if g in "()[]trf/-" else .78 if g.isupper() else .64
+	return r * pt * 25.4 / 72
+
+
+def chia_dong(chu, pt=5.2, rong=ALG_RONG):
+	"""Ngắt chữ thành từng dòng như trình duyệt, để biết trước có vừa tem không. THUẦN."""
+	dong, nay = [], ""
+	for tu in str(chu or "").split():
+		while _rong_chu(tu, pt) > rong:
+			k = max(1, int(rong / (pt * 25.4 / 72)))
+			dong += [nay] if nay else []
+			nay = ""
+			dong.append(tu[:k])
+			tu = tu[k:]
+		thu = (nay + " " + tu).strip()
+		if _rong_chu(thu, pt) > rong:
+			dong.append(nay)
+			nay = tu
+		else:
+			nay = thu
+	return dong + ([nay] if nay else [])
+
+
+def bo_tri_di_ung(chu):
+	"""(lớp bố cục, chữ trên tem chính, [chữ từng tem phụ]). THUẦN. Chữ dị ứng không bao giờ bị cắt:
+	dài thì bỏ bớt dòng phụ của tem, dài nữa thì in thêm tem phụ dán kèm."""
+	n = len(chia_dong("DỊ ỨNG: " + chu)) if chu else 0
+	if n <= ALG_DONG:
+		return ("" if n <= 2 else "a3" if n == 3 else "a5"), chu, []
+	dong = chia_dong(chu, 6.4)
+	return "", "ĐỌC TEM PHỤ DÁN KÈM", [" ".join(dong[i:i + 10]) for i in range(0, len(dong), 10)]
+
+
 def html_tem(d):
 	"""HTML đầy đủ của N tem. Mọi chữ lấy từ dữ liệu đều được thoát."""
 	e = lambda s: escape(str(s or ""))
@@ -224,21 +273,26 @@ def html_tem(d):
 		sub += '<span class="kl">KL tịnh %s</span>' % e(d["klt"])
 	if d["bao_quan"]:
 		sub += '<span class="bq">%s%s</span>' % ((d["bq_hinh"] + " ") if d.get("bq_hinh") else "", e(d["bao_quan"]))
-	alg = '<div class="alg"><b>Dị ứng:</b> %s</div>' % e(d["di_ung"]) if d["di_ung"] else ""
+	lop, chu, phu = bo_tri_di_ung(d["di_ung"])
+	o_alg = lambda c: '<div class="alg"><b>Dị ứng:</b> %s</div>' % e(c) if c else ""
+	alg = o_alg(chu)
 	vach = ma_vach_svg(d["ma"])
 	mot = []
 	for i in range(1, d["n"] + 1):
 		mot.append(
-			'<div class="tem"><div class="tn">%s</div><div class="sub">%s</div>%s'
+			'<div class="tem%s"><div class="tn">%s</div><div class="sub">%s</div>%s'
 			'<div class="bxs"><div class="bx"><div class="k">NSX</div><div class="v">%s</div></div>'
 			'<div class="bx"><div class="k">HSD</div><div class="v">%s</div></div></div>'
 			'<div class="warn">Không dùng khi bao bì hư hỏng hoặc đã quá HSD</div>'
 			'<div class="bc">%s</div>'
 			'<div class="ngay">Ngày: ............................</div>'
 			'<div class="ft"><span>The Vagabond Pâtisserie · %s</span><span>%s%s/%s</span></div></div>'
-			% (e(d["ten"]), sub, alg, nsx, hsd, vach, e(d["ma"]),
+			% (" " + lop if lop else "", e(d["ten"]), sub, alg, nsx, hsd, vach, e(d["ma"]),
 				(e(d["lenh"]) + " · ") if d["lenh"] else "", i, d["n"])
 		)
+		for c in phu:
+			mot.append('<div class="tem phu"><div class="tn">%s</div>%s<div class="ft"><span>Tem phụ, dán kèm tem chính · %s</span><span>%s/%s</span></div></div>'
+				% (e(d["ten"]), o_alg(c), e(d["ma"]), i, d["n"]))
 	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">'
 		'<title>Tem HACCP</title><style>%s</style></head><body>%s'
 		# Cua so trinh duyet thi tu bung hop in; duong in ngam QZ cat bo
@@ -328,4 +382,4 @@ def xem_tem(ma=None, lenh=None, truoc=0):
 	"""Màn xem trước tem trong app đọc đúng giờ và dòng bảo quản sẽ in, để số
 	và chữ trên màn trùng tem in ra (cùng du_lieu_trang)."""
 	d = du_lieu_trang(ma, lenh, 1, truoc)
-	return {"luc": d["moc"], "bao_quan": d["bao_quan"]}
+	return {"luc": d["moc"], "bao_quan": d["bao_quan"], "phu": len(bo_tri_di_ung(d["di_ung"])[2])}
