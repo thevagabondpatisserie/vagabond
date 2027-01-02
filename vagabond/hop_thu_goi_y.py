@@ -140,11 +140,12 @@ def doc_mot(ht):
 	co_san = tra_banh.mon_cho_ai()
 	if co_san is not None:
 		them += tra_banh.khoi_ai(co_san)
+	from vagabond import cach_noi
 	from vagabond import skill_tra_loi as SK
 	from vagabond import tro_ly_tu_lieu as TL
 
 	# v1335: cùng skill với câu trợ lý soạn sẵn, cùng công tắc.
-	luat = t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM + (SK.cho_goi_y() if TL.bat(c) else "")
+	luat = t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM + (SK.cho_goi_y(cach_noi.dang_dung()) if TL.bat(c) else "")
 	D._dem_dien()
 	try:
 		chu = hop_thu_tro_ly._goi(cg, luat, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC, viec="goi_y_sales")

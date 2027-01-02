@@ -23,18 +23,39 @@ _NHO = {}
 MUC_D = "\nD. CÁCH NÓI ĐỂ KHÁCH THÍCH"
 
 
-def skill(bo_d=False):
-	"""Chữ skill, đọc tệp một lần cho mỗi tiến trình. bo_d: bỏ mục D, chỉ bộ đề dùng để so hai bản."""
+def _tep():
 	if "chu" not in _NHO:
 		with open(TEP, encoding="utf-8") as f:
 			_NHO["chu"] = f.read().strip()
-	return _NHO["chu"].split(MUC_D)[0].strip() if bo_d else _NHO["chu"]
+	return _NHO["chu"]
 
 
-def cho_goi_y():
+def muc_d():
+	"""THUẦN: (lời dẫn khoá, [ý gốc], phần khoá cuối) của mục D trong tệp."""
+	from vagabond import cach_noi_thuan as C
+
+	return C.tach(_tep().split(MUC_D, 1)[1])
+
+
+def skill(bo_d=False, y=None):
+	"""Chữ skill, đọc tệp một lần cho mỗi tiến trình. bo_d: bỏ mục D, chỉ bộ đề dùng để so hai bản.
+	y: các ý "Cách nói với khách" tiệm đang dùng (cach_noi.dang_dung); None là dùng ý gốc trong tệp, danh sách
+	rỗng là tiệm đã bỏ hết ý. Lời dẫn và phần KHÔNG BAO GIỜ luôn lấy từ tệp, không sửa được trên app."""
+	from vagabond import cach_noi_thuan as C
+
+	dau = _tep().split(MUC_D, 1)[0].strip()
+	if bo_d:
+		return dau
+	if y is None:
+		return _tep()
+	dan, _goc, khoa = muc_d()
+	return dau + "\n" + MUC_D + C.ghep(dan, y, khoa)
+
+
+def cho_goi_y(y=None):
 	"""Khối nối vào lời dặn Gợi ý cho Sales: chỉ áp cho câu chèn được của việc hoi_thieu."""
 	return ("\nCâu \"cau\" của việc hoi_thieu viết đúng theo skill dưới đây (skill nhắc tới \"tra_loi\" là nói câu này; "
-		"không thêm khoá can_tra hay khoá nào khác vào JSON):\n" + skill() + "\n")
+		"không thêm khoá can_tra hay khoá nào khác vào JSON):\n" + skill(y=y) + "\n")
 
 
 # ---------------------------------------------------------------- tin không có chữ
@@ -99,6 +120,21 @@ RE_THUC_EP = re.compile(r"nhanh tay|kẻo (hết|lỡ)|sắp hết|sắp cháy|c
 def thuc_ep(chu):
 	"""THUẦN: câu soạn có giục khách, khoe điều không có số liệu hay so với tiệm khác không."""
 	return bool(RE_THUC_EP.search(re.sub(r"[\s\u200b\u2060\ufeff]+", " ", unicodedata.normalize("NFC", str(chu or "")))))
+
+
+# ---------------------------------------------------------------- nói hết bánh khi tiệm đã nhận
+# 02/01/2027: hai khách đã được Sales gửi món, xin thông tin lên đơn, mà câu soạn lại báo "đã hết" theo số trên web.
+RE_HET_BANH = re.compile(r"(?<!chưa )(?<!không )(?<!chưa bao giờ )\bhết\b(?! (hạn|sức|mình|lòng|giờ|cả))|\bsold out\b", re.I)
+RE_DA_NHAN_KHACH = re.compile(r"\[thẻ món\]|lên đơn|bổ sung đơn|thông tin thanh toán|xác nhận đơn", re.I)
+SO_TIN_XET = 12
+
+
+def het_du_da_nhan(chu, tin):
+	"""THUẦN: câu soạn báo hết bánh trong khi tiệm vừa gửi món hay xin thông tin lên đơn cho khách. tin: cũ trước."""
+	if not RE_HET_BANH.search(unicodedata.normalize("NFC", str(chu or ""))):
+		return False
+	return any(x.get("chieu") == "Ra" and RE_DA_NHAN_KHACH.search(unicodedata.normalize("NFC", str(x.get("noi_dung") or "")))
+		for x in list(tin or [])[-SO_TIN_XET:])
 
 
 DAI_TOI_DA = 220

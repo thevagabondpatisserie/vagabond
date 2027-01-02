@@ -1220,6 +1220,9 @@ CUA_NGO = {
 	"tro_ly_hoc.py": ["bao_cao", "danh_gia", "dat_chu_de_tu_gui", "ds_cau_mau", "duyet_cau_mau", "luu_cau_mau", "rut_cau_mau"],
 	"tro_ly_bo_de.py": ["chay", "ket_qua", "luu_khoa_meta"],
 	"tro_ly_tu_lieu.py": [],
+	# v1394 Cách nói với khách: xem (vai Sales); lưu, duyệt, quay bản cũ, tải tài liệu (quản lý Sales, Giám đốc).
+	"cach_noi.py": ["lich_su", "luu", "tai_tai_lieu", "ve_ban", "xem", "xu_ly"],
+	"cach_noi_thuan.py": [],
 	"tro_ly_tu_lieu_thuan.py": [],
 }
 

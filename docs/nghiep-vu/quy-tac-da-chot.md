@@ -1162,3 +1162,9 @@
 - Mức và luật lấy từ `docs/de-xuat-chinh-sach-hoa-hong-11-2026.md` (3.0 tới 3.3, 3.7, 3.8, 7.1). Một nguồn tính: `hoa_hong_may.py`.
 - Cách hiểu của người làm, sửa được: món bán kèm là mọi món trong đơn có bánh ổ trừ bánh ổ, bánh theo mùa, phí giao, hàng sỉ, tiệc; đơn nhận ở quầy nào cũng tính cho quầy; hàng của đơn bán trước 2027 trả lại sau không trừ theo luật mới.
 - Hàng trả (F2): kỳ chưa chốt thì tính lại phiếu; kỳ đã trả thì thu hoa hồng đã trả của đơn x tiền hoàn / tiền đơn, mỗi tờ trả một lần, không tính lại cả kỳ. Phần hoa hồng của từng đơn chia theo tiền trong tổng doanh thu của khoản đó. Số trên phiếu đứng yên từ lúc kế toán nhận, hàng trả sau lúc đó thu ở phiếu sau.
+
+## Dạy trợ lý Madeleine ngay trên app (anh Việt 02/01/2027, v1394)
+- Nguyên văn: "Cứ mỗi lần cập nhật cái gì là lại phải deploy à?... Hay là có thể đưa tài liệu vào để train luôn ở trên app?"; chọn "Làm, có cả tải tài liệu".
+- Cách nói, tư vấn sửa ở Cài đặt trợ lý, mục Cách nói với khách: lưu là dùng, giữ mọi bản để quay lại. Tài liệu tải lên thì máy rút ý, người duyệt mới dùng.
+- Phần khoá trong mã: rượu, dị ứng, tiền, giảm giá, không giục khách (`skill_tra_loi_khach.md`, dòng KHÔNG BAO GIỜ).
+- Tin khách cũ hơn 30 phút thì máy không tự gửi gì. Số còn nhận trên web không dùng để báo hết với khách mà tiệm đã nhận.

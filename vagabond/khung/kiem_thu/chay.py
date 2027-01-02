@@ -794,6 +794,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_skill_tra_loi_1334,
 	thu_skill_xa_xi_1384,
 	thu_nguyen_lieu_mon_1384,
+	# v1394 Cách nói với khách sửa trên app, rút ý từ tài liệu (anh Việt 02/01/2027).
+	thu_cach_noi_1394,
 	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
 	thu_onboard_824,
 	# v888 phiếu onboard: chức danh, giờ chuẩn theo bộ phận, BHXH, thoả thuận thực tập (#793, anh Việt 17/12/2026).
