@@ -11,12 +11,25 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1416
+## v1421
 - Madeleine: biết khách nào mới chỉ có máy trả lời
 - Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 Mới: Madeleine: khách mới chỉ có máy tự trả lời mang nhãn tím Máy đã trả lời, có mục lọc riêng. Sales mở xem thì nhãn mất. | Madeleine: biết khách nào mới chỉ có máy trả lời
 Sửa: Madeleine: câu trợ lý soạn gọi đúng anh, chị; chưa rõ thì hỏi kèm tên khách, không gọi "Quý khách". | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 Việc Sales / Quầy: Đầu ca và cuối ca bấm mục lọc Máy đã trả lời, mở từng khách xem máy trả lời đúng chưa. | Madeleine: biết khách nào mới chỉ có máy trả lời
+
+## v1418
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+- Thưởng nhân viên cộng vào kỳ lương
+- Khoá kỳ tự động và gửi tệp tính lương
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+Sửa: Phiếu thưởng chuyển hẳn sang Nhân sự, Biến động nhân sự. Chỉ kế toán trưởng và giám đốc thấy, không còn hiện ở Thanh toán nội bộ. | Phiếu thưởng: lập từ màn Biến động nhân sự
+Sửa: Số tiền hoa hồng, tệp tính lương chỉ mở cho kế toán trưởng, giám đốc và chính người nhận. Quản lý vẫn chấm điểm, vẫn đổi người giới thiệu nhưng không thấy tiền. | Xem KPI và hoa hồng của tôi
+Việc Kế toán / Thu mua: Phiếu chi có khoản lương, thưởng nay do giám đốc duyệt bước đầu, kế toán trưởng duyệt bước chi. Người lập vẫn theo dõi được phiếu của mình. | Thưởng nhân viên cộng vào kỳ lương
+
+## v1414
+- Không đổi thao tác: sửa kiểu ô "Còn thiếu lúc máy xuất hoá đơn" để cập nhật site không hỏng (bảng Hoá đơn bán hàng đã chạm trần độ rộng).
 
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm

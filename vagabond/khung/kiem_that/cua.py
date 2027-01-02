@@ -141,6 +141,7 @@ from vagabond.khung.kiem_that import thu_tai_khoan_btp_307  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ttnb_317  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_anh_chung_1037  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ttnb_may_1040  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_luong_kin_1418  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tu_doi_1041  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_xuat_phuc_vu_ban_507  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_kho_dich_512  # noqa: F401,E402

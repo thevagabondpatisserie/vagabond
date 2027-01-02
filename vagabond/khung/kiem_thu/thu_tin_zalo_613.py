@@ -21,6 +21,7 @@ import types
 import unittest.mock as um
 from pathlib import Path
 
+from vagabond import luong_kin
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 gia_lap()
@@ -294,7 +295,7 @@ def _hoan_va_de_nghi():
 	gia, goi = _zalo()
 	fr = types.SimpleNamespace(db=types.SimpleNamespace(commit=lambda: None), log_error=lambda *a, **k: goi.append("LOI"),
 		get_traceback=lambda: "", utils=types.SimpleNamespace(get_fullname=lambda u: "Thu Mua A", get_url=lambda p: "https://e.test" + p))
-	f = nap("de_nghi_chi.py", "_bao_da_chi", dict(frappe=fr, tien_phieu=lambda d: 1500000, _tien=lambda v: "1.500.000",
+	f = nap("de_nghi_chi.py", "_bao_da_chi", dict(luong_kin=luong_kin, _ten_tin=lambda d: "Đề nghị chi", frappe=fr, tien_phieu=lambda d: 1500000, _tien=lambda v: "1.500.000",
 		duong_mo=lambda ma: "/danh-sach-thanh-toan-noi-bo?mo=" + ma))  # v940: link mở thẳng phiếu
 	d = D(name="DNC-1", ten_khoan_chi="Mua bơ", nguoi_tao="tm@x")
 	d.as_dict = lambda: dict(d)

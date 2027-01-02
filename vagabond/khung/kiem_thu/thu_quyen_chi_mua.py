@@ -755,6 +755,11 @@ def cua_cu_nen():
             for obj in (nen_cu(mod, fn), mod):
                 with _world(scope=scope, roles=['Accounts Manager', 'Sales User']), data(obj) as calls:
                     got.append((getattr(obj, fn)(*args), copy.deepcopy(calls)))
+            if fn == 'ds_man':
+                # v1418: phiếu thưởng rời Thanh toán nội bộ nên chip Đã cộng vào lương bỏ đi; mọi thứ khác giữ nguyên.
+                chip = got[0][0]['chip_trang_thai']
+                assert [c['k'] for c in chip].count('vao_luong') == 1
+                got[0][0]['chip_trang_thai'] = [c for c in chip if c['k'] != 'vao_luong']
             assert got[0] == got[1], (mod.__name__, fn)
             with _world(scope=scope):
                 assert bi_chan(getattr(nen_cu(mod, fn), fn), *args) == bi_chan(getattr(mod, fn), *args)
