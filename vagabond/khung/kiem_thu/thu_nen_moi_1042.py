@@ -221,3 +221,49 @@ def _khong_mo():
 	p = _phieu()
 	p.docstatus = 2
 	la("phiếu đã huỷ", _chay(p), [])
+
+
+# ------------------------------------------------------------- kho mặc định chung (v1400)
+
+@ca("v1400 kho mặc định chung: nền mới đọc ở Công ty, nền đang dùng đọc ở cài đặt Kho, không hỏi ô đã bị xoá")
+def _kho_mac_dinh():
+	from types import SimpleNamespace as N
+
+	from vagabond import lib
+
+	def chay(co_o, cty="CT"):
+		hoi = []
+
+		def don(dt, o):
+			hoi.append(dt)
+			if dt not in co_o:
+				raise ValueError("Field %s does not exist on %s" % (o, dt))
+			return "KHO-CAI-DAT"
+		gia = N(get_meta=lambda dt: N(has_field=lambda o: dt in co_o), db=N(get_single_value=don),
+			get_cached_value=lambda dt, ten, o: hoi.append(dt) or {"CT": "KHO-CONG-TY"}.get(ten))
+		cu, lib.frappe = lib.frappe, gia
+		try:
+			return lib.kho_mac_dinh_chung(cty), hoi
+		finally:
+			lib.frappe = cu
+	la("nền đang dùng", chay({"Stock Settings"}), ("KHO-CAI-DAT", ["Stock Settings"]))
+	la("nền mới", chay({"Company"}), ("KHO-CONG-TY", ["Company"]))
+	la("nền mới, công ty khác chưa khai: để trống, không mượn kho công ty kia", chay({"Company"}, "CT2"), (None, ["Company"]))
+	la("nền mới, chưa biết công ty", chay({"Company"}, None), (None, []))
+
+
+@ca("v1400 không còn chỗ nào tự đọc kho mặc định ở cài đặt Kho, chỉ qua lib.kho_mac_dinh_chung")
+def _mot_nguon_kho():
+	con = []
+	for p in glob.glob(os.path.join(GOI, "**", "*.py"), recursive=True):
+		if os.sep + "khung" + os.sep in p:
+			continue
+		with open(p, encoding="utf-8") as f:
+			ma = f.read()
+		if "default_warehouse" not in ma or "Stock Settings" not in ma:
+			continue
+		for n in ast.walk(ast.parse(ma)):
+			if isinstance(n, ast.Call) and [a.value for a in n.args[:1] if isinstance(a, ast.Constant)] == ["Stock Settings"] \
+					and any(isinstance(a, ast.Constant) and a.value == "default_warehouse" for a in n.args):
+				con.append(os.path.basename(p))
+	la("chỗ tự đọc", con, [])
