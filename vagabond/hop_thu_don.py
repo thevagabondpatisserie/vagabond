@@ -31,6 +31,7 @@ import frappe
 from frappe.utils import cint, flt, get_datetime, now_datetime, nowdate
 
 from vagabond import chat_rieng, combo_don, cua_don, hang_tang_don
+from vagabond import form_qc_ten as FQ
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import so_don_erp_thuan as SD
@@ -404,7 +405,7 @@ def _the_tao_don(ht):
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
 		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or the_dung_nay else 0} for a, b, g in t.THANH_TOAN if a != t.TANG or _tang_duoc()],
 		"tang": hang_tang_don.ds_ly_do() if _tang_duoc() else None,
-		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "the_dung": the_dung_nay, "ai": _co_ai() if ht and not chat_rieng.la_rieng(h) else 0,
+		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "the_dung": the_dung_nay, "ai": _co_ai() if ht and not chat_rieng.la_rieng(h) and h.kenh != FQ.KENH else 0,
 		# v777: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
 		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht) if ht else {},
 		"dia_nia": _dia_nia(),
@@ -959,13 +960,15 @@ def dien_tu_chat(ht=None):
 
 	if not frappe.db.exists(hop_thu.DT_HT, ht):
 		frappe.throw("Không tìm thấy hội thoại.")
+	if frappe.db.get_value(hop_thu.DT_HT, ht, "kenh") == FQ.KENH:
+		frappe.throw("Trợ lý không đọc phiếu form quảng cáo. Xem phiếu trong khung chat rồi điền tay các ô.")
 	c = cfg()
 	if not key(c, "tro_ly_khoa"):
 		frappe.throw("Trợ lý chưa có khoá API nên chưa điền được. Báo quản trị hệ thống khai khoá ở Cài đặt, mục Trợ lý.")
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
-		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["chieu", "noi_dung", "luc"],
+		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["chieu", "noi_dung", "luc", "ma_tin"],
 		order_by="luc desc", limit_page_length=SO_TIN_DIEN)
-	tin = [x for x in reversed(tin) if str(x.noi_dung or "").strip()]
+	tin = [x for x in FQ.bo_phieu(reversed(tin)) if str(x.noi_dung or "").strip()]
 	if not tin:
 		frappe.throw("Hội thoại chưa có tin nhắn để trợ lý đọc. Điền tay các ô.")
 	if _dem_dien() > TRAN_DIEN_NGAY:
