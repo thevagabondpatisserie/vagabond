@@ -104,5 +104,19 @@ exports.main = async function () {
   /* App: đổi điểm mà máy chủ lỗi thì không phát lại gói của điểm cũ cho trang mới mở. */
   quay('Q3'); hoiQc[hoiQc.length - 1][1](null); await cho(); assert.strictEqual(run('cfdQcGoi'), null); assert.strictEqual(run('cfdGoiCuoi.ma_quay'), 'Q3');
   assert.deepStrictEqual(JSON.parse(run('JSON.stringify([cfdGoiCamOn({ma:"Q3"},1000,"T",1,25)].map(function(x){return [x.ma_quay,x.diem];})[0])')), ['Q3', 25]);
+
+  /* 9. Codex PR 1503: trang ĐANG HIỆN của quầy cũ cũng phải gỡ ngay, kể cả khi hình thay thế chưa tải xong. */
+  const hinh = []; c.Image = function () { hinh.push(this); };
+  const tai = ten => { const x = hinh.filter(y => String(y.src).includes(ten)); assert(x.length, 'có tải ' + ten); x[x.length - 1].onload(); };
+  const qcMan = () => d.getElementById('qc').innerHTML, che = () => d.body.getAttribute('data-che');
+  const ban = (tab, q, loai) => phat({ loai: 'quang_cao', tab, ma_quay: q, ds: [{ loai: 'banh', ten: 'Món ' + q, anh: '/files/' + q + '.jpg', gia: 123000 }].concat(loai ? [{ loai: 'mua', ten: 'Hộp chung', anh: '/files/chung.jpg' }] : []) });
+  phat({ loai: 'roi', tab: 'E' });
+  ban('F', 'QF', 1); st('F', 'QF'); tai('QF.jpg'); assert(qcMan().includes('Món QF') && qcMan().includes('123.000')); assert.strictEqual(che(), 'ranh');
+  st('F', 'QG'); assert(!qcMan().includes('QF') && !qcMan().includes('123.000'), 'gỡ ngay, hình thay chưa tải xong'); assert.strictEqual(che(), 'loi', 'trong lúc chờ thì hiện lời chào, không để khung trống');
+  tai('chung.jpg'); assert(qcMan().includes('Hộp chung')); assert.strictEqual(che(), 'ranh');
+  /* Hình của quầy cũ đang tải dở lúc đổi: tải xong muộn cũng không hiện; danh sách quầy mới đã cất sẵn thì dùng ngay. */
+  ban('F', 'QG'); const muon = hinh[hinh.length - 1]; assert(muon.src.includes('QG.jpg'));
+  ban('H', 'QH'); phat({ loai: 'roi', tab: 'F' }); st('H', 'QH'); muon.onload(); assert(!qcMan().includes('Món QG'));
+  tai('QH.jpg'); assert(qcMan().includes('Món QH'));
   console.log('man_khach_phu_kin_1407: đạt');
 };

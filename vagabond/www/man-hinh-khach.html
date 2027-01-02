@@ -406,11 +406,21 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     var nay = homNay();
     return qcDs.filter(function (x) { return x && anhOn(x.anh) && !qcHong[x.anh] && !(x.den && x.den < nay); });
   }
-  function qcCo() { return !!qc && qcLoc().length > 0; }
+  /* qcTrong: vừa gỡ trang của quầy cũ, hình thay chưa tải xong. Lúc đó hiện lời chào, không để khung trống. */
+  var qcTrong = false, qcLuot = 0;
+  function qcCo() { return !!qc && !qcTrong && qcLoc().length > 0; }
+  function qcTheoQuay(x) { return !!x && (x.loai === 'moi' || x.loai === 'banh'); }
 
   function qcNhan(ds, luc, diem) {
     if (!Array.isArray(ds)) return;
-    qcDiem = String(diem || '');
+    diem = String(diem || '');
+    /* Đổi quầy: trang đang hiện mang món, giá quầy cũ thì gỡ khỏi màn NGAY, và bỏ hình đang tải dở
+       của danh sách cũ để danh sách mới được tải liền. */
+    if (diem !== qcDiem) {
+      if (qcTheoQuay(qcDangHien)) { Array.prototype.slice.call(qc.children || []).forEach(function (o) { qc.removeChild(o); }); qcDangHien = null; qcTrong = true; }
+      qcLuot++; qcDangTai = false; qcChu = '';
+    }
+    qcDiem = diem;
     var chu = JSON.stringify(ds);
     qcLuc = Number(luc) || 0;
     if (chu !== qcChu) { qcChu = chu; qcDs = ds.slice(0, 20); qcHong = {}; qcVi = -1; qcTiep(); }
@@ -420,7 +430,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
   /* Đổi sang quầy khác mà danh sách của quầy đó chưa tới (mạng chậm, hỏng): gỡ ngay
      món theo tồn và giá của quầy cũ. Bánh mùa, ưu đãi, hình chung thì vẫn chạy. */
   function qcBoMonQuay(diem) {
-    qcNhan(qcDs.filter(function (x) { return x && x.loai !== 'moi' && x.loai !== 'banh'; }), qcLuc, diem);
+    qcNhan(qcDs.filter(function (x) { return x && !qcTheoQuay(x); }), qcLuc, diem);
   }
   /* Chọn danh sách cho tab vừa phát trạng thái. Chỉ dùng lại danh sách đúng điểm. */
   function qcTheoNguon(m, doiTab) {
@@ -459,6 +469,7 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     to.innerHTML = qcHtml(x);
     var cu = Array.prototype.slice.call(qc.children || []);
     qc.appendChild(to);
+    if (qcTrong) { qcTrong = false; qcDoiChe(); }
     setTimeout(function () { to.className += ' hien'; }, 30);
     setTimeout(function () { cu.forEach(function (o) { if (o.parentNode === qc) qc.removeChild(o); }); }, 1000);
   }
@@ -472,10 +483,10 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     /* So đúng trang đang hiện, không so vị trí: trang đang hiện có thể vừa hết hạn. */
     if (ds.length === 1 && ds[0] === qcDangHien && qc.children.length) return;
     qcVi = (qcVi + 1) % ds.length;
-    var x = ds[qcVi], anh = new Image(), xong = false;
+    var x = ds[qcVi], anh = new Image(), xong = false, luot = qcLuot;
     qcDangTai = true;
     function het(tot) {
-      if (xong) return;
+      if (xong || luot !== qcLuot) return;
       xong = true; qcDangTai = false;
       if (tot && qcLoc().indexOf(x) >= 0) { qcBay(x); return; }
       if (!tot) { qcHong[x.anh] = 1; qcVi--; qcDoiChe(); }
