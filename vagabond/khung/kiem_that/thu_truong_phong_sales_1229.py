@@ -45,11 +45,11 @@ def _la_nguoi(ai, ham):
 		frappe.set_user(truoc)
 
 
-def _mua():
+def _mua(ten="Bánh mùa thử"):
 	"""(bản ghi mùa, mã món, ngày đếm). Bếp làm 100, khách đặt 10 cái quá hẹn chưa giao và 20 cái giao ngày mai."""
 	b, _ma = _bang_moi()
 	ngay = str(b.ngay)
-	ma = frappe.get_doc({"doctype": "Item", "item_code": "BASS-KT1229-" + chu_thu(6).upper(), "item_name": "Bánh mùa thử", "item_group": _mot("Item Group", {"is_group": 0}),
+	ma = frappe.get_doc({"doctype": "Item", "item_code": "BASS-KT1229-" + chu_thu(6).upper(), "item_name": ten, "item_group": _mot("Item Group", {"is_group": 0}),
 		"stock_uom": _mot("UOM", {}), "is_stock_item": 0, "is_sales_item": 1}).insert(ignore_permissions=True)
 	_DA_TAO.append((ma.doctype, ma.name))
 	qua, mai = str(add_days(ngay, -1)), str(add_days(ngay, 1))
@@ -221,7 +221,7 @@ def _mua_truoc():
 @ca("v1418 hai mùa trùng ngày cùng có một hộp, chỉ một mùa khai là hộp: không mùa nào đòi đếm hay ghi số cho hộp đó, bánh lẻ vẫn ghi")
 def _hop_hai_mua():
 	a, hop, ngay = _mua()
-	b, le, _n = _mua()
+	b, le, _n = _mua("Bánh lẻ mùa thử")
 	so_cai = _so_cai()
 	d = frappe.get_doc(M.DT, b.name)
 	d.tu_ngay, d.den_ngay = a.tu_ngay, a.den_ngay
