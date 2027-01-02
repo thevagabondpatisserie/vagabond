@@ -146,8 +146,18 @@ def du_kien(bang, bay_gio=None):
 
 # ------------------------------------------------------------- lịch chạy
 
-def quet(ghi_xuong=True):
-	"""Mỗi 30 phút trong giờ bán: tính lại phần bánh mùa của Việc hôm nay; chế độ Tự giao thì giao, nhắc, chuyển quản lý."""
+def quet():
+	"""Lịch mỗi 30 phút gọi vào đây. Hỏng thì phải để lại dấu: bộ lập lịch tự nuốt lỗi khi lịch không bật nhật ký."""
+	try:
+		return _quet()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "dieu_hanh_sales: lượt quét hỏng")
+		return {"giao": 0}
+
+
+def _quet(ghi_xuong=True):
+	"""Trong giờ bán: tính lại phần bánh mùa của Việc hôm nay; chế độ Tự giao thì giao, nhắc, chuyển quản lý."""
 	bay_gio = now_datetime()
 	cd = cai_dat()
 	if not T.GIO_TU <= bay_gio.hour < T.GIO_DEN:
@@ -155,11 +165,13 @@ def quet(ghi_xuong=True):
 	if cd["che_do"] != T.TAT and not cd["tu"] and ghi_xuong:
 		cd = _luu()  # lượt đầu sau khi lên bản này: ghi ngày bắt đầu chạy thử
 	bang = _pt().lam_moi_mua()
-	if bang is None or cd["che_do"] != T.GIAO:
+	if cd["che_do"] != T.GIAO:
 		return {"giao": 0}
-	ra = {"tu_xong": _tu_xong(), "tiep": _nhac_va_len(bay_gio), "giao": 0}
-	if ghi_xuong:
-		frappe.db.commit()
+	ra = {"giao": 0}
+	for ten, ham in (("tu_xong", _tu_xong), ("tiep", lambda: _nhac_va_len(bay_gio))):
+		ra[ten] = ham()
+		if ghi_xuong:
+			frappe.db.commit()  # bước sau hỏng thì việc đã đóng ở bước trước vẫn còn
 	viec = {x["khoa"]: x for x in _viec_dang_can(bang)}
 	for x in du_kien(bang, bay_gio):
 		if not x["nguoi"] or (x["vi"] == T.VI_HET_NGUOI and bay_gio.hour < T.GIO_QUAN_LY):

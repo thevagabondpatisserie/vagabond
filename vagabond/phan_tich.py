@@ -1108,10 +1108,12 @@ def _nhan_dinh_mua():
 
 def lam_moi_mua():
 	"""Bánh mùa đổi trong ngày (đếm lại, nhận số, bán thêm) nên phần này tính lại mỗi nửa giờ, không chờ 7 giờ sáng mai.
-	Chỉ thay các dòng bánh mùa của bảng đang có; chưa có bảng thì thôi. Trả bảng hiện hành hoặc None."""
+	Bảng đang có thì chỉ thay các dòng bánh mùa. Bảng nằm ở bộ nhớ đệm, mỗi lần cập nhật app hay xoá đệm là mất: khi đó xếp lượt dựng lại
+	và trả riêng phần bánh mùa vừa tính, KHÔNG trả None (v1423: trả None thì Éclair đứng im tới hết ngày mà không ai biết)."""
 	b = _doc_bang()
 	if b is None:
-		return None
+		_xep_dung()
+		return {"nhan_dinh": xep(_nhan_dinh_mua())}
 	b["nhan_dinh"] = xep([x for x in b.get("nhan_dinh") or [] if x["luat"] not in LUAT_MUA] + _nhan_dinh_mua())
 	frappe.cache().set_value(KHOA_DEM, b, expires_in_sec=60 * 60 * 48)
 	return b

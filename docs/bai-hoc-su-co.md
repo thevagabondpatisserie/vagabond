@@ -3421,3 +3421,8 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 - Lựa chọn tay của người không được tắt phần máy tự giải thích. Kế toán chọn đúng giao dịch GrabFood nhưng nguồn kẹt Lệch vì nhánh chọn tay thoát sớm trước bước xét voucher.
 - Đánh dấu "đã nhắc" chỉ sau khi tin đã thật sự lưu vào hộp gửi, nếu không tin hỏng thì việc mất luôn (Codex #1458).
 - Ghép nhiều khoản tiền: tổng trùng chưa đủ, phải đủ từng máy thẻ. Giải thích theo giờ phải có hướng trước, sau và so tới giây (Codex #1458).
+
+## Lịch chạy đều mà không làm gì, không ai biết (03/01/2027, v1423)
+
+- Éclair Tôm Tươi (`dieu_hanh_sales.quet`) đứng im từ trưa 01/01: việc đếm xong không tự đóng, việc mới không được giao. Lượt quét đọc bảng Việc hôm nay trong bộ nhớ đệm, không thấy bảng thì thoát êm. Cập nhật app hay xoá đệm là mất bảng. Luật: việc nền không được lấy "không có đệm" làm "không có việc"; thiếu đệm thì tính thẳng từ dữ liệu gốc và xếp dựng lại.
+- Bộ lập lịch Frappe nuốt lỗi im lặng khi lịch không bật nhật ký (`create_log` = 0), nên cột lần chạy gần nhất vẫn mới tinh dù lượt đó hỏng. Hàm lịch phải tự bắt lỗi và ghi Error Log.

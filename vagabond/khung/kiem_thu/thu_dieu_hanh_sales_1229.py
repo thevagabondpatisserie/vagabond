@@ -260,7 +260,7 @@ def _cd():
 
 
 def _quet(che_do, gio="11:00", viec=None, ca=("a",), ql=("q",), da=()):
-	"""Chạy thật S.quet, thay phần đọc hệ. Trả danh sách (khoá, người) máy đã giao."""
+	"""Chạy thật S._quet, thay phần đọc hệ. Trả danh sách (khoá, người) máy đã giao."""
 	giao, nd = [], pt.nhan_dinh_mua(viec if viec is not None else [_mon("A", 80, thua=55), _mon("D", 30, tren_web=0)])
 	tao = lambda x, ds, han, may=0, ghi_xuong=True, **k: giao.append((x["luat"], ds[0], may)) or {"so_nguoi": 1}
 	may = [_fr._dict(name=k, vgb_goi_y_khoa=k, nguoi=[], tung_nhan={"a"}, status="Completed") for k in da]
@@ -268,7 +268,7 @@ def _quet(che_do, gio="11:00", viec=None, ca=("a",), ql=("q",), da=()):
 			um.patch.object(pt, "lam_moi_mua", lambda: {"nhan_dinh": nd}), um.patch.object(pt, "_viec_bang_sang", lambda: []), um.patch.object(pt, "_hom_nay", lambda: NAY), \
 			um.patch.object(S, "_viec_may", lambda **k: list(may)), um.patch.object(S, "_tu_xong", lambda: 0), um.patch.object(S, "_nhac_va_len", lambda b: 0), \
 			um.patch.object(S, "nguoi", lambda b=None: (list(ca), list(ql))), um.patch.object(pt, "_tao_viec", tao), um.patch.object(S, "nowdate", lambda: str(NAY)):
-		S.quet(ghi_xuong=False)
+		S._quet(ghi_xuong=False)
 	return giao, nd
 
 
@@ -283,6 +283,27 @@ def _may():
 	la("9 giờ chưa Sales nào vào ca: chờ, không dồn cho quản lý", _quet(T.GIAO, gio="09:00", ca=())[0], [])
 	la("10 giờ vẫn không ai: quản lý nhận", {x[1] for x in _quet(T.GIAO, gio="10:00", ca=())[0]}, {"q"})
 	la("lệch hẳn đã xác nhận thì báo quản lý ngay từ sáng", _quet(T.GIAO, gio="09:00", viec=[_mon("C", 5, lech_han=1)])[0], [("mua_lech", "q", 1)])
+
+
+@ca("v1423 bảng Việc hôm nay mất khỏi bộ nhớ đệm giữa ngày: Éclair vẫn đóng, nhắc, giao và xếp dựng lại bảng; lượt quét hỏng thì có dấu trong nhật ký lỗi")
+def _mat_bang():
+	giao, goi, loi, lui = [], [], [], []
+	tao = lambda x, ds, han, may=0, **k: giao.append((x["luat"], ds[0])) or {"so_nguoi": 1}
+	mon = [_mon("D", 30, tren_web=0)]
+	with um.patch.object(S, "cai_dat", lambda: {"che_do": T.GIAO, "tu": "2026-12-01 08:00:00"}), um.patch.object(S, "now_datetime", lambda: _t("11:00")), um.patch.object(S, "nowdate", lambda: str(NAY)), \
+			um.patch.object(pt, "_doc_bang", lambda: None), um.patch.object(pt, "_xep_dung", lambda: goi.append("dung")), um.patch.object(pt, "_nhan_dinh_mua", lambda: pt.nhan_dinh_mua(mon)), \
+			um.patch.object(pt, "_viec_bang_sang", lambda: []), um.patch.object(pt, "_hom_nay", lambda: NAY), um.patch.object(S, "_viec_may", lambda **k: []), um.patch.object(S, "nguoi", lambda b=None: (["a"], ["q"])), \
+			um.patch.object(S, "_tu_xong", lambda: goi.append("dong") or 1), um.patch.object(S, "_nhac_va_len", lambda b: goi.append("nhac") or 0), um.patch.object(pt, "_tao_viec", tao), \
+			um.patch.object(_fr.db, "commit", lambda: goi.append("ghi"), create=True), um.patch.object(_fr.db, "rollback", lambda *a, **k: lui.append(1), create=True), \
+			um.patch.object(_fr, "log_error", lambda *a, **k: loi.append(a[1]), create=True), um.patch.object(_fr, "get_traceback", lambda *a: "x", create=True):
+		kq = S.quet()
+		la("vẫn làm đủ ba bước, xếp dựng lại bảng, ghi sau từng bước", (goi, giao, kq), (["dung", "dong", "ghi", "nhac", "ghi"], [("mua_web_dong", "a")], {"giao": 1, "tu_xong": 1, "tiep": 0}))
+
+		def hong(b):
+			raise RuntimeError("thử")
+		with um.patch.object(S, "_nhac_va_len", hong):
+			goi.clear()
+			la("bước nhắc hỏng: việc vừa đóng đã ghi, có dấu lỗi, không ném ra bộ lập lịch", (S.quet(), goi, len(lui), loi), ({"giao": 0}, ["dung", "dong", "ghi"], 1, ["dieu_hanh_sales: lượt quét hỏng"]))
 
 
 @ca("v1229 trần ba việc là trần cả ngày: xong ba việc rồi thì người đó không nhận việc thứ tư")
