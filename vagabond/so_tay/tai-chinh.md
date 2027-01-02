@@ -189,7 +189,7 @@ Từ khoá: lãi lỗ, lợi nhuận, doanh thu, giá vốn, chi phí, lãi gộ
 - Tháng đang chạy có dòng vàng nhắc số còn thay đổi.
 
 ## Xem food cost, prime cost và tỉ lệ hao hụt
-Từ khoá: food cost, prime cost, giá vốn trên doanh thu, hao hụt, hao hụt kiểm kê, xuất huỷ, bất thường, tỉ lệ
+Từ khoá: food cost, prime cost, giá vốn trên doanh thu, hao hụt, hao hụt kiểm kê, xuất huỷ, chi phí huỷ, tiền huỷ tháng, huỷ bán thành phẩm, bất thường, tỉ lệ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -202,6 +202,12 @@ Từ khoá: food cost, prime cost, giá vốn trên doanh thu, hao hụt, hao h�
 | Prime cost | Giá vốn cộng chi phí nhân viên, chia doanh thu thuần. Gồm cả lương trả qua đơn vị thuê ngoài, tính vào đúng tháng lương ghi trên hoá đơn |
 | Xuất huỷ | Giá trị xuất huỷ chia doanh thu thuần |
 | Hao hụt kiểm kê | Hàng thiếu khi kiểm kê chia nguyên liệu đã dùng |
+
+**Khối Chi phí huỷ**
+- Tổng tiền hàng huỷ trong tháng, chia theo nơi huỷ, theo món, theo lý do. Tính theo giá vốn nguyên liệu.
+- Bán thành phẩm bị huỷ hiện đúng tên và số gram của nó, dù kho trừ bằng nguyên liệu.
+- Chưa nằm trong số trên: nguyên liệu của mẻ huỷ đã tính vào lần kiểm kê, hoặc kho không đủ để trừ. Số này tạm tính, không cộng vào tổng.
+- Khối chỉ có số khi bếp, kho lập phiếu Xuất huỷ.
 
 **Lưu ý**
 - Prime cost ghi chưa có: tháng đó chưa có hoá đơn lương. Hoá đơn thường về đầu tháng sau.

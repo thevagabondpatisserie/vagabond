@@ -61,6 +61,21 @@ def cac_lan_dem(cap, tu):
 	return {k: sorted(v) for k, v in ra.items()}
 
 
+def cac_lan_hut(cap, tu):
+	"""{(mã, kho): [(thời điểm, số đếm THIẾU so với sổ)]} từ phiếu điều chỉnh kiểm kê đã ghi sổ từ `tu`. Lần đếm khớp, dư thì không có."""
+	cap, ra = {(m, k) for m, k in cap or [] if m and k}, {}
+	if not cap:
+		return ra
+	for m, k, luc, hut in frappe.db.sql("""select i.item_code, i.warehouse, timestamp(s.posting_date, s.posting_time), sum(ifnull(i.current_qty, 0) - i.qty)
+			from `tabStock Reconciliation Item` i join `tabStock Reconciliation` s on s.name = i.parent
+			where s.docstatus = 1 and timestamp(s.posting_date, s.posting_time) >= %(tu)s and i.item_code in %(ma)s and i.warehouse in %(kho)s
+			group by s.name, i.item_code, i.warehouse""",
+			{"tu": _gio(tu), "ma": tuple(sorted({m for m, _k in cap})), "kho": tuple(sorted({k for _m, k in cap}))}):
+		if (m, k) in cap and luc and float(hut or 0) > 0:
+			ra.setdefault((m, k), []).append((_gio(luc), float(hut)))
+	return ra
+
+
 def dem_sau(cap, luc_di):
 	"""{(mã, kho): lần đếm đầu tiên sau `luc_di`}: những món mà lượng hàng đi, về lúc đó đã nằm trong số đếm."""
 	luc = _gio(luc_di)

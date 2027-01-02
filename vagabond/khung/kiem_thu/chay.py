@@ -1118,6 +1118,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1401 soát đơn sót hoá đơn đi từ đơn và từ tiền.
 	thu_soat_tu_don_1391,
 	thu_doi_soat_gmail_1390,
+	# v1414 huỷ bán thành phẩm, giấy báo huỷ, chi phí huỷ (anh Việt 02/01/2027).
+	thu_huy_btp_1411,
 )
 
 

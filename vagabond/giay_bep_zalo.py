@@ -7,7 +7,7 @@ Anh Việt 30/12/2026: bếp không muốn đụng tay thêm; anh chọn "Lấy 
 KHOÁ RIÊNG TƯ (đây là Zalo cá nhân của giám đốc, xem zalo_gd.py)
 1. Chỉ đọc NHÓM chat chủ số Zalo đã tích ở Cài đặt của Tin Zalo. Chưa tích thì không đọc gì. Không nhận chat riêng một người.
 2. Chỉ lấy ảnh và tệp PDF (Pastry quét cả xấp giấy thành một tệp), không lấy chữ. Ảnh, trang không phải giấy bếp thì không lưu, chỉ nhớ dấu băm để khỏi đọc lại.
-3. Ảnh giấy thử món của R&D giữ cùng lần thử (thu_mon.py), người xem được công thức mở được. Ảnh giấy bếp khác lưu trong 14 ngày, chỉ người ghi được Kiểm bánh mở được, qua cửa `anh`. Tên nhóm, mã nhóm lưu dạng mã hoá.
+3. Ảnh giấy báo huỷ giữ tới khi ghi phiếu xong (giay_huy.py), người lập được phiếu xuất mở được. Ảnh giấy thử món của R&D giữ cùng lần thử (thu_mon.py), người xem được công thức mở được. Ảnh giấy bếp khác lưu trong 14 ngày, chỉ người ghi được Kiểm bánh mở được, qua cửa `anh`. Tên nhóm, mã nhóm lưu dạng mã hoá.
 4. Phần này không gửi tin nào.
 
 Không ghi số nào vào bảng. Người xem bấm Ghi thì đi đúng cửa giay_bep_so_banh.ghi."""
@@ -120,6 +120,14 @@ def _doc_giay_thu():
 	except Exception as e:
 		frappe.db.rollback()
 		_loi_ghi("đọc được giấy thử món", e)
+	from vagabond import giay_huy
+
+	try:
+		giay_huy.doc_cho()
+		giay_huy.don_cu()
+	except Exception as e:
+		frappe.db.rollback()
+		_loi_ghi("đọc được giấy báo huỷ", e)
 
 
 def _loi_ghi(viec, e):
@@ -147,6 +155,7 @@ def _mot_luot():
 			if n >= LO_MOI_LUOT:
 				return n
 			n += 1
+			lo[0]["nhom"] = v.get("ten") or ""
 			while not _mot_lo(c, nho, lo) and n < LO_MOI_LUOT:
 				n += 1
 	return n
@@ -242,8 +251,8 @@ def _anh_cua(lo, tu):
 
 
 def _doc_lo(nho, lo, tu=0):
-	"""Tải ảnh, đọc số, lưu tờ nào là giấy bếp. Giấy thử món thì cất cho thu_mon đọc kỹ. Ảnh khác không lưu."""
-	from vagabond import thu_mon
+	"""Tải ảnh, đọc số, lưu tờ nào là giấy bếp. Giấy thử món cất cho thu_mon, giấy báo huỷ cất cho giay_huy đọc kỹ. Ảnh khác không lưu."""
+	from vagabond import giay_huy, thu_mon
 
 	tep, moi = [], []
 	for b in _anh_cua(lo, tu):
@@ -262,6 +271,9 @@ def _doc_lo(nho, lo, tu=0):
 		thu = T.anh_thu_mon(v, len(tep), thu_mon.ten_dang_thu())
 		if thu:
 			thu_mon.nhan_anh([tep[i - 1] for i in thu], _luc(lo))
+		huy = T.anh_huy(v, len(tep))
+		if huy:
+			giay_huy.nhan_anh([tep[i - 1] for i in huy], _luc(lo), lo[0].get("nhom"))
 		to = T.to_giay_bep(v, len(tep))
 		if to:
 			d = _them({"trang_thai": XONG, "banh": json.dumps(banh, ensure_ascii=False), "kq": json.dumps(to, ensure_ascii=False),

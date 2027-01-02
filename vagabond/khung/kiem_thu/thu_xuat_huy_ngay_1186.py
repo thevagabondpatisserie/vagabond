@@ -39,7 +39,7 @@ def _lap(hong=False):
 			if hong:
 				raise ValueError("kho không đủ")
 	p = Phieu(name="PXD-GIA-1", flags=D(), docstatus=0)
-	with patch.object(xuat_kho, "_duoc_xuat", lambda: None), patch.object(xuat_kho, "_chan_qua_ton", lambda *a: None), \
+	with patch.object(xuat_kho, "_duoc_xuat", lambda: None), patch.object(xuat_kho, "thieu_ton", lambda *a: []), \
 			patch.object(xuat_kho, "_cong_ty", lambda: "CT"), patch.object(xuat_kho, "_tk_chi_phi", lambda c: "6328"), \
 			patch.object(xuat_kho, "_phieu_moi", lambda *a: p), patch.object(fr.db, "commit", lambda: vet.append("chốt"), create=True):
 		try:

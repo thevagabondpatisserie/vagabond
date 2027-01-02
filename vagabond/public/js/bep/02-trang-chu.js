@@ -1154,7 +1154,7 @@ function vgbCss() {
     '.vf .vfh b{font-size:14px;color:#101828;font-weight:700;flex:1}' +
     '.vf .vfh .bat{font-size:11px;font-weight:700;color:#b42318;background:#fef3f2;' +
     'border-radius:999px;padding:2px 8px;flex:none}' +
-    '.vf .vfm{font-size:12px;color:#98a2b3;line-height:1.5;margin:0 0 8px}' +
+    '.vf .vfm{font-size:12px;color:#667085;line-height:1.5;margin:0 0 8px}' +
     /* O chon: bo mui ten mac dinh cua trinh duyet roi tu ve mot cai, de ba
        he dieu hanh nhin giong nhau. */
     '.vfs{width:100%;box-sizing:border-box;border:1.5px solid #d0d5dd;border-radius:11px;' +
@@ -1175,7 +1175,7 @@ function vgbCss() {
     '.vfa input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}' +
     '.vfa .i{font-size:24px;line-height:1}' +
     '.vfa .t{font-size:14px;font-weight:600;color:#344054;margin-top:5px}' +
-    '.vfa .p{font-size:12px;color:#98a2b3;margin-top:2px}' +
+    '.vfa .p{font-size:12px;color:#667085;margin-top:2px}' +
     '.vfa.xong .t{color:#027a48}' +
     '.vfanh{max-width:100%;border-radius:9px;margin-top:9px;display:block}' +
     '.vxr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;' +
@@ -2069,7 +2069,7 @@ function vclTieuDe(x) {
 }
 function vclIcon(l) {
   return {
-    chuyen_kho: '📦', san_xuat: '🎂', nhap_kho: '📥', xuat_kho: '📤',
+    chuyen_kho: '📦', san_xuat: '🎂', nhap_kho: '📥', xuat_kho: '📤', giay_huy: '🗑',
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
@@ -2102,6 +2102,7 @@ function vclMo(x) {
   if (l === 'san_xuat') return go(function () { return scrMRView(x.ma, typeOf('Manufacture')); });
   if (l === 'nhap_kho') return go(function () { return scrRecvDoc(x.ma); });
   if (l === 'xuat_kho') return go(function () { return scrXkView(x.ma); });
+  if (l === 'giay_huy') return xkMoGiay(x.ma);
   if (l === 'kiem_ke') return go(scrKkList);
   /* v512 y 4: hang nam sai kho mo thang man Ton kho theo chang, loc chip Sai kho. */
   if (l === 'sai_kho') return go(function () { tch.chang = 'sai_kho'; tch.tim = x.ma || ''; tch.d = null; return scrTonChang(); });

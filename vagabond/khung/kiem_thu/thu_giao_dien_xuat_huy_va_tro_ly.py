@@ -52,7 +52,7 @@ def _():
 	# Ba o bat buoc deu phai deo nhan, khong chi rieng anh.
 	la("ba ô đeo nhãn Bắt buộc", than.count('class="bat">Bắt buộc'), 4)
 	dung("chặn lưu khi thiếu ảnh",
-		"to(body.querySelector('#vxAnhO'), !XK.anh);" in src)
+		"to(body.querySelector('#vxAnhO'), !XK.anh && !XK.giay);" in src)  # v1414: phiếu soạn từ giấy bếp thì ảnh tờ giấy là ảnh chứng minh
 	dung("nói rõ vì sao chặn",
 		"Phiếu xuất huỷ bắt buộc có ảnh chứng minh." in src)
 

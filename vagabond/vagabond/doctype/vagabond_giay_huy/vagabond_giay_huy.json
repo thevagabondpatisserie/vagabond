@@ -1,0 +1,164 @@
+{
+ "actions": [],
+ "autoname": "format:GH{YY}{MM}-{####}",
+ "creation": "2027-01-02 16:30:00.000000",
+ "description": "Giấy báo hàng huỷ lấy từ nhóm Zalo của bếp, chờ người ghi phiếu Xuất huỷ.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "luc",
+  "trang_thai",
+  "ngay",
+  "bep",
+  "kho",
+  "ly_do",
+  "nguoi_ghi",
+  "phieu",
+  "nguoi_xu",
+  "ly_do_bo",
+  "so_lan_doc",
+  "loi",
+  "anh",
+  "dong",
+  "chua_tru",
+  "ma_gui",
+  "dau_gui"
+ ],
+ "fields": [
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc bếp gửi",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Chờ đọc\nChờ ghi\nĐã ghi\nĐã bỏ\nChưa đọc được\nKhông có hàng huỷ\nGhi nhận, không trừ kho",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày trên giấy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bep",
+   "fieldtype": "Data",
+   "label": "Bếp",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "kho",
+   "fieldtype": "Link",
+   "label": "Kho trừ",
+   "read_only": 1,
+   "options": "Warehouse",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Data",
+   "label": "Lý do huỷ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_ghi",
+   "fieldtype": "Data",
+   "label": "Người ghi giấy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phieu",
+   "fieldtype": "Link",
+   "label": "Phiếu xuất huỷ",
+   "read_only": 1,
+   "options": "Stock Entry",
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguoi_xu",
+   "fieldtype": "Link",
+   "label": "Người ghi phiếu hoặc bỏ",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "ly_do_bo",
+   "fieldtype": "Data",
+   "label": "Vì sao bỏ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_lan_doc",
+   "fieldtype": "Int",
+   "label": "Số lần đọc hỏng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Vì sao chưa đọc được",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Long Text",
+   "label": "Tệp ảnh",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "dong",
+   "fieldtype": "Long Text",
+   "label": "Các dòng đọc được",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "chua_tru",
+   "fieldtype": "Long Text",
+   "label": "Phần không trừ kho, tạm tính",
+   "read_only": 1,
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "ma_gui",
+   "fieldtype": "Data",
+   "label": "Mã lần gửi",
+   "read_only": 1,
+   "unique": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "dau_gui",
+   "fieldtype": "Data",
+   "label": "Dấu nội dung lần gửi",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-02 17:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Giay Huy",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

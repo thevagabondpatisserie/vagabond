@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1414
+- Xuất huỷ hàng hỏng, hết hạn
+- Huỷ bán thành phẩm, chụp giấy báo huỷ gửi Zalo
+- Xem food cost, prime cost và tỉ lệ hao hụt
+Mới: Bếp chụp giấy báo huỷ gửi nhóm Zalo, máy soạn sẵn phiếu ở Xuất huỷ, thẻ Từ giấy. Huỷ được cả bán thành phẩm chưa có trong kho, máy tự tách ra nguyên liệu. | Huỷ bán thành phẩm, chụp giấy báo huỷ gửi Zalo
+Mới: Tỉ lệ giá vốn và hao hụt có khối Chi phí huỷ: tiền huỷ trong tháng theo nơi, theo món, theo lý do. | Xem food cost, prime cost và tỉ lệ hao hụt
+Việc Bếp / Kho: Hàng phải bỏ thì ghi món, số gram, lý do lên giấy, chụp gửi nhóm Zalo của bếp. Bếp trưởng mở Xuất huỷ, thẻ Từ giấy, xem lại rồi bấm Lưu phiếu, trừ kho ngay. | Huỷ bán thành phẩm, chụp giấy báo huỷ gửi Zalo
+
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
