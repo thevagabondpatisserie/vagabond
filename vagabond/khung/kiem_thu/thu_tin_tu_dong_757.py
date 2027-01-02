@@ -15,6 +15,7 @@ Dữ liệu giả cùng dạng, không đụng site.
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import unittest.mock as um
 
@@ -115,6 +116,16 @@ def _mot_nguon():
 	for x in ("anh", "chị", "anh/chị"):
 		luat = tl.LUAT_SALES_GUI_KHACH % {"kenh": "Facebook", "goi": tl.cach_goi(x)}
 		dung("luật trợ lý không dặn gọi mình (%s)" % x, 'thì gọi "mình"' not in luat and 'Không bao giờ gọi khách là "mình"' in luat)
+	# Anh Việt 02/01/2027: trong chat xưng đúng anh, chị; chưa rõ thì hỏi kèm tên, không gọi "quý khách".
+	g = tl.cach_goi("anh/chị", "Thu Giả 🌸")
+	dung("chưa rõ thì hỏi anh hay chị kèm tên", "anh hay chị Thu Giả ạ?" in g and 'Không gọi "quý khách"' in g)
+	la("đã rõ thì không hỏi", tl.cach_goi("chị", "Thu Giả"), 'gọi khách là "chị".')
+	la("tên khách tự đặt: bỏ tên tạm, tên quá dài, dấu câu và xuống dòng", [tl.ten_de_hoi(x) for x in ("Khách Facebook", "a" * 41, 'Thu"\nGiả.', None)], ["", "", "Thu Giả", ""])
+	dung("không có tên thì câu hỏi vẫn trọn", "anh hay chị ạ?" in tl.cach_goi("anh/chị"))
+	from vagabond import skill_tra_loi as SK
+
+	mau = [x for x in SK.skill().split("\n") if x.startswith('- "')]
+	la("câu mẫu của skill: không Quý khách, không chiếc", [x for x in mau if re.search("quý khách|chiếc", x, re.I)], [])
 
 
 # ================================================================ đường chạm hệ

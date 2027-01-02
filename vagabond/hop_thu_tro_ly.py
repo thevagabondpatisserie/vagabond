@@ -216,9 +216,9 @@ def soan(ht, ep=0):
 	ma_che_do = dict((v, k) for k, v in t.TEN_CHE_DO.items()).get(c.get("che_do") or "", t.CHE_DO_MAC_DINH)
 	kenh_td = h.kenh in hop_thu.doc_ds(c.get("tu_dong_kenh"), ())
 	trong = t.trong_gio(bay_gio.strftime("%H:%M"), c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0], c.get("gio_den") or t.GIO_LAM_MAC_DINH[1])
-	# v1093 (anh Việt 27/12/2026): không tự hỏi khách "anh hay chị" nữa; chưa rõ thì gọi quý khách.
+	# Anh Việt 02/01/2027 (thay luật 27/12/2026): chưa rõ thì hỏi anh hay chị kèm tên, trong chat không gọi quý khách.
 	xung = tin_tu_dong.xung_cua(ht)
-	he_thong = luat(c, t.TEN_KENH.get(h.kenh, h.kenh), cach_goi(xung))
+	he_thong = luat(c, t.TEN_KENH.get(h.kenh, h.kenh), cach_goi(xung, h.get("ten_kenh_khach") or h.get("ten_hien")))
 	ds_mon = _mon_tro_ly()
 	from vagabond import mo_hinh_ai
 	from vagabond import tro_ly_tu_lieu as TL
@@ -355,12 +355,28 @@ def _tu_gui(ht, chu, khoa, du_thao=None, tin_khach=None):
 	return kq.get("ok")
 
 
-def cach_goi(xung):
+def ten_de_hoi(ten):
+	"""THUẦN: tên trên kênh đem vào câu hỏi "anh hay chị <tên>". Khách tự đặt tên này nên chỉ giữ chữ cái, tối đa 40 ký tự;
+	tên máy đặt tạm, tên công ty, tên nhóm thì bỏ."""
+	from vagabond import ten_goi
+
+	ten = ten_goi.sach_ten_kenh(ten)
+	if not ten or ten_goi.la_ten_tam(ten) or ten_goi.la_ten_cong_ty(ten) or ten_goi.la_ten_nhom(ten):
+		return ""
+	ten = " ".join("".join(x if x.isalpha() else " " for x in ten).split())
+	return ten if len(ten) <= 40 else ""
+
+
+def cach_goi(xung, ten=""):
 	"""Câu dặn trợ lý cách gọi khách (v757, anh Việt 09/12: xưng anh/chị, không gọi "mình")."""
 	if xung in ("anh", "chị"):
 		return 'gọi khách là "%s".' % xung
-	# v930 (anh Việt 21/12/2026): không bao giờ gọi khách là "anh/chị".
-	return 'gọi khách theo cách khách tự xưng (anh hoặc chị); không rõ thì gọi "quý khách", không bao giờ viết "anh/chị".'
+	# v930 (anh Việt 21/12/2026): không bao giờ gọi khách là "anh/chị". 02/01/2027 20:28 anh Việt: trong chat phải xưng đúng
+	# anh, chị, không gọi "quý khách"; chưa rõ thì hỏi kèm tên khách.
+	ten = ten_de_hoi(ten)
+	return ('gọi khách theo cách khách tự xưng (anh hoặc chị). Chưa rõ mà khách chỉ mới chào thì hỏi đúng câu "Dạ em đang nói chuyện với '
+		'anh hay chị%s ạ?". Khách đã hỏi việc cụ thể, hoặc đã được hỏi câu đó rồi, thì trả lời thẳng việc khách hỏi bằng câu không kèm cách gọi. '
+		'Không gọi "quý khách", không bao giờ viết "anh/chị".') % (" " + ten if ten else "")
 
 
 def _gui_cau_hen(ht, c, bay_gio):

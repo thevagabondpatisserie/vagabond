@@ -4,6 +4,7 @@
 from unittest.mock import patch
 
 import frappe
+from frappe.utils import add_to_date, now_datetime
 
 from vagabond import hop_thu_khach as H
 from vagabond.khung.kiem_that.nen import ca, la
@@ -19,7 +20,7 @@ def _():
 	a, b = _ht("facebook", so, 20, khach=k), _ht("instagram", "", 25, khach=k, cho=0)
 	ten = "Khách Kiểm Máy " + frappe.generate_hash(length=8)
 	for x in (a, b):
-		frappe.db.set_value(H.DT_HT, x, "ten_hien", ten, update_modified=False)
+		frappe.db.set_value(H.DT_HT, x, {"ten_hien": ten, "han_nhan": add_to_date(now_datetime(), hours=20), "so_chua_doc": int(x == a)}, update_modified=False)
 
 	def dau():
 		return frappe.db.get_value(H.DT_HT, a, "may_dap")
