@@ -81,6 +81,13 @@ def _but_toan():
 	la("Meta", [d["ky"] for d in K.dong_meta([("2027-01", BN.TT_CHUA), ("2026-12", BN.TT_NHAP), ("2026-11", BN.TT_GHI)])], ["2026-12"])
 
 
+@ca("v1389: mọi đơn cần soát tiền gom một dòng, mở đơn giao sớm nhất; không có đơn thì không có dòng")
+def _soat_tien():
+	ds = [{"name": "900001", "giao_luc": "2027-01-03 09:00:00", "phai_tra": 550000, "da_tra": 150000}, {"name": "900002", "giao_luc": None, "phai_tra": 300000, "da_tra": 100000}]
+	la("gom", [(d["so"], d["tien"], d["ngay"], d["don"], d["tieu"]) for d in K.gom_soat_tien(ds)], [(2, 600000, "2027-01-03", "900001", "2 đơn chưa rõ khách trả thêm hay là tiền cọc")])
+	la("hết", K.gom_soat_tien([]), [])
+
+
 @ca("v1361 CỔNG CHẶN: chỉ người ghi sổ thấy; giám đốc, quản lý bếp mang vai kế toán, Sales, kho không thấy")
 def _vai():
 	for loai in K.LOAI:
@@ -186,6 +193,7 @@ def _man():
 	la("sao kê", kq["sao_ke"], ["vagabond.sao_ke_cho.danh_sach", {"chieu": "ra", "nhom": "khac", "so_ngay": 0, "tu_khoa": ""}])
 	la("máy soạn", kq["may_soan"], ["vagabond.sao_ke_cho.danh_sach", {"chieu": "", "nhom": "", "so_ngay": 0, "tu_khoa": ""}])
 	la("hoá đơn", kq["hoa_don"], ["vagabond.doi_chieu_mua.danh_sach", {"so_ngay": 60, "nhom": "lech", "tu_khoa": ""}])
+	la("soát tiền mở đúng đơn, xoá lọc ngày cũ", kq["soat_tien"], ["SDD", "900001", ""])
 	la("đơn treo", kq["don_treo"], ["vagabond.ban_hang.don_treo", {"so_ngay": 14, "ca_hom_nay": 0}])
 	la("Meta", kq["meta"], ["vagabond.chi_phi_meta.chi_tiet_thang", {"ky": "2026-12"}])
 	la("242 chờ khai", [kq["khai_242"][0], kq["khai_242"][1].get("trang_thai"), kq["khai_242"][1].get("khoang")],

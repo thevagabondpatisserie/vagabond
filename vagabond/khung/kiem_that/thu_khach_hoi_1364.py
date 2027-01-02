@@ -75,7 +75,7 @@ def _():
 	ma = {}
 	# Chèn bằng mã thường rồi ghi thẳng ô cần thử: ca hỏi câu đọc, không hỏi luật đặt mã của từng nhóm.
 	for k, o in (("thuong", {}), ("nghi", {"disabled": 1}), ("khong_ban", {"is_sales_item": 0}), ("khong_gia", {"standard_rate": 0}), ("tat_web", {tat_ban_web.TRUONG: add_to_date(nowdate(), days=1)}),
-			("mua", {"dau": "BASS"}), ("si", {"dau": "BAWS"}), ("bao_bi", {"dau": "BAPK"}), ("dich_vu", {"dau": "DV"})):
+			("mua", {"dau": "BASS"}), ("si", {"dau": "BAWS"}), ("sot", {"dau": "BATP"}), ("bao_bi", {"dau": "BAPK"}), ("dich_vu", {"dau": "DV"})):
 		d = _luu(frappe.get_doc({"doctype": "Item", "item_code": "BAWC-KIEM1364-%s-%d" % (duoi, len(ma)), "item_name": "Bánh Kiểm %s" % nen.chu_thu(),
 			"item_group": nen._mot("Item Group", {"is_group": 0}), "stock_uom": nen._mot("UOM", {}), "is_stock_item": 0, "is_sales_item": 1, "standard_rate": 100000}))
 		ma[k] = o.pop("dau", "BAWC") + d.name[4:]
