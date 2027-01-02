@@ -1,4 +1,4 @@
-# Bộ câu mẫu nói chuyện với khách (nháp 2, 02/01/2027, đã qua Codex, chờ Giám đốc sửa)
+# Bộ câu mẫu nói chuyện với khách (Giám đốc duyệt 02/01/2027 23:07)
 
 Dùng cho kịch bản nút bấm và làm câu mẫu cho trợ lý. Tên khách, ngày, bánh là ví dụ. Câu có dấu (*) là lời Giám đốc.
 
