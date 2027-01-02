@@ -259,6 +259,24 @@ def _doc():
 	la("bếp từ tên nhóm", [T.bep_cua(x) for x in ("Bếp Pastry & Kế toán", "Baker & Pastry", "Lab & Kế toán", "Vận hành ERP")], ["Pastry", "", "Lab", ""])
 
 
+@ca("v1411 giấy chờ ghi: tờ trước chỉ ghi nhận tiền, không trừ kho, vẫn được so khi bếp chụp lại")
+def _trung_ghi_nhan():
+	from types import SimpleNamespace as N
+
+	from vagabond import giay_huy as G, xuat_kho as X
+
+	dong = json.dumps([{"ten": "Cốt", "giay": "Cốt 20", "viet": "20", "nhac": []}])
+	moi = N(ten="B", luc=dt.datetime(2027, 1, 2), ngay=None, bep="", kho="", ly_do="", nguoi_ghi="", phieu="", dong=dong)
+	cu = {T.KHONG_TRU: [N(ten="A", luc=dt.datetime(2027, 1, 1), dong=dong)], T.CHO_GHI: [moi]}
+
+	def lay(dt_, filters=None, **k):
+		tt = filters["trang_thai"]
+		return sorted([x for t in (tt[1] if isinstance(tt, list) else []) for x in cu.get(t, [])], key=lambda x: x.luc)
+	with patch.object(X, "_duoc_xuat", lambda: None), patch.object(G, "_cho_ghi", lambda: [moi]), patch.object(G, "_cua_kho", lambda ds: ds), \
+			patch.object(G, "now_datetime", lambda: LUC), patch.object(G, "add_to_date", lambda *a, **k: LUC), patch.object(fr, "get_all", lay):
+		la("nhắc trùng", [(x["ten"], x["lap"]) for x in G.cho()["ds"]], [("B", 1)])
+
+
 @ca("v1411 nhóm Zalo bếp: tờ báo huỷ được cất riêng, không lẫn vào số bánh")
 def _anh():
 	v = {"to": [{"loai": "huy", "anh": [1, 2], "dong": []}, {"loai": "so_lenh", "anh": 3, "dong": []}]}
@@ -287,8 +305,8 @@ def _may_chu():
 	dem = {"dong": [], "chua": [{"ma": "BOT"}], "lan_dem": [{"luc": "x"}], "bo": 0}
 	dung("phải chọn lúc làm", "trước hay sau lần đếm" in chay(dem))
 	la("chưa ghi gì", vet, [])
-	la("ghi nhận", chay(dem, luc_lam="2027-01-02 07:00:00"), {"ok": 1, "name": "", "ghi_nhan": "GH-1", "trang_thai": "Ghi nhận, không trừ kho"})
-	la("kèm kho, lý do, phần không trừ", vet, [(None, NL, "Khác", [{"ma": "BOT"}])])
+	la("ghi nhận", chay(dem, luc_lam="2027-01-02 07:00:00", anh="/files/gia.jpg", ghi_chu="mẻ sáng"), {"ok": 1, "name": "", "ghi_nhan": "GH-1", "trang_thai": "Ghi nhận, không trừ kho"})
+	la("kèm kho, lý do, phần không trừ, ảnh, ghi chú", vet, [(None, NL, "Khác", [{"ma": "BOT"}], "/files/gia.jpg", "mẻ sáng")])
 
 
 @ca("v1411 hành vi màn Xuất huỷ, Từ giấy và khối Chi phí huỷ (node)")

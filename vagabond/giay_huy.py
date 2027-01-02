@@ -240,8 +240,8 @@ def cho():
 
 	xuat_kho._duoc_xuat()
 	tat = _cho_ghi()
-	# So với cả giấy vừa ghi: bếp chụp lại tờ hôm qua thì nhắc, kẻo huỷ hai lần.
-	gan = frappe.get_all(DT, filters={"trang_thai": ["in", [T.CHO_GHI, T.DA_GHI]], "luc": [">=", add_to_date(now_datetime(), days=-GIU_CHO)]},
+	# So với cả giấy vừa ghi và giấy chỉ ghi nhận tiền: bếp chụp lại tờ hôm qua thì nhắc, kẻo huỷ hai lần.
+	gan = frappe.get_all(DT, filters={"trang_thai": ["in", [T.CHO_GHI, T.DA_GHI, T.KHONG_TRU]], "luc": [">=", add_to_date(now_datetime(), days=-GIU_CHO)]},
 		fields=["name as ten", "luc", "dong"], order_by="luc asc, creation asc", limit_page_length=0)
 	lap = T.giong([{"ten": x.ten, "luc": x.luc, "dong": _json(x.dong)} for x in gan])
 	ra = []
@@ -324,12 +324,14 @@ def gan_phieu(ten, x, doc):
 	frappe.db.set_value(DT, ten, {"trang_thai": T.DA_GHI, "phieu": doc.name, "nguoi_xu": frappe.session.user})
 
 
-def ghi_khong_tru(ten, kho, ly_do, chua):
+def ghi_khong_tru(ten, kho, ly_do, chua, anh=None, ghi_chu=None):
 	"""Mẻ huỷ không còn gì để trừ kho (đã nằm trong kiểm kê, hoặc kho không có): không có phiếu kho nào để ghi, nhưng tiền
-	tạm tính vẫn phải vào tổng kết tháng (anh Việt 02/01/2027: "ghi nhận hết mấy cái hàng hủy"). Không ghi sổ, không đổi tồn."""
+	tạm tính vẫn phải vào tổng kết tháng (anh Việt 02/01/2027: "ghi nhận hết mấy cái hàng hủy"). Không ghi sổ, không đổi tồn.
+
+	Ảnh chứng minh và ghi chú người lập gửi kèm vẫn giữ như trên phiếu kho."""
 	lan = frappe.flags.get("vgb_lan_gui") or {}
 	# Ngày vào tổng kết là ngày ghi, như ngày của phiếu kho; tờ giấy không có ngày cũng không lọt khỏi tháng.
-	o = {"trang_thai": T.KHONG_TRU, "ngay": getdate(), "ma_gui": lan.get("ma"), "dau_gui": lan.get("dau"), "kho": kho, "ly_do": ly_do, "chua_tru": _ghi(chua), "nguoi_xu": frappe.session.user}
+	o = {"trang_thai": T.KHONG_TRU, "ngay": getdate(), "ma_gui": lan.get("ma"), "dau_gui": lan.get("dau"), "kho": kho, "ly_do": ly_do, "chua_tru": _ghi(chua), "anh_chung_minh": anh or None, "ghi_chu": ghi_chu or None, "nguoi_xu": frappe.session.user}
 	if ten:
 		frappe.db.set_value(DT, ten, o)
 		return ten

@@ -21,6 +21,8 @@
   "anh",
   "dong",
   "chua_tru",
+  "anh_chung_minh",
+  "ghi_chu",
   "ma_gui",
   "dau_gui"
  ],
@@ -130,6 +132,18 @@
    "ignore_xss_filter": 1
   },
   {
+   "fieldname": "anh_chung_minh",
+   "fieldtype": "Attach Image",
+   "label": "Ảnh chứng minh",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú",
+   "read_only": 1
+  },
+  {
    "fieldname": "ma_gui",
    "fieldtype": "Data",
    "label": "Mã lần gửi",
@@ -150,7 +164,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2027-01-02 17:10:00.000000",
+ "modified": "2027-01-02 20:05:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Giay Huy",

@@ -431,7 +431,7 @@ def _ghi_xuat_huy(kho, ly_do, ghi_chu, sach, anh, luc_lam, giay):
 		frappe.throw("Kho vừa kiểm kê. Chọn %s trước hay sau lần đếm rồi lưu lại." % ("hàng này bỏ" if kq["bo"] else "mẻ này làm"))
 	sach, chua = kq["dong"], kq["chua"]
 	if not sach:
-		ten = giay_huy.ghi_khong_tru(giay, kho, ly_do, chua)
+		ten = giay_huy.ghi_khong_tru(giay, kho, ly_do, chua, anh, ghi_chu)
 		frappe.db.commit()
 		return giay_huy.ket_qua_ghi_nhan(ten)
 	doc = _phieu_moi("huy", ct)

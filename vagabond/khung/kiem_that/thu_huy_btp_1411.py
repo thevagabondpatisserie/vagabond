@@ -209,7 +209,8 @@ def _kiem_ke_con_ton():
 			la("xem, bỏ trước: không dòng nào trừ", (xt["so_dong"], [(x["ma"], x["sl"], x["ly_do"]) for x in xt["chua"]]), (0, [(ma, 500.0, H.DEM)]))
 			n = dem()
 			dung("chưa chọn thì dừng", "trước hay sau lần đếm" in str(_la("Administrator", lambda: o.huy(500, ma=ma))))
-			r = o.huy(500, ma=ma, luc_lam=trc)
+			r = o.huy(500, ma=ma, luc_lam=trc, ghi_chu="mẻ sáng")
+			la("ảnh chứng minh và ghi chú vẫn giữ", frappe.db.get_value(G.DT, r["ghi_nhan"], ["anh_chung_minh", "ghi_chu"]), ("/files/gia.jpg", "mẻ sáng"))
 			la("bỏ trước: giữ 1.000, không phiếu, không sổ kho, không bút toán", (r["name"], _ton(ma, o.kho), dem()), ("", 1000.0, n))
 			la("tiền tạm tính vẫn ghi", [(x["ma"], x["sl"], x["tien"]) for x in H.chua_tru(nowdate(), nowdate(), [r["ghi_nhan"]])], [(ma, 500.0, 2500000.0)])
 			xem = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]))
@@ -280,6 +281,17 @@ def _giay():
 		la("huỷ phiếu: tồn về, giấy mở lại, nêu phiếu cũ", (o.ton()[0], [x["phieu_cu"] for x in G.cho()["ds"] if x["ten"] == g]), (10000.0, [p]))
 		hai = o.gui(dict(to, dong=[to["dong"][0], dict(to["dong"][0], ly_do="hết hạn")]))
 		la("hai lý do thành hai giấy, mỗi giấy có ảnh riêng", sorted((frappe.db.get_value(G.DT, x, "ly_do"), len(G._json(frappe.db.get_value(G.DT, x, "anh")))) for x in hai), sorted([(LY, 1), (T.HET_HAN, 1)]))
+
+
+@ca("v1411 thật: giấy chỉ ghi nhận tiền, không trừ kho, mà bếp chụp lại thì vẫn nhắc có thể gửi trùng")
+def _giay_ghi_nhan_trung():
+	with _canh(bot=0, sua=0, bo=0) as o:
+		to = {"ngay": "", "dong": [{"ten": frappe.db.get_value("Item", o.cot, "item_name"), "so": "1.000", "dvt": "g", "ly_do": "dính mạt sắt", "chac": True}]}
+		g = o.gui(to)[0]
+		r = o.huy(1000, giay=g, anh="")
+		la("giấy thành ghi nhận", (r["ghi_nhan"], frappe.db.get_value(G.DT, g, "trang_thai")), (g, T.KHONG_TRU))
+		lap = o.gui(to)[0]
+		la("chụp lại thì nhắc", [x["lap"] for x in G.cho()["ds"] if x["ten"] == lap], [1])
 
 
 @ca("v1411 thật: máy đọc hỏng ba lần thì hiện giấy chưa đọc được; dọn giấy cũ không đụng giấy còn chờ và mẻ chỉ ghi nhận; người không có quyền kho bị chặn")
