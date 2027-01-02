@@ -158,7 +158,7 @@ def _danh_sach():
 			la("dòng có số thì phải đếm", K.con_phai_dem("SALES", NAY)[0], ["MUA1", "S1", "HOP"])
 			with um.patch.object(mua_vu_dem, "hop_nay", lambda n: {"HOP"}), um.patch.object(K, "_dong_mua", lambda n: {}), um.patch.object(K, "_ten_noi", lambda d: "Sales"), \
 					um.patch.object(K, "_ten_nguoi", lambda ds: {}), um.patch.object(K, "_dong", lambda s, d, n: {"ma": d.ma_hang, "ten": d.ma_hang, "size": "", "ket": None}):
-				la("v1418 hộp quà thêm tay vào bảng ngày: không giữ Ra ca, không lên tấm đếm, không tính ở màn Hôm nay, màn cũ gửi số thì bỏ",
+				la("v1419 hộp quà thêm tay vào bảng ngày: không giữ Ra ca, không lên tấm đếm, không tính ở màn Hôm nay, màn cũ gửi số thì bỏ",
 					("HOP" in K.con_phai_dem("SALES", NAY)[0], "HOP" in [x["ma"] for x in K._bang("SALES", kho["KB-" + NAY])["dong"]], K._noi(True, "Sales", kho["KB-" + NAY])["can"],
 						K._luu_mua(NAY, [{"ma": "HOP", "so": {"dem_sx": 0}}, {"ma": "S1", "so": {"dem_sx": 2}}])[0]), (False, False, 3, [{"ma": "S1", "so": {"dem_sx": 2}}]))
 

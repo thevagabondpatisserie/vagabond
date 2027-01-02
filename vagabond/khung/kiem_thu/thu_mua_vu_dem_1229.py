@@ -207,7 +207,7 @@ def _():
 	_dem_gia(chay)
 
 
-@ca("v1418 hộp quà không nằm trong tấm đếm: ghi 0 hàng loạt cũng KHÔNG đóng web, không giữ Ra ca; bánh lẻ giữ luật cũ")
+@ca("v1419 hộp quà không nằm trong tấm đếm: ghi 0 hàng loạt cũng KHÔNG đóng web, không giữ Ra ca; bánh lẻ giữ luật cũ")
 def _():
 	import unittest.mock as um
 
@@ -227,7 +227,7 @@ def _():
 	_dem_gia(chay)
 
 
-@ca("v1418 hai mùa trùng ngày cùng có một hộp, chỉ một mùa khai là hộp: KHÔNG mùa nào đếm, giữ Ra ca hay ghi 0 cho hộp đó; bánh lẻ vẫn ghi (QA #1515)")
+@ca("v1419 hai mùa trùng ngày cùng có một hộp, chỉ một mùa khai là hộp: KHÔNG mùa nào đếm, giữ Ra ca hay ghi 0 cho hộp đó; bánh lẻ vẫn ghi (QA #1515)")
 def _():
 	import unittest.mock as um
 

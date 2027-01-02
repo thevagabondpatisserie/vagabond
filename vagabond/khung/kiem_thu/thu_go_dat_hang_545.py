@@ -278,7 +278,7 @@ def _sepay_kiem_theo_luong():
 	for ham, ghi in (("def tu_dong(", "True"), ("def ung_vien(", "False"), ("def khop_tay(", "True")):
 		i = s.index(ham)
 		than = s[i:s.index("\n@frappe.whitelist()", i) if "\n@frappe.whitelist()" in s[i:] else len(s)]
-		dung("%s gọi kiem_quyen_luong(ghi=%s)" % (ham, ghi), "kiem_quyen_luong(loai, ghi=%s)" % ghi in than)
+		dung("%s gọi kiem_quyen_luong(ghi=%s)" % (ham, ghi), "kiem_quyen_luong(loai, ghi=%s, ma_phieu=ma_phieu)" % ghi in than)
 		dung("%s không gọi cổng chung trần" % ham, "_kiem_quyen()" not in than)
 		k = than.index("kiem_quyen_luong(")
 		for doc in ("frappe.get_doc(", "frappe.get_all("):

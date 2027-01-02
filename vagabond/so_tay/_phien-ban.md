@@ -24,11 +24,21 @@ Mới: Đếm bánh có nút Hết cho từng món, bánh mùa nằm nhóm riên
 Sửa: Nút ghi 0 hàng loạt chỉ hiện khi đã đếm ít nhất một món, kê tên từng món và không gồm bánh mùa. | Đếm bánh cuối ngày ở quầy và tủ Sales
 Việc Sales / Quầy: Đếm tủ thì gõ số từng món, hết món nào bấm Hết món đó. Thêm mã, Đồng bộ, Chốt ngày nằm trong Việc khác. | Bảng Kiểm bánh gọn: mỗi bánh một dòng
 Việc Bếp / Kho: Chọn BTP sẵn rồi bấm vào số trên dòng bánh để sửa. | Bảng Kiểm bánh gọn: mỗi bánh một dòng
-
-## v1418
-- Đếm bánh mùa cuối ngày
 Sửa: Hộp bánh Tết không còn nằm trong tấm Đếm bánh mỗi tối, nên đếm tủ không thấy hộp cũng không làm web ngưng bán hộp. | Đếm bánh mùa cuối ngày
 Việc Sales / Quầy: Không đếm hộp Tết nữa. Hộp hỏng, mất thì báo quản lý Sales sửa ô Tồn đầu ở Kiểm bánh theo mùa. | Đếm bánh mùa cuối ngày
+
+## v1418
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+- Thưởng nhân viên cộng vào kỳ lương
+- Khoá kỳ tự động và gửi tệp tính lương
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+Sửa: Phiếu thưởng chuyển hẳn sang Nhân sự, Biến động nhân sự. Chỉ kế toán trưởng và giám đốc thấy, không còn hiện ở Thanh toán nội bộ. | Phiếu thưởng: lập từ màn Biến động nhân sự
+Sửa: Số tiền hoa hồng, tệp tính lương chỉ mở cho kế toán trưởng, giám đốc và chính người nhận. Quản lý vẫn chấm điểm, vẫn đổi người giới thiệu nhưng không thấy tiền. | Xem KPI và hoa hồng của tôi
+Việc Kế toán / Thu mua: Phiếu chi có khoản lương, thưởng nay do giám đốc duyệt bước đầu, kế toán trưởng duyệt bước chi. Người lập vẫn theo dõi được phiếu của mình. | Thưởng nhân viên cộng vào kỳ lương
+
+## v1414
+- Không đổi thao tác: sửa kiểu ô "Còn thiếu lúc máy xuất hoá đơn" để cập nhật site không hỏng (bảng Hoá đơn bán hàng đã chạm trần độ rộng).
 
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm

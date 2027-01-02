@@ -185,7 +185,7 @@ def mua_nay(ngay):
 
 
 def cac_hop(doc):
-	"""Hộp quà của mùa. v1418: KHÔNG đếm trong tủ mỗi tối. Hộp còn ở nhà in hay trong kho nên tủ luôn thiếu; tối 02/01/2027 Sales ghi 0
+	"""Hộp quà của mùa. v1419: KHÔNG đếm trong tủ mỗi tối. Hộp còn ở nhà in hay trong kho nên tủ luôn thiếu; tối 02/01/2027 Sales ghi 0
 	là web đóng hộp Tết dù còn gần 400. Số còn bán = số nhà in giao trừ số khách đặt; hỏng, mất thì quản lý Sales sửa ô Tồn đầu."""
 	from vagabond import mua_vu as M
 
