@@ -3121,7 +3121,7 @@ Từ khoá: gọi món tại bàn, QR bàn, order tại bàn, chuông gọi nhâ
 |---|---|---|
 | Thu ngân, phục vụ | Bán tại quầy (/ban-tai-quay) | [[Nhận đơn và in phiếu pha chế]], [[Đã tới bàn]] |
 
-Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tính tiền, điện thoại thu ngân, quản lý trong ca báo ngay. Quá 3 phút chưa ai nhận thì báo lại cho cả ca. Nhóm Zalo không nhận tin này. Đang ở màn khác vẫn thấy dải báo nổi và nghe chuông.
+Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tính tiền, điện thoại thu ngân, quản lý trong ca báo ngay. Quá 3 phút chưa ai nhận thì báo lại cả ca. Nhóm Zalo không nhận. Đang ở màn khác vẫn thấy dải báo nổi và nghe chuông.
 
 **Các bước**
 1. Thẻ đơn tại bàn hiện trên màn Tính tiền, hoặc bấm dải báo nổi ở màn khác: xem bàn, món, tuỳ chọn.
