@@ -1808,4 +1808,6 @@ scheduler_events.setdefault("cron", {}).setdefault("20 7 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.doi_chieu_tin.quet")
 scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vagabond.doi_chieu_tin.quet_ngay")
 scheduler_events.setdefault("cron", {}).setdefault("25 6 * * *", []).append("vagabond.doi_chieu_tin.quet_tuan")
+# v1397 (anh Việt chọn 02/01/2027 "Chỉ khoản anh đã duyệt chi"): sau lượt nối sao kê 07:40, trước tin sáng của Kế toán.
+scheduler_events.setdefault("cron", {}).setdefault("50 7 * * *", []).append("vagabond.may_ghi_khoan_duyet.chay")
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.khach_bo_quen.quet")

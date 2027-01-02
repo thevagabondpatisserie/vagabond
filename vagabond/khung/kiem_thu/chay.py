@@ -1069,6 +1069,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1230 máy soạn thêm cho Sao kê chưa có chứng từ (anh Việt 30/12/2026).
 	thu_may_soan_sao_ke_1230,
 	thu_may_nhan_tien_ra_1339,
+	# v1397 máy tự ghi sổ mỗi sáng khoản giám đốc đã duyệt chi (anh Việt chọn 02/01/2027).
+	thu_may_ghi_khoan_duyet_1397,
 	# v1361 bước chờ Kế toán hiện ở Việc cần làm (anh Việt 01/01/2027).
 	thu_viec_ke_toan_1348,
 	thu_viec_da_duyet_1373,

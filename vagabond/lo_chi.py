@@ -2552,18 +2552,34 @@ def ghi_nhan_khop(ma, doi_tk=None, ho_so=None):
 	chia trên CẢ lô, chỉ vòng ghi thu hẹp; lượt này không dựng lại màn lô (chậm 1
 	tới 5 giây), màn tự đọc lại một lần ở cuối. Không gửi ho_so thì ghi cả lô như
 	trước (app cũ còn mở)."""
+	_chan(_hs().VAI_FIN, "ghi nhận đã thanh toán")
+	dong_y = json.loads(doi_tk) if isinstance(doi_tk, str) and doi_tk.strip() else (doi_tk or {})
+	chon = json.loads(ho_so) if isinstance(ho_so, str) else ho_so
+	kq, lo = _ghi_khop(ma, dong_y, chon)
+	return {"ket_qua": kq} if chon is not None else {"ket_qua": kq, "lo": _cho_man(lo)}
+
+
+def may_ghi_khop(ma, chon, dong_duoc):
+	"""v1397: lượt 07:50 (may_ghi_khoan_duyet) ghi phần của các hồ sơ `chon` trên dòng sao kê GỘP cả lô.
+
+	Cùng thân và cùng điều kiện với nút Ghi nhận các dòng đã khớp. Khác ở chỗ chặt hơn: dong_duoc(mã dòng sao kê)
+	phải đúng, dòng đi từ tài khoản khác tài khoản khai thì bỏ qua (cần người xem và đồng ý), phiếu trả trước không
+	nối được sao kê thì lùi cả bút toán. Dòng chưa tới lúc thì im, không ghi vết. Trả danh sách dòng đã thử."""
+	return _ghi_khop(ma, {}, list(chon), may=dong_duoc)[0]
+
+
+def _ghi_khop(ma, dong_y, chon, may=None):
+	"""Thân chung của nút Ghi nhận các dòng đã khớp và lượt máy mỗi sáng. Nơi gọi đã kiểm quyền. Trả (kq, lô)."""
 	from vagabond import tu_ghi_nhan_app as tg
 
 	hs = _hs()
-	_chan(hs.VAI_FIN, "ghi nhận đã thanh toán")
+	ai = "Financier Kiểm Kế tự" if may else "Kế toán"
 	lo = frappe.get_doc(DT, ma)
 	ds = [(d.ho_so, flt(d.so_tien)) for d in lo.dong]
 	phieu = {d.ho_so for d in lo.dong if d.get("loai_ct") == DT_PE}
 	hoan = {d.ho_so for d in lo.dong if d.get("loai_ct") == DT_HT}
 	_sp, gop = _sepay_lo(lo, [{"ho_so": t, "so_tien": s} for t, s in ds])
 	kq_mb = _kq_mb(lo)
-	dong_y = json.loads(doi_tk) if isinstance(doi_tk, str) and doi_tk.strip() else (doi_tk or {})
-	chon = json.loads(ho_so) if isinstance(ho_so, str) else ho_so
 	kq = []
 	if chon is not None:
 		if not isinstance(chon, list) or not chon:
@@ -2572,9 +2588,12 @@ def ghi_nhan_khop(ma, doi_tk=None, ho_so=None):
 	for ten, so_tien in ds:
 		if chon is not None and ten not in chon:
 			continue
+		if may and (ten in hoan or ten not in gop["ho_so"] or not may(gop["bt_cua"].get(ten))):
+			continue
 		tt = _tt_ho_so(ten, DT_PE if ten in phieu else DT_HT if ten in hoan else DT_HS)
 		if tt == HS_DA_TRA:
-			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận từ trước."})
+			if not may:
+				kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận từ trước."})
 			continue
 		if tt != HS_DA_DUYET:
 			kq.append({"ho_so": ten, "ok": 0, "cau": "Hồ sơ chưa được giám đốc duyệt (đang %s)." % hs.NHAN.get(tt, tt)})
@@ -2586,7 +2605,7 @@ def ghi_nhan_khop(ma, doi_tk=None, ho_so=None):
 		frappe.db.savepoint(diem)
 		try:
 			if ten in phieu:
-				vi_sao = _tt().ghi_nhan(ten, so_tien)
+				vi_sao = _tt().ghi_nhan(ten, so_tien, may_lo=bool(may))
 				if vi_sao:
 					frappe.db.rollback(save_point=diem)
 					kq.append({"ho_so": ten, "ok": 0, "cau": vi_sao})
@@ -2623,19 +2642,25 @@ def ghi_nhan_khop(ma, doi_tk=None, ho_so=None):
 				gd = gop["bt_cua"][ten]
 				ngay = ngay_chi_ho_so(kq_mb, ten, gop.get("so_dong"))
 				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=json.dumps([{"name": gd, "phan_bo": phai}]), gui_thu=1)
-				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: %s đ trên dòng sao kê gộp cả lô %s, ngày chi %s." % (
-					ma, tien_vn(phai), gd, ngay or "theo sao kê"))
+				if not r.get("da_lam_roi"):
+					hs._ghi_vet(ten, "%s ghi nhận đã thanh toán từ lô %s: %s đ trên dòng sao kê gộp cả lô %s, ngày chi %s." % (
+						ai, ma, tien_vn(phai), gd, ngay or "theo sao kê"))
 			else:
 				gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
 				ngay = ngay_chi_ho_so(kq_mb, ten, gop.get("so_dong"))
 				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=gd, gui_thu=1)
-				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: dòng sao kê %s đúng số tiền, ngày chi %s." % (ma, gd, ngay or "theo sao kê"))
+				if not r.get("da_lam_roi"):
+					hs._ghi_vet(ten, "%s ghi nhận đã thanh toán từ lô %s: dòng sao kê %s đúng số tiền, ngày chi %s." % (ai, ma, gd, ngay or "theo sao kê"))
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận, bút toán %s." % (r.get("but_toan") or "")})
 		except Exception as e:
 			frappe.db.rollback(save_point=diem)
 			if not isinstance(e, frappe.ValidationError):
 				frappe.log_error(frappe.get_traceback(), "lo_chi: ghi nhan %s" % ten)
 			kq.append({"ho_so": ten, "ok": 0, "cau": (str(e) or "Lỗi không rõ")[:200]})
+			if may:
+				frappe.clear_messages()
+				tg._vet_loi(_tt().vet if ten in phieu else hs._ghi_vet, ten, "Chưa tự ghi nhận đã thanh toán ở lượt buổi sáng: %s" % kq[-1]["cau"],
+					True, ten in phieu)
 		finally:
 			frappe.flags.pop("vgb_tu_ghi_nhan_gd", None)
 	lo = _mo(ma)
@@ -2643,13 +2668,16 @@ def ghi_nhan_khop(ma, doi_tk=None, ho_so=None):
 	if ds and not con and lo.trang_thai in TT_SONG:
 		lo.trang_thai = TT_XONG
 		_luu(lo)
-	if chon is not None and len(chon) == 1:
+	if may:
+		if any(x["ok"] for x in kq):
+			_vet(lo, "Financier Kiểm Kế tự ghi nhận %d dòng đã khớp sao kê." % sum(1 for x in kq if x["ok"]))
+	elif chon is not None and len(chon) == 1:
 		_vet(lo, "Ghi nhận %s: %s" % (chon[0], kq[0]["cau"]))
 	else:
 		_vet(lo, "Ghi nhận các dòng đã khớp: %d dòng xong, %d dòng còn lại." % (
 			sum(1 for x in kq if x["ok"]), sum(1 for x in kq if not x["ok"])))
 	frappe.db.commit()
-	return {"ket_qua": kq} if chon is not None else {"ket_qua": kq, "lo": _cho_man(lo)}
+	return kq, lo
 
 
 def _ghi_hoan(ma, ten, so_tien, dong_gop):

@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1397
+- Mỗi sáng máy tự ghi sổ khoản giám đốc đã duyệt chi
+- Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+Mới: 07:50 mỗi sáng Financier Kiểm Kế tự ghi sổ hồ sơ thanh toán, phiếu trả trước và dòng lô chi giám đốc đã duyệt khi sao kê đã về đúng mã, đúng số tiền và có uỷ nhiệm chi. | Mỗi sáng máy tự ghi sổ khoản giám đốc đã duyệt chi
+Mới: đầu màn Việc cần làm của kế toán có hình Financier Kiểm Kế. | Mỗi sáng máy tự ghi sổ khoản giám đốc đã duyệt chi
+Việc Kế toán / Thu mua: Đính uỷ nhiệm chi đầy đủ, hồ sơ giám đốc đã duyệt không cần bấm Ghi nhận đã thanh toán nữa. Chỉ xem các khoản máy để lại. | Mỗi sáng máy tự ghi sổ khoản giám đốc đã duyệt chi
+
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
 - Đối chiếu tiền về của đối tác giao đồ ăn
