@@ -147,7 +147,7 @@ def _bang_man():
 	la("chữ trên thẻ", [cot["giao"][i]["phu"] for i in range(3)] + [cot["xong"][0]["phu"]], ["Giao 09:00", "Đã nhắc, giao 09:00", "Đã chuyển quản lý, giao 09:00", "Xong 09:00"])
 
 
-@ca("v1391 trưởng phòng Sales ảo tên Éclair Tôm Tươi: tên trên màn là tên trong mã máy chủ, thông báo mở đầu bằng Éclair, người giao tay thì không")
+@ca("v1392 trưởng phòng Sales ảo tên Éclair Tôm Tươi: tên trên màn là tên trong mã máy chủ, thông báo mở đầu bằng Éclair, người giao tay thì không")
 def _ten():
 	import unittest.mock as um
 	from vagabond import thong_bao
