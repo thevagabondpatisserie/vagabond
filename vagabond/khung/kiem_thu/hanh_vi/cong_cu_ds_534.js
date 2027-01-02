@@ -232,6 +232,11 @@ async function moCongNo(canh) {
     bang('hai tờ', app.tim('[data-cncthd]').length, 2);
     dung('v1390 tiền đã trả chưa trừ: hiện ở đầu, trên dòng, kèm chứng từ khi mở', /700000 đ khách đã trả mà chưa trừ/.test(app.mot('[data-cnctct]').textContent) &&
       /Đã trả 700000 đ, chưa trừ vào hoá đơn/.test(app.mot('[data-cnctmo="0100000001"]').textContent) && /24\/12\/2026 · PKT-9/.test(app.mot('[data-cnctkhoan]').textContent));
+    dung('một khoản thì không có phần gấp', !app.tim('[data-cnctthem]').length);
+    var nhieu = []; for (var i = 1; i <= 60; i++) nhieu.push({ ma: 'PKT-N' + i, ngay: '2026-12-01', tien: 1 });
+    var gap = app.g.cnChuaTru({ chua_tru: 60, khoan_chua_tru: nhieu }), ngoai = gap.replace(/<details[\s\S]*<\/details>/, '');
+    bang('60 khoản: ngoài phần gấp chỉ ba khoản, trong phần gấp đủ 57', [(ngoai.match(/PKT-N/g) || []).length, (gap.match(/PKT-N/g) || []).length], [3, 60]);
+    dung('ghi rõ tổng số khoản và còn bao nhiêu', /60 khoản chưa trừ/.test(ngoai) && /Xem 57 khoản nữa/.test(gap));
     dung('dòng không có thì không hiện', !/chưa trừ/.test(app.mot('[data-cnctmo=""]').textContent));
     dung('đủ thông tin: ' + chu, /Hoá đơn điện tử số 777/.test(chu) && /Chưa có số hoá đơn điện tử/.test(chu) && /Trong phiếu DNTT-1/.test(chu) && /đã thu 400000/.test(chu));
     bang('không có chỗ tick gom phiếu ở bản kế toán', app.tim('[data-cnhd]').length + app.tim('[data-cngom]').length, 0);

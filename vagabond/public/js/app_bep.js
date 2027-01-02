@@ -28399,11 +28399,14 @@ async function cnGomChung() {
 /* v1390: tiền khách đã trả, đã ghi sổ mà chưa trừ vào hoá đơn nào. Chỉ hiện để kế toán đối chiếu. */
 function cnChuaTru(v) {
   if (!v.chua_tru) return '';
+  var ds = v.khoan_chua_tru || [], DAU = 3;
+  function dong(k) {
+    return '<div style="display:flex;gap:10px"><span style="flex:1;min-width:0">' + h(String(k.ngay || '').slice(0, 10).split('-').reverse().join('/')) + ' · ' + h(k.ma) + '</span>' +
+      '<b style="white-space:nowrap">' + money(k.tien) + ' đ</b></div>';
+  }
   return '<div data-cnctkhoan="1" style="padding:10px 0;border-bottom:1px solid #f0f2f6;font-size:13px;color:#b45309;line-height:1.5;overflow-wrap:anywhere">' +
-    (v.khoan_chua_tru || []).map(function (k) {
-      return '<div style="display:flex;gap:10px"><span style="flex:1;min-width:0">' + h(String(k.ngay || '').slice(0, 10).split('-').reverse().join('/')) + ' · ' + h(k.ma) + '</span>' +
-        '<b style="white-space:nowrap">' + money(k.tien) + ' đ</b></div>';
-    }).join('') +
+    (ds.length > DAU ? '<div style="font-weight:600">' + ds.length + ' khoản chưa trừ, mới nhất trước</div>' : '') + ds.slice(0, DAU).map(dong).join('') +
+    (ds.length > DAU ? '<details data-cnctthem="1"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">Xem ' + (ds.length - DAU) + ' khoản nữa</summary>' + ds.slice(DAU).map(dong).join('') + '</details>' : '') +
     '<div style="color:#667085">Khoản này có thể là tiền của các hoá đơn dưới đây, hoặc tiền cọc. Kế toán đối chiếu rồi trừ vào đúng hoá đơn.</div></div>';
 }
 

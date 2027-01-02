@@ -145,7 +145,7 @@ def _chua_tru():
 	ds, tong, _l = gpn.gom_theo_mst(HD)
 	no = [(v["mst"], v["tien"]) for v in ds]
 	la("tổng chỉ của công ty đang hiện", gpn.gan_chua_tru(ds, CT), 850.0)
-	la("từng dòng", [(v["mst"], v["chua_tru"], [k["ma"] for k in v["khoan_chua_tru"]]) for v in ds], [(B, 0, []), (A, 850.0, ["PT-1", "PKT-2"]), ("", 0, [])])
+	la("từng dòng", [(v["mst"], v["chua_tru"], [k["ma"] for k in v["khoan_chua_tru"]]) for v in ds], [(B, 0, []), (A, 850.0, ["PKT-2", "PT-1"]), ("", 0, [])])
 	la("số nợ giữ nguyên", ([(v["mst"], v["tien"]) for v in ds], tong), (no, 6257.0))
 
 
@@ -161,5 +161,5 @@ def _chua_tru_cua():
 	c = kq["cong_ty"]
 	la("màn", (c["chua_tru"], c["ds"][0]["chua_tru"], c["tong"]), (850.0, 850.0, kq["tong_ca_phieu"]))
 	la("cột cuối trang một", [r[-1] for r in dung_bang(ra[1], ra[2])], ["Đã trả, chưa trừ vào hoá đơn (đ)", 850, 0])
-	la("trang ba", dung_bang(*ra[3][1][1:])[1:], [[A, "Công ty TNHH Mẫu A", "03/12/2026", "PT-1", 250], [A, "Công ty TNHH Mẫu A", "24/12/2026", "PKT-2", 600]])
+	la("trang ba", dung_bang(*ra[3][1][1:])[1:], [[A, "Công ty TNHH Mẫu A", "24/12/2026", "PKT-2", 600], [A, "Công ty TNHH Mẫu A", "03/12/2026", "PT-1", 250]])
 	la("không có khoản nào: hai trang", len(_chay(lambda: cn.xuat_no(xem="cong_ty"))[0][3]), 1)

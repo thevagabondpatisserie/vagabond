@@ -178,11 +178,11 @@ def gan_chua_tru(ds, khoan):
 	số nợ: khoản này có thể là tiền cọc hay tiền của đơn khác, kế toán mới biết.
 
 	`khoan`: [{mst, ma, loai, ngay, tien}]. Khoản không có mã số thuế đúng dạng thì bỏ,
-	dòng Khách lẻ không gắn. Trả tổng tiền của các công ty đang hiện."""
+	dòng Khách lẻ không gắn. Khoản mới nhất đứng trước. Trả tổng tiền của các công ty đang hiện."""
 	from vagabond.hoa_don_vat import doc_mst
 
 	theo = {}
-	for k in sorted(khoan or [], key=lambda x: (str(x.get("ngay") or ""), str(x.get("ma") or ""))):
+	for k in sorted(khoan or [], key=lambda x: (str(x.get("ngay") or ""), str(x.get("ma") or "")), reverse=True):
 		mst = doc_mst(k.get("mst"))[0]
 		if mst:
 			theo.setdefault(mst, []).append({"ma": k.get("ma"), "loai": k.get("loai"), "ngay": str(k.get("ngay") or ""), "tien": float(k.get("tien") or 0)})
