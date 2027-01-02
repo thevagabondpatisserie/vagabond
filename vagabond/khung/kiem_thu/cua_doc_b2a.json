@@ -521,6 +521,8 @@
         "vagabond.quang_cao_meta.tong_quan",
         "vagabond.quang_cao_meta_gio.ap_dung",
         "vagabond.quang_cao_meta_gio.danh_dau",
+        "vagabond.quang_cao_meta_gio.de_xuat_thang",
+        "vagabond.quang_cao_meta_gio.luu_de_xuat_thang",
         "vagabond.quang_cao_meta_gio.tong_hop"
       ],
       "dong": [
@@ -1068,6 +1070,14 @@
       "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
     },
     "vagabond.quang_cao_meta_gio.danh_dau": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.quang_cao_meta_gio.de_xuat_thang": {
+      "loai": "cua",
+      "ly_do": "Cửa cố định của ô; giữ kiểm thao tác riêng."
+    },
+    "vagabond.quang_cao_meta_gio.luu_de_xuat_thang": {
       "loai": "thao_tac",
       "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
     },

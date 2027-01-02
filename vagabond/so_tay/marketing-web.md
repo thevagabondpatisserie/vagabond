@@ -1688,6 +1688,29 @@ Màn đọc số Meta lúc mở (giữ 1 giờ) bằng mã hệ thống, không 
 - Sáng thứ Hai 08:17 nhóm Zalo nhận tin Gợi ý quảng cáo Meta nhận gợi ý 14 ngày.
 - Mọi lần Áp dụng, Đã chỉnh, Bỏ qua ghi người bấm và số trước, sau.
 
+## Đề xuất tháng trên màn Quảng cáo Meta
+Từ khoá: đề xuất tháng, việc cần chỉnh quảng cáo, kế hoạch quảng cáo tháng, Đã chỉnh, Bỏ qua, quảng cáo Meta
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Quảng cáo Meta, thẻ Gợi ý, phần Đề xuất tháng | [[Đã chỉnh]], [[Bỏ qua]], [[Nhập danh sách việc]] |
+
+Trước đây thẻ Gợi ý chỉ có gợi ý hệ thống tính từ số liệu. Từ nay đầu thẻ có thêm danh sách việc cần chỉnh trong tháng.
+
+**Các bước**
+1. Marketing làm từng việc trong Ads Manager rồi bấm [[Đã chỉnh]]. Không làm thì bấm [[Bỏ qua]]. Bấm nhầm thì bấm Đổi thành.
+2. Nhập việc cho tháng: chọn tháng, bấm [[Nhập danh sách việc]] (tháng đã có thì [[Sửa danh sách việc]]), mỗi dòng một việc dạng Việc | Lý do, rồi bấm Lưu.
+
+**Vì sao bị chặn**
+| Màn ghi | Cách gỡ |
+|---|---|
+| Có người vừa sửa đề xuất tháng này | Chép phần đang gõ, bấm Huỷ để xem bản mới rồi sửa tiếp |
+| Việc đang ghi hai lần | Gộp lại thành một dòng |
+
+**Lưu ý**
+- Bấm Đã chỉnh chỉ ghi nhận, không đổi gì trên Meta.
+- Sửa lý do thì giữ trạng thái. Đổi tên việc thì tính là việc mới.
+
 ## Tạo mã truy cập Meta cho hệ thống
 Từ khoá: mã truy cập Meta, token Meta, người dùng hệ thống, system user, Business Manager, ads_read
 

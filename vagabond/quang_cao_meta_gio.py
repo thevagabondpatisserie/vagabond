@@ -38,10 +38,16 @@ Cách làm
 - Khung giờ chỉ là gợi ý: Meta chỉ chặn giờ ở nhóm quảng cáo dùng ngân sách trọn
   đời, máy không tự đổi lịch. Marketing chỉnh rồi bấm Đã chỉnh để lưu lại.
 
+- Đề xuất tháng (anh Việt chọn 02/01/2027): danh sách việc giám đốc, Marketing nhập tay
+  cho cả tháng, nằm trên cùng thẻ Gợi ý. Nội dung là dữ liệu trên site, không nằm
+  trong mã. Đã chỉnh, Bỏ qua ghi cùng nhật ký với gợi ý máy, không hết hạn 7 ngày.
+
 Phần THUẦN ở trên, phần chạm Frappe ở dưới dòng `import frappe`.
 """
 
+import hashlib
 import json
+import re
 from datetime import timedelta
 
 # Mỗi khung là [giờ đầu, giờ cuối) theo múi giờ tài khoản quảng cáo.
@@ -59,6 +65,54 @@ MIN_DON = 5
 # Nhật ký Áp dụng tính vào 24 giờ chờ: đã đổi, hoặc đã gửi mà chưa xác minh được.
 KQ_DA_GUI = ("Thành công", "Chưa khớp")
 DEM = "vgb_qcm_gio2"
+
+
+# Đề xuất tháng: đủ cho một tháng làm việc, và vừa các ô nhật ký (140 ký tự).
+DX_TOI_DA_VIEC = 20
+DX_DAI_VIEC = 140
+DX_DAI_LY_DO = 500
+
+
+def chuan_thang(s):
+	"""'2027-01' hợp lệ thì trả nguyên, sai dạng thì "". THUẦN."""
+	s = str(s or "").strip()
+	return s if re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])", s) else ""
+
+
+def thang_lech(thang, lech):
+	"""Tháng cách `thang` một số tháng: ('2027-01', -1) -> '2026-12'. THUẦN."""
+	n = int(thang[:4]) * 12 + int(thang[5:]) - 1 + lech
+	return "%04d-%02d" % (n // 12, n % 12 + 1)
+
+
+def ma_viec_thang(thang, viec):
+	"""Mã theo tên việc: sửa lý do hay đổi thứ tự thì giữ trạng thái, đổi tên việc là việc mới. THUẦN."""
+	gon = " ".join(str(viec or "").split()).lower()
+	return "thang:%s:%s" % (thang, hashlib.sha256(gon.encode("utf-8")).hexdigest()[:16])
+
+
+def doc_viec_thang(thang, noi_dung):
+	"""Mỗi dòng 'Việc | Lý do' thành một việc. Trả (danh sách, câu lỗi). THUẦN."""
+	ra, da_co = [], set()
+	for dong in str(noi_dung or "").splitlines():
+		viec, _, ly_do = dong.partition("|")
+		viec, ly_do = " ".join(viec.split()), " ".join(ly_do.split())
+		if not viec and not ly_do:
+			continue
+		if not viec:
+			return [], "Có dòng chỉ có lý do. Ghi việc cần làm trước dấu |."
+		if len(viec) > DX_DAI_VIEC:
+			return [], "Việc \"%s...\" dài quá %d ký tự. Chuyển bớt chữ sang sau dấu |." % (viec[:40], DX_DAI_VIEC)
+		if len(ly_do) > DX_DAI_LY_DO:
+			return [], "Lý do của việc \"%s\" dài quá %d ký tự." % (viec[:40], DX_DAI_LY_DO)
+		ma = ma_viec_thang(thang, viec)
+		if ma in da_co:
+			return [], "Việc \"%s\" đang ghi hai lần. Gộp lại thành một dòng." % viec[:60]
+		da_co.add(ma)
+		ra.append({"ma": ma, "tieu_de": viec, "ly_do": ly_do})
+	if len(ra) > DX_TOI_DA_VIEC:
+		return [], "Mỗi tháng tối đa %d việc, đang có %d." % (DX_TOI_DA_VIEC, len(ra))
+	return ra, ""
 
 
 def _so(v):
@@ -304,6 +358,7 @@ from frappe.utils import add_to_date, getdate, now_datetime, nowdate  # noqa: E4
 from vagabond import quang_cao_meta as Q  # noqa: E402
 
 DT_NK = "Vagabond Doi Ngan Sach QC"
+DT_DX = "Vagabond De Xuat Thang QC"
 QUYEN_AP = {"System Manager", "Giám đốc", "AP Giám đốc", "Marketing"}
 MA_TIN_TUAN = "mkt_meta_goi_y"
 HAN_DEM = 3600
@@ -396,11 +451,15 @@ def _gom(tks, tu, den):
 	return gio, cds, loi, (min(luc) if luc else "")
 
 
-def _trang_thai_goi_y(ma_list):
+def _trang_thai_goi_y(ma_list, so_ngay=7):
+	"""Lần bấm mới nhất của từng gợi ý. so_ngay None: không giới hạn (việc của tháng)."""
 	if not ma_list:
 		return {}
 	ra = {}
-	for r in frappe.get_all(DT_NK, filters={"ma_goi_y": ["in", ma_list], "luc": [">=", add_to_date(now_datetime(), days=-7)]},
+	loc = {"ma_goi_y": ["in", ma_list]}
+	if so_ngay is not None:
+		loc["luc"] = [">=", add_to_date(now_datetime(), days=-so_ngay)]
+	for r in frappe.get_all(DT_NK, filters=loc,
 			fields=["ma_goi_y", "loai", "ket_qua", "luc", "nguoi"], order_by="luc desc", limit_page_length=0):
 		ra.setdefault(r.ma_goi_y, {"loai": r.loai, "ket_qua": r.ket_qua, "luc": str(r.luc)[:16], "nguoi": r.nguoi})
 	return ra
@@ -448,6 +507,58 @@ def danh_dau(ma_goi_y, loai, tieu_de=None):
 		frappe.throw("Lựa chọn không hợp lệ.")
 	ten = _ghi_nk(loai=loai, ma_goi_y=str(ma_goi_y or "")[:140], ten_chien_dich=str(tieu_de or "")[:140], ket_qua="Đã ghi")
 	return {"ok": 1, "ten": ten}
+
+
+def _tra_thang(thang):
+	d = frappe.db.get_value(DT_DX, thang, ["noi_dung", "luc"], as_dict=True) or {}
+	viec, _ = doc_viec_thang(thang, d.get("noi_dung"))
+	tt = _trang_thai_goi_y([v["ma"] for v in viec], so_ngay=None)
+	for v in viec:
+		v["trang_thai"] = tt.get(v["ma"])
+	nay = nowdate()[:7]
+	return {"thang": thang, "thang_nay": nay, "cac_thang": [thang_lech(nay, i) for i in (-1, 0, 1)], "viec": viec,
+		"noi_dung": d.get("noi_dung") or "", "luc": str(d.get("luc") or ""),
+		"duoc_sua": 1 if set(frappe.get_roles()) & QUYEN_AP else 0}
+
+
+@frappe.whitelist()
+def de_xuat_thang(thang=None):
+	"""Khối Đề xuất tháng trên thẻ Gợi ý. Không đọc Meta."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QCMETA", lambda: Q._kiem_xem())
+	if thang and not chuan_thang(thang):
+		frappe.throw("Tháng không hợp lệ.")
+	return _tra_thang(chuan_thang(thang) or nowdate()[:7])
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_de_xuat_thang(thang, noi_dung="", luc_cu=""):
+	"""Lưu cả danh sách việc của một tháng. luc_cu: bản người lưu đang thấy, khác là có người vừa sửa."""
+	if not (set(frappe.get_roles()) & QUYEN_AP):
+		frappe.throw("Bạn chưa có quyền sửa đề xuất tháng. Giám đốc hoặc Marketing sửa được.", frappe.PermissionError)
+	thang = chuan_thang(thang)
+	if not thang:
+		frappe.throw("Tháng không hợp lệ.")
+	viec, loi = doc_viec_thang(thang, noi_dung)
+	if loi:
+		frappe.throw(loi)
+	gon = "\n".join(v["tieu_de"] + (" | " + v["ly_do"] if v["ly_do"] else "") for v in viec)
+	khoa = "vgb_qc_dx_%s" % thang
+	if not (frappe.db.sql("select get_lock(%s, 10)", (khoa,)) or [[0]])[0][0]:
+		frappe.throw("Đang có người lưu đề xuất tháng này. Thử lại sau ít phút.")
+	try:
+		co = frappe.db.get_value(DT_DX, thang, "luc", for_update=True)
+		if str(co or "") != str(luc_cu or ""):
+			frappe.throw("Có người vừa sửa đề xuất tháng này. Chép lại phần đang gõ, bấm Huỷ để xem bản mới rồi sửa tiếp.")
+		d = frappe.get_doc(DT_DX, thang) if co else frappe.get_doc({"doctype": DT_DX, "thang": thang})
+		d.update({"noi_dung": gon, "nguoi": frappe.session.user, "luc": now_datetime()})
+		d.flags.vgb_qc = True
+		d.save(ignore_permissions=True)
+		# Ghi chắc TRƯỚC khi nhả khoá để người lưu sau thấy bản này.
+		frappe.db.commit()
+	finally:
+		frappe.db.sql("select release_lock(%s)", (khoa,))
+	return _tra_thang(thang)
 
 
 def _doc_ngan_sach(cd, ma, phien):

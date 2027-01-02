@@ -35219,7 +35219,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1383';
+var APPVER = '1389';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -109449,11 +109449,14 @@ function qcgKhoang() {
 }
 async function qcmScrMoi() {
   var tieuDe = 'Quảng cáo Meta';
-  frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc số từ Meta...</div></div>').onclick = qcmBamTab;
+  /* Tải lại do phản hồi muộn trong lúc đang gõ đề xuất tháng: không vẽ khung chờ đè lên ô. */
+  var dangGo = function () { return vgbODangGo(document.getElementById('vgbBody')); };
+  if (!dangGo()) frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc số từ Meta...</div></div>').onclick = qcmBamTab;
   var luot = QCM.luot = QCM.luot + 1, d, b;
   try { d = await api(QCG_P + 'tong_hop', Object.assign({ tai_khoan: QCM.tk }, qcgKhoang())); }
   catch (e) { if (qvLoi(e, 'Quảng cáo Meta')) return;
     if (luot !== QCM.luot) return;
+    if (dangGo()) return toast(errMsg(e) || 'Không đọc được số từ Meta.');
     b = frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được số từ Meta.') + '</div><button class="btn gh" id="qcgLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
     b.onclick = qcmBamTab;
     return;
@@ -109478,8 +109481,10 @@ async function qcmScrMoi() {
   else if (QCM.tab === 'gio') html += qcgTheGio(d);
   else html += qcgTheGy(d);
   b = frame(tieuDe, html);
+  if (document.getElementById('qcgThang')) qcgThangTai();
   b.onclick = async function (ev) {
     var n;
+    if ((n = ev.target.closest('[data-qcgdx]'))) return qcgThangBam(n);
     if ((n = ev.target.closest('[data-qcmtab]'))) { QCM.tab = n.getAttribute('data-qcmtab'); return scrQcMeta(); }
     if ((n = ev.target.closest('[data-qcmtk]'))) { QCM.tk = n.getAttribute('data-qcmtk'); return scrQcMeta(); }
     if ((n = ev.target.closest('[data-qcgn]'))) { QCM.n = n.getAttribute('data-qcgn'); return scrQcMeta(); }
@@ -109539,9 +109544,80 @@ function qcgTheGio(d) {
   return cot + '<div class="card" style="padding:4px 12px">' + dong + '</div>' +
     '<div style="font-size:13px;color:#667085;margin:2px 4px 10px">Giờ theo múi giờ tài khoản quảng cáo, là giờ khách xem hoặc bấm quảng cáo, không phải giờ Sales lên đơn.</div>';
 }
+/* Đề xuất tháng (anh Việt chọn 02/01/2027): danh sách việc nhập tay cho cả tháng, nằm trên gợi ý máy.
+   Khối tự tải và tự vẽ lại, không phải đọc lại số Meta khi bấm Đã chỉnh. QCD.chu giữ chữ đang gõ. */
+var QCD = { thang: '', d: null, sua: 0, chu: '', luot: 0 };
+function qcgTenThang(t) { return 'Tháng ' + (+t.slice(5)) + '/' + t.slice(0, 4); }
+function qcgThangHtml(q) {
+  var d = q.d, ds = d.viec || [], xong = ds.filter(function (v) { return v.trang_thai; }).length;
+  var html = '<div style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0 4px"><b style="flex:1;min-width:0;font-size:16px">Đề xuất tháng</b>' +
+    (ds.length ? '<span style="font-size:13px;color:#667085">Đã xử lý ' + xong + '/' + ds.length + ' việc</span>' : '') + '</div>';
+  if (q.sua) return html + '<div class="card" style="padding:12px 14px"><label for="qcgDxChu" style="font-size:14px;font-weight:700">' + h(qcgTenThang(d.thang)) + '</label>' +
+    '<div style="font-size:13.5px;color:#667085;margin:4px 0 8px;line-height:1.45">Mỗi dòng một việc: việc cần làm, dấu |, rồi lý do. Đổi tên việc thì việc đó tính lại từ đầu.</div>' +
+    '<textarea class="nt" id="qcgDxChu" rows="9" placeholder="Giảm ngân sách Bánh mẫu từ 200k còn 100k | Giá mỗi đơn cao gấp đôi mức chung" style="width:100%;box-sizing:border-box;font-size:15px;line-height:1.45">' + h(q.chu) + '</textarea>' +
+    '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" data-qcgdx="luu" style="margin:0;flex:1;min-height:44px">Lưu</button>' +
+    '<button type="button" class="btn gh" data-qcgdx="huy" style="margin:0;flex:1;min-height:44px">Huỷ</button></div></div>';
+  html += '<div style="padding-bottom:9px">' + cp2HangChip((d.cac_thang || []).map(function (t) { return cp2Chip('data-qcgdx="thang" data-thang', t, qcgTenThang(t), t === d.thang); }).join('')) + '</div>';
+  html += ds.length ? ds.map(function (v, i) {
+    var tt = v.trang_thai, nut = '';
+    if (tt) nut = '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;min-height:44px">' + qcgChip(QCG_TT[tt.loai] || QCG_TT['Bỏ qua']) +
+      '<span style="flex:1;font-size:13px;color:#667085">' + h(tt.luc.slice(11, 16) + ' ' + ngayNgan(tt.luc.slice(0, 10))) + '</span>' +
+      (d.duoc_sua ? qcgThangNut(i, tt.loai === 'Đã chỉnh' ? 'Bỏ qua' : 'Đã chỉnh', 'Đổi thành ', 1) : '') + '</div>';
+    else if (d.duoc_sua) nut = '<div style="display:flex;gap:8px;margin-top:10px">' + qcgThangNut(i, 'Đã chỉnh', '', 0) + qcgThangNut(i, 'Bỏ qua', '', 1) + '</div>';
+    return '<div class="card" style="padding:12px 14px"><b style="font-size:15px;word-break:break-word">' + h(v.tieu_de) + '</b>' +
+      (v.ly_do ? '<div style="font-size:13.5px;color:#475467;margin-top:6px;line-height:1.45;word-break:break-word">' + h(v.ly_do) + '</div>' : '') + nut + '</div>';
+  }).join('') : '<div class="card" style="padding:14px;font-size:14px;color:#667085;text-align:center">' + h(qcgTenThang(d.thang)) + ' chưa có đề xuất.' + (d.duoc_sua ? '' : ' Giám đốc hoặc Marketing nhập tại đây.') + '</div>';
+  if (d.duoc_sua) html += '<button type="button" class="btn gh" data-qcgdx="sua" style="margin:0 0 10px;width:100%;min-height:44px">' + (ds.length ? 'Sửa danh sách việc' : 'Nhập danh sách việc') + '</button>';
+  return html;
+}
+function qcgThangNut(i, loai, truoc, phu) {
+  return '<button type="button" class="btn' + (phu ? ' gh' : '') + '" data-qcgdx="dd" data-i="' + i + '" data-loai="' + loai + '" style="margin:0;' + (truoc ? 'width:auto;padding:0 12px;font-size:14px' : 'flex:1') + ';min-height:44px">' + truoc + loai + '</button>';
+}
+function qcgThangVe() {
+  var o = document.getElementById('qcgThang'); if (!o || !QCD.d) return;
+  vgbVeGiuO(o, qcgThangHtml(QCD)); /* phản hồi Đã chỉnh về muộn: ô đang gõ phải còn nguyên (Codex #1479) */
+  var t = document.getElementById('qcgDxChu'); if (t) t.oninput = function () { QCD.chu = t.value; };
+}
+async function qcgThangTai() {
+  /* Đang gõ dở mà đổi thẻ rồi quay lại: vẽ lại đúng chữ đang gõ, không tải đè. */
+  if (QCD.sua && QCD.d) return qcgThangVe();
+  var luot = QCD.luot = QCD.luot + 1, o = document.getElementById('qcgThang');
+  try {
+    var d = await api(QCG_P + 'de_xuat_thang', { thang: QCD.thang });
+    if (luot !== QCD.luot) return;
+    QCD.d = d; qcgThangVe();
+  } catch (e) {
+    if (luot !== QCD.luot || !o) return;
+    o.innerHTML = '<div class="card" style="padding:14px;font-size:14px;text-align:center">Chưa đọc được đề xuất tháng. ' + h(errMsg(e)) + '<button type="button" class="btn gh" data-qcgdx="lai" style="margin:10px 0 0;min-height:44px">Thử lại</button></div>';
+  }
+}
+async function qcgThangBam(n) {
+  var viec = n.getAttribute('data-qcgdx'), d = QCD.d;
+  if (viec === 'lai') return qcgThangTai();
+  if (viec === 'thang') { QCD.thang = n.getAttribute('data-thang'); return qcgThangTai(); }
+  if (viec === 'sua') { QCD.luot++; QCD.sua = 1; QCD.chu = d.noi_dung; return qcgThangVe(); }
+  if (viec === 'huy') {
+    if (QCD.chu !== d.noi_dung && !await xacNhan('Phần đang gõ chưa lưu sẽ mất.', 'Bỏ phần đang gõ?', 'Bỏ phần đang gõ')) return;
+    QCD.sua = 0; return qcgThangTai();
+  }
+  if (viec === 'luu') {
+    if (!QCD.chu.trim() && (d.viec || []).length && !await xacNhan('Xoá cả ' + d.viec.length + ' việc của ' + qcgTenThang(d.thang).toLowerCase() + '?', 'Danh sách đang trống', 'Xoá ' + d.viec.length + ' việc')) return;
+    /* Khoá cả khối lúc lưu: gõ thêm hay bấm Huỷ giữa chừng sẽ mất chữ mà không ai biết. */
+    var khoi = [].slice.call(document.querySelectorAll('#qcgThang button, #qcgThang textarea'));
+    khoi.forEach(function (x) { x.disabled = true; });
+    try { QCD.d = await api(QCG_P + 'luu_de_xuat_thang', { thang: d.thang, noi_dung: QCD.chu, luc_cu: d.luc }); QCD.sua = 0; toast('Đã lưu đề xuất ' + qcgTenThang(d.thang).toLowerCase() + '.'); return qcgThangVe(); }
+    catch (e) { khoi.forEach(function (x) { x.disabled = false; }); return toast(errMsg(e)); }
+  }
+  var v = (d.viec || [])[+n.getAttribute('data-i')]; if (!v) return;
+  n.disabled = true;
+  try { await api(QCG_P + 'danh_dau', { ma_goi_y: v.ma, loai: n.getAttribute('data-loai'), tieu_de: v.tieu_de }); toast('Đã ghi lại.'); return qcgThangTai(); }
+  catch (e2) { n.disabled = false; toast(errMsg(e2)); }
+}
 function qcgTheGy(d) {
   var ds = d.goi_y || [];
-  var dau = '<div style="font-size:13.5px;color:#667085;margin:0 4px 8px">Máy đọc số của khoảng ngày đang chọn, đưa tối đa 3 gợi ý. Sáng thứ Hai gợi ý 14 ngày được gửi vào nhóm Zalo Marketing.' +
+  /* Đang sửa danh sách thì bản vẽ cả màn có sẵn ô nhập, để frame() nhận ra và giữ ô đang gõ. */
+  var dau = '<div id="qcgThang">' + (QCD.sua && QCD.d ? qcgThangHtml(QCD) : '<div class="card" style="padding:14px;font-size:14px;color:#667085;text-align:center">Đang đọc đề xuất tháng...</div>') + '</div>' +
+    '<div style="display:flex;align-items:center;min-height:44px;margin:0 4px"><b style="font-size:16px">Gợi ý từ số liệu</b></div><div style="font-size:13.5px;color:#667085;margin:0 4px 8px">Máy đọc số của khoảng ngày đang chọn, đưa tối đa 3 gợi ý. Sáng thứ Hai gợi ý 14 ngày được gửi vào nhóm Zalo Marketing.' +
     (d.co_ma_sua ? ' Nút Áp dụng đổi ngân sách ngày trên Meta, mỗi lần tối đa 20%, mỗi chiến dịch một lần trong 24 giờ.' : ' Chưa có mã sửa ngân sách nên chưa có nút Áp dụng: Marketing chỉnh trong Ads Manager rồi bấm Đã chỉnh.') + '</div>';
   if (!ds.length) return dau + '<div class="emp"><div class="e1">✅</div><div>Chưa có gợi ý: các chiến dịch và khung giờ đang gần mức chung.</div></div>';
   return dau + ds.map(function (g, i) {
