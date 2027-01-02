@@ -220,8 +220,9 @@ def cho_man():
 	from vagabond import khach_hoi
 
 	bai = _bai_gan(bay_gio) if d.get("y") or d.get("hoi") else []
+	hoi = khach_hoi.con_ban(d.get("hoi") or [])
 	return {"ket_luan": d.get("ket_luan") or "", "y": [{o: y.get(o) for o in ("k", "ten", "anh", "mo", "hen", "kenh")} for y in d.get("y") or [] if not vua_co_bai(y, bai, bay_gio)],
-		"hoi": [{o: y.get(o) for o in ("k", "loai", "ten", "anh", "mo", "cach", "hen")} for y in d.get("hoi") or [] if khach_hoi.con_hien(y, bai, bay_gio)]}
+		"hoi": [{o: y.get(o) for o in ("k", "loai", "ten", "anh", "mo", "cach", "hen")} for y in hoi if khach_hoi.con_hien(y, bai, bay_gio)]}
 
 
 def viet(k):

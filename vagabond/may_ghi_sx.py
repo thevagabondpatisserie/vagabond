@@ -237,6 +237,13 @@ def tran_hoa_don(cho, phan, ton, da_lam):
 	return ra
 
 
+def dem_nguyen(dvt, phai_nguyen=0):
+	"""THUẦN: món đếm theo đơn vị này có phải làm nguyên số không. Cái, Món, Hũ đều là một bánh trọn, kể cả khi
+	đơn vị chưa bật "Phải là số nguyên" (đêm 01/01/2027: 18 bánh kẹt vì máy thử ghi 1,5 cái). Gram, ML thì lẻ được."""
+	from vagabond.ten_hang_ncc import _DON_VI_DO, khoa
+	return bool(dvt) and (bool(phai_nguyen) or khoa(dvt) not in _DON_VI_DO)
+
+
 def lam_tron(so, so_nguyen):
 	"""THUẦN: đơn vị đếm cái thì tròn LÊN số nguyên, đơn vị khác giữ 3 số lẻ."""
 	so = round(_so(so), 6)
@@ -605,7 +612,9 @@ def _tao_lenh(ma, bom, sl, nguon, dich, cong_ty):
 	"""Lệnh sản xuất đúng các ô app gửi (05-san-xuat.js mfgCreateWO)."""
 	wo = frappe.get_doc({"doctype": "Work Order", "company": cong_ty, "production_item": ma, "bom_no": bom, "qty": sl,
 		"fg_warehouse": dich, "source_warehouse": nguon, "skip_transfer": 1, "use_multi_level_bom": 1,
-		"planned_start_date": now_datetime()})
+		"planned_start_date": now_datetime(),
+		# Bỏ trống thì ERPNext lấy đơn vị mặc định Nos, số lẻ gram bị chặn.
+		"stock_uom": frappe.get_cached_value("Item", ma, "stock_uom")})
 	wo.insert()
 	wo.submit()
 	wo.reload()
@@ -697,7 +706,7 @@ def _lam_mot_banh(ma, kho, so, ngay, commit, phan=None):
 	if not nguon:
 		return 0, LD_KHO_NGUON, {}
 	dvt = frappe.get_cached_value("Item", ma, "stock_uom")
-	nguyen = bool(cint(frappe.get_cached_value("UOM", dvt, "must_be_whole_number"))) if dvt else False
+	nguyen = dem_nguyen(dvt, dvt and cint(frappe.get_cached_value("UOM", dvt, "must_be_whole_number")))
 	ghi_chu = "Máy tự ghi đêm %s theo số bán và Kiểm bánh, trừ nguyên liệu theo công thức." % ngay
 	phan = phan or [((now_datetime(), ""), so)]
 	bat = _luc(moc() or phan[0][0][0].date(), "00:00:00")
@@ -792,7 +801,9 @@ def _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit, cua=None
 			if not _la_thieu(e):
 				if not isinstance(e, frappe.ValidationError):
 					frappe.log_error(tb, "may_ghi_sx: %s" % ma)
-				return 0, gon_ly_do(e)
+				# Lần thử trước thiếu nguyên liệu: giữ lý do đó, người đọc cần biết thiếu món gì.
+				sau = gon_ly_do(e)
+				return 0, loi if sau == loi else "%s; %s" % (loi, sau)
 	return 0, loi
 
 

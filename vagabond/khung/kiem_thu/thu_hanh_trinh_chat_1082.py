@@ -263,7 +263,7 @@ def _erp_nhan_tien():
 	for ten, truoc, sau, mong in (("vừa đủ", 500000, 0, ["VGB1"]), ("đã đủ từ trước", 0, 0, []), ("còn thiếu", 500000, 100000, [])):
 		bao = []
 		with um.patch.object(cua_don.frappe, "get_all", lambda *a, **k: [], create=True), um.patch.object(cua_don.frappe, "db", Doi(sql=lambda *a: None)), \
-				um.patch.object(cua_don, "doc", lambda ma: {"con_thu": truoc}), um.patch.object(cua_don, "sua", lambda ma, th: {"con_thu": sau}), \
+				um.patch.object(cua_don, "doc", lambda ma: {"con_thu": truoc}), um.patch.object(cua_don, "sua", lambda ma, th, **k: {"con_thu": sau}), \
 				um.patch.object(cua_don.t, "ghi_ngan_hang", lambda o, gd: {"bank_payments": 1}), um.patch.object(td, "nhan_tien_ma", bao.append), \
 				um.patch.object(cua_don.frappe, "enqueue", lambda *a, **k: None, create=True):
 			cua_don._ghi_tien("VGB1", [])
