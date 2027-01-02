@@ -14,6 +14,7 @@ Giám đốc nhắn thử Messenger: trợ lý chào "tìm bánh hay kiểm tra 
 ## Một lượt bấm, một bộ trả lời
 - Mỗi nút mang mã riêng của kịch bản. Tin vào có mã đó do kịch bản trả lời, không hẹn và không xếp việc cho trợ lý; lượt trợ lý đang chờ của cuộc chat bị bỏ. Cùng một mã tin vào chỉ trả lời một lần.
 - Cuộc chat có ba trạng thái: kịch bản, chờ Sales, Sales đang trả lời. Nhờ tư vấn riêng, Nhắn em đặt giúp, Dời giờ, đổi địa chỉ, Thêm lời chúc, phàn nàn: chuyển sang chờ Sales ngay lúc bấm, trước khi Sales kịp trả lời. Từ đó kịch bản và trợ lý đều không tự gửi, chỉ soạn gợi ý cho Sales.
+- Khách nói dị ứng, kiêng rượu hay sức khoẻ ở BẤT KỲ tin nào (kể cả tin trước): chuyển sang chờ Sales ngay từ tin đó, cùng một phép với trợ lý (`skill_tra_loi.phai_sales_xem`), không viết luật riêng cho nút. Khách bấm lại nút bánh cũ thì vẫn chờ Sales, máy không gửi gợi ý bánh. Chưa biết kiêng gì thì soạn sẵn cho Sales câu hỏi, biết rồi thì không hỏi lại. Ca nghiệm thu: "Bé dị ứng hạt" rồi bấm lại nút bánh trước khi Sales trả lời; và khách chỉ nói "bé bị dị ứng".
 - Khách gõ chữ trùng tên nút thì tính như bấm nút; chữ khác thì về trợ lý và Sales.
 - Bấm lại nút của tin cũ: ngày đã qua hoặc bánh đã hết thì hỏi lại ngày, không đưa bánh cũ.
 

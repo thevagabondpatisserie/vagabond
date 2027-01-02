@@ -28,11 +28,11 @@ Dùng cho kịch bản nút bấm và làm câu mẫu cho trợ lý. Tên khách
 12. Very Cherry có chocolate đen, cherry với phúc bồn tử chua ngọt, kem vani thơm nhẹ rượu kirsch ạ.
 13. Monsoon thì thơm trà ô long với matcha, ở giữa là xoài, thơm, chanh dây nên ăn chua dịu ạ.
 14. Ladyruby vị giống ly chè bưởi: đậu xanh, cốt dừa, cùi bưởi, bùi bùi béo béo ạ.
-15. Hannari có matcha với trà rang, thêm vỏ chanh cho thơm. Chị uống trà rang được không ạ?
+15. Hannari có matcha với trà rang, thêm vỏ chanh cho thơm. Chị thích vị trà rang không ạ?
 16. Mille Crepe Pandan Yuzu là nhiều lớp crepe mỏng, kem lá dứa với kem quýt yuzu, có thêm xoài và thơm ạ.
 17. Roman de la Rose đậm chocolate đen, có cherry rừng với phúc bồn tử, thêm một lớp kem chocolate sữa ạ.
 18. Tira-Missing-U là cà phê với kem mascarpone, có rượu Kahlua nha chị.
-19. Candle có kem hạt dẻ cười bùi béo, thêm cà phê với chocolate đắng nhẹ ạ.
+19. Candle có kem hạt dẻ cười bùi béo, thêm vị cà phê với lớp chocolate đen giòn ạ.
 20. Epi có bắp non, khoai tím với lá dứa, vị giống chè bắp ạ.
 21. So hai mẫu: Dạ chị thích chua ngọt thì lấy Very Cherry, còn thích vị trà thì Monsoon ạ.
 22. Tiệc có ba mẹ, ông bà: Dạ có ba mẹ thì em nghĩ Ladyruby dễ hợp hơn, vị giống chè bưởi ạ.
