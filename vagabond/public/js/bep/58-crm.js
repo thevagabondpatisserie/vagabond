@@ -2330,7 +2330,7 @@ function hzlCai() {
     (+gg.co ? '<div style="font-size:13px;margin:0 0 8px;color:' + (gg.loi ? '#b42318' : '#067647') + '">' + h(gg.loi || (gg.luc ? 'Đang bật. Gọi lần cuối ' + gg.luc.slice(11, 16) + ' ngày ' + dmy(gg.luc.slice(0, 10)) : 'Đang bật, chưa có tin nào phải gọi.')) + '</div>' : '') +
     '<label for="hzlGoiDc" style="' + nhan + '">Địa chỉ gọi</label><input id="hzlGoiDc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://api.anthropic.com/..." value="' + h(gg.dia_chi || '') + '" style="' + o + '"><div style="' + phu + ';margin-bottom:12px">Chép ô Fire URL trên claude.ai</div>' +
     '<label for="hzlGoiMa" style="' + nhan + '">Mã kết nối Claude</label><input id="hzlGoiMa" type="password" autocomplete="new-password" placeholder="' + (+gg.co ? 'Đã lưu, để trống là giữ nguyên' : 'Dán mã vào đây') + '" style="' + o + '"><div style="' + phu + '">Chép ô Token trên claude.ai rồi bấm Lưu ở dưới. Lưu xong không ai xem lại được.</div>' +
-    (+gg.co ? '<button type="button" class="btn gh" data-hzlgoibo="1" style="width:100%!important;margin-top:8px">Ngừng gọi Claude ngay</button>' : '') + '</div>';
+    (+gg.co ? '<div style="padding-top:12px"><button type="button" class="btn gh" data-hzlgoibo="1" style="width:100%!important">Ngừng gọi Claude ngay</button></div>' : '') + '</div>';
   var chan = z.bat ? '<button type="button" class="btn gh" data-hzlluu="0">Tắt</button><button type="button" class="btn" data-hzlluu="1">Lưu</button>'
     : '<button type="button" class="btn" data-hzlluu="1">Lưu và bật</button>';
   hzlHop('Nối Zalo qua Pancake', than, chan, async function (e, s) {
