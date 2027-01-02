@@ -37,7 +37,7 @@ def nap(ten, g):
 	fn = next(n for n in ast.parse(SRC.read_text()).body if isinstance(n, ast.FunctionDef) and n.name == ten)
 	g.setdefault("giu_phien", contextlib.nullcontext)  # v1150: giữ phiên có ca riêng (thu_doi_nguoi_1150)
 	g.setdefault("xuat_khong_chan", xuat_khong_chan)
-	g.setdefault("_bo_chan_khi_het_ngay", lambda si: None)  # v1394: ca riêng thu_xuat_khong_chan_1391
+	g.setdefault("_bo_chan_khi_het_ngay", lambda si: None)  # v1401: ca riêng thu_xuat_khong_chan_1391
 	exec(compile(ast.Module(body=[fn], type_ignores=[]), str(SRC), "exec"), g)
 	return g[ten]
 
@@ -626,7 +626,7 @@ def _keo():
 # ------------------------------------------------------------- báo động
 
 
-@ca("v602 báo động: máy kẹt thì báo Zalo chủ đề Hoá đơn, kể cả đơn còn thiếu thông tin (v1394); đơn tặng chờ duyệt, ngày khác, không còn đơn thì im")
+@ca("v602 báo động: máy kẹt thì báo Zalo chủ đề Hoá đơn, kể cả đơn còn thiếu thông tin (v1401); đơn tặng chờ duyệt, ngày khác, không còn đơn thì im")
 def _bao_dong():
 	import sys
 	from unittest.mock import patch

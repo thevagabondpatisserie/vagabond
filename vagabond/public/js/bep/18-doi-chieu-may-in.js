@@ -1694,7 +1694,7 @@ var DT_MAU = {
 /* Bill quầy mở màn bill của quầy, đơn Sales mở màn chi tiết đơn. */
 function dtMoDon(ten, quay) { return go(function () { return quay ? scrPosBill(ten) : scrDsView(ten, false); }); }
 
-/* v1394, anh Việt 02/01/2027 "soát mấy lần rồi mà vẫn sót": phần Sót hoá đơn nằm ngay trong màn Đơn còn treo, soát từ
+/* v1401, anh Việt 02/01/2027 "soát mấy lần rồi mà vẫn sót": phần Sót hoá đơn nằm ngay trong màn Đơn còn treo, soát từ
    đơn và từ tiền chứ không từ tờ hoá đơn. dtPhan: '' chưa ghi sổ, 'sot' còn phải xử, 'soat' đã soát. */
 var dtPhan = '', dsS = { ly: '', nguon: '', ngay: 0 };
 var DS_MAU = {

@@ -11,7 +11,7 @@ process.on('unhandledRejection', function () {});
 const V = (loai, them) => Object.assign({ loai: loai, ma: 'x', nhom: 'Nhóm', tieu: 'Việc', phu: '', tt: 'cho_lam', nhan_tt: 'chờ làm', mau: '#999' }, them);
 const CA = {
   sao_ke: V('kt_sao_ke', { chieu: 'ra', nhom_sk: 'khac' }), may_soan: V('kt_sao_ke', { chieu: '', nhom_sk: '' }),
-  hoa_don: V('kt_hoa_don', { nhom_hd: 'lech' }), don_treo: V('kt_don_treo', {}), don_sot: V('kt_don_treo', { mo: 'don_sot' }), meta: V('kt_but_toan', { mo: 'meta', ky: '2026-12' }),
+  hoa_don: V('kt_hoa_don', { nhom_hd: 'lech' }), don_treo: V('kt_don_treo', {}), don_sot: V('kt_don_treo', { mo: 'don_sot' }), soat_tien: V('kt_soat_tien', { don: '900001' }), meta: V('kt_but_toan', { mo: 'meta', ky: '2026-12' }),
   khai_242: V('kt_but_toan', { mo: 'khai_242' }), thang_242: V('kt_but_toan', { mo: 'thang_242', ky: '2026-12' })
 };
 (async function () {
@@ -23,14 +23,14 @@ const CA = {
       if (m === 'vagabond.chi_phi_242.danh_sach') return Promise.resolve({ rows: [], dem: { trang_thai: {}, nguon: {} }, tong: {}, co_chua_gan: [] });
       return cu(m, t); };
     /* Bộ lọc người dùng để lại từ lần trước. */
-    a.chay('skcLoc.chieu = "vao"; skcLoc.nhom = "noi_bo"; skcLoc.so_ngay = 7; skcLoc.tim = "cu"; dcmNhom = "xong"; dcmNgay = 30; dcmTim = "cu"; dtNgay = 90; dtPhan = "soat"; dtHomNay = 1; CP2.tt = "x"; CP2.tim = "cu"; CP2.khoang = "thang";');
+    a.chay('skcLoc.chieu = "vao"; skcLoc.nhom = "noi_bo"; skcLoc.so_ngay = 7; skcLoc.tim = "cu"; dcmNhom = "xong"; dcmNgay = 30; dcmTim = "cu"; dtNgay = 90; dtPhan = "soat"; dtHomNay = 1; sdd.tim = "cu"; sdd.tu = sdd.den = "2026-12-01"; CP2.tt = "x"; CP2.tim = "cu"; CP2.khoang = "thang";');
     a.chay('go')(a.chay('scrVclList'));
     await nghi();
     const dong = a.tl.querySelectorAll('[data-v]')[0];
     if (!dong) throw new Error('không thấy dòng ' + ten);
     dong.click();
     await nghi(); await nghi();
-    kq[ten] = cuoi;
+    kq[ten] = ten === 'soat_tien' ? ['SDD', a.chay('sdd.tim'), a.chay('sdd.tu')] : cuoi;
   }
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stderr.write(String(e && e.stack || e)); process.exit(1); });

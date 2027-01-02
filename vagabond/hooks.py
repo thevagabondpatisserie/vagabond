@@ -946,7 +946,7 @@ doc_events = {
 			# v607: cấn phần trả bằng số dư vào phiếu nạp của khách, cũ trước.
 			"vagabond.tra_truoc_khach.can_tru_khi_ghi_so",
 			"vagabond.hang_tang_so_cai.truoc_khi_ghi_so",
-			# v1394: để lại điều còn thiếu của tờ xuất theo đường không chặn. Sau mọi phép kiểm.
+			# v1401: để lại điều còn thiếu của tờ xuất theo đường không chặn. Sau mọi phép kiểm.
 			"vagabond.xuat_khong_chan.ghi_dau",
 			# v1266: khách trả qua Grab, thẻ... thì ghi Nợ đối tác. CUỐI cùng: cần dư nợ sau cấn ứng trước.
 			"vagabond.hach_toan_ban.dat_phai_thu",
@@ -1805,6 +1805,8 @@ scheduler_events.setdefault("cron", {}).setdefault("40 7 * * *", []).append("vag
 # v1348: 07:20 mỗi sáng soạn sẵn bút toán NHÁP chi phí Meta của tháng đã hết, kế toán ghi sổ (anh Việt 01/01/2027).
 scheduler_events.setdefault("cron", {}).setdefault("20 7 * * *", []).append("vagabond.chi_phi_meta.tu_lap")
 
+# v1384: 06:40 mỗi sáng máy lập phiếu hoa hồng tháng trước cho Sales, Marketing, Quản lý cửa hàng (anh Việt 01/01/2027).
+scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vagabond.hoa_hong_lap.chay")
 # v1372 (anh Việt 01/01/2027): không để mất, không để sót tin khách. Đọc lại tin trên Facebook, Instagram, Zalo OA để ghi bù; khách đã đọc mà
 # chưa ai trả lời thì về lại Chưa trả lời.
 scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.doi_chieu_tin.quet")

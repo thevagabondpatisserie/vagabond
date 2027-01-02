@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1394: KHÔNG phép kiểm nào được giữ hoá đơn lại (anh Việt 23/12/2026, nhắc lại 02/01/2027).
+"""v1401: KHÔNG phép kiểm nào được giữ hoá đơn lại (anh Việt 23/12/2026, nhắc lại 02/01/2027).
 
 Lời chê lặp lần hai nên thành phép kiểm máy. Ca chạy hàm thật của ban_hang, chỉ giả cửa ngoài. Ghi sổ thật:
 kiem_that/thu_xuat_khong_chan_1391.py.
@@ -71,7 +71,7 @@ THIEU = (
 )
 
 
-@ca("v1394 LUẬT: hết ngày thì thiếu gì cũng ghi sổ được, chỉ để lại điều còn thiếu; trong ngày lưu đơn vẫn nhắc như cũ")
+@ca("v1401 LUẬT: hết ngày thì thiếu gì cũng ghi sổ được, chỉ để lại điều còn thiếu; trong ngày lưu đơn vẫn nhắc như cũ")
 def _khong_chan():
 	for nhan, o, gia, mong in THIEU:
 		si = don()
@@ -85,7 +85,7 @@ def _khong_chan():
 	la("đơn đủ thì không để lại gì", _ghi(don(), {}), ([], ""))
 
 
-@ca("v1394 đơn huỷ, tạm tính, đơn 0 đồng chưa có cách trả, đơn tặng chưa khai vẫn đứng lại")
+@ca("v1401 đơn huỷ, tạm tính, đơn 0 đồng chưa có cách trả, đơn tặng chưa khai vẫn đứng lại")
 def _van_giu():
 	for nhan, o in (("huỷ", dict(vgb_huy=1)), ("tạm tính", dict(vgb_tam_tinh=1)), ("0 đồng", dict(vgb_pt_thanh_toan="", grand_total=0))):
 		si = don()
@@ -99,7 +99,7 @@ def _van_giu():
 		dung("đơn tặng chưa khai", _ghi(si, {})[0] is None)
 
 
-@ca("v1394 máy không nhận khoản tiền ghi hai mã cho bill nào: hoá đơn vẫn xuất, khoản tiền để người đối chiếu")
+@ca("v1401 máy không nhận khoản tiền ghi hai mã cho bill nào: hoá đơn vẫn xuất, khoản tiền để người đối chiếu")
 def _hai_ma():
 	chiem = []
 	for nhan, may_ghi, mo_ta, mong in (("máy ghi, hai mã", 1, "QR TCVAAAAA TCVCCCCC", (["chua_ve_tien"], [])),
@@ -114,7 +114,7 @@ def _hai_ma():
 		la(nhan, (ds, list(chiem)), mong)
 
 
-@ca("v1394 lỗi máy (khoá dòng, mất kết nối) không bị coi là thiếu thông tin; phép kiểm hỏng thì lùi phần đã ghi dở")
+@ca("v1401 lỗi máy (khoá dòng, mất kết nối) không bị coi là thiếu thông tin; phép kiểm hỏng thì lùi phần đã ghi dở")
 def _loi_may():
 	si = D(flags=D(vgb_thieu=[]))
 	vet, may = _may()
@@ -135,7 +135,7 @@ def _loi_may():
 		la("lùi đúng điểm, không ghi trùng mã", (vet, si.flags.vgb_thieu), (["luu", "lui:qua_phep_kiem"] * 2, ["chua_pt"]))
 
 
-@ca("v1394 giờ phải đi: đơn ngày trước lúc nào cũng đi, đơn hôm nay từ giờ chuỗi; đặt đúng cờ trên tờ")
+@ca("v1401 giờ phải đi: đơn ngày trước lúc nào cũng đi, đơn hôm nay từ giờ chuỗi; đặt đúng cờ trên tờ")
 def _den_luc():
 	for gio, chuoi, ngay, mong in (("08:00", "23:00", "2027-01-01", True), ("22:59", "23:00", "2027-01-02", False), ("23:00", "23:00", "2027-01-02", True),
 			("23:30", "", "2027-01-02", True), ("22:00", "21:30", "2027-01-02", True), ("10:00", "23:00", "2027-01-03", False)):
@@ -148,7 +148,7 @@ def _den_luc():
 		la("cờ %s %s" % (gio, ngay), (si.flags.get("vgb_thieu"), si.flags.get("vgb_may_ghi")), (mong, 1 if mong is not None else None))
 
 
-@ca("v1394 chọn đơn: trước giờ chuỗi bỏ đơn còn thiếu như cũ, từ giờ chuỗi chỉ chừa năm loại không được tự ghi")
+@ca("v1401 chọn đơn: trước giờ chuỗi bỏ đơn còn thiếu như cũ, từ giờ chuỗi chỉ chừa năm loại không được tự ghi")
 def _chon():
 	ma = ["", "chua_pt", "chua_ve_tien", "thieu_ma", "pt_sai_nguon", "thieu_khach_no", "chua_thay_tien", "tam_tinh", "tang_cho_duyet", "tang_tu_choi", "tang_chua_khai", "don_0_dong"]
 	rows = [{"name": "D%d" % i, "m": m} for i, m in enumerate(ma)]
@@ -157,7 +157,7 @@ def _chon():
 	la("đúng năm loại", sorted(xkc.KHONG_GHI), ["don_0_dong", "tam_tinh", "tang_cho_duyet", "tang_chua_khai", "tang_tu_choi"])
 
 
-@ca("v1394 dòng thanh toán lệch tổng: đường không chặn đi tiếp, không tự sinh phiếu thu; đường thường vẫn chặn")
+@ca("v1401 dòng thanh toán lệch tổng: đường không chặn đi tiếp, không tự sinh phiếu thu; đường thường vẫn chặn")
 def _lech():
 	def to(co):
 		d = D(name="S", grand_total=100000, flags=D(vgb_thieu=[]) if co else D(), vgb_thanh_toan_nhieu=[D(pt="Tiền mặt", so_tien=40000), D(pt="Thẻ", so_tien=50000)])
@@ -177,7 +177,7 @@ def _lech():
 		[False, False, False, True])
 
 
-@ca("v1394 chưa chắc ai giữ tiền thì hoá đơn để ở phải thu khách hàng, không ghi Nợ đối tác")
+@ca("v1401 chưa chắc ai giữ tiền thì hoá đơn để ở phải thu khách hàng, không ghi Nợ đối tác")
 def _phai_thu():
 	with patch.object(hach_toan_ban, "tk_kenh", lambda *a: dung("không được hỏi tài khoản đối tác", False)), \
 			patch.object(hach_toan_ban, "ap_dung_pt", lambda *a: True, create=True):
@@ -186,7 +186,7 @@ def _phai_thu():
 			la(ma, hach_toan_ban._xet_phai_thu(d), (None, 0))
 
 
-@ca("v1394 để lại điều còn thiếu trên tờ; giá trị gửi từ ngoài vào bị bỏ; kế toán bổ sung xong thì hết nhắc")
+@ca("v1401 để lại điều còn thiếu trên tờ; giá trị gửi từ ngoài vào bị bỏ; kế toán bổ sung xong thì hết nhắc")
 def _dau():
 	def to(**kw):
 		d = D(flags=D(), **kw)
@@ -220,7 +220,7 @@ def _dau():
 		la(nhan, xkc.con_thieu(dict(r, vgb_thieu_khi_ghi="thieu_ma", vgb_pt_thanh_toan=pt, vgb_ma_tham_chieu=ma), "LE", 0, g["_ma_dung_dang"]), mong)
 
 
-@ca("v1394 người mua sai thông tin: chỉ bỏ phần sai rồi xuất; tờ thường vẫn báo sửa; đã sửa đúng thì giữ đủ")
+@ca("v1401 người mua sai thông tin: chỉ bỏ phần sai rồi xuất; tờ thường vẫn báo sửa; đã sửa đúng thì giữ đủ")
 def _nguoi_mua():
 	def goi(co=True, **o):
 		return minvoice_an_toan.nguoi_mua(D(dict({"vgb_xhd_ten": "Công ty TNHH Giả Lập Xanh", "vgb_xhd_mst": "0100000003", "vgb_xhd_dia_chi": "1 Đường Thử, TP Giả",
@@ -245,7 +245,7 @@ def _nguoi_mua():
 		pass
 
 
-@ca("v1394 CHỐT: mọi phép kiểm trong cửa ghi sổ đều đi qua đường không chặn; thêm phép mới mà quên bọc thì ca này đỏ")
+@ca("v1401 CHỐT: mọi phép kiểm trong cửa ghi sổ đều đi qua đường không chặn; thêm phép mới mà quên bọc thì ca này đỏ")
 def _chot():
 	cay = ast.parse(GOC_BAN_HANG.read_text(encoding="utf-8"))
 	ham = next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == "_chuan_bi_ghi_so")
@@ -270,7 +270,7 @@ def _thu_tu_hook():
 	return ds.index("vagabond.xuat_khong_chan.ghi_dau") > max(i for i, x in enumerate(ds) if "can_tru_khi_ghi_so" in x or "kiem_truoc_ghi_so" in x)
 
 
-@ca("v1394 cửa phát hành đọc đúng bản người mua đã bỏ phần sai: tên cụt, địa chỉ lẫn ghi chú, hai yêu cầu xuất vẫn gửi được; tờ thường sai thông tin vẫn báo sửa")
+@ca("v1401 cửa phát hành đọc đúng bản người mua đã bỏ phần sai: tên cụt, địa chỉ lẫn ghi chú, hai yêu cầu xuất vẫn gửi được; tờ thường sai thông tin vẫn báo sửa")
 def _cua_phat_hanh():
 	import ast
 	from pathlib import Path

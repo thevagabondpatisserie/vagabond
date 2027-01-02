@@ -593,7 +593,8 @@ Từ khoá: công nợ theo công ty, pháp nhân, mã số thuế, MST, khách 
 2. Mỗi mã số thuế là một dòng. Mọi hoá đơn không có mã số thuế nằm chung dòng Khách lẻ ở cuối.
 3. Bấm một dòng để xem từng hoá đơn: người đặt, ngày, số hoá đơn điện tử, còn nợ bao nhiêu.
 4. Cần lọc theo ngày hoá đơn thì bấm [[Mọi ngày]], chọn [[Tuỳ chọn]]. Chỉ điền ô đến ngày là lấy mọi hoá đơn tới ngày đó.
-5. Bấm [[Xuất Excel]]: trang đầu theo công ty, trang sau từng hoá đơn.
+5. Dòng nào ghi "Đã trả ..., chưa trừ vào hoá đơn" thì bấm xem chứng từ, đối chiếu rồi mới đòi.
+6. Bấm [[Xuất Excel]]: trang đầu theo công ty, trang sau từng hoá đơn. Có tiền chưa trừ thì thêm trang chứng từ.
 
 **Lưu ý**
 - Số còn nợ là số tại lúc xem. Cần bảng ngày 31/12 thì xuất vào cuối ngày 31/12: hoá đơn thu tiền sau đó sẽ không còn trong bảng.
@@ -601,6 +602,7 @@ Từ khoá: công nợ theo công ty, pháp nhân, mã số thuế, MST, khách 
 - Tiền đã về mà phiếu thu chưa ghi sổ thì không tính là còn phải đòi, xem ở thẻ [[Tiền đã về]].
 - Cách xem này không đổi sổ cái. Dư 131 trên sổ tính cả các khoản chờ ghi sổ nên có thể khác tổng ở đây.
 - Sales dùng [[Theo người đặt]] để gom phiếu như cũ.
+- Tiền đã trả, chưa trừ: số nợ CHƯA bớt khoản này vì có thể là tiền cọc. Chỉ hiện ở công ty còn hoá đơn nợ, không theo ngày lọc.
 
 ## Khách đã chuyển tiền nhưng hoá đơn vẫn còn nợ
 Từ khoá: khách đã chuyển tiền, tiền đã về, chưa trừ nợ, phiếu thu nháp, UNC khách gửi, ghi sổ phiếu thu, khớp giao dịch, chuyển khoản không ghi mã
@@ -1002,7 +1004,7 @@ Tin 08:00 nhắc từng dòng sao kê chưa có chứng từ. Ghi sổ bút toá
 - Huỷ bút toán thì dòng sao kê đã gắn tự rời ra và tin nhắc lại.
 
 ## Việc của Kế toán hiện trong Việc cần làm
-Từ khoá: việc kế toán, chờ duyệt, chờ ghi sổ, sao kê, hoá đơn mua, đơn treo, 242, bút toán tháng
+Từ khoá: việc kế toán, chờ duyệt, chờ ghi sổ, sao kê, hoá đơn mua, đơn treo, 242, bút toán tháng, đơn cần soát tiền
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -1018,6 +1020,7 @@ Từ khoá: việc kế toán, chờ duyệt, chờ ghi sổ, sao kê, hoá đơ
 | Hoá đơn mua vào (60 ngày) | Đối chiếu hoá đơn mua, đúng nhóm chờ ghi sổ, lệch tiền, chờ đối chiếu hay không thấy phiếu nhập |
 | Hoá đơn bán ra (14 ngày) | Đơn còn treo, các đơn ngày cũ đã đủ điều kiện |
 | Hoá đơn bán ra, đơn sót hoá đơn | Đơn còn treo, phần Sót hoá đơn |
+| Đơn cần soát tiền | Đơn cũ còn nợ, chưa rõ khách trả thêm hay là tiền cọc. Xem sao kê rồi bấm [[Ghi đã trả]], nhập tổng khách đã chuyển khoản. Vẫn là tiền cọc thì giữ nguyên số, bấm để xong việc |
 | Chi phí trả trước 242 | Khoản chờ khai số tháng, bút toán phân bổ tháng trước |
 | Chi phí Meta | Bút toán tháng đã soạn sẵn |
 
@@ -2766,3 +2769,29 @@ Sales ghi khách đã trả trên đơn event; phiếu nằm chờ tới khi k�
 **Lưu ý**
 - Ghi sổ xong, đề nghị thanh toán của đơn cộng tiền, đủ thì Đã thu. Huỷ phiếu nạp thì trừ lại.
 - Hoá đơn của đơn cấn đúng các khoản trả trước này.
+
+## Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
+Từ khoá: hoa hồng tự tính, máy tính hoa hồng, commission, mức hoa hồng, thử tính, bỏ khoản app, người giữ vị trí
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | KPI (/kpi) | [[Bỏ khoản app, app không đạt điều kiện]] |
+| Giám đốc | Bảng chỉ tiêu và bậc hoa hồng | [[Lưu mức và người giữ vị trí]] |
+
+Áp từ kỳ 01/2027. Hệ thống đọc hoá đơn đã ghi sổ và chi phí quảng cáo.
+
+**Các bước**
+1. Giám đốc chọn người giữ từng vị trí, ngày bắt đầu, bấm [[Lưu mức và người giữ vị trí]]. Chưa chọn người thì không có phiếu.
+2. Muốn đổi mức: gõ số mới, chọn tháng, bấm [[Thử tính]] xem chênh bao nhiêu rồi mới lưu.
+3. Ngày 1 hệ thống lập phiếu tháng trước. Người nhận góp ý tới hết ngày 5.
+4. Từ ngày 6 kế toán đọc dòng nhắc, soát từng khoản, bấm duyệt.
+5. Phiếu Marketing: app giao hàng huỷ đơn quá 3% hoặc điểm dưới 4,7 thì bấm [[Bỏ khoản app, app không đạt điều kiện]].
+6. Giám đốc duyệt xong, hoa hồng vào tệp tính lương của tháng.
+
+**Lưu ý**
+- Bánh nhận tại quầy tính cho Quản lý cửa hàng, còn lại là đơn online.
+- Hàng trả trước khi kế toán nhận phiếu thì trừ ngay; trả sau thì thu theo tỷ lệ tiền hoàn, đúng người đã hưởng. Hàng tặng, nội bộ, hợp đồng không tính.
+- Phiếu kỳ trước chưa duyệt xong thì phiếu kỳ sau chờ. Hoa hồng giới thiệu nằm trong trần.
+- Tháng cuối quý tính lại cả quý cho Sales, Marketing. Chi thừa trừ hoa hồng kỳ sau, không trừ lương.
+- Mức Sales, Marketing đổi thì áp từ quý sau; mức Quản lý cửa hàng áp từ tháng sau.
+- Một người mỗi tháng giữ một vị trí, đổi thì bắt đầu từ đầu tháng sau.

@@ -1,4 +1,4 @@
-/* v1394: màn Đơn còn treo, phần Sót hoá đơn. Nạp nguyên app như viec_ke_toan_1348.js, máy chủ giả, bấm thật. */
+/* v1401: màn Đơn còn treo, phần Sót hoá đơn. Nạp nguyên app như viec_ke_toan_1348.js, máy chủ giả, bấm thật. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const nguon = fs.readFileSync(path.join(__dirname, 'mo_ho_so_714.js'), 'utf8');

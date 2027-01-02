@@ -393,7 +393,7 @@ def _khong_sua_thang():
 	la("lưu không đổi gì", kpi.ly_do_chan_sua(cu, dict(cu, hoa_hong="1000000", dong_bang=None)), "")
 	la("ghi chú thì được", kpi.ly_do_chan_sua(cu, dict(cu, ghi_chu_duyet="x")), "")
 	for o, v in (("trang_thai", kpi.TT_DUYET), ("trang_thai", kpi.TT_VAO_LUONG), ("thang_luong", "2026-12"), ("nhan_vien", "NV"),
-			("nguoi_giam_doc", "a@x"), ("dong_bang", 1), ("hoa_hong", 9), ("vgb_hh_gioi_thieu", 9), ("nguoi", "b@x"), ("ky", "2026-11"), ("den_ngay", "2026-11-30"), ("tu_ngay", "2026-11-01")):
+			("nguoi_giam_doc", "a@x"), ("dong_bang", 1), ("hoa_hong", 9), ("vgb_hh_gioi_thieu", 9), ("nguoi", "b@x"), ("ky", "2026-11"), ("den_ngay", "2026-11-30"), ("tu_ngay", "2026-11-01"), ("bo", "sales"), ("so_lieu", "{}x")):
 		dung("chặn đổi %s" % o, kpi.ly_do_chan_sua(cu, dict(cu, **{o: v})))
 	dai = dict(cu, nguoi="nhanvien-tai-khoan-dai-a@example.test", nguoi_ke_toan="nhanvien-tai-khoan-dai-a@example.test")
 	for o in ("nguoi", "nguoi_ke_toan"):
@@ -401,6 +401,9 @@ def _khong_sua_thang():
 	la("giờ lệch phần lẻ giây không tính là đổi", kpi.ly_do_chan_sua(dict(cu, luc_ke_toan="2027-01-01 08:00:00.123"),
 		dict(cu, luc_ke_toan="2027-01-01 08:00:00")), "")
 	la("bước quản lý còn sửa tiền được", kpi.ly_do_chan_sua(dict(cu, trang_thai=kpi.TT_QUAN_LY), dict(cu, trang_thai=kpi.TT_QUAN_LY, hoa_hong=5)), "")
+	may = dict(cu, trang_thai=kpi.TT_QUAN_LY, bo="hh_sales", so_lieu='{"may": {"thuong": 6}}')
+	dung("phiếu máy khoá bảng tính ngay từ bước đầu", kpi.ly_do_chan_sua(may, dict(may, so_lieu='{"may": {"thuong": 0}}')))
+	dung("phiếu máy không đổi loại được", kpi.ly_do_chan_sua(may, dict(may, bo="sales")))
 	la("phiếu mới ở bước đầu", kpi.ly_do_chan_sua(None, {"trang_thai": kpi.TT_QUAN_LY}), "")
 	dung("phiếu mới đã duyệt sẵn thì chặn", kpi.ly_do_chan_sua(None, {"trang_thai": kpi.TT_DUYET}))
 	dung("phiếu mới mang sẵn tháng lương thì chặn", kpi.ly_do_chan_sua(None, {"trang_thai": kpi.TT_QUAN_LY, "thang_luong": "2026-12"}))

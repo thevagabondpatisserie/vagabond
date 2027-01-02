@@ -398,7 +398,7 @@ def sau_khi_ghi_so(doc, method=None):
 	di sinh lai.
 	"""
 	if xuat_khong_chan.tien_chua_chac(doc):
-		return  # v1394: tờ xuất khi còn thiếu, chưa chắc tiền đã về đâu, không tự ghi thu.
+		return  # v1401: tờ xuất khi còn thiếu, chưa chắc tiền đã về đâu, không tự ghi thu.
 	try:
 		dong = gom_dong([
 			{"pt": d.get("pt"), "so_tien": d.get("so_tien")}

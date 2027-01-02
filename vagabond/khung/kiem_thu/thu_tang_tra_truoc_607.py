@@ -47,7 +47,7 @@ def nap(tep, ten, g):
 	cay = ast.parse((GOC / tep).read_text(encoding="utf-8"))
 	ham = next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == ten)
 	ham.decorator_list = []
-	g.setdefault("xuat_khong_chan", xuat_khong_chan)  # v1394
+	g.setdefault("xuat_khong_chan", xuat_khong_chan)  # v1401
 	exec(compile(ast.Module(body=[ham], type_ignores=[]), tep, "exec"), g)
 	return g[ten]
 

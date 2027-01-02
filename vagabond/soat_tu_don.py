@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Soát đơn sót hoá đơn, đi từ ĐƠN và từ TIỀN chứ không đi từ tờ hoá đơn (v1394, anh Việt 02/01/2027).
+"""Soát đơn sót hoá đơn, đi từ ĐƠN và từ TIỀN chứ không đi từ tờ hoá đơn (v1401, anh Việt 02/01/2027).
 
 Anh Việt: "soát mấy lần rồi mà vẫn sót". Mọi chuông cũ (đơn còn treo 23:55, hoá đơn điện tử sót, bill quầy
 hôm trước) đều bắt đầu từ bảng hoá đơn bán, trong 14 ngày, theo quầy đang bật. Đơn chưa từng sinh tờ nào, đơn đã

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """v1132: máy tự chuyển đơn Sales hôm trước đã đủ điều kiện sang hôm nay để ghi sổ
-(anh Việt chọn "Máy tự làm" 28/12/2026). Từ v1394 đơn còn thiếu thông tin cũng đi. Ghi sổ thật: kiem_that/thu_don_hom_truoc_1132.py.
+(anh Việt chọn "Máy tự làm" 28/12/2026). Từ v1401 đơn còn thiếu thông tin cũng đi. Ghi sổ thật: kiem_that/thu_don_hom_truoc_1132.py.
 
 Bẫy: đơn cũ hỏng chiếm hết trần làm đơn sau không tới lượt; đơn hỏng bị chuyển ngày mãi; đơn năm
 2026 chuyển sang 2027 thành thuế 10%; báo cho kế toán cả đơn chưa chuyển được."""
@@ -35,7 +35,7 @@ def _don(ten="HDB-1", ngay="2026-12-27", ly_do="san_sang", **kw):
 		custom_pancake_display_id=ten, **kw)
 
 
-@ca("v1394 chọn đơn: mọi đơn ngày trước kể cả còn thiếu thông tin, trong 14 ngày tính theo ngày bán gốc, qua năm mới vẫn đi; chừa tạm tính, đơn tặng chưa duyệt, đơn 0 đồng")
+@ca("v1401 chọn đơn: mọi đơn ngày trước kể cả còn thiếu thông tin, trong 14 ngày tính theo ngày bán gốc, qua năm mới vẫn đi; chừa tạm tính, đơn tặng chưa duyệt, đơn 0 đồng")
 def _chon():
 	f = _g()["_duoc_tu_keo"]
 	for nhan, r, nay, mong in (
@@ -70,7 +70,7 @@ def _chay(treo, bat=1, hong=(), chi_don=None, gio=7, sot=None):
 	def doi_ngay(s, ngay, ly_do, cach):
 		if s.name in hong:
 			raise ValueError("không lưu được")
-		# v1394: kiem_truoc_khi_luu chỉ cho tờ thiếu thông tin lưu lại khi có cờ này.
+		# v1401: kiem_truoc_khi_luu chỉ cho tờ thiếu thông tin lưu lại khi có cờ này.
 		if getattr(s.flags, "vgb_thieu", None) != []:
 			raise ValueError("Hoá đơn chưa chọn phương thức thanh toán")
 		s.posting_date = ngay
@@ -124,7 +124,7 @@ def _im():
 		la(nhan, (so.doi, so.xep, so.tin, so.loi), ([], [], [], []))
 
 
-@ca("v1394 lượt 21:35 kéo thêm đơn sót máy tự xử được, một tin chung; lượt sáng, trưa, lượt của ca kiểm và công tắc tắt thì không")
+@ca("v1401 lượt 21:35 kéo thêm đơn sót máy tự xử được, một tin chung; lượt sáng, trưa, lượt của ca kiểm và công tắc tắt thì không")
 def _sot():
 	sot = {"CU": D(grand_total=300000, custom_pancake_display_id="1"), "A": D(grand_total=1, custom_pancake_display_id="2")}
 	so = _chay([_don("A")], gio=21, sot=sot)

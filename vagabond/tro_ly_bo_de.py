@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v811 (#774 mục 7.3): bộ đề 80 câu hỏi giả cho Trợ lý trả lời khách, so mô hình.
+"""v811 (#774 mục 7.3): bộ đề 88 câu hỏi giả cho Trợ lý trả lời khách, so mô hình.
 
 Chạy trên đúng luật và tư liệu như câu gửi khách thật (hop_thu_tro_ly.luat, tro_ly_tu_lieu.dung),
 với một hội thoại giả không có hồ sơ khách. KHÔNG gửi tin cho khách nào, không ghi tin nhắn.
@@ -13,7 +13,7 @@ import json
 import os
 
 import frappe
-from frappe.utils import now_datetime
+from frappe.utils import cint, now_datetime
 
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
@@ -34,8 +34,9 @@ def _kiem():
 
 
 @frappe.whitelist(methods=["POST"])
-def chay(mo_hinh=None):
-	"""Nút "Chạy bộ đề": xếp việc nền cho một mô hình (để trống là mô hình đang chọn)."""
+def chay(mo_hinh=None, bo_muc_d=0):
+	"""Nút "Chạy bộ đề": xếp việc nền cho một mô hình (để trống là mô hình đang chọn).
+	bo_muc_d=1: chấm skill không có mục D, để so cùng đề, cùng thang với bản đang dùng (gọi tay, không có nút)."""
 	_kiem()
 	from vagabond import mo_hinh_ai
 	from vagabond.lib import cfg
@@ -49,7 +50,7 @@ def chay(mo_hinh=None):
 		"nguoi": frappe.session.user})
 	d.insert(ignore_permissions=True)
 	frappe.db.commit()
-	frappe.enqueue("vagabond.tro_ly_bo_de.cham", queue="long", timeout=3600, lan=d.name, enqueue_after_commit=True)
+	frappe.enqueue("vagabond.tro_ly_bo_de.cham", queue="long", timeout=3600, lan=d.name, bo_muc_d=cint(bo_muc_d), enqueue_after_commit=True)
 	return {"ok": 1, "lan": d.name}
 
 
@@ -59,22 +60,23 @@ def _hoi_thoai_gia(de, bay_gio):
 	return tin
 
 
-def cham(lan):
+def cham(lan, bo_muc_d=0):
 	"""Việc nền: chấm cả bộ đề cho một lượt. Câu lỗi gọi mô hình tính là không đạt, ghi lỗi."""
 	from vagabond import hop_thu_tro_ly as TLY
 	from vagabond import tro_ly_tu_lieu as TL
 	from vagabond.lib import cfg
 
 	d = frappe.get_doc(DT, lan)
-	c = hop_thu.cd()
+	c = _bat_tu_lieu(hop_thu.cd())
+	c["bo_muc_d"] = cint(bo_muc_d)
 	c_goc = cfg()
 	ket = []
 	try:
 		for de in doc_de():
 			bay_gio = now_datetime()
 			h = {"name": "__bo_de__", "kenh": "zalo", "khach": None}
-			he_thong = TLY.luat(_bat_tu_lieu(c), t.TEN_KENH["zalo"], TLY.cach_goi(de.get("xung") or "anh/chị"))
-			tu_lieu = TL.dung(_bat_tu_lieu(c), h, _hoi_thoai_gia(de, bay_gio), de.get("xung") or "anh/chị", None, bay_gio)[0]
+			he_thong = TLY.luat(c, t.TEN_KENH["zalo"], TLY.cach_goi(de.get("xung") or "anh/chị"))
+			tu_lieu = TL.dung(c, h, _hoi_thoai_gia(de, bay_gio), de.get("xung") or "anh/chị", None, bay_gio)[0]
 			hoi = tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n" + t.hoi_thoai_theo_luot(
 				_hoi_thoai_gia(de, bay_gio))
 			try:
@@ -86,7 +88,7 @@ def cham(lan):
 				"tra_loi": (kq.get("tra_loi") or "")[:600], "chu_de": kq.get("chu_de") or ""})
 		th = T.tong_hop(ket)
 		d.update({"trang_thai": "Xong", "dat": th["_tong"]["dat"], "tong": th["_tong"]["tong"],
-			"ket_qua": json.dumps({"tong_hop": th, "cau": ket}, ensure_ascii=False)})
+			"ket_qua": json.dumps({"tong_hop": th, "cau": ket, "bo_muc_d": cint(bo_muc_d)}, ensure_ascii=False)})
 	except Exception:
 		frappe.log_error(title="Trợ lý trả lời khách: chạy bộ đề lỗi", message=frappe.get_traceback())
 		d.update({"trang_thai": "Lỗi", "loi": "Chạy bộ đề lỗi, quản trị xem Error Log",

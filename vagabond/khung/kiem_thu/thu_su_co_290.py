@@ -16,7 +16,7 @@ def nap(tep, ten, g):
     ham=next(n for n in cay.body if isinstance(n,ast.FunctionDef) and n.name==ten)
     ham.decorator_list=[]
     if tep=='ban_hang.py':
-        # v1394: đường không chặn có ca riêng thu_xuat_khong_chan_1391; ca cũ nạp lẻ chạy đường thường.
+        # v1401: đường không chặn có ca riêng thu_xuat_khong_chan_1391; ca cũ nạp lẻ chạy đường thường.
         from vagabond import xuat_khong_chan
         g.setdefault('xuat_khong_chan',xuat_khong_chan);g.setdefault('_bo_chan_khi_het_ngay',lambda si:None)
     exec(compile(ast.Module(body=[ham],type_ignores=[]),tep,'exec'),g)

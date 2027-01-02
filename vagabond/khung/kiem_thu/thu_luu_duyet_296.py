@@ -43,7 +43,7 @@ def luu():
             la('không ghi dở',vet,[])
 
 
-@ca('#296 quầy lưu đơn chặn SePay thiếu tiền hoặc giao dịch có chủ; kế toán ghi sổ thì v1394 không chặn (thu_xuat_khong_chan_1391)')
+@ca('#296 quầy lưu đơn chặn SePay thiếu tiền hoặc giao dịch có chủ; kế toán ghi sổ thì v1401 không chặn (thu_xuat_khong_chan_1391)')
 def sepay():
     for ten in ('pos_luu_don',):
         for loi in ('thiếu tiền','có chủ','đủ'):
