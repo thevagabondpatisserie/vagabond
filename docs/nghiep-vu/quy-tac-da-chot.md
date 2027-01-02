@@ -1168,4 +1168,4 @@
 - Nguyên văn: "Cứ mỗi lần cập nhật cái gì là lại phải deploy à?... Hay là có thể đưa tài liệu vào để train luôn ở trên app?"; chọn "Làm, có cả tải tài liệu".
 - Cách nói, tư vấn sửa ở Cài đặt trợ lý, mục Cách nói với khách: lưu là dùng, giữ mọi bản để quay lại. Tài liệu tải lên thì máy rút ý, người duyệt mới dùng.
 - Phần khoá trong mã: rượu, dị ứng, tiền, giảm giá, không giục khách (`skill_tra_loi_khach.md`, dòng KHÔNG BAO GIỜ).
-- Tin khách cũ hơn 30 phút thì máy không tự gửi gì. Số còn nhận trên web không dùng để báo hết với khách mà tiệm đã nhận.
+- Tin khách cũ hơn 30 phút, chuyện dị ứng, rượu, mang thai, câu hẹn giờ giao cụ thể: máy chỉ soạn, Sales gửi. Cửa này nằm trong mã (`phai_sales_xem`), ý sửa trên app không đổi được. Số còn nhận trên web không dùng để báo hết với khách mà tiệm đã nhận.

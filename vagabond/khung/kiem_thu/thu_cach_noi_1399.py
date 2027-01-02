@@ -150,6 +150,26 @@ def _tin_cu():
 		la("cũ, ngoài giờ, không có câu", (goi, nk["buoc"]), ([], "cho_sales"))
 
 
+@ca("v1399 cổng chặn: ý sửa sai mà mô hình làm theo thì câu về dị ứng, rượu, hẹn giờ giao vẫn KHÔNG tự gửi, chờ Sales; câu thường vẫn tự gửi")
+def _suc_khoe():
+	from vagabond.khung.kiem_thu.thu_skill_tra_loi_1334 import _chay
+
+	def thu(tra, khach, chu_de="hoi_vi", **k):
+		return _chay({"tra_loi": tra, "chu_de": chu_de, "can_nguoi": False}, khach, **k)
+	for che_do in ("Tự động", "Duyệt tin quan trọng"):
+		for tra, khach, cd in (("Dạ bé dùng bánh này an toàn ạ.", ["Bé nhà mình dị ứng hạt ăn được không"], "hoi_vi"), ("Dạ bánh ít ngọt ạ.", ["Con mình di ung trung", "Bánh ngọt không"], "hoi_vi"),
+				("Dạ bánh này không có rượu ạ.", ["Bánh vị gì"], "hoi_vi"), ("Dạ bà bầu dùng được ạ.", ["Ăn được không"], "hoi_vi"), ("Dạ bên em giao đúng 9 giờ ạ.", ["Giao lúc nào"], "gio_giao")):
+			goi, nk, cho, _ = thu(tra, khach, cd, che_do=che_do)
+			la("%s: %s" % (che_do, tra), (goi, len(cho), nk["buoc"]), ([], 1, "cho_duyet"))
+			dung("nói vì sao", "Sales xem rồi gửi" in cho[0]["ly_do_cho"])
+		for tra, khach, cd in (("Dạ bánh ít ngọt ạ.", ["Bánh ngọt không"], "hoi_vi"), ("Dạ tiệm giao từ 8 giờ đến 21 giờ mỗi ngày ạ.", ["Giao giờ nào"], "gio_giao")):
+			la("%s tự gửi: %s" % (che_do, tra), thu(tra, khach, cd, che_do=che_do)[0], [tra])
+	for c in ("Dạ bánh giao tới lúc 15:30 ạ", "Dạ em ship trong 2 tiếng ạ", "Dạ bên em giao 9h sáng mai ạ", "We can deliver by 5pm", "Dạ bánh giao trước 10h30 ạ"):
+		dung("hẹn giờ: " + c, SK.phai_sales_xem(c, []))
+	for c in ("Dạ tiệm mở cửa lúc 8 giờ ạ", "Dạ Quý khách muốn giao lúc mấy giờ ạ?", "Dạ phí giao 30.000đ ạ", "Dạ bánh để ngoài được 2 tiếng ạ"):
+		la("không phải hẹn giờ: " + c, SK.phai_sales_xem(c, []), "")
+
+
 @ca("v1399 tiệm đã gửi món hay đang xin thông tin lên đơn thì không bày câu báo hết bánh; khách mới hỏi thì vẫn báo hết")
 def _het():
 	ra = lambda c: {"chieu": "Ra", "noi_dung": c}  # noqa: E731
@@ -162,7 +182,7 @@ def _het():
 	for c in ("Dạ bánh nên dùng hết trong ngày để giữ hương vị ạ", "Dạ trước hết em xin ngày nhận ạ", "Dạ ưu đãi áp dụng đến hết ngày 05/01 ạ", "Dạ bánh chưa hết đâu ạ",
 			"Dạ bánh cần để hết lạnh rồi mới ăn ạ", "Dạ chị cứ ăn hết trong hai ngày ạ"):
 		la("không phải báo hết: " + c, SK.het_du_da_nhan(c, [ra("[Thẻ món] Bánh"), vao]), False)
-	for c in ("Dạ bánh này vừa hết ạ", "Dạ mẫu đó bên em đã bán hết ạ", "Dạ hôm nay hết size 16cm rồi ạ", "Dạ hết bánh này rồi, bánh kia nên dùng hết trong ngày ạ", "Sorry, it is sold out"):
+	for c in ("Dạ bánh này vừa hết ạ", "Dạ mẫu đó bên em đã bán hết ạ", "Dạ hôm nay hết size 16cm rồi ạ", "Dạ bánh này hết cả size 16cm lẫn 18cm rồi ạ", "Dạ bánh hết trong hôm nay rồi ạ", "Dạ bánh này hết ngày mai rồi ạ", "Dạ hết bánh này rồi, bánh kia nên dùng hết trong ngày ạ", "Sorry, it is sold out"):
 		la("báo hết: " + c, SK.het_du_da_nhan(c, [ra("[Thẻ món] Bánh"), vao]), True)
 	la("câu không báo hết", SK.het_du_da_nhan("Dạ chị cho em xin giờ nhận ạ?", [ra("[Thẻ món] Bánh"), vao]), False)
 	la("nhận món từ lâu", SK.het_du_da_nhan(het, [ra("[Thẻ món] Bánh")] + [vao] * 12), False)

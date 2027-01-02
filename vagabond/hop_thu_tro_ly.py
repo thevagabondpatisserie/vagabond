@@ -309,6 +309,12 @@ def soan(ht, ep=0):
 		kq["can_nguoi"], kq["chu_de"], trong, md_ok, t.doc_chu_de_them(c.get("chu_de_tu_gui_them")) if TL.bat(c) else ())
 	if tre and quyet in ("tu_gui", "hen"):
 		quyet, ly_do = "cho_duyet", "Khách nhắn đã quá %d phút, Sales xem rồi gửi" % TRE_PHUT
+	if quyet == "tu_gui":
+		from vagabond import skill_tra_loi
+
+		can = skill_tra_loi.phai_sales_xem(tra_loi, tin)
+		if can:
+			quyet, ly_do = "cho_duyet", can
 	d = frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": tra_loi,
 		"ma_tin": "soan:" + secrets.token_hex(10), "luc": bay_gio, "nguon": "Trợ lý", "trang_thai": "Chờ duyệt",
 		"dua_tren": kq["dua_tren"] or "Sổ tay trả lời khách, bảng giá", "nhom": ",".join(nhom), "tra_loi_tin": vao[-1].name,

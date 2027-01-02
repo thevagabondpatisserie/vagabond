@@ -5139,7 +5139,7 @@ Từ khoá: cách nói với khách, dạy trợ lý, sửa câu trợ lý, tả
 **Lưu ý**
 - Công tắc Skill và trí nhớ phải đang bật.
 - Rượu, dị ứng, tiền, giảm giá, không giục khách theo luật cố định, không sửa ở đây.
-- Khách nhắn đã quá 30 phút thì trợ lý không tự gửi, chờ Sales. Tiệm đã nhận khách thì trợ lý không báo hết bánh theo số trên web.
+- Khách nhắn đã quá 30 phút, có chuyện dị ứng, rượu, bầu bí, hay câu hẹn giờ giao cụ thể: trợ lý chỉ soạn, chờ Sales. Tiệm đã nhận khách thì trợ lý không báo hết bánh theo số trên web.
 - PDF chụp ảnh, quét giấy thì chép chữ vào Word rồi tải.
 
 ## Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi

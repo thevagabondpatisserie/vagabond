@@ -122,11 +122,37 @@ def thuc_ep(chu):
 	return bool(RE_THUC_EP.search(re.sub(r"[\s\u200b\u2060\ufeff]+", " ", unicodedata.normalize("NFC", str(chu or "")))))
 
 
+# ---------------------------------------------------------------- chuyện sức khoẻ, hứa giờ giao: luôn chờ Sales
+# Codex #1488: lời khoá trong skill chỉ là lời dặn mô hình. Ý sửa trên app viết sai mà mô hình làm theo thì câu trấn an
+# dị ứng, câu hứa giờ giao tới khách rồi, quay lại bản cũ không lấy về được. Nên có cửa chặn bằng mã, không tuỳ mô hình.
+RE_SUC_KHOE = re.compile(r"dị ứng|di ung|allerg|không dung nạp|gluten|lactose|celiac|tiểu đường|tieu duong|ăn kiêng|diabet|"
+	r"rượu|\bruou\b|\bcồn\b|alcohol|\brum\b|\bliqueur\b|mang thai|mang bầu|bà bầu|\bba bau\b|có bầu|pregnan|cho con bú", re.I)
+# Hứa một giờ cụ thể ("giao đúng 9 giờ", "giao trong 2 tiếng"). Khung giờ tiệm giao ("giao từ 8 giờ đến 21 giờ") không tính.
+_MOC = r"\d{1,2}([:.]\d{2})?\s*(h\b|h\d{2}|giờ|g\b|phút|tiếng|:\d{2}|am\b|pm\b)"
+RE_HUA_GIO = re.compile(r"\b(giao|ship|gửi tới|có mặt)\b(?:(?!\btừ\b)[^.!?\n]){0,40}?\b(đúng|lúc|trước|trong|khoảng|sau|vào|kịp|tầm|cỡ|giao|ship) (vòng |lúc |đúng |khoảng )?" + _MOC
+	+ r"|\b(giao|ship) (hàng |bánh )?" + _MOC
+	+ r"|\b(deliver\w*|arrive\w*)\b[^.!?\n]{0,40}?\b(at|by|before|within|in) \d{1,2}", re.I)
+
+
+def _gon(chu):
+	return re.sub(r"[\s\u200b\u2060\ufeff]+", " ", unicodedata.normalize("NFC", str(chu or "")))
+
+
+def phai_sales_xem(chu, tin):
+	"""THUẦN: lý do câu soạn không được tự gửi, rỗng là không dính. Xét cả câu soạn lẫn mọi tin khách đang đọc, vì khách
+	nói dị ứng ở tin trước thì câu tư vấn sau vẫn phải có người xem."""
+	if any(RE_SUC_KHOE.search(_gon(x)) for x in [chu] + [x.get("noi_dung") for x in tin or [] if x.get("chieu") == "Vào"]):
+		return "Có chuyện dị ứng, rượu hay sức khoẻ, Sales xem rồi gửi"
+	if RE_HUA_GIO.search(_gon(chu)):
+		return "Câu có hẹn giờ giao, Sales xem rồi gửi"
+	return ""
+
+
 # ---------------------------------------------------------------- nói hết bánh khi tiệm đã nhận
 # 02/01/2027: hai khách đã được Sales gửi món, xin thông tin lên đơn, mà câu soạn lại báo "đã hết" theo số trên web.
 # "hết" nói chuyện khác (dùng hết trong ngày, trước hết, đến hết ngày 5) thì không phải báo hết bánh.
 RE_HET_KHAC = re.compile(r"\b(chưa|không|chưa bao giờ|dùng|ăn|uống|thưởng thức|trước|tới|đến|cho tới|cho đến|đọc|xem|hỏi|kể|ghi|chọn|trả lời) hết\b|"
-	r"\bhết (hạn|sức|mình|lòng|giờ|cả|trong|ngày|tuần|tháng|đông|lạnh|bao nhiêu|tổng|\d+([.,]\d{3}|k\b))", re.I)
+	r"\bhết (hạn|sức|mình|lòng|giờ|đông|lạnh|bao nhiêu|tổng|\d+([.,]\d{3}|k\b))", re.I)
 RE_HET_BANH = re.compile(r"\bhết\b|\bsold out\b", re.I)
 RE_DA_NHAN_KHACH = re.compile(r"\[thẻ món\]|lên đơn|bổ sung đơn|thông tin thanh toán|xác nhận đơn", re.I)
 SO_TIN_XET = 12
