@@ -31,6 +31,11 @@ LUI_PHUT = 15
 NGAY_TRONG = 14
 PHUT_TRONG = 30
 HAN_GIAY = 1200
+# Ảnh Marketing đưa lên Pancake là ảnh gốc máy ảnh (8192 x 5464): quá trần 15 MB, 8 giây của đường tải thường nên sáng
+# 02/01/2027 còn 8 ảnh chưa về. Tăng số lượt là máy làm lại phần ảnh, mô tả đúng một lần với trần mới.
+TRAN_ANH = 120 * 1024 * 1024
+CHO_ANH = 90
+LUOT_ANH = 2
 O_ANH = (("Vagabond Banh Web", "anh"), ("Vagabond Mua Vu Dong", "hinh"), ("BTP Banh O Dong", "hinh"), ("Kiem Banh Dong", "hinh"))
 
 
@@ -76,6 +81,9 @@ def mot_luot(han_giay=HAN_GIAY):
 		_ghi_tt(xong=1)
 		frappe.db.commit()
 		return
+	if _tt().get("anh_luot") != LUOT_ANH:
+		_ghi_tt(anh_luot=LUOT_ANH, anh_hong={}, anh_xong=0, mon_xong=0, mon_trang=1)
+		frappe.db.commit()
 	han = time.monotonic() + han_giay
 	for ten, ham in (("đơn", _don), ("ảnh trong bảng", _anh_bang), ("ảnh và mô tả món", _anh_mon)):
 		try:
@@ -292,7 +300,7 @@ def _luu_anh(url, ten, gan=None):
 	co = frappe.db.get_value("File", dict({"file_name": ["like", ten + ".%"], "is_private": 0}, **({"attached_to_name": gan} if gan else {})), "file_url")
 	if co:
 		return co
-	b = _byte_anh(url)
+	b = _byte_anh(url, tran=TRAN_ANH, cho=CHO_ANH)
 	if not b:
 		return ""
 	try:
