@@ -2000,7 +2000,7 @@ def nhac_sang():
 		ds = [dict(vendor=x.vendor, ngay=str(x.ngay), gio=str(x.gio or ""), tien=float(x.tien_hang or 0))
 			for x in frappe.get_all("Vagabond Doi Soat Dong", filters={"ngay": ["between", [tu, hqua]], "nhom": "Tiền bán", "loai": "ban",
 				"trang_thai_khop": "Không thấy chứng từ", "nguon": ["is", "set"]},
-				fields=["vendor", "ngay", "gio", "tien_hang"], order_by="ngay asc, gio asc", limit_page_length=200)]
+				fields=["vendor", "ngay", "gio", "tien_hang"], order_by="ngay asc, gio asc", limit_page_length=0)]
 		if ds:
 			t, d = tin_don_thieu_erp(ds)
 			kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", t, d, link=_link(), khoa="ds_thieu_erp:%s" % hqua,

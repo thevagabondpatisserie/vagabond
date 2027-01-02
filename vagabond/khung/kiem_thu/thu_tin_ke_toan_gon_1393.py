@@ -142,6 +142,28 @@ def _():
 	dung("có ghi lại lỗi", len(loi) >= 1)
 
 
+@ca("v1393 sáng thứ Hai đọc bù: 300 giao dịch chưa có đơn của ba ngày đều được đếm, không cắt ở 200 (Codex #1486)")
+def _():
+	from datetime import timedelta
+
+	kho = [NS(vendor="Đối tác thử", ngay="2027-01-%02d" % n, gio="10:%02d" % (i % 60), tien_hang=1000) for n in (8, 9, 10) for i in range(100)]
+	tin = []
+
+	def get_all(dt, filters=None, limit_page_length=20, **k):
+		tu, den = filters["ngay"][1]
+		ds = [x for x in kho if str(tu) <= x.ngay <= str(den)]
+		return ds[:limit_page_length] if limit_page_length else ds
+
+	gia = NS(get_all=get_all, log_error=lambda *a, **k: tin.append(("lỗi", a, k)), utils=NS(nowdate=lambda: "2027-01-11",
+		add_days=lambda d, n: str(date.fromisoformat(str(d)) + timedelta(days=n))))
+	with patch.object(N, "ham_nghi", lambda: _nghi), patch.object(D, "_frappe", lambda: gia), patch.object(D, "_nhac", lambda *a: None), \
+			patch.object(D, "bao_bill_lech", lambda *a: None), patch.object(D, "_link", lambda *a: ""), \
+			patch.object(kz, "bao_hoac_ghi_loi", lambda *a, **k: tin.append(a)):
+		D.nhac_sang()
+	la("một tin, đủ 300", [x[2] for x in tin], ["Đối tác đã thu tiền, app chưa có đơn: 300 giao dịch"])
+	la("dòng còn lại đếm đủ", tin[0][3][5], "và 295 giao dịch nữa")
+
+
 @ca("v1393 chữ tin: báo cáo thiếu gom theo đối tác, nội dung sao kê bỏ mã và số tài khoản")
 def _():
 	ds = [dict(khoa="thu|2026-12-%02d|Shinhan POS" % i, vendor="Shinhan POS", viec="tiền về ngày %02d/12 mà chưa có báo cáo" % i) for i in range(4, 14)]
