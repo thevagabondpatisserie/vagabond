@@ -153,6 +153,7 @@ def _():
 	la("số khách hơn địa chỉ", viec([_diem(khac, "xong", sdt="+84900000009"), _diem(cua)]), ("xong", True))
 	gan = "9 Giả Lớn, Thử"
 	la("tên đường ghi khác: đúng cả tên khách mới nhận", [viec([_diem(gan, "xong", ten=t)], "xong") for t in ("Người nhận giả", "Ai Đó", "")], [("xong", True), ("xong", False), ("xong", False)])
+	la("đúng tên mà khác hẳn nơi giao: không nhận", viec([_diem(khac, "xong", ten="Người nhận giả")], "xong"), ("xong", False))
 	la("giờ giao là giờ của điểm đó", g.theo_don(dict(k0, diem=[_diem(cua, "xong", luc=dt.datetime(2027, 1, 1, 9)), _diem(khac, "xong", luc=dt.datetime(2027, 1, 1, 10))], viec="xong", xong_luc=1), DON)[0]["xong_luc"], dt.datetime(2027, 1, 1, 9))
 
 
@@ -167,3 +168,26 @@ def _():
 	co = lambda k, **o: g.da_thay_chay(dict(vd, tai_xe=g.o_luu(k, vd, luc), **o))  # noqa: E731
 	la("đã thấy chạy", [co(g.doc_chuyen_be(_be())), co(g.doc_chuyen_be(_be(1798790400))), g.da_thay_chay(vd), g.da_thay_chay(dict(vd, tai_xe=g.o_hong(vd))), co(g.doc_chuyen(_v("COMPLETED")))], [True, False, False, False, False])
 	la("đổi link thì dấu cũ không còn", g.da_thay_chay(dict(vd, tracking_url="B2", tai_xe=g.o_luu(g.doc_chuyen_be(_be()), vd, luc))), False)
+
+
+@ca("v1421: cổng tự đổi đơn theo link dán: phải đã thấy xe chạy, đúng đơn, không có đơn khác hợp hơn; cước đã đối soát thì không tự huỷ")
+def _():
+	from vagabond import pickup
+
+	class D(dict):
+		__getattr__ = dict.get
+
+	trong_ngay = []
+	cu = (pickup.ds, cn._don_trong_ngay)
+	pickup.ds, cn._don_trong_ngay = lambda *a, **k: [], lambda ngay, them=(): [D(x) for x in trong_ngay]
+	try:
+		k0 = g.doc_chuyen(_v("IN PROCESS"))
+		lam = lambda viec, chay=True, ten="", **o: g._viec_link(D(DON, name="VD1", cuoc_ngoai="CX1", ngay_giao="2027-01-01", **o), dict(k0, viec=viec, diem=[_diem("9 Đường Giả", viec if viec != "huy" else "", ten=ten)]), chay)[1]  # noqa: E731
+		la("đã thấy chạy, chưa thấy", [lam("xong"), lam("xong", False), lam("huy", False), lam("")], ["xong", "", "", ""])
+		la("đã đối soát: giao xong vẫn ghi, huỷ thì không", [lam(x, da_doi_soat=1) for x in ("xong", "huy")] + [lam("huy")], ["xong", "", "huy"])
+		trong_ngay.append(dict(DON, name="VD2", cuoc_ngoai="", khach="Khách Hai", nguoi_nhan="Khách Hai", sdt="0900000010"))
+		la("cùng nhà, link ghi tên khách của đơn kia", [lam("xong", ten="Khách Hai"), lam("xong", ten="Khách Giả"), lam("xong")], ["", "xong", "xong"])
+		trong_ngay[0]["cuoc_ngoai"] = "CX1"
+		la("đơn kia đi chung cuốc thì không phải dán nhầm", lam("xong", ten="Khách Hai"), "xong")
+	finally:
+		pickup.ds, cn._don_trong_ngay = cu
