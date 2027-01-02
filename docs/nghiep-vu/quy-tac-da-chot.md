@@ -1163,3 +1163,9 @@
 - Mức và luật lấy từ `docs/de-xuat-chinh-sach-hoa-hong-11-2026.md` (3.0 tới 3.3, 3.7, 3.8, 7.1). Một nguồn tính: `hoa_hong_may.py`.
 - Cách hiểu của người làm, sửa được: món bán kèm là mọi món trong đơn có bánh ổ trừ bánh ổ, bánh theo mùa, phí giao, hàng sỉ, tiệc; đơn nhận ở quầy nào cũng tính cho quầy; hàng của đơn bán trước 2027 trả lại sau không trừ theo luật mới.
 - Hàng trả (F2): kỳ chưa chốt thì tính lại phiếu; kỳ đã trả thì thu hoa hồng đã trả của đơn x tiền hoàn / tiền đơn, mỗi tờ trả một lần, không tính lại cả kỳ. Phần hoa hồng của từng đơn chia theo tiền trong tổng doanh thu của khoản đó. Số trên phiếu đứng yên từ lúc kế toán nhận, hàng trả sau lúc đó thu ở phiếu sau.
+
+## Máy ghi kho bánh bếp Pastry theo Sổ lệnh bếp (anh Việt 02/01/2027, v1412)
+- Anh chọn "Ghi thẳng, chạy thử 2 đêm trước", thay cách ghi theo số bán của riêng bếp Pastry. Máy ghi thẳng theo ảnh tờ bếp chụp, không có bước bấm duyệt; đây là chính sách tự động anh đã duyệt (H10.5). Chạy thử đêm 05 và 06/01/2027 không ghi gì, đạt thì ghi thật từ 07/01/2027.
+- Bếp ghi một tờ mỗi ngày: món, số làm ra, số giao D1, Sales, NVHTN. Máy nhập kho bếp đúng số làm ra rồi lập phiếu chuyển theo số giao, phần dư nằm lại kho bếp. Kế toán kho mỗi sáng chỉ xem dòng lệch.
+- Ngày thiếu tờ, món không có trên tờ, dòng đọc chưa rõ, bánh đã kiểm kê: không ghi theo tờ, giữ cách ghi theo số bán và Kiểm bánh. Ngày đã ghi theo tờ thì số Kiểm bánh của bánh đó ngày đó không dùng nữa, kể cả các đêm sau.
+- Chỉ ghi phần sổ còn thiếu so với tờ. Không sửa, không huỷ phiếu đã có. Một nguồn: `sx_theo_giay.py`.

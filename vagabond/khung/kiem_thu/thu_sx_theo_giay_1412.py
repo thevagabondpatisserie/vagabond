@@ -99,28 +99,70 @@ def _lech():
 	la("D1 sổ 6 tờ 5", T.lech_giay(x, 7, {"D1": 6}), [(1, "D1 đã nhận 6 trên sổ, tờ ghi giao 5")])
 
 
-@ca("v1412 Kiểm bánh chỉ bị thay đúng ngày có tờ: hôm qua có tờ đã nhập 7, hôm nay thiếu tờ mà Kiểm bánh ghi 9 thì vẫn còn 9")
+def _la_ngay(x):
+	return x if isinstance(x, date) else date.fromisoformat(str(x)[:10])
+
+
+def _ke_hoach(nay, dem, dau=None, vao=None, to=None):
+	"""Số máy sẽ ghi đêm `nay`, không hoá đơn. dau: dấu đã ghi theo tờ của các đêm trước; to: ghi theo tờ đêm nay."""
+	from datetime import timedelta
+	from unittest.mock import patch
+	from vagabond import tru_kho_bu as tb
+	with patch.object(M, "_hoa_don", lambda *a: []), patch.object(M, "_la_banh", lambda ds: set(ds)), patch.object(M, "_ton_moi_kho", lambda ds: {}), \
+			patch.object(M, "_kho_kiem_banh", lambda: "S"), patch.object(tb, "tat_ca_kho_diem", lambda: {"S"}), patch.object(M, "nowdate", lambda: nay), \
+			patch.object(M, "getdate", _la_ngay), patch.object(frappe.utils, "add_days", lambda n, so: _la_ngay(n) + timedelta(days=so), create=True), \
+			patch.object(M, "_luc", lambda n, g: datetime.combine(_la_ngay(n), datetime.min.time())), patch.object(M, "_da_vao", lambda *a: vao or {}), \
+			patch.object(M, "_da_ghi_theo_to", lambda ds, tu: {m: {n for n in v if n >= str(tu)} for m, v in (dau or {}).items()}):
+		return M.ke_hoach("2027-01-01", chi_hd=[], dem=dem, theo_giay=to)["lam"]
+
+
+@ca("v1412 tờ ngày 04 đã nhập 7, Kiểm bánh ghi 8 vì gồm bánh hỏng: đêm đó, đêm thứ ba và tới khi hết bảy ngày đều không nhập thêm; ngày thiếu tờ vẫn ghi đủ 9")
 def _kiem_banh_theo_ngay():
-	theo = {"B": {"2027-01-04": 8, "2027-01-05": 9}}
-	# Hôm qua Kiểm bánh ghi 8 vì gồm 1 bánh hỏng, tờ ghi 7 và sổ đã nhập 7.
-	dem = M.thay_theo_to({"B": 17}, theo, {"B": {"2027-01-04": 7}}, "2027-01-04")
-	la("còn đúng hôm nay", M.tinh_can_lam({}, {}, {"S"}, dem, {"B": 7}, "S")[0], {("B", "S"): 9})
-	la("cả hai ngày có tờ", M.tinh_can_lam({}, {}, {"S"}, M.thay_theo_to({"B": 17}, theo, {"B": {"2027-01-04": 7, "2027-01-05": 9}}, "2027-01-04"), {"B": 16}, "S")[0], {})
-	la("không có tờ: giữ nguyên", M.thay_theo_to({"B": 17}, theo, {}, "2027-01-04"), {"B": 17})
-	la("tờ trước khoảng đọc Kiểm bánh: không đụng", M.thay_theo_to({"B": 9}, theo, {"B": {"2027-01-03": 5}}, "2027-01-04"), {"B": 9})
+	dau, vao = {"B": {"2027-01-04"}}, {"B": {"2027-01-04": 7}}
+	la("đêm vừa ghi theo tờ", _ke_hoach("2027-01-04", {"B": {"2027-01-04": 8}}, {}, vao, dau), {})
+	for nay in ("2027-01-05", "2027-01-06", "2027-01-10", "2027-01-11"):
+		la("đêm %s" % nay, _ke_hoach(nay, {"B": {"2027-01-04": 8}}, dau, vao), {})
+	la("hôm sau thiếu tờ", _ke_hoach("2027-01-05", {"B": {"2027-01-04": 8, "2027-01-05": 9}}, dau, vao), {("B", "S"): 9})
+	la("tờ nhập nhiều hơn Kiểm bánh không lấn sang ngày sau", _ke_hoach("2027-01-05", {"B": {"2027-01-04": 5, "2027-01-05": 9}}, dau, vao), {("B", "S"): 9})
+	la("không có tờ: như cũ", _ke_hoach("2027-01-06", {"B": {"2027-01-04": 8}}, {}, vao), {("B", "S"): 1})
 
 
-@ca("v1412 chạy thử trước ngày bắt đầu: nêu số sẽ ghi, không báo món nào là đã ghi theo tờ nên Kiểm bánh, số bán giữ nguyên")
-def _chay_thu():
+def _chay_to(tu, ghi=lambda *a: "NK1", da_lam=None, lam=None, dem=None):
 	from types import SimpleNamespace as NS
 	from unittest.mock import patch
-	from vagabond import moc_dem, sx_theo_giay as G
-	with patch.object(G.frappe, "db", NS(exists=lambda *a, **k: 1)), patch.object(G, "_da_ghi", lambda *a: ({}, {})), \
-			patch.object(moc_dem, "cac_lan_dem", lambda *a: {}), patch.object(G, "getdate", lambda x: x if isinstance(x, date) else date.fromisoformat(str(x)[:10])), \
-			patch.object(G.M, "_luc", lambda n, g: datetime(n.year, n.month, n.day)):
-		r = G.chay("2027-01-05", False, {"cac": [_luot([_to([_dong(7, {"D1": 5})])])], "kho_bep": "K", "noi": {"D1": "K1"}, "tu": "2027-01-07", "bep_cua": lambda m: "pastry"})
-	la("không ghi, không nhận là đã ghi", (r["lam"], r["phieu"], r["ro"]), ({}, [], {}))
-	la("nêu số", r["lech"][("BATH00001", "")][1], "chạy thử: sẽ nhập 7, chuyển D1 5")
+	from vagabond import moc_dem, nhat_ky_dong_bo as nk, sx_theo_giay as G
+	with patch.object(G.frappe, "db", NS(exists=lambda *a, **k: 1)), patch.object(G, "_da_ghi", lambda *a: (da_lam or {}, {})), patch.object(G, "_ton", lambda *a: 0), \
+			patch.object(moc_dem, "cac_lan_dem", lambda *a: dem or {}), patch.object(G, "getdate", _la_ngay), patch.object(M, "_da_ghi_theo_to", lambda *a: {}), \
+			patch.object(M, "_luc", lambda n, g: datetime(n.year, n.month, n.day)), patch.object(nk, "ghi", ghi), patch.object(M, "_lam_mot_banh", lam or (lambda *a: 1 / 0)), \
+			patch.object(G.frappe, "flags", {}):
+		return G.chay("2027-01-05", False, {"cac": [_luot([_to([_dong(7, {"D1": 0})])])], "kho_bep": "K", "noi": {"D1": "K1"}, "tu": tu, "bep_cua": lambda m: "pastry"})
+
+
+@ca("v1412 dấu đã ghi theo tờ: lưu trước khi ghi kho, lưu cả khi Khải đã bấm đủ; không lưu được, chạy thử, bánh đã kiểm kê thì không ghi và không nhận là đã ghi")
+def _dau():
+	viec = []
+	ghi, lam = lambda *a: viec.append(a[:4]) or "NK1", lambda ma, kho, so, *a: viec.append(("lam", so)) or (so, "", {})
+	r = _chay_to("2027-01-01", ghi, lam=lam)
+	la("lưu dấu rồi mới ghi", (viec, r["lam"], r["ro"]), ([(M.NHIP, "2027-01-05", M.DAU_GIAY, "BATH00001"), ("lam", 7)], {"BATH00001": 7}, {"BATH00001": {"2027-01-05"}}))
+	viec.clear()
+	la("bấm tay đủ rồi", (_chay_to("2027-01-01", ghi, {"BATH00001": 7})["ro"], len(viec)), ({"BATH00001": {"2027-01-05"}}, 1))
+	r = _chay_to("2027-01-01", lambda *a: None)
+	la("không lưu được dấu", (r["lam"], r["ro"], len(r["lech"])), ({}, {}, 1))
+	viec.clear()
+	r = _chay_to("2027-01-07", ghi)
+	la("chạy thử", (r["lam"], r["phieu"], r["ro"], viec, r["lech"][("BATH00001", "")][1]), ({}, [], {}, [], "chạy thử: sẽ nhập 7"))
+	la("đã kiểm kê", (_chay_to("2027-01-01", ghi, dem={("BATH00001", "K"): ["x"]})["ro"], viec), ({}, []))
+
+
+@ca("v1412 chỉ báo bán vượt khi hoá đơn của đúng ngày có tờ cần thêm bánh; làm thêm theo Kiểm bánh hay cho hoá đơn ngày khác thì không báo")
+def _ban_vuot():
+	from vagabond import sx_theo_giay as G
+	a, b = (datetime(2027, 1, 4, 10), "HD1"), (datetime(2027, 1, 5, 10), "HD2")
+	for ten, lam, mong in (("Kiểm bánh", {"": 9}, {}), ("hoá đơn hôm sau", {"HD2": 2}, {}), ("hoá đơn đúng ngày, hai kho", {"HD1": 2, "HD2": 1, "": 4}, {("B", ""): (3, "bán nhiều hơn số bếp ghi, máy nhập thêm 3 theo số bán")})):
+		kq = {"ro": {"B": {"2027-01-04"}}, "lech": {}}
+		G.them_lech_ban(kq, {("B", "S"): lam, ("B", "K1"): {"HD1": 1} if mong else {}}, {("B", "S"): [(a, 2), (b, 1), ((datetime(2027, 1, 4, 23), ""), 9)], ("B", "K1"): [(a, 1)]})
+		la(ten, kq["lech"], mong)
+	la("phần theo tờ hỏng", G.them_lech_ban({"lech": {}}, {("B", "S"): {"HD1": 1}}, {}), None)
 
 
 @ca("v1412 BC18 và bản tin nêu dòng lệch của Sổ lệnh, bánh chuyển theo tờ không bị gọi là nguyên liệu")

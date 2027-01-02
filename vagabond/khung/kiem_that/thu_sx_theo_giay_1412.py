@@ -97,7 +97,7 @@ def _khong_ghi():
 	kk.insert(ignore_permissions=True)
 	kk.submit()
 	r = G.chay(today(), False, _giay(w, 9, {"SALES": 5}))
-	la("đã kiểm kê bánh: không ghi", (r["lam"], r["phieu"], r["ro"]), ({}, [], {w.tp: {}}))
+	la("đã kiểm kê bánh: không ghi", (r["lam"], r["phieu"], r["ro"]), ({}, [], {}))
 	dung("nêu lý do", "đã kiểm kê bánh này" in r["lech"][(w.tp, "")][1])
 
 
@@ -113,3 +113,19 @@ def _thieu():
 	frappe.db.set_value("Stock Entry Detail", p.items[0].name, "vgb_sl_nhan", 0.5, update_modified=False)
 	frappe.db.set_value("Stock Entry", p.name, "vgb_nhan_tt", "Nhận thiếu", update_modified=False)
 	la("dòng nhận lệch", [(x["ma"], x["sl"]) for x in G.nhan_lech(today(), today()) if x["ma"] == w.tp], [(w.tp, 0.5)])
+
+
+@ca("v1412 tờ hôm qua ghi 2, Kiểm bánh hôm qua 3 vì gồm bánh hỏng: các đêm sau khi tờ hết hạn đọc vẫn không nhập thêm, không trừ thêm nguyên liệu; hôm nay thiếu tờ thì vẫn ghi đủ theo Kiểm bánh, không báo bán vượt")
+@_sach_may
+def _dem_thu_ba():
+	w = _tiem()
+	_bat(M.O_TU, add_days(today(), -8))
+	qua = add_days(today(), -1)
+	kq = M.chay(chi_hd=[], dem={w.tp: {qua: 3}}, commit=False, giay=_giay(w, 2, {"SALES": 1}, qua))
+	la("ghi 2 theo tờ", (kq["giay"]["lam"], kq["da"], _ton(w.nvl, w.bep)), ({w.tp: 2.0}, {}, 1340.0))
+	het = {"cac": [], "kho_bep": w.tong, "noi": {"SALES": w.kho_tp}, "tu": add_days(today(), -3)}
+	kq = M.chay(chi_hd=[], dem={w.tp: {qua: 3}}, commit=False, giay=het)
+	la("tờ hết hạn đọc: không nhập thêm", (kq["da"], kq["giay"]["lech"], len(_phieu_may(w.tp)), _ton(w.nvl, w.bep)), ({}, {}, 1, 1340.0))
+	kq = M.chay(chi_hd=[], dem={w.tp: {qua: 3, today(): 1}}, commit=False, giay=_giay(w, 2, {"SALES": 1}, qua))
+	la("hôm nay thiếu tờ: ghi 1 theo Kiểm bánh, không báo bán vượt", (kq["da"], kq["giay"]["lech"], _ton(w.nvl, w.bep)), ({(w.tp, M._kho_kiem_banh()): 1.0}, {}, 1010.0))
+	la("số đã vào kho tính đúng ngày của tờ", M._da_vao({w.tp}, getdate(qua), getdate(today())), {w.tp: {qua: 2.0, today(): 1.0}})
