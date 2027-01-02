@@ -11,12 +11,70 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1390
+## v1396
 - Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
 - Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
 Mới: Tiền khách chuyển khoản tự khớp vào đúng hoá đơn còn nợ theo số hoá đơn, tên công ty, mã số thuế, kể cả trả nhiều hoá đơn hay trả một phần. | Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
 Mới: Máy chưa chắc thì bày sẵn các hoá đơn có dấu hiệu, Kế toán đánh dấu rồi bấm [[Lập phiếu thu nháp]]. | Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
 Việc Kế toán / Thu mua: Mở Sao kê chưa có chứng từ, bấm khoản khách chuyển, bấm [[Khách trả hoá đơn còn nợ]], chọn hoá đơn, bấm [[Lập phiếu thu nháp]]. Đính ảnh và ghi sổ ở Công nợ phải thu. | Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
+
+## v1395
+- Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+Việc Kế toán / Thu mua: Mở Công nợ phải thu, bấm Theo công ty. Dòng nào ghi Đã trả, chưa trừ vào hoá đơn thì đối chiếu trước khi đòi. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
+
+## v1394
+- Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Sửa: Hoá đơn, phiếu tạm tính và phiếu làm món in theo mẫu mới, số bàn và số tiền in to, giấy không dài hơn mẫu cũ. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+Việc Sales / Quầy: Tải lại app ở máy quầy, vào Cài đặt, Mẫu in ấn, bấm In thử hoá đơn cho khách và In thử phiếu làm món để xem lề trước khi bán; nhập Tên wifi cho khách và Mật khẩu wifi của điểm bán. | Mẫu bill mới: tên Vagabond xếp bằng ký tự
+
+## v1393
+- Phòng Sales trên Hôm nay của giám đốc
+Sửa: Trưởng phòng Sales ảo có tên Éclair Tôm Tươi. Khối Phòng Sales, người giao việc và thông báo giao việc, nhắc việc, báo cáo 21 giờ hiện tên này. | Phòng Sales trên Hôm nay của giám đốc
+
+## v1392
+- Không đổi thao tác: máy chép nốt ảnh bánh khổ lớn còn nằm trên máy chủ Pancake về ERP, chạy nền đúng một lần.
+
+## v1391
+- Không đổi thao tác: lượt tự ghi sản xuất mỗi đêm không còn thử ghi nửa cái bánh khi kho bếp thiếu nguyên liệu; ghi trọn số bánh đủ nguyên liệu, lý do nêu đúng món thiếu.
+
+## v1390
+- Gợi ý bài từ câu khách hỏi trong chat
+Sửa: Bánh mùa chỉ còn dưới 5 cái, hay chỉ còn hũ sốt cùng tên, thì hệ thống không gợi ý viết bài nữa; bánh hết giữa tuần thì gợi ý đang hiện tự rút. | Gợi ý bài từ câu khách hỏi trong chat
+
+## v1389
+- Việc của Kế toán hiện trong Việc cần làm
+Sửa: Đơn cũ thời Pancake có sao kê không ghi giờ thì máy tự nhận ra khoản cọc, không báo "Đơn cần soát tiền" từng đơn nữa. | Việc của Kế toán hiện trong Việc cần làm
+Mới: Đơn còn nợ mà máy không phân biệt được khách trả thêm hay tiền cọc thì gom một dòng Đơn cần soát tiền cho Kế toán. | Việc của Kế toán hiện trong Việc cần làm
+
+## v1388
+- Bán thành phẩm chỉ cân 3 lần
+Sửa: Hệ thống đọc phiếu cân chính xác hơn: ảnh giấy giữ nét, lấy đúng số mẻ bếp ghi, nhận cả số gram có ghi kèm số mâm, không còn nhầm ngày. | Bán thành phẩm chỉ cân 3 lần
+
+## v1387
+- Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+- Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
+- Vì sao bị chặn "Đang có phiếu kiểm kê mở trên những mặt hàng này"
+Sửa: Phiếu kiểm kê ghi sổ muộn không còn bị báo âm kho vì giờ bấm nút. Máy lấy giờ chốt đếm, hoặc cuối ngày kiểm nếu chốt hôm sau. | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+Sửa: Ghi sổ kiểm kê không được thì máy kể đủ các món đang thiếu và việc cần làm, không còn câu "Đã xóa sản phẩm không có thay đổi". | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+Sửa: Phiếu kiểm kê trên 100 món chỉ hiện Đã ghi sổ khi tồn đã đổi thật. | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+Sửa: Phiếu kiểm kê đang chờ duyệt không còn khoá phiếu chuyển, phiếu nhập của hàng về sau giờ chốt đếm. | Vì sao bị chặn "Đang có phiếu kiểm kê mở trên những mặt hàng này"
+Việc Kế toán / Thu mua: Phiếu kiểm kê chưa ghi được thì đọc danh sách món thiếu, lập đủ phiếu chuyển hàng về kho rồi ghi sổ lại, hoặc bấm Ghi sổ các món còn lại. | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+
+## v1386
+- Không đổi thao tác: sửa nút In thử ở Cài đặt, Mẫu in ấn báo "Chưa đọc được cấu hình bán hàng" khi mở thẳng màn.
+
+## v1385
+- Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+- Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
+Mới: Trợ lý Madeleine biết chọn giúp khách hai mẫu, nói lý do thật khi khách chê giá, kể đúng hãng chocolate, trái cây của bánh, không giục. | Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+
+## v1384
+- Xem KPI và hoa hồng của tôi
+- Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
+Mới: Từ kỳ tháng 01/2027, hệ thống tự tính và lập phiếu hoa hồng cho Sales, Marketing, Quản lý cửa hàng vào sáng ngày 1. Không cần tự khai, không cần bảng kê. | Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
+Mới: Mở KPI của tôi là thấy số đang chạy của tháng, từng khoản tính từ đâu. | Xem KPI và hoa hồng của tôi
+Việc Kế toán / Thu mua: Từ ngày 6 mở KPI, soát phiếu máy lập. Phiếu Marketing thì xem tỷ lệ huỷ đơn và điểm đánh giá trên app giao hàng, không đạt thì bấm Bỏ khoản app. | Hệ thống tự tính hoa hồng Sales, Marketing, Quản lý cửa hàng
 
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
@@ -341,7 +399,7 @@ Sửa: Ảnh trong tin Bánh có sẵn hôm nay hiện đủ. Trước đây nhi
 ## v1335
 - Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
-- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+- Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
 Sửa: Câu gợi ý trong Madeleine ngắn như Sales nhắn, không còn câu "em kiểm rồi báo lại"; câu cũ của tin đã trả lời tự ẩn. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 Việc Sales / Quầy: Đọc câu Gợi ý trả lời dưới tin khách, đúng thì bấm Gửi, cần thêm thì bấm Sửa. Thấy "Cần tra" thì xem điều đó rồi trả lời khách. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 
@@ -2980,7 +3038,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 ## v816
 - Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
-- Bộ đề trợ lý: chấm 80 câu, so mô hình Muse Ember
+- Bộ đề trợ lý: chấm 88 câu, so mô hình Muse Ember
 
 ## v815
 - Không đổi thao tác: thanh tiến độ trên trang xác nhận đơn web (Nhận đơn, Thanh toán, Nhận bánh) không còn gạch nối đâm vào vòng tròn đang chờ, gạch nằm đúng giữa chấm

@@ -97,6 +97,31 @@ def _da_co_phieu():
 		la("phiếu %s, %d tờ" % (co, len(ds)), (r.get("da_co_phieu"), r.get("may_soan"), co in r["viec"] if co else r["viec"]), (co or None, None, True if co else "cũ"))
 
 
+@ca("v1390: tờ Khách lẻ được gán lại khách chịu nợ: dò và tìm theo tên khách chịu nợ, không theo tên cũ (Codex #1494)")
+def _gan_lai_khach():
+	from unittest import mock
+
+	import frappe
+
+	from vagabond import cong_no
+	from vagabond import thu_tien as tt
+
+	hoi = []
+
+	def doc(dt, filters=None, **k):
+		hoi.append((dt, filters["name"][1]))
+		return [frappe._dict(name="KH-MAU", customer_name="Nguyễn Văn Mẫu Thử")]
+	rows = [dict(name="SI-1", customer="KH-LE", ten_khach="Khách lẻ", vgb_khach_no="KH-MAU", du_no=500000, ngay="2026-12-10"),
+		dict(name="SI-2", customer="KH-2", ten_khach="Trần Thị Mẫu Hai", vgb_khach_no="", du_no=70000, ngay="2026-12-10")]
+	with mock.patch.object(frappe, "get_all", doc), mock.patch.object(tt, "phan_bo_nhap_theo_hd", lambda ds: {}), \
+			mock.patch.object(cong_no, "con_lap_phieu", lambda ds, nhap: {h["name"]: h["outstanding_amount"] for h in ds}):
+		ra = K._gan_o(rows, {"SI-1": 500000, "SI-2": 70000})
+	la("tên khách chịu nợ", [(h["khach"], h["ten_khach"]) for h in ra], [("KH-MAU", "Nguyễn Văn Mẫu Thử"), ("KH-2", "Trần Thị Mẫu Hai")])
+	la("chỉ hỏi khách đã gán lại, một lượt", hoi, [("Customer", ["KH-MAU"])])
+	la("nội dung mang tên khách chịu nợ thì khớp", _chac(ra, "NGUYEN VAN MAU THU ck", 500000), (["SI-1"], "no"))
+	la("gõ tìm tên khách chịu nợ", [h["name"] for h in K.loc_tim(ra, "mẫu thử")], ["SI-1"])
+
+
 @ca("v1390: trả vài tờ trong số đang nợ: duy nhất một cách cộng thì tick sẵn, không tự lập; hai cách thì không tick")
 def _to_hop():
 	hd = [_hd("SI-1", 100000, ten=MAU), _hd("SI-2", 250000, ten=MAU), _hd("SI-3", 400000, ten=MAU)]

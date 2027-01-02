@@ -162,6 +162,22 @@ def _chi_co_ten():
 		la("vẫn một phiếu", len(_phieu(g)), 1)
 
 
+@ca("v1390 bench (Codex #1494) tờ được kế toán gán lại khách chịu nợ, không có tên xuất hoá đơn: khoản chuyển mang tên khách chịu nợ thì máy soạn, gõ tìm tên đó cũng ra")
+def _gan_lai_khach_no():
+	_ct, _vat, mau, _tk, mon = _dung()
+	hd, no = _hd(cong_ty(), mau, "Công nợ", [(mon, 380000)], khach=_khach()), _khach()
+	frappe.db.set_value("Customer", no, "customer_name", "Kiểm Thật Người Chịu Nợ")
+	frappe.db.set_value(SI, hd.name, {"vgb_khach_no": no, "vgb_xhd_ten": "", "vgb_xhd_mst": ""})
+	a, _b = _hai_tk()
+	cl = _DongBo([a], [a])
+	cl.hoa_don = (hd.name,)
+	with cl:
+		g = _sao_ke(a, vao=380000, noi_dung="KIEM THAT NGUOI CHIU NO CK")
+		r = _man(g)
+		la("máy soạn đúng tờ", (r["may_soan"], r.get("cac_hoa_don")), (1, [hd.name]))
+		la("gõ tìm", [(x["name"], x["khach"]) for x in skd.hoa_don_cho(g.name, "người chịu nợ")["rows"]], [(hd.name, no)])
+
+
 @ca("v1390 bench kế toán tự chọn hoá đơn: hai tờ hai mã khách cùng công ty thì mỗi khách một phiếu nháp; trả dư, tờ đã hết nợ, người không có quyền ghi sổ, chứng từ ghi tay nghi trùng đều không lập gì")
 def _tu_chon():
 	_ct, _vat, mau, _tk, mon = _dung()

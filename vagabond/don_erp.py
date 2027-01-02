@@ -29,6 +29,18 @@ def _kiem_ghi():
 		frappe.throw("Chỉ Sales và quản lý cửa hàng lên đơn, sửa đơn được.", frappe.PermissionError)
 
 
+# Kế toán không lên đơn, sửa đơn, nhưng được ghi lại tổng chuyển khoản của ĐÚNG đơn máy đang nhờ soát (v1389, Codex #1467).
+VAI_SOAT = "AP Kiểm soát (FIN)"
+
+
+def _cho_soat(o):
+	return bool((o.get("pancake_chot") or {}).get("chua_ro")) and S.so(o.get("con_thu")) > 0.5
+
+
+def _duoc_soat(o):
+	return _cho_soat(o) and VAI_SOAT in frappe.get_roles()
+
+
 def _ma(ma):
 	ma = str(ma or "").strip().upper()
 	if not cua_don.la_ma(ma):
@@ -147,6 +159,7 @@ def _xem(ma):
 	giao = get_datetime(r.giao_luc) if r.giao_luc else None
 	khoa = _ly_do_khoa(o)
 	return {"ma": r.name, "p": t.ra_man(o, giao, _ds_ch()), "tt": o["status"], "tt_ten": S.CHU_TT[o["status"]], "khoa": khoa, "khoa_tra": _ly_do_khoa_tra(o),
+		"cho_soat": int(_cho_soat(o)), "duoc_soat": int(_duoc_soat(o)),
 		"phien_ban": str(get_datetime(r.modified)), "nguon": r.nguon or "", "huy_ly_do": r.huy_ly_do or "", "len_luc": str(r.creation)[:16],
 		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))) - int(S.so(o.get("tien_diem"))),
 			"diem": int(S.so(o.get("tien_diem"))), "phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
@@ -366,13 +379,16 @@ def doi_trang_thai(ma=None, tt=None, ly_do=None):
 def ghi_da_tra(ma=None, cach=None, so=None):
 	"""Ghi tổng số khách đã trả bằng MỘT cách (thay số cũ của cách đó). Tiền chuyển khoản có mã đơn thì
 	hệ thống tự ghi, không ghi ở đây."""
-	_kiem_ghi()
+	if VAI_SOAT not in frappe.get_roles():
+		_kiem_ghi()
 	if cach not in t.CACH_TRA:
 		frappe.throw("Chọn cách khách trả tiền.")
 	from vagabond import van_don
 
 	# Khoá đơn rồi vận đơn, cùng thứ tự với lúc bấm Đã giao: đang bấm Đã giao thì chờ xong rồi đọc trạng thái mới, không ghi chồng khoản đã thu.
 	r, o = _doc(ma, khoa=True)
+	if cach != "chuyen_khoan" or not _duoc_soat(o):
+		_kiem_ghi()
 	vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai", for_update=True) or ""
 	khoa = _ly_do_khoa_tra(o, vd)
 	if khoa:
@@ -381,7 +397,7 @@ def ghi_da_tra(ma=None, cach=None, so=None):
 	than, loi = t.ghi_tra(o, cach, so)
 	if loi:
 		frappe.throw(loi, title="Chưa ghi được")
-	van_don.cap_nhat_thu(_ghi(lambda: cua_don.sua(r.name, than)))
+	van_don.cap_nhat_thu(_ghi(lambda: cua_don.sua(r.name, than, soat=t.da_soat(than) if cach == "chuyen_khoan" else None)))
 	_vet(r.name, "Ghi khách đã trả %s: %s" % (ten, S.vnd(so)))
 	return dict(_xem(r.name), loi_nhan="Đã ghi %s %s." % (ten.lower(), S.vnd(so)))
 

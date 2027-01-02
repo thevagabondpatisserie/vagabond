@@ -939,6 +939,10 @@
       ],
       "chua_ro": [
         [
+         "inPhong",
+         "fetch('/assets/vagabond/fonts/in/' + t[2] + '.woff2')"
+        ],
+        [
           "posKhoTai",
           "api(ham, thamSo)"
         ],

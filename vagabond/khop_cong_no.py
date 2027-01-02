@@ -291,13 +291,17 @@ def _gan_o(rows, no=None):
 	nhap = tt.phan_bo_nhap_theo_hd([r["name"] for r in rows]) if rows else {}
 	# Phần công nợ còn lập phiếu thu được: cùng phép với lúc lập phiếu, đã trừ phiếu thu nháp.
 	cn = cong_no.con_lap_phieu([frappe._dict(r, outstanding_amount=r.get("du_no"), posting_date=r.get("ngay")) for r in rows], nhap) if rows else {}
+	# Tờ Khách lẻ được kế toán gán lại khách chịu nợ thì dò theo tên khách chịu nợ, như màn Công nợ (Codex #1494).
+	lai = sorted({r["vgb_khach_no"] for r in rows if r.get("vgb_khach_no") and r["vgb_khach_no"] != r.get("customer")})
+	ten_no = {k.name: k.customer_name for k in frappe.get_all("Customer", filters={"name": ["in", lai]}, fields=["name", "customer_name"],
+		limit_page_length=0)} if lai else {}
 	ra = []
 	for r in rows:
 		con = tt.con_chua_phu(r.get("du_no"), nhap.get(r["name"]))
 		if con <= 0:
 			continue
 		ra.append({"name": r["name"], "so": r.get("so") or "", "mst": r.get("mst") or "", "ten_xhd": r.get("ten_xhd") or "",
-			"khach": r.get("vgb_khach_no") or r.get("customer") or "", "ten_khach": r.get("ten_khach") or "", "ngay": str(r.get("ngay") or "")[:10],
+			"khach": r.get("vgb_khach_no") or r.get("customer") or "", "ten_khach": ten_no.get(r.get("vgb_khach_no")) or r.get("ten_khach") or "", "ngay": str(r.get("ngay") or "")[:10],
 			"con": con, "no": min(_f((no or {}).get(r["name"])), _f(cn.get(r["name"]))), "tra_ngay": max(0.0, con - _f(cn.get(r["name"])))})
 	return ra
 

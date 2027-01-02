@@ -314,6 +314,7 @@ from vagabond.khung.kiem_that import thu_kho_nhan_chuyen_838  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_du_1053  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_nguoi_dat_1298  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tu_noi_1337  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ghi_so_kiem_ke_1375  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_gia_mua_884  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_atelier_889  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_atelier_ai_917  # noqa: F401,E402
@@ -579,3 +580,6 @@ from vagabond.khung.kiem_that import thu_kpi_tu_khai_1379  # noqa: F401,E402
 
 # v1383 đối soát đối tác: máy tự khớp tiền, tự đọc lại tệp, tự xác nhận; không ghi sổ.
 from vagabond.khung.kiem_that import thu_doi_soat_may_tu_lo_1378  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_hoa_hong_may_1380  # noqa: F401,E402
+
+from vagabond.khung.kiem_that import thu_nguyen_lieu_mon_1384  # noqa: F401,E402
