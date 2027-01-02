@@ -21,12 +21,15 @@ Ba phép của điều anh Việt đã phải nhắc từ hai lần (24/12/2026)
   C12 Chữ hiện ra không ghi "anh chị" chung chung, không ghi "shipper".
   C13 Luồng đặt bánh của khách không thêm lời mời nhắn Zalo, Messenger.
 
+  C14 Mục luật mới trong quy-tac-da-chot.md phải ghi đã tìm chỗ cũ làm ngược chưa và ca nào
+      giữ luật; luật anh đã phải nhắc lại thì bắt buộc có ca (02/01/2027).
+
 Chỉ xét phần PR THÊM hoặc ĐỔI, không bắt lỗi cũ đã nằm trên main.
 
 Trước ngày CHAN_TU mọi lỗi chỉ là cảnh báo (anh Việt chốt: cảnh báo 3 ngày
 đầu để xem có chặn nhầm không). Từ ngày đó lỗi làm đỏ CI và chặn merge.
 
-C11 tới C13 cũng cảnh báo trước, chặn từ CHAN_TU_NHAC.
+C11 tới C13 cũng cảnh báo trước, chặn từ CHAN_TU_NHAC. C14 chặn từ CHAN_TU_LUAT.
 
 C12, C13: câu anh Việt đã duyệt riêng thì ghi `chu-da-duyet dd/mm/yyyy` trong chú thích
 cuối dòng; dòng không hiện ra cho ai đọc thì ghi `khong-hien-chu: lý do`.
@@ -50,6 +53,8 @@ import tokenize
 
 CHAN_TU = "2026-11-26"
 CHAN_TU_NHAC = "2026-12-28"
+CHAN_TU_LUAT = "2027-01-08"
+TEP_LUAT = "docs/nghiep-vu/quy-tac-da-chot.md"
 TEP_APPVER = "vagabond/public/js/bep/12-van-don.js"
 TEP_PATCHES = "vagabond/patches.txt"
 DONG_PATCH = "vagabond.patches.dong_bo_cau_truc"
@@ -548,6 +553,35 @@ def tim_chu_da_nhac(dong, doc):
 	return ra
 
 
+def kiem_luat_moi(them, chu, ten_ca=None):
+	"""C14. them: các dòng PR thêm (tệp, số dòng, chữ); chu: cả tệp luật ở bản PR; ten_ca: tên các tệp ca đang có,
+	None là không đối chiếu. THUẦN.
+
+	Mục mới thì đòi đủ hai dòng. Mục cũ chỉ xét khi PR thêm câu nói anh nhắc lại: khi đó phải có ca thật."""
+	dong, ra, xet = chu.split("\n"), [], {}
+	dau = [i for i, d in enumerate(dong, 1) if d.startswith("## ")]
+	for tep, so, d in them:
+		if tep != TEP_LUAT:
+			continue
+		muc = max((i for i in dau if i <= so), default=0)
+		if muc and d.startswith("## "):
+			xet.setdefault(muc, set()).add("moi")
+		if muc and re.search(r"nhắc lại|lần thứ hai|nhắc lần hai", d, re.I):
+			xet.setdefault(muc, set()).add("lai")
+	for muc, vi in sorted(xet.items()):
+		than = "\n".join(dong[muc:min((i for i in dau if i > muc), default=len(dong) + 1) - 1])
+		giu = re.search(r"^- Máy giữ: *(\S.*)$", than, re.M)
+		ca = {t for d in re.findall(r"(?:Máy giữ:|[Cc]a chốt)(.*)", than) for t in re.findall(r"\bthu_\w+|\b\w+(?=\.c?js\b)", d)}
+		co_ca = ca if ten_ca is None else ca & ten_ca
+		if "moi" in vi and not re.search(r"^- Chỗ cũ: *\S", than, re.M):
+			ra.append((TEP_LUAT, muc, "C14 luật mới chưa ghi dòng `- Chỗ cũ: ...`: đã tìm mã đang làm ngược luật này ở đâu, sửa chưa"))
+		if "lai" in vi and not co_ca:
+			ra.append((TEP_LUAT, muc, "C14 luật anh Việt đã phải nhắc lại thì phải có ca kiểm có thật: ghi `- Máy giữ: thu_...` hoặc tên tệp .js"))
+		elif "moi" in vi and not co_ca and not (giu and re.match(r"chưa, vì \S", giu.group(1))):
+			ra.append((TEP_LUAT, muc, "C14 luật mới chưa ghi `- Máy giữ: thu_...`, hoặc `- Máy giữ: chưa, vì <lý do>`"))
+	return ra
+
+
 def dang_chan(hom_nay, chan_tu=CHAN_TU):
 	return str(hom_nay) >= chan_tu
 
@@ -636,7 +670,16 @@ def chay(base=None, cay=False, muc=False):
 		loi += nhac
 	else:
 		canh += ["%s:%d %s (chặn từ %s)" % (t, s, c, CHAN_TU_NHAC) for t, s, c in nhac]
+	luat = kiem_luat_moi(them, _doc(pr_rev, TEP_LUAT), _ten_ca()) if TEP_LUAT in ten else []
+	if dang_chan(datetime.date.today(), CHAN_TU_LUAT):
+		loi += luat
+	else:
+		canh += ["%s:%d %s (chặn từ %s)" % (t, s, c, CHAN_TU_LUAT) for t, s, c in luat]
 	return loi, canh
+
+
+def _ten_ca():
+	return {os.path.splitext(t)[0] for _g, _d, ten in os.walk("vagabond/khung") for t in ten if t.endswith((".py", ".js", ".cjs"))}
 
 
 def _nhac(nen, pr_rev, ten):

@@ -4,6 +4,7 @@ import copy
 import importlib.util
 import json
 import os
+import re
 
 from vagabond import banh_web, so_don_thuan
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -70,6 +71,24 @@ def _chon():
 	la("sửa bộ kiểm", c({m.SO: ""}), [x["ma"] for x in so])
 	la("đọc diff", m.tach_diff("diff --git a/a.py b/a.py\n--- a/a.py\n+++ b/a.py\n@@ -1 +1 @@\n-cũ\n+++mới\ndiff --git a/b b/b\ndeleted"),
 		{"a.py": "cũ\n++mới\n", "b": ""})
+
+
+@ca("#1519 mẫu giữ luật anh chốt phủ mọi tệp đang làm việc đó: tệp nào đọc nguồn luật, hay được ca quét chữ, thì sửa là được nhắc")
+def _phu():
+	from vagabond.khung.kiem_thu import thu_chu_the_vagabond_1283 as C
+	m = _ml()
+	doc = m.doc_tep(GOC)
+	so = json.loads(doc(m.SO))
+	sot = lambda ma, tep: [t for t in tep if ma not in [x["ma"] for x in m.chon(so, {t: ""})]]
+	la("ML-008 theo đúng danh sách quét của ca", sot("ML-008", list(C._tep_khach()) + list(C.TEP_LAN) + ["vagabond/public/web_order/chu-mac-dinh.json", "vagabond/noi_dung_web.py"]), [])
+	ma_app = []
+	for g, d, ten in os.walk(os.path.join(GOC, "vagabond")):
+		d[:] = [x for x in d if x not in ("khung", "patches", "node_modules", "__pycache__")]
+		ma_app += [os.path.relpath(os.path.join(g, t), GOC) for t in ten if t.endswith((".py", ".js")) and t != "app_bep.js"]
+	for ma, nguon in (("ML-004", r"xuat_khong_chan"), ("ML-005", r"[\".]cho_chot\b"), ("ML-006", r"can_ba_lan"), ("ML-007", r"ben_cho")):
+		co = [t for t in ma_app if re.search(nguon, doc(t) or "")]
+		dung(ma + " có nguồn để so", len(co) > 1)
+		la(ma + " không sót tệp nào đọc nguồn luật", sot(ma, co), [])
 
 
 @ca("#1120 đưa lỗi trở lại: ca giữ được lỗi thì đạt; ca không bắt, mã vỡ, hay ca đang đỏ sẵn đều không tính là đạt")
