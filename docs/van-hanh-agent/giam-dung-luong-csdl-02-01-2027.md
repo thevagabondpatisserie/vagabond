@@ -19,19 +19,19 @@ Anh Việt 02/01/2027: "phần này là phần liên quan đến chi phí và c�
 
 ## 2. Bản này làm gì
 
-1. Lịch sử sửa bỏ cặp dòng chụp lặp NGAY LÚC GHI, bảy loại (`LOAI_GON`). Phép gọn là phép đã chạy từ v619: chỉ bỏ cặp dòng thêm/bớt y hệt nội dung, ghi lại số cặp. Đo trên mẫu 120 dòng mỗi nhóm, tỉ lệ bớt được:
+1. Lịch sử sửa bỏ cặp dòng chụp lặp NGAY LÚC GHI, bảy loại (`LOAI_GON`). Phép gọn dựa trên v619, chặt hơn sau góp ý của Codex: chỉ bỏ cặp dòng thêm/bớt y hệt cả nội dung lẫn THỨ TỰ, và dòng thuế phải trỏ tới đúng dòng món tương ứng; ghi lại số cặp. Đo trên mẫu 120 dòng mỗi nhóm, tỉ lệ bớt được:
 
 | Nhóm | Tổng MB | Bớt được |
 |---|---|---|
 | Hoá đơn bán, người lưu, trước 09/2026 | 129 | 74% |
 | Hoá đơn bán, máy lưu, tháng 12 | 72 | 53% |
-| Hoá đơn bán, người lưu, từ 09/2026 | 26 | 48% |
-| Hoá đơn mua, lịch sử dưới 200 KB | 50 | 39% tới 43% |
+| Hoá đơn bán, người lưu, từ 09/2026 | 26 | 47% |
+| Hoá đơn mua, lịch sử dưới 200 KB | 50 | 34% tới 35% |
 | Hoá đơn mua, 46 lịch sử trên 200 KB | 52 | 15% |
 | Workflow | 18 | 99% |
 | Van Don, máy lưu | 19 | 35% |
-| BOM | 25 | 24% |
-| Đơn mua | 11 | 25% |
+| BOM | 25 | 23% |
+| Đơn mua | 11 | 23% |
 
    Ước cộng lại khoảng 200 MB.
 2. Lịch sử cũ được nhịp đêm 03:20 gọn dần một lượt, cả lần lưu của NGƯỜI. Khác quyết định 28/10/2026 ("lịch sử do người sửa không đụng tới"), nên phải anh Việt chọn lại trước khi merge.
@@ -47,7 +47,7 @@ Anh Việt 02/01/2027: "phần này là phần liên quan đến chi phí và c�
 
 ## 4. Điều cần phản biện
 
-1. Gọn lúc ghi có làm mất dấu vết kiểm toán nào không? Ví dụ đổi THỨ TỰ dòng (idx bị coi là trường máy sinh), hoặc hai dòng trùng nội dung nhưng khác ý nghĩa.
+1. Gọn lúc ghi có làm mất dấu vết kiểm toán nào không? Codex chỉ ra hai chỗ, đã sửa: đổi thứ tự dòng, và thuế chuyển từ món này sang món kia.
 2. Nơi nào đọc `added`, `removed` của Version mà cần đủ cặp? Đã xem: `cong_thuc.dich_version`, `gia_si._lich_su` (loại ngoài danh sách), `hang_tang.nguoi_lap`, `van_don.lich_su_gan`. Còn nơi nào sót?
 3. Bỏ ruột tệp trong thư đã gửi sau 7 ngày: có đường nào gửi lại hay đọc tệp từ thư trạng thái Sent không?
 4. OPTIMIZE hằng tuần trên máy chủ dùng chung: ngưỡng 60 MB và 5 giây đã đủ an toàn chưa, có đụng nhịp nào lúc 03:50 Chủ nhật không?

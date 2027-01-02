@@ -180,6 +180,7 @@ def chay_thu_va_tep():
 	t.add_header('Content-Disposition', 'attachment', filename='unc-gia.pdf')
 	m.attach(t)
 	thu, ten = m.as_string(), {}
+	frappe.db.set_global(dd.CON_TRO_THU, None)
 	try:
 		for k, tt, ngay in (('cu', 'Sent', -8), ('moi', 'Sent', -2), ('cho', 'Not Sent', -8)):
 			d = frappe.get_doc(dict(doctype='Email Queue', sender='kt1403@example.com', message=thu, status='Sent',
@@ -209,6 +210,7 @@ def chay_thu_va_tep():
 		for n in ten.values():
 			frappe.db.delete('Email Queue Recipient', {'parent': n})
 			frappe.db.delete('Email Queue', {'name': n})
+		frappe.db.set_global(dd.CON_TRO_THU, None)
 		frappe.db.commit()
 
 

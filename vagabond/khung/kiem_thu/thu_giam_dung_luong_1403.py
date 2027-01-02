@@ -86,30 +86,90 @@ def _thu_thuan():
 		la("không có tệp %r" % (xau,), dd.bo_tep_trong_thu(xau), (None, 0))
 
 
+class _DbThu:
+	"""Hàng đợi thư giả: [tên, giờ tạo, trạng thái, nội dung]. Lọc đúng theo tham số của câu lệnh thật."""
+
+	def __init__(self, thu):
+		self.thu, self.chung, self.lenh = {t[0]: list(t) for t in thu}, {}, []
+
+	def sql(self, cau, tham=None):
+		c = " ".join(cau.split())
+		self.lenh.append(c)
+		dung("mọi câu lệnh đều lọc Sent", "status = 'Sent'" in c)
+		if c.startswith("select name"):
+			dung("đủ vế con trỏ", "and (creation > %s or (creation = %s and name > %s)) order by creation, name limit %s" in c)
+			moc, nguong, tao, _t, ten, gioi = tham
+			return [(t[0], t[1]) for t in sorted(self.thu.values(), key=lambda t: (t[1], t[0]))
+				if t[2] == "Sent" and t[1] < str(moc) and len(t[3]) > nguong and (t[1], t[0]) > (tao, ten)][:gioi]
+		if c.startswith("select message"):
+			t = self.thu[tham[0]]
+			return [(t[3],)] if t[2] == "Sent" else []
+		self.thu[tham[1]][3] = tham[0]
+		return []
+
+	def get_global(self, k):
+		return self.chung.get(k)
+
+	def commit(self):
+		self.lenh_commit = True
+
+
 @ca("v1403 chỉ thư trạng thái Sent quá 7 ngày; thư còn chờ giữ tệp để gửi lại được")
 def _thu_db():
-	lenh = []
+	to = _thu(to=100000)
+	db = _DbThu([("cu", "2026-08-07 10:00:00", "Sent", to), ("moi", "2026-08-08 10:00:00", "Sent", to),
+		("cho", "2026-08-01 10:00:00", "Not Sent", to), ("loi", "2026-08-01 10:00:00", "Error", to)])
+	with patch.object(dd.frappe, "db", db), patch.object(dd.ghi_moc, "ghi", db.chung.__setitem__):
+		la("gọn một thư", dd.bo_tep_thu_da_gui(), 1)
+		la("lượt hai không còn gì", dd.bo_tep_thu_da_gui(), 0)
+	dung("thư cũ đã nhẹ", len(db.thu["cu"][3]) < 2000)
+	for k in ("moi", "cho", "loi"):
+		la("để nguyên thư " + k, db.thu[k][3], to)
 
-	class Db:
-		def sql(self, cau, tham=None):
-			c = " ".join(cau.split())
-			lenh.append((c, tham))
-			if c.startswith("select name"):
-				return [("q1",), ("q2",)]
-			if c.startswith("select message"):
-				return [(_thu(),)] if tham[0] == "q1" else []
-			return []
 
-		def commit(self):
-			lenh.append(("commit", None))
+@ca("v1403 Codex 5121033064: thư to không có tệp bỏ được không chặn thư phía sau")
+def _thu_khong_ket():
+	anh, to = _thu(cach="inline", to=100000), _thu(to=100000)
+	db = _DbThu([("a%d" % i, "2026-08-01 10:00:0%d" % i, "Sent", anh) for i in range(3)] + [("b", "2026-08-02 10:00:00", "Sent", to)])
+	with patch.object(dd.frappe, "db", db), patch.object(dd.ghi_moc, "ghi", db.chung.__setitem__):
+		la("đêm một chỉ gặp ảnh chèn", dd.bo_tep_thu_da_gui(tran=2), 0)
+		la("đêm hai tới thư có tệp", dd.bo_tep_thu_da_gui(tran=2), 1)
 
-	with patch.object(dd.frappe, "db", Db()):
-		la("gọn một thư, thư vừa đổi trạng thái thì bỏ qua", dd.bo_tep_thu_da_gui(), 1)
-	for c, tham in lenh:
-		if c != "commit":
-			dung("mọi câu lệnh đều lọc Sent", "status = 'Sent'" in c)
-	la("mốc bảy ngày", str(lenh[0][1][0]), "2026-08-08")
-	la("một lần ghi", len([1 for c, _ in lenh if c.startswith("update")]), 1)
+
+def _dong(bang, ten, idx, **nd):
+	return [bang, dict(nd, name=ten, idx=idx)]
+
+
+def _thue_hai_mon(ma_a, ma_b, pt_a, pt_b):
+	p = ma_a[0]
+	return [_dong("items", ma_a, 1, item_code="A", qty=1), _dong("items", ma_b, 2, item_code="B", qty=1),
+		_dong("item_wise_tax_details", p + "t1", 1, item_row=ma_a if pt_a == 5 else ma_b, rate=5, amount=50),
+		_dong("item_wise_tax_details", p + "t2", 2, item_row=ma_b if pt_a == 5 else ma_a, rate=10, amount=100)]
+
+
+@ca("v1403 Codex 5121033060: thuế chuyển từ món này sang món kia là đổi thật, giữ cả hai phía")
+def _thue_doi_mon():
+	cu, moi = _thue_hai_mon("c1", "c2", 5, 10), _thue_hai_mon("m1", "m2", 10, 5)
+	d = json.loads(dd.gon_du_lieu(json.dumps({"added": moi, "removed": cu}))[0])
+	la("hai món y hệt được bỏ, hai dòng thuế giữ", [x[0] for x in d["added"] + d["removed"]], ["item_wise_tax_details"] * 4)
+	d = json.loads(dd.gon_du_lieu(json.dumps({"added": _thue_hai_mon("m1", "m2", 5, 10), "removed": cu}))[0])
+	la("dựng lại y hệt thì bỏ hết", (d["added"], d["removed"]), ([], []))
+	vong = lambda p: [_dong("x", p + "1", 1, tro=p + "2"), _dong("x", p + "2", 2, tro=p + "1")]
+	la("trỏ vòng thì để nguyên, không treo", dd.gon_du_lieu(json.dumps({"added": vong("m"), "removed": vong("c")})), (None, 0))
+
+
+@ca("v1403 Codex 5121033056: đổi thứ tự nguyên liệu công thức còn dấu vết và còn hiện trong lịch sử")
+def _doi_thu_tu():
+	from vagabond.cong_thuc import dich_version
+
+	nl = lambda ten, i, ma: _dong("items", ten, i, item_code=ma, item_name=ma, qty=100, uom="Gram")
+	d = _Ver(ref_doctype="BOM", data=json.dumps({"changed": [], "row_changed": [],
+		"added": [nl("m1", 1, "B"), nl("m2", 2, "A"), nl("m3", 3, "C")], "removed": [nl("c1", 1, "A"), nl("c2", 2, "B"), nl("c3", 3, "C")]}))
+	dd.gon_khi_ghi(d)
+	g = json.loads(d.data)
+	la("giữ thứ tự mới", [(x[1]["idx"], x[1]["item_code"]) for x in g["added"]], [(1, "B"), (2, "A")])
+	la("giữ thứ tự cũ", [(x[1]["idx"], x[1]["item_code"]) for x in g["removed"]], [(1, "A"), (2, "B")])
+	dung("lịch sử trên app vẫn có lần sửa", len(dich_version(d.data)) > 0)
 
 
 @ca("v1403 gọn tệp: chọn bảng trống nhiều, chừa bảng lớn và bảng tìm kiếm, trả lại giờ chờ khoá")

@@ -175,6 +175,7 @@ NGUONG_GON_BYTE = 20 * 1024 * 1024
 NGAY_GIU_TEP_THU = 7
 NGUONG_THU = 100000
 TRAN_THU = 300
+CON_TRO_THU = "vgb_bo_tep_thu_da_gui"
 RUOT_THAY = "Da bo ruot tep cho nhe he thong. Tep goc nam trong ho so."
 
 # GỌN TỆP HẰNG TUẦN. InnoDB giữ lại chỗ trống và trang đầy một nửa sau nhiều lần
@@ -187,27 +188,35 @@ KHONG_GON_TEP = ("__global_search",)
 
 
 # Trường máy tự sinh lại mỗi lần lưu, không phải nội dung dòng. Hai dòng chỉ
-# khác nhau ở những trường này là cùng một dòng được dựng lại.
+# khác nhau ở những trường này là cùng một dòng được dựng lại. idx KHÔNG nằm ở
+# đây: đổi thứ tự nguyên liệu công thức là đổi thật (Codex 5121033056).
 TRUONG_MAY_SINH = frozenset((
-	"name", "idx", "creation", "modified", "modified_by", "owner",
+	"name", "creation", "modified", "modified_by", "owner",
 	"parent", "parenttype", "parentfield", "docstatus", "doctype",
 	"__islocal", "__unsaved",
 ))
-CHO_TEN_DONG = "<dòng>"
 
 
-def _noi_dung_dong(bang, dong, ten_dong):
+def _noi_dung_dong(bang, dong, cung_phia, dang_do=()):
 	"""Khoá so sánh nội dung một dòng con, bỏ trường máy tự sinh.
 
-	Giá trị nào là tên của một dòng con trong cùng lịch sử (ví dụ dòng thuế trỏ
-	tới dòng món) thì thay bằng một chỗ chung, vì dòng dựng lại mang tên mới.
+	Giá trị nào là tên của một dòng con cùng phía (ví dụ dòng thuế trỏ tới dòng
+	món) thì thay bằng chính NỘI DUNG và thứ tự của dòng đích, vì dòng dựng lại
+	mang tên mới. Không thay bằng một chữ chung: thuế của món A chuyển sang món B
+	là đổi thật (Codex 5121033060). Trỏ vòng thì giữ nguyên tên, tức không ghép.
 	"""
 	import json
 
 	if not isinstance(dong, dict):
 		return json.dumps([bang, dong], sort_keys=True, default=str)
-	nd = {k: (CHO_TEN_DONG if isinstance(v, str) and v in ten_dong else v)
-		for k, v in dong.items() if k not in TRUONG_MAY_SINH}
+	do = dang_do + (dong.get("name"),)
+
+	def gia_tri(v):
+		if isinstance(v, str) and v in cung_phia and v not in do:
+			return {"dòng": _noi_dung_dong(cung_phia[v][0], cung_phia[v][1], cung_phia, do)}
+		return v
+
+	nd = {k: gia_tri(v) for k, v in dong.items() if k not in TRUONG_MAY_SINH}
 	return json.dumps([bang, nd], sort_keys=True, ensure_ascii=False, default=str)
 
 
@@ -237,24 +246,27 @@ def gon_du_lieu(data, ngay=None):
 	them, bot_ra = d.get("added"), d.get("removed")
 	if not (isinstance(them, list) and them and isinstance(bot_ra, list) and bot_ra):
 		return None, 0
-	ten_dong = set()
-	for x in them + bot_ra:
-		if isinstance(x, list) and len(x) == 2 and isinstance(x[1], dict) and isinstance(x[1].get("name"), str):
-			ten_dong.add(x[1]["name"])
 
-	def khoa(x):
-		if isinstance(x, list) and len(x) == 2:
-			return _noi_dung_dong(x[0], x[1], ten_dong)
-		return None
+	def la_dong(x):
+		return isinstance(x, list) and len(x) == 2
+
+	def theo_ten(ds):
+		return {x[1]["name"]: x for x in ds
+			if la_dong(x) and isinstance(x[1], dict) and isinstance(x[1].get("name"), str)}
+
+	ten_bot, ten_them = theo_ten(bot_ra), theo_ten(them)
+
+	def khoa(x, cung_phia):
+		return _noi_dung_dong(x[0], x[1], cung_phia) if la_dong(x) else None
 
 	cho = {}
 	for i, x in enumerate(bot_ra):
-		k = khoa(x)
+		k = khoa(x, ten_bot)
 		if k is not None:
 			cho.setdefault(k, []).append(i)
 	bo_bot, bo_them = set(), set()
 	for i, x in enumerate(them):
-		k = khoa(x)
+		k = khoa(x, ten_them)
 		if k is not None and cho.get(k):
 			bo_bot.add(cho[k].pop(0))
 			bo_them.add(i)
@@ -542,24 +554,27 @@ def bo_tep_thu_da_gui(so_ngay=None, tran=None):
 	Chỉ thư trạng thái Sent: thư còn chờ hay lỗi phải giữ tệp để gửi lại được.
 	"""
 	moc = _moc(NGAY_GIU_TEP_THU if so_ngay is None else so_ngay)
+	# Con trỏ như phần lịch sử: thư không có gì để bỏ chỉ được xét một lần, không
+	# chiếm trần của các đêm sau (Codex 5121033064).
+	tao, ten_cuoi = _doc_con_tro(frappe.db.get_global(CON_TRO_THU))
 	ds = frappe.db.sql(
-		"select name from `tabEmail Queue` where status = 'Sent' and creation < %s and length(message) > %s"
-		" order by creation, name limit %s",
-		(moc, NGUONG_THU, int(tran or TRAN_THU)),
+		"select name, creation from `tabEmail Queue` where status = 'Sent' and creation < %s and length(message) > %s"
+		" and (creation > %s or (creation = %s and name > %s)) order by creation, name limit %s",
+		(moc, NGUONG_THU, tao, tao, ten_cuoi, int(tran or TRAN_THU)),
 	)
 	so = 0
-	for (ten,) in ds:
+	for ten, luc in ds:
 		thu = frappe.db.sql("select message from `tabEmail Queue` where name = %s and status = 'Sent'", (ten,))
 		moi, bo = bo_tep_trong_thu(thu[0][0] if thu else None)
-		if not bo:
-			continue
 		try:
-			frappe.db.sql("update `tabEmail Queue` set message = %s where name = %s and status = 'Sent'", (moi, ten))
+			if bo:
+				frappe.db.sql("update `tabEmail Queue` set message = %s where name = %s and status = 'Sent'", (moi, ten))
+			ghi_moc.ghi(CON_TRO_THU, "%s|%s" % (luc, ten))
 			frappe.db.commit()
 		except Exception:
 			frappe.db.rollback()
 			raise
-		so += 1
+		so += 1 if bo else 0
 	return so
 
 
