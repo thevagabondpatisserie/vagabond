@@ -41,16 +41,13 @@ def _luong():
 	cua_ca, may = [don, nhan, goi], []
 	diem = {"ma": DIEM, "quay": DIEM, "ten": "Điểm kiểm", "ten_ngan": "Điểm kiểm", "nhan_vien": [quan_ly, phu]}
 	nhom = [{"ten_nhom": "Nhóm giả", "chat_id": "nhom-gia-1405", "bat": 1, "tin_nhan": "bh_goi_mon_tai_ban,bh_khach_can_tro_giup"}]
-	goc = kenh_zalo.bao
+	co = []
 
-	def bao(*a, **k):
-		"""Cờ kiểm thật tắt kenh_zalo.bao. Gỡ cờ đúng trong lời gọi này: chi_app nên không có gì để gửi đi."""
-		co = frappe.flags.vagabond_kiem_that
-		frappe.flags.vagabond_kiem_that = False
-		try:
-			return goc(*a, **k)
-		finally:
-			frappe.flags.vagabond_kiem_that = co
+	def bao(loai, chu_de, tieu_de, dong=None, **k):
+		"""Cờ kiểm thật giữ BẬT suốt ca, mà cờ này làm kenh_zalo.bao thôi ngay. Kiểm chi_app ở biên gọi rồi chạy thẳng bước ghi
+		sổ tin thật với nhóm giả; bước đó không gửi gì ra ngoài."""
+		co.append((bool(frappe.flags.vagabond_kiem_that), k["chi_app"]))
+		return kenh_zalo._ghi_hop_thu(dict(k, loai=loai, chu_de=chu_de, tieu_de=tieu_de, dong=dong))
 
 	def so():
 		ds = frappe.get_all(SO, filters={"nguon": ["in", cua_ca]}, fields=["name", "nguon", "ma_tin", "trang_thai", "chat_id"], order_by="ma_tin")
@@ -71,4 +68,5 @@ def _luong():
 		la("quá 3 phút báo lại một lần", (b.quet(cua_ca), b.quet(cua_ca)), (2, 0))
 		la("cả ca", sorted(may), sorted((u, t, d) for t in ("Bàn 5 gọi 2 món", "Bàn 5 xin tính tiền") for u, d in ((quan_ly, b.DUONG), (phu, b.DUONG_APP))))
 		la("sổ tin không thêm dòng", so(), dung_so)
+		la("mọi lời gọi: cờ kiểm còn bật, chỉ vào app", co, [(True, 1)] * 4)
 	la("không đổi trạng thái", [frappe.db.get_value(dt, t, "trang_thai") for dt, t in ((g.DT, don), (g.DT, nhan), (g.DT_TG, goi))], [g.TT_CHO, g.TT_NHAN, g.TG_CHO])
