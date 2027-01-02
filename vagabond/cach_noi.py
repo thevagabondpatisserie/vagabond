@@ -18,6 +18,7 @@ from vagabond import tro_ly_tu_lieu_thuan as T
 
 DT = "Vagabond Cach Noi Khach"
 BAN, TAI_LIEU = "Bản dùng", "Tài liệu"
+KHOA_BAN = "ban-%d"
 DANG_DOC, CHO, XEM_XONG, LOI = "Đang đọc", "Chờ duyệt", "Đã xem", "Lỗi"
 PHUT_TREO = 20
 SO_LICH_SU, SO_TAI_LIEU = 30, 10
@@ -98,7 +99,7 @@ def xem():
 
 def _ghi_ban(y, ghi_chu, b):
 	so = (cint(b.so) if b else 0) + 1
-	d = frappe.get_doc({"doctype": DT, "loai": BAN, "so": so, "khoa": "ban-%d" % so, "ghi_chu": ghi_chu[:300],
+	d = frappe.get_doc({"doctype": DT, "loai": BAN, "so": so, "khoa": KHOA_BAN % so, "ghi_chu": ghi_chu[:300],
 		"y": json.dumps([{"ma": x["ma"], "chu": x["chu"]} for x in y], ensure_ascii=False)})
 	try:
 		d.insert(ignore_permissions=True)
