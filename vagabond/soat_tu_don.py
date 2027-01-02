@@ -209,6 +209,8 @@ def viec_may(r, quay_bat):
 		return "", "Phiếu tạm tính, quầy xác nhận khách đã trả tiền chưa."
 	if r.get("tang_cho"):
 		return "", "Đơn hàng tặng chưa duyệt."
+	if r.get("to_huy"):
+		return "", "Hoá đơn %s của đơn này đã huỷ, máy không lập lại. Kế toán xem có phải xuất lại không." % r["to_huy"]
 	la_don = r["nhom"] == "don" or r.get("don")
 	if not la_don:
 		if r.get("quay") in quay_bat:
@@ -262,10 +264,12 @@ def _doc(dt, loc, cot):
 
 
 def _chu_hoa_don(ma):
-	"""Tập mã đang có hoá đơn còn sống (nháp chưa huỷ hoặc đã ghi sổ), tra ở cả hai ô mã."""
+	"""Tập mã đang có hoá đơn còn sống (nháp chưa huỷ hoặc đã ghi sổ), tra ở cả ba ô mã.
+
+	Đơn cũ có mã nội bộ khác mã khách cầm: sổ đơn giữ mã nội bộ, tờ giữ nó ở custom_pancake_id (Codex #1489)."""
 	co = set()
 	for lo in _lo(ma):
-		for o in ("custom_pancake_display_id", "vgb_ma_tham_chieu"):
+		for o in ("custom_pancake_id", "custom_pancake_display_id", "vgb_ma_tham_chieu"):
 			co |= {str(r[o]).strip().upper() for r in _doc("Sales Invoice", [[o, "in", lo], ["docstatus", "<", 2], ["vgb_huy", "=", 0], ["is_return", "=", 0]], [o])}
 	return co
 
@@ -352,8 +356,9 @@ def gan_viec_may(con):
 	if tien:
 		gan_goi_y(xet, _doc("Sales Invoice", [["docstatus", "=", 1], ["is_return", "=", 0], ["posting_date", ">=", MOC], ["grand_total", "in", tien]], ["name", "grand_total", "remarks"]))
 	don = {r["ma"] if r["nhom"] == "don" else r.get("don") for r in xet} - {"", None}
-	vd, tt = {}, {}
+	vd, tt, huy = {}, {}, {}
 	for lo in _lo(don):
+		huy.update({str(h.custom_pancake_id): h.name for h in _doc("Sales Invoice", [["custom_pancake_id", "in", lo], ["docstatus", "=", 2]], ["name", "custom_pancake_id"])})
 		for v in _doc("Van Don", [["pancake_id", "in", lo]], ["pancake_id", "trang_thai"]):
 			vd.setdefault(str(v.pancake_id), []).append(v.trang_thai)
 		tt.update({str(d.name): d.trang_thai for d in _doc("Vagabond So Don", [["name", "in", lo]], ["name", "trang_thai"])})
@@ -363,6 +368,8 @@ def gan_viec_may(con):
 		r["van_don"] = vd.get(str(ma), [])
 		if ma in tt:
 			r["tt_don"] = tt[ma]
+		if r["nhom"] == "don":
+			r["to_huy"] = huy.get(str(ma)) or ban_hang.to_nhap_da_huy_cua_don(ma, r["ngay"])
 		r["may"], r["may_cho"] = viec_may(r, quay)
 	return con
 
@@ -377,16 +384,24 @@ def tu_xu(toi_da=40, chi=None):
 	try:
 		con = [r for r in gan_viec_may(ket_qua(chi)[0]) if r.get("may")]
 		con.sort(key=lambda r: (r["ngay"], r["ma"]))
-		con = con[:toi_da]
 		ra = {r["ma"]: frappe._dict(grand_total=r["tien"], custom_pancake_display_id=r.get("hien")) for r in con if r["may"] == "ghi"}
 		lap = {r["ma"]: r for r in con if r["may"] == "lap"}
-		if lap:
-			don = [(cua_don.doc(m), frappe.utils.getdate(r["ngay"])) for m, r in lap.items()]
+		# Trần đếm tờ LẬP ĐƯỢC, không đếm đơn đã thử: đơn cũ không lập được không chắn đơn sau (Codex #1489). Tờ nháp cũ
+		# thì nơi gọi có trần riêng, cũng đếm tờ chuyển được.
+		loi, moi = [], 0
+		for lo in _lo(lap, 40):
+			if moi >= toi_da:
+				break
+			don = [(cua_don.doc(m), frappe.utils.getdate(lap[m]["ngay"])) for m in lo]
 			kq = ban_hang._dong_bo_doanh_so(im_lang=True, don_san=[x for x in don if x[0]])
-			if kq.get("loi"):
-				frappe.log_error("\n".join(kq["loi"]), "soat_tu_don: chua lap duoc hoa don")
-			for h in _doc("Sales Invoice", [["custom_pancake_id", "in", list(lap)], ["docstatus", "=", 0], ["vgb_huy", "=", 0]], ["name", "grand_total", "custom_pancake_display_id"]):
+			if kq.get("bo_qua"):
+				break
+			loi += kq.get("loi") or []
+			for h in _doc("Sales Invoice", [["custom_pancake_id", "in", lo], ["docstatus", "=", 0], ["vgb_huy", "=", 0]], ["name", "grand_total", "custom_pancake_display_id"]):
 				ra[h.name] = h
+				moi += 1
+		if loi:
+			frappe.log_error("\n".join(loi), "soat_tu_don: chua lap duoc hoa don")
 		frappe.cache().delete_value(KHOA_NHO)
 		return ra
 	except Exception:

@@ -86,17 +86,20 @@ def _tien():
 
 @ca("v1394 bench: máy tự xử đơn sót: đơn đã giao chưa có tờ thì lập đúng một tờ nháp, chạy lại không lập thêm; không giao được, chưa giao, đã soát thì không đụng")
 def _tu_xu():
-	giao, hong, cho, soat = (_ma() + str(i) for i in range(4, 8))
-	for m, tt in ((giao, 3), (hong, 3), (cho, 1), (soat, 3)):
+	giao, hong, cho, soat, huy, noi_bo = (_ma() + str(i) for i in range(4, 10))
+	for m, tt in ((giao, 3), (hong, 3), (cho, 1), (soat, 3), (huy, 3), (noi_bo, 3)):
 		_so_don(m, trang_thai=tt)
 	vd = frappe.get_doc({"doctype": "Van Don", "pancake_id": hong, "ma_don": hong, "trang_thai": "Không giao được", "ngay_giao": QUA})
 	vd.flags.ignore_mandatory = vd.flags.ignore_links = vd.flags.ignore_validate = True
 	vd.name = "VDKT" + frappe.generate_hash(length=8).upper()
 	vd.db_insert()
 	_DA_TAO.append((vd.doctype, vd.name))
-	chi = {"don": [giao, hong, cho, soat]}
+	h1, h2 = _bill(), _bill()
+	frappe.db.set_value("Sales Invoice", h1.name, {"custom_pancake_id": huy, "docstatus": 2})
+	frappe.db.set_value("Sales Invoice", h2.name, {"custom_pancake_id": noi_bo, "custom_pancake_display_id": "WOOKT" + noi_bo[-4:]})
+	chi = {"don": [giao, hong, cho, soat, huy, noi_bo]}
 	S._ghi_dau("don:" + soat, "kế toán giữ lại", chi=chi)
-	la("phân việc", {r["ma"]: (r["may"], bool(r["may_cho"])) for r in S.gan_viec_may(S.ket_qua(chi)[0])}, {giao: ("lap", False), hong: ("", True), cho: ("", True)})
+	la("phân việc", {r["ma"]: (r["may"], bool(r["may_cho"])) for r in S.gan_viec_may(S.ket_qua(chi)[0])}, {giao: ("lap", False), hong: ("", True), cho: ("", True), huy: ("", True)})
 	hang = frappe.db.get_value("Item", {"disabled": 0, "is_sales_item": 1, "has_variants": 0}, "name")
 	goi = []
 

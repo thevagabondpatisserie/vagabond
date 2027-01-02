@@ -103,7 +103,7 @@ def _viec_may():
 			("đơn quên bấm, vận đơn Đã giao", don(tt_don=1, loai="thu_chua_giao", van_don=["Đã giao"]), "lap", ""),
 			("giao hỏng rồi giao lại được", don(van_don=["Không giao được", "Đã giao"]), "lap", ""),
 			("không giao được dù đơn ghi đã nhận", don(van_don=["Không giao được"]), "", "hoàn tiền"), ("chưa giao", don(tt_don=1, loai="thu_chua_giao", van_don=["Chờ giao"]), "", "Chưa có dấu Đã giao"),
-			("có bill trùng", don(goi_y="B1"), "", "B1"), ("nháp quầy", hd(), "ghi", ""), ("quầy không bật", hd(quay="SUKIEN"), "", "không bật"), ("tạm tính", hd(tam_tinh=1), "", "tạm tính"),
+			("có bill trùng", don(goi_y="B1"), "", "B1"), ("tờ cũ đã huỷ", don(to_huy="HD9"), "", "HD9"), ("nháp quầy", hd(), "ghi", ""), ("quầy không bật", hd(quay="SUKIEN"), "", "không bật"), ("tạm tính", hd(tam_tinh=1), "", "tạm tính"),
 			("tặng chưa duyệt", hd(tang_cho=1), "", "tặng"), ("nháp không đơn không quầy", hd(quay=""), "", "không gắn đơn"), ("nháp Sales đã giao", sales(tt_don=3), "ghi", ""),
 			("nháp Sales không giao được", sales(tt_don=3, van_don=["Không giao được"]), "", "hoàn tiền"), ("nháp Sales đơn đã huỷ", sales(tt_don=6), "", "đã huỷ"), ("nháp Sales chưa giao", sales(tt_don=1), "", "Chưa có dấu"),
 			("tiền về không bill", dict(nhom="tien", loai="tien_mat_bill", ma="G"), "", ""), ("hợp đồng", dict(nhom="hop_dong", loai="hop_dong", ma="X"), "", ""), ("đã ghi sổ", hd(loai="chua_hddt"), "", "")):
@@ -112,6 +112,51 @@ def _viec_may():
 		dung(nhan + ": câu vì sao", chu in cau and bool(cau) == bool(chu))
 	tang = lambda **k: S.tu_hoa_don([dict(dict(name="H", docstatus=0, posting_date="2026-10-30", grand_total=9, vgb_quay="TCV", vgb_pt_thanh_toan="Hàng tặng"), **k)], NAY, "2026-12-19", {"TCV"})[0]["tang_cho"]
 	la("đơn tặng chờ, đã duyệt", (tang(), tang(vgb_tang_duyet="Đã duyệt"), tang(vgb_pt_thanh_toan="Tiền mặt")), (1, 0, 0))
+
+
+@ca("v1394 máy tự xử (Codex #1489): 45 đơn cũ không lập được không chắn đơn sau; đủ trần tờ lập được thì dừng; khoá bận thì để mai; hỏng thì trả rỗng")
+def _tran():
+	import types
+
+	from vagabond import ban_hang, cua_don
+
+	class H(dict):
+		__getattr__ = dict.get
+
+	def chay(hong, tot, ban=False, no=False):
+		thu, co = [], []
+		con = [dict(khoa="don:" + m, nhom="don", loai="giao_chua_hd", ma=m, ngay="2026-10-01", tien=1, may="lap") for m in hong + tot]
+		con.append(dict(khoa="hd:NHAP", nhom="hd", loai="nhap", ma="NHAP", ngay="2026-09-02", tien=7, may="ghi", hien="N"))
+
+		def dong_bo(im_lang=False, don_san=None):
+			if no:
+				raise ValueError("hỏng")
+			if ban:
+				return {"bo_qua": "bận"}
+			thu.extend(o["id"] for o, _n in don_san)
+			co.extend(o["id"] for o, _n in don_san if o["id"] in tot)
+			return {"loi": []}
+		doc = lambda dt, loc, cot: [H(name="HD-" + m, grand_total=1) for m in loc[0][2] if m in co]
+		with patch.object(S, "ket_qua", lambda chi=None: (con, [])), patch.object(S, "gan_viec_may", lambda c: c), patch.object(S, "_doc", doc), \
+				patch.object(ban_hang, "_dong_bo_doanh_so", dong_bo, create=True), patch.object(cua_don, "doc", lambda m: {"id": m}), \
+				patch.multiple(frappe, create=True, _dict=H, log_error=lambda *a, **k: None, get_traceback=lambda: "", db=types.SimpleNamespace(rollback=lambda: None),
+					utils=types.SimpleNamespace(getdate=lambda x: x), cache=lambda: types.SimpleNamespace(delete_value=lambda k: None)):
+			return S.tu_xu(40), thu
+	hong = ["A%03d" % i for i in range(45)]
+	ra, thu = chay(hong, ["B1"])
+	la("đơn sau 45 đơn hỏng vẫn được lập, tờ nháp cũ vẫn đi", sorted(ra), ["HD-B1", "NHAP"])
+	ra, thu = chay([], ["C%03d" % i for i in range(130)])
+	la("đủ trần thì dừng", (len(ra), len(thu)), (41, 40))
+	la("khoá bận", sorted(chay([], ["B1"], ban=True)[0]), ["NHAP"])
+	la("hỏng", chay([], ["B1"], no=True)[0], {})
+
+
+@ca("v1394 đơn cũ có mã nội bộ khác mã khách cầm: tờ mang mã nội bộ cũng tính là đã có hoá đơn")
+def _ba_o_ma():
+	to = {"custom_pancake_id": "90001", "custom_pancake_display_id": "WOO1", "vgb_ma_tham_chieu": "FT1"}
+	with patch.object(S, "_doc", lambda dt, loc, cot: [to] if to[loc[0][0]] in loc[0][2] else []):
+		for nhan, ma, mong in (("mã nội bộ", "90001", {"90001"}), ("mã khách cầm", "WOO1", {"WOO1"}), ("mã thu tiền", "FT1", {"FT1"}), ("lạ", "90002", set())):
+			la(nhan, S._chu_hoa_don({ma}), mong)
 
 
 @ca("v1394 tin 23:55: nối dòng đơn sót vào tin cũ, không còn việc khác thì thành tin riêng, không sót thì im; soát hỏng thì nói ra")
