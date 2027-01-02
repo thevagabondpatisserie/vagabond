@@ -35368,7 +35368,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1413';
+var APPVER = '1421';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -107014,7 +107014,7 @@ async function brfGui() {
   BRF.f = null;
   var ma = d.name;
   if (BRF.cai && !f.name) BRF.cai[f.loai === 'Video' ? 'nguoi_gan_video' : 'nguoi_gan'] = f.nguoi_lam;
-  toast(d.viec_da_co ? 'Việc này đã có brief do ' + d.ten_giao + ' gửi nên không gửi thêm.' : f.name ? 'Đã lưu, ' + (f.loai === 'Video' ? 'người quay' : 'designer') + ' nhận tin những ô vừa đổi.' : d.trang_thai === 'Chờ duyệt' ? 'Đã gửi, file in chờ duyệt.' : 'Đã gửi ' + d.ten_lam + '.', d.viec_da_co ? 5000 : undefined);
+  toast(d.viec_da_co ? 'Việc này đã có brief do ' + d.ten_giao + ' gửi nên không gửi thêm.' : f.name ? 'Đã lưu, ' + (f.loai === 'Video' ? 'người quay' : 'designer') + ' nhận tin ' + (d.cho_thu_hai ? 'sáng thứ Hai.' : 'những ô vừa đổi.') : d.trang_thai === 'Chờ duyệt' ? 'Đã gửi, file in chờ duyệt.' : 'Đã gửi ' + d.ten_lam + (d.cho_thu_hai ? ', máy báo sáng thứ Hai.' : '.'), d.viec_da_co ? 5000 : undefined);
   if (roi) return;
   if (f.name) return back();
   go(function () { return scrBrfXem(ma); }, true);

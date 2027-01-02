@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1421
+- Giao brief thiết kế cho Designer
+Sửa: Brief thiết kế, brief quay video chỉ báo và nhắc designer, người quay từ thứ Hai tới thứ Sáu, mỗi sáng nhắc mọi brief đang chờ làm. | Giao brief thiết kế cho Designer
+
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận

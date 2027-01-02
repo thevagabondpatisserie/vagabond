@@ -9,6 +9,7 @@ Dữ liệu giả của riêng ca (tài khoản, nhân viên, brief mang mã ng�
 hàm ghi lại. Hàm lịch nhận danh sách brief của ca, không đọc brief thật.
 """
 
+import contextlib
 import io
 import json
 import random
@@ -43,10 +44,13 @@ def _the_gioi():
 		"khac": _nguoi(tag, "nguoi-khac", []), "gd": _nguoi(tag, "giam-doc", ["Giám đốc"])}
 
 
+@contextlib.contextmanager
 def _theo_vai_cua_ca(w):
-	"""Người theo vai, chỉ tìm trong tài khoản của ca: không đọc Marketing hay giám đốc khác trên site."""
-	return um.patch("vagabond.giao_viec._nguoi_theo_vai", lambda vai: sorted(set(frappe.get_all("Has Role",
-		filters={"parenttype": "User", "parent": ["in", [v for k, v in w.items() if k != "tag"]], "role": ["in", list(vai)]}, pluck="parent"))))
+	"""Người theo vai, chỉ tìm trong tài khoản của ca: không đọc Marketing hay giám đốc khác trên site. Coi như ngày
+	trong tuần để ca chạy thứ Bảy, Chủ nhật vẫn ra cùng kết quả (v1421)."""
+	with um.patch.object(B, "trong_tuan", lambda d: True), um.patch("vagabond.giao_viec._nguoi_theo_vai", lambda vai: sorted(set(frappe.get_all("Has Role",
+		filters={"parenttype": "User", "parent": ["in", [v for k, v in w.items() if k != "tag"]], "role": ["in", list(vai)]}, pluck="parent")))):
+		yield
 
 
 def _tep(tag, so, rieng=1):
@@ -255,6 +259,12 @@ def _bao_bi():
 		frappe.db.set_value(B.DT, d["name"], "han", frappe.utils.add_days(frappe.utils.nowdate(), -2), update_modified=False)
 		tin.clear()
 		la("nhắc một brief quá hạn", (B.nhac_han([d["name"], ma]), tin), (1, [("mkt_brief", [[w["ds"]]])]))
+		# v1421: cuối tuần gửi brief thì người làm chưa bị báo, ngày trong tuần kế nhắc cả brief chưa tới hạn.
+		tin.clear()
+		with um.patch.object(B, "trong_tuan", lambda d: False):
+			cho = _tao(w, tin, "khoa-gia-3")
+			la("cuối tuần: brief có thật, chưa báo người làm, lượt nhắc sáng cũng bỏ qua", (cho["trang_thai"], cho["cho_thu_hai"], B.nhac_han([cho["name"]]), tin), (B.TT_CHO_NHAN, 1, 0, []))
+		la("thứ Hai báo", (B.nhac_han([cho["name"]]), tin), (1, [("mkt_brief", [[w["ds"]]])]))
 		with _Doi(w["mkt"]):
 			la("huỷ có lý do", B.huy(d["name"], "Lập nhầm")["trang_thai"], B.TT_HUY)
 		la("đã huỷ thì thôi nhắc", B.nhac_han([d["name"]]), 0)

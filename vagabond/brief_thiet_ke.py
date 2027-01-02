@@ -299,7 +299,28 @@ def xep_nguoi(ds):
 
 
 TIN_VIDEO = {"giao": "Brief quay video mới: %s", "tra": "Video cần sửa: %s", "nop": "Video chờ duyệt: %s", "gd": "Video chờ giám đốc duyệt: %s",
-	"xong": "Video đã duyệt: %s", "huy": "Brief quay video đã huỷ: %s", "nhac": "Brief quay video tới hạn: %s"}
+	"xong": "Video đã duyệt: %s", "huy": "Brief quay video đã huỷ: %s", "nhac": "Brief quay video tới hạn: %s", "cho_lam": "Brief quay video đang chờ: %s"}
+
+
+# Anh Việt 02/01/2027: giao và nhắc designer, người quay "trong tuần, không gửi vào thứ Bảy và Chủ nhật".
+VIEC_CUA_NGUOI_LAM = ("giao", "doi", "tra", "nhac", "cho_lam")
+
+
+def trong_tuan(d):
+	"""THUẦN: thứ Hai tới thứ Sáu."""
+	return ngay(d).weekday() < 5
+
+
+def nhac_gi(tt, han, hom_nay):
+	"""THUẦN: (việc báo, câu kèm) của lượt nhắc sáng, hoặc None khi hôm nay không nhắc. Việc đang ở người làm thì
+	nhắc mỗi ngày trong tuần, chưa tới hạn cũng nhắc; việc chờ duyệt thì chỉ nhắc khi tới hạn."""
+	lam, hn, h = tt in TT_CUA_NGUOI_LAM, ngay(hom_nay), ngay(han)
+	if tt not in TT_MO or (lam and not trong_tuan(hn)):
+		return None
+	if h and h <= hn:
+		n = qua_han(tt, h, hn)
+		return "nhac", "%s, %s" % ("Quá hạn %d ngày" % n if n else "Hạn là hôm nay", tt.lower())
+	return ("cho_lam", tt) if lam else None
 
 
 def tin(viec, d, them=""):
@@ -311,10 +332,10 @@ def tin(viec, d, them=""):
 	td = dict({
 		"giao": "Brief thiết kế mới: %s", "goc": "Góc quay cần xem: %s", "doi": "Brief vừa đổi yêu cầu: %s", "tra": "Bản thiết kế cần sửa: %s",
 		"nop": "Bản thiết kế chờ duyệt: %s", "gd": "Thiết kế chờ giám đốc duyệt: %s", "xong": "Thiết kế đã duyệt: %s", "tep_goc": "Đã có tệp gốc: %s",
-		"huy": "Brief thiết kế đã huỷ: %s", "nhac": "Brief thiết kế tới hạn: %s",
+		"huy": "Brief thiết kế đã huỷ: %s", "nhac": "Brief thiết kế tới hạn: %s", "cho_lam": "Brief thiết kế đang chờ: %s",
 	}, **(TIN_VIDEO if video else {}))[viec] % ten
 	dong = ["%s, %s" % (d.get("kenh") or d.get("loai"), chu_kho(d))] if viec in ("giao", "gd") else []
-	if viec in ("giao", "doi", "tra", "nhac") and han:
+	if viec in VIEC_CUA_NGUOI_LAM and han:
 		dong.append(han)
 	if them:
 		dong.append(them)
@@ -480,6 +501,10 @@ def _bao(doc, viec, nguoi, them="", khoa=""):
 	"""Thông báo app (điện thoại rung, có dòng trong chuông) cho đúng người tới lượt, không qua Zalo (v1251, anh Việt
 	30/12/2026). Không tự báo chính mình."""
 	nguoi = [u for u in dict.fromkeys(nguoi or []) if u and u != frappe.session.user]
+	if viec in VIEC_CUA_NGUOI_LAM and not trong_tuan(_hom_nay()):
+		# Cuối tuần không báo người làm; sáng thứ Hai nhac_han báo mọi brief đang ở họ.
+		lam = (doc if isinstance(doc, dict) else doc.as_dict()).get("nguoi_lam")
+		nguoi = [u for u in nguoi if u != lam]
 	if not nguoi:
 		return
 	from vagabond import kenh_zalo
@@ -514,6 +539,7 @@ def _cho_man(doc, **them):
 		kb = kbv.day_du(d.get("kich_ban"))
 		ra.update({"kich_ban": kb, "nhac_quay": kbv.nhac_them(kb, doc.thoi_luong), "xoa_video": str(vdb.hen_xoa(doc.trang_thai, doc.duyet_luc) or "")})
 	ra.update({"han": str(ngay(doc.han) or ""), "kho_chu": chu_kho(d), "giu": giu(doc.trang_thai, doc.loai), "qua_han": qua_han(doc.trang_thai, doc.han, _hom_nay()),
+		"cho_thu_hai": int(doc.trang_thai in TT_CUA_NGUOI_LAM and not trong_tuan(_hom_nay())),
 		"ten_lam": _ten(doc.nguoi_lam), "ten_giao": _ten(doc.nguoi_giao), "ten_duyet": _ten(doc.nguoi_duyet),
 		"duyet_luc": str(doc.duyet_luc or ""), "tep": tep, "gop_y": gy, "quyen": q,
 		"can_gd": int(doc.loai in LOAI_GIAM_DOC), "chuyen_gd": int(doc.trang_thai == TT_DUYET and sau_duyet(doc.loai, bac[2]) == TT_GD),
@@ -1076,16 +1102,17 @@ def viec(nguoi, vai, chi_ma=None):
 
 
 def nhac_han(chi_ma=None):
-	"""08:20 mỗi sáng: brief tới hạn hôm nay hoặc đã quá hạn, nhắc đúng người đang giữ, mỗi ngày
-	một lần. chi_ma: chỉ xét các brief này (ca kiểm tích hợp)."""
+	"""08:20 mỗi sáng, mỗi brief một lần một ngày, nhắc đúng người đang giữ theo nhac_gi. chi_ma: chỉ xét các brief này (ca kiểm tích hợp)."""
 	hn = _hom_nay()
-	loc = {"trang_thai": ["in", TT_MO], "han": ["<=", hn]}
+	loc = {"trang_thai": ["in", TT_MO]}
 	if chi_ma is not None:
 		loc["name"] = ["in", list(chi_ma) or [""]]
 	so = 0
 	for r in frappe.get_all(DT, filters=loc, fields=["name", "ten", "loai", "trang_thai", "han", "kenh", "nguoi_lam", "nguoi_giao", "ban_luu"], order_by="han asc", limit_page_length=0):
-		n = qua_han(r.trang_thai, r.han, hn)
+		viec = nhac_gi(r.trang_thai, r.han, hn)
+		if not viec:
+			continue
 		ai = [r.nguoi_lam] if r.trang_thai in TT_CUA_NGUOI_LAM else (_nguoi_duyet(r) if r.trang_thai == TT_DUYET else _nguoi_gd())
-		_bao(r, "nhac", ai, "%s, %s" % ("Quá hạn %d ngày" % n if n else "Hạn là hôm nay", r.trang_thai.lower()), khoa="brief_nhac:%s:%s" % (r.name, hn))
+		_bao(r, viec[0], ai, viec[1], khoa="brief_nhac:%s:%s" % (r.name, hn))
 		so += 1
 	return so
