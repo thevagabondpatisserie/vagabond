@@ -175,7 +175,7 @@ def _():
 @ca("xuất huỷ: trần cũ 60 dòng đã được nới, và màn hình nói ra khi bị cắt")
 def _():
 	src = _py("xuat_kho.py")
-	dung("trần mặc định đã nới lên 200", "def tim_hang(kho=None, tu_khoa=None, gioi_han=200):" in src)
+	dung("trần mặc định đã nới lên 200", "def tim_hang(kho=None, tu_khoa=None, gioi_han=200, btp=0):" in src)
 	dung("phép lọc tách riêng để kiểm được", "def loc_va_xep(tho, tu_khoa, gioi_han=200):" in src)
 	man = _js("public/js/bep/03-kho-chung-tu.js")
 	dung("màn hình dùng cùng con số", "var XK_TRAN = 200;" in man)

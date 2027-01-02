@@ -1234,3 +1234,10 @@
 - Cùng luật: phiếu hoa hồng, hoa hồng giới thiệu, tệp tính lương. Chính người nhận vẫn xem phiếu của mình. Quản lý trực tiếp vẫn chấm điểm KPI nhưng không thấy tiền.
 - Phiếu chi có khoản lương, thưởng do nhân viên lập: chỉ người lập, kế toán trưởng, giám đốc thấy. Bước Mua hàng duyệt chuyển cho giám đốc, không dừng luồng chi. Tin nhắn không mang nội dung hay số tiền.
 - Hàm nào đọc phiếu chi, phiếu KPI cũng phải lọc qua `luong_kin.py`, nguồn duy nhất. Ca chốt `thu_luong_kin_1418` (khung quét mọi hàm đọc, bench thử từng vai).
+
+## Ghi nhận mọi hàng huỷ, hàng lỗi (anh Việt 02/01/2027, v1423)
+- Nguyên văn: "những cái báo thành phẩm công thức mà bị hủy thì có tổng hợp được luôn để xem cuối tháng là chi phí hủy là bao nhiêu"; "ghi nhận hết mấy cái hàng hủy, hàng lỗi này". Áp cho mọi kho, gồm các bếp, Lab, Kho D1.
+- Anh CHỌN "Bếp chụp giấy, máy soạn phiếu": máy chỉ soạn sẵn, bếp trưởng xem rồi bấm ghi. Máy không tự ghi sổ phiếu huỷ.
+- Bán thành phẩm không có tồn thì tách ra nguyên liệu theo công thức mặc định; còn tồn thì trừ tồn trước. Nợ 6328, Có kho, không sang 811 (chính sách 29/12/2026).
+- Không trừ hai lần: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ, chỉ ghi lại tiền tạm tính và hiện riêng, không cộng vào chi phí huỷ. Xét theo từng kho. Mọi món bị huỷ: phần mà lần kiểm kê sau lúc bỏ hàng đã đếm thiếu so với sổ là đã tính, xét TRƯỚC khi trừ tồn hay tách ra nguyên liệu, kể cả khi kho còn đủ tồn; một số thiếu chỉ dùng cho một lần huỷ.
+- Một nguồn: `huy_btp.tinh` (trừ gì), `tai_chinh.dong_huy` và `huy_btp.bang_huy` (tiền huỷ). Ca chốt `thu_huy_btp_1411` (khung và bench).

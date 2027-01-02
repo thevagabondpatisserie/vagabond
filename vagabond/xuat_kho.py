@@ -42,6 +42,7 @@ VAI_DUYET = {"System Manager", "Stock Manager"}
 # Ly do huy - de o day de sua mot cho la app doi theo.
 LY_DO_HUY = [
 	"Hỏng, vỡ trong quá trình làm",
+	"Nhiễm tạp chất, lỗi máy",
 	"Hết hạn sử dụng",
 	"Không đạt chất lượng",
 	"Mẫu thử, nếm, chụp hình",
@@ -219,7 +220,7 @@ def _diem_khop(hang, tu_khoa_sach):
 
 
 @frappe.whitelist()
-def tim_hang(kho=None, tu_khoa=None, gioi_han=200):
+def tim_hang(kho=None, tu_khoa=None, gioi_han=200, btp=0):
 	"""Cac ma dang CON TON trong kho do, loc theo tu khoa.
 
 	Chi liet ke ma con ton that: xuat mon khong co ton la chac chan sai, chan
@@ -243,6 +244,9 @@ def tim_hang(kho=None, tu_khoa=None, gioi_han=200):
 	Loc trong Python chu khong trong cau lenh SQL vi phep bo dau tieng Viet
 	khong co san trong co so du lieu, va vi so ma con ton trong mot kho la
 	con so nho - vai tram - nen keo ve roi loc la re.
+
+	btp=1 (màn Xuất huỷ, 02/01/2027): gõ tìm thì thêm bán thành phẩm không có tồn nhưng có công thức, dấu
+	`ct`; xếp SAU các món còn tồn.
 	"""
 	_duoc_xuat()
 	if not kho:
@@ -268,7 +272,13 @@ def tim_hang(kho=None, tu_khoa=None, gioi_han=200):
 		hang = tim_kiem.hang_cua_mon()
 		for d in tho:
 			d["hang"] = hang.get(d["ma"]) or ""
-	return loc_va_xep(tho, tu_khoa, gioi_han)
+	ra = loc_va_xep(tho, tu_khoa, gioi_han)
+	if cint(btp) and tu_khoa:
+		from vagabond import huy_btp
+
+		them = loc_va_xep(huy_btp.tim([d["ma"] for d in tho]), tu_khoa, gioi_han)
+		ra += them[:max(int(gioi_han or 200) - len(ra), 0)]
+	return ra
 
 
 def loc_va_xep(tho, tu_khoa, gioi_han=200):
@@ -336,8 +346,8 @@ def _phieu_moi(loai, cong_ty):
 
 
 # Uu tien tai khoan nao khi ghi gia tri hang huy. Theo che do ke toan Viet Nam,
-# hao hut trong dinh muc tinh vao gia von hang ban (632); ngoai dinh muc thi
-# ke toan chuyen tay sang 811. Site co ca 632 va 6328 (chenh lech ton kho), phep tim theo dau ma nen
+# hao hut tinh vao gia von hang ban (632); huy giu 6328, khong chuyen sang 811
+# (ke toan truong 29/12/2026). Site co ca 632 va 6328 (chenh lech ton kho), phep tim theo dau ma nen
 # truoc v1172 ra so nao la do thu tu bang; moi phieu huy tu truoc toi nay deu vao 6328, giu dung so do.
 UU_TIEN_TK = ("6328", "632", "811", "6278", "642")
 
@@ -371,25 +381,66 @@ def _tk_chi_phi(cong_ty):
 
 
 @frappe.whitelist()
-@mot_lan("Stock Entry")
-def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
+def xem_xuat_huy(kho=None, dong=None, luc_lam=None):
+	"""Màn Xuất huỷ hỏi trước khi lưu: món nào phải tách ra nguyên liệu, phần nào không trừ. Chỉ đọc."""
+	_duoc_xuat()
+	if not kho:
+		frappe.throw("Chưa chọn kho xuất.")
+	sach = _doc_dong(dong)
+	from vagabond import huy_btp
+
+	return huy_btp.tom_tat(kho, huy_btp.tinh(kho, sach, _cong_ty(), luc_lam))
+
+
+def _lan_ghi_nhan(ma_gui, dau):
+	from vagabond import giay_huy
+
+	return giay_huy.lan_cu(ma_gui, dau)
+
+
+@frappe.whitelist()
+@mot_lan("Stock Entry", khac=_lan_ghi_nhan)
+def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None, luc_lam=None, giay=None):
 	"""Lập phiếu xuất huỷ và ghi sổ ngay, tồn trừ cùng lúc (anh Việt chọn 29/12/2026).
 
+	Bán thành phẩm không đủ tồn thì tách ra nguyên liệu theo công thức (huy_btp, anh Việt 02/01/2027).
+	luc_lam: mẻ làm trước hay sau lần kiểm kê gần đây, chỉ cần khi máy hỏi.
+	giay: giấy báo huỷ máy đọc sẵn (giay_huy); ghi xong thì giấy đóng cùng giao dịch.
+
 	Ghi sổ hỏng thì cả phiếu lùi, không để lại bản nháp: giống lập phiếu điều chuyển."""
+	from vagabond import huy_btp
+
 	_duoc_xuat()
 	if not kho:
 		frappe.throw("Chưa chọn kho xuất.")
 	if not ly_do:
 		frappe.throw("Chưa chọn lý do huỷ.")
 	sach = _doc_dong(dong)
-	_chan_qua_ton(kho, sach)
+	with huy_btp.khoa_kho(kho):
+		return _ghi_xuat_huy(kho, ly_do, ghi_chu, sach, anh, luc_lam, giay)
 
+
+def _ghi_xuat_huy(kho, ly_do, ghi_chu, sach, anh, luc_lam, giay):
+	"""Phần ghi của luu_xuat_huy, chạy khi đang giữ khoá huỷ của kho."""
+	from vagabond import giay_huy, huy_btp
+
+	to = giay_huy.khoa(giay) if giay else None
 	ct = _cong_ty()
+	kq = huy_btp.tinh(kho, sach, ct, luc_lam)
+	if kq["lan_dem"] and not luc_lam:
+		frappe.throw("Kho vừa kiểm kê. Chọn %s trước hay sau lần đếm rồi lưu lại." % ("hàng này bỏ" if kq["bo"] else "mẻ này làm"))
+	sach, chua = kq["dong"], kq["chua"]
+	if not sach:
+		ten = giay_huy.ghi_khong_tru(giay, kho, ly_do, chua, anh, ghi_chu)
+		frappe.db.commit()
+		return giay_huy.ket_qua_ghi_nhan(ten)
 	doc = _phieu_moi("huy", ct)
 	doc.from_warehouse = kho
 	doc.vgb_ly_do_huy = ly_do
 	if anh:
 		doc.vgb_anh_xuat = anh
+	if chua:
+		doc.vgb_huy_chua_tru = json.dumps(chua, ensure_ascii=False)
 	doc.remarks = "Xuất huỷ - %s%s" % (ly_do, (". " + ghi_chu) if ghi_chu else "")
 	tk = _tk_chi_phi(ct)
 	for d in sach:
@@ -398,14 +449,18 @@ def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 			{
 				"item_code": d["ma"],
 				"qty": d["sl"],
-				"s_warehouse": kho,
+				"s_warehouse": d.get("kho") or kho,
 				"expense_account": tk,
+				"vgb_btp_goc": d.get("goc"),
+				"vgb_btp_sl": d.get("goc_sl") or 0,
 			},
 		)
 	doc.flags.ignore_permissions = True
 	doc.flags.vgb_ghi_ngay = 1  # tin_kho: không nhắc "chờ ghi sổ" cho phiếu ghi luôn
 	doc.insert(ignore_permissions=True)
 	doc.submit()
+	if giay:
+		giay_huy.gan_phieu(giay, to, doc)
 	frappe.db.commit()
 	return {"ok": 1, "name": doc.name, "trang_thai": "Đã ghi sổ"}
 
@@ -733,6 +788,8 @@ def ds_phieu(loai="huy", gioi_han=40):
 @frappe.whitelist()
 def chi_tiet(name=None):
 	"""Mot phieu xuat kem cac dong hang."""
+	from vagabond import huy_btp
+
 	_duoc_xuat()
 	doc = frappe.get_doc("Stock Entry", name)
 	return {
@@ -757,6 +814,10 @@ def chi_tiet(name=None):
 		"tong_tien": flt(doc.total_outgoing_value),
 		"duoc_duyet": 1 if duoc_duyet() else 0,
 		"la_cua_toi": 1 if doc.owner == frappe.session.user else 0,
+		"chua_tru": [{k: x.get(k) for k in ("goc", "ma", "ten", "dvt", "sl", "ly_do")}
+			for x in huy_btp.doc_chua(doc.get("vgb_huy_chua_tru"))],
+		"btp": {m: frappe.db.get_value("Item", m, ["item_name as ten", "stock_uom as dvt"], as_dict=True)
+			for m in {d.get("vgb_btp_goc") for d in doc.items} if m},
 		"dong": [
 			{
 				"ma": d.item_code,
@@ -766,6 +827,8 @@ def chi_tiet(name=None):
 				"tien": flt(d.amount),
 				"kho_xuat": d.s_warehouse,
 				"kho_nhan": d.t_warehouse,
+				"goc": d.get("vgb_btp_goc") or "",
+				"goc_sl": flt(d.get("vgb_btp_sl")),
 			}
 			for d in doc.items
 		],

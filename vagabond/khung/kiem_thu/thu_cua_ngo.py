@@ -419,6 +419,7 @@ CUA_NGO = {
 	"giay_nop.py": ["danh_dau", "thuong", "luu_thuong", "soan_phieu"],
 	"thu_mon.py": ["ds_mon", "cac_lan", "mot_lan", "cho_xem", "anh", "xac_dong", "tim_ma", "ds_kho", "chon_kho", "soan_lai", "xep_to", "bo_to", "doc_lai", "in_to", "in_me_lon"],
 	"giay_bep_zalo.py": ["khung", "luu_nhom", "cho", "anh"],
+	"giay_huy.py": ["cho", "mo", "anh", "bo"],
 	"kiem_kho.py": [
 		"bang", "chot", "con_lai", "diem_ds", "them_dong", "tim_mon",
 		"luu_o", "xoa_dong", "mo_lai", "con_tren_quay_web",
@@ -1053,7 +1054,7 @@ CUA_NGO = {
 	"xuat_kho.py": [
 		"chi_tiet", "dong_cua_yeu_cau", "ds_phieu", "ghi_so_xuat_huy",
 		"go_anh_xuat_huy", "hang_chuyen_ve", "khoi_dong",
-		"luu_dieu_chuyen", "luu_xuat_huy", "tim_hang", "xoa_ban_nhap",
+		"luu_dieu_chuyen", "luu_xuat_huy", "tim_hang", "xem_xuat_huy", "xoa_ban_nhap",
 		"yeu_cau_cho_chuyen",
 	],
 	# v1172 yêu cầu điều chuyển: hai hàm đọc; ba hàm ghi chỉ đổi phần còn chờ của phiếu xin, tự

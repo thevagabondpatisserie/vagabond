@@ -457,18 +457,18 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 - Phiếu không sinh vận đơn.
 
 ## Xuất huỷ hàng hỏng, hết hạn
-Từ khoá: xuất huỷ, huỷ hàng, bỏ hàng, hàng hỏng, hàng hết hạn, hàng vỡ, bánh trưng bày hết ngày, thất thoát, write off, scrap, material issue, PXD
+Từ khoá: xuất huỷ, huỷ hàng, bỏ hàng, hàng lỗi, hàng hỏng, hàng hết hạn, hàng vỡ, bánh trưng bày hết ngày, thất thoát, write off, scrap, PXD
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Người giữ kho | Xuất huỷ (/xuat-huy) | [[Lưu phiếu, trừ kho ngay]] |
+| Người giữ kho, bếp trưởng | Xuất huỷ (/xuat-huy) | [[Lưu phiếu, trừ kho ngay]] |
 
-Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ. Lưu phiếu xong là tồn kho trừ ngay, không chờ duyệt.
+Hàng hỏng thật, hết hạn, thất thoát ở mọi kho thì lập phiếu xuất huỷ. Lưu phiếu xong là tồn kho trừ ngay, không chờ duyệt.
 
 **Các bước**
 1. Mở Xuất huỷ, bấm nút +.
 2. Chọn Kho xuất.
-3. Chọn Lý do huỷ: Hỏng, vỡ trong quá trình làm; Hết hạn sử dụng; Không đạt chất lượng; Mẫu thử, nếm, chụp hình; Bánh trưng bày hết ngày; Thất thoát chưa rõ nguyên nhân; Khác.
+3. Chọn Lý do huỷ: Hỏng, vỡ trong quá trình làm; Hết hạn sử dụng; Không đạt chất lượng; Nhiễm tạp chất, lỗi máy; Mẫu thử, nếm, chụp hình; Bánh trưng bày hết ngày; Thất thoát chưa rõ nguyên nhân; Khác.
 4. Chụp ảnh chứng minh (bắt buộc).
 5. Bấm [[+ Thêm hàng]], chọn món, sửa số lượng.
 6. Kiểm lại kho, số lượng rồi bấm [[Lưu phiếu, trừ kho ngay]]. Máy hỏi lại kho và món, đúng thì bấm [[Trừ kho ngay]].
@@ -486,11 +486,40 @@ Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ.
 | 6328 Chênh lệch tồn kho | Tài khoản kho xuất | Khi lưu phiếu |
 
 **Lưu ý**
-- Lập nhầm: nhờ quản lý kho huỷ phiếu trên máy tính, lập phiếu mới.
-- Bản tin tiền sáng thứ Hai có bảng hàng huỷ cho giám đốc.
-- Hao hụt ngoài định mức kế toán chuyển tay sang 811.
+- Lập nhầm: nhờ quản lý kho huỷ phiếu, lập phiếu mới.
+- Giám đốc có bảng hàng huỷ mỗi sáng thứ Hai.
+- Hàng huỷ giữ ở 6328, không chuyển sang 811.
+- Chi phí huỷ tháng: màn Tỉ lệ giá vốn và hao hụt.
 - Bánh chụp ảnh, mời khách, ăn ca thì dùng Xuất dùng nội bộ.
 - Phiếu điều chuyển đã ghi sổ có nút [[Xuất huỷ hàng này tại ...]] cho hàng nhận về không bán được.
+
+## Huỷ bán thành phẩm, chụp giấy báo huỷ gửi Zalo
+Từ khoá: huỷ bán thành phẩm, huỷ BTP, bỏ mẻ, báo huỷ, giấy báo huỷ, từ giấy, dính mạt sắt, nhiễm tạp chất, lỗi máy, hàng lỗi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Lab chụp giấy; bếp trưởng ghi phiếu | Xuất huỷ (/xuat-huy) | [[Lưu phiếu, trừ kho ngay]] |
+
+**Cách nhanh: bếp chụp giấy**
+1. Bếp ghi món, số lượng, lý do lên giấy (mục Hàng huỷ của Sổ kho bếp, hoặc giấy viết tay), chụp gửi nhóm Zalo của bếp.
+2. Khoảng 15 phút sau, mở Xuất huỷ, thẻ Từ giấy. Việc cần làm cũng hiện Giấy báo huỷ.
+3. Bấm vào giấy. Kho, lý do, hàng, số lượng đã điền sẵn. Dòng vàng là chỗ máy chưa chắc: bấm [[Chọn món]] hoặc gõ lại số.
+4. Bấm [[Lưu phiếu, trừ kho ngay]]. Ảnh tờ giấy là ảnh chứng minh, không phải chụp thêm.
+5. Gửi trùng hay đọc nhầm thì bấm [[Bỏ giấy này]].
+
+**Huỷ bán thành phẩm chưa có trong kho**
+- Chọn bán thành phẩm và gõ số gram như hàng thường. Máy tách ra nguyên liệu theo công thức rồi trừ nguyên liệu.
+- Bán thành phẩm còn tồn thì trừ tồn trước, chỉ phần thiếu mới tách.
+- Kho vừa kiểm kê thì máy hỏi hàng bỏ, hoặc mẻ làm, trước hay sau lần đếm. Trước thì phần đã đếm thiếu chỉ ghi lại tiền, không trừ kho lần nữa.
+- Kho không đủ nguyên liệu thì máy trừ phần có, phần thiếu chỉ ghi nhận tiền.
+- Lệnh sản xuất của mẻ đó còn mở thì máy nhắc: đừng hoàn tất lệnh cho phần đã huỷ.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Giấy này đã có người ghi phiếu hoặc đã bỏ | Tải lại danh sách |
+| Kho vừa kiểm kê | Chọn trước hay sau lần đếm |
+| Kho này đang ghi một phiếu huỷ khác | Chờ vài giây rồi bấm lại |
 
 ## Xuất dùng nội bộ: chụp ảnh, mẫu thử, mời khách, ăn ca
 Từ khoá: xuất dùng nội bộ, xuất dùng, xuất cho marketing, bánh chụp ảnh, mẫu thử, nếm thử, R&D, mời khách, tặng đối tác, nhân viên ăn ca, đào tạo, internal use, PXD

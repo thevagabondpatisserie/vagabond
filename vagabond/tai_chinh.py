@@ -1028,11 +1028,21 @@ def dong_huy(tu, den, phieu=None):
 
 	phieu: danh sách phiếu cần đọc; None là mọi phiếu (ca bench truyền phiếu của ca, #592)."""
 	return frappe.db.sql("""select e.name phieu, e.creation lap, e.vgb_ly_do_huy ly_do, d.s_warehouse kho,
-			d.item_code ma, d.item_name ten, d.transfer_qty sl, d.stock_uom dvt, d.basic_amount tien
+			d.item_code ma, d.item_name ten, d.transfer_qty sl, d.stock_uom dvt, d.basic_amount tien,
+			e.from_warehouse kho_phieu, d.vgb_btp_goc goc, d.vgb_btp_sl goc_sl, g.item_name goc_ten, g.stock_uom goc_dvt
 		from `tabStock Entry Detail` d join `tabStock Entry` e on e.name=d.parent
+		left join `tabItem` g on g.name=d.vgb_btp_goc
 		where e.docstatus=1 and e.posting_date between %s and %s and e.purpose='Material Issue'
 		and coalesce(e.vgb_ly_do_huy,'')!=''""" + (" and e.name in %s" if phieu is not None else ""),
 		(str(tu), str(den)) + ((tuple(phieu) or ("",),) if phieu is not None else ()), as_dict=True)
+
+
+def ten_bep(kho):
+	"""Kho của phiếu huỷ -> tên bếp; kho không thuộc bếp nào thì tên kho rút gọn."""
+	from vagabond.kho_san_xuat import BEP, bep_cua_kho
+	from vagabond.tin_hao_hut import ten_kho_ngan
+	b = bep_cua_kho(kho)
+	return "Bếp " + BEP[b]["ten"] if b else ten_kho_ngan(kho)
 
 
 def _hao_hut_so(tu, den):
@@ -1051,6 +1061,15 @@ def _hao_hut_so(tu, den):
 	return {x[0]: flt(x[1]) for x in kk}, {x[0]: flt(x[1]) for x in dung}, huy
 
 
+def _chi_phi_huy(tu, den):
+	from vagabond import huy_btp, xuat_kho
+	b = huy_btp.bang_huy(dong_huy(tu, den), huy_btp.chua_tru(tu, den), ten_bep)
+	anh = xuat_kho.anh_theo_ma([x["ma"] for x in b["theo_mon"][:8]])
+	for x in b["theo_mon"]:
+		x["anh"] = anh.get(x["ma"]) or ""
+	return b
+
+
 @frappe.whitelist()
 def ti_le_thang(thang=""):
 	"""Màn Tỉ lệ giá vốn và hao hụt."""
@@ -1064,7 +1083,8 @@ def ti_le_thang(thang=""):
 	hh = hao_hut(kk, dung, huy, ll["doanh_thu_thuan"])
 	return {"thang": t, "dang_chay": 1 if khoang_thang(t)[1] >= hom else 0,
 		"doanh_thu_thuan": ll["doanh_thu_thuan"], "gia_von": ll["gia_von"], "nhan_vien": ll["nhan_vien"],
-		"food_cost": ll["food_cost"], "prime_cost": ll["prime_cost"], "hao_hut": hh}
+		"food_cost": ll["food_cost"], "prime_cost": ll["prime_cost"], "hao_hut": hh,
+		"chi_phi_huy": _chi_phi_huy(tu, den)}
 
 
 def _phai_thu():
