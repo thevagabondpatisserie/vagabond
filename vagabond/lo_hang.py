@@ -628,6 +628,13 @@ def _cac_ma_thay_the(ma):
 		return []
 
 
+def cac_ma_bu(ma):
+	"""Mã thay thế lấy được thật lúc ghi sổ: cùng theo lô hoặc cùng không theo lô với mã gốc
+	(thay_ma_khong_lo, gan_lo). Nguồn chung cho mọi phép tính thiếu TRƯỚC khi ghi (v1417, Codex #1514)."""
+	lo = bool(_theo_lo(ma))
+	return [m for m in _cac_ma_thay_the(ma) if bool(_theo_lo(m)) == lo]
+
+
 def _ton_khong_lo(ma, kho, luc=None):
 	"""Tồn dùng được của một mã KHÔNG theo lô tại một kho, cho phiếu này.
 

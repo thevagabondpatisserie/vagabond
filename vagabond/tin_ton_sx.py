@@ -418,7 +418,7 @@ def nhac_thieu_nvl_ngay_mai():
 			thanh = {d["ma"] for x in can if x["bom"] for d, _ in no_thanh_phan(x["bom"], 1, thanh_phan)}
 			hang = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", sorted(thanh) or [""]]},
 				fields=["name", "item_name", "is_stock_item"], limit_page_length=0)}
-			thay = {m: lo_hang._cac_ma_thay_the(m) for m in thanh}
+			thay = {m: lo_hang.cac_ma_bu(m) for m in thanh}
 			ton = {b.item_code: flt(b.actual_qty) for b in frappe.get_all("Bin", filters={"warehouse": kho,
 				"item_code": ["in", sorted(thanh | {t for v in thay.values() for t in v}) or [""]]},
 				fields=["item_code", "actual_qty"], limit_page_length=0)}

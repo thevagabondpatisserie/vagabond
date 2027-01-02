@@ -412,7 +412,7 @@ def _thieu_hang_thay():
 	la("túi thay thế không dùng hai lần", [(x["ten"], x["sl"], x["ghi"]) for x in thieu],
 		[("Kem hai", 300, "cần 500, kho bếp còn 200"), ("Bơ lạt", 40, "cần 100, kho bếp còn 60")])
 
-	def chay(ton):
+	def chay(ton, theo_lo=()):
 		tin = []
 		items = [D(name="A", default_bom="B", item_name="Bánh A", is_stock_item=1), D(name="WH", item_name="Kem tươi", is_stock_item=1),
 			D(name="WB", item_name="Kem hai", is_stock_item=1), D(name="BO", item_name="Bơ lạt", is_stock_item=1),
@@ -422,6 +422,7 @@ def _thieu_hang_thay():
 				if _khop_loc(d, filters)], create=True), um.patch.object(ts, "_yeu_cau_ngay", lambda *a, **k: {"pastry": {"A": {"ten": "Bánh A", "sl": 1}}}), \
 				um.patch.object(ts, "_cay_bom", lambda b: cay), um.patch.object(ks, "ten_kho_cua", lambda *a: "K"), \
 				um.patch.object(lh, "_cac_ma_thay_the", lambda m: {"WH": ["T1"], "WB": ["T1"], "BO": ["T2"]}.get(m, [])), \
+				um.patch.object(lh, "_theo_lo", lambda m: m in theo_lo), \
 				um.patch.object(ts, "nowdate", lambda: "2027-01-02"), um.patch.object(ts, "add_days", lambda d, n: "2027-01-03"), \
 				um.patch.object(ts, "_ghi_loi", lambda *a: tin.append(("LOI",) + a)), \
 				um.patch.object(ts.kenh_zalo, "bao_hoac_ghi_loi", lambda *a, **k: tin.append(a[3])):
@@ -431,6 +432,10 @@ def _thieu_hang_thay():
 	tin = chay({"T1": 1500, "T2": 30})
 	la("thiếu thật thì đúng một tin, đúng tên mới", (len(tin), [x for x in tin[0] if "Bơ" in x or "Kem" in x or "Nước" in x]),
 		(1, ["  Bơ lạt: 70 Gram (cần 100, kho bếp còn 30)"]))
+	dong = lambda t: [x for x in t[0] if "Bơ" in x] if t else []
+	la("mã thay theo lô mà mã gốc không theo lô: lúc trừ kho không lấy được nên vẫn báo thiếu (Codex #1514)",
+		dong(chay({"T1": 1500, "T2": 100}, ("T2",))), ["  Bơ lạt: 100 Gram (cần 100, kho bếp còn 0)"])
+	la("cả hai cùng theo lô thì bù được", chay({"T1": 1500, "T2": 100}, ("T2", "BO")), [])
 
 
 @ca("v613 Codex #504 P2: yêu cầu theo ngày lọc NGÀY CẦN TRÊN TỪNG DÒNG YCSX, không theo ngày đầu phiếu")
