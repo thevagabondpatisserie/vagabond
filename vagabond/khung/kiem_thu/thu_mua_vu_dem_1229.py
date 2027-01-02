@@ -207,28 +207,49 @@ def _():
 	_dem_gia(chay)
 
 
-@ca("v1379 hộp bánh đếm ra 0: nhắc đếm cả hộp chưa xếp bánh, web đang bán thì báo sẽ ngưng; chỉ nhắc, đáp đúng vẫn lưu")
+@ca("v1419 hộp quà không nằm trong tấm đếm: ghi 0 hàng loạt cũng KHÔNG đóng web, không giữ Ra ca; bánh lẻ giữ luật cũ")
 def _():
 	import unittest.mock as um
 
 	from vagabond import mua_vu_dem as MD
 
-	hoi_web = []
-	cau = lambda n, dem, hop, ban: (lambda c: (bool(c), "web ngưng bán" in c))(T.nhac_hop_khong(n, dem, hop, lambda: hoi_web.append(1) or ban))
-	la("hộp đếm 0, web đang bán", cau(0, 0, True, True), (True, True))
-	la("web không bán, hay quầy còn hộp: không doạ web ngưng", (cau(0, 0, True, False), cau(0, 3, True, True)), ((True, False), (True, False)))
-	la("bánh lẻ, hay đếm ra số khác 0: không nhắc", (cau(0, 0, False, True), cau(5, 5, True, True)), ((False, False), (False, False)))
-	la("chỉ hỏi trạng thái web khi cần", len(hoi_web), 2)
-
 	def chay(doc, luu, vai, dang):
-		mo = [{"B"}]
-		with um.patch.object(MD, "_dang_mo_ban", lambda d: mo[0]):
-			la("bánh lẻ giữ nguyên khuôn cũ", MD.luu(D, {"B": 0})[1], [{"ma": "B", "ten": "Bánh B", "dem": 0}])
-			doc["dinh_muc"] = [_Dong(ma_hop="B", ma_banh="RUOT", so_luong=9)]
-			doc["dinh_muc"][0].as_dict = lambda: {"ma_hop": "B", "ma_banh": "RUOT", "so_luong": 9}
-			h = MD.luu(D, {"B": 0})[1][0]
-			la("hộp: có câu nhắc, không lộ số máy", ("chưa xếp bánh" in h["nhac"], "web ngưng bán" in h["nhac"], any(c in h["nhac"] for c in ("100", "70"))), (True, True, False))
-			la("đáp đúng vẫn vào số ngay", (luu(0, ("B",)), dang().dem_tu, dang().cho_chot), ([], 0, 0))
+		la("bánh lẻ đếm 0 vẫn bị hỏi", MD.luu(D, {"B": 0})[1], [{"ma": "B", "ten": "Bánh B", "dem": 0}])
+		la("bánh lẻ phải đếm", MD.ma_dem(doc, MD.cac_hop(doc)), {"B"})
+		doc["dinh_muc"] = [_Dong(ma_hop="B", ma_banh="RUOT", so_luong=9)]
+		doc["dinh_muc"][0].as_dict = lambda: {"ma_hop": "B", "ma_banh": "RUOT", "so_luong": 9}
+		la("hộp không phải đếm", MD.ma_dem(doc, MD.cac_hop(doc)), set())
+		with um.patch.object(MD, "mua_nay", lambda n: [doc]):
+			la("không giữ Ra ca vì hộp, tấm đếm không có hộp", (MD.con_phai_dem(D), MD.phieu(D), MD.hop_nay(D)), (([], []), {}, {"B"}))
+		la("màn cũ gửi lên số 0: không ghi, web giữ nguyên", (MD.luu(D, {"B": 0}, ("B",)), doc.web, doc.chot_ton), ((set(), []), 70, []))
+		doc.append("chot_ton", {"ma_hang": "B", "ngay": D, "dem_ngay": "2026-12-19", "so_luong": 0, "ap_mua": 1, "cho_chot": 1})
+		la("lần đếm cũ của hộp cũng không kéo hộp vào lại", MD.ma_dem(doc, MD.cac_hop(doc)), set())
+	_dem_gia(chay)
+
+
+@ca("v1419 hai mùa trùng ngày cùng có một hộp, chỉ một mùa khai là hộp: KHÔNG mùa nào đếm, giữ Ra ca hay ghi 0 cho hộp đó; bánh lẻ vẫn ghi (QA #1515)")
+def _():
+	import unittest.mock as um
+
+	import frappe
+
+	from vagabond import mua_vu_dem as MD
+
+	def chay(a, luu, vai, dang):
+		dm = _Dong(ma_hop="HOP", ma_banh="RUOT", so_luong=9)
+		dm.as_dict = lambda: {"ma_hop": "HOP", "ma_banh": "RUOT", "so_luong": 9}
+		hop = lambda n: _Dong(ma_hang="HOP", ten_banh="Hộp thử", san_xuat=n, nha_in_giao=0, co_the_ban=n, don_khac=0)
+		b = _Mua()
+		a.name, b.name, a["dinh_muc"], a.dong = "MUA-A", "MUA-B", [dm], [hop(400)]
+		b.dong.append(hop(5))
+		b.dong[0]["hinh"] = ""
+		for thu_tu in (["MUA-A", "MUA-B"], ["MUA-B", "MUA-A"]):
+			b["chot_ton"][:] = []
+			with um.patch.object(M, "mua_dang_chay", lambda *x: thu_tu), um.patch.object(frappe, "get_doc", lambda dt, ten, **k: {"MUA-A": a, "MUA-B": b}[ten]), \
+					um.patch.object(MD, "sx_toi", lambda d, n: {x.ma_hang: x.san_xuat for x in d.dong}):
+				la("chỉ bánh lẻ phải đếm, thứ tự %s" % thu_tu, (MD.con_phai_dem(D), sorted(MD.phieu(D))), ((["B"], []), ["B"]))
+				la("màn cũ gửi hộp 0 kèm bánh lẻ: chỉ bánh lẻ được ghi", MD.luu(D, {"HOP": 0, "B": 90}, ("HOP", "B")), ({"B"}, []))
+				la("hộp không có dòng chốt tồn ở cả hai mùa", ([x.ma_hang for x in a.chot_ton], [x.ma_hang for x in b.chot_ton]), ([], ["B"]))
 	_dem_gia(chay)
 
 
@@ -310,7 +331,7 @@ def _():
 			la("vào số ngay, không báo lệch", (MD._da_co_so(doc, "B"), k["lech"], k["cho"], k["dau"], len(doc.chot_ton), doc.web), (True, 0, 0, 1, 1, n - 30))
 		dung("nói rõ vì sao", T.CAU_CHUA_SO in dang().dem_ghi)
 		d.da_dat = 0
-		la("khách huỷ hết mà còn bánh: vẫn phải đếm", (MD.ma_dem(doc), MD._ban_het(doc, d)), ({"B"}, False))
+		la("khách huỷ hết mà còn bánh: vẫn phải đếm", (MD.ma_dem(doc, MD.cac_hop(doc)), MD._ban_het(doc, d)), ({"B"}, False))
 		luu(34)
 		la("vẫn lưu được lần đếm sau", dang().dem_tu, 34)
 	_dem_gia(chay)

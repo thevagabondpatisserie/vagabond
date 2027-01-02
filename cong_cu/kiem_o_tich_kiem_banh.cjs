@@ -67,6 +67,9 @@ const do_o = l => l.evaluate(e => {
         return r.abort();
       });
       await p.goto('http://kb.test/kiem-banh');
+      /* v1419: dòng này nằm trong khung Việc khác đang gập; menu chờ duyệt phải thấy ngay trên dòng gập. */
+      await p.waitForFunction(() => document.querySelector('#kb-khac-so').textContent === 'Menu chờ duyệt');
+      await p.locator('.kb-khac > summary').click();
       await p.locator('#kb-wx-sua').click();
       await p.locator('[data-menu]').click();
       const o = p.locator('#kb-mn-t0');

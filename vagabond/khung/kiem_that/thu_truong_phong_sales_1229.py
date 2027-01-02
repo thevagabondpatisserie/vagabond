@@ -45,11 +45,11 @@ def _la_nguoi(ai, ham):
 		frappe.set_user(truoc)
 
 
-def _mua():
+def _mua(ten="Bánh mùa thử"):
 	"""(bản ghi mùa, mã món, ngày đếm). Bếp làm 100, khách đặt 10 cái quá hẹn chưa giao và 20 cái giao ngày mai."""
 	b, _ma = _bang_moi()
 	ngay = str(b.ngay)
-	ma = frappe.get_doc({"doctype": "Item", "item_code": "BASS-KT1229-" + chu_thu(6).upper(), "item_name": "Bánh mùa thử", "item_group": _mot("Item Group", {"is_group": 0}),
+	ma = frappe.get_doc({"doctype": "Item", "item_code": "BASS-KT1229-" + chu_thu(6).upper(), "item_name": ten, "item_group": _mot("Item Group", {"is_group": 0}),
 		"stock_uom": _mot("UOM", {}), "is_stock_item": 0, "is_sales_item": 1}).insert(ignore_permissions=True)
 	_DA_TAO.append((ma.doctype, ma.name))
 	qua, mai = str(add_days(ngay, -1)), str(add_days(ngay, 1))
@@ -117,8 +117,10 @@ def _dem():
 		kq = gui(0)
 		la("đếm 0 mà máy còn 100: hỏi lại, chưa ghi, không lộ số máy", (kq["hoi"], kq["vua"], D.phieu(ngay)[ma]["ket"], cint(_dong(doc).con_thuc_te)), ([{"ma": ma, "ten": "Bánh mùa thử", "dem": 0}], [], None, 70))
 		with patch.object(D, "_khai", lambda d: ([{"ma_hop": ma, "ma_banh": "KT1229-RUOT", "so_luong": 1}], [])):
-			nhac = gui(0)["hoi"][0].get("nhac") or ""
-		la("v1379 món là hộp đang bán: nhắc đếm hộp chưa xếp bánh và web sẽ ngưng, vẫn chưa ghi", ("chưa xếp bánh" in nhac, "web ngưng bán" in nhac, cint(_dong(doc).con_thuc_te)), (True, True, 70))
+			th = {x["ma"]: x for x in D.tinh_hinh()}[ma]
+			la("v1419 hộp quà: không phải đếm, lưu 0 không đổi số, Phòng Sales và Marketing vẫn thấy hộp còn bán, không đòi đếm lại",
+				(D.con_phai_dem(ngay), ma in D.phieu(ngay), D.luu(ngay, {ma: 0}, (ma,)), cint(_dong(doc).con_thuc_te), th["con"], th["dem_cu"], th["lech_han"]),
+				(([], []), False, (set(), []), 70, 70, "", 0))
 		kq = gui(0, chac=1)
 		la("người đếm xác nhận thì vào luôn, quản lý được nhắc", (kq["hoi"], kq["vua"], cint(_dong(doc).con_thuc_te), {x["ma"]: x for x in D.tinh_hinh()}[ma]["lech_han"]), ([], [ma], -30, 1))
 		la("Sales đếm lại 90: không hỏi, vào ngay", (gui(90)["hoi"], cint(_dong(doc).con_thuc_te)), ([], 60))
@@ -213,6 +215,35 @@ def _mua_truoc():
 		frappe.clear_document_cache(M.DT, doc.name)
 		D.luu(ngay, {ma: 30})
 		la("hết sạch thì mai thôi nhắc, tấm đếm vẫn mở được món", (cint(_dong(doc).con_thuc_te), D.con_phai_dem(mai), ma in D.phieu(mai)), (0, ([], []), True))
+	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)
+
+
+@ca("v1419 hai mùa trùng ngày cùng có một hộp, chỉ một mùa khai là hộp: không mùa nào đòi đếm hay ghi số cho hộp đó, bánh lẻ vẫn ghi")
+def _hop_hai_mua():
+	a, hop, ngay = _mua()
+	b, le, _n = _mua("Bánh lẻ mùa thử")
+	so_cai = _so_cai()
+	d = frappe.get_doc(M.DT, b.name)
+	d.tu_ngay, d.den_ngay = a.tu_ngay, a.den_ngay
+	d.set("lich", [])
+	d.append("dong", {"ma_hang": hop, "ten_banh": "Hộp thử", "sx_dau_mua": 5})
+	d.save(ignore_permissions=True)
+	khai = lambda x: ([{"ma_hop": hop, "ma_banh": "KT1229-RUOT", "so_luong": 1}] if x.name == a.name else [], [])
+	with _Ngay(a, ngay), patch.object(D, "_khai", khai):
+		for ten in (a.name, b.name):
+			d = frappe.get_doc(M.DT, ten, for_update=True)
+			D.sau_dong_bo(d, [], ngay + " 20:50:00")
+			d.save(ignore_permissions=True)
+		for thu_tu in ([a.name, b.name], [b.name, a.name]):
+			frappe.db.savepoint("kt1515")
+			with patch.object(M, "mua_dang_chay", lambda *x: thu_tu):
+				la("chỉ bánh lẻ phải đếm", (D.con_phai_dem(ngay), sorted(D.phieu(ngay))), (([le], []), [le]))
+				la("màn Phòng Sales không đòi đếm hộp ở mùa nào", sorted((x["mua"], x["dem_cu"]) for x in D.tinh_hinh() if x["ma"] == hop), sorted([(a.name, ""), (b.name, "")]))
+				la("gửi hộp 0 kèm bánh lẻ: chỉ bánh lẻ được ghi", D.luu(ngay, {hop: 0, le: 90}, (hop, le)), ({le}, []))
+				la("hộp không có dòng chốt tồn ở cả hai mùa", [[x.ma_hang for x in frappe.get_doc(M.DT, t).chot_ton] for t in (a.name, b.name)], [[], [le]])
+			frappe.db.rollback(save_point="kt1515")
+			for t in (a.name, b.name):
+				frappe.clear_document_cache(M.DT, t)
 	la("không sinh dòng sổ cái, sổ kho nào", _so_cai(), so_cai)
 
 

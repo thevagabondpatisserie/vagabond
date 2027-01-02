@@ -524,7 +524,8 @@ def _():
 @ca("màn kiểm bánh vẽ ô Huỷ, gõ tay được, nằm sau Bếp làm")
 def _():
 	js = _doc("trang", "kiem-banh.js")
-	i = js.find('+ o(d, "sx", "Bếp làm "')
+	dung("ô Bếp làm vẽ ở một hàm, thẻ và dòng gọn cùng dùng", js.count('o(d, "sx", "Bếp làm "') == 1)
+	i = js.find(': oSX(d))')  # ô trong thẻ đầy đủ
 	dung("tìm thấy ô Bếp làm", i > 0)
 	sau = js[i:i + 2000]  # v723: Đã đặt nằm ở lưới thứ hai của khối Tại quầy
 	j = sau.find('o(d, "huy"')
@@ -598,7 +599,8 @@ def _():
 	i_q, i_w, i_t = js.find('"kb-khoi kb-k-quay"'), js.find('"kb-khoi kb-k-web"'), js.find('"kb-khoi kb-k-tu"')
 	dung("ba khối theo đúng thứ tự Tại quầy, Web nhận, Tủ", 0 < i_q < i_w < i_t)
 	quay, web, tu = js[i_q:i_w], js[i_w:i_t], js[i_t:i_t + 1200]
-	for k in ("sx", "huy", "ton_d1", "ton_d2", "ton_cu", "da_dat", "phat_sinh"):
+	dung("ô Bếp làm nằm trong khối Tại quầy", "oSX(d)" in quay)
+	for k in ("huy", "ton_d1", "ton_d2", "ton_cu", "da_dat", "phat_sinh"):
 		dung("ô %s nằm trong khối Tại quầy" % k, 'o(d, "%s"' % k in quay)
 	dung("ô BÁN ĐƯỢC nằm trong khối Tại quầy", "kb-ban" in quay)
 	dung("ba ô Web nhận nằm trong khối Web nhận", "oWeb(d.ma_hang)" in web)
