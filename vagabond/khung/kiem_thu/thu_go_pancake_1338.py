@@ -381,3 +381,69 @@ def _giao_tre():
 	goi.clear()
 	g["_dong_bo_doanh_so"]("2026-12-30")
 	la("ngày cũ", goi, [("VGB2701E0001", "2026-12-30")])
+
+
+@ca("v1392 ảnh gốc máy ảnh bên Pancake (trên 15 MB, tải chậm) vẫn chép về được; chỗ khác giữ trần cũ")
+def _anh_nang():
+	import io
+	import sys
+
+	from vagabond import banh_web as W, chuyen_pancake as P
+
+	nang, goi = b"x" * (20 * 1024 * 1024), []
+
+	def get(u, timeout=None, stream=None):
+		goi.append(timeout)
+		raw = io.BytesIO(nang)
+		return types.SimpleNamespace(status_code=200, raw=types.SimpleNamespace(read=lambda n, decode_content=None: raw.read(n)))
+
+	tao, luu = [], []
+	tep = lambda d: luu.append(d) or types.SimpleNamespace(flags=types.SimpleNamespace(), insert=lambda **k: tao.append(d), file_url="/files/" + d["file_name"])
+	with um.patch.dict(sys.modules, {"requests": types.SimpleNamespace(get=get)}), \
+			um.patch.object(W, "anh_cong_khai", lambda u: u), \
+			um.patch("vagabond.anh_web.thu_nho_anh", lambda b: (b[:10], "jpg") if len(b) == len(nang) else 1 / 0), \
+			um.patch.object(P.frappe, "db", types.SimpleNamespace(get_value=lambda *a, **k: None)), \
+			um.patch.object(P.frappe, "get_doc", tep, create=True):
+		la("trang khách, băm ảnh: vẫn trần 15 MB, 8 giây", (W._byte_anh("https://content.pancake.vn/a.jpg"), goi[-1]), (b"", 8))
+		la("chép về", P._luu_anh("https://content.pancake.vn/a.jpg", "pc-a"), "/files/pc-a.jpg")
+		la("chờ đủ lâu", (goi[-1] >= 60, len(tao)), (True, 1))
+
+
+@ca("v1392 phần ảnh, mô tả làm lại đúng một lần; phần đơn đã bàn giao giữ nguyên")
+def _anh_lam_lai():
+	from vagabond import chuyen_pancake as P
+
+	tt = {"anh_hong": {"a": 3}, "anh_xong": 1, "mon_xong": 1, "mon_trang": 10, "ngat": "2027-01-01 23:04:50", "o": 115, "tu": "2027-01-01 22:57:18"}
+	lan = []
+
+	def anh(c, k, han):
+		lan.append((dict(tt["anh_hong"]), tt["anh_xong"], tt["mon_xong"], tt["mon_trang"]))
+		tt.update(anh_hong={"b": 1}, anh_xong=1, mon_xong=1, mon_trang=10)
+
+	with um.patch.object(P, "_tt", lambda: dict(tt)), um.patch.object(P, "_ghi_tt", lambda **k: tt.update(k) or dict(tt)), \
+			um.patch.object(P, "_khoa_mang", lambda: (types.SimpleNamespace(pancake_shop_id="1"), "k")), \
+			um.patch.object(P, "_don", lambda *a: None), um.patch.object(P, "_anh_mon", lambda *a: None), um.patch.object(P, "_anh_bang", anh), \
+			um.patch.object(P.frappe, "db", types.SimpleNamespace(commit=lambda: None, rollback=lambda: None)):
+		P.mot_luot()
+		P.mot_luot()
+	la("lượt đầu làm lại từ đầu, lượt sau không", lan, [({}, 0, 0, 1), ({"b": 1}, 1, 1, 10)])
+	la("mốc đơn giữ nguyên", (tt["ngat"], tt["o"], tt["tu"]), ("2027-01-01 23:04:50", 115, "2027-01-01 22:57:18"))
+
+
+@ca("v1392 việc chép cũ đã đánh dấu xong vẫn chạy lại phần ảnh một lần rồi thôi hẳn; không có khoá thì cũng thôi (Codex #1480)")
+def _xong_roi_van_lam_lai_anh():
+	from vagabond import chuyen_pancake as P
+
+	for khoa, xong_dau in (("k", 1), ("", 1)):
+		tt = {"xong": xong_dau, "don_xong": 1, "anh_xong": 1, "mon_xong": 1, "ngat": "2027-01-01 23:04:50"}
+		xep, anh = [], []
+		with um.patch.object(P, "_tt", lambda: dict(tt)), um.patch.object(P, "_ghi_tt", lambda **k: tt.update(k) or dict(tt)), \
+				um.patch.object(P, "_khoa_mang", lambda: (types.SimpleNamespace(pancake_shop_id="1"), khoa)), \
+				um.patch.object(P.cua_don, "bat", lambda: True), um.patch.object(P.cua_don, "doc_pancake", lambda: False), \
+				um.patch.object(P, "_don", lambda *a: None), um.patch.object(P, "_anh_mon", lambda *a: tt.update(mon_xong=1)), \
+				um.patch.object(P, "_anh_bang", lambda *a: anh.append(1) or tt.update(anh_xong=1)), \
+				um.patch.object(P.frappe, "enqueue", lambda *a, **k: xep.append(1) or P.mot_luot(), create=True), \
+				um.patch.object(P.frappe, "db", types.SimpleNamespace(commit=lambda: None, rollback=lambda: None)):
+			P.chay()
+			P.chay()
+		la("khoá %r: xếp một lần, ảnh làm lại khi có khoá, xong hẳn" % khoa, (len(xep), len(anh), tt["xong"], tt["ngat"]), (1, 1 if khoa else 0, 1, "2027-01-01 23:04:50"))

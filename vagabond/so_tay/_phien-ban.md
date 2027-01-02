@@ -11,6 +11,9 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1392
+- Không đổi thao tác: máy chép nốt ảnh bánh khổ lớn còn nằm trên máy chủ Pancake về ERP, chạy nền đúng một lần.
+
 ## v1391
 - Không đổi thao tác: lượt tự ghi sản xuất mỗi đêm không còn thử ghi nửa cái bánh khi kho bếp thiếu nguyên liệu; ghi trọn số bánh đủ nguyên liệu, lý do nêu đúng món thiếu.
 

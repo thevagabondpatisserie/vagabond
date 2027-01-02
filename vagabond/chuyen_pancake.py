@@ -31,6 +31,11 @@ LUI_PHUT = 15
 NGAY_TRONG = 14
 PHUT_TRONG = 30
 HAN_GIAY = 1200
+# Ảnh Marketing đưa lên Pancake là ảnh gốc máy ảnh (8192 x 5464): quá trần 15 MB, 8 giây của đường tải thường nên sáng
+# 02/01/2027 còn 8 ảnh chưa về. Tăng số lượt là máy làm lại phần ảnh, mô tả đúng một lần với trần mới.
+TRAN_ANH = 120 * 1024 * 1024
+CHO_ANH = 90
+LUOT_ANH = 2
 O_ANH = (("Vagabond Banh Web", "anh"), ("Vagabond Mua Vu Dong", "hinh"), ("BTP Banh O Dong", "hinh"), ("Kiem Banh Dong", "hinh"))
 
 
@@ -61,7 +66,8 @@ def _khoa_mang():
 
 def chay():
 	"""Lịch 5 phút. Xong rồi thì chỉ tốn một câu đọc."""
-	if not cua_don.bat() or _tt().get("xong"):
+	tt = _tt()
+	if not cua_don.bat() or (tt.get("xong") and tt.get("anh_luot") == LUOT_ANH):
 		return
 	frappe.enqueue("vagabond.chuyen_pancake.mot_luot", queue="long", timeout=HAN_GIAY + 600, job_id="vgb_chuyen_pancake", deduplicate=True)
 
@@ -73,9 +79,12 @@ def mot_luot(han_giay=HAN_GIAY):
 		# Chưa từng nối, hay khoá đã gỡ: không còn gì để chép.
 		if cua_don.doc_pancake():
 			_ngat()
-		_ghi_tt(xong=1)
+		_ghi_tt(xong=1, anh_luot=LUOT_ANH)
 		frappe.db.commit()
 		return
+	if _tt().get("anh_luot") != LUOT_ANH:
+		_ghi_tt(anh_luot=LUOT_ANH, anh_hong={}, anh_xong=0, mon_xong=0, mon_trang=1, xong=0)
+		frappe.db.commit()
 	han = time.monotonic() + han_giay
 	for ten, ham in (("đơn", _don), ("ảnh trong bảng", _anh_bang), ("ảnh và mô tả món", _anh_mon)):
 		try:
@@ -289,7 +298,7 @@ def _luu_anh(url, ten, gan=None):
 	co = frappe.db.get_value("File", dict({"file_name": ["like", ten + ".%"], "is_private": 0}, **({"attached_to_name": gan} if gan else {})), "file_url")
 	if co:
 		return co
-	b = _byte_anh(url)
+	b = _byte_anh(url, tran=TRAN_ANH, cho=CHO_ANH)
 	if not b:
 		return ""
 	try:
