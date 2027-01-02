@@ -241,8 +241,12 @@ def cua_toi(gioi_han=50):
 		filters={"allocated_to": frappe.session.user, "status": "Open"},
 		fields=["reference_type", "reference_name", "description", "date"],
 		order_by="modified desc",
-		limit_page_length=int(gioi_han or 50),
+		limit_page_length=0,
 	)
+	# Việc giao từ trước v1418 còn chép số tiền, nội dung phiếu lương: lọc theo quyền lúc ĐỌC, rồi mới cắt số dòng.
+	from vagabond import luong_kin
+
+	ds = luong_kin.bo_viec(ds)[:int(gioi_han or 50)]
 	return {
 		"dong": ds,
 		"khoa": ["%s|%s" % (d["reference_type"], d["reference_name"]) for d in ds if d["reference_name"]],

@@ -1724,7 +1724,7 @@ Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tí
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, giám đốc (Phòng Nhân sự xem) | Nhân sự, Bảng chấm công (/bang-cham-cong), chip Tháng, thẻ Gửi Phòng Nhân sự | [[Tải tệp tính lương]] [[Gửi lại]] |
+| Kế toán trưởng, giám đốc (Phòng Nhân sự tải) | Nhân sự, Bảng chấm công (/bang-cham-cong), chip Tháng, thẻ Gửi Phòng Nhân sự | [[Tải tệp tính lương]] [[Gửi lại]] |
 
 **Các bước**
 1. Đầu tháng, quản lý sửa hết dòng Cần sửa, duyệt hết yêu cầu của tháng trước.
@@ -1736,8 +1736,8 @@ Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tí
 
 **Lưu ý**
 - Tệp theo đúng các trang của bảng lương Phòng Nhân sự (lương, chấm công, phép, nghỉ việc, thay đổi), thuế và bảo hiểm để Phòng Nhân sự tính. Khoá kỳ là chụp lại số lúc đó, tải lại vẫn đúng bản đã khoá.
-- Thưởng đã được giám đốc duyệt ở Thanh toán nội bộ nằm sẵn ở cột Tiền thưởng và trang Thuong của tệp.
-- Thẻ chỉ ghi Đã gửi khi hệ thống email báo gửi xong. Lỗi thì Kế toán bấm [[Gửi lại]].
+- Phiếu thưởng đã được giám đốc duyệt nằm sẵn ở cột Tiền thưởng và trang Thuong của tệp.
+- Thẻ chỉ ghi Đã gửi khi hệ thống email báo gửi xong. Lỗi thì kế toán trưởng bấm [[Gửi lại]].
 - Tháng bắt đầu tự gửi mặc định 2027-01: tháng 12/2026 chạy thử, khoá được nhưng không tự gửi. Ngày tự khoá để 0 là tắt.
 
 ## Biến động nhân sự: báo nghỉ việc, đổi lương, cấp quản lý
@@ -1823,16 +1823,17 @@ Từ khoá: phiếu thưởng, thưởng nhân viên, thưởng nóng, thưởng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Giám đốc, Kế toán, Mua hàng | Nhân sự, Biến động nhân sự (/bien-dong-nhan-su) | [[+ Đề xuất mới]] [[Phiếu thưởng]] |
+| Giám đốc, Kế toán trưởng | Nhân sự, Biến động nhân sự (/bien-dong-nhan-su) | [[+ Đề xuất mới]] [[Phiếu thưởng]] |
 
 **Các bước**
 1. Bấm [[+ Đề xuất mới]], chọn người, chọn [[Phiếu thưởng]].
-2. Màn Đề nghị chi mở sẵn loại Thưởng nhân viên với người vừa chọn. Ghi thưởng cho việc gì, số tiền; cần thêm người thì bấm [[Thêm, bớt người]].
+2. Màn Phiếu thưởng mở sẵn với người vừa chọn. Ghi thưởng cho việc gì, số tiền; cần thêm người thì bấm [[Thêm, bớt người]].
 3. Bấm [[Gửi giám đốc duyệt]]. Duyệt xong tiền cộng vào kỳ lương.
 
 **Lưu ý**
-- Phiếu thưởng xem lại ở Thanh toán nội bộ, không hiện trong danh sách Biến động nhân sự.
-- Người không có quyền lập phiếu thưởng thì không thấy lựa chọn này.
+- Xem lại: ngay trong danh sách Biến động nhân sự, chip Loại phiếu chọn Phiếu thưởng. Phiếu đã duyệt nằm ở chip Đã duyệt.
+- Chỉ kế toán trưởng và giám đốc thấy phiếu thưởng. Người khác không thấy phiếu, số đếm hay lựa chọn này.
+- Phiếu không còn hiện ở Thanh toán nội bộ.
 
 ## Trang nhân sự cho Phòng Nhân sự
 Từ khoá: trang nhân sự, hr, Adecco xem nhân sự, cấp quyền xem, link Phòng Nhân sự, còn thiếu thông tin, lịch sử sửa hồ sơ

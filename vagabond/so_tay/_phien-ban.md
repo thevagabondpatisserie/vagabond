@@ -29,6 +29,19 @@ Sửa: Thu mua xác nhận đơn phần giao dư ở nút nào thì hàng cũng 
 Việc Bếp / Kho: Mở Nhập kho, chỉ lo khối Cần đếm: đếm, sửa số, bấm Xác nhận nhập kho. | Phiếu nào cần đếm, phiếu nào còn chờ hàng về
 Việc Kế toán / Thu mua: Đơn quá hẹn báo trên app lúc 08:00. Mở Đơn mua hàng, hẹn lại ngày giao hoặc bấm Huỷ phần chưa giao. | Phiếu nào cần đếm, phiếu nào còn chờ hàng về
 
+## v1418
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+- Thưởng nhân viên cộng vào kỳ lương
+- Khoá kỳ tự động và gửi tệp tính lương
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+Sửa: Phiếu thưởng chuyển hẳn sang Nhân sự, Biến động nhân sự. Chỉ kế toán trưởng và giám đốc thấy, không còn hiện ở Thanh toán nội bộ. | Phiếu thưởng: lập từ màn Biến động nhân sự
+Sửa: Số tiền hoa hồng, tệp tính lương chỉ mở cho kế toán trưởng, giám đốc và chính người nhận. Quản lý vẫn chấm điểm, vẫn đổi người giới thiệu nhưng không thấy tiền. | Xem KPI và hoa hồng của tôi
+Việc Kế toán / Thu mua: Phiếu chi có khoản lương, thưởng nay do giám đốc duyệt bước đầu, kế toán trưởng duyệt bước chi. Người lập vẫn theo dõi được phiếu của mình. | Thưởng nhân viên cộng vào kỳ lương
+
+## v1414
+- Không đổi thao tác: sửa kiểu ô "Còn thiếu lúc máy xuất hoá đơn" để cập nhật site không hỏng (bảng Hoá đơn bán hàng đã chạm trần độ rộng).
+
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận

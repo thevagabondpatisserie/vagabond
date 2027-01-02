@@ -48,7 +48,7 @@ function cuaToi(o) {
       huy: { so_don: 1, tien_hang: 0, hoa_hong: 0 } } };
 }
 function toanTiem() {
-  return { ky: '2026-11', bat: 1, doi_duoc: 1,
+  return { ky: '2026-11', bat: 1, doi_duoc: 1, xem_tien: 1,
     bang: [{ nguoi: 'ngan@x', ten_nguoi: 'Nguyễn Thị Ngân', so_don: 2, so_cho: 2, tien_hang: 1400000, hoa_hong: 28000, hoa_hong_cho: 16000 },
       { nguoi: 'lan@x', ten_nguoi: 'Trần Lan', so_don: 1, so_cho: 0, tien_hang: 1000000, hoa_hong: 20000, hoa_hong_cho: 0 }],
     ds: [dong('91428', 'ghi_so', 18000), dong('SI-5', 'ghi_so', 20000, { nguoi: 'lan@x', ten_nguoi: 'Trần Lan' }),
