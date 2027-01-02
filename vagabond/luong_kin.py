@@ -146,6 +146,29 @@ def co_quyen_phieu(doc, ptype=None, user=None):
 	return duoc_mo(frappe.get_roles(user), doc.get("loai_nghiep_vu"), phieu_la_kin(doc), (doc.get("nguoi_tao") or user) == user)
 
 
+def bo_viec(ds):
+	"""Bỏ việc được giao (ToDo) trỏ vào phiếu kín mà người đang xem không được mở."""
+	an = set(ma_an()) if any(d.get("reference_type") == DT for d in ds) else ()
+	return [d for d in ds if d.get("reference_type") != DT or d.get("reference_name") not in an]
+
+
+def dieu_kien_viec(user=None):
+	an = _khong_trong("ifnull(`tabToDo`.reference_name, '')", ma_an(user))
+	return "(ifnull(`tabToDo`.reference_type, '') != %s or %s)" % (frappe.db.escape(DT), an) if an else ""
+
+
+def dieu_kien_tin(user=None):
+	return _khong_trong("ifnull(`tabVagabond Tin Kenh`.nguon, '')", ma_an(user))
+
+
+def co_quyen_viec(doc, ptype=None, user=None):
+	return doc.get("reference_type") != DT or doc.get("reference_name") not in ma_an(user)
+
+
+def co_quyen_tin(doc, ptype=None, user=None):
+	return not doc.get("nguon") or doc.get("nguon") not in ma_an(user)
+
+
 def dieu_kien_kpi(user=None):
 	user = user or frappe.session.user
 	return "" if duoc_xem(user=user) else "`tab%s`.nguoi = %s" % (DT_KPI, frappe.db.escape(user))

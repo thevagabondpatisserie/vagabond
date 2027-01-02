@@ -1746,6 +1746,9 @@ permission_query_conditions = {
 	"Vagabond De Nghi Chi Dong": "vagabond.luong_kin.dieu_kien_dong",
 	"Vagabond KPI Phieu": "vagabond.luong_kin.dieu_kien_kpi",
 	"Vagabond KPI Dong": "vagabond.luong_kin.dieu_kien_kpi_dong",
+	# Việc được giao và sổ tin chép lại số tiền của phiếu: khoá theo phiếu. Phiếu khác không đổi gì.
+	"ToDo": "vagabond.luong_kin.dieu_kien_viec",
+	"Vagabond Tin Kenh": "vagabond.luong_kin.dieu_kien_tin",
 }
 has_permission = {
 	"Vagabond Atelier App": "vagabond.atelier.co_quyen_doc_app",
@@ -1757,6 +1760,8 @@ has_permission = {
 	"Vagabond Tin Nhan": "vagabond.chat_rieng.co_quyen",
 	"Vagabond De Nghi Chi": "vagabond.luong_kin.co_quyen_phieu",
 	"Vagabond KPI Phieu": "vagabond.luong_kin.co_quyen_kpi",
+	"ToDo": "vagabond.luong_kin.co_quyen_viec",
+	"Vagabond Tin Kenh": "vagabond.luong_kin.co_quyen_tin",
 }
 
 # v890: từng lần Meta trừ tiền thẻ (nhật ký tài khoản quảng cáo) thành dòng chờ Marketing lập hồ sơ.

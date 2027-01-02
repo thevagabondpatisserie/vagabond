@@ -113,6 +113,32 @@ def _tin():
 		["Phiếu thưởng", "Phiếu chi lương", "Đề nghị chi"])
 
 
+@ca("v1418 việc được giao và tin chuông cũ còn chép số tiền: người bị chặn không đọc lại được, kể cả qua Desk; phiếu khác vẫn đủ")
+def _tin_cu():
+	from vagabond import chuong, giao_viec
+	ds = [SimpleNamespace(name="L", loai="Chi phí", nguoi_tao="a")]
+	viec = [{"reference_type": lk.DT, "reference_name": "L", "description": "L · 120.000 đ"}] * 60 + [
+		{"reference_type": lk.DT, "reference_name": "M", "description": "M"}, {"reference_type": "Task", "reference_name": "L", "description": "khác"}]
+	for user, vai, con in (("c", {"Accounts Manager"}, 2), ("a", {"AP Officer"}, 62), ("gd", GD, 62)):
+		loc = []
+		def doc(dt, **k):
+			loc.append(k.get("filters"))
+			return viec if dt == "ToDo" else []
+		fr = _fr(user, vai)
+		fr.get_all = doc
+		with patch.object(lk, "frappe", fr), patch.object(lk, "phieu_kin", lambda: ds), patch.object(giao_viec, "frappe", fr), \
+				patch.object(chuong, "frappe", fr), patch.dict("sys.modules", {"vagabond.ban_hang": SimpleNamespace(_kiem_quyen=lambda: None)}), \
+				patch.object(chuong, "now_datetime", lambda: "2026-08-15 10:00:00"), patch.object(chuong, "add_days", lambda a, b: a):
+			la("%s, việc được giao" % user, len(giao_viec.cua_toi(99)["dong"]), con)
+			la("%s, cắt số dòng sau khi lọc" % user, len(giao_viec.cua_toi(50)["dong"]), min(con, 50))
+			loc.clear()
+			chuong._doc_tin(["kt_de_nghi_chi"])
+			la("%s, chuông" % user, [["nguon", "not in", ["L"]] in x for x in loc], [con == 2] * 2)
+			la("%s, Desk" % user, [bool(lk.dieu_kien_viec(user)), bool(lk.dieu_kien_tin(user)),
+				lk.co_quyen_viec(viec[0], user=user), lk.co_quyen_viec(viec[-1], user=user), lk.co_quyen_tin({"nguon": "L"}, user=user),
+				lk.co_quyen_tin({"nguon": ""}, user=user)], [con == 2, con == 2, con != 2, True, con != 2, True])
+
+
 # Hàm đọc nhiều phiếu chi hoặc phiếu KPI mà KHÔNG cần lọc, kèm lý do. Thêm hàm đọc mới thì lọc bằng luong_kin,
 # hoặc ghi lý do vào đây.
 KHONG_CAN_LOC = {
@@ -162,12 +188,13 @@ def _quet():
 	la("hàm đọc chưa lọc", lo, [])
 
 
-@ca("v1418 móc quyền đã nối cho cả bốn bảng; loại Thưởng không còn ở danh mục Đề nghị chi")
+@ca("v1418 móc quyền đã nối cho phiếu, việc được giao, sổ tin; loại Thưởng không còn ở danh mục Đề nghị chi")
 def _moc():
 	from vagabond import hooks
-	la("danh sách", [hooks.permission_query_conditions.get(x, "").rsplit(".", 1)[-1] for x in (lk.DT, lk.DT_DONG, lk.DT_KPI, lk.DT_KPI_DONG)],
-		["dieu_kien_phieu", "dieu_kien_dong", "dieu_kien_kpi", "dieu_kien_kpi_dong"])
-	la("từng phiếu", [hooks.has_permission.get(x, "").rsplit(".", 1)[-1] for x in (lk.DT, lk.DT_KPI)], ["co_quyen_phieu", "co_quyen_kpi"])
+	la("danh sách", [hooks.permission_query_conditions.get(x, "").rsplit(".", 1)[-1] for x in (lk.DT, lk.DT_DONG, lk.DT_KPI, lk.DT_KPI_DONG, "ToDo", "Vagabond Tin Kenh")],
+		["dieu_kien_phieu", "dieu_kien_dong", "dieu_kien_kpi", "dieu_kien_kpi_dong", "dieu_kien_viec", "dieu_kien_tin"])
+	la("từng phiếu", [hooks.has_permission.get(x, "").rsplit(".", 1)[-1] for x in (lk.DT, lk.DT_KPI, "ToDo", "Vagabond Tin Kenh")],
+		["co_quyen_phieu", "co_quyen_kpi", "co_quyen_viec", "co_quyen_tin"])
 
 
 @ca("v1418 màn: Biến động nhân sự có phiếu thưởng khi máy chủ cho, mở ra đúng phiếu và quay về đúng chỗ; Đề nghị chi không còn loại thưởng")

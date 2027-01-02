@@ -8,10 +8,12 @@ import uuid
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import today
+from frappe.utils import now_datetime, today
 
 from vagabond import bien_dong_ns as bd
+from vagabond import chuong
 from vagabond import de_nghi_chi as dc
+from vagabond import giao_viec
 from vagabond import gioi_thieu as gt
 from vagabond import kpi
 from vagabond import luong_kin as lk
@@ -52,6 +54,19 @@ def _chi(ten, phan_loai, buoc, nguoi, them=None):
 	return ma
 
 
+TEN_NGUOI = {"ToDo": "allocated_to", "Vagabond Tin Kenh": "nguoi_giu"}
+
+
+def _tin_cu(ma, nguoi):
+	"""Việc giao và tin chuông kiểu trước v1418: chép nguyên số tiền, nội dung."""
+	chu = "%s · 120.000 đ · Lương giả" % ma
+	for d in ({"doctype": "ToDo", "allocated_to": nguoi, "reference_type": dc.DT, "reference_name": ma, "description": chu, "status": "Open"},
+		{"doctype": "Vagabond Tin Kenh", "khoa": uuid.uuid4().hex, "nhom": chuong.CHUONG_RIENG, "nguoi_giu": nguoi, "loai": "viec", "chu_de": "cong_no",
+			"noi_dung": chu, "nguon": ma, "ma_tin": "kt_de_nghi_chi", "trang_thai": chuong.DA_GUI[0], "luc_gui": now_datetime()}):
+		x = frappe.get_doc(d).insert(ignore_permissions=True)
+		_DA_TAO.append((x.doctype, x.name))
+
+
 def _doc(ham):
 	"""Kết quả, hoặc None khi máy chủ chặn vì quyền."""
 	try:
@@ -77,6 +92,12 @@ def _thay(ma):
 	ghi("mở bản ghi", frappe.has_permission(dc.DT, "read", doc=frappe.get_doc(dc.DT, ma)))
 	for f in frappe.get_all("File", filters={"attached_to_doctype": dc.DT, "attached_to_name": ma, "is_private": 1}, pluck="name"):
 		ghi("tệp đính kèm", frappe.has_permission("File", "read", doc=frappe.get_doc("File", f)))
+	ghi("việc được giao", any(x["reference_name"] == ma for x in giao_viec.cua_toi(0)["dong"]))
+	ghi("chuông", ma in json.dumps(chuong.thong_bao()["ds"], default=str))
+	for dt, o in (("ToDo", "reference_name"), ("Vagabond Tin Kenh", "nguon")):
+		ghi(dt + " API", _doc(lambda: frappe.get_list(dt, filters={o: ma, TEN_NGUOI[dt]: frappe.session.user})))
+	for v in frappe.get_all("ToDo", filters={"reference_name": ma, "allocated_to": frappe.session.user}, pluck="name"):
+		ghi("mở việc được giao", frappe.has_permission("ToDo", "read", doc=frappe.get_doc("ToDo", v)))
 	vai = set(frappe.get_roles())
 	ghi("việc cần làm", any(x["ma"] == ma for x in vcl._viec_de_nghi_chi(vai)))
 	ghi("biến động nhân sự", any(x["ma"] == ma for x in (_doc(bd.ds) or {}).get("dong") or []))
@@ -97,6 +118,9 @@ def _phieu_kin():
 	luong = _chi("Trả công ca giả", "Tiền lương", dc.TT_CHO_DUYET, mua)
 	luong_kt = _chi("Mua đá giả", "Chi phí quản lý doanh nghiệp", dc.TT_CHO_KE_TOAN, mua, "Trả Lương tháng giả")
 	thuong_chi = _chi("Mua đá giả", "Chi phí quản lý doanh nghiệp", dc.TT_CHO_KE_TOAN, xem["giám đốc"])
+	for u in list(chan.values()) + [xem["kế toán trưởng"]]:
+		for ma in (thuong, cho, luong, luong_kt, thuong_chi):
+			_tin_cu(ma, u)
 	try:
 		for k, u in chan.items():
 			frappe.set_user(u)
@@ -113,10 +137,10 @@ def _phieu_kin():
 			la("%s không có loại thưởng" % k, dc.NV_THUONG in ((_doc(dc.danh_muc) or {}).get("loai_nghiep_vu") or []), False)
 		frappe.set_user(chan["kế toán giá thành"])
 		thay = _thay(thuong_chi)
-		dung("đối chứng: phiếu chi thường vẫn thấy đủ: %s" % thay, {"danh sách", "số đếm, tổng", "chi tiết", "danh sách API", "mở bản ghi", "việc cần làm"} <= set(thay))
+		dung("đối chứng: phiếu chi thường vẫn thấy đủ: %s" % thay, {"danh sách", "số đếm, tổng", "chi tiết", "danh sách API", "mở bản ghi", "việc cần làm", "việc được giao", "chuông", "ToDo API", "Vagabond Tin Kenh API", "mở việc được giao"} <= set(thay))
 		frappe.set_user(mua)
 		thay = _thay(luong)
-		dung("người lập vẫn theo dõi phiếu của mình, không phải duyệt: %s" % thay, {"danh sách", "chi tiết", "mở bản ghi"} <= set(thay) and "việc cần làm" not in thay)
+		dung("người lập vẫn theo dõi phiếu của mình, không phải duyệt: %s" % thay, {"danh sách", "chi tiết", "mở bản ghi", "việc được giao", "chuông"} <= set(thay) and "việc cần làm" not in thay)
 		for k, u in xem.items():
 			frappe.set_user(u)
 			t = _thay(thuong)
