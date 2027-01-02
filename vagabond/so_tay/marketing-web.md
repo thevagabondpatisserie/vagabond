@@ -545,7 +545,7 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 **Lưu ý**
 - AI chỉ dùng điều ghi trong brief. Có giá, hạn đặt, ngày bán thì ghi vào Để làm gì để chữ có đủ; đọc lại trước khi gửi.
 - Danh sách mở sẵn chip [[Đang mở]]; chip [[Quá hạn]] là brief trễ. Dòng Đang ở cho biết brief chờ ai.
-- 08:20 thứ Hai tới thứ Sáu, app nhắc người giữ brief. Gửi cuối tuần thì thứ Hai báo.
+- 08:20 thứ Hai tới thứ Sáu, app nhắc người làm brief. Gửi cuối tuần thì thứ Hai báo.
 - Brief làm nhầm thì bấm [[Huỷ brief]] kèm lý do.
 
 ## Giao brief quay video, reel
