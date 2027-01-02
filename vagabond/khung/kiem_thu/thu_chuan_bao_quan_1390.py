@@ -75,9 +75,29 @@ def _o_cu():
 	la("ô cũ đã có 12 giờ", C.chon(dict(trong, chang=dict(trong["chang"], chinh=12)), moi), None)
 	la("áp rồi, người gõ 24 giờ trên Desk", C.chon(dict(moi, chang=dict(moi["chang"], chinh=24)), moi), None)
 	la("áp rồi, công thức thêm chất", C.chon(dict(moi, an_kieng=[]), dict(moi, an_kieng=["ruou"]))["an_kieng"], ["ruou"])
+	t12 = C.chon(dict(moi, chang=dict(moi["chang"], chinh=12)), dict(moi, an_kieng=["ruou"]))
+	la("đổi phần khác vẫn giữ 12 giờ đã gõ", (t12["chang"]["chinh"], t12["an_kieng"]), (12, ["ruou"]))
 	nuong = A.chuan_hoa(C.soan("Bánh Mì Mẫu", "Bánh nướng", DU))
 	la("ô cũ giữ lạnh", C.chon(trong, nuong, A.gia_tri_o_cu("mat"))["bao_quan"], "mat")
 	la("ô cũ nhiệt độ phòng, chuẩn lạnh", C.chon(trong, moi, A.gia_tri_o_cu("phong"))["bao_quan"], "mat")
+
+
+@ca("v1390: nhiều size chung một đoạn chữ thì gộp đủ dị ứng, bảo quản theo size khắt khe nhất (góp ý #1481)")
+def _gop_size():
+	nho = A.chuan_hoa(C.soan("Bánh Mẫu", "Bánh nướng", DU))
+	to = dict(A.chuan_hoa(C.soan("Bánh Mẫu", "Bánh ổ sinh nhật", DU)), an_kieng=["ruou"])
+	for ds in ([(nho, ["gluten"]), (to, ["gluten", "oc_cho"])], [(to, ["gluten", "oc_cho"]), (nho, ["gluten"])]):
+		tt, co = A.gop_size(ds)
+		la("gộp", (co, tt["bao_quan"], tt["chang"]["chinh"], tt["an_kieng"]), (["gluten", "oc_cho"], "mat", 24, ["ruou"]))
+	la("một size chưa biết chắc thì không tuyên bố", A.chu_khach(*A.gop_size([(nho, ["gluten"]), (to, None)]))["di_ung"], "")
+
+
+@ca("v1390: lá của từng món tách đúng khi đọc chung nhiều công thức, công thức vòng không treo")
+def _la():
+	ct = {"A": ["S", "BTP"], "BTP": ["TRUNG", "A"], "B": ["BOT"], "R": []}
+	la("món A", A.la_cua_cay("A", ct), {"S", "TRUNG"})
+	la("món B không lẫn lá của A", A.la_cua_cay("B", ct), {"BOT"})
+	la("công thức rỗng, chưa có công thức", (A.la_cua_cay("R", ct), A.la_cua_cay("X", ct)), ({"R"}, {"X"}))
 
 
 @ca("v1390: chữ dị ứng gộp các loại hạt, tem bỏ phần trong ngoặc")
@@ -87,12 +107,12 @@ def _chu():
 	la("hai loại hạt thì vẫn kể tên", A.chu_di_ung([], ["hanh_nhan", "hat_phi"]), "Có thể lẫn vết: Hạnh nhân, Hạt phỉ")
 
 
-@ca("v1390: trang khách: chuẩn chung không làm mất lời dặn và câu bảo quản Marketing đã viết")
+@ca("v1390: trang khách: không mất lời dặn Marketing đã viết, bảo quản luôn khớp tem")
 def _web():
 	from vagabond.banh_web import chu_an_toan as W
 	at = {"di_ung": "Trứng, Sữa. " + A.CAU_RUOU, "bao_quan": "Câu chuẩn.", "chuan": 1}
 	la("Marketing trống", W(at, "", ""), ("Trứng, Sữa. " + A.CAU_RUOU, "Câu chuẩn."))
-	la("giữ lời dặn, không nói rượu hai lần", W(at, "Trứng, sữa. Bánh có rượu và cà phê mẫu.", "Câu Marketing."), ("Trứng, Sữa. Bánh có rượu và cà phê mẫu.", "Câu Marketing."))
+	la("giữ lời dặn, không nói rượu hai lần; bảo quản theo Món cho khớp tem", W(at, "Trứng, sữa. Bánh có rượu và cà phê mẫu.", "Để nhiệt độ phòng 5 ngày."), ("Trứng, Sữa. Bánh có rượu và cà phê mẫu.", "Câu chuẩn."))
 	la("lời dặn khác thì vẫn báo rượu", W(at, "Trứng. Có cà phê.", "")[0], "Trứng, Sữa. " + A.CAU_RUOU + " Có cà phê.")
 	la("người đã chọn thì theo Món", W(dict(at, chuan=0), "Trứng. Có cà phê.", "Câu Marketing."), (at["di_ung"], "Câu chuẩn."))
 	la("chưa có gì thì chữ Marketing", W({}, "Trứng.", "Câu Marketing."), ("Trứng.", "Câu Marketing."))

@@ -95,6 +95,7 @@ def chon(cu, moi, bq_cu=""):
 	"""THUẦN: bản cần ghi, None là giữ nguyên. cu: phần an toàn đang có (gồm số giờ ở ô cũ của tem); bq_cu: ô bảo quản cũ.
 
 	Số giờ hay mục nào người đã khai, kể cả gõ ở ô cũ trên Desk trước hoặc sau khi áp chuẩn, thì giữ nguyên.
+	Bánh đổi sang cách giữ khác thì lấy số giờ ngắn hơn. Đổi số giờ trong CHUAN thì phải kèm bản vá riêng.
 	Ô cũ đang ghi giữ lạnh thì chuẩn không được nới thành nhiệt độ phòng."""
 	if not moi:
 		return None
@@ -105,9 +106,11 @@ def chon(cu, moi, bq_cu=""):
 		if cu.get("moc") or cu.get("bao_quan") or cu.get("co_xn") is not None or cu["chang"].get("chinh") is not None:
 			return None
 		return moi
-	if dict(cu, chang=dict(cu["chang"], chinh=moi["chang"]["chinh"])) == moi:
-		return None
-	return moi
+	gio = cu["chang"].get("chinh")
+	if gio is not None:
+		cung = (cu.get("moc"), cu.get("bao_quan")) == (moi["moc"], moi["bao_quan"])
+		moi["chang"]["chinh"] = gio if cung else min(gio, moi["chang"]["chinh"])
+	return None if moi == cu else moi
 
 
 # ------------------------------------------------------------- phần chạm Frappe
@@ -139,11 +142,12 @@ def ap(ma=None):
 	n = 0
 	ds = frappe.get_all("Item", filters=loc, fields=["name", "item_name", "item_group"], order_by="name asc", limit_page_length=0)
 	tp = _thanh_phan([x.name for x in ds] or [""])
+	doc = at.doc_nhieu([x.name for x in ds])
 	for r in ds:
 		diem = "vgb_chuan_bq"
 		frappe.db.savepoint(diem)
 		try:
-			d = at.doc_mon(r.name)
+			d = doc[r.name]
 			moi = chon(d["tt"], soan(r.item_name, r.item_group, d["di_ung"], tp.get(r.name, "")), d["bao_quan_cu"])
 			if moi:
 				at.ghi_mon(r.name, moi)

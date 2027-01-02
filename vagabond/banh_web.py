@@ -308,7 +308,7 @@ def chu_an_toan(at, di, bq):
 	"""THUẦN: (dị ứng, bảo quản) khách đọc. at: nguồn chung trên Món; di, bq: chữ Marketing ở thẻ Bánh.
 
 	Người đã chọn trên Món thì lấy theo Món. Món theo chuẩn chung (v1390) thì nhóm dị ứng vẫn theo công thức, nhưng giữ
-	lời dặn riêng Marketing đã viết sau câu đầu (có cà phê, có thịt heo...) và câu bảo quản Marketing đã viết."""
+	lời dặn riêng Marketing đã viết sau câu đầu (có cà phê, có thịt heo...). Bảo quản luôn theo Món để trang khớp với tem."""
 	if not at.get("di_ung"):
 		return di, at.get("bao_quan") or bq
 	if not at.get("chuan"):
@@ -319,7 +319,7 @@ def chu_an_toan(at, di, bq):
 		from vagabond.an_toan_mon import CAU_RUOU
 
 		goc = goc.replace(CAU_RUOU, "").strip()
-	return (goc.rstrip(".") + ". " + dan if dan else goc), bq or at.get("bao_quan") or ""
+	return (goc.rstrip(".") + ". " + dan if dan else goc), at.get("bao_quan") or bq
 
 
 def ap_nhom(ds_nhom, so_ghi):
@@ -469,7 +469,7 @@ def ap_cho_web(ds_nhom):
 
 def gan_an_toan(sg):
 	"""Gắn chữ dị ứng, bảo quản từ nguồn chung (v928) vào từng bánh web, đọc
-	theo mã đầu tiên của bánh mà Bếp đã chọn. Lỗi thì bỏ qua: trang khách
+	gộp mọi size đã chọn, vì các size dùng chung một đoạn chữ. Lỗi thì bỏ qua: trang khách
 	không được hỏng vì phần này."""
 	try:
 		from vagabond import an_toan_mon as at
@@ -483,11 +483,11 @@ def gan_an_toan(sg):
 			return
 		da_chon = set(frappe.get_all("Item", filters={"name": ["in", cac_ma], at.O_AN_TOAN: ["is", "set"]},
 			pluck="name", limit_page_length=0))
+		doc = at.doc_nhieu(da_chon)
 		for bg in (sg or {}).values():
-			for ma in tach_dong(bg.get("ma_hang")):
-				if ma in da_chon:
-					bg["_an_toan"] = at.chu_cho_khach(ma)
-					break
+			ds = [doc[ma] for ma in tach_dong(bg.get("ma_hang")) if ma in da_chon]
+			if ds:
+				bg["_an_toan"] = at.chu_cua(ds)
 	except Exception:
 		frappe.log_error(title="Bánh trên web: không đọc được dị ứng, bảo quản của Món", message=frappe.get_traceback())
 

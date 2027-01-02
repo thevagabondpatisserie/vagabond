@@ -1729,7 +1729,7 @@ Từ v676 (giám đốc duyệt 19/11/2026).
 - Điền ô nào thì khách thấy mục đó dưới phần Mô tả và hương vị của bánh. Ô để trống thì trang không hiện mục đó, nên lúc mới cập nhật chưa thấy gì trên web là đúng.
 - Trang Sự kiện khi chưa có sự kiện mở đăng ký chỉ còn một nút Theo dõi Zalo OA.
 
-- Từ v1390 mỗi bánh có sẵn dị ứng, bảo quản theo chuẩn chung. Danh sách chất gây dị ứng lấy theo công thức; lời dặn viết sau câu đầu (có cà phê, có thịt heo...) và câu bảo quản Marketing đã viết vẫn giữ nguyên trên trang.
+- Từ v1390 mỗi bánh có sẵn dị ứng, bảo quản theo chuẩn chung. Danh sách chất gây dị ứng lấy theo công thức; lời dặn viết sau câu đầu (có cà phê, có thịt heo...) vẫn giữ trên trang. Câu bảo quản lấy theo Món cho khớp tem.
 
 **Bạn cần làm:** Chỉ khi bánh có lời dặn riêng: mở Biên tập web, thẻ Bánh, chọn bánh, viết thêm rồi bấm Lưu.
 

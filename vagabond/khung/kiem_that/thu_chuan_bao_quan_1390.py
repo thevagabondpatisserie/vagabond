@@ -35,11 +35,24 @@ def _ap():
 	la("ghi đúng hai món chưa khai", vp.execute([a, b, c]), 2)
 	ta = at.doc_mon(a)
 	la("bánh lạnh theo chuẩn", (ta["tt"]["bao_quan"], ta["tt"]["moc"], ta["tt"]["chang"]["chinh"], ta["tt"].get("chuan")), ("mat", "hoan_thien", 48, 1))
+	la("gọi theo nhóm size vẫn đủ sữa", "Sữa" in at.chu_cua(list(at.doc_nhieu([a, c]).values()))["di_ung"], True)
 	dung("khách đọc sữa và lời dặn rượu", "Sữa" in at.chu_cho_khach(a)["di_ung"] and at.CAU_RUOU in at.chu_cho_khach(a)["di_ung"])
 	la("món người chọn giữ nguyên", (at.doc_mon(b)["tt"]["bao_quan"], at.doc_mon(b)["tt"]["chang"]["chinh"]), ("phong", 12))
 	la("chưa có công thức thì nhận dư", at.doc_mon(c)["tt"]["co_xn"], ["gluten", "trung", "sua"])
 	la("không còn đòi Bếp", at.thieu_cho_khach(at.doc_mon(c)["tt"], at.doc_mon(c)["di_ung"]), [])
 	la("chạy lại không ghi", vp.execute([a, b, c]), 0)
+	rieng = {m: at.doc_mon(m) for m in (a, b, c)}
+	la("đọc một lượt giống đọc từng món", at.doc_nhieu([a, b, c]), rieng)
+	so = []
+	goc = frappe.db.sql
+	try:
+		frappe.db.sql = lambda *x, **k: (so.append(1), goc(*x, **k))[1]
+		at.doc_nhieu([a])
+		mot = len(so)
+		at.doc_nhieu([a, b, c])
+	finally:
+		frappe.db.sql = goc
+	dung("ba món không tốn câu hỏi gấp ba (%s, %s)" % (mot, len(so) - mot), len(so) - mot <= mot + 2)
 	_bom(c, [sua])
 	la("có công thức thì soát lại", vp.execute([a, b, c]), 1)
 	la("hết phần nhận dư", at.doc_mon(c)["tt"].get("co_xn"), None)
@@ -65,8 +78,11 @@ def _nhieu_size():
 	for i, m in enumerate((a, b), 1):
 		frappe.get_doc({"doctype": "Vagabond De Xuat Mon Size", "name": frappe.generate_hash(length=10), "parent": p.name,
 			"parenttype": "Vagabond De Xuat Mon", "parentfield": "cac_size", "idx": i, "ma_mon": m}).db_insert()
-	frappe.db.set_value("Item", c, at.O_GIO, 12)
-	la("ghi hai mã của phiếu", C.ap([a, b, c]), 2)
+	co_gio = at._co_o(at.O_GIO)
+	if co_gio:
+		frappe.db.set_value("Item", c, at.O_GIO, 12)
+	la("ghi hai mã của phiếu", C.ap([a, b, c] if co_gio else [a, b]), 2)
 	for m in (a, b):
 		dung("mã %s có óc chó" % m, "oc_cho" in at.doc_mon(m)["tt"]["co_xn"])
-	la("ô giờ cũ giữ 12", at.doc_mon(c)["tt"]["chang"]["chinh"], 12)
+	if co_gio:
+		la("ô giờ cũ giữ 12", at.doc_mon(c)["tt"]["chang"]["chinh"], 12)
