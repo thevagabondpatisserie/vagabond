@@ -136,18 +136,18 @@ def _muon():
 		la("điền thêm form khác lúc đang chat", (F.ghi(_x(a, 4)), len(_phieu(fa)), _cua(a)[0].cho_tra_loi, _don(ten)), ("chat_cu", 2, 0, 0))
 
 
-@ca("1406 một số nằm ở hai chat chưa rõ cùng người: không tự ghép, dòng form đứng riêng chờ gọi; đã chung hồ sơ thì nối vào chat mới nhất")
+@ca("1406 một số nằm ở hai chat chưa rõ cùng người: không tự ghép, kể cả khi chỉ một chat vừa nhắn số hay còn giờ nhắn; đã chung hồ sơ thì nối")
 def _hai_nguoi():
 	a, b, c = _so(), _so(), _so()
 	k = _khach(b)
 	with _rieng():
 		F.ghi(_x(a, 60))
 		ten = [_cua(a)[0].name]
-		hai = [_nhan(a, "Số %s" % a), _nhan(a, "Giao tới số %s" % a, kenh="instagram")]
-		la("không chuyển", (_don(ten), _cua(a)[0].cho_tra_loi, [_phieu(h) for h in hai]), (0, 1, [[], []]))
-		for kenh in ("facebook", "instagram"):
-			_ht(kenh, c, 30)
-		la("điền form sau hai chat còn giờ nhắn", (F.ghi(_x(c, 20)), len(_cua(c))), ("moi", 1))
-		for kenh in ("facebook", "instagram"):
-			_ht(kenh, b, 30, khach=k)
-		la("chung hồ sơ", (F.ghi(_x(b, 20)), _cua(b)), ("chat_cu", []))
+		hai = [_nhan(a, "Số %s" % a), _nhan(a, "Bánh còn không", kenh="instagram")]
+		la("một chat nhắn số, không chuyển", (_don(ten), _cua(a)[0].cho_tra_loi, [_phieu(h) for h in hai]), (0, 1, [[], []]))
+		_ht("facebook", c, 30)
+		_ht("instagram", c, 3000)
+		la("một chat còn giờ nhắn, không nối", (F.ghi(_x(c, 20)), len(_cua(c))), ("moi", 1))
+		_ht("facebook", b, 30, khach=k)
+		_ht("instagram", b, 3000, khach=k)
+		la("chung hồ sơ thì nối", (F.ghi(_x(b, 20)), _cua(b)), ("chat_cu", []))

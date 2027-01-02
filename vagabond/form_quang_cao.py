@@ -118,32 +118,31 @@ def _moi_trang(H, duong, params):
 	return ra
 
 
-def _mot(ds):
-	"""Các chat cùng khớp một số: một chat, hay nhiều chat đã chung một hồ sơ khách thì chọn cái mới nhất. Nhiều chat chưa rõ có phải
-	một người thì không tự ghép: dòng Form quảng cáo đứng riêng, khách vẫn có người gọi."""
-	return ds[0] if ds and (len(ds) == 1 or (ds[0].khach and len({h.khach for h in ds}) == 1)) else None
+def _mot_nguoi(ds):
+	"""Các chat mang cùng một số có chắc là của một người không: chỉ một chat, hay đã chung một hồ sơ khách."""
+	return len(ds) == 1 or bool(ds and ds[0].khach and len({h.khach for h in ds}) == 1)
 
 
 def _da_nhan_tin(H, so, luc):
 	"""Chat mà khách gửi chính số này từ lúc điền form trở đi: khách điền xong bấm nhắn tin, Sales đã thấy khách."""
-	ra = []
 	for h in _chat_cung_so(H, so):
 		for x in frappe.get_all(H.DT_TIN, filters={"hoi_thoai": h.name, "chieu": "Vào", "ma_tin": ["not like", KENH + ":%"], "luc": [">=", add_to_date(luc, minutes=-1)]},
 				fields=["noi_dung"], order_by="luc asc", limit_page_length=50):
 			if H.t.tim_sdt(x.noi_dung) == so:
-				ra.append(h)
-				break
-	h = _mot(ra)
-	return h.name if h else ""
+				return h.name
+	return ""
 
 
 def _chat_cung_so(H, so):
-	"""Chat kênh khác đang mang số này. Chat riêng của một người, nhóm chat, chat Sonneto thì không đụng tới."""
+	"""Chat kênh khác đang mang số này, mới nhất trước. Chat riêng của một người, nhóm chat, chat Sonneto thì không đụng tới.
+	Một số nằm ở hai chat chưa chung hồ sơ thì chưa biết của ai: không trả chat nào, xét trên MỌI chat chứ không chỉ chat còn giờ nhắn
+	hay vừa nhắn số (Codex #1502). Dòng Form quảng cáo đứng riêng, khách vẫn có người gọi."""
 	if not so:
 		return []
 	ds = frappe.get_all(H.DT_HT, filters={"sdt": so, "kenh": ["not in", (KENH, H.P.RIENG) + H.SO.KENH], "khong_nhan": 0},
 		fields=["name", "kenh", "ma_khach_kenh", "khach_nhan_cuoi", "so_chua_doc", "tin_cuoi_luc", "khach"], order_by="tin_cuoi_luc desc", limit_page_length=10)
-	return [h for h in ds if not H.P.la_nhom(h.ma_khach_kenh)]
+	ds = [h for h in ds if not H.P.la_nhom(h.ma_khach_kenh)]
+	return ds if _mot_nguoi(ds) else []
 
 
 def _ghi_dong(H, ht, ma_tin, luc, chu, chieu="Vào"):
@@ -167,7 +166,7 @@ def ghi(x):
 		H.bao_man(ht, sau_commit=True)
 		return "chat_cu"
 	nay = H._giay(now_datetime())
-	cu = _mot([h for h in _chat_cung_so(H, x["sdt"]) if H.t.cua_so(h.kenh, H._giay(h.khach_nhan_cuoi), nay)["mo"]])
+	cu = next((h for h in _chat_cung_so(H, x["sdt"]) if H.t.cua_so(h.kenh, H._giay(h.khach_nhan_cuoi), nay)["mo"]), None)
 	if cu:
 		_ghi_dong(H, cu.name, ma_tin, luc, x["chu"])
 		h = frappe.db.get_value(H.DT_HT, cu.name, ["so_chua_doc", "tin_cuoi_luc"], as_dict=True, for_update=True)
