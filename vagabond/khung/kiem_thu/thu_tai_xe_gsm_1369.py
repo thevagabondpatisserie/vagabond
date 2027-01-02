@@ -151,6 +151,8 @@ def _():
 	la("hãng báo xong cả chuyến mà điểm của đơn chưa có dấu xong: chỉ nhắc", viec([_diem(cua)], "xong"), ("xong", False))
 	la("huỷ sau khi điểm của đơn đã xong", viec([_diem(cua, "xong"), _diem(khac)], "huy"), ("xong", True))
 	la("hai điểm cùng nơi phải cùng xong", viec([_diem(cua, "xong"), _diem(cua)]), ("", True))
+	la("hai điểm cùng nơi mà kết quả trái nhau: không biết điểm nào của đơn, không tự đổi", [viec([_diem(cua, a), _diem(cua, b)], v, het=True) for a, b, v in (("xong", "hong", "hong"), ("", "hong", "hong"), ("xong", "", "huy"))], [("hong", False), ("hong", False), ("huy", False)])
+	la("hai điểm cùng nơi cùng hỏng, cùng chưa giao mà huỷ: rõ rồi", [viec([_diem(cua, a)] * 2, v) for a, v in (("hong", "hong"), ("", "huy"))], [("hong", True), ("huy", True)])
 	la("số khách hơn địa chỉ", viec([_diem(khac, "xong", sdt="+84900000009"), _diem(cua)]), ("xong", True))
 	gan = "9 Giả Lớn, Thử"
 	la("tên đường ghi khác: đúng cả tên khách mới nhận", [viec([_diem(gan, "xong", ten=t)], "xong") for t in ("Người nhận giả", "Ai Đó", "")], [("xong", True), ("xong", False), ("xong", False)])

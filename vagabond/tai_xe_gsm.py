@@ -132,8 +132,8 @@ def theo_don(k, don):
 		if tt == {"xong"} and ro:
 			luc = [d["luc"] for d in cua if d["luc"]]
 			return dict(k, viec="xong", tt="Đã giao", xong_luc=max(luc) if luc else None), cao
-		# Hãng báo xong cả chuyến mà riêng điểm của đơn chưa có dấu xong thì chưa đủ chắc, rơi xuống dưới.
-		if k["viec"] in ("", "huy") or k["viec"] == "hong" and ("hong" in tt or len(k["diem"]) == 1):
+		# Các điểm trùng mức mà kết quả trái nhau, hay hãng báo xong cả chuyến mà riêng điểm của đơn chưa có dấu xong: chưa đủ chắc, rơi xuống dưới.
+		if {"": True, "huy": "xong" not in tt, "hong": tt == {"hong"} or len(k["diem"]) == 1}.get(k["viec"], False):
 			return k, cao
 	if k["viec"] == "hong" and len(k["diem"]) > 1 and not k["het"]:
 		# Điểm hỏng là của đơn khác, hay không rõ của ai: nhắc Sales hỏi tài xế (kiem) mà vẫn hỏi hãng tiếp tới khi chuyến khép.
