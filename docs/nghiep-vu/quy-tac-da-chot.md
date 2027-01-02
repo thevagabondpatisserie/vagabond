@@ -1210,3 +1210,7 @@
 - Anh Việt 02/01/2027: "không phải là máy tự điền mà là máy đề xuất ở phần này. Nếu như không có ai sửa thì lấy theo số của máy luôn. Máy thấy chung nhóm thì máy đề xuất điền giúp." Màn phải ghi rõ số nào do hệ thống đề xuất (Hướng dẫn chế biến, phiếu Đề xuất món mới).
 - Một nguồn: `chuan_bao_quan.CHUAN`, ghi qua `an_toan_mon.ghi_mon` kèm dấu `chuan`. Món người đã tự chọn thì không ghi đè. Không đòi Bếp tra từng món nữa.
 - Dị ứng theo công thức; thiếu dữ liệu thì báo dư, không bao giờ nói "không có". Số và nguồn: [chuan-bao-quan-banh.md](chuan-bao-quan-banh.md). Ca chốt `thu_chuan_bao_quan_1403` (khung và bench).
+
+## Quảng cáo trên màn hình khách ở quầy (anh Việt 02/01/2027, v1407)
+- Nguyên văn: "phải quảng cáo những món gì đang bán chứ, đang có tồn chẳng hạn". Món lên màn khách phải là món chính quầy đó đang có: bánh còn hàng theo Kiểm bánh, đồ uống đang bật trên menu. Một nguồn: `kiem_kho.con_tren_quay_web`, cùng danh sách tab Tại quầy trên web. Không lấy thẳng từ danh mục món.
+- Bánh mùa nhận đặt trước và hình Marketing tự đặt ở thẻ Banner vẫn chạy.

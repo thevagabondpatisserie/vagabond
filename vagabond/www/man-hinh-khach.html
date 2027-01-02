@@ -477,21 +477,52 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
   setInterval(function () { qcHong = {}; qcDoiChe(); }, 600000);
   setInterval(qcTiep, QC_GIU);
 
+  /* TỰ PHỦ KÍN (02/01/2027): màn phụ không cảm ứng thì không ai chạm vào để phóng
+     to được. Trang này xin cửa sổ đã mở nó chuyển sang một cú chạm của thu ngân,
+     xem cfdChuyenCham ở 25-man-hinh-khach.js. F11 và kiosk cũng tính là phủ kín. */
+  function dangTo() {
+    try { return !!document.fullscreenElement || !!(window.matchMedia && matchMedia('(display-mode: fullscreen)').matches); } catch (e) { return false; }
+  }
+  function noiCha(loai) {
+    try { if (window.opener && !window.opener.closed) window.opener.postMessage({ gt: GT, loai: loai }, location.origin); } catch (e) { }
+  }
+  function xinTo() { if (!dangTo()) noiCha('xin_to'); }
+  window.addEventListener('message', function (e) {
+    var m = e && e.data;
+    if (!m || e.origin !== location.origin || m.gt !== GT || m.loai !== 'phu_kin' || dangTo()) return;
+    try { Promise.resolve(document.documentElement.requestFullscreen()).then(function () { noiCha('da_to'); }, function () { }); } catch (e1) { }
+  });
+
+  var qcTheoTab = {};
   function nhan(m) {
     if (!m || m.gt !== GT) return;
-    if (m.loai === 'quang_cao') { qcNhan(m.ds, m.luc); return; }
+    /* Món quảng cáo theo tồn và giá của từng quầy, nên chỉ chạy danh sách của tab đang
+       bám. Danh sách tab khác cất lại, lúc chuyển sang bám tab đó thì dùng. */
+    if (m.loai === 'quang_cao') {
+      if (m.tab) qcTheoTab[m.tab] = m;
+      if (!m.tab || !tabNghe || m.tab === tabNghe) qcNhan(m.ds, m.luc);
+      return;
+    }
+    /* Tab đang bám vừa tải lại hoặc đóng: nhường ngay cho tab kế tiếp. */
+    if (m.loai === 'roi') {
+      if (m.tab && m.tab === tabNghe) { nhanLuc = 0; tabNghe = ''; goi = null; ve(); }
+      return;
+    }
     if (m.loai !== 'trang_thai') return;
     /* Hai tab tinh tien cung mo thi bam theo mot tab thoi, khong nhay qua
        nhay lai. Tab dang nghe im qua lau thi moi nhuong cho tab khac. */
     var im = Date.now() - nhanLuc;
     if (tabNghe && m.tab !== tabNghe && im < HET_HAN) return;
+    var doiTab = tabNghe !== (m.tab || '');
     tabNghe = m.tab || '';
+    if (doiTab && qcTheoTab[tabNghe]) qcNhan(qcTheoTab[tabNghe].ds, qcTheoTab[tabNghe].luc);
     nhanLuc = Date.now();
     goi = m;
     ve();
     /* Bao nguoc lai cho man tinh tien biet man hinh khach dang bat that.
        Thu ngan nhin chip do, khong phai doan. */
-    try { kenh.postMessage({ gt: GT, loai: 'song', luc: nhanLuc }); } catch (e) { }
+    try { kenh.postMessage({ gt: GT, loai: 'song', luc: nhanLuc, to: dangTo() }); } catch (e) { }
+    xinTo();
     if (m.man === 'cam_on') {
       setTimeout(function () {
         if (goi && goi.man === 'cam_on') { goi = null; ve(); }

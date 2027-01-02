@@ -10,9 +10,14 @@ lại trên máy để lúc rảnh vẫn chạy.
 Không ai phải khai: bốn nguồn đều đang có sẵn.
 1. Banner Marketing đặt ở "Màn hình quầy" (Biên tập web, thẻ Banner), đứng đầu.
 2. Bánh của mùa đang bán, đúng những thẻ trang đặt bánh đang hiện (mua_vu.hang_theo_mua).
-3. Món mới: mã bán tại quầy lập trong 60 ngày, có ảnh và giá.
+3. Món mới: mã lập trong 60 ngày, CHÍNH QUẦY ĐÓ đang bán.
 4. Ưu đãi đang chạy có ảnh.
-Ít hơn MUC_DU trang thì thêm bánh đang hiện trên web cho đủ vòng.
+Ít hơn MUC_DU trang thì thêm món quầy đang có, bán chạy đứng trước.
+
+Anh Việt 02/01/2027: "phải quảng cáo những món gì đang bán chứ, đang có tồn chẳng hạn".
+Trước đó cứ mã mới lập là lên, nên lọt cả mã lập riêng cho một sự kiện. Nay món lấy từ
+đúng danh sách tab Tại quầy trên web (kiem_kho.con_tren_quay_web): bánh theo Kiểm bánh
+của quầy còn hàng, đồ uống đang bật trên menu, giá của chính điểm đó.
 
 Chỉ trả thứ khách đã thấy trên web, trên thực đơn: tên, giá bán, ảnh, ngày.
 """
@@ -23,7 +28,7 @@ import re
 MOI_TRONG = 60  # ngày kể từ lúc lập mã, còn gọi là món mới
 TOI_DA = 12
 TOI_DA_MOI = 5
-MUC_DU = 6
+MUC_DU = 10
 SO_VI = 6
 VI_TRI = "man_quay"
 # Nhóm quầy có bán nhưng không phải món để quảng cáo.
@@ -115,7 +120,7 @@ def tu_mua(mua):
 
 
 def tu_mon_moi(ds_ma, hom_nay):
-	"""ds_ma: [{ten, gia, anh, lap}] đã lọc mã bán tại quầy. Mới nhất đứng đầu.
+	"""ds_ma: [{ten, gia, anh, lap, ban}], ban = 1 khi quầy đang có. Mới nhất đứng đầu.
 
 	Một món nhiều mã thì tính theo mã LẬP SỚM NHẤT: thêm một cỡ cho bánh cũ không
 	biến bánh đó thành món mới."""
@@ -131,9 +136,27 @@ def tu_mon_moi(ds_ma, hom_nay):
 		gia = sorted({_tien(x.get("gia")) for x in nhom if x.get("ban") and _tien(x.get("gia"))})
 		anh = next((_anh(x.get("anh")) for x in nhom if x.get("ban") and _anh(x.get("anh"))), "")
 		if lap and lap >= moc and gia and anh:
-			ra.append((lap, trang("moi", ten_goc(nhom[0].get("ten")), anh, "Món mới", gia=gia[0], gia_tu=len(gia) > 1)))
+			ra.append((lap, trang("moi", ten_goc(nhom[0].get("ten")), anh, "Món mới", gia=gia[0], gia_tu=len(gia) > 1, den=hom_nay)))
 	ra.sort(key=lambda x: x[0], reverse=True)
 	return [x[1] for x in ra][:TOI_DA_MOI]
+
+
+def tu_quay(quay, hom_nay):
+	"""Món quầy đang có: bánh còn hàng và đồ uống bán chạy, bán chạy đứng trước, rồi tới bánh còn nhiều.
+	Các cỡ của một món chỉ lên một trang. Hết ngày là gỡ: tồn hôm qua không nói gì về hôm nay."""
+	quay = quay or {}
+	hang = {ma: i for i, ma in enumerate(quay.get("hot") or [])}
+	ds = list(quay.get("mon") or []) + [x for x in quay.get("do_uong") or [] if x.get("ma") in hang]
+	ds.sort(key=lambda x: (hang.get(x.get("ma"), len(hang)), -_tien(x.get("con"))))
+	gom = {}
+	for x in ds:
+		if _tien(x.get("gia")) and _anh(x.get("anh")):
+			gom.setdefault(ten_goc(x.get("ten")).lower(), []).append(x)
+	ra = []
+	for nhom in gom.values():
+		gia = sorted({_tien(x["gia"]) for x in nhom})
+		ra.append(trang("banh", ten_goc(nhom[0]["ten"]), nhom[0]["anh"], "Đang có tại quầy", gia=gia[0], gia_tu=len(gia) > 1, den=hom_nay))
+	return ra
 
 
 def tu_uu_dai(khoi, trang_thai, hom_nay):
@@ -142,15 +165,16 @@ def tu_uu_dai(khoi, trang_thai, hom_nay):
 
 
 def soan(banner=(), mua=(), moi=(), uu_dai=(), them=()):
-	"""Ghép các nguồn thành một vòng: bỏ trang thiếu ảnh hay tên, bỏ hình trùng."""
+	"""Ghép các nguồn thành một vòng: bỏ trang thiếu ảnh hay tên, bỏ món trùng (cùng hình hoặc cùng tên)."""
 	ra, thay = [], set()
 
 	def nhan(ds, tran):
 		for x in ds or []:
-			khoa = (x["loai"] == "vi", x["anh"])
-			if len(ra) >= tran or not x["anh"] or not x["ten"] or khoa in thay:
+			vi = x["loai"] == "vi"
+			khoa = {(vi, x["anh"]), (vi, x["ten"].lower())}
+			if len(ra) >= tran or not x["anh"] or not x["ten"] or khoa & thay:
 				continue
-			thay.add(khoa)
+			thay.update(khoa)
 			ra.append(x)
 
 	nhan(list(banner) + list(mua) + list(moi) + list(uu_dai), TOI_DA)
@@ -172,15 +196,12 @@ def _an_toan(ten, ham):
 		return []
 
 
-def _the_banh():
-	"""Thẻ Bánh khách đang thấy trên web (không gồm bánh mùa): [(thẻ, [mã])]."""
-	from vagabond import banh_web
+def _quay(diem):
+	"""Danh sách món của MỘT quầy, đúng bản tab Tại quầy trên web đang bày."""
+	from vagabond import kiem_kho
 
-	if not banh_web.dang_dung():
-		return []
-	ds = frappe.get_all(banh_web.DT, filters={"trang_thai": banh_web.DANG_HIEN, "mua_vu": 0},
-		fields=["ten", "trang_thai", "anh", "ma_hang", "dua_luc"], order_by="dua_luc desc", limit_page_length=0, ignore_permissions=True)
-	return [(x, banh_web.tach_dong(x.get("ma_hang"))) for x in ds if banh_web.hien_duoc(x)]
+	ma = str(diem or "").strip().upper()
+	return next((q for q in kiem_kho.con_tren_quay_web().get("quay") or [] if ma and q.get("ma") == ma), {})
 
 
 def _ma_quay():
@@ -188,55 +209,35 @@ def _ma_quay():
 	from vagabond.ban_hang import THU_TU_NHOM
 
 	ds = frappe.get_all("Item", filters={"item_group": ["in", [n for n in THU_TU_NHOM if n not in NHOM_BO]]},
-		fields=["item_code", "item_name", "image", "standard_rate", "creation", "disabled", "is_sales_item"],
+		fields=["item_code", "item_name", "creation"],
 		limit_page_length=0, ignore_permissions=True)
 	return [x for x in ds if not str(x.item_code).upper().startswith(("BAWS", "BASS"))]
 
 
-def _mon_moi(the, hom_nay):
-	from vagabond import banh_web
-
-	ten_the = {ma: (bg["ten"], banh_web.doc_anh(bg["anh"])[0]["url"]) for bg, cac_ma in the for ma in cac_ma}
+def _mon_moi(quay, hom_nay):
+	co = {x["ma"]: x for x in list((quay or {}).get("mon") or []) + list((quay or {}).get("do_uong") or [])}
+	if not co:
+		return []
 	ds = []
 	for x in _ma_quay():
-		ten, anh = ten_the.get(x.item_code) or (x.item_name, x.image)
-		ban = not x.disabled and x.is_sales_item
-		# Bánh ổ phải được Marketing bật trên web thì mới quảng cáo; món khác theo ảnh hồ sơ.
-		if str(x.item_code).upper().startswith("BAWC") and x.item_code not in ten_the:
-			ban = 0
-		ds.append({"ten": ten, "gia": x.standard_rate, "anh": anh, "lap": x.creation, "ban": 1 if ban else 0})
+		q = co.get(x.item_code) or {}
+		ds.append({"ten": q.get("ten") or x.item_name, "gia": q.get("gia"), "anh": q.get("anh"), "lap": x.creation, "ban": 1 if q else 0})
 	return tu_mon_moi(ds, hom_nay)
 
 
-def _banh_web(the):
-	from vagabond import banh_web
-
-	ra = []
-	gia = {}
-	cac_ma = [ma for _bg, ds in the for ma in ds]
-	if cac_ma:
-		gia = {x.item_code: _tien(x.standard_rate) for x in frappe.get_all("Item",
-			filters={"item_code": ["in", cac_ma], "disabled": 0, "is_sales_item": 1}, fields=["item_code", "standard_rate"],
-			limit_page_length=0, ignore_permissions=True)}
-	for bg, ds in the:
-		co = sorted({gia[ma] for ma in ds if gia.get(ma)})
-		if co:
-			ra.append(trang("banh", bg["ten"], banh_web.doc_anh(bg["anh"])[0]["url"], "Đặt bánh trước", gia=co[0], gia_tu=len(co) > 1))
-	return ra
-
-
 @frappe.whitelist()
-def quang_cao():
-	"""Danh sách trang quảng cáo cho màn hình khách, tab Tính tiền gọi mười phút một lần."""
+def quang_cao(diem=None):
+	"""Danh sách trang quảng cáo cho màn hình khách của một điểm bán, tab Tính tiền gọi năm phút một lần.
+	Không rõ điểm (app bản cũ) thì không biết quầy còn gì: chỉ chạy banner, bánh mùa, ưu đãi."""
 	from vagabond import ban_hang, mua_vu, noi_dung_web as nw
 
 	ban_hang._kiem_quyen_ban()
 	hom_nay = frappe.utils.getdate(frappe.utils.nowdate())
-	the = _an_toan("thẻ Bánh", _the_banh)
+	quay = _an_toan("món tại quầy", lambda: _quay(diem)) or {}
 	return {"ds": soan(
 		banner=_an_toan("banner", lambda: banner_quay(nw._ban_cong_khai(), nw.banner_hien, hom_nay)),
 		mua=_an_toan("bánh mùa", lambda: tu_mua(mua_vu.hang_theo_mua())),
-		moi=_an_toan("món mới", lambda: _mon_moi(the, hom_nay)),
+		moi=_an_toan("món mới", lambda: _mon_moi(quay, hom_nay)),
 		uu_dai=_an_toan("ưu đãi", lambda: tu_uu_dai(nw._the_uu_dai_erp(), nw.trang_thai_muc, hom_nay)),
-		them=_an_toan("bánh đang bán", lambda: _banh_web(the)),
+		them=_an_toan("món đang có", lambda: tu_quay(quay, hom_nay)),
 	)}

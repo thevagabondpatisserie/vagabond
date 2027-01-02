@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1407
+- Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Sửa: Màn hình khách ở quầy tự phủ kín, không còn thanh địa chỉ và thanh tác vụ, không phải chạm vào màn phụ. Tải lại app thì màn khách nhận bill mới ngay. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Sửa: Màn hình khách chỉ quảng cáo món quầy đang có, đúng giá của quầy. Món không bán hoặc đã hết thì tự gỡ. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+Việc Sales / Quầy: Tải lại app ở máy quầy, mở Tính tiền, bấm Mở ở ô Màn hình khách rồi bấm tiếp một lần bất kỳ trên màn Tính tiền. | Màn hình khách ở quầy: bill, mã QR và quảng cáo
+
 ## v1406
 - Tin Zalo của giám đốc: gọi Claude ngay khi có tin chờ
 Mới: Nhân viên nhắn Zalo giám đốc mà máy chưa trả lời được thì hệ thống gọi Claude vào đọc ngay, không đợi tới đầu giờ. Giám đốc dán mã kết nối một lần thì mới chạy. | Tin Zalo của giám đốc: gọi Claude ngay khi có tin chờ
