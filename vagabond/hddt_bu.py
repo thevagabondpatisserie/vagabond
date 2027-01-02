@@ -22,6 +22,8 @@ còn mở cửa.
 
 import datetime
 
+from vagabond import xuat_khong_chan
+
 
 def _ngay(v):
 	"""Nhận date, datetime hay chuỗi YYYY-MM-DD, trả về date. None giữ None."""
@@ -274,12 +276,13 @@ def job_ghi_so(ten):
 	return JOB_GHI_SO % str(ten or "").strip()
 
 
-def chon_de_xep(rows, ly_do_cua):
+def chon_de_xep(rows, ly_do_cua, het_ngay=False):
 	"""Tên các đơn được xếp ghi sổ. THUẦN.
 
 	rows: các dòng đơn nháp (dict). ly_do_cua(row) -> mã lý do của
 	ghi_so_dieu_kien. Bỏ những đơn cần NGƯỜI xử (rai_bo_qua): xếp chúng chỉ
-	sinh lỗi lặp mỗi 5 phút. Giữ thứ tự, bỏ trùng."""
+	sinh lỗi lặp mỗi 5 phút. het_ngay: hết ngày thì đơn thiếu gì cũng xếp, chỉ trừ
+	xuat_khong_chan.KHONG_GHI (v1391). Giữ thứ tự, bỏ trùng."""
 	ra, da = [], set()
 	for r in rows or []:
 		ten = str((r or {}).get("name") or "").strip()
@@ -288,7 +291,7 @@ def chon_de_xep(rows, ly_do_cua):
 		ma = ly_do_cua(r)
 		# Tạm tính: khách chưa trả, không bao giờ ghi sổ được; xếp vào chỉ sinh
 		# lượt bị từ chối lặp mỗi 5 phút (Codex #488 vòng 3).
-		if rai_bo_qua(ma) or ma == "tam_tinh":
+		if (ma in xuat_khong_chan.KHONG_GHI) if het_ngay else (rai_bo_qua(ma) or ma == "tam_tinh"):
 			continue
 		da.add(ten)
 		ra.append(ten)
@@ -309,12 +312,12 @@ def con_duoc_ghi_so(si, ngay):
 
 
 def soan_bao_dong(ngay, gio, so, tien):
-	"""Tin MÁY KẸT: đơn đủ điều kiện mà máy chưa ghi sổ xong. THUẦN. Không có đơn nào thì None.
+	"""Tin MÁY KẸT: đơn phải xuất trong ngày (kể cả còn thiếu thông tin, v1391) mà máy chưa ghi sổ xong. THUẦN. Không có đơn nào thì None.
 
 	v1183: đơn chờ người xử không nằm ở tin này, đã có tin 23:55 (don_chua_ghi.soan_tin_toi)."""
 	if not int(so or 0):
 		return None
-	return ("Máy chưa ghi sổ xong %d đơn đủ điều kiện ngày %s (lúc %s), %s đ" % (int(so), _dmy(ngay), gio, _tien_vn(tien)),
+	return ("Máy chưa ghi sổ xong %d đơn ngày %s (lúc %s), %s đ" % (int(so), _dmy(ngay), gio, _tien_vn(tien)),
 		["Mở Cài đặt, mục Cuối ngày, bấm Chạy ngay; vẫn còn thì báo kỹ thuật.",
 			"Xem từng đơn ở Thu ngân POS, mục Đơn còn treo."])
 

@@ -1,0 +1,82 @@
+# -*- coding: utf-8 -*-
+"""v1391 bench: soát đơn sót hoá đơn trên bảng thật của ERPNext, chỉ đọc bản ghi của ca (tham số chi).
+
+Bắt điều bản giả không thấy: cột có thật, bộ lọc ô trống của số hoá đơn điện tử, dấu đã soát ghi được và tự hết
+giá trị khi số tiền đổi."""
+import frappe
+from frappe.utils import add_days, flt, today
+
+from vagabond import soat_tu_don as S
+from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cong_ty, dung, la
+from vagabond.khung.kiem_that.thu_bill_quay_cu_1229 import _bill
+from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
+from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
+
+QUA = add_days(today(), -1)
+
+
+def _so_don(ma, **kw):
+	d = frappe.get_doc(dict({"doctype": "Vagabond So Don", "name": ma, "ten_khach": "Khách Giả", "phai_tra": 500000, "da_tra": 0, "trang_thai": 3,
+		"giao_luc": "%s 10:00:00" % QUA}, **kw))
+	d.flags.name_set = True
+	d.flags.ignore_mandatory = d.flags.ignore_links = d.flags.ignore_validate = True
+	d.db_insert()
+	_DA_TAO.append((d.doctype, d.name))
+	return d.name
+
+
+def _ma():
+	return "VGB2612E9" + "".join(str(ord(c) % 10) for c in frappe.generate_hash(length=3))
+
+
+@ca("v1391 bench: đơn đã giao không có tờ nào thì lộ ra, có tờ nháp mang mã đơn thì thôi; đơn huỷ không tính; không đọc đơn ngoài ca")
+def _don():
+	a, b, huy = _ma() + "1", _ma() + "2", _ma() + "3"
+	for m, tt in ((a, 3), (b, 3), (huy, 6)):
+		_so_don(m, trang_thai=tt)
+	chi = {"don": [a, b, huy]}
+	la("hai đơn", sorted((r["ma"], r["loai"]) for r in S.quet(chi)), sorted([(a, "giao_chua_hd"), (b, "giao_chua_hd")]))
+	hd = _bill()
+	frappe.db.set_value("Sales Invoice", hd.name, "custom_pancake_display_id", b)
+	la("có tờ rồi thì thôi", [r["ma"] for r in S.quet(chi)], [a])
+	S._ghi_dau("don:" + a, "đã có bill giả lập", chi=chi)
+	con, xong = S.ket_qua(chi)
+	la("đã soát", (con, [(r["ma"], r["ly_do_soat"]) for r in xong]), ([], [(a, "đã có bill giả lập")]))
+	S._ghi_dau("don:" + a, "ghi lại lần hai", chi=chi)
+	la("ghi lại không sinh dấu thứ hai", frappe.db.count(S.DT, {"khoa": "don:" + a}), 1)
+	frappe.db.set_value("Vagabond So Don", a, "phai_tra", 600000)
+	la("đổi tiền thì hiện lại", [r["ma"] for r in S.ket_qua(chi)[0]], [a])
+	S._ghi_dau("don:" + a, "", bo=1)
+	la("gỡ dấu", frappe.db.exists(S.DT, "don:" + a), None)
+
+
+@ca("v1391 bench: tờ đã ghi sổ chưa có số hoá đơn điện tử và tờ xuất còn thiếu thông tin đều lộ ra; có số rồi thì thôi")
+def _hoa_don():
+	hd = _bill()
+	hd.flags.vgb_thieu = []
+	hd.submit()
+	frappe.db.set_value("Sales Invoice", hd.name, {"posting_date": QUA, "custom_hddt_so": None})
+	chi = {"hd": [hd.name]}
+	la("chưa có số", [(r["nhom"], r["loai"]) for r in S.quet(chi)], [("hd", "chua_hddt")])
+	frappe.db.set_value("Sales Invoice", hd.name, "custom_hddt_so", "")
+	la("số là chuỗi rỗng cũng bắt", [r["loai"] for r in S.quet(chi)], ["chua_hddt"])
+	frappe.db.set_value("Sales Invoice", hd.name, {"custom_hddt_so": "1", "vgb_thieu_khi_ghi": "chua_pt", "vgb_pt_thanh_toan": ""})
+	la("còn thiếu phương thức", [(r["nhom"], r["loai"]) for r in S.quet(chi)], [("thieu", "thieu_sau")])
+	frappe.db.set_value("Sales Invoice", hd.name, "vgb_pt_thanh_toan", "Tiền mặt")
+	la("bổ sung xong thì hết", S.quet(chi), [])
+
+
+@ca("v1391 bench: tiền về mang mã bill không còn bill nào thì lộ ra; bill quay lại thì hết")
+def _tien():
+	ma = "TCV" + "".join("ACDEFGHJKLMNPQRSTUVWXY3456789"[ord(c) % 29] for c in frappe.generate_hash(length=5))
+	dung("mã chưa ai dùng", not frappe.db.exists("Sales Invoice", {"vgb_ma_tham_chieu": ma}))
+	ref = "FTKT1391" + frappe.generate_hash(length=8).upper()
+	gd = frappe.get_doc({"doctype": "Bank Transaction", "date": QUA, "bank_account": _tai_khoan_cong_ty_moi(_tk_ngan_hang(cong_ty())).name, "deposit": 96000,
+		"withdrawal": 0, "currency": "VND", "description": "QR %s" % ma, "reference_number": ref, "transaction_id": ref})
+	gd.insert(ignore_permissions=True)
+	_DA_TAO.append((gd.doctype, gd.name))
+	chi = {"tien": [gd.name]}
+	la("lộ ra", [(r["ma"], r["loai"], flt(r["tien"])) for r in S.quet(chi)], [(gd.name, "tien_mat_bill", 96000.0)])
+	hd = _bill()
+	frappe.db.set_value("Sales Invoice", hd.name, "vgb_ma_tham_chieu", ma)
+	la("có bill giữ mã thì hết", S.quet(chi), [])

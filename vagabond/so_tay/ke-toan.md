@@ -1017,6 +1017,7 @@ Từ khoá: việc kế toán, chờ duyệt, chờ ghi sổ, sao kê, hoá đơ
 | Sao kê chưa có chứng từ | Khoản máy soạn sẵn thì bấm Duyệt; khoản khác thì lập hoặc gắn bút toán |
 | Hoá đơn mua vào (60 ngày) | Đối chiếu hoá đơn mua, đúng nhóm chờ ghi sổ, lệch tiền, chờ đối chiếu hay không thấy phiếu nhập |
 | Hoá đơn bán ra (14 ngày) | Đơn còn treo, các đơn ngày cũ đã đủ điều kiện |
+| Hoá đơn bán ra, đơn sót hoá đơn | Đơn còn treo, phần Sót hoá đơn |
 | Chi phí trả trước 242 | Khoản chờ khai số tháng, bút toán phân bổ tháng trước |
 | Chi phí Meta | Bút toán tháng đã soạn sẵn |
 
@@ -1449,19 +1450,77 @@ Chuỗi kẹt thì nhóm Zalo đã tích các tin dưới đây nhận tin sớm
 **Tin và lúc gửi**
 | Lúc | Tin |
 |---|---|
-| 20 và 45 phút sau giờ chuỗi (23:20, 23:45 khi chạy 23:00) | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: chỉ đơn đã đủ điều kiện mà máy chưa ghi sổ xong |
-| 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55: một tin, đếm theo lý do, cả hôm nay và ngày trước |
+| 20 và 45 phút sau giờ chuỗi (23:20, 23:45 khi chạy 23:00) | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: đơn trong ngày mà máy chưa ghi sổ xong, không tính đơn tặng chờ duyệt |
+| 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55: một tin, đếm theo lý do, cả hôm nay và ngày trước. Cuối tin là số đơn sót hoá đơn |
 | 07:30 sáng hôm sau | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: đơn hôm qua |
 | Khi m-invoice từ chối người mua | Thông tin xuất hoá đơn sai, đơn chưa ghi sổ |
 
 **Các bước**
-1. Đọc tin. Dòng "đủ điều kiện mà máy chưa ghi sổ xong": mở Cài đặt cuối ngày, bấm [[Chạy ngay]]. Vẫn còn thì báo kỹ thuật.
+1. Đọc tin. Tin "Máy chưa ghi sổ xong": mở Cài đặt cuối ngày, bấm [[Chạy ngay]]. Vẫn còn thì báo kỹ thuật.
 2. Dòng theo lý do khác: mở Đơn còn treo, sửa từng đơn theo lý do.
 3. Tin thông tin xuất hoá đơn sai: Sales sửa email, mã số thuế, tên theo tin.
 
 **Lưu ý**
 - Nhóm nào nhận tin nào: Cài đặt lõi và API, nút [[Chọn tin nhận]].
 - Ghi sổ tay, kéo đơn sang ngày khác, huỷ ghi sổ: liên hệ kế toán trưởng.
+
+## Hết ngày hệ thống xuất hoá đơn dù còn thiếu thông tin
+Từ khoá: thiếu phương thức thanh toán, chưa thấy tiền, thiếu mã, hoá đơn vẫn xuất, không chặn hoá đơn, xuất bù, bổ sung sau
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Sales, thu ngân | Đơn còn treo (/don-con-treo), chip Xem, chọn Sót hoá đơn | Bấm vào đơn để bổ sung |
+
+Trong ngày hệ thống vẫn nhắc điền cho đủ. Tới giờ chuỗi cuối ngày (mặc định 23:00), hoặc đơn đã qua ngày, thì thiếu gì cũng ghi sổ và xuất hoá đơn. Toàn bộ tiền nằm ở phải thu khách hàng (131), hệ thống không tự ghi đã thu.
+
+**Còn thiếu gì, bổ sung ở đâu**
+| Còn thiếu | Việc cần làm |
+|---|---|
+| Phương thức thanh toán, nguồn đơn | Mở đơn, chọn lại |
+| Chưa khớp tiền chuyển khoản, thiếu mã | Dò sao kê rồi gắn khoản tiền vào hoá đơn |
+| Bán công nợ chưa chọn khách | Chọn khách công nợ |
+| Số dư trả trước không đủ | Thu phần còn thiếu |
+| Mã số thuế, email người mua sai | Tờ đã xuất bỏ phần sai. Khách cần đủ thì làm hoá đơn thay thế |
+
+**Đơn vẫn phải chờ người**
+- Đơn tặng chưa được giám đốc duyệt.
+- Phiếu tạm tính, khách chưa trả tiền.
+- Đơn 0 đồng chưa chọn Hàng tặng.
+
+**Lưu ý**
+- Xuất nhầm thì huỷ hoặc xuất bù, liên hệ kế toán trưởng.
+- Bổ sung xong thì đơn tự rời danh sách.
+
+## Sót hoá đơn: xem và đánh dấu đã soát
+Từ khoá: sót hoá đơn, đơn chưa có hoá đơn, đã giao chưa xuất hoá đơn, đã thu chưa giao, tiền về không thấy bill, đã soát, rà đơn treo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Sales | Đơn còn treo (/don-con-treo), chip Xem, chọn Sót hoá đơn | [[Đánh dấu đã soát]] |
+
+Mỗi đêm hệ thống soát từ đơn đặt và từ tiền đã về, kể từ 01/08/2026. Đơn nào qua ngày mà chưa có hoá đơn thì nằm ở đây, đơn lâu nhất lên đầu. Tin 23:55 báo số đơn còn sót.
+
+**Các bước**
+1. Mở Đơn còn treo, bấm chip Xem, chọn Sót hoá đơn.
+2. Bấm vào đơn để mở, làm theo dòng việc ghi dưới đơn.
+3. Đơn không cần xử nữa (đã có bill khác, khách không lấy): Kế toán bấm [[Đánh dấu đã soát]], ghi lý do.
+4. Đánh nhầm: chip Xem, chọn Đã soát, bấm [[Gỡ dấu đã soát]].
+
+**Lý do và việc**
+| Lý do | Việc cần làm |
+|---|---|
+| Đã giao, chưa có hoá đơn | Kế toán lập hoá đơn |
+| Đã thu tiền, qua ngày giao, chưa bấm Đã giao | Sales: đã giao thì bấm Đã giao, không giao thì huỷ đơn và hoàn tiền |
+| Qua ngày giao, chưa giao và chưa thu | Sales: bấm Đã giao hoặc huỷ đơn |
+| Hợp đồng qua ngày, chưa có hoá đơn | Kế toán gắn hoá đơn vào hợp đồng hoặc lập hoá đơn |
+| Hoá đơn còn nháp, máy không tự ghi sổ | Kế toán kiểm ngày, tiền, thuế suất rồi ghi sổ hoặc huỷ |
+| Đã ghi sổ, chưa có hoá đơn điện tử | Kế toán bấm Xuất hoá đơn điện tử |
+| Tiền đã về, không thấy bill | Quầy tìm lại bill |
+
+**Lưu ý**
+- Hệ thống chỉ nhắc, không tự lập hay huỷ hoá đơn nào ở phần này.
+- Dòng có gợi ý bill cùng số tiền, cùng số điện thoại: mở bill đó so món trước khi đánh dấu.
+- Số tiền hoặc tình trạng đổi sau khi soát thì đơn tự hiện lại.
 
 ## Đơn hôm trước máy tự ghi sổ
 Từ khoá: đơn hôm qua, bill quầy hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm nay, tự ghi sổ, đơn còn treo, đơn nháp ngày cũ, sang năm mới, thuế 10%
@@ -1470,7 +1529,7 @@ Từ khoá: đơn hôm qua, bill quầy hôm qua, tiền về sau nửa đêm, k
 |---|---|---|
 | Kế toán | Đơn còn treo (/don-con-treo) | Không cần bấm |
 
-Đơn của Sales và bill tại quầy hôm trước chưa ghi sổ mà nay đã đủ điều kiện thì máy tự chuyển sang hôm nay, ghi sổ và xuất hoá đơn mang ngày hôm nay. Máy làm lúc 07:35, 13:35 và 21:35.
+Đơn của Sales và bill tại quầy hôm trước còn nháp thì máy tự chuyển sang hôm nay, ghi sổ và xuất hoá đơn mang ngày hôm nay, kể cả khi còn thiếu thông tin. Máy làm lúc 07:35, 13:35 và 21:35.
 
 **Kế toán thấy gì**
 - 22:00 nhóm Zalo Kế toán nhận một dòng: máy đã chuyển mấy đơn, tổng bao nhiêu tiền. Chỉ để biết.
@@ -1479,10 +1538,9 @@ Từ khoá: đơn hôm qua, bill quầy hôm qua, tiền về sau nửa đêm, k
 **Máy để lại cho người xem**
 | Đơn | Việc cần làm |
 |---|---|
-| Chưa thấy tiền, chưa đủ tiền, hàng tặng chờ duyệt | Gỡ theo lý do ở màn Đơn còn treo. Đủ điều kiện thì lượt sau máy tự làm |
+| Hàng tặng chưa khai xong, chờ duyệt; phiếu tạm tính; đơn 0 đồng | Gỡ theo lý do ở màn Đơn còn treo. Xong thì lượt sau máy tự làm |
 | Đã bán quá 14 ngày mà vẫn chưa ghi sổ được | Mở đơn xem lỗi rồi xử |
 | Bán năm 2026, sang 2027 còn nháp | Kế toán xem thuế suất 8% hay 10% trước khi ghi sổ |
-| Bill cà thẻ thiếu mã, bill chuyển khoản chưa thấy đủ tiền | Điền mã hoặc dò tiền về. Đủ rồi thì lượt sau máy tự làm |
 
 **Lưu ý**
 - Tắt tự ghi sổ ở Cài đặt cuối ngày thì máy cũng ngừng việc này.

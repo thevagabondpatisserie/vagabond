@@ -187,6 +187,7 @@ def _man():
 	la("máy soạn", kq["may_soan"], ["vagabond.sao_ke_cho.danh_sach", {"chieu": "", "nhom": "", "so_ngay": 0, "tu_khoa": ""}])
 	la("hoá đơn", kq["hoa_don"], ["vagabond.doi_chieu_mua.danh_sach", {"so_ngay": 60, "nhom": "lech", "tu_khoa": ""}])
 	la("đơn treo", kq["don_treo"], ["vagabond.ban_hang.don_treo", {"so_ngay": 14, "ca_hom_nay": 0}])
+	la("đơn sót mở đúng phần", kq["don_sot"][0], "vagabond.soat_tu_don.danh_sach")
 	la("Meta", kq["meta"], ["vagabond.chi_phi_meta.chi_tiet_thang", {"ky": "2026-12"}])
 	la("242 chờ khai", [kq["khai_242"][0], kq["khai_242"][1].get("trang_thai"), kq["khai_242"][1].get("khoang")],
 		["vagabond.chi_phi_242.danh_sach", "Chờ khai số tháng", ""])

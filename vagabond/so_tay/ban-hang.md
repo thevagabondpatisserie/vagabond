@@ -1244,9 +1244,10 @@ Từ khoá: đơn treo, chưa ghi sổ, không ghi sổ được, cuối ngày, 
 | Đơn hàng tặng chưa khai xong, đang chờ duyệt hoặc bị từ chối | Người lập khai nốt hoặc sửa; chờ duyệt thì máy đã nhắc người duyệt |
 
 **Lưu ý**
-- Bill quầy đủ điều kiện nằm yên 4 tiếng thì máy tự ghi sổ và xuất hoá đơn. Phần còn lại chạy ở chuỗi cuối ngày, giờ đặt ở màn Cài đặt cuối ngày (mặc định 23:00).
+- Bill quầy đủ điều kiện nằm yên 4 tiếng thì máy tự ghi sổ và xuất hoá đơn. Phần còn lại chạy ở chuỗi cuối ngày, giờ đặt ở màn Cài đặt cuối ngày (mặc định 23:00), kể cả đơn còn thiếu thông tin.
 - 23:55 nhóm Zalo nhận một tin đơn chưa ghi sổ. Đơn tặng nhắc riêng người đang giữ việc. Thứ Hai kèm số đơn nháp quá 14 ngày.
-- Đơn, bill quầy hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
+- Đơn, bill quầy hôm trước còn nháp: máy tự ghi sổ vào hôm nay. Chỉ chừa đơn tặng chưa duyệt, phiếu tạm tính, đơn 0 đồng.
+- Hoá đơn đã xuất mà còn thiếu thông tin: xem chip Xem, chọn Sót hoá đơn.
 - Ghi sổ tay, huỷ ghi sổ là việc của kế toán.
 
 ## Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức

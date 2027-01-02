@@ -7,7 +7,7 @@ Zalo, kế toán phải tự mở từng màn mới biết còn việc:
 
   kt_sao_ke    Sao kê chưa có chứng từ: khoản máy soạn sẵn chờ Duyệt, khoản còn phải tự lập;
   kt_hoa_don   Đối chiếu hoá đơn mua: chờ ghi sổ, lệch tiền, chờ đối chiếu, không thấy phiếu nhập;
-  kt_don_treo  Đơn còn treo: đơn ngày cũ đã đủ điều kiện, chỉ chờ ghi sổ;
+  kt_don_treo  Đơn còn treo: đơn ngày cũ đã đủ điều kiện, chỉ chờ ghi sổ; đơn sót hoá đơn (soat_tu_don, v1391);
   kt_but_toan  Bảng kê 242 và Chi phí Meta: khoản chờ khai số tháng, bút toán tháng chờ ghi sổ.
 
 Mỗi NHÓM việc là một dòng, không phải mỗi chứng từ một dòng: mấy chục khoản sao kê sẽ đẩy trôi hồ sơ
@@ -100,6 +100,12 @@ def gom_don_treo(ds):
 		"Mở từng đơn kiểm ngày lập rồi ghi sổ", gs)] if gs else []
 
 
+def gom_don_sot(ds):
+	"""THUẦN: một dòng cho mọi đơn sót hoá đơn, mở màn Đơn còn treo ở phần Đơn sót."""
+	return [_dong("kt_don_treo", "don_sot", "Hoá đơn bán ra", "%d đơn sót hoá đơn" % len(ds),
+		"Mở từng đơn: lập hoá đơn, hoặc ghi lý do rồi đánh dấu đã soát", ds, mo="don_sot")] if ds else []
+
+
 def _chu_ky(ky):
 	return "%s/%s" % (ky[5:7], ky[:4])
 
@@ -180,9 +186,9 @@ def hoa_don():
 
 
 def don_treo():
-	from vagabond import ban_hang
+	from vagabond import ban_hang, soat_tu_don
 
-	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON))
+	return gom_don_treo(ban_hang._quet_don_treo(NGAY_DON)) + gom_don_sot(soat_tu_don.ket_qua()[0])
 
 
 def but_toan():

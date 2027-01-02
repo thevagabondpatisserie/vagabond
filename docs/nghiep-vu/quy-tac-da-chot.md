@@ -148,6 +148,19 @@
   - Đây là chính sách tự động đã duyệt cho việc PHÁT HÀNH tờ đã ghi sổ; không thêm
     đường ghi sổ mới. Điểm bán tắt, phiếu không mang nguồn, đơn nội bộ: giữ như cũ.
   - Ca chốt: `thu_moi_nguon_xuat_988` (khung), `kiem_hddt_266` (bench).
+  - **Không phép kiểm nào được chặn xuất hoá đơn.** Anh Việt chốt 02/01/2027: *"tất cả các phép kiểm dù dưới hình
+    thức nào không được phép chặn việc xuất hóa đơn. Cứ xuất rồi sau đấy nếu như mà có sai thì tự hủy hoặc là đi
+    xuất bù. Dù sót phương thức thanh toán, sót bất cứ cái gì đều có thể xuất được hóa đơn hết"*. Đây là chính sách
+    tự động đã duyệt cho đường GHI SỔ cuối ngày và đơn hôm trước (H10.5), rộng hơn dòng "không thêm đường ghi sổ" ở
+    trên. Trong ngày vẫn nhắc điền cho đủ; hết ngày thì thiếu gì cũng đi, điều thiếu ghi ở `vgb_thieu_khi_ghi`, cả
+    tiền nằm ở 131, không tự sinh phiếu thu. Một nguồn: `xuat_khong_chan.py`.
+  - Vẫn chờ người: đơn tặng chưa duyệt (anh Việt chọn giữ bước duyệt, cùng ngày), phiếu tạm tính, đơn 0 đồng chưa
+    có giá. Đơn bán năm trước và đơn quá 14 ngày không tự chuyển sang hôm nay vì đổi ngày là đổi thuế suất; nằm ở
+    Sót hoá đơn cho Kế toán xử.
+  - Soát sót phải đi từ ĐƠN và từ TIỀN, không đi từ tờ hoá đơn, không có cửa sổ ngày trượt: `soat_tu_don.py`.
+  - Thời điểm xuất: bánh xuất lúc giao, dù đã thu tiền hay chưa; dịch vụ thu tiền trước thì xuất lúc thu, trừ đặt
+    cọc bảo đảm hợp đồng (Điều 9 Nghị định 254/2026). Tiền về mà chưa giao thì để khách trả trước.
+  - Ca chốt: `thu_xuat_khong_chan_1391`, `thu_soat_tu_don_1391` (khung và bench).
 
 - **QT-35. Số ở Kiểm bánh chỉ để tham chiếu, không chặn ghi sổ và xuất hoá đơn.**
   Anh Việt chốt 23/12/2026: *"cái số bên kiểm bánh là để tham chiếu thôi vì số lượng

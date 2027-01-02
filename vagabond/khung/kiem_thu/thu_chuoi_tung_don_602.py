@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-from vagabond import hddt_bu
+from vagabond import hddt_bu, xuat_khong_chan
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 GOC = Path(__file__).resolve().parents[2]
@@ -36,6 +36,8 @@ def nap(ten, g):
 	"""Nạp đúng MỘT hàm từ ban_hang.py vào không gian tên giả."""
 	fn = next(n for n in ast.parse(SRC.read_text()).body if isinstance(n, ast.FunctionDef) and n.name == ten)
 	g.setdefault("giu_phien", contextlib.nullcontext)  # v1150: giữ phiên có ca riêng (thu_doi_nguoi_1150)
+	g.setdefault("xuat_khong_chan", xuat_khong_chan)
+	g.setdefault("_bo_chan_khi_het_ngay", lambda si: None)  # v1391: ca riêng thu_xuat_khong_chan_1391
 	exec(compile(ast.Module(body=[fn], type_ignores=[]), str(SRC), "exec"), g)
 	return g[ten]
 
@@ -82,7 +84,7 @@ def _con_duoc():
 def _bao_dong_thuan():
 	la("không còn đơn", hddt_bu.soan_bao_dong("2026-10-17", "23:20", 0, 0), None)
 	t = hddt_bu.soan_bao_dong("2026-10-17", "23:20", 62, 40059778)
-	la("tiêu đề", t[0], "Máy chưa ghi sổ xong 62 đơn đủ điều kiện ngày 17/10/2026 (lúc 23:20), 40.059.778 đ")
+	la("tiêu đề", t[0], "Máy chưa ghi sổ xong 62 đơn ngày 17/10/2026 (lúc 23:20), 40.059.778 đ")
 	dung("chỉ nút Chạy ngay", "Chạy ngay" in t[1][0])
 	dung("chỉ chỗ xem từng đơn", "Đơn còn treo" in t[1][-1])
 
@@ -624,7 +626,7 @@ def _keo():
 # ------------------------------------------------------------- báo động
 
 
-@ca("v602 báo động: máy kẹt thì báo Zalo chủ đề Hoá đơn; đơn chờ người, đơn ngày khác, không còn đơn thì im (v1183)")
+@ca("v602 báo động: máy kẹt thì báo Zalo chủ đề Hoá đơn, kể cả đơn còn thiếu thông tin (v1391); đơn tặng chờ duyệt, ngày khác, không còn đơn thì im")
 def _bao_dong():
 	import sys
 	from unittest.mock import patch
@@ -632,7 +634,7 @@ def _bao_dong():
 	kz = NS(bao_hoac_ghi_loi=lambda *a, **kw: gui.append((a, kw)) or ["Z1"])
 	ket = lambda n, ngay="2026-10-17", ld="san_sang": D(name=n, posting_date=ngay, ly_do=ld, grand_total=100)
 	for rows, mong in (([ket("S1"), ket("Q1"), ket("CU", "2026-10-16"), ket("N", ld="chua_ve_tien")], 1),
-			([ket("N", ld="chua_ve_tien"), ket("T", ld="tang_cho_duyet")], 0), ([ket("CU", "2026-10-16")], 0), ([], 0)):
+			([ket("N", ld="tam_tinh"), ket("T", ld="tang_cho_duyet")], 0), ([ket("CU", "2026-10-16")], 0), ([], 0)):
 		gui.clear()
 		f = NS(set_user=lambda *a: None, db=NS(commit=lambda: None), log_error=lambda *a, **kw: None, get_traceback=lambda: "",
 			utils=NS(get_url=lambda p: "https://x" + p))
@@ -657,7 +659,7 @@ def _bao_dong():
 		if mong:
 			a, kw = gui[0]
 			la("loại, chủ đề", a[:2], ("canh_bao", "hoa_don"))
-			dung("chỉ đếm đơn máy kẹt của đúng ngày", "2 đơn đủ điều kiện" in a[2])
+			dung("chỉ đếm đơn máy kẹt của đúng ngày", "xong 3 đơn ngày" in a[2])
 			la("chống trùng theo ngày giờ", kw["khoa"], "ghi-so-ket:2026-10-17:23:20")
 
 

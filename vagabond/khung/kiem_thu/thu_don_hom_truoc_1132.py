@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """v1132: máy tự chuyển đơn Sales hôm trước đã đủ điều kiện sang hôm nay để ghi sổ
-(anh Việt chọn "Máy tự làm" 28/12/2026). Ghi sổ thật: kiem_that/thu_don_hom_truoc_1132.py.
+(anh Việt chọn "Máy tự làm" 28/12/2026). Từ v1391 đơn còn thiếu thông tin cũng đi. Ghi sổ thật: kiem_that/thu_don_hom_truoc_1132.py.
 
 Bẫy: đơn cũ hỏng chiếm hết trần làm đơn sau không tới lượt; đơn hỏng bị chuyển ngày mãi; đơn năm
 2026 chuyển sang 2027 thành thuế 10%; báo cho kế toán cả đơn chưa chuyển được."""
@@ -27,9 +27,6 @@ def nap(ten, g):
 def _g():
 	g = dict(getdate=_ngay, ghi_so_dieu_kien=ghi_so_dieu_kien, SO_NGAY_KEO=14, TRAN_KEO_HOM_TRUOC=40)
 	nap("_duoc_tu_keo", g)
-	# Bill quầy có tệp ca riêng thu_bill_quay_cu_1229; ở đây chỉ đơn Sales nên phép soát không được hỏi đơn nào.
-	g["_hoi_cua_ghi_so"] = lambda ten: la("đơn Sales không đi phép soát bill quầy", ten, None)
-	nap("_soat_bill_quay_cu", g)
 	return g
 
 
@@ -38,7 +35,7 @@ def _don(ten="HDB-1", ngay="2026-12-27", ly_do="san_sang", **kw):
 		custom_pancake_display_id=ten, **kw)
 
 
-@ca("v1132 chọn đơn: chỉ đơn đủ điều kiện của ngày trước, trong 14 ngày tính theo ngày bán gốc, cùng năm")
+@ca("v1391 chọn đơn: mọi đơn ngày trước kể cả còn thiếu thông tin, trong 14 ngày tính theo ngày bán gốc, cùng năm; chừa tạm tính, đơn tặng chưa duyệt, đơn 0 đồng")
 def _chon():
 	f = _g()["_duoc_tu_keo"]
 	for nhan, r, nay, mong in (
@@ -47,16 +44,21 @@ def _chon():
 		("quá 14 ngày", _don(ngay="2026-12-13"), NAY, False),
 		("chuyển nhiều lần vẫn hỏng: tính theo ngày bán gốc", _don(vgb_ngay_ban="2026-12-10"), NAY, False),
 		("đơn của hôm nay để chuỗi 23h", _don(ngay=NAY), NAY, False),
-		("chưa thấy tiền", _don(ly_do="chua_thay_tien"), NAY, False),
-		("chuyển khoản chưa đủ", _don(ly_do="chua_ve_tien"), NAY, False),
+		("chưa thấy tiền", _don(ly_do="chua_thay_tien"), NAY, True),
+		("chuyển khoản chưa đủ", _don(ly_do="chua_ve_tien"), NAY, True),
+		("chưa có phương thức", _don(ly_do="chua_pt"), NAY, True),
+		("tạm tính, khách chưa trả", _don(ly_do="tam_tinh"), NAY, False),
+		("đơn 0 đồng chưa có giá", _don(ly_do="don_0_dong"), NAY, False),
+		("hàng tặng chưa khai lý do", _don(ly_do="tang_chua_khai"), NAY, False),
+		("hàng tặng bị từ chối", _don(ly_do="tang_tu_choi"), NAY, False),
 		("hàng tặng chờ duyệt", _don(ly_do="tang_cho_duyet"), NAY, False),
 		("công nợ chưa chọn khách", _don(vgb_pt_thanh_toan="Công nợ"), NAY, True),
-		("công nợ khách lẻ", _don(vgb_pt_thanh_toan="Công nợ") | {"customer": "LE"}, NAY, False),
+		("công nợ khách lẻ", _don(vgb_pt_thanh_toan="Công nợ") | {"customer": "LE"}, NAY, True),
 		("đơn 31/12/2026 sang 01/01/2027: để kế toán", _don(ngay="2026-12-31"), "2027-01-01", False),
 		("đơn năm cũ đã lỡ mang ngày năm mới", _don(ngay="2027-01-01", vgb_ngay_ban="2026-12-31"), "2027-01-02", False),
 		("trong năm mới lại chạy", _don(ngay="2027-01-01"), "2027-01-02", True),
 	):
-		la(nhan, f(r, nay, khach_le="LE"), mong)
+		la(nhan, f(r, nay), mong)
 
 
 def _chay(treo, bat=1, hong=(), chi_don=None):
@@ -97,9 +99,9 @@ def _chay(treo, bat=1, hong=(), chi_don=None):
 	return so
 
 
-@ca("v1132 một lượt: đơn đủ điều kiện đổi ngày, xếp ghi sổ, báo kế toán đúng số đơn và số tiền; đơn khác đứng yên")
+@ca("v1132 một lượt: đơn đủ điều kiện đổi ngày, xếp ghi sổ, báo kế toán đúng số đơn và số tiền; đơn tặng chờ duyệt đứng yên")
 def _mot_luot():
-	so = _chay([_don("A"), _don("B", ly_do="chua_thay_tien"), _don("C")])
+	so = _chay([_don("A"), _don("B", ly_do="tang_cho_duyet"), _don("C")])
 	la("đổi ngày", so.doi, [("A", NAY, "máy tự chuyển"), ("C", NAY, "máy tự chuyển")])
 	la("xếp ghi sổ và cho phát hành", so.xep, [(["A", "C"], NAY, True, "keo-tu-dong")])
 	(a, kw), = so.tin
@@ -110,7 +112,7 @@ def _mot_luot():
 
 @ca("v1132 không có đơn nào, công tắc tự ghi sổ tắt, hay ngoài danh sách của ca: không làm gì, không báo")
 def _im():
-	for nhan, so in (("không đơn", _chay([])), ("đơn chưa đủ", _chay([_don(ly_do="chua_ve_tien")])),
+	for nhan, so in (("không đơn", _chay([])), ("đơn tặng chờ duyệt", _chay([_don(ly_do="tang_cho_duyet")])),
 			("công tắc tắt", _chay([_don()], bat=0)), ("ngoài danh sách", _chay([_don()], chi_don=["KHAC"]))):
 		la(nhan, (so.doi, so.xep, so.tin, so.loi), ([], [], [], []))
 
