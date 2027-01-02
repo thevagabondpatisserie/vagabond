@@ -148,6 +148,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tro_ly_cho_556,
 	thu_tem_lenh_560,
 	thu_an_toan_mon_928,
+	# v1390 chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027).
+	thu_chuan_bao_quan_1390,
 	thu_chep_huong_dan_931,
 	thu_to_huong_dan_989,
 	thu_goi_y_tk_561,

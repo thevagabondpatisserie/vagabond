@@ -1,0 +1,50 @@
+"""v1390 ca TÍCH HỢP: bản vá áp chuẩn bảo quản lên món giả trên ERPNext thật, món người đã chọn giữ nguyên.
+
+Luật #592: chỉ truyền mã do ca dựng, không đọc ghi món thật."""
+import frappe
+
+from vagabond import an_toan_mon as at
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_an_toan_mon_928 import _bom
+from vagabond.khung.kiem_that.thu_de_xuat_cong_thuc_656 import _uom
+from vagabond.khung.kiem_that.thu_goi_y_nguyen_lieu_916 import _ma, _nhom
+
+
+@ca("v1390 thật: bản vá ghi chuẩn cho bánh chưa khai, giữ phần người chọn, đổi công thức thì soát lại, chạy lại không ghi")
+def _ap():
+	from vagabond.patches import v1390_chuan_bao_quan as vp
+
+	if not at._co_o(at.O_AN_TOAN):
+		dung("ô an toàn trên Món đã dựng sau cập nhật", False)
+		return
+	_uom("Gram")
+	tag = nen.chu_thu(5).upper()
+	nl = _nhom("Nguyên vật liệu Thô", la_nhom=1)
+	nhom_nl = _nhom("KT1390 " + tag, nl) if frappe.db.get_value("Item Group", nl, "is_group") else nl
+	lanh = _nhom("Bánh lạnh")
+	sua = _ma("KT1390-SUA-" + tag, "Sữa tươi thử %s" % tag, nhom_nl)
+	rum = _ma("KT1390-RUM-" + tag, "Rượu rum thử %s" % tag, nhom_nl)
+	a, b, c = [_ma("KT1390-%s-%s" % (k, tag), "Bánh kem thử %s %s" % (k, tag), lanh) for k in "ABC"]
+	for m in (a, b, c):
+		frappe.db.set_value("Item", m, "is_sales_item", 1)
+	_bom(a, [sua, rum])
+	frappe.db.set_value("Item", sua, at.O_NL, "sua")
+	frappe.db.set_value("Item", rum, at.O_NL, "khong")
+	at.ghi_mon(b, {"moc": "ra_lo", "bao_quan": "phong", "chang": {"chinh": 12}})
+	la("ghi đúng hai món chưa khai", vp.execute([a, b, c]), 2)
+	ta = at.doc_mon(a)
+	la("bánh lạnh theo chuẩn", (ta["tt"]["bao_quan"], ta["tt"]["moc"], ta["tt"]["chang"]["chinh"], ta["tt"].get("chuan")), ("mat", "hoan_thien", 48, 1))
+	dung("khách đọc sữa và lời dặn rượu", "Sữa" in at.chu_cho_khach(a)["di_ung"] and at.CAU_RUOU in at.chu_cho_khach(a)["di_ung"])
+	la("món người chọn giữ nguyên", (at.doc_mon(b)["tt"]["bao_quan"], at.doc_mon(b)["tt"]["chang"]["chinh"]), ("phong", 12))
+	la("chưa có công thức thì nhận dư", at.doc_mon(c)["tt"]["co_xn"], ["gluten", "trung", "sua"])
+	la("không còn đòi Bếp", at.thieu_cho_khach(at.doc_mon(c)["tt"], at.doc_mon(c)["di_ung"]), [])
+	la("chạy lại không ghi", vp.execute([a, b, c]), 0)
+	_bom(c, [sua])
+	la("có công thức thì soát lại", vp.execute([a, b, c]), 1)
+	la("hết phần nhận dư", at.doc_mon(c)["tt"].get("co_xn"), None)
+	at.ghi_mon(a, dict(at.doc_mon(a)["tt"]), nguoi=1)
+	la("lưu mà không đổi thì vẫn theo chuẩn", at.doc_mon(a)["tt"].get("chuan"), 1)
+	tt = at.doc_mon(a)["tt"]
+	at.ghi_mon(a, dict(tt, bao_quan="phong", chang=dict(tt["chang"], chinh=6)), nguoi=1)
+	la("người chọn lại sau thì chuẩn không đụng", (vp.execute([a]), at.doc_mon(a)["tt"]["chang"]["chinh"]), (0, 6))

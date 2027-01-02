@@ -1142,3 +1142,8 @@
 - Phiếu thưởng, phiếu phạt và phiếu hoa hồng là sổ ghi trong tháng. Cuối tháng máy tổng kết vào tệp tính lương, trả một lần. Không đi qua luồng chi của tiệm, không lập đề nghị chi.
 - Giám đốc duyệt phiếu hoa hồng xong là vào lương luôn. Phiếu của kỳ cũ hơn tháng trước thì người xem lại đã trả chưa rồi mới bấm Cộng vào lương, tránh trả hai lần.
 - Một nguồn: `ttnb_thuong.cua_thang` gộp phiếu thưởng và `kpi.khoan_luong`. Ca chốt `thu_kpi` (khung), `thu_kpi_tu_khai_1379` (bench).
+
+## Chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027, v1390)
+- Nguyên văn: "phần dị ứng bảo quản hạn dùng thì em tự tra cứu các tài liệu lớn về bảo quản bánh ngọt đi, rồi làm tổng quát luôn cho bếp, áp hết lên luôn đi, chứ bếp cũng không có chuyên môn đâu về phần này."
+- Một nguồn: `chuan_bao_quan.CHUAN`, ghi qua `an_toan_mon.ghi_mon` kèm dấu `chuan`. Món người đã tự chọn thì không ghi đè. Không đòi Bếp tra từng món nữa.
+- Dị ứng theo công thức; thiếu dữ liệu thì báo dư, không bao giờ nói "không có". Số và nguồn: [chuan-bao-quan-banh.md](chuan-bao-quan-banh.md). Ca chốt `thu_chuan_bao_quan_1390` (khung và bench).

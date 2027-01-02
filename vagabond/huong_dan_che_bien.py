@@ -475,7 +475,7 @@ def luu(du_lieu=None):
 	if "an_toan" in du_lieu and du_lieu.get("an_toan") is not None:
 		if doc.get(O_GIAY) and not du_lieu.get("da_soat_giay"):
 			frappe.throw("Hạn dùng, bảo quản của món này nhập từ tờ giấy, chưa ai soát. Tải lại màn, đối chiếu với tờ rồi lưu.")
-		at.ghi_mon(ma_mon, du_lieu.get("an_toan"))
+		at.ghi_mon(ma_mon, du_lieu.get("an_toan"), nguoi=1)
 		doc.set(O_GIAY, None)
 
 	# Chuyen sang "Dang dung" thi moi soi du thieu. Con nhap do dang thi

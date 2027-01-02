@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+"""v1390: chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027).
+
+Giữ các bẫy: thiếu dữ liệu mà lại nói "không có dị ứng"; chuẩn ghi đè phần người đã chọn; trang khách mất lời
+dặn có rượu, có cà phê Marketing đã viết; tem 62 mm cắt mất nhóm dị ứng vì chữ trong ngoặc dài."""
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+gia_lap()
+from vagabond import an_toan_mon as A  # noqa: E402
+from vagabond import chuan_bao_quan as C  # noqa: E402
+
+DU = {"co": ["gluten", "trung", "sua"], "chua_gan": [], "co_cong_thuc": 1, "la": [{"ten": "Bột mì mẫu"}]}
+
+
+@ca("v1390: mỗi loại bánh vào đúng dòng chuẩn, hàng không ăn hay hàng mùa cũ thì không đoán")
+def _loai():
+	for ten, nhom, loai in (
+		("Bánh Ổ Mẫu, size 16cm", "Bánh ổ sinh nhật", "lanh"), ("Slice Mẫu Cheesecake", "Bánh lạnh", "lanh"),
+		("Bánh Basque 18, Quán Mẫu", "Bánh Wholesale", "lanh"), ("Bánh Mẫu Buche", "Hộp bánh theo mùa", "lanh"),
+		("Bánh Croissant Nhân Kem Matcha, Full size", "Bánh nướng", "nuong_nhan"), ("Bánh Mì Pate Nấm", "Bánh nướng", "nuong_nhan"),
+		("Croissant Loaf Lạp xưởng", "Bánh nướng", "nuong_nhan"), ("Bánh Plain Croissant, Mini size", "Bánh nướng", "nuong"),
+		("Bánh Mì Bơ Muối, Bánh 50gr", "Bánh nướng", "nuong"), ("Bánh Canelé", "Bánh khô", "nuong"),
+		("Madeleine Banana", "Bánh khô", "bong_lan"), ("Madeleine Nhân Kem Trứng Muối", "Bánh khô", "nuong_nhan"),
+		("Biscotti Cocoa, Hũ 200 gr", "Bánh khô", "kho"), ("Cookie Que Phô Mai Custard, Hũ 90 gr", "Bánh khô", "kho"),
+		("Bánh Classic Panettone", "Hộp bánh theo mùa", "panettone"), ("Hũ sốt panettone", "Topping cho món bánh", "sot"),
+		("Bánh Xoài Me, 35gr", "Hộp bánh theo mùa", "banh_tet"), ("Bánh trung thu Mẫu", "Hộp bánh theo mùa", None),
+		("Bánh Mini Panettone, năm 2025", "Hộp bánh theo mùa", None), ("Chọn bánh màu Đỏ, Size 12 cm", "Topping cho món bánh", None),
+		("Trà sữa mẫu", "Trà", None)):
+		la(ten, C.phan_loai(ten, nhom), loai)
+
+
+@ca("v1390: mọi dòng chuẩn đều qua được cửa ghi và đủ phần khách cần đọc; bánh lạnh không quá 48 giờ, bánh nhân ướt 24 giờ tủ mát")
+def _chuan_hop_le():
+	for ma, (ten, khung) in C.CHUAN.items():
+		tt = A.chuan_hoa(dict(khung, chuan=1))
+		la("%s đủ phần" % ten, (A.thieu_cho_khach(tt, DU), A.thieu(tt, DU["co"], [])), ([], []))
+		dung("%s giữ dấu chuẩn" % ten, tt["chuan"] == 1)
+	la("bánh lạnh", (C.CHUAN["lanh"][1]["bao_quan"], C.CHUAN["lanh"][1]["chang"]["chinh"]), ("mat", 48))
+	la("nhân ướt", (C.CHUAN["nuong_nhan"][1]["bao_quan"], C.CHUAN["nuong_nhan"][1]["chang"]["chinh"], C.CHUAN["nuong_nhan"][1]["chang"]["trung_bay"]), ("mat", 24, 4))
+	dung("không có dấu khi người tự chọn", "chuan" not in A.chuan_hoa({"moc": "ra_lo"}))
+
+
+@ca("v1390: công thức đủ nhãn thì theo công thức; thiếu công thức hay thiếu nhãn thì nhận dư, không bao giờ nói không có")
+def _di_ung():
+	la("đủ nhãn không thêm phần xác nhận", "co_xn" in C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU), False)
+	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", {"co": [], "chua_gan": [{"ten": "Bánh Ổ Mẫu"}], "la": [], "co_cong_thuc": 0}, "Almond Biscuit, Yogurt Cream")
+	la("chưa có công thức: nền bánh cộng thành phần", tt["co_xn"], ["gluten", "trung", "sua", "hanh_nhan"])
+	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, chua_gan=[{"ten": "Hạt điều rang"}]))
+	dung("nguyên liệu mới chưa gắn nhãn vẫn được tính theo tên", "hat_dieu" in tt["co_xn"])
+	la("sốt không biết gì thì không đoán", C.soan("Hũ sốt mẫu", "Topping cho món bánh", {"co": [], "chua_gan": [], "la": [], "co_cong_thuc": 0}), None)
+	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, la=[{"ten": "Rượu rum trắng"}, {"ten": "Gelatin bột"}]))
+	la("rượu, gelatin theo công thức", tt["an_kieng"], ["ruou", "gelatin"])
+	# Công thức duyệt sau có thêm nhóm: món theo chuẩn không quay lại đòi Bếp đối chiếu, khách đọc đủ cả hai.
+	t2 = A.chuan_hoa(dict(tt, co_xn=["sua"]))
+	la("không đòi Bếp", A.thieu_cho_khach(t2, DU), [])
+	la("khách đọc gộp", A.co_cho_khach(t2, DU), ["gluten", "trung", "sua"])
+	la("Bếp tự khai thì vẫn đòi đối chiếu", A.thieu_cho_khach(A.chuan_hoa({"moc": "ra_lo", "bao_quan": "phong", "chang": {"chinh": 24}, "co_xn": ["sua"]}), DU), ["đối chiếu dị ứng với công thức"])
+
+
+@ca("v1390: màn gửi trả nguyên bản chuẩn thì vẫn theo chuẩn; người đổi một ô thì hệ thống thôi ghi đè")
+def _nguoi_luu():
+	cu = A.chuan_hoa(C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, co_cong_thuc=0)))
+	gui = {k: v for k, v in cu.items() if k != "co_xn"}
+	la("lưu không đổi", A.nguoi_luu(cu, gui), cu)
+	doi = dict(gui, chang=dict(gui["chang"], chinh=72))
+	la("đổi số giờ", ("chuan" in A.nguoi_luu(cu, doi), A.nguoi_luu(cu, doi)["chang"]["chinh"]), (False, 72))
+	la("món người đã chọn không được gắn dấu", "chuan" in A.nguoi_luu(A.chuan_hoa({"moc": "ra_lo"}), gui), False)
+
+
+@ca("v1390: chữ dị ứng gộp các loại hạt, tem bỏ phần trong ngoặc")
+def _chu():
+	la("web", A.chu_di_ung(["gluten", "sua", "hanh_nhan"], C.VET), "Gluten (lúa mì, lúa mạch, yến mạch), Sữa, Hạnh nhân. Có thể lẫn vết: Trứng, Đậu phộng, Đậu nành, Mè (vừng), các loại hạt")
+	la("tem", A.chu_di_ung(["gluten", "ho_tran"], ["me"], ngan=True), "Gluten, Hồ trăn. Có thể lẫn vết: Mè")
+	la("hai loại hạt thì vẫn kể tên", A.chu_di_ung([], ["hanh_nhan", "hat_phi"]), "Có thể lẫn vết: Hạnh nhân, Hạt phỉ")
+
+
+@ca("v1390: trang khách: chuẩn chung không làm mất lời dặn và câu bảo quản Marketing đã viết")
+def _web():
+	from vagabond.banh_web import chu_an_toan as W
+	at = {"di_ung": "Trứng, Sữa. " + A.CAU_RUOU, "bao_quan": "Câu chuẩn.", "chuan": 1}
+	la("Marketing trống", W(at, "", ""), ("Trứng, Sữa. " + A.CAU_RUOU, "Câu chuẩn."))
+	la("giữ lời dặn, không nói rượu hai lần", W(at, "Trứng, sữa. Bánh có rượu và cà phê mẫu.", "Câu Marketing."), ("Trứng, Sữa. Bánh có rượu và cà phê mẫu.", "Câu Marketing."))
+	la("lời dặn khác thì vẫn báo rượu", W(at, "Trứng. Có cà phê.", "")[0], "Trứng, Sữa. " + A.CAU_RUOU + " Có cà phê.")
+	la("người đã chọn thì theo Món", W(dict(at, chuan=0), "Trứng. Có cà phê.", "Câu Marketing."), (at["di_ung"], "Câu chuẩn."))
+	la("chưa có gì thì chữ Marketing", W({}, "Trứng.", "Câu Marketing."), ("Trứng.", "Câu Marketing."))

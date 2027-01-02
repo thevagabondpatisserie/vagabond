@@ -1702,6 +1702,8 @@ scheduler_events.setdefault("cron", {}).setdefault("0 9 * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("0 9 * * *", []).append("vagabond.mon_moi.nhac_sang")
 # Món mới đủ ảnh, giá, mô tả, dị ứng, bảo quản thì tự hiện trên web đúng ngày mở bán. Không còn thẻ món nào thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("3 * * * *", []).append("vagabond.mon_moi_web.quet")
+# Chuẩn chung bảo quản, hạn dùng, dị ứng: món mới và món đổi công thức được soát lại mỗi sáng, món Bếp tự chọn thì không đụng.
+scheduler_events.setdefault("cron", {}).setdefault("40 4 * * *", []).append("vagabond.chuan_bao_quan.ap")
 # v1213 Thư của giám đốc: mỗi sáng đọc thư mới (chỉ đọc) và tóm tắt. Xong trong ngày rồi, hay chưa bật, thì dừng ngay.
 scheduler_events.setdefault("cron", {}).setdefault("5 7-12 * * *", []).append("vagabond.thu_gd.chay_sang")
 # v1059 chuông Chat khách: khách chờ quá 2 phút thì báo gộp cho vai Sales, cách nhau ít nhất 10 phút.

@@ -304,6 +304,24 @@ def seo_theo_ma():
 		return {}
 
 
+def chu_an_toan(at, di, bq):
+	"""THUẦN: (dị ứng, bảo quản) khách đọc. at: nguồn chung trên Món; di, bq: chữ Marketing ở thẻ Bánh.
+
+	Người đã chọn trên Món thì lấy theo Món. Món theo chuẩn chung (v1390) thì nhóm dị ứng vẫn theo công thức, nhưng giữ
+	lời dặn riêng Marketing đã viết sau câu đầu (có cà phê, có thịt heo...) và câu bảo quản Marketing đã viết."""
+	if not at.get("di_ung"):
+		return di, at.get("bao_quan") or bq
+	if not at.get("chuan"):
+		return at["di_ung"], at.get("bao_quan") or bq
+	dan = di.split(". ", 1)[1].strip() if ". " in di else ""
+	goc = at["di_ung"]
+	if "rượu" in dan.lower():
+		from vagabond.an_toan_mon import CAU_RUOU
+
+		goc = goc.replace(CAU_RUOU, "").strip()
+	return (goc.rstrip(".") + ". " + dan if dan else goc), bq or at.get("bao_quan") or ""
+
+
 def ap_nhom(ds_nhom, so_ghi):
 	"""THUẦN: trả các nhóm bánh khách được thấy, đã mang ảnh, mô tả, tầng hương
 	vị của bản ghi web. Nhóm chưa có bản ghi, Chờ ảnh, Đã ẩn hay không ảnh bị
@@ -325,8 +343,7 @@ def ap_nhom(ds_nhom, so_ghi):
 		# v928: Bếp đã chọn ở Hướng dẫn chế biến (nguồn chung trên Món, gắn vào
 		# "_an_toan" lúc đọc) thì lấy chữ đó; chưa chọn thì giữ chữ Marketing.
 		at = bg.get("_an_toan") or {}
-		g["di_ung"] = at.get("di_ung") or " ".join(tach_dong(bg.get("di_ung")))
-		g["bao_quan"] = at.get("bao_quan") or " ".join(tach_dong(bg.get("bao_quan")))
+		g["di_ung"], g["bao_quan"] = chu_an_toan(at, " ".join(tach_dong(bg.get("di_ung"))), " ".join(tach_dong(bg.get("bao_quan"))))
 		# v697: đồ kèm Marketing chọn; None là chưa chọn, trang khách dùng bộ mặc định.
 		g["kem_theo"] = doc_kem(bg.get("kem_theo"))
 		g["tu_web"] = 1
