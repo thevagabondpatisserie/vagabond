@@ -164,7 +164,8 @@ def _bang(diem, doc):
 		sua = 0 if doc.tinh_trang == "Da chot" or ngay < getdate() else 1
 		# v1229: bánh mùa đếm chung tấm này nhưng số nằm ở mùa. Món của mùa mà bảng ngày cũng có thì chỉ hiện một lần.
 		mua = _dong_mua(ngay)
-		dong = [x for x in dong if x["ma"] not in mua] + list(mua.values())
+		hop = _hop_mua(ngay)
+		dong = [x for x in dong if x["ma"] not in mua and x["ma"] not in hop] + list(mua.values())
 	else:
 		sua = 1 if kiem_kho._duoc_sua() and doc.tinh_trang != kiem_kho.TT_CHOT else 0
 	ten = _ten_nguoi([(x["ket"] or {}).get("boi") for x in dong])
@@ -185,6 +186,17 @@ def _dong_mua(ngay):
 	except Exception:
 		frappe.log_error(title="Kiểm bánh: chưa đọc được bánh mùa để đếm", message=frappe.get_traceback())
 		return {}
+
+
+def _hop_mua(ngay):
+	"""Hộp quà của mùa: không đếm ở tủ Sales, kể cả khi có dòng trên bảng ngày. Đọc hỏng thì coi như không có hộp."""
+	from vagabond import mua_vu_dem
+
+	try:
+		return mua_vu_dem.hop_nay(getdate(ngay))
+	except Exception:
+		frappe.log_error(title="Kiểm bánh: chưa đọc được hộp quà của mùa", message=frappe.get_traceback())
+		return set()
 
 
 def con_phai_dem(diem, ngay):
@@ -210,6 +222,7 @@ def con_phai_dem(diem, ngay):
 	if sales:
 		mua = set(_dong_mua(ngay))
 		con, xong = mua_vu_dem.con_phai_dem(getdate(ngay)) if mua else ([], [])
+		mua |= _hop_mua(ngay)
 	for d in dong:
 		if d.ma_hang not in mua and co_so(sales, d):
 			(xong if da_dem(sales, d) else con).append(d.ma_hang)
@@ -338,11 +351,12 @@ def _luu_mua(ngay, dong):
 	"""v1229: tách và ghi phần bánh mùa. Trả (các dòng còn lại của bảng ngày, mã đã ghi, món phải hỏi lại). Chưa commit: bảng ngày hỏng thì lùi cả hai."""
 	from vagabond import mua_vu_dem
 
-	mua, con, gui, chac = _dong_mua(ngay), [], {}, set()
+	mua, hop, con, gui, chac = _dong_mua(ngay), _hop_mua(ngay), [], {}, set()
 	for x in dong:
 		ma, so = str((x or {}).get("ma") or "").strip(), (x or {}).get("so")
 		if ma not in mua:
-			con.append(x)
+			if ma not in hop:  # màn mở từ bản trước còn gửi số đếm của hộp: bỏ qua, không ghi
+				con.append(x)
 			continue
 		n = _doc_so(so.get("mua"), mua[ma]["ten"]) if so else None
 		if so and n is None:
@@ -699,7 +713,8 @@ def doc_phieu(diem=None, ngay=None, anh=None):
 
 def _noi(sales, ten, doc):
 	mua = _dong_mua(getdate(doc.ngay)) if sales else {}
-	d = [x for x in doc.dong if x.get("ma_hang") and x.ma_hang not in mua and co_so(sales, x)]
+	hop = _hop_mua(doc.ngay) if sales else ()
+	d = [x for x in doc.dong if x.get("ma_hang") and x.ma_hang not in mua and x.ma_hang not in hop and co_so(sales, x)]
 	m = [x["ket"] for x in mua.values() if x["ket"]]
 	return {"ten": ten, "chot": 1 if doc.tinh_trang == "Da chot" else 0, "can": len(d) + len(mua), "dem": len([x for x in d if da_dem(sales, x)]) + len(m),
 		"lech": len([x for x in d if (ket_qua(sales, x) or {}).get("lech") and not x.get("ly_do_lech")]) + len([k for k in m if k["cho"]])}

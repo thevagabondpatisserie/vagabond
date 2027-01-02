@@ -128,9 +128,18 @@ def _sales():
 	with patch.object(K, "getdate", lambda *a: getdate(*a) if a and a[0] is not None else getdate(ngay)), patch.object(mua_vu, "mua_dang_chay", lambda *a: []):
 		p = [x for x in K.phieu_dem("SALES", ngay)["dong"] if x["ma"] == ma][0]
 		la("chưa đếm: hai ngày làm, không số máy", (p["ket"], [x["o"] for x in p["lo"]]), (None, ["dem_d1", "dem_sx"]))
+		# v1422: 20:00 tối của đúng ngày đó, bảng Sales giấu số Còn tới khi đếm; mã trong máy chủ vẫn nhận đủ.
+		con = lambda ham: [(x.get("an_con"), x["co_the_ban"], x["da_dat"]) for x in ham(ngay)["dong"] if x["ma_hang"] == ma][0]
+		toi = patch.object(kiem_banh, "now_datetime", lambda: get_datetime("%s 20:00:00" % ngay))
+		with toi:
+			la("v1422 chưa đếm: số Còn không rời máy chủ", con(kiem_banh.bang), (1, None, None))
+			dung("v1422 mã trong máy chủ nhận đủ số", con(kiem_banh.bang_du)[1] is not None)
+		dung("v1422 ban ngày vẫn hiện", con(kiem_banh.bang)[0] == 0 and con(kiem_banh.bang)[1] is not None)
 		dung("thiếu một ngày làm thì chưa ghi", "nhiều ngày làm" in _chan(K.luu_dem, "SALES", ngay, json.dumps([{"ma": ma, "so": {"dem_sx": 5}}])))
 		k = [x for x in K.luu_dem("SALES", ngay, json.dumps([{"ma": ma, "so": {"dem_d1": 1, "dem_sx": 5}}]))["dong"] if x["ma"] == ma][0]["ket"]
 		la("vào tủ 8, đã đi 1, còn 7, đếm 6", (k["may"], k["dem"], k["lech"]), (7, 6, -1))
+		with toi:
+			la("v1422 đếm xong hiện ngay", con(kiem_banh.bang)[:2], (0, con(kiem_banh.bang_du)[1]))
 		d = frappe.get_doc("Kiem Banh Ngay", b.name).dong[0]
 		la("ô ghi thật trong cơ sở dữ liệu", (cint(d.da_dem), cint(d.dem_d1), cint(d.dem_sx), cint(d.dem_roi), cint(d.chua_roi), d.dem_boi), (1, 1, 5, 1, 1, frappe.session.user))
 		la("ô tồn và Bếp làm giữ nguyên", (cint(d.ton_d1), cint(d.sx), cint(d.co_the_ban)), (3, 5, 6))

@@ -11,6 +11,30 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1422
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Từ 20:00, món chưa đếm ở bảng Kiểm bánh của Sales không hiện số Còn và số đơn, như hai quầy. Đếm món nào hiện món đó. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Sau 20:00 cần số Còn của món nào thì đếm món đó trước. Menu bánh gửi khách trong Madeleine vẫn đủ món. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
+## v1419
+- Bảng Kiểm bánh gọn: mỗi bánh một dòng
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+- Đếm bánh mùa cuối ngày
+- Đếm bánh bằng phiếu giấy
+- Chụp khay bánh, hệ thống điền số đếm
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+- Đơn bánh mùa trên bảng Kiểm bánh ngày
+Mới: Bảng Kiểm bánh mỗi bánh một dòng, mỗi lần một con số: Còn bán, Bếp làm hoặc BTP sẵn. Bấm tên bánh mới mở đủ các ô. | Bảng Kiểm bánh gọn: mỗi bánh một dòng
+Mới: Đếm bánh có nút Hết cho từng món, bánh mùa nằm nhóm riêng. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Sửa: Nút ghi 0 hàng loạt chỉ hiện khi đã đếm ít nhất một món, kê tên từng món và không gồm bánh mùa. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Việc Sales / Quầy: Đếm tủ thì gõ số từng món, hết món nào bấm Hết món đó. Thêm mã, Đồng bộ, Chốt ngày nằm trong Việc khác. | Bảng Kiểm bánh gọn: mỗi bánh một dòng
+Việc Bếp / Kho: Chọn BTP sẵn rồi bấm vào số trên dòng bánh để sửa. | Bảng Kiểm bánh gọn: mỗi bánh một dòng
+
+## v1418
+- Đếm bánh mùa cuối ngày
+Sửa: Hộp bánh Tết không còn nằm trong tấm Đếm bánh mỗi tối, nên đếm tủ không thấy hộp cũng không làm web ngưng bán hộp. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Không đếm hộp Tết nữa. Hộp hỏng, mất thì báo quản lý Sales sửa ô Tồn đầu ở Kiểm bánh theo mùa. | Đếm bánh mùa cuối ngày
+
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận

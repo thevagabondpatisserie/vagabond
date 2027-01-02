@@ -83,7 +83,7 @@ const o = (ma, t) => `#kk-luoi [data-ma="${ma}"][data-truong="${t}"]`, trongO = 
       la('bấm Kiểm tay của một món: chỉ thấy đúng món đó, con trỏ nằm sẵn trong ô', [await thay(p), await trongO(p)], [[A], [A, '']]);
       await anh(p, '1-mot-mon', rong);
       await p.keyboard.type('4'); await p.keyboard.press('Enter'); await nghi(150);
-      la('gõ xong, Enter: vẫn đứng ở món đó, thấy lệch', [await thay(p), /Máy 9, đếm 4, thiếu 5/.test(await p.locator('#db-ds').textContent())], [[A], true]);
+      la('gõ xong, Enter: vẫn đứng ở món đó, thấy lệch', [await thay(p), /Thiếu 5 \(máy 9, đếm 4\)/.test(await p.locator('#db-ds').textContent())], [[A], true]);
       await anh(p, '2-lech', rong);
       await nhan(p, '[data-ke]');
       la('Đếm tiếp: sang món kế chưa đếm, gõ được ngay', [await thay(p), await trongO(p)], [[B], [B, '']]);
@@ -102,7 +102,7 @@ const o = (ma, t) => `#kk-luoi [data-ma="${ma}"][data-truong="${t}"]`, trongO = 
       la('món trên hiện kết quả lệch, món đang chạm không chạy đi', Math.abs((await p.locator(q('THU00029')).boundingBox()).y - t1) < 2, true);
       await p.keyboard.type('9'); await nhan(p, '#db-loc [data-loc="lech"]'); await nghi(100);
       la('gõ xong bấm Lệch luôn: lọc ngay lần bấm đầu, về đầu danh sách', [await p.locator('#db-loc .on').textContent(), await p.evaluate(() => document.querySelector('#db-ds').scrollTop), (await thay(p))[0]], ['Lệch 3', 0, A]);
-      await nhan(p, '#db-loc [data-loc=""]'); await p.fill('#db-tim', 'so 4'); await nghi(50);
+      await nhan(p, '#db-loc [data-loc=""]'); await p.locator('[data-kinh]').click(); await p.fill('#db-tim', 'so 4'); await nghi(50);
       la('tìm món thì kết quả đứng từ đầu', (await thay(p))[0], 'THU00004');
       await p.locator('[data-dong]').click(); await nghi(200);
       la('đóng tấm: bảng còn đúng chỗ cũ', Math.abs((await p.locator(o(A, 'kiem_tay')).boundingBox()).y - y0) < 2, true);

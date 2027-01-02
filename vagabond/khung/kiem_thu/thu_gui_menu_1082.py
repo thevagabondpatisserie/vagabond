@@ -62,7 +62,7 @@ def _may_chu():
 		{"ma_hang": "BAWS01", "ten_banh": "Bánh Sỉ", "co_the_ban": 9}, {"ma_hang": "H1", "ten_banh": "Bánh Hết", "co_the_ban": 0}]}
 	quyen = []
 	with um.patch.object(hd.hop_thu, "_kiem", lambda *a, **k: quyen.append(1)), um.patch.object(frappe.db, "get_value", lambda *a, **k: "facebook", create=True), \
-			um.patch.object(kiem_banh, "co_the_ban_hom_nay", lambda: dc), um.patch.object(kiem_banh, "bang", lambda *a: bang), \
+			um.patch.object(kiem_banh, "co_the_ban_hom_nay", lambda: dc), um.patch.object(kiem_banh, "bang_du", lambda *a: bang), \
 			um.patch.object(ten_mien, "link_gui_khach", lambda d: "https://vd.thu" + d):
 		r = hd.menu_dang_co("HT-1")
 	la("menu: có kiểm quyền", quyen, [1])

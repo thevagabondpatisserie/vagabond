@@ -259,7 +259,7 @@ def menu_dang_co(ht=None):
 	dc = _banh_dang_co()
 	nhom = dc.get("nhom") or []
 	co = {s["ma"] for g in nhom for s in g.get("sizes") or []}
-	ngoai = [x["ten"] for x in tin_banh_co_san.danh_sach(kiem_banh.bang().get("dong")) if x["ma"] not in co and not la_ma_si(x["ma"])]
+	ngoai = [x["ten"] for x in tin_banh_co_san.danh_sach(kiem_banh.bang_du().get("dong")) if x["ma"] not in co and not la_ma_si(x["ma"])]
 	return {"chu": t.chu_menu_banh(nhom, link_gui_khach("/banh-co-san-hom-nay"), kenh), "so": len(nhom), "ngoai": ngoai}
 
 

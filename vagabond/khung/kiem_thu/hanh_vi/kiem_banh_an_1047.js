@@ -8,7 +8,7 @@ var nhip = [], nghe = {}, goi = [], tt = { hien: 'visible' };
 var doc = { get visibilityState() { return tt.hien; }, addEventListener: function (l, f) { nghe[l] = f; } };
 var f = new Function('document', 'setInterval', 'API', 'taiBTP', 'taiLai', 'tt',
   'var DANG_SUA = null, NGHI_DEN = 0, NGAY_CHON = ""; function homNay() { return "2026-12-25"; } function daQua() { return false; }' +
-  'function ganSuKien() {} function veChips() {} function taiQuyenBTP() {} function nhan() {}' + than +
+  'function ganSuKien() {} function veChips() {} function veXem() {} function taiQuyenBTP() {} function nhan() {}' + than +
   '; boot(); return function (v) { DANG_SUA = v; };');
 var dat = f(doc, function (h, ms) { nhip.push({ h: h, ms: ms }); }, function (t) { goi.push(t); return Promise.resolve({}); },
   function () { goi.push('taiBTP'); }, function () { goi.push('taiLai'); return Promise.resolve(); }, tt);

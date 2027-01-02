@@ -16,9 +16,13 @@ function canh(ds, tt) {
 }
 function hop(m) { return m.tai.getElementById('kb-mua'); }
 function nut(m, thuoc) { return hop(m).querySelectorAll('[' + thuoc + ']'); }
+/* v1419: khối luôn gập sẵn, kể cả chỉ một món, để bánh trong tủ không bị đẩy xuống. */
+async function moRa(c) { var m = await k.moMan(c); nut(m, 'data-mua-mo')[0].click(); return m; }
 var CA = [
   ['hiện món, tổng số, số chờ chốt, mã đơn; lưới vẫn một dòng', async function () {
-    var m = await k.moMan(canh([mon()])), chu = hop(m).textContent;
+    var m = await k.moMan(canh([mon()]));
+    k.dung('gập sẵn, đầu khối vẫn có tổng', /1 món, 3 cái/.test(hop(m).textContent) && nut(m, 'data-mua-them').length === 0);
+    nut(m, 'data-mua-mo')[0].click(); var chu = hop(m).textContent;
     k.dung('đủ chữ, được: ' + chu, /1 món, 3 cái, 1 cái chờ chốt/.test(chu) && /Bánh Mùa Thử/.test(chu) && /Đơn 901 \(2\), 902\. Chờ chốt 1 cái/.test(chu));
     k.bang('lưới không thêm dòng', m.tai.querySelectorAll('.kb-the').length, 1);
   }],
@@ -35,7 +39,7 @@ var CA = [
     k.bang('gọn lại', nut(m, 'data-mua-them').length, 0);
   }],
   ['bấm Thêm vào bảng gửi đúng ngày, đúng mã, rồi tải lại bảng', async function () {
-    var m = await k.moMan(canh([mon()]));
+    var m = await moRa(canh([mon()]));
     nut(m, 'data-mua-them')[0].click();
     await k.choToi('gửi', function () { return m.goi.some(function (g) { return /them_dong$/.test(g.ten); }); });
     var i = m.goi.findIndex(function (g) { return /them_dong$/.test(g.ten); });
@@ -44,13 +48,13 @@ var CA = [
     await k.choToi('tải lại', function () { return m.goi.slice(i + 1).some(function (g) { return g.ten === 'kiem_banh.bang'; }); });
   }],
   ['món đã có dòng, bảng đã chốt: không có nút thêm', async function () {
-    var m = await k.moMan(canh([mon({ co_dong: 1 })]));
+    var m = await moRa(canh([mon({ co_dong: 1 })]));
     k.bang('đã có dòng', nut(m, 'data-mua-them').length, 0);
     k.dung('ghi rõ', /Đã có trên bảng/.test(hop(m).textContent));
-    k.bang('đã chốt', nut(await k.moMan(canh([mon()], 'Da chot')), 'data-mua-them').length, 0);
+    k.bang('đã chốt', nut(await moRa(canh([mon()], 'Da chot')), 'data-mua-them').length, 0);
   }],
   ['tên món có ký tự lạ thì hiện nguyên chữ, không thành mã trang', async function () {
-    k.bang('không có thẻ img', hop(await k.moMan(canh([mon({ ten: '<img src=x>' })]))).querySelectorAll('img').length, 0);
+    k.bang('không có thẻ img', hop(await moRa(canh([mon({ ten: '<img src=x>' })]))).querySelectorAll('img').length, 0);
   }],
 ];
 (async function () {
