@@ -261,6 +261,7 @@ var ANH = { hang: 'GreenSM', ma: 'GIA0001', ma_giam: 'TEST10', giam: 15000, tra:
     la([/lúc 09:05/.test(k({ trang_thai: 'Đã giao' })), /Tài xế/.test(k({ trang_thai: 'Đã giao', tai_xe: '{hỏng' })), /tel:/.test(k({ tai_xe: JSON.stringify(Object.assign({}, TX, { sdt: '' })) }))], [false, false, false]);
     var L1 = 'https://gia.be.com.vn/1', KX = { cuoc: L1, tt: 'Tài xế đã giao hàng', viec: 'xong' }, nhac = function (o, t) { return /Hãng báo đã giao/.test(k(Object.assign({ kenh: 'BE', cuoc_ngoai: 'CX-1', tracking_url: L1, tai_xe: JSON.stringify(Object.assign({}, KX, t)) }, o))); };
     la([nhac(), nhac({ trang_thai: 'Đã giao' }), nhac({ kenh: 'GreenSM', cuoc_ngoai: '' }, { cuoc: 'API1' }), nhac({}, { viec: '' }), nhac({ tracking_url: L1 + '2' })], [true, false, false, false, false], 'cuốc dán link: nhắc người bấm');
+    la([1, 0].map(function (x) { return /Cuốc này có điểm không giao được/.test(k({ kenh: 'BE', cuoc_ngoai: 'CX-1', tracking_url: L1, tai_xe: JSON.stringify(Object.assign({}, KX, { viec: '', kiem: x })) })); }), [true, false], 'v1421 chưa rõ điểm nào hỏng: nhắc hỏi tài xế');
     la([/Đang hỏi GreenSM/.test(k({ cuoc_ngoai: 'CX-1', tai_xe: '' })), /Tài Xế Giả/.test(k({ cuoc_ngoai: 'CX-1', tracking_url: 'API1' }))], [false, true]);
   });
   console.log('\n' + dat + ' ca đạt, ' + hong + ' ca hỏng.'); process.exit(hong ? 1 : 0);

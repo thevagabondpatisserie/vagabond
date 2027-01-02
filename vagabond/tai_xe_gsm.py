@@ -6,7 +6,9 @@ máy chỉ đặt xe chứ không hỏi lại GreenSM lần nào.
 Luật:
 1. Chuyến gọi từ hệ thống (có mã, không phải cuốc ghi tay): hỏi GreenSM mỗi phút. Giao xong, giao hỏng, chuyến huỷ thì
    vận đơn đổi theo đúng các đường sẵn có của van_don.
-2. Cuốc ghi tay có link GreenSM hoặc Be: chỉ lấy tài xế để xem, hãng báo đã giao thì nhắc Sales bấm. Link do người dán nên KHÔNG BAO GIỜ dùng để tự đóng đơn.
+2. Cuốc ghi tay có link GreenSM hoặc Be (anh Việt 02/01/2027: "nó phải tự cập nhật theo trạng thái của đơn bên app, chứ vừa dán vào
+   mà đã thành đã giao thì sao mà được"): vận đơn đổi theo hãng khi máy ĐÃ THẤY chuyến đó còn chạy VÀ có điểm giao trên link đúng là đơn
+   này. Thiếu một trong hai (dán lúc xe đã giao xong, link không ra đơn này) thì chỉ nhắc Sales bấm. Chuyến nhiều điểm xét riêng điểm của đơn.
 3. Chỉ coi là giao xong khi MỌI điểm giao của chuyến đã xong. Chuyến kết thúc vì mang bánh quay về thì không phải giao xong.
 4. Hỏi hãng xong mới khoá vận đơn, rồi đọc lại: chuyến đã đổi hay người đã bấm trước thì máy thôi."""
 
@@ -20,7 +22,8 @@ PHUT_NGHI = 10      # link ghi tay không đọc được (chuyến xong, hãng 
 NGAY_LUI = 2        # chuyến cũ hơn thì thôi hỏi
 GIAY_CHAY = 45      # mỗi lượt tối đa chừng này, chuyến lâu chưa hỏi đi trước nên lượt sau tới phần còn lại
 PHUT_BAO_KHACH = 45 # giao xong lâu hơn thì không nhắn khách "đã giao" nữa
-LY_DO_HONG = "GreenSM báo không giao được, tài xế mang bánh quay lại nơi lấy"
+LY_DO_HONG = "%s báo không giao được, tài xế mang bánh quay lại nơi lấy"
+TT_HET = "Chuyến đã kết thúc, kiểm lại với tài xế"
 
 
 # ---------------------------------------------------------------- phép thuần
@@ -46,8 +49,9 @@ def _luc(v):
 
 
 def doc_chuyen(v):
-	"""Chi tiết chuyến của GreenSM ra {viec, tt, ten, sdt, bien, xe, xong_luc}. THUẦN. None khi không phải một chuyến.
+	"""Chi tiết chuyến của GreenSM ra {viec, tt, ten, sdt, bien, xe, xong_luc, diem, het}. THUẦN. None khi không phải một chuyến.
 
+	diem: từng điểm giao, {ten, sdt, dia_chi, ghi_chu, tt: "xong", "hong" hoặc rỗng, luc}. het: hãng đã khép chuyến.
 	viec: "xong", "hong", "huy" hoặc rỗng (chuyến còn chạy, hay chưa đủ chắc để đổi vận đơn)."""
 	if not isinstance(v, dict) or not v.get("status"):
 		return None
@@ -59,14 +63,16 @@ def doc_chuyen(v):
 	lay_xong = any(loai(p) == "PICK UP" and cua(p) == "COMPLETED" for p in diem)
 	tx, xe = [v.get(k) if isinstance(v.get(k), dict) else {} for k in ("driver", "vehicle")]
 	ra = {"viec": "", "tt": "", "ten": _chu(tx.get("name"))[:80], "sdt": _so(tx.get("phone_number")), "bien": _chu(xe.get("license_plate"))[:20],
-		"xe": " ".join(x for x in (_chu(xe.get("model")), _chu(xe.get("vehicle_color_name")).lower()) if x)[:60], "xong_luc": None}
+		"xe": " ".join(x for x in (_chu(xe.get("model")), _chu(xe.get("vehicle_color_name")).lower()) if x)[:60], "xong_luc": None,
+		"diem": [{"ten": p.get("name"), "dia_chi": p.get("address"), "ghi_chu": p.get("address_note"), "luc": _luc(p.get("complete_time")),
+			"tt": {"COMPLETED": "xong", "FAILED": "hong"}.get(cua(p), "")} for p in giao], "het": tt == "COMPLETED"}
 	if "CANCEL" in tt:
 		return dict(ra, viec="huy", tt="Chuyến đã huỷ")
 	if any(cua(p) == "FAILED" for p in giao) or any(loai(p) == "RETURN" for p in diem) or phu in ("RETURNING", "RETURNED", "FAILED"):
 		return dict(ra, viec="hong", tt="Không giao được, đang mang bánh về")
 	if tt == "COMPLETED":
 		if not giao or any(cua(p) != "COMPLETED" for p in giao):
-			return dict(ra, tt="Chuyến đã kết thúc, kiểm lại với tài xế")
+			return dict(ra, tt=TT_HET)
 		luc = [x for x in (_luc(p.get("complete_time")) for p in giao) if x]
 		return dict(ra, viec="xong", tt="Đã giao", xong_luc=max(luc) if luc else None)
 	if tt == "ASSIGNED" or tt == "IN PROCESS":
@@ -78,7 +84,7 @@ def doc_chuyen(v):
 
 def doc_chuyen_be(v):
 	"""Một chuyến Be (đọc từ link) thành đúng dạng doc_chuyen. THUẦN. None khi không đọc được."""
-	from vagabond.link_chuyen import be_huy
+	from vagabond.link_chuyen import be_huy, giao_be
 
 	don = v.get("order") if isinstance(v, dict) and isinstance(v.get("order"), dict) else {}
 	chu = _chu(don.get("status_text"))
@@ -91,12 +97,54 @@ def doc_chuyen_be(v):
 	giao = [p for p in (bc.get("deliveries") if isinstance(bc.get("deliveries"), list) else []) if isinstance(p, dict)]
 	luc = [_luc(p.get("unix_delivered_at")) for p in giao]
 	ra = {"viec": "", "tt": chu[:60], "ten": _chu(tx.get("name"))[:60], "sdt": _so(tx.get("phone")), "bien": _chu(tx.get("vehicle_no"))[:20],
-		"xe": " ".join(x for x in (_chu(xe.get("brand")).capitalize(), _chu(xe.get("model")).capitalize()) if x)[:60], "xong_luc": None}
+		"xe": " ".join(x for x in (_chu(xe.get("brand")).capitalize(), _chu(xe.get("model")).capitalize()) if x)[:60], "xong_luc": None,
+		"diem": [{"ten": p.get("name"), "sdt": p.get("phone_no") or p.get("phone"), "dia_chi": p.get("address"), "luc": _luc(p.get("unix_delivered_at")),
+			"tt": "xong" if _luc(p.get("unix_delivered_at")) else ""} for p in giao_be(v)], "het": bool(luc) and all(luc)}
 	if be_huy(v):
 		return dict(ra, viec="huy")
 	if bc.get("returned"):
 		return dict(ra, viec="hong")
 	return dict(ra, viec="xong", xong_luc=max(luc)) if luc and all(luc) else ra
+
+
+def chac_diem(d, don):
+	"""Điểm giao này là của đơn này chắc tới đâu, từ 3 là nhận. THUẦN. Cùng thước với lúc dán link (cuoc_ngoai.diem_giong), thêm một
+	trường hợp: đúng tên người nhận, đúng số nhà, tên đường chỉ trùng một phần vì app của hãng ghi khác."""
+	from vagabond.cuoc_ngoai import diem_giong, gan_dia_chi
+
+	n = diem_giong(d, don)
+	return 3 if n == 2 and gan_dia_chi(d.get("dia_chi"), don.get("dia_chi")) else n
+
+
+def theo_don(k, don):
+	"""Chuyến đọc qua link thành việc của RIÊNG đơn này. THUẦN. Trả (k, mức): mức 0 là chưa đủ chắc để tự đổi vận đơn.
+
+	Chuyến nhiều điểm: điểm của đơn này giao xong là đơn này xong, không chờ các điểm sau. Trùng điểm số thì mọi điểm trùng phải cùng xong."""
+	muc = [chac_diem(d, don) for d in k["diem"]]
+	cao = max(muc, default=0)
+	# Chỉ trùng địa chỉ (3 điểm) mà cuốc còn điểm không địa chỉ, không số khách thì điểm đó cũng có thể là của đơn này.
+	mo_ho = cao == 3 and any(m < 3 and not d.get("dia_chi") and not d.get("sdt") for d, m in zip(k["diem"], muc))
+	if cao >= 3 and not mo_ho:
+		cua = [d for d, m in zip(k["diem"], muc) if m == cao]
+		tt = {d["tt"] for d in cua}
+		# Hãng báo mang bánh về mà không nói điểm nào hỏng thì không lấy dấu đã giao của điểm làm chứng.
+		ro = k["viec"] != "hong" or any(d["tt"] == "hong" for d in k["diem"])
+		if tt == {"xong"} and ro:
+			luc = [d["luc"] for d in cua if d["luc"]]
+			return dict(k, viec="xong", tt="Đã giao", xong_luc=max(luc) if luc else None), cao
+		# Các điểm trùng mức mà kết quả trái nhau, hay hãng báo xong cả chuyến mà riêng điểm của đơn chưa có dấu xong: chưa đủ chắc, rơi xuống dưới.
+		if {"": True, "huy": "xong" not in tt, "hong": tt == {"hong"} or len(k["diem"]) == 1}.get(k["viec"], False):
+			return k, cao
+	if k["viec"] == "hong" and len(k["diem"]) > 1 and not k["het"]:
+		# Điểm hỏng là của đơn khác, hay không rõ của ai: nhắc Sales hỏi tài xế (kiem) mà vẫn hỏi hãng tiếp tới khi chuyến khép.
+		return dict(k, viec="", kiem=1, tt="Có điểm giao không giao được"), 0
+	return k, 0
+
+
+def nguoi_nhan_cua(don):
+	"""Đơn nhìn từ NGƯỜI NHẬN. THUẦN. Đơn tặng có người đặt khác người nhận, mà xe giao cho người nhận: số, tên người đặt khớp
+	một điểm khác trên cuốc thì điểm đó là đơn khác của họ."""
+	return dict(don, khach=don.get("nguoi_nhan") or don.get("khach"), sdt=don.get("sdt_nhan") or don.get("sdt"))
 
 
 def la_link(vd):
@@ -112,7 +160,7 @@ def cua_cuoc(vd):
 
 
 def o_luu(k, vd, luc):
-	return json.dumps({"cuoc": cua_cuoc(vd), "tt": k["tt"], "ten": k["ten"], "sdt": k["sdt"], "bien": k["bien"], "xe": k["xe"], "viec": k["viec"],
+	return json.dumps({"cuoc": cua_cuoc(vd), "tt": k["tt"], "ten": k["ten"], "sdt": k["sdt"], "bien": k["bien"], "xe": k["xe"], "viec": k["viec"], "kiem": k.get("kiem") or 0,
 		"luc": luc.strftime("%H:%M"), "hoi": luc.isoformat()}, ensure_ascii=False)
 
 
@@ -133,6 +181,12 @@ def o_xem(vd):
 	"""Tài xế cho màn hình, None khi chưa có hay là của cuốc cũ. THUẦN."""
 	v = _cua_chuyen_nay(vd)
 	return {k: v.get(k) or "" for k in ("tt", "ten", "sdt", "bien", "xe", "luc", "viec", "hoi")} if v and v.get("tt") else None
+
+
+def da_thay_chay(vd):
+	"""Lượt hỏi trước máy đã thấy chính chuyến này chưa xong. THUẦN. Link dán lúc xe đã giao thì không bao giờ có dấu này."""
+	k = o_xem(vd)
+	return bool(k and not k["viec"] and k["tt"] != TT_HET)
 
 
 def vua_thay_chay(vd, bay_gio):
@@ -165,33 +219,67 @@ def _hoi(c, vd):
 	return doc_chuyen((greensm.goi(c, "/orders/%s?extra_components=driver,path" % vd.booking_id, phuong_thuc="GET") or {}).get("data"))
 
 
+def _dung_don(doc, k, don, muc):
+	"""Không có đơn khác trong ngày hợp với điểm giao này hơn: cùng toà nhà mà tên trên link là khách khác thì là dán nhầm."""
+	from vagabond import cuoc_ngoai, pickup
+
+	diem = pickup.ds()
+	cua = [d for d in k["diem"] if chac_diem(d, don) == muc]
+	for x in cuoc_ngoai._don_trong_ngay(doc.ngay_giao):
+		if x.name != doc.name and not (doc.cuoc_ngoai and x.cuoc_ngoai == doc.cuoc_ngoai):
+			kia = dict(nguoi_nhan_cua(x), dia_chi=cuoc_ngoai._noi_cua(x, diem))
+			if any(chac_diem(d, kia) > muc for d in cua):
+				return False
+	return True
+
+
+def _viec_link(doc, k, chay):
+	"""(k của riêng đơn này, việc được tự làm) cho chuyến đọc qua link. chay: máy đã thấy chuyến này còn chạy."""
+	from vagabond import cuoc_ngoai, pickup
+
+	don = {o: doc.get(o) for o in ("ma_don", "khach", "nguoi_nhan", "sdt", "sdt_nhan")}
+	don = nguoi_nhan_cua(don)
+	don["dia_chi"] = cuoc_ngoai._noi_cua(doc, pickup.ds())
+	k, muc = theo_don(k, don)
+	tu = k["viec"] and chay and muc and not (k["viec"] == "huy" and doc.da_doi_soat) and _dung_don(doc, k, don, muc)
+	return k, k["viec"] if tu else ""
+
+
 def _ap(ten, cuoc, k, bay_gio):
 	"""Ghi kết quả vào vận đơn dưới khoá. Trả việc đã làm."""
 	import frappe
 
-	from vagabond import van_don
+	from vagabond import cuoc_ngoai, link_chuyen, van_don
 
 	doc = frappe.get_doc(DT, ten, for_update=True)
 	if doc.kenh not in KENH or doc.trang_thai != "Đang giao" or cua_cuoc(doc) != cuoc:
 		return ""
-	moi = vua_thay_chay(doc, bay_gio)
+	moi, qua_link = vua_thay_chay(doc, bay_gio), la_link(doc)
+	viec = k["viec"] if k else ""
+	if k and qua_link:
+		k, viec = _viec_link(doc, k, da_thay_chay(doc))
 	o = {"tai_xe_luc": bay_gio}
 	if k:
 		o["tai_xe"] = o_luu(k, doc, bay_gio)
-	elif la_link(doc) and not _cua_chuyen_nay(doc):
+	elif qua_link and not _cua_chuyen_nay(doc):
 		o["tai_xe"] = o_hong(doc)
 	frappe.db.set_value(DT, ten, o, update_modified=False)
 	doc.update(o)
-	viec = k["viec"] if k and not la_link(doc) and not doc.la_dieu_chuyen else ""
+	if doc.la_dieu_chuyen:
+		return ""
+	hang = "Be" if qua_link and link_chuyen.ma_be(doc.tracking_url) else "GreenSM"
 	if viec == "xong":
 		luc = min(k["xong_luc"] or bay_gio, bay_gio)
 		# Hãng không cho giờ giao thì chỉ nhắn khách khi máy vừa thấy chuyến còn chạy, không lấy giờ hỏi làm bằng chứng.
 		van_don.xe_giao_xong(doc, luc, bay_gio - luc <= datetime.timedelta(minutes=PHUT_BAO_KHACH) if k["xong_luc"] else moi)
 	elif viec == "hong":
-		van_don.xe_giao_hong(doc, LY_DO_HONG)
+		van_don.xe_giao_hong(doc, LY_DO_HONG % hang)
 	elif viec == "huy":
-		# Không vừa thấy chuyến còn chạy thì không rõ huỷ lúc nào: chỉ báo Sales, không nhắn khách tin muộn.
-		van_don.xe_huy(doc, "GreenSM", moi)
+		# Không vừa thấy chuyến còn chạy thì không rõ huỷ lúc nào: chỉ báo Sales, không nhắn khách tin muộn. Chuyến tự đặt trên app
+		# thì người huỷ thường là Sales để đặt xe khác, nên cũng không nhắn khách.
+		if qua_link:
+			cuoc_ngoai.go_cuoc(doc)
+		van_don.xe_huy(doc, hang, moi and not qua_link)
 	return viec
 
 

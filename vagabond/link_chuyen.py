@@ -82,6 +82,20 @@ def be_huy(v):
 	return bool(str(giao.get("cancel_reason") or "").strip()) or bool(re.search(r"hủy|huỷ|cancel", str(don.get("status_text") or ""), re.I))
 
 
+def giao_be(v):
+	"""MỌI điểm giao của chuyến Be, kể cả điểm thiếu địa chỉ, để không tưởng nhầm cuốc nhiều điểm là một điểm. THUẦN.
+
+	Chỉ khi cuốc không có bảng điểm, hay có đúng một điểm thiếu địa chỉ, mới lấy nơi giao chính. Nhiều điểm thì không biết nơi giao
+	chính là dòng nào: giữ nguyên từng dòng với số khách, giờ giao của chính nó."""
+	bc = v.get("order_proof") if isinstance(v.get("order_proof"), dict) else {}
+	bc = bc.get("proof") if isinstance(bc.get("proof"), dict) else {}
+	giao = [p for p in (bc.get("deliveries") if isinstance(bc.get("deliveries"), list) else []) if isinstance(p, dict)]
+	chinh = v.get("delivery")
+	if len(giao) > 1 or (giao and giao[0].get("address")) or not (isinstance(chinh, dict) and chinh.get("address")):
+		return giao
+	return [dict(chinh, unix_delivered_at=giao[0].get("unix_delivered_at") if giao else None)]
+
+
 def doc_chuyen_be(v):
 	"""Dữ liệu chuyến Be thành đúng dạng cuoc_ngoai.doc_tra_loi nhận. THUẦN. None khi không phải một chuyến.
 
@@ -89,9 +103,7 @@ def doc_chuyen_be(v):
 	don = v.get("order") if isinstance(v, dict) and isinstance(v.get("order"), dict) else {}
 	if not re.match(r"^\d{6,20}$", str(don.get("engagement_id") or "")):
 		return None
-	bc = v.get("order_proof") if isinstance(v.get("order_proof"), dict) else {}
-	bc = bc.get("proof") if isinstance(bc.get("proof"), dict) else {}
-	giao = [p for p in (bc.get("deliveries") if isinstance(bc.get("deliveries"), list) else []) if isinstance(p, dict) and p.get("address")]
+	giao = [p for p in giao_be(v) if p.get("address")]
 	if not giao and isinstance(v.get("delivery"), dict) and v["delivery"].get("address"):
 		giao = [v["delivery"]]
 	if not giao:

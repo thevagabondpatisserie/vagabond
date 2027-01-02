@@ -1407,7 +1407,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1418';
+var APPVER = '1421';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1800,8 +1800,8 @@ function vdTaiXe(d) {
 function vdDongTaiXe(d, dong) {
   var t = vdTaiXe(d), chay = d.trang_thai === 'Đang giao';
   if (!t) return d.kenh === 'GreenSM' && chay && d.booking_id && !vdXeQuaLink(d) ? dong('Tài xế', 'Đang hỏi GreenSM, khoảng một phút nữa có tên và số điện thoại') : '';
-  /* Cuốc đọc qua link dán: máy không tự đóng đơn, chỉ nhắc người bấm. */
-  var nhac = !chay || !vdXeQuaLink(d) ? '' : { xong: 'Hãng báo đã giao. Kiểm rồi bấm Đã giao.', hong: 'Hãng báo không giao được. Gọi tài xế để hỏi.', huy: 'Hãng báo chuyến đã huỷ. Gọi xe khác rồi sửa cuốc xe.' }[t.viec] || '';
+  /* Link khớp đơn thì máy tự đổi đơn theo hãng (tai_xe_gsm.theo_don). Còn Đang giao mà hãng báo kết thúc là máy chưa chắc: nhắc người bấm. */
+  var nhac = !chay || !vdXeQuaLink(d) ? '' : { xong: 'Hãng báo đã giao. Kiểm rồi bấm Đã giao.', hong: 'Hãng báo không giao được. Gọi tài xế để hỏi.', huy: 'Hãng báo chuyến đã huỷ. Gọi xe khác rồi sửa cuốc xe.', kiem: 'Cuốc này có điểm không giao được. Hỏi tài xế đơn này đã giao chưa.' }[t.viec || (t.kiem ? 'kiem' : '')] || '';
   return (nhac ? '<div style="margin:6px 0;padding:10px 12px;border-radius:12px;background:#fff7e6;color:#7a4b00;font-size:13.5px;font-weight:700;line-height:1.45">' + nhac + '</div>' : '') + dong('Tài xế', [t.ten ? '<b>' + h(t.ten) + '</b>' : '', t.bien ? '<span style="white-space:nowrap">' + h(t.bien) + '</span>' : '', h(t.xe || '')].filter(Boolean).join(' · ')) +
     dong('Tình trạng', h(t.tt || '') + (chay && t.luc ? ' <span style="color:#475467">(lúc ' + h(t.luc) + ')</span>' : '')) +
     dong('Điện thoại', t.sdt ? '<a href="tel:' + h(t.sdt) + '" data-goitx="1" style="display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;font-weight:700">📞 Gọi tài xế ' + h(t.sdt) + '</a>' : '');

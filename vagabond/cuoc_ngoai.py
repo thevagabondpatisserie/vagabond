@@ -573,8 +573,14 @@ def roi_cuoc(doc):
 	cu = doc.get_doc_before_save()
 	if not doc.get("shipper") and doc.get("kenh") in HANG and (not cu or cu.get("kenh") == doc.kenh or cu.get("cuoc_ngoai") != nhom):
 		return
-	doc.flags.cuoc_cu = (nhom, doc.booking_id or "", flt(doc.phi_giao))
-	_xoa_o(doc)
+	go_cuoc(doc)
+
+
+def go_cuoc(doc):
+	"""Đơn rời cuốc đã ghi (chưa lưu). Lưu xong thì sau_roi_cuoc ghi lại mã, cước cũ và chia lại cước cho các đơn còn lại."""
+	if doc.get("cuoc_ngoai"):
+		doc.flags.cuoc_cu = (doc.cuoc_ngoai, doc.booking_id or "", flt(doc.phi_giao))
+		_xoa_o(doc)
 
 
 def sau_roi_cuoc(doc):
