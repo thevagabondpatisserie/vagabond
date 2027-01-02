@@ -33,7 +33,7 @@ CAU_TIN = "Nội dung và số tiền chỉ xem trên app."
 _RE_TEN = re.compile(r"(?<!\w)(?:(?:tiền|chi phí|trả|ứng|bù)\s+lương(?!\w)"
 	r"|lương\s+(?:nhân|tháng|ca|kỳ|đợt|tuần|ngày|cơ bản|thử việc|thời vụ|cho|thưởng|t?\d)"
 	r"|(?:tiền\s+thưởng|thưởng\s+(?:nóng\s+)?(?:cho\s+)?(?:nhân|các bạn|tháng|lễ|tết))(?!\w))", re.I)
-_RE_TEN_NGUOI = re.compile(r"(?:(?<=anh )|(?<=chị )|(?<=bạn )|(?<=em )|(?<=cho )|(?<=[Tt]rả )|(?<=[Bb]ù ))Lương(?=\s+(?:tiền|mua|đi|ứng|phí|gửi)(?!\w))")
+_RE_TEN_NGUOI = re.compile(r"(?:(?<=[Tt]rả )|(?<=[Bb]ù ))Lương(?=\s+(?:tiền|mua|đi|ứng|phí|gửi)(?!\w))")
 
 
 # ------------------------------------------------------------- thuần
