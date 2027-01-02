@@ -2562,9 +2562,10 @@ def ghi_nhan_khop(ma, doi_tk=None, ho_so=None):
 def may_ghi_khop(ma, chon, dong_duoc):
 	"""v1397: lượt 07:50 (may_ghi_khoan_duyet) ghi phần của các hồ sơ `chon` trên dòng sao kê GỘP cả lô.
 
-	Cùng thân và cùng điều kiện với nút Ghi nhận các dòng đã khớp. Khác ở chỗ chặt hơn: dong_duoc(mã dòng sao kê)
-	phải đúng, dòng đi từ tài khoản khác tài khoản khai thì bỏ qua (cần người xem và đồng ý), phiếu trả trước không
-	nối được sao kê thì lùi cả bút toán. Dòng chưa tới lúc thì im, không ghi vết. Trả danh sách dòng đã thử."""
+	Cùng thân và cùng điều kiện với nút Ghi nhận các dòng đã khớp. Khác ở chỗ chặt hơn: dong_duoc(mã dòng sao kê,
+	ngày tạo lệnh MB) phải đúng (ngày lệnh là ngày ghi sổ của hồ sơ, None thì theo sao kê), dòng đi từ tài khoản
+	khác tài khoản khai thì bỏ qua (cần người xem và đồng ý), phiếu trả trước không nối được sao kê thì lùi cả bút
+	toán. Dòng chưa tới lúc thì im, không ghi vết. Trả danh sách dòng đã thử, không gồm dòng người khác vừa ghi."""
 	return _ghi_khop(ma, {}, list(chon), may=dong_duoc)[0]
 
 
@@ -2588,7 +2589,8 @@ def _ghi_khop(ma, dong_y, chon, may=None):
 	for ten, so_tien in ds:
 		if chon is not None and ten not in chon:
 			continue
-		if may and (ten in hoan or ten not in gop["ho_so"] or not may(gop["bt_cua"].get(ten))):
+		if may and (ten in hoan or ten not in gop["ho_so"] or not may(
+				gop["bt_cua"].get(ten), None if ten in phieu else ngay_chi_ho_so(kq_mb, ten, gop.get("so_dong")))):
 			continue
 		tt = _tt_ho_so(ten, DT_PE if ten in phieu else DT_HT if ten in hoan else DT_HS)
 		if tt == HS_DA_TRA:
@@ -2605,6 +2607,8 @@ def _ghi_khop(ma, dong_y, chon, may=None):
 		frappe.db.savepoint(diem)
 		try:
 			if ten in phieu:
+				if may and cint(frappe.db.get_value(DT_PE, ten, "docstatus", for_update=True)) == 1:
+					continue  # Kế toán vừa ghi xong trong lúc máy chờ khoá: không phải công của máy.
 				vi_sao = _tt().ghi_nhan(ten, so_tien, may_lo=bool(may))
 				if vi_sao:
 					frappe.db.rollback(save_point=diem)
@@ -2648,9 +2652,13 @@ def _ghi_khop(ma, dong_y, chon, may=None):
 			else:
 				gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
 				ngay = ngay_chi_ho_so(kq_mb, ten, gop.get("so_dong"))
+				if may and not may(gd, ngay):
+					continue
 				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=gd, gui_thu=1)
 				if not r.get("da_lam_roi"):
 					hs._ghi_vet(ten, "%s ghi nhận đã thanh toán từ lô %s: dòng sao kê %s đúng số tiền, ngày chi %s." % (ai, ma, gd, ngay or "theo sao kê"))
+			if may and r.get("da_lam_roi"):
+				continue
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận, bút toán %s." % (r.get("but_toan") or "")})
 		except Exception as e:
 			frappe.db.rollback(save_point=diem)

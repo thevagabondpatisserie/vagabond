@@ -48,7 +48,9 @@ def _ho_so(trong=None):
 
 	loc = {"trang_thai": hs.TT_DA_DUYET}
 	if trong is not None:
-		loc["name"] = ["in", list(trong) or [""]]
+		if not trong:
+			return []
+		loc["name"] = ["in", list(trong)]
 	ds = frappe.get_all(DT_HS, filters=loc, fields=["name", "gd_boi"], order_by="creation asc, name asc", limit_page_length=0)
 	if not ds:
 		return []
@@ -63,7 +65,7 @@ def _phieu(trong=None):
 	from vagabond import lo_chi as lc
 	from vagabond import lo_chi_tra_truoc as tt
 
-	return [x["ho_so"] for x in tt.ung_vien() if x["trang_thai"] == lc.HS_DA_DUYET and (trong is None or x["ho_so"] in trong)]
+	return [x["ho_so"] for x in tt.ung_vien(trong) if x["trang_thai"] == lc.HS_DA_DUYET]
 
 
 def _ngay_gd(ten):
@@ -119,8 +121,18 @@ def _lo(trong=None):
 
 	loc = {"trang_thai": ["in", list(lc.TT_SONG)]}
 	if trong is not None:
-		loc["name"] = ["in", list(trong) or [""]]
+		if not trong:
+			return []
+		loc["name"] = ["in", list(trong)]
 	return frappe.get_all(lc.DT, filters=loc, pluck="name", order_by="creation asc, name asc", limit_page_length=0)
+
+
+def dong_duoc(bt, ngay_lenh):
+	"""Dòng gộp `bt` máy ghi được chưa: cả ngày sao kê lẫn ngày sẽ vào sổ đều từ mốc.
+
+	Ngày vào sổ là ngày tạo lệnh trên bảng kết quả MB khi có (lo_chi.ngay_chi_ho_so), nên lệnh tạo 31/12/2026
+	mà sao kê mang 01/01/2027 thì để Kế toán (Codex #1493)."""
+	return du_moc(_ngay_gd(bt)) and (ngay_lenh is None or du_moc(ngay_lenh))
 
 
 def _mot_lo(ma, duoc):
@@ -129,7 +141,7 @@ def _mot_lo(ma, duoc):
 
 	chon = [t for t in frappe.get_all(lc.DT_DONG, filters={"parent": ma, "parenttype": lc.DT}, pluck="ho_so",
 		order_by="idx asc", limit_page_length=0) if t in duoc]
-	return sum(1 for x in lc.may_ghi_khop(ma, chon, lambda bt: du_moc(_ngay_gd(bt))) if x["ok"]) if chon else 0
+	return sum(1 for x in lc.may_ghi_khop(ma, chon, dong_duoc) if x["ok"]) if chon else 0
 
 
 def chay(ds_ho_so=None, ds_phieu=None, ds_lo=None):

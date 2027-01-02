@@ -5,6 +5,8 @@ Ca chứng minh: sao kê về SAU lúc duyệt và lúc đính uỷ nhiệm chi 
 thiếu chữ ký giám đốc, bút toán từng bị huỷ, tiền ra trước 2027, lệch tiền, thiếu uỷ nhiệm chi thì KHÔNG ghi.
 
 Cách ly (#592): mọi lượt gọi `chay` truyền đúng danh sách mã của ca; nhà cung cấp, ngân hàng, sao kê là giả."""
+import json
+
 import frappe
 from frappe.utils import flt, today
 from unittest.mock import patch
@@ -128,6 +130,9 @@ def _lo():
 	lo = _tao_lo([h.name, h2.name])["ma"]
 	la("dòng gộp chưa về", _chay([h.name, h2.name], lo=[lo]), {"rieng": 0, "lo": 0})
 	gop = _dong_gop_gia(tk_ba[1], lo, 3750000, 2)
+	frappe.db.set_value(lc.DT, lo, "ket_qua_mb", json.dumps({"ngay_tao": "2026-12-31"}), update_modified=False)
+	la("lệnh MB tạo năm trước, sao kê năm nay: không ghi lùi sổ", (_chay([h.name, h2.name], lo=[lo]), hs._but_toan_cua_ho_so(h.name)), ({"rieng": 0, "lo": 0}, []))
+	frappe.db.set_value(lc.DT, lo, "ket_qua_mb", "", update_modified=False)
 	la("chỉ hồ sơ đã ký", _chay([h.name, h2.name], lo=[lo]), {"rieng": 0, "lo": 1})
 	la("hồ sơ chưa ký để nguyên", (frappe.db.get_value(DT, h2.name, "trang_thai"), hs._but_toan_cua_ho_so(h2.name)), (hs.TT_CHO_GD, []))
 	dung("lô chưa đóng", frappe.db.get_value(lc.DT, lo, "trang_thai") != lc.TT_XONG)

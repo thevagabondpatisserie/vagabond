@@ -195,13 +195,18 @@ def cho_man(ds_ten):
 			filters={"name": ["in", list(ds_ten)]}, fields=["name", "docstatus", "workflow_state", "party", "vgb_huy"], limit_page_length=0)}
 
 
-def ung_vien():
+def ung_vien(trong=None):
 	"""Phiếu trả trước kế toán đã kiểm (chờ giám đốc, hoặc đã duyệt chờ chuyển
-	tiền). Không giới hạn ngày: phiếu cũ còn treo vẫn phải thấy."""
+	tiền). Không giới hạn ngày: phiếu cũ còn treo vẫn phải thấy.
+	trong: chỉ đọc đúng các mã này (v1397); None là tất cả."""
+	if trong is not None and not trong:
+		return []
 	from vagabond.tra_truoc import TT_CHO_GD, TT_DA_DUYET_CHI, neo_don_mua
 
-	ds = frappe.get_all(PE, filters={"payment_type": "Pay", "party_type": "Supplier", "docstatus": 0, "vgb_huy": 0,
-		"workflow_state": ["in", [TT_CHO_GD, TT_DA_DUYET_CHI]]},
+	loc = {"payment_type": "Pay", "party_type": "Supplier", "docstatus": 0, "vgb_huy": 0, "workflow_state": ["in", [TT_CHO_GD, TT_DA_DUYET_CHI]]}
+	if trong is not None:
+		loc["name"] = ["in", list(trong)]
+	ds = frappe.get_all(PE, filters=loc,
 		fields=["name", "posting_date", "party", "party_name", "paid_amount", "workflow_state", "party_bank_account", "bank_account"],
 		order_by="posting_date asc, name asc", limit_page_length=0)
 	if not ds:

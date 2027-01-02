@@ -75,3 +75,57 @@ def _():
 	dung("tên và hình", "Financier Kiểm Kế" in ra and "/assets/vagabond/images/nhan_vien_ao/financier.webp" in ra)
 	dung("hình có thật", os.path.getsize(os.path.join(goc, "public/images/nhan_vien_ao/financier.webp")) > 1000)
 	dung("màn gọi thẻ", "body += vclFinancier(kq);" in ma)
+
+
+def _lo_gia(loai=None, ngay_tao=None, da_lam=False, docstatus=0):
+	"""Một lượt máy trên lô giả có một dòng khớp dòng gộp BT-1 (sao kê 01/01/2027). Trả (kết quả, ngày vào sổ, vết lô, số lần ghi phiếu)."""
+	from types import SimpleNamespace as NS
+
+	from vagabond import lo_chi as lc
+
+	lo = NS(dong=[NS(ho_so=A, so_tien=500000, get=lambda k: loai)], trang_thai=lc.HS_DA_DUYET)
+	goi, vet, phieu = [], [], []
+	hs = NS(TT_DA_DUYET=lc.HS_DA_DUYET, _so_phai_chuyen=lambda *a: {"con": 500000}, _do_chinh_xac=lambda: 0, _ghi_vet=lambda *a: None, NHAN={},
+		_ghi_nhan_da_tra=lambda ten, ngay=None, **k: goi.append(ngay) or ({"da_lam_roi": 1} if da_lam else {"but_toan": "PE-1"}))
+	tt = NS(ghi_nhan=lambda *a, **k: phieu.append(1) or "", vet=lambda *a: None)
+	db = NS(savepoint=lambda *a: None, rollback=lambda **k: None, commit=lambda: None,
+		get_value=lambda dt, ten, cot, **k: "2027-01-01" if dt == "Bank Transaction" else docstatus)
+	with patch.object(lc, "_hs", lambda: hs), patch.object(lc, "_tt", lambda: tt), patch.object(lc, "_kq_mb", lambda l: {"ngay_tao": ngay_tao}), \
+			patch.object(lc, "_sepay_lo", lambda *a: ({}, {"ho_so": {A: 500000}, "bt_cua": {A: "BT-1"}, "so_dong": 0})), \
+			patch.object(lc, "_tt_ho_so", lambda *a: lc.HS_DA_DUYET), patch.object(lc, "_tk_can_doi", lambda *a: None), patch.object(lc, "_co_bo_giu", lambda d: False), \
+			patch.object(lc, "_mo", lambda ma: lo), patch.object(lc, "_con_chua_ghi", lambda ds: [A]), patch.object(lc, "_luu", lambda l: None), patch.object(lc, "_vet", lambda l, c: vet.append(c)), \
+			patch.object(lc, "_xet_gop", lambda *a: ""), patch.object(tg, "_xet", lambda ten: "nằm trong dòng gộp"), patch.object(fr, "db", db), patch.object(fr, "get_doc", lambda *a, **k: lo, create=True), \
+			patch.object(fr, "clear_messages", lambda: None, create=True), patch.object(fr, "get_traceback", lambda: "", create=True), patch.object(fr, "log_error", lambda *a, **k: None, create=True), \
+			patch("vagabond.thu_tra_truoc.tu_gui", lambda t: None):
+		kq = lc.may_ghi_khop("LO-1", [A], M.dong_duoc)
+	if [x for x in kq if not x["ok"]]:
+		raise AssertionError(kq)
+	return [x["ok"] for x in kq], goi, len(vet), len(phieu)
+
+
+@ca("v1397 Codex #1493: lệnh MB tạo 31/12/2026 mà sao kê mang 01/01/2027 thì máy không ghi lùi sổ; lệnh tạo năm nay hay chưa có bảng MB thì ghi")
+def _():
+	la("lệnh năm trước", _lo_gia(ngay_tao="2026-12-31"), ([], [], 0, 0))
+	la("lệnh năm nay", _lo_gia(ngay_tao="2027-01-01"), ([1], ["2027-01-01"], 1, 0))
+	la("chưa có bảng", _lo_gia(), ([1], [None], 1, 0))
+
+
+@ca("v1397 Codex #1493: người vừa ghi xong trong lúc máy chờ khoá thì không đếm và không ghi vết là máy ghi, cả hồ sơ lẫn phiếu trả trước")
+def _():
+	from vagabond import lo_chi as lc
+
+	la("hồ sơ", _lo_gia(da_lam=True), ([], [None], 0, 0))
+	la("phiếu đã vào sổ", _lo_gia(loai=lc.DT_PE, docstatus=1), ([], [], 0, 0))
+	la("phiếu chưa vào sổ", _lo_gia(loai=lc.DT_PE), ([1], [], 1, 1))
+
+
+@ca("v1397 Codex #1493: truyền danh sách mã thì chỉ đọc đúng các mã đó ngay từ truy vấn; danh sách trống thì không đọc gì")
+def _():
+	doc = []
+	with patch.object(fr, "get_all", lambda dt, filters=None, **k: doc.append((dt, filters)) or [], create=True):
+		la("trống", (M._ho_so([]), M._phieu([]), M._lo([]), doc), ([], [], [], []))
+		M._ho_so([A]), M._phieu([B]), M._lo([C])
+		la("lọc ở truy vấn", [f.get("name") for _dt, f in doc], [["in", [A]], ["in", [B]], ["in", [C]]])
+		del doc[:]
+		M._ho_so(), M._phieu(), M._lo()
+		la("lượt thật đọc tất cả", ["name" in f for _dt, f in doc], [False, False, False])
