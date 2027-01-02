@@ -200,7 +200,7 @@ html, body { margin: 0; padding: 0; background: #fff; }
 .kl { font-size: 6.4pt; white-space: nowrap; }
 .bq { font-size: 6.4pt; font-weight: 700; border: .3mm solid #000; border-radius: .8mm; padding: .2mm 1.2mm; white-space: nowrap; }
 .bq .ic { width: 2.8mm; height: 2.8mm; vertical-align: -.6mm; }
-.alg { font-size: 5.2pt; line-height: 1.1; margin-top: .4mm; max-height: 2.4mm; overflow: hidden; }
+.alg { font-size: 5.2pt; line-height: 1.1; margin-top: .4mm; max-height: 4.2mm; overflow: hidden; }
 .bxs { display: flex; flex-direction: column; gap: .6mm; margin-top: .6mm; }
 .bx { border: .45mm solid #000; border-radius: 1.4mm; display: flex; align-items: stretch; overflow: hidden; }
 .bx .k { display: flex; align-items: center; font-size: 7pt; font-weight: 800; padding: 0 1.6mm; background: #000; color: #fff; }
@@ -285,7 +285,7 @@ def an_toan_tem(ma):
 		ra["_bao_quan_ma"] = at.ma_bao_quan(tt)
 	co = at.co_cho_khach(tt, d["di_ung"])
 	if tt.get("moc") and co is not None:
-		ra["_di_ung_tem"] = at.chu_di_ung(co, tt.get("vet"), vet_khac=at.vet_khac(tt)) or "Không có"
+		ra["_di_ung_tem"] = at.chu_di_ung(co, tt.get("vet"), vet_khac=at.vet_khac(tt), ngan=True) or "Không có"
 	return ra
 
 

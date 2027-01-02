@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1403
+- Chọn hạn dùng, bảo quản, dị ứng của món
+- Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+- Thẻ Bánh: dị ứng và bảo quản
+Mới: Mỗi loại bánh có chuẩn chung về bảo quản, hạn dùng, dị ứng. Hệ thống đề xuất sẵn theo nhóm bánh, không ai sửa thì dùng luôn. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+Mới: Tem bánh có hạn dùng và dị ứng cho mọi bánh; trang đặt bánh báo rõ bánh có rượu. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+Việc Bếp / Kho: Croissant, chocolatine, bánh nướng có nhân giữ tủ đông tối đa 30 ngày, nướng lại thẳng từ tủ đông. Cần khác thì chọn lại ở Hướng dẫn chế biến. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+
 ## v1402
 - Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao
 Sửa: Xe gọi từ đơn thì tài xế gọi The Vagabond vào đúng số hotline của Sales. Trước đây app tài xế hiện số đăng nhập Ahamove, không phải hotline. | Xe GreenSM, Be: gọi tài xế, đơn tự sang Đã giao

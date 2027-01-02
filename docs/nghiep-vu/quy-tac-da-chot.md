@@ -1200,3 +1200,10 @@
 - Cách nói, tư vấn sửa ở Cài đặt trợ lý, mục Cách nói với khách: lưu là dùng, giữ mọi bản để quay lại. Tài liệu tải lên thì máy rút ý, người duyệt mới dùng.
 - Phần khoá trong mã: rượu, dị ứng, tiền, giảm giá, không giục khách (`skill_tra_loi_khach.md`, dòng KHÔNG BAO GIỜ).
 - Tin khách cũ hơn 30 phút, chuyện dị ứng, rượu, mang thai, câu hẹn giờ giao cụ thể: máy chỉ soạn, Sales gửi. Cửa này nằm trong mã (`phai_sales_xem`), ý sửa trên app không đổi được. Số còn nhận trên web không dùng để báo hết với khách mà tiệm đã nhận.
+
+## Chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027, v1403)
+- Nguyên văn: "phần dị ứng bảo quản hạn dùng thì em tự tra cứu các tài liệu lớn về bảo quản bánh ngọt đi, rồi làm tổng quát luôn cho bếp, áp hết lên luôn đi, chứ bếp cũng không có chuyên môn đâu về phần này."
+- Anh Việt chốt số (02/01/2027): croissant, chocolatine, bánh nướng nhân kem để tủ đông 30 ngày, khách ăn thì nướng lại thẳng từ tủ đông; cookie, biscotti trong hũ 45 ngày. Giữ số đã duyệt 27/12/2026: bánh ổ, bánh lạnh 3 ngày tủ mát, canelé 2 ngày.
+- Anh Việt 02/01/2027: "không phải là máy tự điền mà là máy đề xuất ở phần này. Nếu như không có ai sửa thì lấy theo số của máy luôn. Máy thấy chung nhóm thì máy đề xuất điền giúp." Màn phải ghi rõ số nào do hệ thống đề xuất (Hướng dẫn chế biến, phiếu Đề xuất món mới).
+- Một nguồn: `chuan_bao_quan.CHUAN`, ghi qua `an_toan_mon.ghi_mon` kèm dấu `chuan`. Món người đã tự chọn thì không ghi đè. Không đòi Bếp tra từng món nữa.
+- Dị ứng theo công thức; thiếu dữ liệu thì báo dư, không bao giờ nói "không có". Số và nguồn: [chuan-bao-quan-banh.md](chuan-bao-quan-banh.md). Ca chốt `thu_chuan_bao_quan_1403` (khung và bench).

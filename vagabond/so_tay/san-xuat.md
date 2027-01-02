@@ -1328,10 +1328,36 @@ Từ khoá: hạn dùng, hạn sử dụng, số giờ, bảo quản, rã đông
 | Còn N nguyên liệu chưa gắn nhãn dị ứng | Bấm [[Gắn nhãn dị ứng]] rồi [[Lưu nhãn]] |
 
 **Lưu ý**
+- Chưa chọn thì theo mục Chuẩn chung bảo quản, hạn dùng.
 - Chỉ gõ khi chọn Khác. Chữ gõ trước đây hiện mờ để đối chiếu.
 - Lưu một chỗ trên món: tem (số giờ hạn chính), trang bánh web, báo giá, bản in A4 cùng đọc.
 - Nhãn gắn trên nguyên liệu, dùng chung cho mọi món có nguyên liệu đó. Gắn nhầm thì bấm [[Xem, sửa nhãn]] để sửa lại.
 - Hạn trên web và tin giao tính từ mốc Bếp chọn (ra lò...), khách xem giờ hết hạn trên tem.
+## Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+Từ khoá: chuẩn bảo quản, hạn dùng, tủ mát, trưng quầy, cấp đông, panettone, dị ứng, tự áp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Sales xem; Bếp trưởng đổi khi cần | Hướng dẫn chế biến (/huong-dan-che-bien) | [[Lưu]] |
+
+Hệ thống đề xuất theo nhóm bánh ở bảng này, kể cả món mới. Không ai sửa thì dùng luôn số đó; có người chọn thì theo người.
+
+| Loại bánh | Bảo quản | Hạn dùng |
+|---|---|---|
+| Bánh kem, mousse, cheesecake, bánh crepe | Tủ mát, ngoài tủ tối đa 1 giờ | 3 ngày |
+| Croissant, chocolatine, bánh nướng có nhân | Tủ đông, nướng lại thẳng từ tủ đông; có nhân thì trưng quầy tối đa 4 giờ | 30 ngày từ lúc ra lò |
+| Bánh mì, brioche, bông lan không nhân ướt | Nhiệt độ phòng | 24 giờ từ lúc ra lò |
+| Canelé | Nhiệt độ phòng | 2 ngày |
+| Madeleine, financier không nhân ướt | Hộp kín | 72 giờ |
+| Cookie, biscotti, tuile, palmier trong hũ | Hộp kín | 45 ngày |
+| Panettone | Nhiệt độ phòng; cấp đông 30 ngày | 3 ngày; sau rã đông 24 giờ |
+| Bánh Tết nhỏ có nhân mứt | Nhiệt độ phòng | 7 ngày |
+| Sốt, kem chấm, pate trong hũ | Tủ mát | 48 giờ từ lúc nấu xong |
+
+**Lưu ý**
+- Dị ứng theo công thức đã duyệt. Chưa có công thức thì hệ thống ghi sẵn gluten, trứng, sữa và các chất thấy trong tên món, thành phần: báo dư chứ không báo thiếu.
+- Bếp thấy chuẩn chưa hợp món nào thì chọn lại rồi bấm [[Lưu]]: từ đó món theo lựa chọn của Bếp, hệ thống không ghi đè. Nên chọn đủ các mục.
+
 ## Xem event sắp tới và khách đổi gì
 Từ khoá: event sắp tới, đơn event, tea break, teabreak, catering, khách đổi món, bếp đã xem, đồng ý đổi sát giờ, xuất cho event, mã EV
 

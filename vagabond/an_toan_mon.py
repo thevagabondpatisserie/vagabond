@@ -24,6 +24,7 @@ Phần đầu tệp là phép THUẦN (không chạm Frappe), phần sau đọc 
 """
 
 import json
+import re
 
 # ---------------------------------------------------------------- danh mục
 
@@ -345,6 +346,9 @@ def chuan_hoa(du_lieu):
 	# Dị ứng Bếp xác nhận cho món mới, lúc công thức chưa đủ nhãn. Chưa xác nhận thì không có khoá này; [] là xác nhận không có nhóm nào.
 	if d.get("co_xn") is not None:
 		ra["co_xn"] = _ma_hop_le(d["co_xn"], MA_DI_UNG, "Nhóm dị ứng")
+	# Dấu hệ thống ghi theo chuẩn chung (chuan_bao_quan). Người tự chọn thì không có dấu này, hệ thống không ghi đè nữa.
+	if d.get("chuan"):
+		ra["chuan"] = 1
 	return ra
 
 
@@ -391,18 +395,25 @@ def thieu(tt, co_di_ung=None, chua_gan=None):
 	return nhac
 
 
-def chu_di_ung(co, vet, en=False, vet_khac=""):
-	"""Dòng dị ứng in tem, trang web, báo giá. THUẦN. vet_khac: chữ Khác Bếp gõ."""
+HAT_CAY = ("hanh_nhan", "hat_phi", "oc_cho", "hat_dieu", "ho_tran", "mac_ca", "ho_dao")
+
+
+def chu_di_ung(co, vet, en=False, vet_khac="", ngan=False):
+	"""Dòng dị ứng in tem, trang web, báo giá. THUẦN. vet_khac: chữ Khác Bếp gõ. ngan: bỏ phần trong ngoặc cho vừa tem."""
 	cot = 2 if en else 1
 	co = [m for m in MA_DI_UNG if m in (co or [])]
 	vet = [m for m in MA_DI_UNG if m in (vet or []) and m not in co]
-	ten_vet = [_chu(DI_UNG, m, cot) for m in vet] + ([vet_khac] if vet_khac else [])
+	# Bếp dùng nhiều loại hạt thì nói gộp một câu, không kể tên từng loại.
+	hat = [m for m in vet if m in HAT_CAY]
+	gop = len(hat) > 2
+	ten_vet = [_chu(DI_UNG, m, cot) for m in vet if not (gop and m in hat)] + ([("tree nuts" if en else "các loại hạt")] if gop else []) + ([vet_khac] if vet_khac else [])
 	phan = []
 	if co:
 		phan.append(", ".join(_chu(DI_UNG, m, cot) for m in co))
 	if ten_vet:
 		phan.append(("May contain traces of: " if en else "Có thể lẫn vết: ") + ", ".join(ten_vet))
-	return ". ".join(phan)
+	chu = ". ".join(phan)
+	return re.sub(r" \([^)]*\)", "", chu) if ngan else chu
 
 
 def vet_khac(tt):
@@ -474,7 +485,7 @@ def thieu_cho_khach(tt, du):
 	khac = tt.get("khac") or {}
 	if co_cho_khach(tt, du) is None:
 		ra.append("dị ứng")
-	elif tt.get("co_xn") is not None and set(du.get("co") or []) - set(tt["co_xn"]):
+	elif tt.get("co_xn") is not None and not tt.get("chuan") and set(du.get("co") or []) - set(tt["co_xn"]):
 		ra.append("đối chiếu dị ứng với công thức")
 	if not tt.get("bao_quan") or (tt["bao_quan"] == KHAC and not khac.get("bao_quan")):
 		ra.append("bảo quản")
@@ -640,12 +651,13 @@ def _co_o(o):
 		return False
 
 
-def doc_cong_thuc(ma_goc, toi_da=400):
-	"""{mã: [thành phần]} của công thức mặc định, đi xuống từ ma_goc.
+def doc_cong_thuc(ma_goc):
+	"""{mã: [thành phần]} của công thức mặc định, đi xuống từ ma_goc (một mã, hoặc danh sách mã).
 	Mỗi tầng một câu hỏi, có trần số mã để công thức hỏng không làm treo."""
 	import frappe
 
-	ra, tang, da = {}, [ma_goc], set()
+	ra, tang, da = {}, [ma_goc] if isinstance(ma_goc, str) else list(ma_goc), set()
+	toi_da = 400 * max(1, len(tang))
 	while tang and len(da) < toi_da:
 		tang = [m for m in tang if m not in da]
 		if not tang:
@@ -681,33 +693,48 @@ def la_can_nhan(la, thuc_pham, bao_bi):
 	return set(la or ()) - bo
 
 
-def la_cua_mon(ma, ct=None):
-	"""(công thức, {mã lá cần nhãn: {ma, ten}}) của một món. Một nguồn cho màn
-	đọc dị ứng và cửa ghi nhãn (luu_nhan_nl)."""
+def la_cua_cay(ma, ct):
+	"""THUẦN: các mã lá (không có công thức) đi tới được từ một món. Món chưa có công thức thì lá là chính nó."""
+	la, ngan, da = set(), [ma], set()
+	while ngan:
+		m = ngan.pop()
+		if m in da:
+			continue
+		da.add(m)
+		if m in ct:
+			ngan.extend(ct[m])
+		elif m != ma:
+			la.add(m)
+	if not ct.get(ma):
+		la.add(ma)
+	return la
+
+
+def la_nhieu_mon(cac_ma):
+	"""(công thức chung, {món: {mã lá cần nhãn: {ma, ten}}}). Đọc một lượt cho mọi món: trang khách hiện cả trăm bánh,
+	đọc từng món là hàng nghìn câu hỏi mỗi lần mở trang (v1403)."""
 	import frappe
 	from vagabond import de_xuat_cong_thuc as dx
 
-	if ct is None:
-		ct = doc_cong_thuc(ma)
-	la = set()
-	for con in ct.values():
-		la.update(c for c in con if c not in ct)
-	if not ct.get(ma):
-		la.add(ma)
-	if not la:
-		return ct, {}
-	ds = sorted(la)
+	cac_ma = list(cac_ma)
+	ct = doc_cong_thuc(cac_ma)
+	la = {m: la_cua_cay(m, ct) for m in cac_ma}
+	ds = sorted(set().union(*la.values())) if la else []
+	if not ds:
+		return ct, {m: {} for m in cac_ma}
 	tp = {x["ma"] for x in dx.ma_trong_nhom(ds, ca_ngung=True)}
 	bb = {x["ma"] for x in dx.ma_trong_nhom(ds, bao_bi=True, ca_ngung=True)}
-	can = la_can_nhan(la, tp, bb)
-	if not ct.get(ma):
-		can.add(ma)
-	ten = {}
-	if can:
-		for r in frappe.get_all("Item", filters={"name": ["in", sorted(can)]}, fields=["name", "item_name"],
-				limit_page_length=0):
-			ten[r.name] = r.item_name
-	return ct, {m: {"ma": m, "ten": ten.get(m) or m} for m in can}
+	can = {m: la_can_nhan(la[m], tp, bb) | (set() if ct.get(m) else {m}) for m in cac_ma}
+	ten = {r.name: r.item_name for r in frappe.get_all("Item", filters={"name": ["in", ds]}, fields=["name", "item_name"],
+		limit_page_length=0)}
+	return ct, {m: {x: {"ma": x, "ten": ten.get(x) or x} for x in can[m]} for m in cac_ma}
+
+
+def la_cua_mon(ma):
+	"""(công thức, {mã lá cần nhãn: {ma, ten}}) của một món. Một nguồn cho màn
+	đọc dị ứng và cửa ghi nhãn (luu_nhan_nl)."""
+	ct, la = la_nhieu_mon([ma])
+	return ct, la[ma]
 
 
 def ds_la_nhan(nl, nhan):
@@ -723,20 +750,29 @@ def ds_la_nhan(nl, nhan):
 
 def di_ung_mon(ma):
 	"""Dị ứng suy từ công thức của một món, kèm tên nguyên liệu nguồn."""
+	return di_ung_nhieu([ma])[ma]
+
+
+def di_ung_nhieu(cac_ma):
+	"""{món: dị ứng suy từ công thức}, đọc một lượt."""
 	import frappe
 
-	ct, nl = la_cua_mon(ma)
+	ct, la = la_nhieu_mon(cac_ma)
+	moi = sorted(set().union(*la.values())) if la else []
 	nhan = {}
-	if nl and _co_o(O_NL):
-		for r in frappe.get_all("Item", filters={"name": ["in", list(nl)]}, fields=["name", O_NL], limit_page_length=0):
+	if moi and _co_o(O_NL):
+		for r in frappe.get_all("Item", filters={"name": ["in", moi]}, fields=["name", O_NL], limit_page_length=0):
 			nhan[r.name] = doc_nhan_nl(r.get(O_NL))
-	kq = suy_di_ung(ma, ct, nhan, set(nl))
-	kq["co_cong_thuc"] = 1 if ct.get(ma) else 0
-	kq["chua_gan"] = [{"ma": m, "ten": (nl.get(m) or {}).get("ten") or m,
-		"goi_y": goi_y_di_ung_nl((nl.get(m) or {}).get("ten") or m)} for m in kq["chua_gan"]]
-	kq["nguon"] = {g: [(nl.get(m) or {}).get("ten") or m for m in ds] for g, ds in kq["nguon"].items()}
-	kq["la"] = ds_la_nhan(nl, nhan)
-	return kq
+	ra = {}
+	for ma, nl in la.items():
+		kq = suy_di_ung(ma, ct, nhan, set(nl))
+		ten = lambda m: (nl.get(m) or {}).get("ten") or m
+		kq["co_cong_thuc"] = 1 if ct.get(ma) else 0
+		kq["chua_gan"] = [{"ma": m, "ten": ten(m), "goi_y": goi_y_di_ung_nl(ten(m))} for m in kq["chua_gan"]]
+		kq["nguon"] = {g: [ten(m) for m in ds] for g, ds in kq["nguon"].items()}
+		kq["la"] = ds_la_nhan(nl, nhan)
+		ra[ma] = kq
+	return ra
 
 
 def gio_chinh(r, tt):
@@ -747,35 +783,55 @@ def gio_chinh(r, tt):
 
 def doc_mon(ma):
 	"""Toàn bộ phần an toàn của một món, đã chuẩn hoá, kèm dị ứng suy ra."""
+	return doc_nhieu([ma])[ma]
+
+
+def doc_nhieu(cac_ma):
+	"""{mã: phần an toàn như doc_mon}, đọc một lượt cho mọi mã."""
 	import frappe
 
+	cac_ma = list(cac_ma)
 	cot = [o for o in (O_AN_TOAN, O_GIO, O_BQ_CU) if _co_o(o)]
-	r = frappe.db.get_value("Item", ma, cot, as_dict=True) if cot else {}
-	r = r or {}
-	tt = doc_o(r.get(O_AN_TOAN))
-	# Ô giờ của tem là nguồn của chặng chính; số đã gõ trên Desk trước bản
-	# này vẫn hiện (nằm ngoài chip thì Bếp chọn lại).
-	tt["chang"]["chinh"] = gio_chinh(r, tt)
-	du = di_ung_mon(ma)
-	return {"tt": tt, "di_ung": du, "bao_quan_cu": r.get(O_BQ_CU) or "",
-		"thieu": thieu(tt, du["co"], du["chua_gan"])}
+	dong = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", cac_ma or [""]]}, fields=["name"] + cot,
+		limit_page_length=0)} if cot else {}
+	du, ra = di_ung_nhieu(cac_ma), {}
+	for ma in cac_ma:
+		r = dong.get(ma) or {}
+		tt = doc_o(r.get(O_AN_TOAN))
+		# Ô giờ của tem là nguồn của chặng chính; số đã gõ trên Desk trước bản
+		# này vẫn hiện (nằm ngoài chip thì Bếp chọn lại).
+		tt["chang"]["chinh"] = gio_chinh(r, tt)
+		ra[ma] = {"tt": tt, "di_ung": du[ma], "bao_quan_cu": r.get(O_BQ_CU) or "",
+			"thieu": thieu(tt, du[ma]["co"], du[ma]["chua_gan"])}
+	return ra
 
 
-def ghi_mon(ma, du_lieu):
+def nguoi_luu(cu, moi):
+	"""THUẦN: bản người lưu từ màn Hướng dẫn chế biến. Lưu mà không đổi gì ở phần này thì món vẫn theo chuẩn chung; đổi một
+	ô là món theo lựa chọn của người, mất dấu `chuan` nên việc soát hằng ngày không ghi đè."""
+	moi = chuan_hoa(moi)
+	bo = lambda d: {k: v for k, v in chuan_hoa(d).items() if k not in ("chuan", "co_xn")}
+	if cu.get("chuan") and bo(cu) == bo(moi):
+		return dict(cu)
+	moi.pop("chuan", None)
+	return moi
+
+
+def ghi_mon(ma, du_lieu, nguoi=0):
 	"""Cửa ghi DUY NHẤT phần an toàn lên hồ sơ Món. Trả bản đã chuẩn hoá.
 
 	Ghi bằng set_value: chỉ đụng ba ô này, không chạy kiểm tra của Item (món
-	đang bán không được hỏng vì một ô ngoài liên quan)."""
+	đang bán không được hỏng vì một ô ngoài liên quan). nguoi=1: người lưu từ màn."""
 	import frappe
 
 	try:
-		tt = chuan_hoa(du_lieu)
+		tt = nguoi_luu(doc_mon(ma)["tt"], du_lieu) if nguoi else chuan_hoa(du_lieu)
 	except ValueError as e:
 		frappe.throw(str(e))
 	if not _co_o(O_AN_TOAN):
 		frappe.throw("Hệ thống chưa dựng ô an toàn trên Món. Báo quản trị hệ thống chạy cập nhật.")
-	# Màn khác không biết phần Bếp xác nhận thì giữ nguyên, không xoá.
-	if "co_xn" not in (du_lieu or {}):
+	# Màn khác không biết phần Bếp xác nhận thì giữ nguyên, không xoá. Chuẩn chung thì soạn lại trọn vẹn.
+	if "co_xn" not in (du_lieu or {}) and not tt.get("chuan"):
 		cu_xn = doc_o(frappe.db.get_value("Item", ma, O_AN_TOAN)).get("co_xn")
 		if cu_xn is not None:
 			tt["co_xn"] = cu_xn
@@ -803,6 +859,7 @@ def ghi_xac_nhan(ma, x):
 	tt = doc_o(r.get(O_AN_TOAN))
 	tt["chang"]["chinh"] = x["han_gio"] or gio_chinh(r, tt)
 	tt["moc"], tt["bao_quan"] = x["moc_han"] or tt["moc"], x["bao_quan"] or tt["bao_quan"]
+	tt.pop("chuan", None)
 	if x["di_ung"]:
 		tt["co_xn"] = doc_nhan_nl(x["di_ung"])
 	return ghi_mon(ma, tt)
@@ -855,20 +912,67 @@ def chu_in(ma):
 		return {"han": "", "han_chinh": "", "di_ung": "", "bao_quan": ""}
 
 
+CAU_RUOU = "Có rượu, không phù hợp cho trẻ em, phụ nữ mang thai và người cần tránh cồn."
+
+
+def chu_khach(tt, co, en=False):
+	"""THUẦN: {di_ung, bao_quan, chuan} khách đọc. co: nhóm dị ứng nói với khách, None là chưa biết chắc."""
+	if not tt.get("moc"):
+		return {"di_ung": "", "bao_quan": ""}
+	di = chu_di_ung(co, tt.get("vet"), en=en, vet_khac=vet_khac(tt)) if co is not None else ""
+	if not di and co is not None and not en:
+		di = "Không có nhóm chất dễ gây dị ứng."
+	if di and "ruou" in (tt.get("an_kieng") or []):
+		di = di.rstrip(".") + (". Contains alcohol" if en else ". " + CAU_RUOU)
+	return {"di_ung": di, "bao_quan": "" if en else chu_bao_quan_khach(tt), "chuan": tt.get("chuan") or 0}
+
+
+# Số nhỏ là phải giữ lạnh hơn; loại không có ở đây là nhiệt độ phòng.
+DO_LANH = {"dong": 0, "mat": 1, KHAC: 2, "mat_8_12": 3}
+
+
+def lanh_hon(a, b):
+	"""THUẦN: cách giữ a có lạnh hơn cách giữ b không."""
+	return DO_LANH.get(a, 4) < DO_LANH.get(b, 4)
+
+
+def gop_size(ds):
+	"""THUẦN: (tt, co) chung cho các size của một bánh, khi trang khách chỉ có một đoạn chữ. ds: [(tt, co)] đã có mốc.
+
+	Dị ứng, lẫn vết, rượu gộp mọi size; cách giữ theo size phải giữ lạnh nhất, số giờ lấy mức ngắn nhất."""
+	tt = dict(min((x[0] for x in ds), key=lambda t: (DO_LANH.get(t.get("bao_quan"), 4), t["chang"].get("chinh") or 10 ** 6)))
+	tt["chang"] = dict(tt["chang"])
+	for k in ("chinh", "ngoai_tu", "ngon_nhat"):
+		gio = [t["chang"][k] for t, _c in ds if (t["chang"].get(k) or 0) > 0]
+		if gio:
+			tt["chang"][k] = min(gio)
+	# Chữ Khác người gõ (lẫn vết, dặn khách) của size nào cũng phải còn.
+	tt["khac"] = dict(tt.get("khac") or {})
+	for k in ("vet", "khach"):
+		chu = list(dict.fromkeys(t["khac"][k].rstrip(".") for t, _c in ds if (t.get("khac") or {}).get(k)))
+		if chu:
+			tt["khac"][k] = ", ".join(chu) if k == "vet" else ". ".join(chu)
+	co = None if any(c is None for _t, c in ds) else [m for m in MA_DI_UNG if any(m in c for _t, c in ds)]
+	tt["vet"] = [m for m in MA_DI_UNG if any(m in (t.get("vet") or []) for t, _c in ds)]
+	tt["an_kieng"] = ["ruou"] if any("ruou" in (t.get("an_kieng") or []) for t, _c in ds) else []
+	if any(t.get("chuan") for t, _c in ds):
+		tt["chuan"] = 1
+	return tt, co
+
+
+def chu_cua(cac_doc, en=False):
+	"""THUẦN: {di_ung, bao_quan, chuan} khách đọc từ kết quả doc_mon của các size một bánh. Rỗng khi chưa size nào được chọn."""
+	ds = [(d["tt"], co_cho_khach(d["tt"], d["di_ung"])) for d in cac_doc if d["tt"].get("moc")]
+	if not ds:
+		return {"di_ung": "", "bao_quan": ""}
+	return chu_khach(*(ds[0] if len(ds) == 1 else gop_size(ds)), en=en)
+
+
 def chu_cho_khach(ma, en=False):
-	"""{di_ung, bao_quan} để trang web, báo giá hiện. Rỗng khi món chưa được
-	Bếp chọn (khi đó các nơi đó giữ chữ cũ của họ)."""
+	"""{di_ung, bao_quan} của một mã để báo giá hiện. Rỗng khi món chưa được chọn (nơi đó giữ chữ cũ của họ)."""
 	try:
-		d = doc_mon(ma)
+		return chu_cua([doc_mon(ma)], en=en)
 	except Exception:
 		import frappe
 		frappe.log_error(frappe.get_traceback(), "an_toan_mon: doc %s" % ma)
 		return {"di_ung": "", "bao_quan": ""}
-	tt = d["tt"]
-	if not tt.get("moc"):
-		return {"di_ung": "", "bao_quan": ""}
-	co = co_cho_khach(tt, d["di_ung"])
-	di = chu_di_ung(co, tt.get("vet"), en=en, vet_khac=vet_khac(tt)) if co is not None else ""
-	if not di and co is not None and not en:
-		di = "Không có nhóm chất dễ gây dị ứng."
-	return {"di_ung": di, "bao_quan": "" if en else chu_bao_quan_khach(tt)}
