@@ -57,6 +57,23 @@ Quyền đọc khách điền form (mục "Quyền truy cập dữ liệu khách
 4. Đọc thử khách đã điền của một form bằng mã mới, không chỉ liệt kê được form; rồi bật kênh Form quảng cáo trước 12/01/2027 và so tổng số khách với Meta Business Suite.
 5. Mã cũ chỉ thu hồi sau khi bốn việc trên đạt. Tới lúc đó mã cũ vẫn dùng được, dán lại là quay về như trước.
 
+## Kết quả thử sau khi dán mã mới (02/01/2027, mã lưu lúc 19:13)
+
+Đọc trên site thật bằng System Console, commit 0, chỉ gọi GET lên Meta, không in mã, không in nội dung khách.
+
+| Việc thử | Kết quả |
+|---|---|
+| Quyền trong mã (/me/permissions) | 28 quyền đều granted: đủ 26 quyền của bảng, thêm instagram_manage_contents và public_profile |
+| Trang mã đọc được (/me/accounts) | Trang Vagabond và Trang Sonneto, đều có MESSAGING, MODERATE, ANALYZE, CREATE_CONTENT, đều kèm Instagram |
+| Nguồn gửi | Facebook, Instagram của cả hai tiệm đi thẳng Meta; Sonneto không khai mã riêng nên dùng chung mã mới |
+| Đăng ký nhận tin Trang | Còn nguyên ở cả hai Trang |
+| Đọc cuộc chat Facebook, Instagram | Được, cả hai tiệm |
+| Đọc bình luận, số liệu | Được ở Facebook và Instagram của cả hai tiệm |
+| Đọc khách điền form của Vagabond | Được, form đang chạy trả về đủ ô khách điền |
+| Danh mục sản phẩm, tài khoản quảng cáo, WhatsApp | Đọc được |
+
+Chưa thử: gửi đi (chờ tin Sales trả lời khách bằng mã mới), đăng bài, trả lời bình luận, sửa danh mục. Trang Sonneto không có MANAGE_LEADS, form của Sonneto hiện chưa lấy nên chưa cần.
+
 ## Nguồn
 
 - Danh sách quyền: https://developers.facebook.com/documentation/development/permissions.md
