@@ -1177,3 +1177,9 @@
 - Hoá đơn vừa có công nợ vừa có phần khách trả ngay chưa có phiếu thu: tiền đúng bằng đúng một phần thì máy nhận phần đó, không thì kế toán chọn. Phiếu thu mang dấu đúng phần để màn Công nợ trừ đúng một lần (`khop_cong_no.phan_thu`).
 - Khách trả dư: máy không lập, kế toán quyết phần dư. Bút toán đã ghi sổ không sửa, chỉ liệt kê.
 - Một nguồn: `khop_cong_no.de_xuat`; số còn nợ lấy ở `cong_no.tinh_con_doi` và `thu_tien.con_chua_phu`.
+
+## Dạy trợ lý Madeleine ngay trên app (anh Việt 02/01/2027, v1399)
+- Nguyên văn: "Cứ mỗi lần cập nhật cái gì là lại phải deploy à?... Hay là có thể đưa tài liệu vào để train luôn ở trên app?"; chọn "Làm, có cả tải tài liệu".
+- Cách nói, tư vấn sửa ở Cài đặt trợ lý, mục Cách nói với khách: lưu là dùng, giữ mọi bản để quay lại. Tài liệu tải lên thì máy rút ý, người duyệt mới dùng.
+- Phần khoá trong mã: rượu, dị ứng, tiền, giảm giá, không giục khách (`skill_tra_loi_khach.md`, dòng KHÔNG BAO GIỜ).
+- Tin khách cũ hơn 30 phút, chuyện dị ứng, rượu, mang thai, câu hẹn giờ giao cụ thể: máy chỉ soạn, Sales gửi. Cửa này nằm trong mã (`phai_sales_xem`), ý sửa trên app không đổi được. Số còn nhận trên web không dùng để báo hết với khách mà tiệm đã nhận.
