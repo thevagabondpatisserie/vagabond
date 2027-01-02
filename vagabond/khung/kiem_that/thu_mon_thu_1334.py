@@ -232,6 +232,12 @@ def _me_lon():
 		la("người chọn kho thì có một phiếu nháp đúng số", [_sl(p) for p in o.phieu(r["ten"])], [{o.a: 500.0, o.b: 251.0}])
 		o.gui(dict(to1, ma_to=M.cac_lan(thu.mon)["to_cho"][0]["ten"], chot="Đạt"))
 		la("R&D chốt công thức mới: phiếu chờ của công thức cũ có ghi là cũ", [(x["lan"], x["cu"]) for x in M.cac_lan(thu.mon)["me_cho"]], [(2, 1)])
+		truoc = (len(M.cac_lan(thu.mon)["ds"]), M.in_me_lon(thu.mon, 5)["html"].count("<b>600 g</b>"))
+		o.ghi_nho()
+		o.gui({"ten": o.ten, "me_lon": True, "dong": [_d(a, "600"), _d(b, "250")], "ngay": "", "chot": "Đạt"})
+		cho = [x for x in M.cho_xem()["to"] if x["ten_giay"] == o.ten and x["me_lon"]]
+		la("phiếu mẻ lớn bị che mã nằm ở Chờ xem lại, số lần thử và số cần cân giữ nguyên", (len(cho), len(M.cac_lan(thu.mon)["ds"]), M.in_me_lon(thu.mon, 5)["html"].count("<b>600 g</b>")), (1,) + truoc)
+		o.ghi_nho()
 		dung("và không in lại được nữa", str(_la("Administrator", lambda: M.in_me_lon(thu.mon, in_lai=r2["ten"]))).startswith("CHẶN"))
 
 

@@ -45,7 +45,7 @@ Với tờ in sẵn:
 Với giấy trắng, sổ tay: mỗi nguyên liệu lấy một số cân. Cạnh một nguyên liệu có từ hai số trở lên mà không rõ số nào là số đã dùng thì "chac" là false.
 
 Trả về DUY NHẤT một khối JSON:
-{"mon": [{"anh": [<số thứ tự các ảnh có món này>], "thu": <true nếu là tờ in TỜ THỬ MÓN, PHIẾU MẺ LỚN hoặc giấy có ghi chữ thử, test, lần thử cho món này; false nếu là phiếu làm hàng bình thường>, "ma_to": "<mã tờ hoặc rỗng>", "ten": "<tên món đúng như trên giấy, hoặc rỗng>", "ngay": "<dd/mm hoặc rỗng>", "nguoi": "<người thử, hoặc rỗng>", "lay_o": [<các ô Lấy ở có đánh dấu: "Lab", "Pastry", "Baker">], "dong": [{"ten": "<tên nguyên liệu đúng như trên giấy>", "so": "<số cân đúng như viết, giữ nguyên dấu chấm, dấu phẩy, hoặc rỗng>", "dvt": "<đơn vị viết trên giấy, hoặc rỗng>", "chac": <true nếu đọc rõ cả tên và số>}], "cach_lam": "<cách làm khác lần trước, nhiệt độ, số phút>", "ra_duoc": "<ô Ra được>", "bo_di": "<ô Bỏ đi>", "nem": {"ngot": "<ô đánh dấu ở hàng Độ ngọt>", "chua": "<hàng Độ chua>", "beo": "<hàng Độ béo>", "nhan": "<hàng Nhân, kem>", "vo": "<hàng Vỏ, cốt>"}, "nhan_xet": "<nhận xét viết tay>", "chot": "<Đạt, Sửa tiếp, Bỏ món, hoặc rỗng>"}]}
+{"mon": [{"anh": [<số thứ tự các ảnh có món này>], "thu": <true nếu là tờ in TỜ THỬ MÓN, PHIẾU MẺ LỚN hoặc giấy có ghi chữ thử, test, lần thử cho món này; false nếu là phiếu làm hàng bình thường>, "me_lon": <true khi và chỉ khi tờ in có chữ PHIẾU MẺ LỚN, kể cả lúc mã tờ bị che hay mờ; còn lại false>, "ma_to": "<mã tờ hoặc rỗng>", "ten": "<tên món đúng như trên giấy, hoặc rỗng>", "ngay": "<dd/mm hoặc rỗng>", "nguoi": "<người thử, hoặc rỗng>", "lay_o": [<các ô Lấy ở có đánh dấu: "Lab", "Pastry", "Baker">], "dong": [{"ten": "<tên nguyên liệu đúng như trên giấy>", "so": "<số cân đúng như viết, giữ nguyên dấu chấm, dấu phẩy, hoặc rỗng>", "dvt": "<đơn vị viết trên giấy, hoặc rỗng>", "chac": <true nếu đọc rõ cả tên và số>}], "cach_lam": "<cách làm khác lần trước, nhiệt độ, số phút>", "ra_duoc": "<ô Ra được>", "bo_di": "<ô Bỏ đi>", "nem": {"ngot": "<ô đánh dấu ở hàng Độ ngọt>", "chua": "<hàng Độ chua>", "beo": "<hàng Độ béo>", "nhan": "<hàng Nhân, kem>", "vo": "<hàng Vỏ, cốt>"}, "nhan_xet": "<nhận xét viết tay>", "chot": "<Đạt, Sửa tiếp, Bỏ món, hoặc rỗng>"}]}
 Số bị gạch và viết lại thì lấy số viết lại. Ô nếm không đánh dấu thì để rỗng."""
 
 
@@ -117,7 +117,7 @@ def doc_tra_loi(v, so_anh, nay):
 		if not ngay or ngay > nay or ngay < nay - timedelta(days=60):
 			ngay = nay
 		lay = m.get("lay_o") if isinstance(m.get("lay_o"), list) else []
-		x = {"anh": sorted(set(anh)) or ([1] if so_anh == 1 else list(range(1, so_anh + 1))), "ma_to": ma, "thu": 1 if ma or m.get("thu") is True else 0, "ten": ten_mon_sach(m.get("ten")), "ngay": ngay,
+		x = {"anh": sorted(set(anh)) or ([1] if so_anh == 1 else list(range(1, so_anh + 1))), "ma_to": ma, "thu": 1 if ma or m.get("thu") is True else 0, "me_lon": 1 if m.get("me_lon") is True else 0, "ten": ten_mon_sach(m.get("ten")), "ngay": ngay,
 			"nguoi": _chu(m.get("nguoi"), 80), "lay_o": [o for o in O_LAY if o.lower() in {str(y).strip().lower() for y in lay}], "dong": dong,
 			"cach_lam": _chu(m.get("cach_lam"), 1000), "ra_duoc": _chu(m.get("ra_duoc"), 80), "bo_di": _chu(m.get("bo_di"), 80), "nem": _o_nem(m.get("nem")),
 			"nhan_xet": _chu(m.get("nhan_xet"), 1000), "chot": next((c for c in CHOT if khoa_ten(c) == khoa_ten(m.get("chot"))), "")}
@@ -143,7 +143,7 @@ def _gan_ten(a, b):
 def xep(m, to, cac_mon, lan_cung_ngay):
 	"""Giấy này là món nào, lần nào. Trả {"viec": "to" | "lan_moi" | "mon_moi" | "cho", "mon", "vi_sao"}.
 
-	to: tờ đã in mang mã đó {"mon", "ten_mon", "trang_thai"}, None nếu không có. cac_mon: [{"name", "ten_mon"}] món đang thử.
+	to: tờ đã in mang mã đó {"mon", "ten_mon", "trang_thai", "me_lon"}, None nếu không có. cac_mon: [{"name", "ten_mon"}] món đang thử.
 	lan_cung_ngay(mon): số lần thử đã đọc của món đó đúng ngày trên giấy."""
 	cho = lambda vi, mon="": {"viec": "cho", "mon": mon, "vi_sao": vi}  # noqa: E731
 	if m["ma_to"]:
@@ -153,7 +153,12 @@ def xep(m, to, cac_mon, lan_cung_ngay):
 			return cho("Tờ %s đã bỏ" % m["ma_to"], to["mon"])
 		if m["ten"] and not _gan_ten(m["ten"], to["ten_mon"]):
 			return cho("Mã tờ là của %s, trên giấy ghi %s" % (to["ten_mon"], m["ten"]), to["mon"])
+		if m.get("me_lon") and not to.get("me_lon"):
+			return cho("Giấy là phiếu mẻ lớn mà mã %s là của một tờ thử" % m["ma_to"], to["mon"])
 		return {"viec": "to", "mon": to["mon"], "vi_sao": ""}
+	if m.get("me_lon"):
+		# Số trên phiếu mẻ lớn đã nhân lên. Lưu thành lần thử là công thức gốc bị nhân theo, nên thiếu mã thì để người chọn đúng phiếu.
+		return cho("Phiếu mẻ lớn không rõ mã tờ. Chọn đúng phiếu đã in", next((x["name"] for x in cac_mon if khoa_ten(m["ten"]) and khoa_ten(x["ten_mon"]) == khoa_ten(m["ten"])), ""))
 	if not khoa_ten(m["ten"]):
 		return cho("Giấy không ghi tên món")
 	if not m["thu"]:
@@ -355,24 +360,29 @@ CAU_GUI = ("Làm xong chụp cả tờ này, gửi nhóm Zalo của bếp. Khôn
 
 
 def so_vn(x):
-	"""280 thành "280", 1500 thành "1.500", 12.5 thành "12,5"."""
+	"""280 thành "280", 1500 thành "1.500", 12.5 thành "12,5". Dưới 0,1 thì giữ bốn số lẻ để lượng có thật không in thành 0."""
 	if x is None:
 		return ""
-	s = ("%.2f" % float(x)).rstrip("0").rstrip(".")
+	s = ("%.*f" % (2 if float(x) >= 0.1 else 4, float(x))).rstrip("0").rstrip(".")
 	nguyen, _, le = s.partition(".")
 	return "{:,}".format(int(nguyen)).replace(",", ".") + ("," + le if le else "")
 
 
 def so_dung(x):
 	"""(số, đơn vị) của một dòng: người đã xác nhận thì lấy số xác nhận theo đơn vị kho, không thì số máy đọc chắc. Chưa chắc thì (None, "").
-	MỘT nguồn cho tờ in và chỗ so hai lần thử. Chữ gốc trên giấy vẫn nằm ở "viet"."""
+	MỘT nguồn cho tờ in và chỗ so hai lần thử, luôn theo g, ml: in 0,002 kg thì làm tròn là mất. Chữ gốc trên giấy vẫn nằm ở "viet"."""
 	if x.get("khong_xuat") and not x.get("doc_ro", 1):
 		return None, ""  # bấm "không lấy từ kho" không phải là xác nhận con số
 	if x.get("xac") and x.get("sl"):
-		return x["sl"], x.get("dvt_kho") or "Gram"
+		return _don_vi_nho(x["sl"], x.get("dvt_kho") or "Gram")
 	if x.get("so") and (x.get("chac") or x.get("xac")):
-		return x["so"], dsc.dvt_chuan(x["dvt"]) or x["dvt"] or "Gram"
+		return _don_vi_nho(x["so"], dsc.dvt_chuan(x["dvt"]) or x["dvt"] or "Gram")
 	return None, ""
+
+
+def _don_vi_nho(so, dv):
+	nho = {"Kg": "Gram", "Lít": "Ml"}.get(dv)
+	return (dsc.quy_doi(so, dv, nho), nho) if nho else (so, dv)
 
 
 def _chu_dv(dv):
@@ -459,7 +469,7 @@ def _dong_nhan(x, so, dv, k, me, k_me):
 		cu = dsc.quy_doi(so, dv, d) if so is not None and dv != d else so
 		if cu is None or abs(s - cu) > cu * 0.02:
 			so, dv, chinh = s, d, 1
-	can = None if so is None else round(so * k, 2)
+	can = None if so is None else round(so * k, 2 if so * k >= 0.1 else 4) or None
 	if can is not None and can >= 100:
 		can = float(round(can))
 	return {"ten": x["ten"], "ma": x.get("ma") or "", "ten_ma": x.get("ten_ma") or "", "dvt_kho": x.get("dvt_kho") or "", "thu": _chu_sl(so, dv),
