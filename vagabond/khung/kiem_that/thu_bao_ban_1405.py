@@ -45,8 +45,12 @@ def _luong():
 
 	def bao(*a, **k):
 		"""Cờ kiểm thật tắt kenh_zalo.bao. Gỡ cờ đúng trong lời gọi này: chi_app nên không có gì để gửi đi."""
-		with patch.object(frappe.flags, "vagabond_kiem_that", False):
+		co = frappe.flags.vagabond_kiem_that
+		frappe.flags.vagabond_kiem_that = False
+		try:
 			return goc(*a, **k)
+		finally:
+			frappe.flags.vagabond_kiem_that = co
 
 	def so():
 		ds = frappe.get_all(SO, filters={"nguon": ["in", cua_ca]}, fields=["name", "nguon", "ma_tin", "trang_thai", "chat_id"], order_by="ma_tin")
