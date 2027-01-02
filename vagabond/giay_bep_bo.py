@@ -304,7 +304,7 @@ def _khoi_btp(k, b, noi):
 		dv, note = "cái" if d.get("nhom") else e(_dv(d)), (d.get("note") or "").strip()
 		ra += '<tr><td class="stt">%d</td><td>%s%s</td><td class="cu">%s %s</td><td><span class="dvr">%s</span></td><td><small>%s</small></td></tr>' % (
 			i + 1, "&#8627; " * int(d.get("cap") or 0) + e(ten), " <small>(%s)</small>" % e(phu) if phu not in ("", "kho") else "", _luong(d["sl"]), dv, dv, e(note))
-	return ('<div class="khoi"><div class="td"><span class="ch">%s</span><b>%s</b><span class="mm">%s</span><span class="ln">%s</span><span class="can">Hôm nay cần: %s</span></div>%s'
+	return ('<div class="khoi"><div class="td"><span class="ch">%s</span><b>%s</b><span class="mm">%s</span><span class="ln">%s</span><span class="can">Phiếu này cần: %s</span></div>%s'
 		'<table class="b"><tr><th style="width:4%%">#</th><th>Nguyên liệu</th><th style="width:16%%">Công thức 1 mẻ</th><th style="width:18%%">Cân lấy ra thật</th><th style="width:20%%">Ghi chú</th></tr>%s'
 		'<tr><td class="stt">+</td><td></td><td></td><td><span class="dvr">gram</span></td><td></td></tr></table>'
 		'<table class="kq"><tr><td style="width:20%%">Làm mấy mẻ<span class="dvr">mẻ</span></td><td style="width:26%%">Phần bỏ đi<span class="dvr">gram</span></td>'

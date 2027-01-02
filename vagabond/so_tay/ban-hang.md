@@ -2186,7 +2186,7 @@ Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ 
 | Sales, Bếp trưởng, Bếp phó | Kiểm bánh hôm nay (/kiem-banh) | [[Số từ giấy bếp]] |
 
 **Các bước**
-1. Bếp làm bánh xong thì ghi cột Số thành phẩm, cột Hỏng, bỏ trên Sổ lệnh sản xuất. Làm mẻ BTP thì ghi ô Ra được theo size trên phiếu cân mẻ.
+1. Bếp làm bánh xong thì ghi cột ★ LÀM XONG, cột Hỏng, bỏ, và tích Thiếu vì nếu làm ít hơn số cần trên Sổ lệnh sản xuất. Làm mẻ BTP thì ghi ô Ra được theo size trên phiếu cân mẻ.
 2. Bếp chụp giấy, hoặc quét thành tệp PDF, gửi nhóm Zalo của bếp như mọi ngày. Khoảng 15 phút sau, nút [[Số từ giấy bếp]] hiện số món chờ ghi.
 3. Chọn đúng ngày của bánh, bấm [[Số từ giấy bếp]]. Bấm Xem giấy để so số với ảnh. Món chắc đã tích sẵn, món chữ cam thì đọc lý do rồi mới tích.
 4. Bấm nút Ghi ở cuối tấm. Sổ lệnh vào ô Bếp làm, phiếu cân mẻ cộng vào BTP sẵn.
@@ -2195,6 +2195,7 @@ Từ khoá: số từ giấy bếp, chụp giấy bếp, nhóm Zalo bếp, sổ 
 **Lưu ý**
 - Giám đốc chọn nhóm bếp ở Cài đặt của Tin Zalo thì số mới tự hiện.
 - Hệ thống không tự ghi. Chưa ai bấm Ghi thì bảng giữ nguyên.
+- Đầu tấm có dòng báo món bếp làm thiếu so với Yêu cầu sản xuất kèm lý do, món cần xem lại giấy, và món chưa thấy trên giấy. Chỉ để biết, không đổi số nào.
 - Sales ghi được cả BTP sẵn từ giấy trong nhóm. Phiếu cân mẻ chụp tay thì BTP sẵn do Bếp ghi.
 - Món hiện chữ cam thì xem mục "Số từ giấy bếp: món hiện chữ cam".
 

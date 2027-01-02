@@ -428,6 +428,29 @@ Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp g
 - Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất.
 - Bánh nằm sai bếp: sửa ô Bếp phụ trách trên món. Bánh chưa có công thức thì chưa in được bộ, tên hiện ở cuối danh sách.
 
+## Ghi Sổ lệnh sản xuất
+Từ khoá: sổ lệnh sản xuất, ghi sổ lệnh, làm xong, thiếu vì, làm thiếu bánh, giao D1, giao Sales, giao NVHTN, giao cho ai, nơi nhận, nhập kho nào, số bánh làm ra
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, Bếp phó, nhân viên bếp | In giấy cho bếp (/in-giay-cho-bep) | [[Sổ lệnh sản xuất có sẵn thành phẩm]] |
+
+**Các bước**
+1. In tờ có sẵn thành phẩm: đã có mã, tên, số Yêu cầu sản xuất, số từng nơi cần.
+2. Cuối ngày đếm bánh, ghi vào cột ★ LÀM XONG. Mỗi món một dòng.
+3. Bếp Pastry: ghi số bánh đã giao vào ô Giao D1, Giao Sales, Giao NVHTN. Không giao nơi nào thì ghi 0. Ghi số giao thì phải ghi cả LÀM XONG.
+4. Có bánh hỏng thì ghi cột Hỏng, bỏ.
+5. Làm ít hơn số cần thì tích một ô ở cột Thiếu vì: Hỏng, Thiếu nguyên liệu, Dời ngày, Khác.
+6. Chụp cả tờ giấy, gửi nhóm Zalo của bếp.
+
+**Lưu ý**
+- Chữ nhỏ "cần 5" trong ô Giao là số nơi đó xin. Ô xám là nơi không xin món này, giao thêm vẫn ghi được.
+- Bánh còn ở bếp thì không cần ghi riêng.
+- Tờ của bếp khác không có ô Giao: bếp đó vẫn lập phiếu chuyển kho.
+- Làm thêm rồi gửi tờ nữa thì ghi TỔNG cả ngày, vì tờ sau thay tờ trước.
+- Tờ trống dùng khi chưa có Yêu cầu sản xuất. Món trong tờ in sẵn mà không làm thì ghi 0.
+- Tờ in từ trước vẫn gửi được, hệ thống đọc được cả hai mẫu.
+
 ## In phiếu cân mẻ thành phẩm
 Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh thành phẩm, ruột bánh, bánh khuôn, công thức bánh
 
@@ -439,7 +462,7 @@ Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh 
 1. Trang chủ, [[In giấy cho bếp]], phần Phiếu cân mẻ, bấm [[+ Thành phẩm]], tìm và chọn bánh.
 2. Chọn số tờ, bấm [[In N tờ]]. In chung với bán thành phẩm được.
 3. Theo phiếu Yêu cầu sản xuất: chọn ngày, bấm [[Máy soạn phiếu ngày ...]], chọn chip [[Thành phẩm]], chạm bánh cần in rồi bấm [[In phiếu cân mẻ: ...]] ở đáy màn.
-4. Bếp ghi số cái làm lần đó và số cân lấy ra thật, tổng cho cả số bánh.
+4. Bếp ghi ô ★ Cân cho mấy bánh (chữ nhỏ trong ô nhắc số phiếu cần) và số cân lấy ra thật, tổng cho cả số bánh.
 5. [[Sổ lệnh sản xuất có sẵn thành phẩm]] (sau khi máy soạn): có sẵn mã, tên, số trên phiếu, mỗi bếp một tờ. Bếp ghi ngày làm và số đếm thật.
 6. [[Danh mục thành phẩm]]: in dán cạnh Sổ lệnh để chép Mã món.
 

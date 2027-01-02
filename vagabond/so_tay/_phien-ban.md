@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1414
+- Ghi Sổ lệnh sản xuất
+- In phiếu cân mẻ thành phẩm
+- Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Mới: Sổ lệnh sản xuất bỏ cột Nhập kho nào. Tờ của Bếp Pastry có ô Giao D1, Giao Sales, Giao NVHTN, in sẵn số từng nơi cần. Làm thiếu thì tích lý do. | Ghi Sổ lệnh sản xuất
+Mới: Số từ giấy bếp báo món bếp làm thiếu so với Yêu cầu sản xuất kèm lý do, và món chưa thấy trên giấy. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Việc Bếp / Kho: In lại Sổ lệnh sản xuất có sẵn thành phẩm, ghi cột LÀM XONG và số đã giao từng nơi, mỗi món một dòng. Tờ cũ vẫn gửi được. | Ghi Sổ lệnh sản xuất
+
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
