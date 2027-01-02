@@ -1822,6 +1822,7 @@ Từ khoá: số điện thoại tài xế, tên tài xế, biển số, gọi t
 - Xe GreenSM gọi từ đơn: GreenSM báo giao xong thì đơn tự sang Đã giao, không cần bấm. Bánh để khách lấy ở quầy thì sang Chờ khách lấy.
 - GreenSM báo không giao được thì đơn sang Không giao được. Tài xế huỷ chuyến thì đơn về Chờ giao. Cả hai đều báo Sales.
 - Xe đặt trên app rồi dán link: hãng báo giao xong thì đơn hiện khung vàng nhắc, nhân viên kiểm rồi bấm Đã giao. Link GreenSM không có số điện thoại tài xế, link Be thì có.
+- Xe gọi từ đơn: tài xế gọi The Vagabond bằng số hotline ở Biên tập web, thẻ Liên hệ, ô Số điện thoại. Đổi ở đó là chuyến sau dùng số mới. Xe đặt trên app của hãng thì theo số trong app đó.
 
 ## Đối soát tiền COD shipper nộp về
 Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền COD, shipper nộp tiền, cash on delivery
