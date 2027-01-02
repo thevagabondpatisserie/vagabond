@@ -2,6 +2,7 @@
 """v1186 phiếu xuất huỷ lưu xong là trừ kho ngay; giám đốc nhận bảng hàng huỷ mỗi tuần (anh Việt
 chọn "Phiếu nào cũng ghi ngay" 29/12/2026). Dữ liệu trong ca là dữ liệu giả."""
 
+import contextlib
 import json
 import shutil
 import subprocess
@@ -17,7 +18,7 @@ if not hasattr(fr.utils, "get_url"):
 from vagabond import tai_chinh as tc  # noqa: E402
 from vagabond import tin_kho as tk  # noqa: E402
 from vagabond import tin_tai_chinh as ttc  # noqa: E402
-from vagabond import xuat_kho  # noqa: E402
+from vagabond import huy_btp, xuat_kho  # noqa: E402
 from vagabond.khung.kiem_thu.thu_su_co_290 import D  # noqa: E402
 
 DAY = Path(__file__).resolve().parent
@@ -39,7 +40,8 @@ def _lap(hong=False):
 			if hong:
 				raise ValueError("kho không đủ")
 	p = Phieu(name="PXD-GIA-1", flags=D(), docstatus=0)
-	with patch.object(xuat_kho, "_duoc_xuat", lambda: None), patch.object(xuat_kho, "thieu_ton", lambda *a: []), \
+	with patch.object(xuat_kho, "_duoc_xuat", lambda: None), patch.object(huy_btp, "khoa_kho", lambda k: contextlib.nullcontext()), \
+			patch.object(huy_btp, "tinh", lambda kho, sach, *a: {"dong": sach, "chua": [], "lan_dem": [], "bo": 1}), \
 			patch.object(xuat_kho, "_cong_ty", lambda: "CT"), patch.object(xuat_kho, "_tk_chi_phi", lambda c: "6328"), \
 			patch.object(xuat_kho, "_phieu_moi", lambda *a: p), patch.object(fr.db, "commit", lambda: vet.append("chốt"), create=True):
 		try:

@@ -583,7 +583,8 @@ async function scrXkHuyNew() {
         throw e;
       }
       if ((xem.lan_dem || []).length) {
-        var luc = await hoiChon('Mẻ bỏ đi làm lúc nào?', 'Kho vừa kiểm kê. Mẻ làm trước lần đếm thì số đếm đã thiếu sẵn nguyên liệu đó, trừ nữa là trừ hai lần.',
+        var luc = await hoiChon(xem.bo ? 'Hàng này bỏ lúc nào?' : 'Mẻ bỏ đi làm lúc nào?', xem.bo ? 'Kho vừa kiểm kê và đếm thiếu món này. Bỏ trước lần đếm thì số đếm đã thiếu sẵn phần đó, trừ nữa là trừ hai lần.' :
+          'Kho vừa kiểm kê. Mẻ làm trước lần đếm thì số đếm đã thiếu sẵn nguyên liệu đó, trừ nữa là trừ hai lần.',
           xem.lan_dem.map(function (x) { return { k: x.luc, nhan: x.nhan }; }), null, true);
         if (!luc) { this.disabled = false; return; }
         gui.luc_lam = hoi.luc_lam = luc;

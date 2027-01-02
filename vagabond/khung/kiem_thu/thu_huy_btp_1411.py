@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """v1411 Xuất huỷ bán thành phẩm không tồn, chia tiền huỷ, đọc giấy báo huỷ (anh Việt 02/01/2027). Dữ liệu giả."""
 
+import contextlib
 import datetime as dt
 import json
 import shutil
@@ -53,21 +54,22 @@ def _dem_tung_kho():
 	la("kho chọn đủ tồn, chưa đếm: trừ hết ở đó", t({("SUA", NL): 1000, ("BO", NL): 1000}, {("SUA", TP), ("BO", TP)}),
 		([{"ma": "SUA", "kho": NL, "sl": 100.0}, {"ma": "BO", "kho": NL, "sl": 100.0}], []))
 	la("kho chọn có một phần, phần còn lại thuộc kho đã đếm", t({("SUA", NL): 30, ("SUA", TP): 500, ("BO", NL): 100}, {("SUA", TP)}),
-		([{"ma": "SUA", "kho": NL, "sl": 30}, {"ma": "BO", "kho": NL, "sl": 100.0}], [{"ma": "SUA", "sl": 70.0, "ly_do": H.DEM}]))
-	la("kho chọn đã đếm: không lấy sang kho kia", t({("SUA", TP): 500, ("BO", NL): 100}, {("SUA", NL)})[1], [{"ma": "SUA", "sl": 100.0, "ly_do": H.DEM}])
+		([{"ma": "SUA", "kho": NL, "sl": 30}, {"ma": "BO", "kho": NL, "sl": 100.0}], [{"ma": "SUA", "kho": TP, "sl": 70.0, "ly_do": H.DEM}]))
+	la("kho chọn đã đếm: không lấy sang kho kia", t({("SUA", TP): 500, ("BO", NL): 100}, {("SUA", NL)})[1], [{"ma": "SUA", "kho": NL, "sl": 100.0, "ly_do": H.DEM}])
 
 
-def _tinh(ton, dem, hut, ma="COT", sl=1000, **k):
+def _tinh(ton, dem, hut, ma="COT", sl=1000, da_ghi=(), chan=None, **k):
 	"""Chạy tinh() thật, chỉ thay các phép đọc. dem: {(mã, kho): giờ đếm}; hut: {(mã, kho): số thiếu}."""
 	from vagabond import may_ghi_sx, moc_dem
 
 	with patch.object(H, "_la_btp", lambda ds: {m for m in ds if m in CT}), patch.object(H, "_thanh_phan_cua", lambda ct: _tp), patch.object(H, "_cac_kho", lambda m, kho, ct: [kho]), \
 			patch.object(H, "_ton", lambda m, kho: ton.get((m, kho), 0)), patch.object(H, "_nguyen", lambda m: False), patch.object(H, "_gia", lambda m: 1), patch.object(may_ghi_sx, "_kho_nguon", lambda *a: None), \
-			patch.object(H, "now_datetime", lambda: LUC), patch.object(xuat_kho, "_chan_qua_ton", lambda *a: None), \
+			patch.object(H, "now_datetime", lambda: LUC), patch.object(xuat_kho, "_chan_qua_ton", chan or (lambda *a: None)), patch.object(H, "chua_tru", lambda *a: list(da_ghi)), \
 			patch.object(fr.db, "get_value", lambda *a, **k: None), patch.object(fr, "get_cached_value", lambda *a: "", create=True), \
 			patch.object(moc_dem, "cac_lan_dem", lambda cap, tu: {c: [x] for c, x in dem.items() if c in cap}), \
 			patch.object(moc_dem, "cac_lan_hut", lambda cap, tu: {c: [(dem[c], x)] for c, x in hut.items() if c in cap}):
 		r = H.tinh(NL, [{"ma": ma, "sl": sl}], "CT", **k)
+	_tinh.chua = r["chua"]
 	return [(d["ma"], d["sl"]) for d in r["dong"]], [(d["ma"], d["sl"], d["ly_do"]) for d in r["chua"]], r["lan_dem"]
 
 
@@ -91,6 +93,44 @@ def _dem_trung_gian():
 	con_kem = {**DU, ("KEM", NL): 400}
 	la("sữa đếm rồi mà chỉ lộ ra khi kem đã đếm: vẫn tra được", _tinh(con_kem, {("KEM", NL): sang, ("SUA", NL): sang}, {}, luc_lam=trc)[:2],
 		([("BOT", 600.0), ("BO", 200.0)], [("SUA", 200.0, H.DEM)]))
+
+
+@ca("v1411 huỷ món còn đủ tồn mà lần kiểm kê đã đếm thiếu phần đó: bỏ trước lần đếm thì không trừ nữa, bỏ sau thì trừ; một số thiếu chỉ dùng cho một lần huỷ")
+def _dem_con_ton():
+	sang = dt.datetime(2027, 1, 2, 7, 30)
+	for ma in ("COT", "BANH"):
+		c = (ma, NL)
+		ton, dem, hut = {c: 1000}, {c: sang}, {c: 500}
+		hoi = _tinh(ton, dem, hut, ma, 500)
+		la("%s: hỏi lúc bỏ hàng" % ma, [x["nhan"] for x in hoi[2]], ["Bỏ sau lần đếm 07:30 02/01", "Bỏ trước lần đếm 07:30 02/01"])
+		sau, trc = (x["luc"] for x in hoi[2])
+		la("%s bỏ trước: không trừ" % ma, _tinh(ton, dem, hut, ma, 500, luc_lam=trc)[:2], ([], [(ma, 500.0, H.DEM)]))
+		la("%s: dòng vừa lưu dùng lại được cho lần huỷ sau" % ma, _tinh(ton, dem, hut, ma, 500, da_ghi=json.loads(json.dumps(_tinh.chua))), ([(ma, 500.0)], [], []))
+		la("%s bỏ sau: trừ đủ" % ma, _tinh(ton, dem, hut, ma, 500, luc_lam=sau)[:2], ([(ma, 500.0)], []))
+		la("%s bỏ trước, nhiều hơn số đếm thiếu: phần dư trừ tồn" % ma, _tinh(ton, dem, hut, ma, 700, luc_lam=trc)[:2], ([(ma, 200.0)], [(ma, 500.0, H.DEM)]))
+		da = [{"ma": ma, "kho": NL, "sl": 500, "ly_do": H.DEM, "luc": trc}]
+		la("%s: người trước đã dùng hết số thiếu thì trừ, không hỏi" % ma, _tinh(ton, dem, hut, ma, 500, da_ghi=da), ([(ma, 500.0)], [], []))
+		la("%s: kho khác, lý do khác không tính" % ma, _tinh(ton, dem, hut, ma, 500, luc_lam=trc, da_ghi=[dict(da[0], kho=TP), dict(da[0], ly_do=H.THIEU)])[1], [(ma, 500.0, H.DEM)])
+		la("%s đếm khớp sổ: không hỏi" % ma, _tinh(ton, dem, {}, ma, 500), ([(ma, 500.0)], [], []))
+	la("đếm thiếu 300, còn 100 tồn, huỷ 600 cốt: 300 đã tính, 100 trừ tồn, 200 tách", _tinh({**DU, ("COT", NL): 100}, {("COT", NL): sang}, {("COT", NL): 300}, sl=600, luc_lam=trc)[:2],
+		([("COT", 100), ("BOT", 120.0), ("SUA", 40.0), ("BO", 40.0)], [("COT", 300.0, H.DEM)]))
+	xet = []
+	k = dict(ma="BANH", sl=500, chan=lambda kho, ds: xet.append([d["sl"] for d in ds]))
+	_tinh({}, {("BANH", NL): sang}, {("BANH", NL): 500}, **k)
+	la("còn phải hỏi thì chưa báo vượt tồn", xet, [])
+	_tinh({}, {("BANH", NL): sang}, {("BANH", NL): 500}, luc_lam=trc, **k)
+	_tinh({}, {("BANH", NL): sang}, {("BANH", NL): 500}, luc_lam=sau, **k)
+	la("trả lời rồi thì xét đúng phần phải trừ", xet, [[], [500]])
+
+
+@ca("v1411 số đếm thiếu còn lại: lần huỷ trước chỉ dùng lần đếm sau lúc hàng đó bỏ đi, lần đếm sớm trước")
+def _con_hut():
+	a, b = dt.datetime(2027, 1, 1, 7), dt.datetime(2027, 1, 2, 7)
+	hut = {("M", NL): [(b, 50), (a, 30)]}
+	d = {"ma": "M", "kho": NL, "ly_do": H.DEM}
+	la("trước cả hai: 30 rồi 10", H.con_hut(hut, [dict(d, sl=40, luc="2026-12-31 20:00:00")])[("M", NL)], [[a, 0.0], [b, 40.0]])
+	la("giữa hai lần", H.con_hut(hut, [dict(d, sl=40, luc="2027-01-01 20:00:00")])[("M", NL)], [[a, 30.0], [b, 10.0]])
+	la("dòng thiếu giờ thì bỏ qua", H.con_hut(hut, [dict(d, sl=40)])[("M", NL)], [[a, 30.0], [b, 50.0]])
 
 
 @ca("v1411 tin tuần: tuần chỉ có mẻ ghi nhận không trừ kho vẫn báo tiền tạm tính")
@@ -124,11 +164,11 @@ def _gui_lai():
 
 	def tinh(*a):
 		chay.append(1)
-		return {"dong": [{"ma": "BOT", "sl": 1}] if kho else [], "chua": [{"ma": "BOT"}], "lan_dem": []}
+		return {"dong": [{"ma": "BOT", "sl": 1}] if kho else [], "chua": [{"ma": "BOT"}], "lan_dem": [], "bo": 0}
 
 	def bam(ma="lan-gui-giay-0001", sl=5, ai="bep@vd"):
 		with patch.object(fr, "session", SimpleNamespace(user=ai)), patch.object(xuat_kho, "_duoc_xuat", lambda: None), patch.object(xuat_kho, "_cong_ty", lambda: "CT"), \
-				patch.object(xuat_kho, "thieu_ton", lambda *a: ["thiếu"]), patch.object(H, "tinh", tinh), patch.object(xuat_kho, "_phieu_moi", lambda *a: nem("tạo phiếu kho")), \
+				patch.object(H, "tinh", tinh), patch.object(xuat_kho, "_phieu_moi", lambda *a: nem("tạo phiếu kho")), \
 				patch.object(G, "_moi", moi), patch.object(fr, "throw", nem), patch.object(C, "_da_co", lambda *a: None), patch.object(fr, "flags", SimpleFlags()), patch.object(fr, "message_log", [], create=True), \
 				patch.object(fr.db, "sql", sql), patch.object(fr.db, "commit", lambda: None, create=True), patch.object(fr.db, "rollback", lambda: None, create=True):
 			try:
@@ -237,14 +277,14 @@ def _may_chu():
 	def nem(c, *a, **k):
 		raise ValueError(c)
 	def chay(kq, **k):
-		with patch.object(xuat_kho, "_duoc_xuat", lambda: None), patch.object(xuat_kho, "_cong_ty", lambda: "CT"), patch.object(xuat_kho, "thieu_ton", lambda *a: ["thiếu"]), \
+		with patch.object(xuat_kho, "_duoc_xuat", lambda: None), patch.object(xuat_kho, "_cong_ty", lambda: "CT"), patch.object(H, "khoa_kho", lambda k: contextlib.nullcontext()), \
 				patch.object(H, "tinh", lambda *a: kq), patch.object(xuat_kho, "_phieu_moi", lambda *a: nem("tạo phiếu kho")), patch.object(fr, "throw", nem), \
 				patch.object(G, "ghi_khong_tru", lambda *a: vet.append(a) or "GH-1"), patch.object(fr.db, "commit", lambda: None, create=True):
 			try:
 				return xuat_kho.luu_xuat_huy(kho=NL, ly_do="Khác", dong=json.dumps([{"ma": "COT", "sl": 5}]), **k)
 			except ValueError as e:
 				return str(e)
-	dem = {"dong": [], "chua": [{"ma": "BOT"}], "lan_dem": [{"luc": "x"}]}
+	dem = {"dong": [], "chua": [{"ma": "BOT"}], "lan_dem": [{"luc": "x"}], "bo": 0}
 	dung("phải chọn lúc làm", "trước hay sau lần đếm" in chay(dem))
 	la("chưa ghi gì", vet, [])
 	la("ghi nhận", chay(dem, luc_lam="2027-01-02 07:00:00"), {"ok": 1, "name": "", "ghi_nhan": "GH-1", "trang_thai": "Ghi nhận, không trừ kho"})

@@ -190,6 +190,43 @@ def _kiem_ke_trung_gian():
 		la("trừ đủ bột ở kho đang huỷ, kho kia giữ nguyên", (o.ton()[:3], _ton(o.bot, kho2)), ((9400.0, 9800.0, 9800.0), 900.0))
 
 
+@ca("v1411 thật: sổ 1.500, bỏ 500, kiểm kê còn 1.000 rồi mới báo huỷ 500: không trừ lần nữa, không phiếu, không bút toán; bỏ sau lần đếm thì trừ 500; một số thiếu chỉ dùng một lần")
+def _kiem_ke_con_ton():
+	for loai in ("cot", "bot"):
+		with _canh(bot=0) as o:
+			ma = getattr(o, loai)
+			_nhap(o.ct, ma, o.kho, 1500)
+			luc = now_datetime()
+			_phieu_kk(o.ct, o.kho, [{"item_code": ma, "qty": 1000, "valuation_rate": 5000}], ngay=luc.date(), gio=str(luc.time()))
+			la("kiểm kê đã về 1.000", _ton(ma, o.kho), 1000.0)
+
+			def dem():
+				return tuple(frappe.db.count(d, {"company": o.ct}) for d in ("Stock Entry", "Stock Ledger Entry", "GL Entry"))
+			xem = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]))
+			la("xem: hỏi hàng bỏ lúc nào, hai lựa chọn", (xem["bo"], len(xem["lan_dem"])), (1, 2))
+			sau, trc = (x["luc"] for x in xem["lan_dem"])
+			xt = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]), trc)
+			la("xem, bỏ trước: không dòng nào trừ", (xt["so_dong"], [(x["ma"], x["sl"], x["ly_do"]) for x in xt["chua"]]), (0, [(ma, 500.0, H.DEM)]))
+			n = dem()
+			dung("chưa chọn thì dừng", "trước hay sau lần đếm" in str(_la("Administrator", lambda: o.huy(500, ma=ma))))
+			r = o.huy(500, ma=ma, luc_lam=trc)
+			la("bỏ trước: giữ 1.000, không phiếu, không sổ kho, không bút toán", (r["name"], _ton(ma, o.kho), dem()), ("", 1000.0, n))
+			la("tiền tạm tính vẫn ghi", [(x["ma"], x["sl"], x["tien"]) for x in H.chua_tru(nowdate(), nowdate(), [r["ghi_nhan"]])], [(ma, 500.0, 2500000.0)])
+			xem = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]))
+			la("số thiếu đã dùng hết: lần huỷ sau không hỏi, trừ thật", (xem["lan_dem"], xem["so_dong"]), ([], 1))
+			p = o.huy(500, ma=ma)["name"]
+			la("lần sau trừ 500", (_dong(p), _ton(ma, o.kho)), ([(ma, o.kho, 500.0, "", 0.0)], 500.0))
+		with _canh(bot=0) as o:
+			ma = getattr(o, loai)
+			_nhap(o.ct, ma, o.kho, 1500)
+			luc = now_datetime()
+			_phieu_kk(o.ct, o.kho, [{"item_code": ma, "qty": 1000, "valuation_rate": 5000}], ngay=luc.date(), gio=str(luc.time()))
+			sau = xuat_kho.xem_xuat_huy(o.kho, json.dumps([{"ma": ma, "sl": 500}]))["lan_dem"][0]["luc"]
+			p = o.huy(500, ma=ma, luc_lam=sau)["name"]
+			se = frappe.get_doc("Stock Entry", p)
+			la("bỏ sau: trừ 500, Nợ 6328 2.500.000", (_ton(ma, o.kho), _so(_gl("Stock Entry", p), se.items[0].expense_account)), (500.0, 2500000.0))
+
+
 @ca("v1411 thật: bấm lại cùng lần gửi sau khi kho đã nhập thêm thì nhận đúng mẻ đã ghi nhận, không lập phiếu kho")
 def _gui_lai():
 	with _canh(bot=0, sua=0, bo=0) as o:

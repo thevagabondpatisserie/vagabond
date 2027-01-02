@@ -387,8 +387,6 @@ def xem_xuat_huy(kho=None, dong=None, luc_lam=None):
 	if not kho:
 		frappe.throw("Chưa chọn kho xuất.")
 	sach = _doc_dong(dong)
-	if not thieu_ton(kho, sach):
-		return {"tach": [], "chua": [], "lan_dem": [], "so_dong": len(sach)}
 	from vagabond import huy_btp
 
 	return huy_btp.tom_tat(kho, huy_btp.tinh(kho, sach, _cong_ty(), luc_lam))
@@ -410,7 +408,7 @@ def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None, luc_la
 	giay: giấy báo huỷ máy đọc sẵn (giay_huy); ghi xong thì giấy đóng cùng giao dịch.
 
 	Ghi sổ hỏng thì cả phiếu lùi, không để lại bản nháp: giống lập phiếu điều chuyển."""
-	from vagabond import giay_huy, huy_btp
+	from vagabond import huy_btp
 
 	_duoc_xuat()
 	if not kho:
@@ -418,20 +416,24 @@ def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None, luc_la
 	if not ly_do:
 		frappe.throw("Chưa chọn lý do huỷ.")
 	sach = _doc_dong(dong)
-	to = None
-	if giay:
-		to = giay_huy.khoa(giay)
+	with huy_btp.khoa_kho(kho):
+		return _ghi_xuat_huy(kho, ly_do, ghi_chu, sach, anh, luc_lam, giay)
+
+
+def _ghi_xuat_huy(kho, ly_do, ghi_chu, sach, anh, luc_lam, giay):
+	"""Phần ghi của luu_xuat_huy, chạy khi đang giữ khoá huỷ của kho."""
+	from vagabond import giay_huy, huy_btp
+
+	to = giay_huy.khoa(giay) if giay else None
 	ct = _cong_ty()
-	chua = []
-	if thieu_ton(kho, sach):
-		kq = huy_btp.tinh(kho, sach, ct, luc_lam)
-		if kq["lan_dem"] and not luc_lam:
-			frappe.throw("Kho vừa kiểm kê. Chọn mẻ này làm trước hay sau lần đếm rồi lưu lại.")
-		sach, chua = kq["dong"], kq["chua"]
-		if not sach:
-			ten = giay_huy.ghi_khong_tru(giay, kho, ly_do, chua)
-			frappe.db.commit()
-			return giay_huy.ket_qua_ghi_nhan(ten)
+	kq = huy_btp.tinh(kho, sach, ct, luc_lam)
+	if kq["lan_dem"] and not luc_lam:
+		frappe.throw("Kho vừa kiểm kê. Chọn %s trước hay sau lần đếm rồi lưu lại." % ("hàng này bỏ" if kq["bo"] else "mẻ này làm"))
+	sach, chua = kq["dong"], kq["chua"]
+	if not sach:
+		ten = giay_huy.ghi_khong_tru(giay, kho, ly_do, chua)
+		frappe.db.commit()
+		return giay_huy.ket_qua_ghi_nhan(ten)
 	doc = _phieu_moi("huy", ct)
 	doc.from_warehouse = kho
 	doc.vgb_ly_do_huy = ly_do

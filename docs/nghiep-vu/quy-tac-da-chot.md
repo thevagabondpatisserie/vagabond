@@ -1168,5 +1168,5 @@
 - Nguyên văn: "những cái báo thành phẩm công thức mà bị hủy thì có tổng hợp được luôn để xem cuối tháng là chi phí hủy là bao nhiêu"; "ghi nhận hết mấy cái hàng hủy, hàng lỗi này". Áp cho mọi kho, gồm các bếp, Lab, Kho D1.
 - Anh CHỌN "Bếp chụp giấy, máy soạn phiếu": máy chỉ soạn sẵn, bếp trưởng xem rồi bấm ghi. Máy không tự ghi sổ phiếu huỷ.
 - Bán thành phẩm không có tồn thì tách ra nguyên liệu theo công thức mặc định; còn tồn thì trừ tồn trước. Nợ 6328, Có kho, không sang 811 (chính sách 29/12/2026).
-- Không trừ hai lần: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ, chỉ ghi lại tiền tạm tính và hiện riêng, không cộng vào chi phí huỷ. Xét theo từng kho. Bán thành phẩm đã kiểm kê thì chỉ phần đếm thiếu so với sổ là đã tính, phần còn lại vẫn tách ra nguyên liệu.
+- Không trừ hai lần: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ, chỉ ghi lại tiền tạm tính và hiện riêng, không cộng vào chi phí huỷ. Xét theo từng kho. Mọi món bị huỷ: phần mà lần kiểm kê sau lúc bỏ hàng đã đếm thiếu so với sổ là đã tính, xét TRƯỚC khi trừ tồn hay tách ra nguyên liệu, kể cả khi kho còn đủ tồn; một số thiếu chỉ dùng cho một lần huỷ.
 - Một nguồn: `huy_btp.tinh` (trừ gì), `tai_chinh.dong_huy` và `huy_btp.bang_huy` (tiền huỷ). Ca chốt `thu_huy_btp_1411` (khung và bench).

@@ -62,6 +62,13 @@ const cuoi = a => a.chay('window.__b[window.__b.length-1]');
   la('gửi mốc đã chọn', s.cua('xuat_kho.luu_xuat_huy').map(x => x.luc_lam), ['L1']);
   la('hỏi ghi nhận', [a.chay('window.__h[0][0]'), /đã nằm trong lần kiểm kê: Bột giả 5 Gram/.test(a.chay('window.__h[0][1]')), /tồn kho giữ nguyên/.test(cuoi(a)), s.cua('xuat_kho.chi_tiet').length], ['Ghi nhận huỷ, kho không trừ nữa?', true, true, 0]);
 
+  /* 5a. Món còn đủ tồn nhưng vừa đếm thiếu: hỏi lúc BỎ hàng, không hỏi lúc làm mẻ. */
+  s = may({ 'xuat_kho.xem_xuat_huy': x => ({ tach: [], chua: x.luc_lam ? [{ ten: 'Cốt giả', sl: 5, dvt: 'Gram', ly_do: 'dem' }] : [], lan_dem: [{ luc: 'L1', nhan: 'Bỏ trước' }], bo: 1, so_dong: x.luc_lam ? 0 : 1 }), 'xuat_kho.luu_xuat_huy': { ok: 1, name: '' } });
+  a = appMoi(s); a.chay(BAY + 'window.__t=[];hoiChon=function(t,c){window.__t.push(t+"|"+c);return Promise.resolve("L1");};');
+  a.chay('XK.kho=' + JSON.stringify(K) + ';XK.lyDo="Khác";XK.anh="/files/gia.jpg";XK.giay=null;XK.gio=[{ma:"BTP-1",ten:"Cốt giả",dvt:"Gram",sl:5}];scrXkHuyNew()'); await cho();
+  o(); await a.bam('#vxLuu'); await cho();
+  la('hỏi lúc bỏ, gửi mốc', [/^Hàng này bỏ lúc nào\?.*đếm thiếu món này/.test(a.chay('window.__t[0]')), s.cua('xuat_kho.luu_xuat_huy').map(x => x.luc_lam)], [true, ['L1']]);
+
   /* 5b. Rớt mạng sau khi máy chủ đã ghi, kho lại có thêm hàng: bấm lại gửi đúng nội dung cũ kể cả mốc đã chọn, cùng mã, không hỏi lại. */
   let lan = 0;
   const loi = st => Object.assign(new Error(st ? 'Số lượng xuất vượt quá tồn kho' : 'Mạng rớt'), st ? { status: st } : {});
