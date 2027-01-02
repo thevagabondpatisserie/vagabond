@@ -21,6 +21,9 @@ Sửa: Phiếu thưởng chuyển hẳn sang Nhân sự, Biến động nhân s�
 Sửa: Số tiền hoa hồng, tệp tính lương chỉ mở cho kế toán trưởng, giám đốc và chính người nhận. Quản lý vẫn chấm điểm, vẫn đổi người giới thiệu nhưng không thấy tiền. | Xem KPI và hoa hồng của tôi
 Việc Kế toán / Thu mua: Phiếu chi có khoản lương, thưởng nay do giám đốc duyệt bước đầu, kế toán trưởng duyệt bước chi. Người lập vẫn theo dõi được phiếu của mình. | Thưởng nhân viên cộng vào kỳ lương
 
+## v1414
+- Không đổi thao tác: sửa kiểu ô "Còn thiếu lúc máy xuất hoá đơn" để cập nhật site không hỏng (bảng Hoá đơn bán hàng đã chạm trần độ rộng).
+
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận

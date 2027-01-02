@@ -1126,6 +1126,7 @@ from vagabond.khung.kiem_thu import thu_quyen_man_1134
 from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132  # noqa: F401,E402
 from vagabond.khung.kiem_thu import thu_man_khach_1367  # noqa: F401,E402
 from vagabond.khung.kiem_thu import thu_hoa_hong_may_1380  # noqa: F401,E402
+from vagabond.khung.kiem_thu import thu_tran_dong_hd_ban_1414  # noqa: F401,E402
 
 
 def main():
