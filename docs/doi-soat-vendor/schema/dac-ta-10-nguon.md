@@ -779,7 +779,7 @@ Payoo-POS-QRCode_<ACCOUNT>_Doisoatky<ddmmyyyy>-<ddmmyyyy>.235959[.csv]
   Single day = same date twice. Multi-day files cover weekends/holidays: Fri-Sun (17-19/04, 13-15/03,
   20-22/03), Fri-Mon over a holiday (24-27/04). Card reports are "kỳ tổng kết" (batch-close period),
   QR reports are "kỳ" (transaction period). Drive title has no `.csv`; the raw attachment has it.
-- v1408 (02/01/2027), raw files seen: UTF-16LE, TAB separated, money with four decimals (`330000.0000`), a leading
+- v1413 (02/01/2027), raw files seen: UTF-16LE, TAB separated, money with four decimals (`330000.0000`), a leading
   apostrophe on date and reference cells. Excel variant: extra first column, no numbering row, numeric money cells
   (trusted only when some amount is not a multiple of 1,000), plus a minimum-fee deduction row (`Loại Tác Nghiệp` 0,
   negative payout, note says "phí") read as `phi_ky`.

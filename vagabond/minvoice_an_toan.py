@@ -9,7 +9,7 @@ import copy
 import re
 import unicodedata
 
-from vagabond import hoa_don_vat
+from vagabond import hoa_don_vat, xuat_khong_chan
 
 
 def chuoi(gia_tri):
@@ -33,9 +33,30 @@ def da_gui(si):
 
 
 def nguoi_mua(si):
-	"""Không bổ sung email từ danh mục khách hoặc kết quả tìm kiếm khác đơn."""
+	"""Không bổ sung email từ danh mục khách hoặc kết quả tìm kiếm khác đơn.
+
+	v1401: tờ đã ghi sổ theo đường không chặn mà thông tin người mua sai (mã nguoi_mua ở ô vgb_thieu_khi_ghi) thì BỎ đúng
+	phần sai rồi xuất, không giữ tờ lại. Người sửa lại thông tin cho đúng thì phép kiểm qua, tờ mang đủ thông tin."""
+	mst, dia_chi, mail = chuoi(si.get("vgb_xhd_mst")), si.get("vgb_xhd_dia_chi"), chuoi(si.get("vgb_xhd_email"))
+	bo_sai = "nguoi_mua" in chuoi(si.get("vgb_thieu_khi_ghi")).split(",")
+	if bo_sai and xuat_khong_chan.mst_sai_so_kiem(mst):
+		mst = ""  # m-invoice chắc chắn từ chối mã này, gửi lên là tờ nằm kẹt
+	try:
+		return _nguoi_mua(si, mst, dia_chi, mail)
+	except ValueError:
+		if not bo_sai:
+			raise
+	# Giữ được phần nào đúng thì giữ: thử bỏ email, rồi địa chỉ, cuối cùng mới tới mã số thuế.
+	for m, d, e in ((mst, dia_chi, ""), (mst, "", mail), (mst, "", ""), ("", dia_chi, mail), ("", dia_chi, ""), ("", "", mail)):
+		try:
+			return _nguoi_mua(si, m, d, e)
+		except ValueError:
+			continue
+	return _nguoi_mua(si, "", "", "")
+
+
+def _nguoi_mua(si, mst, dia_chi, mail):
 	ten = chuoi(si.get("vgb_xhd_ten"))
-	mst = chuoi(si.get("vgb_xhd_mst"))
 	if mst:
 		so = re.sub(r"[\s-]", "", mst)
 		if not so.isascii() or not so.isdigit() or len(so) not in (10, 12, 13):
@@ -49,13 +70,12 @@ def nguoi_mua(si):
 	if mst and hoa_don_vat.thieu_ten_rieng(ten):
 		raise ValueError(hoa_don_vat.LOI_TEN_CUT)
 	# v839: ô địa chỉ là nguyên dòng ghi chú hoá đơn thì không cho tờ ra khỏi hệ (tờ 30908, 16/12/2026).
-	if hoa_don_vat.dia_chi_lan_ghi_chu(si.get("vgb_xhd_dia_chi")):
+	if hoa_don_vat.dia_chi_lan_ghi_chu(dia_chi):
 		raise ValueError(hoa_don_vat.LOI_DIA_CHI_LAN)
-	mail = chuoi(si.get("vgb_xhd_email"))
 	if mail and not re.fullmatch(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", mail):
 		raise ValueError("Email nhận hoá đơn chưa hợp lệ. Mở khối Hoá đơn điện tử, xác nhận lại đúng email người mua.")
 	return {"inv_buyerDisplayName": "" if mst else ten, "inv_buyerLegalName": ten if mst else "",
-		"inv_buyerTaxCode": mst, "inv_buyerAddressLine": hoa_don_vat.sach_dia_chi_xhd(si.get("vgb_xhd_dia_chi")),
+		"inv_buyerTaxCode": mst, "inv_buyerAddressLine": hoa_don_vat.sach_dia_chi_xhd(dia_chi),
 		"inv_buyerEmail": mail}
 
 

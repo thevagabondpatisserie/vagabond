@@ -48,6 +48,10 @@ if (process.argv[2] === '--in-thu') {
   return;
 }
 
+if (process.argv[2] === '--man-khach-phu-kin') {
+  require('./hanh_vi/man_khach_phu_kin_1407.cjs').main().catch(e => { console.error(e); process.exit(1); });
+  return;
+}
 if (process.argv[2] === '--man-khach') {
   process.argv.splice(2, 1);
   require('./hanh_vi/man_khach_1367.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });

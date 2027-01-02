@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "creation": "2027-01-02 10:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Cach Noi Khach",
+ "modified": "2027-01-02 10:30:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Cách nói với khách của trợ lý Madeleine: từng bản đã dùng và ý rút từ tài liệu chờ duyệt. Sửa trong màn Trợ lý trả lời khách.",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Giám đốc"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "loai",
+  "so",
+  "khoa",
+  "trang_thai",
+  "ghi_chu",
+  "tep_ten",
+  "loi",
+  "y",
+  "chu_tep"
+ ],
+ "fields": [
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại",
+   "options": "Bản dùng\nTài liệu",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "so",
+   "fieldtype": "Int",
+   "label": "Số bản",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "unique": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "\nĐang đọc\nChờ duyệt\nĐã xem\nLỗi",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Đã đổi gì",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tep_ten",
+   "fieldtype": "Data",
+   "label": "Tên tài liệu"
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Lỗi"
+  },
+  {
+   "fieldname": "y",
+   "fieldtype": "Long Text",
+   "label": "Các ý (JSON)",
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "chu_tep",
+   "fieldtype": "Long Text",
+   "label": "Chữ đọc từ tài liệu",
+   "ignore_xss_filter": 1,
+   "hidden": 1
+  }
+ ],
+ "autoname": "hash"
+}

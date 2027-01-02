@@ -48,11 +48,11 @@ nhập" chứng minh thư do một tài khoản ĐÃ ĐĂNG NHẬP trên máy đ
 minh là chính account@. Muốn chắc tuyệt đối thì bật DKIM cho tên miền của tiệm
 trên Mắt Bão và để máy chỉ nhận thư account@ có chữ ký.
 
-## Đọc thẳng Gmail của tiệm (v1408, anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc")
+## Đọc thẳng Gmail của tiệm (v1413, anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc")
 
 - Shinhan gửi báo cáo vào Gmail của tiệm; chuyển tiếp sang doisoat@ có ngày bị từ chối.
 - Sau mỗi lượt đọc doisoat@, máy đọc thư mục Tất cả thư của Gmail (cờ `\\All`), 45 ngày gần nhất,
-  chỉ tìm FROM các tên miền ở Người gửi tin cậy. Câu tìm khớp cả tên hiển thị nên máy
+  chỉ tìm FROM các tên miền ở Người gửi tin cậy. Câu tìm khớp cả tên hiển thị nên (v1423) máy
   lấy riêng dòng From trước; địa chỉ không thuộc đối tác thì không tải thân, không cất. Thư đối tác không có tệp
   hay bảng sao kê thì không cất.
 - Mốc đọc riêng (`vgb_ds_gmail`). Kiểm chữ ký, ARC, đọc tệp đi chung đường với doisoat@.

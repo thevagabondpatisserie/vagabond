@@ -1324,7 +1324,7 @@ def _tien_ve(nguon):
 		if g:
 			tt, ghi = khop.ket_qua_chon(can_ve, g)
 			if tt == "Lệch tiền về" and nguon.mau == "grabfood":
-				# v1408 (anh Việt 02/01/2027): kế toán chọn tay đúng giao dịch thì máy vẫn
+				# v1413 (anh Việt 02/01/2027): kế toán chọn tay đúng giao dịch thì máy vẫn
 				# tự giải thích phần thiếu vì voucher làm lại, chỉ xét giao dịch đã chọn.
 				gt = _voucher_lam_lai(nguon, can_ve, dict(x, gd=[y for y in x["gd"] if y["name"] == g["name"]]),
 					str(nguon.ngay_tien_ve or ""))

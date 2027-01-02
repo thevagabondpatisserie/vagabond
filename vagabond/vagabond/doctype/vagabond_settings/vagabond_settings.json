@@ -864,7 +864,7 @@
    "label": "Khoá API Ahamove"
   },
   {
-   "description": "Dạng 84xxxxxxxxx.",
+   "description": "Dạng 84xxxxxxxxx. Chỉ để đăng nhập Ahamove. Số tài xế gọi The Vagabond là ô Số điện thoại ở Biên tập web, thẻ Liên hệ.",
    "fieldname": "ahamove_mobile",
    "fieldtype": "Data",
    "label": "Số điện thoại tài khoản Ahamove"
@@ -1938,7 +1938,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2027-01-02 09:45:00.000000",
+ "modified": "2027-01-02 19:05:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

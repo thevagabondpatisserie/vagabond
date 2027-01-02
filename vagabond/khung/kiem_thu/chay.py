@@ -59,7 +59,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_luong,
 	thu_man_danh_sach_hoso,
 	thu_cua_ngo, thu_cuon_va_o_tim,
-	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_kich_ban_video_1288, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
+	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_luong_kin_1418, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_kich_ban_video_1288, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_cuoc_ngoai_1340,
@@ -148,6 +148,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tro_ly_cho_556,
 	thu_tem_lenh_560,
 	thu_an_toan_mon_928,
+	# v1403 chuẩn chung bảo quản, hạn dùng, dị ứng cho mọi bánh (anh Việt 02/01/2027).
+	thu_chuan_bao_quan_1403,
 	thu_chep_huong_dan_931,
 	thu_to_huong_dan_989,
 	thu_goi_y_tk_561,
@@ -796,6 +798,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_skill_tra_loi_1334,
 	thu_skill_xa_xi_1384,
 	thu_nguyen_lieu_mon_1384,
+	# v1399 Cách nói với khách sửa trên app, rút ý từ tài liệu (anh Việt 02/01/2027).
+	thu_cach_noi_1399,
 	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
 	thu_onboard_824,
 	# v888 phiếu onboard: chức danh, giờ chuẩn theo bộ phận, BHXH, thoả thuận thực tập (#793, anh Việt 17/12/2026).
@@ -947,6 +951,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tim_tin_1345,
 	thu_tin_tu_bat_1372,
 	thu_khong_sot_tin_1372,
+	thu_form_quang_cao_1406,
 	thu_zalo_ca_nhan_1066,
 	# v1071 rút 6 loại tin máy khỏi nhóm Zalo nội bộ, giữ đơn web (anh Việt 26/12/2026).
 	thu_bot_tin_nhom_1071,
@@ -973,6 +978,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_diem_lay_lich_su_1347,
 	thu_lich_su_gan_1371,
 	thu_bao_tien_quay_1190,
+	thu_bao_ban_1405,
 	thu_don_moi_1186,
 	thu_can_phan_cong_1159,
 	thu_bao_du_tien_1184,
@@ -1057,6 +1063,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_gd_1192,
 	# v1222 Zalo của giám đốc: máy tự trả lời nhân viên, gửi tin soạn sẵn (anh Việt 30/12/2026).
 	thu_zalo_gd_hen_1222,
+	# v1406 gọi người soạn ngay khi có tin nhân viên máy chưa trả lời được (anh Việt 02/01/2027).
+	thu_zalo_gd_goi_1405,
 	# v1213 Thư của giám đốc: chỉ chủ thấy, chỉ đọc, không lưu thư (anh Việt 29/12/2026).
 	thu_thu_gd_1213,
 	# v1196 nhắc duyệt đơn nhân sự trong 24 giờ, ghim app không báo đổi máy (anh Việt 29/12/2026).
@@ -1074,6 +1082,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1230 máy soạn thêm cho Sao kê chưa có chứng từ (anh Việt 30/12/2026).
 	thu_may_soan_sao_ke_1230,
 	thu_may_nhan_tien_ra_1339,
+	# v1390 tiền khách chuyển khoản khớp vào hoá đơn còn nợ (kế toán trưởng 02/01/2027).
+	thu_khop_cong_no_1390,
+	# v1398 máy tự ghi sổ mỗi sáng khoản giám đốc đã duyệt chi (anh Việt chọn 02/01/2027).
+	thu_may_ghi_khoan_duyet_1397,
 	# v1361 bước chờ Kế toán hiện ở Việc cần làm (anh Việt 01/01/2027).
 	thu_viec_ke_toan_1348,
 	thu_viec_da_duyet_1373,
@@ -1091,6 +1103,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_huy_khong_lap_lai_1331,
 	# v1343 món thử R&D đọc từ giấy bếp: lần thử, phiếu xuất nháp.
 	thu_mon_thu_1334,
+	thu_me_lon_1402,
 	thu_app_ngung_1342,
 	# v1350 gỡ hẳn Pancake (anh Việt 01/01/2027).
 	thu_go_pancake_1338,
@@ -1098,6 +1111,12 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_tinh_tien_1369,
 	# v1383 đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận (anh Việt 01/01/2027).
 	thu_doi_soat_may_tu_lo_1378,
+	# v1397 tin Kế toán buổi sáng: ngắn, mỗi việc một tin, nghỉ thứ Bảy, Chủ nhật, lễ (anh Việt 02/01/2027).
+	thu_tin_ke_toan_gon_1393,
+	# v1401 không phép kiểm nào được giữ hoá đơn lại (anh Việt 02/01/2027).
+	thu_xuat_khong_chan_1391,
+	# v1401 soát đơn sót hoá đơn đi từ đơn và từ tiền.
+	thu_soat_tu_don_1391,
 	thu_doi_soat_gmail_1390,
 )
 
@@ -1107,6 +1126,7 @@ from vagabond.khung.kiem_thu import thu_quyen_man_1134
 from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132  # noqa: F401,E402
 from vagabond.khung.kiem_thu import thu_man_khach_1367  # noqa: F401,E402
 from vagabond.khung.kiem_thu import thu_hoa_hong_may_1380  # noqa: F401,E402
+from vagabond.khung.kiem_thu import thu_tran_dong_hd_ban_1414  # noqa: F401,E402
 
 
 def main():

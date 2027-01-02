@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1408 (anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc"): máy đọc thẳng Gmail của tiệm.
+"""v1413 (anh Việt 02/01/2027 "Đọc luôn từ cái hộp thư gốc"): máy đọc thẳng Gmail của tiệm.
 
 Shinhan gửi báo cáo vào Gmail, bản chuyển tiếp sang doisoat@ có ngày bị từ chối.
 Các ca chạy THẬT doc_tat_ca, doc_hop_thu, _xu_ly; chỉ thay IMAP và CSDL. Địa chỉ giả.
@@ -20,7 +20,7 @@ NG = [dict(ten="Shinhan", mien=["shinhan.com.vn"], bat_buoc=1), dict(ten="Grab",
 CHUNG = dict(bat=1, dia_chi="doisoat@x.vn", thu_muc="INBOX", nguoi_gui=NG)
 
 
-@ca("v1408 Gmail: chỉ đọc khi đã khai mật khẩu ứng dụng và việc đọc thư đang bật; bỏ dấu cách Google hiện trong mật khẩu")
+@ca("v1413 Gmail: chỉ đọc khi đã khai mật khẩu ứng dụng và việc đọc thư đang bật; bỏ dấu cách Google hiện trong mật khẩu")
 def _():
 	la("chưa khai", T.cau_hinh_gmail(CHUNG, "a@gmail.com", " "), None)
 	la("đang tắt", T.cau_hinh_gmail(dict(CHUNG, bat=0), "a@gmail.com", "x"), None)
@@ -30,7 +30,7 @@ def _():
 	la("cấu hình doisoat@ giữ nguyên", CHUNG["dia_chi"], "doisoat@x.vn")
 
 
-@ca("v1408 Gmail: tìm thư mục Tất cả thư theo cờ, không theo tên; câu tìm chỉ gồm tên miền đối tác")
+@ca("v1413 Gmail: tìm thư mục Tất cả thư theo cờ, không theo tên; câu tìm chỉ gồm tên miền đối tác")
 def _():
 	ds = [b'(\\HasNoChildren) "/" "INBOX"', b'(\\All \\HasNoChildren) "/" "[Gmail]/T&HqU-t c&HqM- th&AbA-"']
 	la("tên tiếng Việt", T.thu_muc_tat_ca(ds), "[Gmail]/T&HqU-t c&HqM- th&AbA-")
@@ -92,7 +92,7 @@ def _chay(gmail, chinh=None, luu=None, loi_chinh=False, ghi_loi=None):
 	return kq, doc, {k: json.loads(v) for k, v in luu.items()}, mo, nhan
 
 
-@ca("v1408 Gmail: đọc sau doisoat@, hai mốc riêng, lượt sau không đọc lại; hộp này lỗi không chặn hộp kia")
+@ca("v1413 Gmail: đọc sau doisoat@, hai mốc riêng, lượt sau không đọc lại; hộp này lỗi không chặn hộp kia")
 def _():
 	luu = {}
 	h = _Hop({"shinhan.com.vn": [3, 9], "grab.com": [4, 9]})
@@ -106,7 +106,7 @@ def _():
 	la("doisoat@ lỗi, Gmail vẫn đọc", ([x[0] for x in doc], "doisoat hỏng" in kq["loi"]), (["gmail"] * 3, True))
 
 
-@ca("v1408 Gmail: một câu tìm hỏng thì không vượt mốc thư nào; lỗi ghi riêng cho Gmail, lần thứ hai nhắn đúng tên hộp")
+@ca("v1413 Gmail: một câu tìm hỏng thì không vượt mốc thư nào; lỗi ghi riêng cho Gmail, lần thứ hai nhắn đúng tên hộp")
 def _():
 	luu = {}
 	h = _Hop({"shinhan.com.vn": [3], "grab.com": [9]}, hong="shinhan.com.vn")
@@ -137,7 +137,7 @@ def _xu(ten, ch=None, co_san=(), tho=None):
 		return T._xu_ly(tho or _thu(ten), 5, ch or CH), len(nhan), ghi, tin
 
 
-@ca("v1408 Gmail: thư đã nhận xong ở hộp kia thì bỏ qua; khác giờ gửi hoặc bản kia chưa xác thực thì vẫn nhận")
+@ca("v1413 Gmail: thư đã nhận xong ở hộp kia thì bỏ qua; khác giờ gửi hoặc bản kia chưa xác thực thì vẫn nhận")
 def _():
 	G = dict(CH, gmail=1)
 	t = T.doc_thu(_thu("relaxed.eml"))
@@ -149,7 +149,7 @@ def _():
 	la("chưa có: nhận tệp", (kq[0], kq[1] > 0, kq[2]), ("DST-1", True, ["insert"]))
 
 
-@ca("v1408 Gmail: thư không phải đối tác hay thư quảng cáo của đối tác không lưu gì; thư giả mạo ghi sổ mà không nhắn nhóm")
+@ca("v1413 Gmail: thư không phải đối tác hay thư quảng cáo của đối tác không lưu gì; thư giả mạo ghi sổ mà không nhắn nhóm")
 def _():
 	G = dict(CH, gmail=1)
 	la("tên hiển thị giả tên miền, có tệp", _xu("", G, tho=_thu("relaxed.eml").replace(b"no-reply@onepay.vn", b"no-reply@lua.example")), (None, 0, [], []))
@@ -162,7 +162,7 @@ def _():
 	la("giả mạo vào doisoat@: vẫn nhắn như cũ", len(_xu("", CH, tho=gia)[3]), 1)
 
 
-@ca("v1408 GrabFood: kế toán đã chọn tay đúng giao dịch thì máy vẫn hiểu voucher làm lại; thiếu số khác thì giữ Lệch")
+@ca("v1413 GrabFood: kế toán đã chọn tay đúng giao dịch thì máy vẫn hiểu voucher làm lại; thiếu số khác thì giữ Lệch")
 def _():
 	chon = dict(du_lieu=json.dumps({"tien_ve_chon": {"gd": "BT-G", "boi": "kt@x", "luc": "2027-01-02 00:10:00"}}))
 	n, ghi = _chay_grab([("BT-G", "2026-12-31", 800000, "Grab TT 1")], LAM_LAI, **chon)
@@ -175,7 +175,7 @@ def _():
 		("Lệch tiền về", "BT-G", {}))
 
 
-@ca("v1408 Gmail: xem người gửi trước; tên hiển thị giả tên miền hay không có địa chỉ thì không tải thân thư, không cất gì")
+@ca("v1423 Gmail: xem người gửi trước; tên hiển thị giả tên miền hay không có địa chỉ thì không tải thân thư, không cất gì")
 def _():
 	h = _Hop({"grab.com": [3, 4, 5, 6]}, tu={3: b"From: grab.com <la@lua.example>\r\n\r\n", 4: b"\r\n",
 		5: b"From: a@grab.com, b@lua.example\r\n\r\n"})
@@ -187,7 +187,7 @@ def _():
 	la("doisoat@ vẫn lấy cả thư một lần", chinh.lay, [(5, T.LAY_CA_THU)])
 
 
-@ca("v1408 Gmail: máy chủ không trả người gửi, hay đọc người gửi bị lỗi, thì thử lại rồi ghi sổ lỗi KHÔNG kèm nội dung thư")
+@ca("v1423 Gmail: máy chủ không trả người gửi, hay đọc người gửi bị lỗi, thì thử lại rồi ghi sổ lỗi KHÔNG kèm nội dung thư")
 def _():
 	def hong(*a):
 		raise ValueError("dia chi hong")

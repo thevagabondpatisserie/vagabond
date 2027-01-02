@@ -111,11 +111,11 @@ def _lich():
 @ca("v1348: tin 08:00 tách khoản máy đã soạn thành một dòng bấm Duyệt, không liệt kê lại; Meta tháng đã hết chỉ đúng nút Ghi sổ bút toán")
 def _tin():
 	g = lambda t, mo, s=0: {"tien": t, "ngay": "2026-12-20", "mo_ta": mo, "may_soan": s}
-	dong = T.soan_ra([g(2000000, "S0000001", 1), g(300000, "LA"), g(6000000, "RetailVISADN-800001-6000000-VND-600000000001-FACEBK KT-The 000000001")], hom_nay="2027-01-01")[1]
-	dung("dòng đầu đếm đủ: %s" % dong[0], dong[0].startswith("3 khoản, tổng 8.300.000 đ"))
-	la("dòng máy soạn", dong[1], "Máy đã soạn sẵn 1 khoản, 2.000.000 đ. Kế toán mở Sao kê chưa có chứng từ, bấm Duyệt 1 khoản máy soạn sẵn.")
-	dung("không liệt kê lại", not any("S0000001" in x for x in dong) and any(x.startswith("Chưa rõ nội dung: 1 khoản") for x in dong))
-	dung("Meta: %s" % dong[2], "Đối soát chi phí Meta" in dong[2] and "Ghi sổ bút toán" in dong[2])
+	td, dong = T.soan_ra([g(2000000, "S0000001", 1), g(300000, "LA"), g(6000000, "RetailVISADN-800001-6000000-VND-600000000001-FACEBK KT-The 000000001")], hom_nay="2027-01-01")
+	la("tiêu đề đếm đủ", td, "Tiền ra chưa có chứng từ: 3 khoản, 8.300.000 đ")
+	la("dòng máy soạn", dong[0], "1 khoản máy đã soạn sẵn, 2.000.000 đ: bấm Duyệt một lần")
+	dung("không liệt kê lại", not any("S0000001" in x for x in dong) and any(x.startswith("1 khoản chưa rõ nội dung") for x in dong))
+	dung("Meta: %s" % dong[1], "Đối soát chi phí Meta" in dong[1] and "Ghi sổ bút toán" in dong[1])
 
 
 @ca("v1348: nháp Meta lập theo cách cũ (phí vào 6427) bị nhận là đã cũ khi nay phí ghi 331 ngân hàng (Codex #1417)")

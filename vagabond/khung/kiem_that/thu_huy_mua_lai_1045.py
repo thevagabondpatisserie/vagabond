@@ -87,7 +87,11 @@ def _mua_lai():
 	truoc = (frappe.db.count("GL Entry"), frappe.db.count("Stock Ledger Entry"))
 	goc = frappe.session.user
 	try:
-		frappe.set_user(_nguoi_thu_mua())
+		nguoi = _nguoi_thu_mua()
+		# ERPNext từ 16.30 soát quyền đọc Món khi lưu phiếu xin. Vai Thu mua riêng của app không kèm quyền đó,
+		# người làm Thu mua có thêm vai mua hàng chuẩn.
+		frappe.get_doc("User", nguoi).add_roles("Purchase User")
+		frappe.set_user(nguoi)
 		kq = don_mua_cho.huy_phan_chua_giao(w.po.name, "NCC giả hết hàng", 1)
 		lai = don_mua_cho.huy_phan_chua_giao(w.po.name, "NCC giả hết hàng", 1)
 	finally:

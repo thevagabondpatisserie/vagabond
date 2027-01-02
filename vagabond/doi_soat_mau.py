@@ -37,7 +37,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-PHIEN_BAN = "v1408"
+PHIEN_BAN = "v1413"
 
 
 class LoiDong(ValueError):
@@ -437,7 +437,7 @@ def nhan_payoo(tep):
 
 
 def _bo_nhay(v):
-	"""v1408: tệp Payoo đặt dấu nháy đơn trước ngày giờ và mã để Excel giữ dạng
+	"""v1413: tệp Payoo đặt dấu nháy đơn trước ngày giờ và mã để Excel giữ dạng
 	chữ ('17/07/2026 14:08:12). Dấu đó không thuộc dữ liệu."""
 	return chu(v)[1:].strip() if isinstance(v, str) and chu(v).startswith("'") else v
 
@@ -1697,7 +1697,7 @@ def nhan_xanh_taxi(tep):
 	return None
 
 
-# v1408: cột tách thuế của bảng kê Xanh SM, theo dấu trong tổng thanh toán.
+# v1413: cột tách thuế của bảng kê Xanh SM, theo dấu trong tổng thanh toán.
 _XANH_TRUOC_VAT = (("gia cuoc truoc vat", 1), ("vat gia cuoc", 1), ("phu phi truoc vat", 1), ("vat phu phi", 1),
 	("chiet khau/khuyen mai truoc vat", -1), ("vat chiet khau/khuyen mai", -1), ("phi quan ly truoc vat", 1),
 	("vat phi quan ly", 1), ("phi nen tang truoc vat", 1), ("vat phi nen tang", 1))

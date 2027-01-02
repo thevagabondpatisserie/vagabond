@@ -129,7 +129,7 @@ def _giong_chu(noi_dung):
 	return b"\x00" not in mau
 
 
-# v1408: dấu đầu tệp UTF-16 (FF FE) khi bị đọc nhầm là cp1250 rồi lưu lại UTF-8.
+# v1413: dấu đầu tệp UTF-16 (FF FE) khi bị đọc nhầm là cp1250 rồi lưu lại UTF-8.
 DAU_1250 = "\u02d9\u0163".encode("utf-8")
 
 

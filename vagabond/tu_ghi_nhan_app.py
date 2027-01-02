@@ -40,7 +40,13 @@ PHIẾU TRẢ TRƯỚC NHÀ CUNG CẤP (v1198, anh Việt chọn 29/12/2026, "L�
 tiếp phần tự động"): cùng hai lúc thử, cùng hàm điều kiện, ghi sổ qua đúng thân
 `duyet_chi.ghi_so_da_chuyen` của nút Xác nhận đã chuyển tiền. Thêm một điều: ghi
 sổ xong mà không nối được dòng sao kê thì lùi cả bút toán.
+
+LƯỢT THỬ LẠI MỖI SÁNG (v1398, anh Việt chọn 02/01/2027, "Chỉ khoản anh đã duyệt chi"):
+sao kê về sau cả hai lúc trên thì lượt 07:50 thử lại, xem `may_ghi_khoan_duyet`.
 """
+
+import html
+import re
 
 # Lệch bao nhiêu đồng giữa dòng sao kê và số phải chuyển vẫn coi là đúng.
 # Ngân hàng không làm tròn tiền Việt; giữ 1 đồng như khop_sao_ke.DUNG_SAI.
@@ -84,8 +90,8 @@ def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd,
 	if theo_mau:
 		return "Dòng sao kê khớp theo mẫu nhà cung cấp, không mang mã hồ sơ. Kế toán kiểm rồi bấm Ghi nhận đã thanh toán."
 	if theo_lo:
-		# Dòng gộp cả lô: máy KHÔNG tự ghi sổ lúc giám đốc duyệt, kế toán bấm
-		# (anh Việt chốt 10/12/2026, giữ nguyên 23/12/2026).
+		# Dòng gộp cả lô: máy KHÔNG tự ghi sổ lúc giám đốc duyệt (anh Việt chốt 10/12/2026). Từ v1398
+		# lượt 07:50 ghi phần này ở màn lô (anh chọn 02/01/2027), xem may_ghi_khoan_duyet.
 		return ("Tiền đã ra trong dòng gộp của lô %s. Kế toán bấm Ghi nhận đã thanh toán ở hồ sơ, "
 			"hoặc Ghi nhận các dòng đã khớp ở lô." % theo_lo)
 	if int(so_dong or 0) != 1:
@@ -256,8 +262,25 @@ def _lam_phieu(name):
 	return "", {"but_toan": name, "thu": thu_tra_truoc.tu_gui(name)}
 
 
-def _thu(name, luc_chua, luc_xong):
-	"""Thân chung của hai lần thử. Hai chữ `luc_*` chỉ để ghi lên dòng thời gian.
+def vet_con_moi(cau, da_co):
+	"""THUẦN (v1398). Câu này đã nằm trên dòng thời gian chưa; lượt chạy mỗi sáng không ghi lặp cùng một lý do."""
+	gon = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", " ", str(x or "")))).strip()
+	return gon(cau) not in {gon(x) for x in da_co or []}
+
+
+def _vet_loi(ghi_vet, name, cau, mot_lan, phieu):
+	"""Ghi lý do chưa tự ghi được. mot_lan: cùng một lý do chỉ ghi một lần."""
+	import frappe
+
+	if mot_lan and not vet_con_moi(cau, frappe.get_all("Comment", filters={"reference_doctype": "Payment Entry" if phieu else "Vagabond Ho So TT",
+			"reference_name": name, "comment_type": "Info", "content": ["like", "%Chưa tự ghi nhận%"]}, pluck="content", limit_page_length=0)):
+		return
+	ghi_vet(name, cau)
+
+
+def _thu(name, luc_chua, luc_xong, mot_lan=False):
+	"""Thân chung của các lần thử. Hai chữ `luc_*` chỉ để ghi lên dòng thời gian.
+	mot_lan: lượt chạy mỗi sáng (may_ghi_khoan_duyet), cùng một lý do chỉ ghi vết một lần.
 
 	Trả {"ok": 1, "but_toan": ...} khi đã ghi nhận, hoặc {"ok": 0, "vi_sao": ...}.
 	"""
@@ -278,7 +301,7 @@ def _thu(name, luc_chua, luc_xong):
 		if vi_sao:
 			frappe.db.rollback(save_point=diem)
 			frappe.local.message_log = tin_cu
-			ghi_vet(name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao))
+			_vet_loi(ghi_vet, name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao), mot_lan, phieu)
 			return {"ok": 0, "vi_sao": vi_sao}
 		gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
 		if not phieu:
@@ -299,7 +322,7 @@ def _thu(name, luc_chua, luc_xong):
 		if not isinstance(loi, frappe.ValidationError):
 			frappe.log_error(frappe.get_traceback(), "tu_ghi_nhan_app: %s" % name)
 		vi_sao = (str(loi) or "Lỗi không rõ").strip()[:300]
-		ghi_vet(name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao))
+		_vet_loi(ghi_vet, name, "Chưa tự ghi nhận đã thanh toán %s: %s" % (luc_chua, vi_sao), mot_lan, phieu)
 		return {"ok": 0, "vi_sao": vi_sao}
 	finally:
 		frappe.flags.pop("vgb_tu_ghi_nhan_gd", None)

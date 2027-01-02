@@ -333,16 +333,14 @@ def _():
 	# v1383: gom một tin mỗi sáng thay tin ngay từng đợt.
 	t, d = T.tin_lech_tien([dict(vendor="Shinhan POS", ky="ngày 05/11", bao=12418440, nhan=12356880),
 		dict(vendor="Payoo", ky="ngày 05/11", bao=1000, nhan=1500)])
-	la("lệch", (t, d[:2]), ("Lệch tiền về: 2 đợt cần hỏi đối tác", [
-		"Shinhan POS, ngày 05/11: báo 12.418.440 đ, về 12.356.880 đ, thiếu 61.560 đ",
-		"Payoo, ngày 05/11: báo 1.000 đ, về 1.500 đ, dư 500 đ"]))
+	la("lệch", (t, d[:2]), ("Đối tác trả lệch tiền: 2 đợt", ["Shinhan POS, ngày 05/11: thiếu 61.560 đ", "Payoo, ngày 05/11: dư 500 đ"]))
 	t, d = T.tin_phi_cao("Shinhan POS", "ngày 05/11", [dict(the="JCB", vung="DOMESTIC", mdr=2.2, bieu=1.44, du=61560, gop=8100000)], 412300)
 	la("phí", d, ["Thẻ Jcb nội địa: thu 2,2%, hợp đồng 1,44%, dư 61.560 đ trên 8.100.000 đ", "Tháng này đã dư 412.300 đ."])
 	t, d = T.tin_gia_danh("OnePay", "payment@onepay.vn", "2026-11-06 09:40:00", "Thư không có chữ ký số của onepay.vn.")
 	la("giả danh", (t, d[0]), ("Chặn 1 thư tự xưng OnePay", "Người gửi ghi: payment@onepay.vn, 09:40 06/11"))
 	t, d = T.tin_thieu_thu([dict(vendor="GrabFood", viec="chưa có báo cáo ngày 05/11"), dict(vendor="Thẻ tín dụng Shinhan",
 		viec="chưa có báo cáo tháng 10/2026")])
-	la("thiếu thư", (t, d[:2]), ("2 báo cáo đối tác quá hạn chưa về", ["GrabFood: chưa có báo cáo ngày 05/11",
+	la("thiếu thư", (t, d[:2]), ("Còn thiếu 2 báo cáo của đối tác", ["GrabFood: chưa có báo cáo ngày 05/11",
 		"Thẻ tín dụng Shinhan: chưa có báo cáo tháng 10/2026"]))
 	t, d = T.tin_tai_tay("Dung", "ShopeeFood", "ngày 04/11", 9, 1845000, "ShopeeFood không gửi thư")
 	la("tải tay", (t, d), ("Dung vừa tải tay 1 tệp đối soát, chờ Giám đốc duyệt",

@@ -27,6 +27,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
+from vagabond import luong_kin
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.khung.kiem_thu.thu_su_co_290 import D, nap
 
@@ -170,9 +171,9 @@ NOI_PHAT = {
 	("gia_si.py", "_bao_hd_kq"): "bh_si_gia_hd",
 	("gia_si.py", "_bao_hd_het"): "bh_si_hd_het_han",
 	# v638: khách gọi món tại bàn qua QR, báo nhóm quầy (không mang tiền).
-	("goi_mon_ban.py", "_bao_quay"): "bh_goi_mon_tai_ban",
 	# v639: khách bấm chuông gọi nhân viên tại bàn, báo nhóm quầy (không mang tiền).
-	("goi_mon_ban.py", "_bao_tro_giup"): "bh_khach_can_tro_giup",
+	# v1408: cả hai đi qua một hàm, chỉ vào chuông app, không vào nhóm Zalo nào.
+	("bao_ban.py", "_vao_chuong"): ("bh_goi_mon_tai_ban", "bh_khach_can_tro_giup"),
 	# v838: quầy xin quản lý duyệt hàng tặng, báo nhóm quầy (không mang tiền).
 	("hang_tang.py", "_bao_ql"): "bh_tang_cho_ql",
 }
@@ -454,7 +455,10 @@ def _zalo_gia(ket=("ZL-1",)):
 		goi.append(dict(kw, loai=loai, chu_de=chu_de, tieu_de=tieu_de, dong=list(dong or [])))
 		return list(ket)
 	gia = NS(bao=ghi, bao_hoac_ghi_loi=ghi, cat_dong=kz.cat_dong, tach_tin=kz.tach_tin)
-	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia):
+	from vagabond import soat_tu_don  # v1401: đơn sót có tệp ca riêng, ở đây coi như không sót đơn nào
+
+	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia), \
+			patch.object(soat_tu_don, "dong_tin", lambda: []):
 		yield goi
 
 
@@ -517,7 +521,9 @@ def _dau_vao():
 		g = dict(frappe=f, DT_HD="MInvoice Invoice", LOAI_VAO="Đầu vào", PI="Purchase Invoice", cint=lambda x: int(x or 0),
 			_dem_trung=lambda: {"so_to_thua": trung, "so_nhom": 1, "ds": [{"ten": ["PI-1", "PI-2"]}]},
 			nhip_da_tac=lambda c, h: c > 0)
-		with _zalo_gia() as goi:
+		from vagabond import nhip_nhac
+
+		with _zalo_gia() as goi, patch.object(nhip_nhac, "hom_nay_nghi", lambda: False):
 			nap("minvoice_chung_tu.py", "canh_bao_tac_nhip", g)()
 		la("số tin (chờ=%s, trùng=%s)" % (cho, trung), len(goi), mong)
 		if goi:
@@ -548,7 +554,7 @@ def _de_nghi_chi():
 	src = (GOI / "de_nghi_chi.py").read_text(encoding="utf-8")
 	giao = []
 	gv = NS(giao_vai=lambda *a, **k: giao.append(("vai",) + a), go_giao=lambda *a: giao.append(("go",) + a))
-	g = dict(frappe=_fr(), TT_CHO_GIAM_DOC="Cho giam doc", VAI_BUOC={"Cho giam doc": {"AP Giám đốc"}}, NHAN_TRANG_THAI={"Cho giam doc": "Chờ giám đốc duyệt"},
+	g = dict(luong_kin=luong_kin, _ten_tin=lambda d: "Đề nghị chi", frappe=_fr(), TT_CHO_GIAM_DOC="Cho giam doc", VAI_BUOC={"Cho giam doc": {"AP Giám đốc"}}, NHAN_TRANG_THAI={"Cho giam doc": "Chờ giám đốc duyệt"},
 		DT="Vagabond De Nghi Chi", tien_phieu=lambda d: 1500000, _tien=lambda v: "1.500.000",
 		# v940: tin đề nghị chi kèm người giữ bước và link mở phiếu (thu_tin_ke_toan_940 kiểm phần đó).
 		duong_mo=lambda ma: "/danh-sach-thanh-toan-noi-bo?mo=" + ma, _giu=lambda d: {})
@@ -564,7 +570,7 @@ def _de_nghi_chi():
 		nap("de_nghi_chi.py", "_bao_buoc_ke_tiep", g)(doc)
 		la("xong thì không báo thêm", len(goi), 1)
 		la("xong thì gỡ việc", giao[-1][0], "go")
-	dung("trả lại có báo Zalo", '_bao_zalo(doc, "Đề nghị chi bị trả lại' in src.split("def tra_lai")[1].split("\ndef ")[0])
+	dung("trả lại có báo Zalo", '_bao_zalo(doc, "%s bị trả lại' in src.split("def tra_lai")[1].split("\ndef ")[0])
 
 
 @ca("v604 trả trước: chờ kế toán kiểm thì báo Zalo và giữ việc giao; phiếu còn Nháp giao thu mua thì không báo nhóm")
