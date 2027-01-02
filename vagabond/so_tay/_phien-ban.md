@@ -11,18 +11,29 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1416
+## v1420
 - Máy ghi kho bánh Pastry theo Sổ lệnh bếp
-Mới: Bếp Pastry ghi số làm xong và số giao từng nơi trên Sổ lệnh sản xuất, đêm đó máy tự nhập kho bếp và lập phiếu chuyển. Chưa điền ngày bắt đầu thì chỉ chạy thử, không ghi kho. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
-Việc Kế toán / Thu mua: Mỗi sáng mở Dữ liệu hao hụt, chỉ xem các dòng Sổ lệnh bếp Pastry lệch, cần xem. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
-
-## v1414
 - Ghi Sổ lệnh sản xuất
 - In phiếu cân mẻ thành phẩm
 - Số từ giấy bếp: điền Bếp làm và BTP sẵn
+Mới: Bếp Pastry ghi số làm xong và số giao từng nơi trên Sổ lệnh sản xuất, đêm đó máy tự nhập kho bếp và lập phiếu chuyển. Chưa điền ngày bắt đầu thì chỉ chạy thử, không ghi kho. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
+Việc Kế toán / Thu mua: Mỗi sáng mở Dữ liệu hao hụt, chỉ xem các dòng Sổ lệnh bếp Pastry lệch, cần xem. | Máy ghi kho bánh Pastry theo Sổ lệnh bếp
 Mới: Sổ lệnh sản xuất bỏ cột Nhập kho nào. Tờ của Bếp Pastry có ô Giao D1, Giao Sales, Giao NVHTN, in sẵn số từng nơi cần. Làm thiếu thì tích lý do. | Ghi Sổ lệnh sản xuất
 Mới: Số từ giấy bếp báo món bếp làm thiếu so với Yêu cầu sản xuất kèm lý do, và món chưa thấy trên giấy. | Số từ giấy bếp: điền Bếp làm và BTP sẵn
 Việc Bếp / Kho: In lại Sổ lệnh sản xuất có sẵn thành phẩm, ghi cột LÀM XONG và số đã giao từng nơi, mỗi món một dòng. Tờ cũ vẫn gửi được. | Ghi Sổ lệnh sản xuất
+
+## v1418
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+- Thưởng nhân viên cộng vào kỳ lương
+- Khoá kỳ tự động và gửi tệp tính lương
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+Sửa: Phiếu thưởng chuyển hẳn sang Nhân sự, Biến động nhân sự. Chỉ kế toán trưởng và giám đốc thấy, không còn hiện ở Thanh toán nội bộ. | Phiếu thưởng: lập từ màn Biến động nhân sự
+Sửa: Số tiền hoa hồng, tệp tính lương chỉ mở cho kế toán trưởng, giám đốc và chính người nhận. Quản lý vẫn chấm điểm, vẫn đổi người giới thiệu nhưng không thấy tiền. | Xem KPI và hoa hồng của tôi
+Việc Kế toán / Thu mua: Phiếu chi có khoản lương, thưởng nay do giám đốc duyệt bước đầu, kế toán trưởng duyệt bước chi. Người lập vẫn theo dõi được phiếu của mình. | Thưởng nhân viên cộng vào kỳ lương
+
+## v1414
+- Không đổi thao tác: sửa kiểu ô "Còn thiếu lúc máy xuất hoá đơn" để cập nhật site không hỏng (bảng Hoá đơn bán hàng đã chạm trần độ rộng).
 
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm

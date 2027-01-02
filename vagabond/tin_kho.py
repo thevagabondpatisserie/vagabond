@@ -690,7 +690,7 @@ def soan_chua_nhan(kho, ds, link):
 
 
 F_CHUA_NHAN = ["name", "from_warehouse", "to_warehouse", MOC_GHI_SO]
-# v1416: phiếu máy lập lúc 23:35 thì 2 giờ sau là nửa đêm, để tới giờ này mới nhắc.
+# v1420: phiếu máy lập lúc 23:35 thì 2 giờ sau là nửa đêm, để tới giờ này mới nhắc.
 GIO_NHAC_PHIEU_MAY = 8
 
 

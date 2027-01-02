@@ -213,8 +213,8 @@ def _quyen():
 	_hs, nv, _bp, _ho = _nguoi("TQ" + uuid.uuid4().hex[:5], 2)
 	with _ky(nv):
 		with patch.object(dc, "_vai", return_value={"Employee"}):
-			_chan("nhân viên thường", lambda: _thuong(nv, [1000, 1000]), "Thưởng nhân viên do")
-			_chan("đọc danh sách", lambda: tt.nguoi_lam("2001-03-10"), "Thưởng nhân viên do")
+			_chan("nhân viên thường", lambda: _thuong(nv, [1000, 1000]), "Phiếu thưởng do")
+			_chan("đọc danh sách", lambda: tt.nguoi_lam("2001-03-10"), "Phiếu thưởng do")
 			dung("không thấy loại này", dc.NV_THUONG not in dc.danh_muc()["loai_nghiep_vu"])
 		with patch.object(dc, "_vai", return_value=KE_TOAN):
 			p = _thuong(nv, [100000, 200000])
@@ -246,4 +246,5 @@ def _quyen():
 			# Phiếu gửi hỏng vì trùng người ở trên còn là Nháp nên cũng được nhắc: chỉ xét phiếu đã duyệt.
 			la("báo đã có thưởng", [p in ds[n]["da_thuong"] for n in nv], [True, True])
 			la("không lẫn vào danh sách chờ chi", [x["name"] for x in dc.ds_man(chip="cho_chi", tim=p)["ds"]], [])
-			la("có ở nhóm Cộng vào lương", [(x["name"], x["nhan_trang_thai"]) for x in dc.ds_man(chip="vao_luong", tim=p)["ds"]], [(p, "Cộng lương 03/2001")])
+			la("không còn hiện ở Thanh toán nội bộ, kể cả với giám đốc", [x["name"] for c in ("tat_ca", "vao_luong") for x in dc.ds_man(chip=c, so_ngay=0, tim=p)["ds"]], [])
+			la("nằm ở Biến động nhân sự", [(x["tt"], x["nhan_tt"], x["tien"]) for x in tt.dong_man(GIAM_DOC) if x["ma"] == p], [("Đã duyệt", "Cộng lương 03/2001", 300000)])

@@ -594,7 +594,11 @@ def _doi():
 		kq = gt.doi_nguoi("SI-1", "lan@x", "Khách báo gõ nhầm số")
 		r = db.bang[gt.DT_HD]["SI-1"]
 		la("đổi", (kq["ok"], r[gt.O_NGUOI], r[gt.O_DOI_BOI], bool(r[gt.O_DOI_LUC])), (1, "lan@x", "ql@x", True))
-		la("tính lại", (kq["hoa_hong"], r[gt.O_HH]), (20000, 20000))
+		la("tính lại; quản lý không nhận số tiền (v1418)", (kq["hoa_hong"], r[gt.O_HH]), (None, 20000))
+		la("bảng toàn tiệm của quản lý không có tiền", [k for o in gt.toan_tiem()["bang"] + gt.toan_tiem()["ds"] + list(gt.toan_tiem()["tong"].values())
+			for k in o if k in ("hoa_hong", "hoa_hong_cho", "pt")], [])
+		nem("quản lý xuất Excel", lambda: gt.xuat_ds("2026-11"), _fr.ValidationError)
+		nem("quản lý đưa vào KPI", lambda: gt.dua_vao_kpi("2026-11"), _fr.ValidationError)
 		dung("có dòng vết lý do", any("Khách báo gõ nhầm số" in v["content"] and v["reference_name"] == "SI-1" for v in db.vet))
 		gt.doi_nguoi("SI-1", "", "Không phải giới thiệu")
 		la("gỡ: hoa hồng 0", (db.bang[gt.DT_HD]["SI-1"][gt.O_NGUOI], db.bang[gt.DT_HD]["SI-1"][gt.O_HH]), (None, 0))

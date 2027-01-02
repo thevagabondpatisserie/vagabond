@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Ca kiểm v1416: máy ghi kho bánh Pastry theo Sổ lệnh bếp chụp. Tên, số đều giả."""
+"""Ca kiểm v1420: máy ghi kho bánh Pastry theo Sổ lệnh bếp chụp. Tên, số đều giả."""
 
 from datetime import date, datetime
 
@@ -32,14 +32,14 @@ def _luot(to, gio=18, ngay=5):
 	return {"luc": datetime(2027, 1, ngay, gio), "to": to, "banh": BANH, "khoa": ["giay:%016d" % 1]}
 
 
-@ca("v1416 tờ ghi làm 7, giao D1 5, Sales 1: đọc đúng theo ngày LÀM, không theo ngày cần bánh")
+@ca("v1420 tờ ghi làm 7, giao D1 5, Sales 1: đọc đúng theo ngày LÀM, không theo ngày cần bánh")
 def _doc():
 	x = T.gop([_luot([_to([_dong(7, {"D1": 5, "SALES": 1})])])], D)
 	la("dòng rõ", (x["BATH00001"]["so"], x["BATH00001"]["giao"], x["BATH00001"]["nhac"]), (7, {"D1": 5, "SALES": 1}, []))
 	la("ngày cần bánh không phải ngày làm", T.gop([_luot([_to([_dong(7, {"D1": 5})])])], date(2027, 1, 6)), {})
 
 
-@ca("v1416 dòng chưa chắc thì không được ghi: chưa ghi giao, số giao mờ, nơi lạ, số làm mờ, tên khác bánh")
+@ca("v1420 dòng chưa chắc thì không được ghi: chưa ghi giao, số giao mờ, nơi lạ, số làm mờ, tên khác bánh")
 def _mo():
 	for ten, d in {"tờ cũ không có ô giao": _dong(7), "giao mờ": _dong(7, {"D1": None}), "một nơi rõ, một nơi mờ": _dong(7, {"D1": None, "SALES": 1}), "nơi lạ": _dong(7, {"Q7": 3}), "giao không phải bảng": _dong(7, [3]),
 			"số làm mờ": _dong(None, {"D1": 5}), "hỏng mờ": _dong(7, {"D1": 5}, hong=None), "tên khác": _dong(7, {"D1": 5}, ten="Bánh Ổ Sen Vàng size 12")}.items():
@@ -48,7 +48,7 @@ def _mo():
 	la("giao 0 ghi rõ là rõ", T.gop([_luot([_to([_dong(7, {"D1": 0})])])], D)["BATH00001"]["nhac"], [])
 
 
-@ca("v1416 chụp lại tờ đã ghi thêm: lấy lần sau. Số nhỏ đi hoặc nơi khác: để người xem, và giữ nguyên nghi vấn ở lần thứ ba")
+@ca("v1420 chụp lại tờ đã ghi thêm: lấy lần sau. Số nhỏ đi hoặc nơi khác: để người xem, và giữ nguyên nghi vấn ở lần thứ ba")
 def _chup_lai():
 	a, b = _luot([_to([_dong(7, {"D1": 5})])], 15), _luot([_to([_dong(9, {"D1": 5, "SALES": 2})])], 20)
 	x = T.gop([a, b], D)["BATH00001"]
@@ -65,7 +65,7 @@ def _chup_lai():
 	la("cùng nơi cũng cộng", T.gop([_luot([_to([_dong(7, {"D1": 5})]), _to([_dong(2, {"D1": 2})])])], D)["BATH00001"]["giao"], {"D1": 7})
 
 
-@ca("v1416 tờ không ghi ngày: gửi chiều là của hôm đó, gửi sáng thì không đoán; ngày chưa tới, tờ quá muộn đều nêu ra")
+@ca("v1420 tờ không ghi ngày: gửi chiều là của hôm đó, gửi sáng thì không đoán; ngày chưa tới, tờ quá muộn đều nêu ra")
 def _ngay():
 	t = _to([_dong(7, {"D1": 5})], ngay=None)
 	la("chiều", T.ngay_lam(t, datetime(2027, 1, 5, 18)), D)
@@ -79,7 +79,7 @@ def _ngay():
 	la("tờ hôm qua còn kịp", T.to_hong([_luot([_to([_dong()], ngay="04/01")])], D, date(2027, 1, 4)), [])
 
 
-@ca("v1416 chỉ ghi phần sổ còn thiếu: phiếu tay, phiếu máy đã có trong ngày thì bớt ra, không bao giờ âm")
+@ca("v1420 chỉ ghi phần sổ còn thiếu: phiếu tay, phiếu máy đã có trong ngày thì bớt ra, không bao giờ âm")
 def _khong_hai_lan():
 	la("chưa có gì", T.con_lam(12, 0), 12)
 	la("đã có 5", T.con_lam(12, 5), 7)
@@ -90,7 +90,7 @@ def _khong_hai_lan():
 	la("kho bếp âm", T.chia_giao({"D1": 5}, {}, -2), ({}, {"D1": 5}))
 
 
-@ca("v1416 dòng lệch: giao nhiều hơn làm, sổ nhiều hơn tờ, nơi nhận nhiều hơn tờ; khớp thì không có dòng nào")
+@ca("v1420 dòng lệch: giao nhiều hơn làm, sổ nhiều hơn tờ, nơi nhận nhiều hơn tờ; khớp thì không có dòng nào")
 def _lech():
 	x = {"so": 7, "giao": {"D1": 5, "SALES": 2}}
 	la("khớp", T.lech_giay(x, 7, {"D1": 5}), [])
@@ -116,7 +116,7 @@ def _ke_hoach(nay, dem, dau=None, vao=None, to=None):
 		return M.ke_hoach("2027-01-01", chi_hd=[], dem=dem, theo_giay=to)["lam"]
 
 
-@ca("v1416 tờ ngày 04 đã nhập 7, Kiểm bánh ghi 8 vì gồm bánh hỏng: đêm đó, đêm thứ ba và tới khi hết bảy ngày đều không nhập thêm; ngày thiếu tờ vẫn ghi đủ 9")
+@ca("v1420 tờ ngày 04 đã nhập 7, Kiểm bánh ghi 8 vì gồm bánh hỏng: đêm đó, đêm thứ ba và tới khi hết bảy ngày đều không nhập thêm; ngày thiếu tờ vẫn ghi đủ 9")
 def _kiem_banh_theo_ngay():
 	dau, vao = {"B": {"2027-01-04"}}, {"B": {"2027-01-04": 7}}
 	la("đêm vừa ghi theo tờ", _ke_hoach("2027-01-04", {"B": {"2027-01-04": 8}}, {}, vao, dau), {})
@@ -138,7 +138,7 @@ def _chay_to(tu, ghi=lambda *a: "NK1", da_lam=None, lam=None, dem=None, chan="",
 		return G.chay("2027-01-05", False, {"cac": [_luot([_to([_dong(7, {"D1": 0} if giao is None else giao)])])], "kho_bep": "K", "noi": {"D1": "K1"}, "tu": tu, "bep_cua": lambda m: "pastry"})
 
 
-@ca("v1416 dấu đã ghi theo tờ: lưu trước khi ghi kho, lưu cả khi Khải đã bấm đủ; không lưu được, chạy thử, bánh đã kiểm kê thì không ghi và không nhận là đã ghi")
+@ca("v1420 dấu đã ghi theo tờ: lưu trước khi ghi kho, lưu cả khi Khải đã bấm đủ; không lưu được, chạy thử, bánh đã kiểm kê thì không ghi và không nhận là đã ghi")
 def _dau():
 	viec = []
 	ghi, lam = lambda *a: viec.append(a[:4]) or "NK1", lambda ma, kho, so, *a: viec.append(("lam", so)) or (so, "", {})
@@ -159,7 +159,7 @@ def _dau():
 	la("đã kiểm kê", (_chay_to("2027-01-01", ghi, dem={("BATH00001", "K"): ["x"]})["ro"], viec), ({}, []))
 
 
-@ca("v1416 chỉ báo bán vượt khi hoá đơn của đúng ngày có tờ cần thêm bánh; làm thêm theo Kiểm bánh hay cho hoá đơn ngày khác thì không báo")
+@ca("v1420 chỉ báo bán vượt khi hoá đơn của đúng ngày có tờ cần thêm bánh; làm thêm theo Kiểm bánh hay cho hoá đơn ngày khác thì không báo")
 def _ban_vuot():
 	from vagabond import sx_theo_giay as G
 	a, b = (datetime(2027, 1, 4, 10), "HD1"), (datetime(2027, 1, 5, 10), "HD2")
@@ -170,7 +170,7 @@ def _ban_vuot():
 	la("phần theo tờ hỏng", G.them_lech_ban({"lech": {}}, {("B", "S"): {"HD1": 1}}, {}), None)
 
 
-@ca("v1416 BC18 và bản tin nêu dòng lệch của Sổ lệnh, bánh chuyển theo tờ không bị gọi là nguyên liệu")
+@ca("v1420 BC18 và bản tin nêu dòng lệch của Sổ lệnh, bánh chuyển theo tờ không bị gọi là nguyên liệu")
 def _bao_cao():
 	may = {"da": [], "chua": [], "giay": [{"ma": "B1", "ten": "Bánh Mơ Xanh", "sl": 1, "dvt": "Cái", "ly_do": "bếp giao 7, Kho D1 đếm 6"},
 			{"ma": "", "ten": "", "sl": 1, "dvt": "", "ly_do": T.LD_NGAY}],

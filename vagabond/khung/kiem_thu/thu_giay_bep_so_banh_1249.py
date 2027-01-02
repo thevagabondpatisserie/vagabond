@@ -78,7 +78,7 @@ def _so_lenh():
 	la("bảng có số khác: để người xem", (T.soat_sx(x, 3)["chac"], T.soat_sx(x, 3)["hien"]), (0, 3))
 
 
-@ca("v1414 giấy so với Yêu cầu sản xuất: thiếu bánh giao luôn báo, hỏng giải thích được thì không đòi lý do, tờ cũ vẫn đọc")
+@ca("v1420 giấy so với Yêu cầu sản xuất: thiếu bánh giao luôn báo, hỏng giải thích được thì không đòi lý do, tờ cũ vẫn đọc")
 def _so_yeu_cau():
 	def r(**k):
 		return _g(_lenh(dict({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": 9, "hong": 0}, **k)))["dong"][0]

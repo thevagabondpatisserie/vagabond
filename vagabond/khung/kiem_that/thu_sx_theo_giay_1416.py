@@ -1,4 +1,4 @@
-"""v1416 chạy thật trong điểm lưu: máy ghi kho bánh Pastry theo Sổ lệnh bếp chụp, rồi chuyển theo số giao.
+"""v1420 chạy thật trong điểm lưu: máy ghi kho bánh Pastry theo Sổ lệnh bếp chụp, rồi chuyển theo số giao.
 
 Cổng kế toán H10.5: đối chiếu tờ giấy tới số tiền, chiều Nợ/Có, tài khoản 621, 154, 632, kho bếp, kho nhận. Mọi mã, kho,
 tờ giấy, hoá đơn là của ca (chi_hd, giay), không commit, không đọc tờ thật. Một bánh ăn 330 nguyên liệu giá 1.000."""
@@ -36,7 +36,7 @@ def _chuyen(ma):
 		where s.docstatus = 1 and s.purpose = 'Material Transfer' and s.vgb_so_lenh_ngay is not null and d.item_code = %s order by s.creation""", (ma,))
 
 
-@ca("v1416 tờ ghi làm 3 giao 2, bán 2: kho bếp nhập 3 (Nợ kho / Có 154 990.000), chuyển 2 (660.000), hoá đơn trừ 2 (Nợ 632 660.000), còn 1 ở kho bếp; chạy lại không ghi thêm")
+@ca("v1420 tờ ghi làm 3 giao 2, bán 2: kho bếp nhập 3 (Nợ kho / Có 154 990.000), chuyển 2 (660.000), hoá đơn trừ 2 (Nợ 632 660.000), còn 1 ở kho bếp; chạy lại không ghi thêm")
 @_sach_may
 def _tron():
 	w = _tiem()
@@ -60,7 +60,7 @@ def _tron():
 	la("chạy lại", (kq["giay"]["lam"], kq["giay"]["phieu"], kq["da"], len(_phieu_may(w.tp))), ({}, [], {}, 1))
 
 
-@ca("v1416 đêm trước ghi theo số bán 1, tờ tới muộn ghi làm 3 giao 2: chỉ nhập thêm 2, chuyển thêm 1; tờ hôm nay không bị trừ nhầm số của tờ hôm qua")
+@ca("v1420 đêm trước ghi theo số bán 1, tờ tới muộn ghi làm 3 giao 2: chỉ nhập thêm 2, chuyển thêm 1; tờ hôm nay không bị trừ nhầm số của tờ hôm qua")
 @_sach_may
 def _muon():
 	w = _tiem()
@@ -75,7 +75,7 @@ def _muon():
 	la("tờ hôm nay ghi đủ 2", kq["giay"]["lam"], {w.tp: 2.0})
 
 
-@ca("v1416 không được ghi: trước ngày bắt đầu, dòng chưa ghi giao, bánh đã kiểm kê, phiếu máy bị kế toán huỷ; dòng chưa rõ vẫn ghi theo số bán để hoá đơn không kẹt")
+@ca("v1420 không được ghi: trước ngày bắt đầu, dòng chưa ghi giao, bánh đã kiểm kê, phiếu máy bị kế toán huỷ; dòng chưa rõ vẫn ghi theo số bán để hoá đơn không kẹt")
 @_sach_may
 def _khong_ghi():
 	w = _tiem()
@@ -101,7 +101,7 @@ def _khong_ghi():
 	dung("nêu lý do", "đã kiểm kê bánh này" in r["lech"][(w.tp, "")][1])
 
 
-@ca("v1416 ô ngày để trống: chỉ chạy thử, không phiếu nào theo tờ, không lưu dấu đã ghi, bánh vẫn ghi theo số bán; nêu chỗ chặn đã biết")
+@ca("v1420 ô ngày để trống: chỉ chạy thử, không phiếu nào theo tờ, không lưu dấu đã ghi, bánh vẫn ghi theo số bán; nêu chỗ chặn đã biết")
 @_sach_may
 def _de_trong():
 	w = _tiem()
@@ -118,7 +118,7 @@ def _de_trong():
 	dung("báo số trên tờ: %r" % kq["giay"]["lech"], "chạy thử: theo tờ cần nhập thêm 3, chuyển Sales 2; chưa kiểm nguyên liệu" in kq["giay"]["lech"][(w.tp, "")][1])
 
 
-@ca("v1416 nguyên liệu chỉ đủ 1 trong 3: nhập 1, chuyển 1, phần thiếu nêu ra; nơi nhận đếm thiếu thì BC18 có dòng lệch")
+@ca("v1420 nguyên liệu chỉ đủ 1 trong 3: nhập 1, chuyển 1, phần thiếu nêu ra; nơi nhận đếm thiếu thì BC18 có dòng lệch")
 @_sach_may
 def _thieu():
 	w = _tiem(nvl=400)
@@ -132,7 +132,7 @@ def _thieu():
 	la("dòng nhận lệch", [(x["ma"], x["sl"]) for x in G.nhan_lech(today(), today()) if x["ma"] == w.tp], [(w.tp, 0.5)])
 
 
-@ca("v1416 tờ hôm qua ghi 2, Kiểm bánh hôm qua 3 vì gồm bánh hỏng: các đêm sau khi tờ hết hạn đọc vẫn không nhập thêm, không trừ thêm nguyên liệu; hôm nay thiếu tờ thì vẫn ghi đủ theo Kiểm bánh, không báo bán vượt")
+@ca("v1420 tờ hôm qua ghi 2, Kiểm bánh hôm qua 3 vì gồm bánh hỏng: các đêm sau khi tờ hết hạn đọc vẫn không nhập thêm, không trừ thêm nguyên liệu; hôm nay thiếu tờ thì vẫn ghi đủ theo Kiểm bánh, không báo bán vượt")
 @_sach_may
 def _dem_thu_ba():
 	w = _tiem()

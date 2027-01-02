@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1416 Ghi kho bánh bếp Pastry theo Sổ lệnh bếp chụp, phần chạm hệ. Luật và phép tính ở sx_theo_giay_thuan.py.
+"""v1420 Ghi kho bánh bếp Pastry theo Sổ lệnh bếp chụp, phần chạm hệ. Luật và phép tính ở sx_theo_giay_thuan.py.
 
 Chỉ lượt đêm của may_ghi_sx gọi `chay`, trong khoá và cờ của lượt đó. Giấy do giay_bep_zalo đọc sẵn từ nhóm Zalo bếp.
 
