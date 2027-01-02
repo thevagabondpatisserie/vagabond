@@ -81,6 +81,15 @@ def _chay(H, ghi):
 		return F.chay(H, log, lambda s: s), tt
 
 
+@ca("v1406 một số khớp nhiều chat: chỉ ghép khi đã chung một hồ sơ khách")
+def _mot():
+	h = lambda ten, khach: type("H", (), {"name": ten, "khach": khach})
+	ten = lambda ds: getattr(F._mot(ds), "name", None)
+	la("không có, một chat", (ten([]), ten([h("A", None)])), (None, "A"))
+	la("chung hồ sơ lấy chat mới nhất", ten([h("A", "K1"), h("B", "K1")]), "A")
+	la("chưa rõ cùng người", (ten([h("A", None), h("B", None)]), ten([h("A", "K1"), h("B", None)]), ten([h("A", "K1"), h("B", "K2")])), (None, None, None))
+
+
 @ca("v1406 lượt lấy khách: lật đủ trang, mọi form, cũ trước; khách vừa điền thì chờ lượt sau; một khách hỏng không chặn khách khác")
 def _luot():
 	da, H = [], _HK()

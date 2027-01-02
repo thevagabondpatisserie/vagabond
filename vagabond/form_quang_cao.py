@@ -118,14 +118,23 @@ def _moi_trang(H, duong, params):
 	return ra
 
 
+def _mot(ds):
+	"""Các chat cùng khớp một số: một chat, hay nhiều chat đã chung một hồ sơ khách thì chọn cái mới nhất. Nhiều chat chưa rõ có phải
+	một người thì không tự ghép: dòng Form quảng cáo đứng riêng, khách vẫn có người gọi."""
+	return ds[0] if ds and (len(ds) == 1 or (ds[0].khach and len({h.khach for h in ds}) == 1)) else None
+
+
 def _da_nhan_tin(H, so, luc):
 	"""Chat mà khách gửi chính số này từ lúc điền form trở đi: khách điền xong bấm nhắn tin, Sales đã thấy khách."""
+	ra = []
 	for h in _chat_cung_so(H, so):
 		for x in frappe.get_all(H.DT_TIN, filters={"hoi_thoai": h.name, "chieu": "Vào", "ma_tin": ["not like", KENH + ":%"], "luc": [">=", add_to_date(luc, minutes=-1)]},
 				fields=["noi_dung"], order_by="luc asc", limit_page_length=50):
 			if H.t.tim_sdt(x.noi_dung) == so:
-				return h.name
-	return ""
+				ra.append(h)
+				break
+	h = _mot(ra)
+	return h.name if h else ""
 
 
 def _chat_cung_so(H, so):
@@ -133,7 +142,7 @@ def _chat_cung_so(H, so):
 	if not so:
 		return []
 	ds = frappe.get_all(H.DT_HT, filters={"sdt": so, "kenh": ["not in", (KENH, H.P.RIENG) + H.SO.KENH], "khong_nhan": 0},
-		fields=["name", "kenh", "ma_khach_kenh", "khach_nhan_cuoi", "so_chua_doc", "tin_cuoi_luc"], order_by="tin_cuoi_luc desc", limit_page_length=10)
+		fields=["name", "kenh", "ma_khach_kenh", "khach_nhan_cuoi", "so_chua_doc", "tin_cuoi_luc", "khach"], order_by="tin_cuoi_luc desc", limit_page_length=10)
 	return [h for h in ds if not H.P.la_nhom(h.ma_khach_kenh)]
 
 
@@ -158,7 +167,7 @@ def ghi(x):
 		H.bao_man(ht, sau_commit=True)
 		return "chat_cu"
 	nay = H._giay(now_datetime())
-	cu = next((h for h in _chat_cung_so(H, x["sdt"]) if H.t.cua_so(h.kenh, H._giay(h.khach_nhan_cuoi), nay)["mo"]), None)
+	cu = _mot([h for h in _chat_cung_so(H, x["sdt"]) if H.t.cua_so(h.kenh, H._giay(h.khach_nhan_cuoi), nay)["mo"]])
 	if cu:
 		_ghi_dong(H, cu.name, ma_tin, luc, x["chu"])
 		h = frappe.db.get_value(H.DT_HT, cu.name, ["so_chua_doc", "tin_cuoi_luc"], as_dict=True, for_update=True)
@@ -184,19 +193,25 @@ def ghi(x):
 
 
 def don_trung():
-	"""Khách điền form xong, một lúc sau mới nhắn qua kênh khác: dòng Form quảng cáo rời Chưa trả lời, khỏi gọi khách đang chat."""
+	"""Khách điền form xong, một lúc sau mới nhắn qua kênh khác: phiếu form chuyển sang chat đó để Sales đọc câu trả lời ngay chỗ đang
+	chat, dòng Form quảng cáo rời Chưa trả lời và ghi khách đang ở kênh nào. Cả khách Sales đã liên hệ rồi. Không dời giờ nhắn của kênh kia."""
 	H, n = _hk(), 0
-	for h in frappe.get_all(H.DT_HT, filters={"kenh": KENH, "cho_tra_loi": 1, "sdt": ["is", "set"]}, fields=["name", "sdt", "khach_nhan_cuoi"], limit_page_length=0):
-		kia = _da_nhan_tin(H, h.sdt, h.khach_nhan_cuoi) if h.khach_nhan_cuoi else ""
+	for h in frappe.get_all(H.DT_HT, filters={"kenh": KENH, "sdt": ["is", "set"], "khach_nhan_cuoi": [">=", add_to_date(now_datetime(), days=-NGAY_LUI)]},
+			fields=["name", "sdt", "khach_nhan_cuoi"], limit_page_length=0):
+		cua_phieu = {"hoi_thoai": h.name, "chieu": "Vào", "ma_tin": ["like", KENH + ":%"]}
+		kia = _da_nhan_tin(H, h.sdt, h.khach_nhan_cuoi) if frappe.db.exists(H.DT_TIN, cua_phieu) else ""
 		if not kia:
 			continue
-		moi = frappe.db.get_value(H.DT_HT, h.name, ["cho_tra_loi", "khach_nhan_cuoi"], as_dict=True, for_update=True)
-		if not cint(moi.cho_tra_loi) or moi.khach_nhan_cuoi != h.khach_nhan_cuoi:
+		# Khoá rồi mới đọc lại: khách vừa điền thêm form thì để lượt sau xét theo giờ mới.
+		if frappe.db.get_value(H.DT_HT, h.name, "khach_nhan_cuoi", for_update=True) != h.khach_nhan_cuoi:
 			continue
+		for p in frappe.get_all(H.DT_TIN, filters=cua_phieu, pluck="name", limit_page_length=0):
+			frappe.db.set_value(H.DT_TIN, p, "hoi_thoai", kia)
 		frappe.db.set_value(H.DT_HT, h.name, {"cho_tra_loi": 0, "so_chua_doc": 0, "hua_nhan_lai": 0, "hen_luc": None})
 		_ghi_dong(H, h.name, "noi:fqc:%s:%s" % (h.name, str(h.khach_nhan_cuoi)[:19]), now_datetime(),
-			"Khách đã nhắn qua %s, trả lời khách ở đó." % H.t.TEN_KENH[frappe.db.get_value(H.DT_HT, kia, "kenh")], "Nội bộ")
+			"Khách đã nhắn qua %s. Phiếu form đã chuyển sang chat đó, trả lời khách ở đó." % H.t.TEN_KENH[frappe.db.get_value(H.DT_HT, kia, "kenh")], "Nội bộ")
 		H.bao_man(h.name, sau_commit=True)
+		H.bao_man(kia, sau_commit=True)
 		n += 1
 	return n
 

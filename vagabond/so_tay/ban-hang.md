@@ -4237,11 +4237,12 @@ Từ khoá: lead form, mẫu quảng cáo, khách hàng tiềm năng, điền fo
 2. Bấm [[Gọi điện]], hoặc [[Nhắn Zalo]] để mở khung chat Zalo theo số của khách. Xong thì bấm [[Đã liên hệ]], khách rời danh sách.
 3. Khách chưa nghe máy, chưa trả lời: bấm [[Nhắc lại sau]], chọn giờ.
 4. Khách chốt thì bấm [[Lên đơn]] như khách chat.
+5. Khách điền form rồi mới nhắn tin kèm số: phiếu form tự sang chat đó, trả lời ở đó, khỏi gọi.
 
 **Lưu ý**
 - Facebook không cho tiệm nhắn trước cho khách chỉ điền form. Nhắn Zalo thì dùng Zalo của tiệm trên máy đang mở; khách không dùng Zalo bằng số đó hoặc chặn người lạ thì gọi.
-- Khách đã có chat còn giờ nhắn và trùng số: phiếu form nằm ngay trong chat đó. Khách điền xong nhắn luôn thì chỉ có một dòng.
-- Chỉ lấy form của trang The Vagabond, trong 14 ngày gần nhất.
+- Khách đã có chat còn giờ nhắn và trùng số: phiếu form nằm ngay trong chat đó.
+- Chỉ lấy form của trang The Vagabond, trong 14 ngày gần nhất. Bật kênh xong thì so số khách với Meta Business Suite; khách cũ hơn thì gọi theo danh sách của Meta.
 - Kênh này mới có thì đang tắt. Quản trị hệ thống tạo lại mã Facebook có quyền đọc form, rồi bật Nhận ở dòng Form quảng cáo. Ngay dưới công tắc có dòng lần lấy khách gần nhất, bị lỗi thì ghi rõ thiếu gì.
 
 ## Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách

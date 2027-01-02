@@ -93,23 +93,61 @@ def _chat_cu():
 		la("chat Sonneto không đụng tới", (F.ghi(_x(d, 20)), len(_cua(d))), ("moi", 1))
 
 
-@ca("1406 khách điền form, lát sau mới nhắn: dòng form tự rời Chưa trả lời; khách chưa nhắn hay chỉ trùng số thì giữ")
-def _muon():
-	a, b = _so(), _so()
-	with _rieng():
-		for so in (a, b):
-			F.ghi(_x(so, 60))
-		for so, chu in ((a, "Mình vừa điền form, số %s" % a), (b, "Bánh còn không")):
-			f = _ht("facebook", so, 5)
-			frappe.db.set_value(H.DT_TIN, {"hoi_thoai": f}, "noi_dung", chu)
-		ten = [_cua(a)[0].name, _cua(b)[0].name]
-		that = frappe.get_all
+def _don(ten):
+	"""don_trung chỉ xét các dòng form của ca."""
+	that = frappe.get_all
 
-		def chi_cua_ca(dt, *v, **k):
-			fl = k.get("filters")
-			if dt == H.DT_HT and isinstance(fl, dict) and fl.get("kenh") == F.KENH and "cho_tra_loi" in fl:
-				k["filters"] = dict(fl, name=["in", ten])
-			return that(dt, *v, **k)
-		with patch.object(frappe, "get_all", chi_cua_ca):
-			la("một dòng rời", (F.don_trung(), F.don_trung()), (1, 0))
-		la("đúng dòng", (_cua(a)[0].cho_tra_loi, _cua(b)[0].cho_tra_loi), (0, 1))
+	def chi_cua_ca(dt, *v, **k):
+		fl = k.get("filters")
+		if dt == H.DT_HT and isinstance(fl, dict) and fl.get("kenh") == F.KENH:
+			k["filters"] = dict(fl, name=["in", ten])
+		return that(dt, *v, **k)
+	with patch.object(frappe, "get_all", chi_cua_ca):
+		return F.don_trung()
+
+
+def _nhan(so, chu, kenh="facebook", khach=None):
+	f = _ht(kenh, so, 5, khach=khach)
+	frappe.db.set_value(H.DT_TIN, {"hoi_thoai": f}, "noi_dung", chu)
+	return f
+
+
+def _phieu(ht):
+	return [t["noi_dung"] for t in H.mo(ht)["tin"] if "Khách điền form" in (t["noi_dung"] or "")]
+
+
+@ca("1406 khách điền form, lát sau mới nhắn: dòng form rời Chưa trả lời, Sales đọc đủ phiếu ngay trong chat; khách chưa nhắn hay chỉ trùng số thì giữ")
+def _muon():
+	a, b, c = _so(), _so(), _so()
+	with _rieng():
+		x = dict(_x(a, 60), chu="Khách điền form quảng cáo:\nNgày giao: 20 Tết")
+		for g in (x, _x(b, 60), _x(c, 60)):
+			F.ghi(g)
+		ten = [_cua(s)[0].name for s in (a, b, c)]
+		F.da_goi(ten[2])
+		fa, fb, fc = _nhan(a, "Mình vừa điền form, số %s" % a), _nhan(b, "Bánh còn không"), _nhan(c, "Số %s" % c)
+		moc = frappe.db.get_value(H.DT_HT, fa, ["khach_nhan_cuoi", "cho_tra_loi", "so_chua_doc"])
+		la("hai dòng chuyển, chạy lại không chuyển nữa", (_don(ten), _don(ten)), (2, 0))
+		la("đúng dòng rời", [_cua(s)[0].cho_tra_loi for s in (a, b, c)], [0, 1, 0])
+		la("đọc nguyên phiếu trong chat, một lần", (_phieu(fa), _phieu(fb), len(_phieu(fc))), ([x["chu"]], [], 1))
+		la("không dời giờ nhắn, không thêm việc ở chat", frappe.db.get_value(H.DT_HT, fa, ["khach_nhan_cuoi", "cho_tra_loi", "so_chua_doc"]), moc)
+		dung("dòng form ghi khách ở đâu", any("Khách đã nhắn qua Facebook" in (t["noi_dung"] or "") for t in H.mo(ten[0])["tin"]))
+		la("lượt quét sau đọc lại form cũ", F.ghi(x), "")
+		la("điền thêm form khác lúc đang chat", (F.ghi(_x(a, 4)), len(_phieu(fa)), _cua(a)[0].cho_tra_loi, _don(ten)), ("chat_cu", 2, 0, 0))
+
+
+@ca("1406 một số nằm ở hai chat chưa rõ cùng người: không tự ghép, dòng form đứng riêng chờ gọi; đã chung hồ sơ thì nối vào chat mới nhất")
+def _hai_nguoi():
+	a, b, c = _so(), _so(), _so()
+	k = _khach(b)
+	with _rieng():
+		F.ghi(_x(a, 60))
+		ten = [_cua(a)[0].name]
+		hai = [_nhan(a, "Số %s" % a), _nhan(a, "Giao tới số %s" % a, kenh="instagram")]
+		la("không chuyển", (_don(ten), _cua(a)[0].cho_tra_loi, [_phieu(h) for h in hai]), (0, 1, [[], []]))
+		for kenh in ("facebook", "instagram"):
+			_ht(kenh, c, 30)
+		la("điền form sau hai chat còn giờ nhắn", (F.ghi(_x(c, 20)), len(_cua(c))), ("moi", 1))
+		for kenh in ("facebook", "instagram"):
+			_ht(kenh, b, 30, khach=k)
+		la("chung hồ sơ", (F.ghi(_x(b, 20)), _cua(b)), ("chat_cu", []))
