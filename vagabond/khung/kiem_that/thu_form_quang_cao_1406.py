@@ -2,12 +2,13 @@
 """Bench v1406: khách điền form quảng cáo vào Madeleine, chạy thật trên MariaDB. Khách, số, form đều giả; Cài đặt đọc ghi ở bản riêng; không gọi
 Meta; don_trung chỉ xét hội thoại của ca. Không ghi sổ, không kho."""
 
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_to_date, get_datetime, now_datetime
 
-from vagabond import form_quang_cao as F, hop_thu_khach as H
+from vagabond import form_qc_ten as FQ, form_quang_cao as F, hop_thu_khach as H
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_gop_kenh_1060 import _ht, _khach, _quyen, _so
@@ -24,18 +25,14 @@ def _ms(phut):
 	return _ms_site(H, add_to_date(now_datetime(), minutes=-phut).replace(microsecond=0))
 
 
+@contextmanager
 def _rieng():
-	from contextlib import ExitStack
-
-	s = ExitStack()
-	s.enter_context(nen.singles_rieng(H.DT_CD))
-	for p in (patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None),
-			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(H, "_graph", side_effect=AssertionError("ca không được gọi Meta"))):
-		s.enter_context(p)
-	s.enter_context(_quyen())
-	for o in ("bat", F.O_BAT, "fb_nhan", "fb_gui", "tro_ly_bat", "goi_y_bat"):
-		frappe.db.set_single_value(H.DT_CD, o, 1, update_modified=False)
-	return s
+	"""Cài đặt riêng của ca. Dùng with thường: dựng dở mà lỗi thì mọi chỗ thay đều được trả lại, rollback của nen vẫn chạy (Codex #1502)."""
+	with nen.singles_rieng(H.DT_CD), _quyen(), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
+			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(H, "_graph", side_effect=AssertionError("ca không được gọi Meta")):
+		for o in ("bat", FQ.O_BAT, "fb_nhan", "fb_gui", "tro_ly_bat", "goi_y_bat"):
+			frappe.db.set_single_value(H.DT_CD, o, 1, update_modified=False)
+		yield
 
 
 def _cua(so, kenh=F.KENH):
@@ -52,7 +49,7 @@ def _moi():
 		la("ghi, đọc lại", (F.ghi(x), F.ghi(x)), ("moi", ""))
 		la("điền form thứ hai", F.ghi(_x(so, 20)), "moi")
 		h = _cua(so)
-		la("một dòng, hai tin mới, trợ lý không đọc", (len(h), h[0].cho_tra_loi, h[0].so_chua_doc, h[0].goi_y_cho), (1, 1, 2, None))
+		la("một dòng, hai tin mới, trợ lý không đọc", (len(h), h[0].cho_tra_loi, h[0].so_chua_doc, bool(h[0].goi_y_cho)), (1, 1, 2, False))
 		dung("đúng giờ khách điền", abs((get_datetime(h[0].khach_nhan_cuoi) - add_to_date(now_datetime(), minutes=-20)).total_seconds()) < 90)
 		ht = h[0].name
 		la("danh sách Chưa trả lời, lọc đúng kênh", [r["name"] for r in H.danh_sach(tt="chua_tra_loi", kenh=F.KENH, so_ngay=0, tim=so)["ds"]], [ht])
