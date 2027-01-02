@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1404
+- Khách tự dùng điểm trên link của đơn chat
+Sửa: Sales sửa nhầm phí giao hay món rồi sửa lại thì số điểm khách đã dùng về như cũ, đơn khách đã trả đủ không báo thiếu tiền nữa. | Khách tự dùng điểm trên link của đơn chat
+
 ## v1403
 - Chọn hạn dùng, bảo quản, dị ứng của món
 - Chuẩn chung bảo quản, hạn dùng của từng loại bánh

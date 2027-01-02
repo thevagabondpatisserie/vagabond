@@ -4744,6 +4744,7 @@ Luật như trang đặt bánh: 1 điểm = 1 đ, tối đa 50% tiền bánh, kh
 - Quầy đã thu hộ một phần: link không đổi điểm nữa.
 - Sales bớt món, thêm giảm giá: hạ điểm về 50% tiền bánh mới, trả phần dư.
 - Khách đã chuyển theo số tiền cũ: trả lại phần điểm thừa, không phải hoàn tiền.
+- Sales sửa nhầm rồi sửa lại: điểm khách đã dùng về như cũ.
 - Quá ngày nhận 3 ngày mà khách chưa trả, bánh chưa giao: trả lại điểm.
 
 Trang không hiện khối điểm khi: số đặt bánh chưa có hồ sơ hoặc trùng hồ sơ, không có điểm, đơn đang Tạm, đã trả đủ, đã gọi xe, hoá đơn đã ghi sổ, link hết hạn 24 tiếng.
