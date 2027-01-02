@@ -432,21 +432,23 @@ def dong_me_lon(thu, k, cac_me=()):
 	dòng ở một mẻ thì chỗ đã chỉnh, nguyên liệu đã thêm từ mẻ trước vẫn còn. Bếp cân lệch quá 2 phần trăm là đã chỉnh, mẻ sau in theo số đã
 	chỉnh; lệch ít hơn là sai số cân, giữ số của R&D. Số chưa chắc thì để trống, không đoán; một mã có nhiều dòng mà không rõ bếp chỉnh dòng
 	nào cũng để trống. Dòng bếp đã ghi thì không bao giờ rơi khỏi phiếu."""
-	hang = [{"x": x, "them": 0, "mo": 0, "me": None, "k": 0} for x in thu]
+	# la: dòng bếp ghi mà không rõ là dòng nào trên phiếu. Gặp lại tên đó ở mẻ sau vẫn là lạ, tới khi có mẻ bếp ghi đủ các dòng kia cạnh nó.
+	hang = [{"x": x, "them": 0, "la": 0, "mo": 0, "me": None, "k": 0} for x in thu]
 	for me, k_me in cac_me:
 		kcu, kme = _khop([r["x"] for r in hang], me)
 		co, sua = dict(zip(kcu, hang)), set(kme)
 		# Không rõ: mã còn dòng trên phiếu chưa khớp mà bếp cũng có dòng lạ cùng mã. Dòng trên phiếu khớp hết rồi thì dòng lạ là bếp thêm.
-		ro = {r["x"].get("ma") for kh, r in co.items() if kh not in sua and r["x"].get("ma")} & {x.get("ma") for kh, x in zip(kme, me) if kh not in co}
+		ro = {r["x"].get("ma") for kh, r in co.items() if kh not in sua and not r["la"] and r["x"].get("ma")} & {
+			x.get("ma") for kh, x in zip(kme, me) if kh not in co or co[kh]["la"]}
 		for kh, r in co.items():
-			if kh not in sua and r["x"].get("ma") in ro:
+			if (kh not in sua or r["la"]) and r["x"].get("ma") in ro:
 				r.update(mo=1, me=None)
 		for kh, x in zip(kme, me):
 			if kh not in co:
-				hang.append({"x": x, "them": 1, "mo": 1, "me": None, "k": 0})
+				hang.append({"x": x, "them": 1, "la": 1 if x.get("ma") in ro else 0, "mo": 1, "me": None, "k": 0})
 			r = co.get(kh) or hang[-1]
-			if so_dung(x)[0] is not None and (kh in co or x.get("ma") not in ro):
-				r.update(mo=0, me=x, k=k_me)
+			if so_dung(x)[0] is not None and not (r["la"] and x.get("ma") in ro):
+				r.update(la=0, mo=0, me=x, k=k_me)
 	return [_dong_nhan(r["x"], *((None, "") if r["them"] or r["mo"] else so_dung(r["x"])), k, r["me"], r["k"]) for r in hang]
 
 

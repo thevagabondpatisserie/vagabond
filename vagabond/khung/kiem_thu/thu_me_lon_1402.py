@@ -4,6 +4,7 @@ của món, mẻ sau quên chỗ bếp đã chỉnh, mẻ lớn tự ra phiếu 
 
 import json
 from datetime import date
+from itertools import product
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -61,6 +62,25 @@ def _chinh():
 	la("mẻ sau cân lại thì theo mẻ sau", [x["can"] for x in T.dong_me_lon(thu[:1], 10, nho[:1] + [([_dong("Đường Cát", "1200"), _dong("Muối", "30")], 10)])], ["1.200 g", "30 g"])
 	la("mẻ 1 không rõ dòng nào, mẻ 2 ghi rõ hai dòng: dòng lạ vẫn hỏi, không thành nguyên liệu thêm",
 		[x["can"] for x in T.dong_me_lon(hai, 10, [([khac("Đường", "NVLX01", "700")], 5), ([khac("Đường vỏ", "NVLX01", "1000"), khac("Đường kem", "NVLX01", "400")], 10)])], ["1.000 g", "400 g", ""])
+	# Codex #1497: dòng lạ gặp lại ở mẻ sau vẫn là lạ. Thử hết mọi cách bếp ghi, bỏ trống ba dòng cùng mã qua ba mẻ: "Đường" chỉ thành nguyên liệu
+	# thêm khi có một mẻ bếp ghi đủ cả ba dòng; không dòng nào rơi; dòng nào có số thì đúng số đã ghi.
+	g = {"Đường vỏ": "1000", "Đường kem": "400", "Đường": "1400"}
+	to = [[t for t, c in zip(g, bo) if c] for bo in product((0, 1), repeat=3)]
+	sai = []
+	for ba in product(to, repeat=3):
+		ra = {x["ten"]: x["can"] for x in T.dong_me_lon(hai, 10, [([khac(t, "NVLX01", g[t]) for t in me3], 10) for me3 in ba])}
+		# Mẻ chỉ thiếu đúng một dòng mà có "Đường" thì "Đường" là dòng đó viết tắt (luật ghép sẵn có), số vào dòng thiếu.
+		tat = [set(g) - set(m) for m in ba if "Đường" in m and len(m) == 2]
+		dung_so = lambda t, v: v in ("", T.so_vn(float(g[t])) + " g") or (v == "1.400 g" and {t} in tat)  # noqa: E731, B023
+		if (any("Đường" in m and len(m) != 2 for m in ba) and "Đường" not in ra) or (ra.get("Đường") and not any(len(m) == 3 for m in ba)) or not all(
+				dung_so(t, v) for t, v in ra.items()):
+			sai.append((ba, ra))
+	la("mọi cách ghi qua ba mẻ", sai[:2], [])
+	la("bếp ghi đủ cả ba thì đủ ba số", [x["can"] for x in T.dong_me_lon(hai, 10, [([khac("Đường", "NVLX01", "1400")], 10), ([khac(t, "NVLX01", v) for t, v in g.items()], 10)])], ["1.000 g", "400 g", "1.400 g"])
+	ghi = lambda **so: ([khac(t.replace("_", " "), "NVLX01", v) for t, v in so.items()], 10)  # noqa: E731
+	can = lambda *cac: [x["can"] for x in T.dong_me_lon(hai, 10, list(cac))]  # noqa: E731
+	la("đã rõ là nguyên liệu thêm thì mẻ sau chỉ ghi dòng đó vẫn hiểu", can(ghi(Đường="700"), ghi(Đường_vỏ="1000", Đường_kem="400", Đường="1400"), ghi(Đường="1500")), ["1.000 g", "400 g", "1.500 g"])
+	la("dòng lạ cũ bỏ trống không làm hai dòng thêm mới thành chưa rõ", can(ghi(Đường="700"), ghi(Đường_vỏ="1000", Đường_kem="400", Rắc="50", Phủ="60")), ["1.000 g", "400 g", "", "50 g", "60 g"])
 	la("bếp thêm dòng cùng mã, cùng tên", [x["can"] for x in T.dong_me_lon(hai[:1], 10, [([vo, dict(vo, **{k: kem[k] for k in kem if k != "ten"})], 5)])], ["1.000 g", "400 g"])
 
 
