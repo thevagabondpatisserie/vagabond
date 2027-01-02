@@ -1202,7 +1202,7 @@ Sáng thứ Hai hệ thống đếm câu khách hỏi trong chat 7 ngày qua, ch
 
 **Lưu ý**
 - Chỉ có số cuộc chat, không có câu chat hay tên khách. Dưới 5 cuộc chat thì không nêu. Các chat đã nối cùng một hồ sơ khách tính là một.
-- Chỉ nêu món đang bán. Bánh mùa còn dưới 5 cái thì không nêu. Món vừa có bài trong 10 ngày thì nhường món khác, câu hỏi đã viết bài từ gợi ý thì nghỉ 4 tuần.
+- Chỉ nêu món đang bán. Bánh mùa còn dưới 5 cái thì không nêu; đang hiện mà bánh hết thì gợi ý tự rút. Món vừa có bài trong 10 ngày thì nhường món khác, câu hỏi đã viết bài từ gợi ý thì nghỉ 4 tuần.
 - Đã lên đơn là đơn có đúng món đó, lên từ chat. Đơn web và mua ở quầy không thấy được ở đây, nên đừng đọc thành tỷ lệ khách bỏ đi.
 - Câu có thể là nút bấm sẵn của quảng cáo thì ghi riêng là chưa tính. Không đọc nhóm chat, chat riêng của nhân viên và chat khiếu nại.
 - Chưa tuần nào đủ câu hỏi thì khối này không hiện. Không tự đăng gì.

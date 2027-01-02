@@ -317,6 +317,14 @@ def tinh(tuan, bay_gio, bai, da_y, vang, bai_khac, chi=None):
 	return xep_gio(thanh_y(tuan, chon_mon(can, mua_dong(don, dong), chua_ro), chon_cau(chat, san, bo_cau), len(chat)), tuan, vang, bai_khac, bay_gio)
 
 
+def con_ban(ds):
+	"""Các ý còn đáng viết lúc mở màn: gợi ý lập từ sáng thứ Hai, bánh hết giữa tuần thì ý món đó rút. Ý câu hỏi giữ nguyên."""
+	if not any(y.get("loai") == "mon" for y in ds):
+		return ds
+	con = {d["ma"] for d in dong_dang_ban(_mon_ban())}
+	return [y for y in ds if y.get("loai") != "mon" or y.get("ma") in con]
+
+
 def con_hien(y, bai, bay_gio):
 	"""THUẦN: ý món thì rút khi món vừa có bài khác; ý câu hỏi giữ cả tuần."""
 	from vagabond.de_xuat_tuan import NGAY_NGHI_MON

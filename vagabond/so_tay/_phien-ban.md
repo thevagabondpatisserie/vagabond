@@ -13,7 +13,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1387
 - Gợi ý bài từ câu khách hỏi trong chat
-Sửa: Bánh mùa chỉ còn dưới 5 cái, hay chỉ còn hũ sốt cùng tên, thì hệ thống không gợi ý viết bài nữa. | Gợi ý bài từ câu khách hỏi trong chat
+Sửa: Bánh mùa chỉ còn dưới 5 cái, hay chỉ còn hũ sốt cùng tên, thì hệ thống không gợi ý viết bài nữa; bánh hết giữa tuần thì gợi ý đang hiện tự rút. | Gợi ý bài từ câu khách hỏi trong chat
 
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận

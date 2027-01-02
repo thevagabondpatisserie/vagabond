@@ -144,6 +144,20 @@ def _man(d):
 		return W.cho_man()
 
 
+@ca("v1387 gợi ý đã lập từ đầu tuần mà bánh hết giữa tuần thì rút khỏi màn; câu hỏi chung ở lại; không có ý món thì không đọc danh mục")
+def _het_giua_tuan():
+	y = [{"k": "p", "loai": "mon", "ma": "panettone", "mon": "Panettone", "ten": "P"}, {"k": "z", "loai": "mon", "ma": "m_zorina", "mon": "Bánh Zorina", "ten": "Z"}, {"k": "c", "loai": "cau", "ma": "co", "ten": "C"}]
+	luu = {"tuan": TUAN, "y": [], "hoi": y}
+	pan = lambda con: [{"ten": "Bánh Classic Panettone", "anh": "", "con": con}, {"ten": "Bánh Zorina (16cm)", "anh": ""}]
+	for con, ra in ((4, ["z", "c"]), (5, ["p", "z", "c"])):
+		with um.patch.object(K, "_mon_ban", lambda: pan(con)):
+			la("còn %d" % con, [x["k"] for x in _man(luu)["hoi"]], ra)
+	with um.patch.object(K, "_mon_ban", lambda: []):
+		la("hết cả hai", [x["k"] for x in _man(luu)["hoi"]], ["c"])
+	with um.patch.object(K, "_mon_ban", um.MagicMock(side_effect=AssertionError("không được đọc danh mục"))):
+		la("chỉ có câu hỏi chung", [x["k"] for x in _man(dict(luu, hoi=y[2:]))["hoi"]], ["c"])
+
+
 @ca("v1367 chat không được đọc: kênh riêng, chat có chủ riêng, nhóm, Sonneto, khiếu nại, ngừng nhận")
 def _khong_doc():
 	goc = {"kenh": "zalo", "khach": "", "chu_rieng": "", "ma_khach_kenh": "pzl_u_1", "khong_nhan": 0, "loai_chat": "Hỏi mua"}
