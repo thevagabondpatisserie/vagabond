@@ -1,4 +1,4 @@
-/* v1416 Xuất huỷ: thẻ Từ giấy, phiếu máy soạn sẵn, khối Chi phí huỷ. Chụp ĐÚNG app_bep.js, máy chủ giả, dữ liệu bịa.
+/* v1423 Xuất huỷ: thẻ Từ giấy, phiếu máy soạn sẵn, khối Chi phí huỷ. Chụp ĐÚNG app_bep.js, máy chủ giả, dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1411_huy.cjs --che-do bat --khung 390x844 */
 'use strict';
 var K = 'Pastry - Nguyên liệu - TV', LY = 'Nhiễm tạp chất, lỗi máy';

@@ -141,6 +141,7 @@ from vagabond.khung.kiem_that import thu_tai_khoan_btp_307  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ttnb_317  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_anh_chung_1037  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ttnb_may_1040  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_luong_kin_1418  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tu_doi_1041  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_xuat_phuc_vu_ban_507  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_kho_dich_512  # noqa: F401,E402
@@ -596,5 +597,5 @@ from vagabond.khung.kiem_that import thu_cach_noi_1399  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_xuat_khong_chan_1391  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_soat_tu_don_1391  # noqa: F401,E402
 
-# v1416 xuất huỷ bán thành phẩm không tồn, giấy báo huỷ từ nhóm Zalo, chi phí huỷ.
+# v1423 xuất huỷ bán thành phẩm không tồn, giấy báo huỷ từ nhóm Zalo, chi phí huỷ.
 from vagabond.khung.kiem_that import thu_huy_btp_1411  # noqa: F401,E402

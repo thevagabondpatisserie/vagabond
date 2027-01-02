@@ -59,7 +59,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_luong,
 	thu_man_danh_sach_hoso,
 	thu_cua_ngo, thu_cuon_va_o_tim,
-	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_kich_ban_video_1288, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
+	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_luong_kin_1418, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_kich_ban_video_1288, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_cuoc_ngoai_1340,
@@ -1118,7 +1118,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1401 soát đơn sót hoá đơn đi từ đơn và từ tiền.
 	thu_soat_tu_don_1391,
 	thu_doi_soat_gmail_1390,
-	# v1416 huỷ bán thành phẩm, giấy báo huỷ, chi phí huỷ (anh Việt 02/01/2027).
+	# v1423 huỷ bán thành phẩm, giấy báo huỷ, chi phí huỷ (anh Việt 02/01/2027).
 	thu_huy_btp_1411,
 )
 
@@ -1128,6 +1128,7 @@ from vagabond.khung.kiem_thu import thu_quyen_man_1134
 from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132  # noqa: F401,E402
 from vagabond.khung.kiem_thu import thu_man_khach_1367  # noqa: F401,E402
 from vagabond.khung.kiem_thu import thu_hoa_hong_may_1380  # noqa: F401,E402
+from vagabond.khung.kiem_thu import thu_tran_dong_hd_ban_1414  # noqa: F401,E402
 
 
 def main():

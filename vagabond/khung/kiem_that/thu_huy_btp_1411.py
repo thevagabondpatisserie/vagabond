@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1416: Xuất huỷ bán thành phẩm không tồn, giấy báo huỷ từ nhóm Zalo, chi phí huỷ. Chạy THẬT trên ERPNext.
+"""Bench v1423: Xuất huỷ bán thành phẩm không tồn, giấy báo huỷ từ nhóm Zalo, chi phí huỷ. Chạy THẬT trên ERPNext.
 
 Hỏi điều bản giả không trả lời được: công thức nhiều tầng tách ra đúng gram không, sổ kho và sổ cái (Nợ 6328, Có kho) có bằng nhau không,
 phần kho đã kiểm kê có bị trừ lần nữa không, hai lần ghi một giấy có ra hai phiếu không, huỷ phiếu thì giấy mở lại không.
@@ -125,7 +125,7 @@ def _dong(p):
 	return sorted((d.item_code, d.s_warehouse, flt(d.qty), d.vgb_btp_goc or "", flt(d.vgb_btp_sl)) for d in frappe.get_doc("Stock Entry", p).items)
 
 
-@ca("v1416 thật: huỷ 1.000 g bán thành phẩm không có tồn: trừ đúng nguyên liệu hai tầng, Nợ 6328 / Có kho bằng giá trị xuất, tháng cộng về đúng bán thành phẩm")
+@ca("v1423 thật: huỷ 1.000 g bán thành phẩm không có tồn: trừ đúng nguyên liệu hai tầng, Nợ 6328 / Có kho bằng giá trị xuất, tháng cộng về đúng bán thành phẩm")
 def _tron():
 	with _canh() as o:
 		la("món không tồn có trong danh sách của Xuất huỷ, không có ở màn khác",
@@ -149,7 +149,7 @@ def _tron():
 		la("mở lại phiếu thấy món gốc", {d.get("goc") for d in ct["dong"]}, {o.cot})
 
 
-@ca("v1416 thật: còn tồn bán thành phẩm thì trừ tồn trước, chỉ phần thiếu mới tách; bán thành phẩm con còn tồn cũng trừ trước")
+@ca("v1423 thật: còn tồn bán thành phẩm thì trừ tồn trước, chỉ phần thiếu mới tách; bán thành phẩm con còn tồn cũng trừ trước")
 def _con_ton():
 	with _canh() as o:
 		_nhap(o.ct, o.cot, o.kho, 300)
@@ -160,7 +160,7 @@ def _con_ton():
 		la("số huỷ của món trong tháng vẫn là 800", [(x["ma"], x["sl"]) for x in H.theo_mon(tai_chinh.dong_huy(nowdate(), nowdate(), [p]))], [(o.cot, 800.0)])
 
 
-@ca("v1416 thật: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ lần nữa; làm sau lần đếm thì trừ; chưa chọn thì không ghi gì")
+@ca("v1423 thật: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ lần nữa; làm sau lần đếm thì trừ; chưa chọn thì không ghi gì")
 def _kiem_ke():
 	with _canh() as o:
 		luc = now_datetime()
@@ -179,7 +179,7 @@ def _kiem_ke():
 		la("làm sau lần đếm: trừ đủ", o.ton()[:3], (8400.0, 9600.0, 9600.0))
 
 
-@ca("v1416 thật: kem đã có trong sổ rồi đếm thiếu thì sữa, bơ của nó không trừ lần nữa; đếm khớp sổ thì vẫn tách; kho khác đã đếm không ảnh hưởng kho đang huỷ")
+@ca("v1423 thật: kem đã có trong sổ rồi đếm thiếu thì sữa, bơ của nó không trừ lần nữa; đếm khớp sổ thì vẫn tách; kho khác đã đếm không ảnh hưởng kho đang huỷ")
 def _kiem_ke_trung_gian():
 	for hut in (True, False):
 		with _canh() as o:
@@ -202,7 +202,7 @@ def _kiem_ke_trung_gian():
 		la("trừ đủ bột ở kho đang huỷ, kho kia giữ nguyên", (o.ton()[:3], _ton(o.bot, kho2)), ((9400.0, 9800.0, 9800.0), 900.0))
 
 
-@ca("v1416 thật: sổ 1.500, bỏ 500, kiểm kê còn 1.000 rồi mới báo huỷ 500: không trừ lần nữa, không phiếu, không bút toán; bỏ sau lần đếm thì trừ 500; một số thiếu chỉ dùng một lần")
+@ca("v1423 thật: sổ 1.500, bỏ 500, kiểm kê còn 1.000 rồi mới báo huỷ 500: không trừ lần nữa, không phiếu, không bút toán; bỏ sau lần đếm thì trừ 500; một số thiếu chỉ dùng một lần")
 def _kiem_ke_con_ton():
 	for loai in ("cot", "bot"):
 		with _canh(bot=0) as o:
@@ -240,7 +240,7 @@ def _kiem_ke_con_ton():
 			la("bỏ sau: trừ 500, Nợ 6328 2.500.000", (_ton(ma, o.kho), _so(_gl("Stock Entry", p), se.items[0].expense_account)), (500.0, 2500000.0))
 
 
-@ca("v1416 thật: bấm lại cùng lần gửi sau khi kho đã nhập thêm thì nhận đúng mẻ đã ghi nhận, không lập phiếu kho")
+@ca("v1423 thật: bấm lại cùng lần gửi sau khi kho đã nhập thêm thì nhận đúng mẻ đã ghi nhận, không lập phiếu kho")
 def _gui_lai():
 	with _canh(bot=0, sua=0, bo=0) as o:
 		ma = "ca1411" + frappe.generate_hash(length=20)
@@ -253,7 +253,7 @@ def _gui_lai():
 		la("gửi mới thì trừ bình thường", bool(o.huy(1000, ma_gui=ma + "b")["name"]), True)
 
 
-@ca("v1416 thật: kho thiếu nguyên liệu thì trừ phần có, không âm, phần thiếu ghi lại; không còn gì để trừ thì chỉ ghi nhận, không phiếu kho, vẫn vào tổng kết tháng")
+@ca("v1423 thật: kho thiếu nguyên liệu thì trừ phần có, không âm, phần thiếu ghi lại; không còn gì để trừ thì chỉ ghi nhận, không phiếu kho, vẫn vào tổng kết tháng")
 def _thieu():
 	with _canh(bot=100, sua=0) as o:
 		p = o.huy(1000)["name"]
@@ -267,7 +267,7 @@ def _thieu():
 		dung("nguyên liệu lẻ vượt tồn vẫn bị chặn như cũ", "vượt quá tồn kho" in str(_la("Administrator", lambda: o.huy(5, ma=o.bot))))
 
 
-@ca("v1416 thật: giấy Zalo ra phiếu soạn sẵn, người bấm mới trừ kho; ghi lần hai bị chặn; huỷ phiếu thì giấy mở lại; ảnh giấy theo sang phiếu")
+@ca("v1423 thật: giấy Zalo ra phiếu soạn sẵn, người bấm mới trừ kho; ghi lần hai bị chặn; huỷ phiếu thì giấy mở lại; ảnh giấy theo sang phiếu")
 def _giay():
 	with _canh() as o:
 		ten = frappe.db.get_value("Item", o.cot, "item_name")
@@ -295,7 +295,7 @@ def _giay():
 		la("hai lý do thành hai giấy, mỗi giấy có ảnh riêng", sorted((frappe.db.get_value(G.DT, x, "ly_do"), len(G._json(frappe.db.get_value(G.DT, x, "anh")))) for x in hai), sorted([(LY, 1), (T.HET_HAN, 1)]))
 
 
-@ca("v1416 thật: giấy chỉ ghi nhận tiền, không trừ kho, mà bếp chụp lại thì vẫn nhắc có thể gửi trùng")
+@ca("v1423 thật: giấy chỉ ghi nhận tiền, không trừ kho, mà bếp chụp lại thì vẫn nhắc có thể gửi trùng")
 def _giay_ghi_nhan_trung():
 	with _canh(bot=0, sua=0, bo=0) as o:
 		to = {"ngay": "", "dong": [{"ten": frappe.db.get_value("Item", o.cot, "item_name"), "so": "1.000", "dvt": "g", "ly_do": "dính mạt sắt", "chac": True}]}
@@ -306,7 +306,7 @@ def _giay_ghi_nhan_trung():
 		la("chụp lại thì nhắc", [x["lap"] for x in G._cho(o.giay)["ds"] if x["ten"] == lap], [1])
 
 
-@ca("v1416 thật: máy đọc hỏng ba lần thì hiện giấy chưa đọc được; dọn giấy cũ không đụng giấy còn chờ và mẻ chỉ ghi nhận; người không có quyền kho bị chặn")
+@ca("v1423 thật: máy đọc hỏng ba lần thì hiện giấy chưa đọc được; dọn giấy cũ không đụng giấy còn chờ và mẻ chỉ ghi nhận; người không có quyền kho bị chặn")
 def _hong_don():
 	with _canh() as o:
 		with patch.object(G, "_goi_ai", side_effect=RuntimeError("Máy chưa đọc được giấy này.")):

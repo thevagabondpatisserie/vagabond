@@ -372,10 +372,10 @@ def _bao(ra):
 			thong_bao.gui(frappe.db.get_value(kpi.DT, ten, "nguoi"), "Phiếu hoa hồng tháng " + thang,
 				"Máy đã tính xong. Mở ra xem từng khoản, thấy chưa đúng thì ghi ý kiến trước hết ngày %d." % NGAY_GOP_Y, DUONG_TOI, "hoa-hong-" + ten)
 	if ra["chuyen"]:
-		thong_bao.bao_cho_vai(["Kế toán"], "%d phiếu hoa hồng chờ soát" % len(ra["chuyen"]),
+		thong_bao.bao_cho_vai(["AP Kiểm soát (FIN)"], "%d phiếu hoa hồng chờ soát" % len(ra["chuyen"]),
 			"Phiếu tháng %s đã hết hạn góp ý." % thang, DUONG_KPI, "hoa-hong-soat-" + ra["ky"])
 	if ra["loi"]:
-		thong_bao.bao_cho_vai(["Kế toán"], "Máy chưa lập được %d phiếu hoa hồng" % len(ra["loi"]),
+		thong_bao.bao_cho_vai(["AP Kiểm soát (FIN)"], "Máy chưa lập được %d phiếu hoa hồng" % len(ra["loi"]),
 			"Tháng %s. Sáng mai máy thử lại." % thang, DUONG_KPI, "hoa-hong-loi-" + ra["ky"])
 
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1416 Xuất huỷ bán thành phẩm không tồn, chia tiền huỷ, đọc giấy báo huỷ (anh Việt 02/01/2027). Dữ liệu giả."""
+"""v1423 Xuất huỷ bán thành phẩm không tồn, chia tiền huỷ, đọc giấy báo huỷ (anh Việt 02/01/2027). Dữ liệu giả."""
 
 import contextlib
 import datetime as dt
@@ -30,7 +30,7 @@ def _tach(ton, sl=1000, dem=(), **k):
 	return H.tach("COT", sl, _tp, [NL], con, lambda m, kho: (m, kho) in dem, **k), con
 
 
-@ca("v1416 tách mẻ huỷ: trừ bán thành phẩm con còn tồn trước, phần thiếu mới tách tiếp; kho thiếu thì trừ phần có, không âm")
+@ca("v1423 tách mẻ huỷ: trừ bán thành phẩm con còn tồn trước, phần thiếu mới tách tiếp; kho thiếu thì trừ phần có, không âm")
 def _tach_tang():
 	(tru, chua), con = _tach({("BOT", NL): 5000, ("KEM", NL): 100, ("SUA", NL): 500, ("BO", NL): 50})
 	la("trừ", [(d["ma"], d["sl"]) for d in tru], [("BOT", 600.0), ("KEM", 100), ("SUA", 150.0), ("BO", 50)])
@@ -38,7 +38,7 @@ def _tach_tang():
 	la("không kho nào âm", min(con.so.values()) >= 0, True)
 
 
-@ca("v1416 tách mẻ huỷ: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ, ghi lại; mã nguyên cái thì tròn")
+@ca("v1423 tách mẻ huỷ: nguyên liệu đã kiểm kê sau lúc làm mẻ thì không trừ, ghi lại; mã nguyên cái thì tròn")
 def _tach_dem():
 	(tru, chua), _c = _tach({("BOT", NL): 5000, ("KEM", NL): 5000}, dem={("KEM", NL)})
 	la("chỉ trừ bột", [(d["ma"], d["sl"]) for d in tru], [("BOT", 600.0)])
@@ -47,7 +47,7 @@ def _tach_dem():
 	la("40,4 cái thành 40", [d["sl"] for d in tru if d["ma"] == "KEM"], [40.0])
 
 
-@ca("v1416 tách mẻ huỷ: kiểm kê xét theo từng kho. Kho dự phòng đã đếm không làm kho đang huỷ hết phải trừ")
+@ca("v1423 tách mẻ huỷ: kiểm kê xét theo từng kho. Kho dự phòng đã đếm không làm kho đang huỷ hết phải trừ")
 def _dem_tung_kho():
 	def t(ton, dem):
 		return H.tach("KEM", 200, _tp, [NL, TP], H.Con(lambda m, k: ton.get((m, k), 0)), lambda m, k: (m, k) in dem)
@@ -77,7 +77,7 @@ LUC = dt.datetime(2027, 1, 2, 12, 0)
 DU = {(m, NL): 5000 for m in ("BOT", "SUA", "BO")}
 
 
-@ca("v1416 tách mẻ huỷ: bán thành phẩm đã kiểm kê thiếu thì nguyên liệu của nó không trừ lần nữa, kể cả khi nó không còn tồn; đếm khớp sổ thì vẫn tách")
+@ca("v1423 tách mẻ huỷ: bán thành phẩm đã kiểm kê thiếu thì nguyên liệu của nó không trừ lần nữa, kể cả khi nó không còn tồn; đếm khớp sổ thì vẫn tách")
 def _dem_trung_gian():
 	sang = dt.datetime(2027, 1, 2, 7, 30)
 	hoi = _tinh(DU, {("KEM", NL): sang}, {("KEM", NL): 300})
@@ -95,7 +95,7 @@ def _dem_trung_gian():
 		([("BOT", 600.0), ("BO", 200.0)], [("SUA", 200.0, H.DEM)]))
 
 
-@ca("v1416 huỷ món còn đủ tồn mà lần kiểm kê đã đếm thiếu phần đó: bỏ trước lần đếm thì không trừ nữa, bỏ sau thì trừ; một số thiếu chỉ dùng cho một lần huỷ")
+@ca("v1423 huỷ món còn đủ tồn mà lần kiểm kê đã đếm thiếu phần đó: bỏ trước lần đếm thì không trừ nữa, bỏ sau thì trừ; một số thiếu chỉ dùng cho một lần huỷ")
 def _dem_con_ton():
 	sang = dt.datetime(2027, 1, 2, 7, 30)
 	for ma in ("COT", "BANH"):
@@ -123,7 +123,7 @@ def _dem_con_ton():
 	la("trả lời rồi thì xét đúng phần phải trừ", xet, [[], [500]])
 
 
-@ca("v1416 số đếm thiếu còn lại: lần huỷ trước chỉ dùng lần đếm sau lúc hàng đó bỏ đi, lần đếm sớm trước")
+@ca("v1423 số đếm thiếu còn lại: lần huỷ trước chỉ dùng lần đếm sau lúc hàng đó bỏ đi, lần đếm sớm trước")
 def _con_hut():
 	a, b = dt.datetime(2027, 1, 1, 7), dt.datetime(2027, 1, 2, 7)
 	hut = {("M", NL): [(b, 50), (a, 30)]}
@@ -133,7 +133,7 @@ def _con_hut():
 	la("dòng thiếu giờ thì bỏ qua", H.con_hut(hut, [dict(d, sl=40)])[("M", NL)], [[a, 30.0], [b, 50.0]])
 
 
-@ca("v1416 tin tuần: tuần chỉ có mẻ ghi nhận không trừ kho vẫn báo tiền tạm tính")
+@ca("v1423 tin tuần: tuần chỉ có mẻ ghi nhận không trừ kho vẫn báo tiền tạm tính")
 def _tin_chi_ghi_nhan():
 	ra = ttc.soan_huy([], [], "2026-12-28", [{"tien": 500000}])
 	la("hai dòng", len(ra), 2)
@@ -141,7 +141,7 @@ def _tin_chi_ghi_nhan():
 	la("không có gì thì như cũ", ttc.soan_huy([], [], "2026-12-28", []), ["Hàng huỷ: không có phiếu nào"])
 
 
-@ca("v1416 bấm lại sau khi rớt mạng: lần đầu chỉ ghi nhận thì lần sau nhận đúng bản ghi đó, không tính lại theo tồn mới; khác người, khác nội dung thì báo")
+@ca("v1423 bấm lại sau khi rớt mạng: lần đầu chỉ ghi nhận thì lần sau nhận đúng bản ghi đó, không tính lại theo tồn mới; khác người, khác nội dung thì báo")
 def _gui_lai():
 	from types import SimpleNamespace
 
@@ -189,7 +189,7 @@ def _gui_lai():
 	la("khoá nào cũng mở", khoa.count("giu"), khoa.count("mo"))
 
 
-@ca("v1416 hỏi mẻ làm lúc nào: mỗi lần đếm một mốc, phiếu đếm cách nhau ít phút là một lần")
+@ca("v1423 hỏi mẻ làm lúc nào: mỗi lần đếm một mốc, phiếu đếm cách nhau ít phút là một lần")
 def _hoi():
 	a, b = dt.datetime(2027, 1, 2, 7, 30), dt.datetime(2027, 1, 1, 7, 30)
 	ra = H.cac_lua_chon([a, a + dt.timedelta(minutes=4), b])
@@ -207,7 +207,7 @@ DS = [_dong("BOT", 300, "COT", goc_sl=1000), _dong("BO", 700, "COT", goc_sl=1000
 	_dong("BOT", 100, "COT", phieu="P2", goc_sl=500)]
 
 
-@ca("v1416 chi phí huỷ: nguyên liệu tách ra cộng về đúng món bị huỷ, số gram tính một lần mỗi phiếu; tổng ba cách chia bằng nhau")
+@ca("v1423 chi phí huỷ: nguyên liệu tách ra cộng về đúng món bị huỷ, số gram tính một lần mỗi phiếu; tổng ba cách chia bằng nhau")
 def _bang():
 	from vagabond.tai_chinh import ten_bep
 
@@ -222,7 +222,7 @@ def _bang():
 	dung("tin tuần nói phần chưa tính", any("Chưa tính ở trên" in x for x in ds))
 
 
-@ca("v1416 giấy báo huỷ: số và đơn vị. Gram có dấu chấm là hàng nghìn, kg đổi ra gram, cái mà kho tính gram thì để trống")
+@ca("v1423 giấy báo huỷ: số và đơn vị. Gram có dấu chấm là hàng nghìn, kg đổi ra gram, cái mà kho tính gram thì để trống")
 def _so():
 	for vao, ra in ((("2.576", "g", "Gram"), (2576.0, 0)), (("2576", "", "Gram"), (2576.0, 1)), (("2,5", "kg", "Gram"), (2500.0, 0)), (("1.250", "kg", "Gram"), (1250.0, 1)),
 			(("3", "cái", "Gram"), (None, 1)), (("3", "cái", "Cái"), (3.0, 0)), (("3", "ổ", "Cái"), (3.0, 0)), (("500", "g", "Cái"), (None, 1)), (("?", "g", "Gram"), (None, 1))):
@@ -231,7 +231,7 @@ def _so():
 	la("máy đọc chưa chắc thì nhắc", len(T.quy_so("20", "g", "Gram", False)[1]), 1)
 
 
-@ca("v1416 giấy báo huỷ: lý do theo số in trên tờ, chữ viết tay; không chắc thì để trống")
+@ca("v1423 giấy báo huỷ: lý do theo số in trên tờ, chữ viết tay; không chắc thì để trống")
 def _ly():
 	for (so, chu), mong in (((1, ""), "Hỏng, vỡ trong quá trình làm"), ((5, ""), "Thất thoát chưa rõ nguyên nhân"), ((None, "dính mạt sắt máy trộn"), "Nhiễm tạp chất, lỗi máy"),
 			((6, "mạt sắt"), "Nhiễm tạp chất, lỗi máy"), ((None, "vỏ bánh bị vỡ"), "Hỏng, vỡ trong quá trình làm"), ((None, "để tủ mát do bếp"), ""), ((None, "quá hạn"), "Hết hạn sử dụng"), ((None, ""), ""), ((6, "abc"), "Khác")):
@@ -244,7 +244,7 @@ def _ly():
 		dung("số %d trên tờ in vẫn là %s" % (so, chu), '<td class="s">%d</td><td>%s' % (so, chu) in tu)
 
 
-@ca("v1416 giấy báo huỷ: đọc câu trả lời của máy, chia theo kho và lý do, nhắc tờ gửi trùng trong ba ngày")
+@ca("v1423 giấy báo huỷ: đọc câu trả lời của máy, chia theo kho và lý do, nhắc tờ gửi trùng trong ba ngày")
 def _doc():
 	nay = dt.date(2027, 1, 2)
 	v = {"to": [{"anh": [2, 9], "ngay": "02/01", "bep": "Pastry", "dong": [{"ten": "Cốt", "so": "20", "dvt": "g", "ly_do_so": 1, "chac": True}, {"ten": "", "ma": ""}, "rác"]},
@@ -259,7 +259,7 @@ def _doc():
 	la("bếp từ tên nhóm", [T.bep_cua(x) for x in ("Bếp Pastry & Kế toán", "Baker & Pastry", "Lab & Kế toán", "Vận hành ERP")], ["Pastry", "", "Lab", ""])
 
 
-@ca("v1416 giấy chờ ghi: tờ trước chỉ ghi nhận tiền, không trừ kho, vẫn được so khi bếp chụp lại")
+@ca("v1423 giấy chờ ghi: tờ trước chỉ ghi nhận tiền, không trừ kho, vẫn được so khi bếp chụp lại")
 def _trung_ghi_nhan():
 	from types import SimpleNamespace as N
 
@@ -277,7 +277,7 @@ def _trung_ghi_nhan():
 		la("nhắc trùng", [(x["ten"], x["lap"]) for x in G.cho()["ds"]], [("B", 1)])
 
 
-@ca("v1416 nhóm Zalo bếp: tờ báo huỷ được cất riêng, không lẫn vào số bánh")
+@ca("v1423 nhóm Zalo bếp: tờ báo huỷ được cất riêng, không lẫn vào số bánh")
 def _anh():
 	v = {"to": [{"loai": "huy", "anh": [1, 2], "dong": []}, {"loai": "so_lenh", "anh": 3, "dong": []}]}
 	la("ảnh báo huỷ", SB.anh_huy(v, 3), [1, 2])
@@ -286,7 +286,7 @@ def _anh():
 	la("số bánh chỉ thấy Sổ lệnh", [t["loai"] for t in SB.to_giay_bep(v, 3)], ["so_lenh"])
 
 
-@ca("v1416 máy chủ: kho vừa kiểm kê mà chưa chọn lúc làm mẻ thì không lập phiếu; không còn gì để trừ thì chỉ ghi nhận, không tạo phiếu kho")
+@ca("v1423 máy chủ: kho vừa kiểm kê mà chưa chọn lúc làm mẻ thì không lập phiếu; không còn gì để trừ thì chỉ ghi nhận, không tạo phiếu kho")
 def _may_chu():
 	from vagabond import giay_huy as G
 
@@ -309,7 +309,7 @@ def _may_chu():
 	la("kèm kho, lý do, phần không trừ, ảnh, ghi chú", vet, [(None, NL, "Khác", [{"ma": "BOT"}], "/files/gia.jpg", "mẻ sáng")])
 
 
-@ca("v1416 hành vi màn Xuất huỷ, Từ giấy và khối Chi phí huỷ (node)")
+@ca("v1423 hành vi màn Xuất huỷ, Từ giấy và khối Chi phí huỷ (node)")
 def _man():
 	if not shutil.which("node"):
 		return

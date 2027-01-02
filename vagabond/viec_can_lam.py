@@ -492,7 +492,7 @@ def _viec_de_nghi_chi(vai):
 	Giám đốc thấy bước chờ giám đốc. Không ai phải lội qua bước của người
 	khác.
 	"""
-	from vagabond import de_nghi_chi as dn
+	from vagabond import de_nghi_chi as dn, luong_kin
 
 	buoc = []
 	if vai & VAI_THU_MUA or vai & VAI_GIAM_DOC:
@@ -505,7 +505,7 @@ def _viec_de_nghi_chi(vai):
 		return []
 	ra = []
 	for x in frappe.get_all(
-		dn.DT, filters={"trang_thai": ["in", buoc]},
+		dn.DT, filters=luong_kin.bo_kin({"trang_thai": ["in", buoc]}, ca_cua_minh=True),
 		fields=["name", "ten_khoan_chi", "tong_tien", "so_tien", "trang_thai", "ngay_can_tt"],
 		order_by="ngay_can_tt asc", limit_page_length=60,
 	):

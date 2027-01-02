@@ -11,13 +11,26 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
-## v1416
+## v1423
 - Xuất huỷ hàng hỏng, hết hạn
 - Huỷ bán thành phẩm, chụp giấy báo huỷ gửi Zalo
 - Xem food cost, prime cost và tỉ lệ hao hụt
 Mới: Bếp chụp giấy báo huỷ gửi nhóm Zalo, máy soạn sẵn phiếu ở Xuất huỷ, thẻ Từ giấy. Huỷ được cả bán thành phẩm chưa có trong kho, máy tự tách ra nguyên liệu. | Huỷ bán thành phẩm, chụp giấy báo huỷ gửi Zalo
 Mới: Tỉ lệ giá vốn và hao hụt có khối Chi phí huỷ: tiền huỷ trong tháng theo nơi, theo món, theo lý do. | Xem food cost, prime cost và tỉ lệ hao hụt
 Việc Bếp / Kho: Hàng phải bỏ thì ghi món, số gram, lý do lên giấy, chụp gửi nhóm Zalo của bếp. Bếp trưởng mở Xuất huỷ, thẻ Từ giấy, xem lại rồi bấm Lưu phiếu, trừ kho ngay. | Huỷ bán thành phẩm, chụp giấy báo huỷ gửi Zalo
+
+## v1418
+- Phiếu thưởng: lập từ màn Biến động nhân sự
+- Thưởng nhân viên cộng vào kỳ lương
+- Khoá kỳ tự động và gửi tệp tính lương
+- Xem KPI và hoa hồng của tôi
+- Xem hoa hồng giới thiệu của nhân viên
+Sửa: Phiếu thưởng chuyển hẳn sang Nhân sự, Biến động nhân sự. Chỉ kế toán trưởng và giám đốc thấy, không còn hiện ở Thanh toán nội bộ. | Phiếu thưởng: lập từ màn Biến động nhân sự
+Sửa: Số tiền hoa hồng, tệp tính lương chỉ mở cho kế toán trưởng, giám đốc và chính người nhận. Quản lý vẫn chấm điểm, vẫn đổi người giới thiệu nhưng không thấy tiền. | Xem KPI và hoa hồng của tôi
+Việc Kế toán / Thu mua: Phiếu chi có khoản lương, thưởng nay do giám đốc duyệt bước đầu, kế toán trưởng duyệt bước chi. Người lập vẫn theo dõi được phiếu của mình. | Thưởng nhân viên cộng vào kỳ lương
+
+## v1414
+- Không đổi thao tác: sửa kiểu ô "Còn thiếu lúc máy xuất hoá đơn" để cập nhật site không hỏng (bảng Hoá đơn bán hàng đã chạm trần độ rộng).
 
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm

@@ -1,4 +1,4 @@
-/* v1416: Xuất huỷ bán thành phẩm không tồn, phiếu soạn từ giấy bếp, khối Chi phí huỷ. Nạp nguyên app, máy chủ giả, dữ liệu giả. */
+/* v1423: Xuất huỷ bán thành phẩm không tồn, phiếu soạn từ giấy bếp, khối Chi phí huỷ. Nạp nguyên app, máy chủ giả, dữ liệu giả. */
 'use strict';
 const { appMoi, nghi } = require('./kho_nhan_chuyen_838.js');
 const K = 'Pastry - Nguyên liệu - TV', LAB = 'Kho Lab - TV';
