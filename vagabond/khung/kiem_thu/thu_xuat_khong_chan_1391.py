@@ -206,6 +206,11 @@ def _dau():
 			("tờ thường", "", {}, [])):
 		la(nhan, xkc.con_thieu(dict(r, vgb_thieu_khi_ghi=ma, **them), "LE"), mong)
 	la("tiền đã về", xkc.con_thieu(dict(r, vgb_thieu_khi_ghi="chua_ve_tien"), "LE", tien_ve=100), [])
+	# v1415 (Codex #1510): người mua đọc lại bằng đúng phép lúc xuất, sửa đúng thì hết nhắc dù chưa phát hành.
+	mua = {"vgb_xhd_ten": "Công ty TNHH Giả Lập Xanh", "vgb_xhd_mst": "0100000003", "vgb_xhd_dia_chi": "1 Đường Thử, TP Giả", "vgb_xhd_email": "ke@gia-lap.test"}
+	for nhan, them, mong in (("đã sửa đúng", {}, []), ("bỏ hết, xuất khách lẻ", dict.fromkeys(mua), []), ("email sai", dict(vgb_xhd_email="ke@@sai"), ["nguoi_mua"]),
+			("mã số thuế sai số kiểm", dict(vgb_xhd_mst="0100000004"), ["nguoi_mua"]), ("tên cụt", dict(vgb_xhd_ten="Công ty TNHH"), ["nguoi_mua"])):
+		la(nhan, xkc.con_thieu(dict(r, vgb_thieu_khi_ghi="nguoi_mua", **dict(mua, **them)), "LE", mua_dung=minvoice_an_toan.nguoi_mua_dung), mong)
 	# Codex #1489: ô có chữ chưa phải là đã sửa. Chạy phép kiểm dạng mã thật của ban_hang.
 	import ast
 	import re

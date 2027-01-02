@@ -203,6 +203,12 @@ def _chi_doc():
 			dung("lý do quá ngắn", "vì sao" in str(e))
 
 
+@ca("v1415 (Codex #1510) phiếu đặt mang theo loại để màn mở đúng chỗ")
+def _loai_phieu_dat():
+	d = {"name": "SO-GIA", "ma": "SI-GIA", "delivery_date": "2026-12-01", "grand_total": 5, "status": "To Deliver and Bill"}
+	la("loại, phiếu", [(r["kieu"], r["mo"], r["ma"]) for r in S.tu_phieu_dat([dict(d, kieu="si"), d], set(), NAY)], [("si", "SO-GIA", "SI-GIA"), ("", "SO-GIA", "SI-GIA")])
+
+
 @ca("v1401 màn Đơn còn treo, phần Sót hoá đơn: link tin mở đúng phần, lọc, mở đơn, đánh dấu gửi đúng khoá; người không có quyền không thấy nút")
 def _man():
 	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "soat_tu_don_1391.js")], capture_output=True, text=True, timeout=120)
@@ -216,6 +222,7 @@ def _man():
 	la("lọc lý do", k["loc"], ["#TCVAAAAA"])
 	la("nguồn: chọn nhiều, loại trừ, nguồn không còn", (k["nhieu"], k["tru"], len(k["la"])), (["#CU1", "#TCVAAAAA"], ["#VGBTEST1", "#TCVAAAAA"], 3))
 	la("mở đơn đặt", k["mo_don"], "VGBTEST1")
+	la("v1415 dòng phiếu đặt mở đúng màn, đúng phiếu", k["dat"], ["si scrDonSiWebCt SO-GIA", "tkr scrDonDatTruocCt SO-GIA", "cht scrSoDonDatTruoc MA-GIA"])
 	la("đánh dấu", k["dau"], {"khoa": "don:VGBTEST1", "ly_do": "Đã có ở bill HDB-GIA-1", "bo": 0})
 	la("gỡ dấu", k["go"], {"khoa": "don:XONG", "ly_do": "", "bo": 1})
 	la("không quyền", k["khong_quyen"], 0)

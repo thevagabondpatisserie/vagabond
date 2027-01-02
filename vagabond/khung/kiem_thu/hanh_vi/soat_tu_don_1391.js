@@ -46,5 +46,11 @@ const kho = (quyen) => ({
   kq.khong_quyen = o(a, '[data-dsdau]').length;
   o(a, '[data-dsmo]')[1].onclick(); await nghi();
   kq.mo_don = (a.chay('window.__mo') || {}).ma;
+  /* v1415 (Codex #1510): dòng đơn sỉ, thiết kế riêng, đơn chat cũ bấm là mở đúng phiếu, không hiện thông báo. */
+  kq.dat = ['si', 'tkr', 'cht'].map(function (k) {
+    a.chay('bsiMo = ddtMo = ""; SDD_MO = null; window.__den = ""; go = function (f) { window.__den = f.name; }; baoTin = function () { window.__den = "bao tin"; };');
+    a.chay('dsMoDong')({ nhom: 'dat', kieu: k, ma: 'MA-GIA', mo: 'SO-GIA', tien: 1, ngay: '2026-12-01' });
+    return [k, a.chay('window.__den'), a.chay('bsiMo || ddtMo || (SDD_MO || {}).ma')].join(' ');
+  });
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
