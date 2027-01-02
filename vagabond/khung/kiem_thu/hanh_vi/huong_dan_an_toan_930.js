@@ -37,9 +37,9 @@ const MAY = {
       name: 'HDCB-1', ma_mon: 'TP1', ten_mon: 'Bánh Mẫu', trang_thai: 'Nháp', phien_ban: 1,
       dinh_luong: [], buoc: [], tieu_chi: [{ tieu_chi: 'Màu vỏ', xu_ly: 'đổ bỏ, Làm lại' }]
     };
-    const tt = luuCuoi ? luuCuoi.an_toan : {};
+    const tt = luuCuoi ? luuCuoi.an_toan : {}, nhom = luuCuoi ? '' : 'Canelé Mẫu';
     delete d.an_toan;
-    return Object.assign(d, { dm: DM, an_toan: { tt, di_ung: diUng() } });
+    return Object.assign(d, { dm: DM, an_toan: { tt, di_ung: diUng(), nhom_chuan: nhom } });
   },
   'vagabond.huong_dan_che_bien.luu_nhan_nl': a => {
     const n = JSON.parse(a.nhan);
@@ -74,6 +74,8 @@ function sheet() { return document.body.children.filter(c => (c.getAttribute('cl
 (async () => {
   await box.scrHuongDanSoan('TP1', 'Bánh Mẫu');
   const at = () => box.hdE.an_toan;
+
+  assert(than().querySelector('#hdDeXuat').innerHTML.indexOf('theo nhóm Canelé Mẫu') > 0, 'v1390: số của hệ thống phải ghi rõ là đề xuất');
 
   /* 1. Gộp một dòng */
   assert(!than().querySelector('[data-atmoc]'), 'chưa bấm thì chip mốc chưa xổ');

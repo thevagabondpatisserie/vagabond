@@ -35,6 +35,8 @@ var HD_TOI_HAN = [['', 'Bước thường'], ['OPRP', 'OPRP'], ['CCP', 'CCP']];
 /* v928: danh mục lựa chọn an toàn (máy chủ gửi, an_toan_mon.danh_muc) và dị ứng suy từ công thức. */
 var hdDm = null;
 var hdDu = null;
+/* v1390: tên nhóm bánh mà hệ thống đang đề xuất số theo, rỗng khi người đã tự chọn. */
+var hdNhomChuan = '';
 var hdMo = {};       /* nhóm chip đang xổ ra (v928: gộp mỗi nhóm một dòng, anh Việt 21/12) */
 var hdKhacMo = {};   /* ô Khác đang mở của nhóm chọn nhiều, chặng giờ */
 
@@ -112,6 +114,7 @@ async function scrHuongDanSoan(maMon, tenMon) {
   }
   hdDm = (d && d.dm) || null;
   hdDu = (d && d.an_toan && d.an_toan.di_ung) || null;
+  hdNhomChuan = (d && d.an_toan && d.an_toan.nhom_chuan) || '';
   if (d && d.chua_co) {
     hdE = {
       name: '', ma_mon: maMon, trang_thai: 'Nháp',
@@ -536,6 +539,7 @@ function hdVeAnToan(d) {
 
   /* --- Hạn dùng --- */
   html += '<div class="sec">Hạn dùng (tính bằng giờ)</div><div class="card hd-form">';
+  if (hdNhomChuan) html += '<div class="hd-giai" id="hdDeXuat" style="margin:4px 0 9px;font-size:14px;color:#92400e">Hạn dùng, bảo quản, dị ứng do hệ thống đề xuất theo nhóm ' + h(hdNhomChuan) + '. Không ai sửa thì dùng số này. Cần khác thì chọn lại rồi bấm Lưu.</div>';
   var mocKhac = at.moc === dm.khac;
   html += hdGon('moc', 'Bắt đầu tính từ lúc', mocKhac ? (at.khac.moc || 'Khác') : hdTenDs(dm.moc, at.moc), '', dm.moc.map(function (m) {
     return hdChonChip(m.ten, 'data-atmoc="' + h(m.ma) + '"', at.moc === m.ma);

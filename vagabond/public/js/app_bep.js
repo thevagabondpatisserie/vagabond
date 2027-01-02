@@ -64953,6 +64953,8 @@ var HD_TOI_HAN = [['', 'Bước thường'], ['OPRP', 'OPRP'], ['CCP', 'CCP']];
 /* v928: danh mục lựa chọn an toàn (máy chủ gửi, an_toan_mon.danh_muc) và dị ứng suy từ công thức. */
 var hdDm = null;
 var hdDu = null;
+/* v1390: tên nhóm bánh mà hệ thống đang đề xuất số theo, rỗng khi người đã tự chọn. */
+var hdNhomChuan = '';
 var hdMo = {};       /* nhóm chip đang xổ ra (v928: gộp mỗi nhóm một dòng, anh Việt 21/12) */
 var hdKhacMo = {};   /* ô Khác đang mở của nhóm chọn nhiều, chặng giờ */
 
@@ -65030,6 +65032,7 @@ async function scrHuongDanSoan(maMon, tenMon) {
   }
   hdDm = (d && d.dm) || null;
   hdDu = (d && d.an_toan && d.an_toan.di_ung) || null;
+  hdNhomChuan = (d && d.an_toan && d.an_toan.nhom_chuan) || '';
   if (d && d.chua_co) {
     hdE = {
       name: '', ma_mon: maMon, trang_thai: 'Nháp',
@@ -65454,6 +65457,7 @@ function hdVeAnToan(d) {
 
   /* --- Hạn dùng --- */
   html += '<div class="sec">Hạn dùng (tính bằng giờ)</div><div class="card hd-form">';
+  if (hdNhomChuan) html += '<div class="hd-giai" id="hdDeXuat" style="margin:4px 0 9px;font-size:14px;color:#92400e">Hạn dùng, bảo quản, dị ứng do hệ thống đề xuất theo nhóm ' + h(hdNhomChuan) + '. Không ai sửa thì dùng số này. Cần khác thì chọn lại rồi bấm Lưu.</div>';
   var mocKhac = at.moc === dm.khac;
   html += hdGon('moc', 'Bắt đầu tính từ lúc', mocKhac ? (at.khac.moc || 'Khác') : hdTenDs(dm.moc, at.moc), '', dm.moc.map(function (m) {
     return hdChonChip(m.ten, 'data-atmoc="' + h(m.ma) + '"', at.moc === m.ma);
@@ -122092,8 +122096,14 @@ function dxmHtmlAt(f, dm, gy, suy) {
   ra += hang(dm.di_ung.map(function (x) { var c = ung.indexOf(x.ma) >= 0; return posChipNut('data-dxmat="di_ung:' + x.ma + '" aria-pressed="' + c + '"', (c ? '✓ ' : '') + h(x.ten), c); })
     .concat([posChipNut('data-dxmat="di_ung:khong" aria-pressed="' + (f.di_ung === 'khong') + '"', 'Không có nhóm nào', f.di_ung === 'khong')]));
   if (suy.length) ra += '<div class="mut" style="' + DXM_CHU + ';margin-top:7px">Công thức đang có: ' + h(suy.map(ten).join(', ')) + '. Các nhóm này luôn được chọn.</div>';
-  if (gy.mon && !(f.moc_han && +f.han_gio && f.bao_quan)) ra += '<div style="margin-top:14px">' + dxmNutNho('data-dxmat="gy_mon:1"', 'Dùng hạn và bảo quản của ' + h(gy.mon.ten)) + '</div>';
-  return ra + nh('Hạn dùng tính từ lúc') + mot('moc_han', dm.moc) + nh('Dùng trong') + mot('han_gio', dm.gio.map(function (g) { return { ma: g.gio, ten: g.gio + ' giờ' + (g.gio >= 24 ? ' (' + g.phu + ')' : '') }; })) +
+  var gio = dm.gio, g0 = +f.han_gio;
+  if (g0 && !gio.some(function (g) { return g.gio === g0; })) gio = gio.concat([{ gio: g0, phu: g0 % 24 ? '' : g0 / 24 + ' ngày' }]);
+  if (gy.mon && !(f.moc_han && g0 && f.bao_quan)) {
+    var g1 = gy.mon.han_gio, tenO = function (ds, m) { return (ds.filter(function (x) { return x.ma === m; })[0] || {}).ten || ''; };
+    if (gy.mon.chuan) ra += '<div style="' + DXM_CHU + ';color:#92400e;margin-top:14px">Hệ thống đề xuất theo nhóm ' + h(gy.mon.ten) + ': ' + h(tenO(dm.bao_quan, gy.mon.bao_quan)) + ', ' + (g1 % 24 ? g1 + ' giờ' : g1 / 24 + ' ngày') + ' từ lúc ' + h(tenO(dm.moc, gy.mon.moc_han).toLowerCase()) + '. Để trống thì dùng số này.</div>';
+    ra += '<div style="margin-top:' + (gy.mon.chuan ? 9 : 14) + 'px">' + dxmNutNho('data-dxmat="gy_mon:1"', gy.mon.chuan ? 'Dùng đề xuất này' : 'Dùng hạn và bảo quản của ' + h(gy.mon.ten)) + '</div>';
+  }
+  return ra + nh('Hạn dùng tính từ lúc') + mot('moc_han', dm.moc) + nh('Dùng trong') + mot('han_gio', gio.map(function (g) { return { ma: g.gio, ten: g.gio + ' giờ' + (g.gio >= 24 && g.phu ? ' (' + g.phu + ')' : '') }; })) +
     nh('Bảo quản') + mot('bao_quan', dm.bao_quan);
 }
 /* Một lần chạm chip. Chạm lại chip đang chọn thì bỏ chọn. THUẦN, sửa thẳng f. */

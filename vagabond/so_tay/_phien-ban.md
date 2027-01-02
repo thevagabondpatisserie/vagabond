@@ -15,9 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Chọn hạn dùng, bảo quản, dị ứng của món
 - Chuẩn chung bảo quản, hạn dùng của từng loại bánh
 - Thẻ Bánh: dị ứng và bảo quản
-Mới: Mỗi loại bánh có chuẩn chung về bảo quản, hạn dùng, dị ứng. Hệ thống tự áp cho mọi bánh đang bán chưa ai khai, và cho món mới, Bếp không phải tra từng món. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+Mới: Mỗi loại bánh có chuẩn chung về bảo quản, hạn dùng, dị ứng. Hệ thống đề xuất sẵn theo nhóm bánh, không ai sửa thì dùng luôn. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
 Mới: Tem bánh có hạn dùng và dị ứng cho mọi bánh; trang đặt bánh báo rõ bánh có rượu. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
-Việc Bếp / Kho: Bánh nướng có nhân kem, phô mai, thịt, trứng giữ tủ mát, trưng ngoài quầy tối đa 4 giờ. Món nào cần khác chuẩn thì mở Hướng dẫn chế biến chọn lại rồi bấm Lưu. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+Việc Bếp / Kho: Croissant, chocolatine, bánh nướng có nhân giữ tủ đông tối đa 30 ngày, nướng lại thẳng từ tủ đông. Cần khác thì chọn lại ở Hướng dẫn chế biến. | Chuẩn chung bảo quản, hạn dùng của từng loại bánh
 
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận

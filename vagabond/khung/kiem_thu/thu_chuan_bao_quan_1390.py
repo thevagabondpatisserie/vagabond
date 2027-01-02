@@ -17,10 +17,10 @@ def _loai():
 	for ten, nhom, loai in (
 		("Bánh Ổ Mẫu, size 16cm", "Bánh ổ sinh nhật", "lanh"), ("Slice Mẫu Cheesecake", "Bánh lạnh", "lanh"),
 		("Bánh Basque 18, Quán Mẫu", "Bánh Wholesale", "lanh"), ("Bánh Mẫu Buche", "Hộp bánh theo mùa", "lanh"),
-		("Bánh Croissant Nhân Kem Matcha, Full size", "Bánh nướng", "nuong_nhan"), ("Bánh Mì Pate Nấm", "Bánh nướng", "nuong_nhan"),
-		("Croissant Loaf Lạp xưởng", "Bánh nướng", "nuong_nhan"), ("Bánh Plain Croissant, Mini size", "Bánh nướng", "nuong"),
-		("Bánh Mì Bơ Muối, Bánh 50gr", "Bánh nướng", "nuong"), ("Bánh Canelé", "Bánh khô", "nuong"),
-		("Madeleine Banana", "Bánh khô", "bong_lan"), ("Madeleine Nhân Kem Trứng Muối", "Bánh khô", "nuong_nhan"),
+		("Bánh Croissant Nhân Kem Matcha, Full size", "Bánh nướng", "dong_nhan"), ("Bánh Mì Pate Nấm", "Bánh nướng", "dong_nhan"),
+		("Croissant Loaf Lạp xưởng", "Bánh nướng", "dong_nhan"), ("Bánh Plain Croissant, Mini size", "Bánh nướng", "dong"), ("Bánh Triple Chocolatine", "Bánh nướng", "dong"),
+		("Bánh Mì Bơ Muối, Bánh 50gr", "Bánh nướng", "nuong"), ("Bánh Canelé", "Bánh khô", "canele"), ("Bánh Palmier, SET 2 cái", "Bánh nướng", "nuong"), ("Bánh Palmier, Hũ 130 gram", "Hộp bánh theo mùa", "kho"),
+		("Madeleine Banana", "Bánh khô", "bong_lan"), ("Madeleine Nhân Kem Trứng Muối", "Bánh khô", "dong_nhan"),
 		("Biscotti Cocoa, Hũ 200 gr", "Bánh khô", "kho"), ("Cookie Que Phô Mai Custard, Hũ 90 gr", "Bánh khô", "kho"),
 		("Bánh Classic Panettone", "Hộp bánh theo mùa", "panettone"), ("Hũ sốt panettone", "Topping cho món bánh", "sot"),
 		("Bánh Xoài Me, 35gr", "Hộp bánh theo mùa", "banh_tet"), ("Bánh trung thu Mẫu", "Hộp bánh theo mùa", None),
@@ -29,14 +29,16 @@ def _loai():
 		la(ten, C.phan_loai(ten, nhom), loai)
 
 
-@ca("v1390: mọi dòng chuẩn đều qua được cửa ghi và đủ phần khách cần đọc; bánh lạnh không quá 48 giờ, bánh nhân ướt 24 giờ tủ mát")
+@ca("v1390: mọi dòng chuẩn đều qua được cửa ghi và đủ phần khách cần đọc; đúng số anh Việt chốt 27/12/2026 và 02/01/2027")
 def _chuan_hop_le():
 	for ma, (ten, khung) in C.CHUAN.items():
 		tt = A.chuan_hoa(dict(khung, chuan=1))
 		la("%s đủ phần" % ten, (A.thieu_cho_khach(tt, DU), A.thieu(tt, DU["co"], [])), ([], []))
 		dung("%s giữ dấu chuẩn" % ten, tt["chuan"] == 1)
-	la("bánh lạnh", (C.CHUAN["lanh"][1]["bao_quan"], C.CHUAN["lanh"][1]["chang"]["chinh"]), ("mat", 48))
-	la("nhân ướt", (C.CHUAN["nuong_nhan"][1]["bao_quan"], C.CHUAN["nuong_nhan"][1]["chang"]["chinh"], C.CHUAN["nuong_nhan"][1]["chang"]["trung_bay"]), ("mat", 24, 4))
+	la("số giờ, cách giữ", {k: (C.CHUAN[k][1]["bao_quan"], C.CHUAN[k][1]["chang"]["chinh"] // 24) for k in ("lanh", "dong_nhan", "dong", "canele", "kho")},
+		{"lanh": ("mat", 3), "dong_nhan": ("dong", 30), "dong": ("dong", 30), "canele": ("phong", 2), "kho": ("hop_kin", 45)})
+	chu = A.chu_bao_quan_khach(A.chuan_hoa(C.CHUAN["dong_nhan"][1]))
+	dung("khách đọc cách giữ đông và nướng lại, không bị cắt chữ", chu.startswith("Bảo quản ngăn đông") and "không cấp đông lại." in chu and "tủ mát" not in chu)
 	dung("không có dấu khi người tự chọn", "chuan" not in A.chuan_hoa({"moc": "ra_lo"}))
 
 
@@ -51,7 +53,11 @@ def _di_ung():
 	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, khai=["oc_cho"], han_khai=24)
 	la("người đề xuất khai thì không bỏ sót, hạn lấy số ngắn hơn", (tt["co_xn"], tt["chang"]["chinh"]), (["oc_cho"], 24))
 	la("phiếu khai tủ đông, khai nhiệt độ phòng", [C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, bq_khai=b)["bao_quan"] for b in ("dong", "phong")], ["dong", "mat"])
-	la("khai dài hơn chuẩn thì theo chuẩn", C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, han_khai=96)["chang"]["chinh"], 48)
+	tt = A.chuan_hoa(C.soan("Bánh Croissant Mẫu", "Bánh nướng", DU, han_khai=36, bq_khai="mat", moc_khai="hoan_thien"))
+	la("người khai đủ số giờ và cách giữ thì theo người, không kéo theo lời dặn tủ đông", (tt["moc"], tt["bao_quan"], tt["chang"]["chinh"], tt["chang"]["trung_bay"], tt["khac"]), ("hoan_thien", "mat", 36, None, {}))
+	la("khai mỗi cách giữ thì không lấy 30 ngày đem ra tủ mát", C.soan("Bánh Croissant Mẫu", "Bánh nướng", DU, bq_khai="mat")["bao_quan"], "dong")
+	la("phần đề xuất trên phiếu", (C.de_xuat("Bánh Canelé Mẫu", "Bánh khô"), C.de_xuat("Trà mẫu", "Trà")), ({"ten": "Canelé", "moc_han": "ra_lo", "bao_quan": "phong", "han_gio": 48, "chuan": 1}, None))
+	la("khai dài hơn chuẩn mà chưa nói cách giữ thì theo chuẩn", C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, han_khai=96)["chang"]["chinh"], 72)
 	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, la=[{"ten": "Rượu rum trắng"}, {"ten": "Gelatin bột"}]))
 	la("rượu, gelatin theo công thức", tt["an_kieng"], ["ruou", "gelatin"])
 	# Công thức duyệt sau có thêm nhóm: món theo chuẩn không quay lại đòi Bếp đối chiếu, khách đọc đủ cả hai.
@@ -66,8 +72,8 @@ def _nguoi_luu():
 	cu = A.chuan_hoa(C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, co_cong_thuc=0)))
 	gui = {k: v for k, v in cu.items() if k != "co_xn"}
 	la("lưu không đổi", A.nguoi_luu(cu, gui), cu)
-	doi = dict(gui, chang=dict(gui["chang"], chinh=72))
-	la("đổi số giờ", ("chuan" in A.nguoi_luu(cu, doi), A.nguoi_luu(cu, doi)["chang"]["chinh"]), (False, 72))
+	doi = dict(gui, chang=dict(gui["chang"], chinh=60))
+	la("đổi số giờ", ("chuan" in A.nguoi_luu(cu, doi), A.nguoi_luu(cu, doi)["chang"]["chinh"]), (False, 60))
 	la("món người đã chọn không được gắn dấu", "chuan" in A.nguoi_luu(A.chuan_hoa({"moc": "ra_lo"}), gui), False)
 
 

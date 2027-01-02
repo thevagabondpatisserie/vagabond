@@ -414,6 +414,11 @@ def _them_an_toan(d):
 	d["dm"] = at.danh_muc()
 	try:
 		d["an_toan"] = at.doc_mon(d.get("ma_mon"))
+		if d["an_toan"]["tt"].get("chuan"):
+			from vagabond import chuan_bao_quan
+
+			m = frappe.db.get_value("Item", d.get("ma_mon"), ["item_name", "item_group"], as_dict=True) or frappe._dict()
+			d["an_toan"]["nhom_chuan"] = (chuan_bao_quan.de_xuat(m.item_name, m.item_group) or {}).get("ten") or ""
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "huong_dan_che_bien: doc an toan")
 		d["an_toan"] = None

@@ -34,7 +34,7 @@ def _ap():
 	at.ghi_mon(b, {"moc": "ra_lo", "bao_quan": "phong", "chang": {"chinh": 12}})
 	la("ghi đúng hai món chưa khai", vp.execute([a, b, c]), 2)
 	ta = at.doc_mon(a)
-	la("bánh lạnh theo chuẩn", (ta["tt"]["bao_quan"], ta["tt"]["moc"], ta["tt"]["chang"]["chinh"], ta["tt"].get("chuan")), ("mat", "hoan_thien", 48, 1))
+	la("bánh lạnh theo chuẩn", (ta["tt"]["bao_quan"], ta["tt"]["moc"], ta["tt"]["chang"]["chinh"], ta["tt"].get("chuan")), ("mat", "hoan_thien", 72, 1))
 	la("gọi theo nhóm size vẫn đủ sữa", "Sữa" in at.chu_cua(list(at.doc_nhieu([a, c]).values()))["di_ung"], True)
 	dung("khách đọc sữa và lời dặn rượu", "Sữa" in at.chu_cho_khach(a)["di_ung"] and at.CAU_RUOU in at.chu_cho_khach(a)["di_ung"])
 	la("món người chọn giữ nguyên", (at.doc_mon(b)["tt"]["bao_quan"], at.doc_mon(b)["tt"]["chang"]["chinh"]), ("phong", 12))
