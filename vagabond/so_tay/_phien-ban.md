@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1402
+- Phiếu mẻ lớn: giao công thức đã chốt cho bếp
+- Món thử của R&D: ghi giấy rồi chụp
+Mới: Món đang thử, món đã chốt Đạt có nút In phiếu mẻ lớn: số cần cân nhân sẵn từ mẻ thử, kèm cách làm và lưu ý của R&D. | Phiếu mẻ lớn: giao công thức đã chốt cho bếp
+Sửa: Chữ chìm dưới nền mọi giấy bếp không còn sai phông ở chữ có dấu. | Món thử của R&D: ghi giấy rồi chụp
+Việc Bếp / Kho: R&D đánh dấu Đạt trên tờ thử rồi chụp gửi nhóm Zalo. Mở Món đang thử, chọn món, bấm In phiếu mẻ lớn, giao bếp. Bếp ghi cột Cân thật, chụp gửi lại nhóm. | Phiếu mẻ lớn: giao công thức đã chốt cho bếp
+
 ## v1395
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

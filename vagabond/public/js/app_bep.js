@@ -35356,7 +35356,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1395';
+var APPVER = '1402';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -82956,6 +82956,7 @@ function mthThe(p) {
   return '<div class="gvt-the" data-gvtp="' + h(p.name) + '"><div class="gvt-dau">' + anhMon('') + '<div class="gvt-th">' +
     '<div class="gvt-ten">' + h(p.ten_mon) + '</div><div class="gvt-chips">' + mthChip(MTH_KL[p.trang_thai]) +
     (p.so_lan ? '<span class="gvt-c">Đã thử ' + p.so_lan + ' lần</span>' : '') +
+    (p.so_me_lon ? '<span class="gvt-c">Mẻ lớn ' + p.so_me_lon + '</span>' : '') +
     (g && g.cho_xac ? '<span class="gvt-c" style="color:#b45309;background:#fffbeb">' + g.cho_xac + ' dòng chờ xác nhận</span>' : '') + '</div>' +
     (g ? '<div class="gvt-ghi" style="color:#475467">Lần ' + g.lan + ' ngày ' + mthNgay(g.ngay) + (g.tien != null ? ' · ' + mthTien(g) : '') +
       (mthNem(g) ? '<br>' + h(mthNem(g)) : '') + '</div>' : '') + '</div></div></div>';
@@ -82996,7 +82997,7 @@ async function mthIn(ham, tham) {
   if (MTH_BAN) return null;
   var w = window.open('', '_blank');
   if (!w) { toast('Trình duyệt đang chặn cửa sổ in. Cho phép cửa sổ bật lên rồi bấm lại.'); return null; }
-  try { w.document.write('<p style="font:16px sans-serif;padding:24px">Đang chuẩn bị tờ thử món...</p>'); } catch (e) { }
+  try { w.document.write('<p style="font:16px sans-serif;padding:24px">Đang chuẩn bị giấy in...</p>'); } catch (e) { }
   MTH_BAN = 1;
   try {
     var kq = await api(ham, tham);
@@ -83020,10 +83021,21 @@ async function scrMonThuLan(mon) {
   if (!con()) return null;
   var gan = d.ds[0];
   var lanSau = Math.max.apply(null, [0].concat(d.ds.map(function (x) { return x.lan; }), d.to_cho.map(function (x) { return x.lan; }))) + 1;
+  var dat = d.ket_luan === 'dat', me = d.me_lon || [], meCho = d.me_cho || [];
   var html = '<div class="card" style="padding:14px"><div class="gvt-dau">' + anhMon('') + '<div class="gvt-th"><div class="gvt-ten">' + h(d.ten_mon) + '</div>' +
     '<div class="gvt-chips">' + mthChip(MTH_KL[d.ket_luan]) + '</div></div></div>' +
     '<div class="gvt-so" style="grid-template-columns:repeat(' + (d.xem_gia ? 2 : 1) + ',minmax(0,1fr))">' + gvtO('Đã thử', d.ds.length + ' lần') +
     (d.xem_gia ? gvtO(gan ? 'Tiền hàng lần ' + gan.lan : 'Tiền hàng thử', gan ? money(gan.tien) + 'đ' : 'Chưa có', '', gan ? 0 : 1) : '') + '</div></div>' +
+    (dat || me.length || meCho.length ? '<div class="sec">Mẻ lớn ở bếp, đã cân ' + me.length + ' trên ' + d.me_du + ' mẻ</div><div class="card">' +
+      (me.length ? me.map(function (x) {
+        return '<div class="gvt-the" data-mthlan="' + h(x.ten) + '"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<b style="font-size:15.5px;color:#101828">Mẻ lớn ' + x.lan + ' · ' + mthNgay(x.ngay) + '</b>' + mthChip(MTH_CHOT[x.chot]) +
+          (x.cho_xac ? '<span class="gvt-c" style="color:#b45309;background:#fffbeb">' + x.cho_xac + ' dòng chờ xác nhận</span>' : '') + '</div>' +
+          '<div class="gvt-ghi" style="color:#344054;margin-top:6px">' + h('Nhân ' + num(x.nhan) + ' lần từ mẻ thử' + (x.ra_duoc ? ', ra được ' + x.ra_duoc : '')) +
+          (x.cach_lam ? '<br>' + h('Đã chỉnh: ' + x.cach_lam) : '') + (x.nhan_xet ? '<br>' + h('Nhận xét: ' + x.nhan_xet) : '') + '</div></div>';
+      }).join('') : '<div style="padding:14px;font-size:14px;line-height:1.5;color:#475467">' + (meCho.length ? 'Đã in phiếu, chưa thấy giấy bếp gửi về.' :
+        'Công thức đã chốt Đạt. In phiếu mẻ lớn giao bếp: số cần cân đã nhân sẵn, bếp ghi số cân thật rồi chụp gửi nhóm Zalo.') + '</div>') +
+      (d.me_trong ? '<div style="padding:0 14px 14px;font-size:14px;line-height:1.5;color:#b45309">' + d.me_trong + ' nguyên liệu chưa rõ số. Xác nhận ở lần thử gần nhất rồi hãy in, không thì phiếu ghi Hỏi R&amp;D ở dòng đó.</div>' : '') + '</div>' : '') +
     '<div class="sec">Các lần thử, đọc từ giấy</div><div class="card">' +
     (d.ds.length ? d.ds.map(function (x) {
       return '<div class="gvt-the" data-mthlan="' + h(x.ten) + '"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
@@ -83033,8 +83045,10 @@ async function scrMonThuLan(mon) {
         (x.cach_lam ? '<br>' + h('Cách làm: ' + x.cach_lam) : '') + (mthNem(x) ? '<br>' + h(mthNem(x)) : '') + (x.nhan_xet ? '<br>' + h('Nhận xét: ' + x.nhan_xet) : '') +
         (x.tien != null ? '<br>' + h('Tiền hàng ' + mthTien(x)) : '') + '</div></div>';
     }).join('') : '<div class="emp" style="padding:20px"><div class="e2">Chưa có lần thử nào đọc từ giấy. In tờ thử, ghi số cân ở cột Cân thật, chụp gửi nhóm Zalo.</div></div>') + '</div>' +
+    (dat ? '<button class="btn gh" id="mthInTo" style="margin:0 0 10px">In tờ thử lần ' + lanSau + '</button>' : '') +
     (d.xem_gia ? '<button class="btn gh" id="mthGia" style="margin:0 0 10px">Giá vốn và giá bán đề xuất</button>' : '');
-  var b = frame(MTH_TIEU_DE, html, { footer: '<button class="btn" id="mthInTo">In tờ thử lần ' + lanSau + '</button>' });
+  /* Chốt Đạt rồi thì việc kế tiếp là giao bếp, nên nút đó đứng dưới cùng. */
+  var b = frame(MTH_TIEU_DE, html, { footer: dat ? '<button class="btn" id="mthInMe">In phiếu mẻ lớn</button>' : '<button class="btn" id="mthInTo">In tờ thử lần ' + lanSau + '</button>' });
   b.onclick = function (e) {
     var el = e.target.closest('[data-mthlan]');
     if (el) { var ten = el.getAttribute('data-mthlan'); return go(function () { return scrMonThuTo(ten); }); }
@@ -83047,6 +83061,21 @@ async function scrMonThuLan(mon) {
       return { value: x.ten, label: 'In lại tờ lần ' + x.lan, phu: 'Đã in ngày ' + mthNgay(x.ngay) + ', chưa thấy giấy gửi về', icon: '🔁' };
     }).concat([{ value: '', label: 'In tờ mới, lần ' + lanSau, phu: 'Làm thêm một lần thử khác', icon: '📄' }]), null, function (it) {
       mthIn('vagabond.thu_mon.in_to', it.value ? { mon: mon, in_lai: it.value } : { mon: mon }).then(xong);
+    });
+  };
+  var nm = document.getElementById('mthInMe');
+  if (nm) nm.onclick = function () {
+    var chonNhan = function () {
+      sheet('Nhân mấy lần từ mẻ thử', d.nhan_san.map(function (x) {
+        return { value: x.nhan, label: 'Nhân ' + x.nhan + ' lần', phu: x.ra ? 'Ra khoảng ' + x.ra : 'Tờ thử chưa ghi ra được bao nhiêu', icon: '⚖️' };
+      }), null, function (it) { mthIn('vagabond.thu_mon.in_me_lon', { mon: mon, nhan: it.value }).then(xong); });
+    };
+    if (!meCho.length) return chonNhan();
+    sheet('In phiếu mẻ lớn', meCho.map(function (x) {
+      return { value: x.ten, label: 'In lại phiếu mẻ lớn ' + x.lan, phu: 'Nhân ' + num(x.nhan) + ' lần, in ngày ' + mthNgay(x.ngay) + ', chưa thấy giấy gửi về', icon: '🔁' };
+    }).concat([{ value: '', label: 'In phiếu mới', phu: 'Làm thêm một mẻ lớn khác', icon: '📄' }]), null, function (it) {
+      if (!it.value) return chonNhan();
+      mthIn('vagabond.thu_mon.in_me_lon', { mon: mon, in_lai: it.value }).then(xong);
     });
   };
   var g = document.getElementById('mthGia');
@@ -83092,7 +83121,7 @@ async function scrMonThuTo(ten, san) {
   for (var i = 1; i <= d.so_anh; i++) anh += '<img data-mthanh="' + i + '" src="' + h(mthAnh(d.ten, i)) + '" alt="Ảnh giấy ' + i + '" loading="lazy" style="width:96px;height:128px;object-fit:cover;border:1px solid #d7dce5;border-radius:12px;cursor:zoom-in">';
   var hang = function (t, v) { return v ? '<div style="padding:6px 0;font-size:14px;line-height:1.5"><span style="color:#667085">' + h(t) + ': </span>' + h(v) + '</div>' : ''; };
   var html = '<div class="card" style="padding:14px"><div class="gvt-ten">' + h(d.ten_mon || d.ten_giay || 'Chưa rõ tên món') + '</div>' +
-    '<div class="gvt-chips"><span class="gvt-c">' + (d.lan ? 'Lần ' + d.lan + ' · ' : '') + mthNgay(d.ngay) + '</span>' + mthChip(MTH_CHOT[d.chot]) +
+    '<div class="gvt-chips"><span class="gvt-c">' + (d.lan ? (d.me_lon ? 'Mẻ lớn ' : 'Lần ') + d.lan + ' · ' : '') + mthNgay(d.ngay) + '</span>' + mthChip(MTH_CHOT[d.chot]) +
       (cho ? mthChip(['Chờ xem lại', '#b45309', '#fffbeb']) : '') + '</div>' +
     (cho ? '<div class="gvt-ghi" style="color:#b45309">' + h(d.vi_sao) + '</div>' : '') +
     (anh ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' + anh + '</div><div class="gvt-ghi" style="color:#667085;margin-top:6px">Chạm ảnh để phóng to.</div>' : '') + '</div>' +
@@ -83101,15 +83130,15 @@ async function scrMonThuTo(ten, san) {
       (coPhieu.length ? coPhieu.map(function (p) {
         return '<div data-mthp="' + h(p.ten) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><b style="flex:1;min-width:0;font-size:14.5px">' + h(p.ten) + '</b>' +
           mthChip(p.tt === 'so' ? ['Đã ghi sổ', '#047857', '#ecfdf5'] : ['Chờ ghi sổ', '#b45309', '#fffbeb']) + '<span aria-hidden="true">›</span></div>';
-      }).join('') : '<div style="font-size:14px;line-height:1.5;color:#475467">' + h(d.loi_phieu || (!d.kho ? 'Giấy chưa đánh dấu Lấy ở, chọn kho thì hệ thống soạn phiếu.' :
+      }).join('') : '<div style="font-size:14px;line-height:1.5;color:#475467">' + h(d.loi_phieu || (d.me_lon && !d.phieu.length ? 'Bánh mẻ lớn đem bán thì trừ kho khi ghi sản xuất, không cần phiếu này. Mẻ chỉ để thử thì chọn kho, hệ thống soạn phiếu xuất.' : !d.kho ? 'Giấy chưa đánh dấu Lấy ở, chọn kho thì hệ thống soạn phiếu.' :
         daBo ? 'Phiếu trước đã bị bỏ.' : 'Chưa có dòng nào đủ chắc để soạn phiếu.')) + '</div>') +
       '<div style="font-size:14px;margin-top:6px"><span style="color:#667085">Kho: </span>' + h(d.kho || 'Chưa chọn') + '</div>' +
       (sua && !coPhieu.length ? '<button class="btn gh" id="mthKho" style="margin-top:10px">' + (d.kho ? 'Đổi kho' : 'Chọn kho') + '</button>' : '') +
       (sua && d.kho && (daBo || d.loi_phieu) ? '<button class="btn gh" id="mthSoan" style="margin-top:8px">Soạn lại phiếu</button>' : '') + '</div>') +
     '<div class="sec">Nguyên liệu đã cân' + (d.tien != null ? ' · ' + mthTien(d) : '') + '</div><div class="card">' +
       (d.dong.length ? d.dong.map(function (x) { return mthDong(x, sua); }).join('') : '<div class="emp" style="padding:18px"><div class="e2">Giấy không có số cân nào.</div></div>') + '</div>' +
-    (d.cach_lam || d.ra_duoc || d.bo_di || d.nem.length || d.nhan_xet || d.nguoi ? '<div class="sec">Cách làm và nếm thử</div><div class="card" style="padding:8px 14px">' +
-      hang('Người thử', d.nguoi) + hang('Cách làm', d.cach_lam) + hang('Ra được', d.ra_duoc) + hang('Bỏ đi', d.bo_di) +
+    (d.cach_lam || d.ra_duoc || d.bo_di || d.nem.length || d.nhan_xet || d.nguoi ? '<div class="sec">' + (d.me_lon ? 'Chỗ phải chỉnh và kết quả' : 'Cách làm và nếm thử') + '</div><div class="card" style="padding:8px 14px">' +
+      hang(d.me_lon ? 'Bếp làm' : 'Người thử', d.nguoi) + hang(d.me_lon ? 'Đã chỉnh' : 'Cách làm', d.cach_lam) + hang('Ra được', d.ra_duoc) + hang('Bỏ đi', d.bo_di) +
       d.nem.map(function (n) { return hang(n.ten, n.chon); }).join('') + hang('Nhận xét', d.nhan_xet) + '</div>' : '') +
     (d.sua_duoc && !coPhieu.some(function (p) { return p.tt === 'so'; }) ? '<button class="btn gh" id="mthBo" style="margin:0 0 10px;color:#b3261e">Bỏ tờ này</button>' : '');
   var b = frame(td, html, cho && d.sua_duoc ? { footer: '<button class="btn" id="mthXep">Chọn món cho tờ này</button>' } : {});
@@ -83226,10 +83255,10 @@ async function mthXepTo(d, con) {
     var c;
     busy(true);
     try { c = await api('vagabond.thu_mon.cac_lan', { mon: it.value }); busy(false); } catch (e) { busy(false); return baoTin(errMsg(e)); }
-    var cac = c.ds.concat(c.to_cho).sort(function (a, b) { return b.lan - a.lan; });
+    var cac = c.ds.concat(c.to_cho, c.me_lon || [], c.me_cho || []).sort(function (a, b) { return (a.me_lon || 0) - (b.me_lon || 0) || b.lan - a.lan; });
     if (!cac.length) return gui({ mon: it.value });
     sheet('Giấy này là lần nào', [{ value: '', label: 'Một lần thử mới', phu: 'Chưa có trong các lần bên dưới', icon: '➕' }].concat(cac.map(function (x) {
-      return { value: x.ten, label: 'Lần ' + x.lan + ' · ' + mthNgay(x.ngay), phu: 'Chụp lại, hoặc ghi thêm vào tờ này', icon: '🔁' };
+      return { value: x.ten, label: (x.me_lon ? 'Mẻ lớn ' : 'Lần ') + x.lan + ' · ' + mthNgay(x.ngay), phu: 'Chụp lại, hoặc ghi thêm vào tờ này', icon: '🔁' };
     })), null, function (l) { return gui(l.value ? { lan_cu: l.value } : { mon: it.value }); });
   }, 'tim');
 }

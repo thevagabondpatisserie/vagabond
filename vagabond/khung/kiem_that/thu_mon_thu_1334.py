@@ -203,6 +203,35 @@ def _kho_sua():
 		la("bỏ tờ: nháp bỏ theo, tờ còn để tra", (frappe.db.get_value("Stock Entry", cuoi, "vgb_huy"), frappe.db.get_value(LAN, lan.name, "trang_thai")), (1, T.DA_BO))
 
 
+@ca("v1402 thật: lần thử chốt Đạt thì in được phiếu mẻ lớn; giấy bếp gửi về vào đúng phiếu, không ra phiếu xuất, không đổi số lần thử; người chọn kho mới có phiếu")
+def _me_lon():
+	with _canh() as o:
+		a, b = o.ten_nl(o.a), o.ten_nl(o.b)
+		to1 = {"ten": o.ten, "dong": [_d(a, "120"), _d(b, "50")], "chot": "Sửa tiếp", "ra_duoc": "6 cái", "lay_o": []}
+		o.gui(to1)
+		thu = o.lan()[0]
+		dung("chưa chốt Đạt thì không in được", str(_la("Administrator", lambda: M.in_me_lon(thu.mon, 5))).startswith("CHẶN"))
+		la("và không để lại phiếu rỗng", len(o.lan()), 1)
+		o.gui(dict(to1, ma_to=thu.name, chot="Đạt"))
+		r = M.in_me_lon(thu.mon, 5)
+		o.ghi_nho()
+		la("mẻ lớn 1, số đã nhân", (r["lan"], "<b>600 g</b>" in r["html"], "<b>250 g</b>" in r["html"]), (1, True, True))
+		la("in lại ra đúng tờ cũ", (M.in_me_lon(thu.mon, in_lai=r["ten"])["html"] == r["html"], len(o.lan())), (True, 2))
+		dung("cửa in tờ thử không nhận mã mẻ lớn", str(_la("Administrator", lambda: M.in_to(thu.mon, r["ten"]))).startswith("CHẶN"))
+		o.gui({"ten": o.ten, "ma_to": r["ten"], "dong": [_d(a, "500"), _d(b, "251")], "ra_duoc": "29 cái", "chot": "Sửa tiếp", "lay_o": ["Lab"]})
+		x = M.cac_lan(thu.mon)
+		la("giấy vào đúng mẻ lớn, lần thử vẫn một", ([(m["lan"], m["nhan"], m["ra_duoc"]) for m in x["me_lon"]], len(x["ds"]), x["ket_luan"], x["me_cho"]), ([(1, 5.0, "29 cái")], 1, "dat", []))
+		la("không tự ra phiếu xuất", o.phieu(r["ten"]), [])
+		r2 = M.in_me_lon(thu.mon, 10)
+		o.ghi_nho()
+		la("mẻ sau theo chỗ bếp đã chỉnh", (r2["lan"], "<b>1.000 g</b>" in r2["html"], "<b>500 g</b>" in r2["html"]), (2, True, True))
+		la("tờ thử kế tiếp vẫn là lần 2, in số lần thử 1", (lambda t: (t["lan"], "120 g</td>" in t["html"]))(M.in_to(thu.mon)), (2, True))
+		o.ghi_nho()
+		M.chon_kho(r["ten"], o.kho)
+		o.ghi_nho()
+		la("người chọn kho thì có một phiếu nháp đúng số", [_sl(p) for p in o.phieu(r["ten"])], [{o.a: 500.0, o.b: 251.0}])
+
+
 @ca("v1343 thật: tờ chưa rõ món xếp tay được; máy đọc hỏng ba lần thì hiện ở Tờ chờ xem lại; hỏng phiếu thì lần thử vẫn còn")
 def _cho_xem():
 	with _canh() as o:

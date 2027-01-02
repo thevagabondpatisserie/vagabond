@@ -4,23 +4,33 @@ thật to, ẩn ở dưới nền opacity thấp. Để phân loại"; "mấy c�
 
 Là thẻ ảnh SVG, không phải màu nền: trình duyệt bỏ màu nền khi in. Đặt svg thẳng vào trang thì từ tờ thứ hai
 Chrome bỏ mất góc xoay, nên phải là thẻ ảnh. Mực đen pha loãng nằm trên cùng nên ô
-có nền trắng không che mất, chữ in đen vẫn đen nguyên."""
+có nền trắng không che mất, chữ in đen vẫn đen nguyên.
+
+v1402: vẽ bằng nét, không bằng phông của máy (anh Việt 02/01/2027: "chữ ư bị sai phông"). Trong thẻ ảnh không nạp được phông của trang;
+máy thiếu chữ Ử đậm thì mượn phông có chân. Nét xuất bằng cong_cu/net_chu_chim.py."""
 import html as _html
 from urllib.parse import quote
 
 DAM = 0.08
-NHAN = {"thu_mon": "THỬ MÓN", "can_me": "BTP", "can_me_in_san": "BTP", "so_lenh": "SỔ LỆNH", "so_kho": "SỔ KHO",
+NHAN = {"thu_mon": "THỬ MÓN", "me_lon": "MẺ LỚN", "can_me": "BTP", "can_me_in_san": "BTP", "so_lenh": "SỔ LỆNH", "so_kho": "SỔ KHO",
 	"xuat_event": "EVENT", "huong_dan": "HƯỚNG DẪN", "huong_dan_trong": "HƯỚNG DẪN", "bo_banh": "BỘ BÁNH"}
 TP = "THÀNH PHẨM"
 
 
 def _hinh(chu, ngang=False, trang=False):
+	from vagabond.chu_nen_net import CAO_HOA, NET
+
 	rong, cao, goc, dai = (277, 190, -32, 265) if ngang else (190, 277, -56, 275)
-	co = min(84, dai / (len(chu) * 0.7))
+	net, x = [], 0
+	for c in chu:
+		be, d = NET[c]
+		if d:
+			net.append('<path transform="translate(%d 0)" d="%s"/>' % (x, d))
+		x += be
+	co = min(84, dai / (len(chu) * 0.7), dai * 1000 / x) / 1000
 	vi_tri = "position:absolute;left:0;top:0;width:100%;height:250mm" if trang else "position:fixed;left:0;top:0;width:100%;height:100%"
-	svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"><text x="%s" y="%s" text-anchor="middle" dominant-baseline="central" '
-		'transform="rotate(%d %s %s)" fill="#000" fill-opacity="%s" font-family="Be Vietnam Pro,Noto Sans,Arial,sans-serif" font-weight="800" '
-		'font-size="%.1f">%s</text></svg>') % (rong, cao, rong / 2, cao / 2, goc, rong / 2, cao / 2, DAM, co, _html.escape(chu))
+	svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"><title>%s</title><g transform="translate(%s %s) rotate(%d) scale(%.5f -%.5f) translate(-%s -%s)" '
+		'fill="#000" opacity="%s">%s</g></svg>') % (rong, cao, _html.escape(chu), rong / 2, cao / 2, goc, co, co, x / 2, CAO_HOA / 2, DAM, "".join(net))
 	return '<img class="chim" alt="" src="data:image/svg+xml,%s" style="%s;object-fit:contain;pointer-events:none;z-index:9">' % (quote(svg), vi_tri)
 
 
