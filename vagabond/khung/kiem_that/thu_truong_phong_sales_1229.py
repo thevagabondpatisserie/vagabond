@@ -241,16 +241,16 @@ def _giao():
 			return that()
 	goc = S._viec_may
 	with patch.object(S, "cai_dat", lambda: {"che_do": "giao", "tu": "2026-12-01 08:00:00"}), patch.object(S, "now_datetime", lambda: nay), \
-			patch.object(pt, "lam_moi_mua", lambda: {"nhan_dinh": nd}), patch.object(pt, "_viec_bang_sang", viec_cua_ca), \
+			patch.object(pt, "_doc_bang", lambda: None), patch.object(pt, "_xep_dung", lambda: None), patch.object(pt, "_nhan_dinh_mua", lambda: nd), patch.object(pt, "_viec_bang_sang", viec_cua_ca), \
 			patch.object(S, "_viec_may", lambda **k: goc(**dict(k, vgb_goi_y_khoa=khoa))), \
 			patch.object(S, "nguoi", lambda b=None: ([a], [q])), patch.object(S, "_dang_ca", lambda b: [a]), patch.object(thong_bao, "gui", lambda u, *k, **kw: tin.append(u) or {"gui": 1}):
-		la("giao một việc", S.quet(ghi_xuong=False)["giao"], 1)
+		la("giao một việc", S._quet(ghi_xuong=False)["giao"], 1)
 		viec = frappe.get_all("Task", filters={"vgb_goi_y_khoa": khoa}, pluck="name")
 		for x in viec:
 			_DA_TAO.append(("Task", x))
 			frappe.db.set_value("Task", x, "creation", nay, update_modified=False)  # giờ giao theo giờ giả 11:00, không theo lúc bench chạy
 		la("một Task, đúng người trong ca", (len(viec), _mo_todo(viec[0])), (1, [a]))
-		la("quét lại không giao thêm", (S.quet(ghi_xuong=False)["giao"], frappe.db.count("Task", {"vgb_goi_y_khoa": khoa})), (0, 1))
+		la("quét lại không giao thêm", (S._quet(ghi_xuong=False)["giao"], frappe.db.count("Task", {"vgb_goi_y_khoa": khoa})), (0, 1))
 		dung("người nhận không tự chuyển được", "quản lý" in _la_nguoi(a, lambda: _chan(pt.chuyen, viec[0], json.dumps([q]))))
 		frappe.db.set_value("Task", viec[0], "creation", nay - datetime.timedelta(minutes=121), update_modified=False)
 		tin.clear()
@@ -263,6 +263,26 @@ def _giao():
 		la("chuyển quản lý đúng một lần, người cũ thôi phải làm", (tin, _mo_todo(viec[0])), ([q], [q]))
 		_la_nguoi(q, lambda: khong_nem("quản lý chuyển lại", lambda: pt.chuyen(viec[0], json.dumps([a]))))
 		la("về lại Sales, vẫn một việc mở", _mo_todo(viec[0]), [a])
+
+	# v1423: việc đếm lệch giao cho người không còn trong ca, bảng đã mất khỏi bộ nhớ đệm. Cả lượt quét phải chạy tới cùng.
+	lech = pt.nhan_dinh_mua([{"mua": "KT1423-" + ma, "ten_mua": "Mùa thử", "ma": ma, "ten": "Bánh mùa thử", "hinh": "", "con": 5, "nhip": 0, "thua": 0, "ngay_con": 5,
+		"den_ngay": nowdate(), "dem_cu": "", "lech_han": 1, "tren_web": 1}])
+	k2, so = lech[0]["khoa"], {"mua": "KT1423-" + ma, "ma": ma, "con": 5, "dem_cu": "", "lech_han": 1, "tren_web": 1}
+
+	def viec_lech():
+		with patch.object(frappe, "get_all", lambda dt, **k: doc_ds(dt, **dict(k, filters=dict(k["filters"], vgb_goi_y_khoa=k2)))):
+			return that()
+	with patch.object(S, "cai_dat", lambda: {"che_do": "giao", "tu": "2026-12-01 08:00:00"}), patch.object(S, "now_datetime", lambda: nay), \
+			patch.object(pt, "_doc_bang", lambda: None), patch.object(pt, "_xep_dung", lambda: None), patch.object(pt, "_nhan_dinh_mua", lambda: lech if so["lech_han"] else []), \
+			patch.object(pt, "_viec_bang_sang", viec_lech), patch.object(D, "tinh_hinh", lambda: [so]), patch.object(S, "_viec_may", lambda **k: goc(**dict(k, vgb_goi_y_khoa=k2))), \
+			patch.object(S, "nguoi", lambda b=None: ([], [q])), patch.object(S, "_dang_ca", lambda b: []):
+		with patch.object(S, "nguoi", lambda b=None: ([], [a])):
+			la("giao cho người quản lý lúc đó", S._quet(ghi_xuong=False)["giao"], 1)
+		v2 = frappe.get_all("Task", filters={"vgb_goi_y_khoa": k2}, pluck="name")[0]
+		_DA_TAO.append(("Task", v2))
+		la("người giữ hết ca: chuyển quản lý", (S._quet(ghi_xuong=False)["tiep"], _mo_todo(v2), bool(frappe.db.get_value("Task", v2, "vgb_may_len"))), (1, [q], True))
+		so["lech_han"] = 0
+		la("đếm lại đúng thì tự đóng", (S._quet(ghi_xuong=False)["tu_xong"], frappe.db.get_value("Task", v2, "status"), _mo_todo(v2)), (1, "Completed", []))
 
 	mon = {"mua": "KT1229", "ma": ma, "con": 60, "dem_cu": "", "lech_han": 0, "tren_web": 0}
 	khoa_web = "mua_web_dong|%s|KT1229" % ma
