@@ -66,7 +66,8 @@ def _khoa_mang():
 
 def chay():
 	"""Lịch 5 phút. Xong rồi thì chỉ tốn một câu đọc."""
-	if not cua_don.bat() or _tt().get("xong"):
+	tt = _tt()
+	if not cua_don.bat() or (tt.get("xong") and tt.get("anh_luot") == LUOT_ANH):
 		return
 	frappe.enqueue("vagabond.chuyen_pancake.mot_luot", queue="long", timeout=HAN_GIAY + 600, job_id="vgb_chuyen_pancake", deduplicate=True)
 
@@ -78,11 +79,11 @@ def mot_luot(han_giay=HAN_GIAY):
 		# Chưa từng nối, hay khoá đã gỡ: không còn gì để chép.
 		if cua_don.doc_pancake():
 			_ngat()
-		_ghi_tt(xong=1)
+		_ghi_tt(xong=1, anh_luot=LUOT_ANH)
 		frappe.db.commit()
 		return
 	if _tt().get("anh_luot") != LUOT_ANH:
-		_ghi_tt(anh_luot=LUOT_ANH, anh_hong={}, anh_xong=0, mon_xong=0, mon_trang=1)
+		_ghi_tt(anh_luot=LUOT_ANH, anh_hong={}, anh_xong=0, mon_xong=0, mon_trang=1, xong=0)
 		frappe.db.commit()
 	han = time.monotonic() + han_giay
 	for ten, ham in (("đơn", _don), ("ảnh trong bảng", _anh_bang), ("ảnh và mô tả món", _anh_mon)):

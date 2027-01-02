@@ -374,3 +374,22 @@ def _anh_lam_lai():
 		P.mot_luot()
 	la("lượt đầu làm lại từ đầu, lượt sau không", lan, [({}, 0, 0, 1), ({"b": 1}, 1, 1, 10)])
 	la("mốc đơn giữ nguyên", (tt["ngat"], tt["o"], tt["tu"]), ("2027-01-01 23:04:50", 115, "2027-01-01 22:57:18"))
+
+
+@ca("v1389 việc chép cũ đã đánh dấu xong vẫn chạy lại phần ảnh một lần rồi thôi hẳn; không có khoá thì cũng thôi (Codex #1480)")
+def _xong_roi_van_lam_lai_anh():
+	from vagabond import chuyen_pancake as P
+
+	for khoa, xong_dau in (("k", 1), ("", 1)):
+		tt = {"xong": xong_dau, "don_xong": 1, "anh_xong": 1, "mon_xong": 1, "ngat": "2027-01-01 23:04:50"}
+		xep, anh = [], []
+		with um.patch.object(P, "_tt", lambda: dict(tt)), um.patch.object(P, "_ghi_tt", lambda **k: tt.update(k) or dict(tt)), \
+				um.patch.object(P, "_khoa_mang", lambda: (types.SimpleNamespace(pancake_shop_id="1"), khoa)), \
+				um.patch.object(P.cua_don, "bat", lambda: True), um.patch.object(P.cua_don, "doc_pancake", lambda: False), \
+				um.patch.object(P, "_don", lambda *a: None), um.patch.object(P, "_anh_mon", lambda *a: tt.update(mon_xong=1)), \
+				um.patch.object(P, "_anh_bang", lambda *a: anh.append(1) or tt.update(anh_xong=1)), \
+				um.patch.object(P.frappe, "enqueue", lambda *a, **k: xep.append(1) or P.mot_luot(), create=True), \
+				um.patch.object(P.frappe, "db", types.SimpleNamespace(commit=lambda: None, rollback=lambda: None)):
+			P.chay()
+			P.chay()
+		la("khoá %r: xếp một lần, ảnh làm lại khi có khoá, xong hẳn" % khoa, (len(xep), len(anh), tt["xong"], tt["ngat"]), (1, 1 if khoa else 0, 1, "2027-01-01 23:04:50"))
