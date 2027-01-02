@@ -1184,3 +1184,4 @@ vagabond.patches.dong_bo_cau_truc #v1403
 vagabond.patches.v1403_chuan_bao_quan
 vagabond.patches.dong_bo_cau_truc #v1404
 vagabond.patches.dong_bo_cau_truc #v1405
+vagabond.patches.dong_bo_cau_truc #v1406

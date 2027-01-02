@@ -1061,6 +1061,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_gd_1192,
 	# v1222 Zalo của giám đốc: máy tự trả lời nhân viên, gửi tin soạn sẵn (anh Việt 30/12/2026).
 	thu_zalo_gd_hen_1222,
+	# v1406 gọi người soạn ngay khi có tin nhân viên máy chưa trả lời được (anh Việt 02/01/2027).
+	thu_zalo_gd_goi_1405,
 	# v1213 Thư của giám đốc: chỉ chủ thấy, chỉ đọc, không lưu thư (anh Việt 29/12/2026).
 	thu_thu_gd_1213,
 	# v1196 nhắc duyệt đơn nhân sự trong 24 giờ, ghim app không báo đổi máy (anh Việt 29/12/2026).

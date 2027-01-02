@@ -2325,6 +2325,12 @@ function hzlCai() {
     (+z.bat || (z.bo || []).length ? '<div><div style="' + nhan + '">Cuộc không đọc (' + (z.bo || []).length + ')</div>' + ((z.ds || []).length ? '<button type="button" class="btn gh" data-hzlche="1" style="width:100%!important">Thêm cuộc không đọc</button>' : '<div style="' + phu + '">Cuộc nào có tin mới chưa trả lời thì thêm được ở đây.</div>') + (z.bo || []).map(function (b) {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:52px;border-top:1px solid #f2f4f7"><div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(b.ten) + '</div><button type="button" class="btn gh" data-hzllai="' + h(b.ma) + '" style="width:auto!important;flex:none!important;padding:0 14px!important">Đọc lại</button></div>';
     }).join('') + '</div>' : '');
+  var gg = z.goi || {};
+  if (+z.bat) than += '<div><div style="' + nhan + '">Gọi Claude ngay khi có tin chờ</div><div style="' + phu + ';margin:0 0 8px">Từ 7 giờ tới 19 giờ, nhân viên nhắn mà máy chưa trả lời được thì gọi Claude vào đọc. Lời gọi không kèm nội dung tin. Chưa khai thì Claude chỉ vào mỗi giờ một lần.</div>' +
+    (+gg.co ? '<div style="font-size:13px;margin:0 0 8px;color:' + (gg.loi ? '#b42318' : '#067647') + '">' + h(gg.loi || (gg.luc ? 'Đang bật. Gọi lần cuối ' + gg.luc.slice(11, 16) + ' ngày ' + dmy(gg.luc.slice(0, 10)) : 'Đang bật, chưa có tin nào phải gọi.')) + '</div>' : '') +
+    '<label for="hzlGoiDc" style="' + nhan + '">Địa chỉ gọi</label><input id="hzlGoiDc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://api.anthropic.com/..." value="' + h(gg.dia_chi || '') + '" style="' + o + '"><div style="' + phu + ';margin-bottom:12px">Chép ô Fire URL trên claude.ai</div>' +
+    '<label for="hzlGoiMa" style="' + nhan + '">Mã kết nối Claude</label><input id="hzlGoiMa" type="password" autocomplete="new-password" placeholder="' + (+gg.co ? 'Đã lưu, để trống là giữ nguyên' : 'Dán mã vào đây') + '" style="' + o + '"><div style="' + phu + '">Chép ô Token trên claude.ai rồi bấm Lưu ở dưới. Lưu xong không ai xem lại được.</div>' +
+    (+gg.co ? '<div style="padding-top:12px"><button type="button" class="btn gh" data-hzlgoibo="1" style="width:100%!important">Ngừng gọi Claude ngay</button></div>' : '') + '</div>';
   var chan = z.bat ? '<button type="button" class="btn gh" data-hzlluu="0">Tắt</button><button type="button" class="btn" data-hzlluu="1">Lưu</button>'
     : '<button type="button" class="btn" data-hzlluu="1">Lưu và bật</button>';
   hzlHop('Nối Zalo qua Pancake', than, chan, async function (e, s) {
@@ -2342,9 +2348,16 @@ function hzlCai() {
       if (m) { hngdZl = m; hzlVe(); s.dong(); toast('Từ tin mới tiếp theo hệ thống đọc lại cuộc này', 4000); }
       return;
     }
+    if (e.target.closest('[data-hzlgoibo]')) {
+      m = await hzlGoi(s, 'luu', { goi_bo: 1 });
+      if (m) { hngdZl = m; hzlVe(); s.dong(); toast('Đã ngừng. Claude vẫn vào mỗi giờ một lần', 4000); }
+      return;
+    }
     if (!l) return;
-    var bat = +l.dataset.hzlluu;
-    m = await hzlGoi(s, 'luu', bat ? { trang: document.getElementById('hzlTrang').value, ma: document.getElementById('hzlMa').value, bat: 1 } : { bat: 0 });
+    var bat = +l.dataset.hzlluu, gui = bat ? { trang: document.getElementById('hzlTrang').value, ma: document.getElementById('hzlMa').value, bat: 1 } : { bat: 0 };
+    var dc = bat && document.getElementById('hzlGoiDc'), gm = bat && document.getElementById('hzlGoiMa');
+    if (dc && gm && (gm.value.trim() || dc.value.trim() !== (gg.dia_chi || ''))) { gui.goi_dia_chi = dc.value; gui.goi_ma = gm.value; }
+    m = await hzlGoi(s, 'luu', gui);
     if (!m) return;
     hngdZl = m; hzlVe();
     if (bat && hznHang().length) {
