@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1390
+- Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
+- Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn
+Mới: Tiền khách chuyển khoản tự khớp vào đúng hoá đơn còn nợ theo số hoá đơn, tên công ty, mã số thuế, kể cả trả nhiều hoá đơn hay trả một phần. | Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
+Mới: Máy chưa chắc thì bày sẵn các hoá đơn có dấu hiệu, Kế toán đánh dấu rồi bấm [[Lập phiếu thu nháp]]. | Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
+Việc Kế toán / Thu mua: Mở Sao kê chưa có chứng từ, bấm khoản khách chuyển, bấm [[Khách trả hoá đơn còn nợ]], chọn hoá đơn, bấm [[Lập phiếu thu nháp]]. Đính ảnh và ghi sổ ở Công nợ phải thu. | Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
+
 ## v1383
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
 - Đối chiếu tiền về của đối tác giao đồ ăn

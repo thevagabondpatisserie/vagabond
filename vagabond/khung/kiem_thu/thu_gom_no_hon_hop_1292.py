@@ -229,7 +229,7 @@ def _chia_theo_gd():
 	nk, tra = c571._dung_he()
 	try:
 		with c531._gan(gan):
-			kq = ms.ghi_thu(gd, {"hoa_don": cu, "tien": 4750000})
+			kq = ms.ghi_thu(gd, {"hoa_don": cu, "cac_hoa_don": [cu], "ca_to": 1, "tien": 4750000})
 	finally:
 		tra()
 	la("sao kê thường lập phiếu cho cả tờ", (kq["ok"], [x[0] for x in nk].count("insert")), (1, 1))

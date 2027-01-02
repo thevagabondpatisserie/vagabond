@@ -1,0 +1,244 @@
+# -*- coding: utf-8 -*-
+"""Tiền khách chuyển khoản khớp vào hoá đơn bán còn nợ, trên màn Sao kê chưa có chứng từ.
+
+Kế toán trưởng 02/01/2027: "Nếu sao kê có tên hay nội dung có tên thì mình gắn với công nợ và hóa đơn để
+clear công nợ cho hết k?" Trước bản này máy chỉ nhận khi nội dung có số hoá đơn VÀ số tiền đúng bằng dư
+sổ cái của một tờ. Khách trả phần còn lại của tờ đã trả ngay một phần, trả nhiều tờ, hay chỉ ghi tên công
+ty thì kế toán phải tự lập bút toán 131, không trỏ hoá đơn, nên Công nợ phải thu vẫn treo.
+
+Hai mức:
+- CHẮC: máy soạn sẵn, kế toán bấm một nút. Xem `de_xuat`.
+- GỢI Ý: máy bày các tờ có dấu hiệu, kế toán tự tick rồi bấm.
+Cả hai chỉ lập phiếu thu NHÁP trỏ đúng hoá đơn, đứng đúng khách trên hoá đơn. Ghi sổ vẫn ở Công nợ phải
+thu, thẻ Tiền đã về, sau khi có ảnh chuyển khoản khách gửi (luật 28/09/2026). Khoản khách trả dư thì không
+lập: người quyết phần dư. Chứng từ đã ghi sổ không đụng tới.
+
+Số còn nợ lấy ở cong_no.tinh_con_doi (cùng số màn Công nợ phải thu bày) và dư sổ cái trừ phiếu thu nháp
+(thu_tien.con_chua_phu), không tự tính ở đây.
+"""
+
+import re
+from itertools import combinations
+
+LECH = 1
+TOI_DA_GOI_Y = 30
+TOI_DA_TO_HOP = 12  # chỉ dò tổ hợp khi khách có chừng này tờ nợ trở xuống
+TEN_NGAN, TEN_DU = 8, 10  # ngắn hơn thì "nguyen" cũng khớp cả trăm người
+_RE_SO_HD = re.compile(r"\b(?:VAT|HDDT|HD|HOA\s*DON|INVOICE|INV)\s*(?:SO|NO)?[\s.:#\-]*0*(\d{1,8})\b", re.I)
+# Chữ chung của tên công ty, bỏ ra khi so tên: ngân hàng và hoá đơn hay viết tắt khác nhau đúng ở đây.
+CHU_CHUNG = {"cong", "ty", "cty", "tnhh", "cp", "co", "phan", "mtv", "mot", "thanh", "vien", "thuong", "mai", "dich", "vu", "san", "xuat",
+	"viet", "nam", "vietnam", "va", "hai", "ho", "kinh", "doanh", "cua", "hang", "chi", "nhanh", "nhap", "khau", "dau", "tu", "phat",
+	"trien", "ltd", "company", "limited", "joint", "stock", "tm", "dv", "sx"}
+
+
+# ------------------------------------------------------------ phần thuần
+
+
+def _f(x):
+	try:
+		return float(x or 0)
+	except (TypeError, ValueError):
+		return 0.0
+
+
+def _bang(a, b):
+	return abs(_f(a) - _f(b)) < LECH
+
+
+def so_hoa_don_trong(mo_ta):
+	"""Các số hoá đơn khách ghi trong nội dung chuyển khoản ("VAT 1234 T09 2026"). THUẦN."""
+	return {x for x in _RE_SO_HD.findall(str(mo_ta or "")) if x}
+
+
+def _chu(s):
+	from vagabond.tim_kiem import chuan
+
+	return re.sub(r"[^a-z0-9]+", " ", chuan(s)).split()
+
+
+def la_cong_ty(ten):
+	chu = _chu(ten)
+	return bool({"cty", "tnhh", "ltd", "company"} & set(chu)) or " cong ty " in " %s " % " ".join(chu)
+
+
+def co_ten(ten, mo_ta):
+	"""Nội dung chuyển khoản có tên người mua này không. THUẦN.
+
+	Tên công ty: ba chữ riêng đầu (ngân hàng hay cắt đuôi, viết tắt chữ chung), hay đủ cả tên khi phần riêng ngắn.
+	Tên người: phải đủ cả tên, vì "Nguyễn Văn" thì ai cũng trùng."""
+	chu, nd = _chu(ten), _chu(mo_ta)
+	du, lien = "".join(chu), "".join(nd)
+	if not la_cong_ty(ten):
+		return len(chu) >= 2 and len(du) >= TEN_NGAN and du in lien
+	rieng = "".join([x for x in chu if x not in CHU_CHUNG][:3])
+	return (len(rieng) >= TEN_NGAN and rieng in "".join(x for x in nd if x not in CHU_CHUNG)) or (len(du) >= TEN_DU and du in lien)
+
+
+def dau_hieu(h, mo_ta):
+	"""{"so", "mst", "ten"}: hoá đơn này có dấu hiệu nào trong nội dung chuyển khoản. THUẦN."""
+	nd = str(mo_ta or "")
+	so = str(h.get("so") or "").strip().lstrip("0")
+	mst = re.sub(r"\D", "", str(h.get("mst") or ""))[:10]
+	return {"so": bool(so and so in so_hoa_don_trong(nd)),
+		"mst": bool(len(mst) == 10 and re.search(r"(?<!\d)%s(?!\d)|(?<!\d)%s\d{3}(?!\d)" % (mst, mst), nd)),
+		"ten": co_ten(h.get("ten_xhd"), nd) or co_ten(h.get("ten_khach"), nd)}
+
+
+def nguoi_mua(h):
+	"""Khoá một người mua: mã số thuế nếu có, không thì mã khách chịu nợ. THUẦN."""
+	return re.sub(r"\D", "", str(h.get("mst") or ""))[:10] or str(h.get("khach") or "")
+
+
+def dung_tien(h, tien):
+	"""Khoản này đúng bằng phần còn nợ nào của tờ: dư sổ cái, phần công nợ, hay phần trả ngay chưa có phiếu thu. THUẦN."""
+	con, no = _f(h.get("con")), _f(h.get("no"))
+	return any(x > 0 and _bang(x, tien) for x in (con, no, con - no))
+
+
+def to_hop(ds, tien):
+	"""Tên các tờ cộng lại đúng số tiền, chỉ khi có DUY NHẤT một cách. THUẦN."""
+	ds = [h for h in ds if _f(h.get("no")) > 0]
+	if not 2 <= len(ds) <= TOI_DA_TO_HOP:
+		return []
+	ra = []
+	for n in range(2, len(ds) + 1):
+		for to in combinations(ds, n):
+			if _bang(sum(_f(h["no"]) for h in to), tien):
+				ra.append([h["name"] for h in to])
+				if len(ra) > 1:
+					return []
+	return ra[0] if ra else []
+
+
+def de_xuat(ds, mo_ta, tien, ngay=""):
+	"""Khoản tiền vào này trả hoá đơn nào. THUẦN.
+
+	ds: hoá đơn còn nợ [{"name","so","mst","ten_xhd","khach","ten_khach","ngay","con","no"}], `con` là dư sổ cái chưa
+	có phiếu thu, `no` là số màn Công nợ phải thu bày (0 khi tờ không phải công nợ).
+	Trả {"chac": [tên], "ca_to": bool, "cau": câu cho người đọc, "goi_y": [dòng kèm "dau", "dung_tien", "chon"]}.
+
+	Chắc khi:
+	1. nội dung ghi số hoá đơn, và đúng MỘT tờ mang số đó khớp số tiền;
+	2. nội dung ghi số hoá đơn kèm tên hay mã số thuế người mua của đúng các tờ đó, tiền bằng tổng, hoặc một tờ
+	   và tiền nhỏ hơn (trả một phần). Thiếu tên thì không nhận: "HD 1484" có thể là số hoá đơn của chính khách;
+	3. không ghi số hoá đơn nào, nhưng có tên hay mã số thuế của đúng MỘT người mua đang nợ, và tiền đúng bằng đúng
+	   một tờ, hoặc bằng tổng mọi tờ họ đang nợ tới ngày chuyển."""
+	tien, ngay = _f(tien), str(ngay or "")[:10]
+	co = [(h, dau_hieu(h, mo_ta)) for h in ds or []]
+	theo_so = [h for h, d in co if d["so"]]
+	ra = {"chac": [], "ca_to": False, "cau": "", "goi_y": []}
+
+	def chac(to, ca_to, cau):
+		ra.update(chac=[h["name"] for h in to], ca_to=ca_to, cau=cau)
+
+	khop = [h for h in theo_so if dung_tien(h, tien)]
+	if len(khop) == 1:
+		chac(khop, True, "Khách trả đúng số còn nợ của hoá đơn %s (số %s)." % (khop[0]["name"], khop[0].get("so")))
+	elif not khop:
+		du = [h for h, d in co if d["so"] and (d["mst"] or d["ten"]) and _f(h.get("con")) > 0]
+		tong = sum(_f(h["con"]) for h in du)
+		if len(du) > 1 and _bang(tong, tien):
+			chac(du, True, "Khách trả đủ %d hoá đơn ghi trong nội dung: %s." % (len(du), ", ".join(h["name"] for h in du)))
+		elif len(du) == 1 and tien < tong:
+			chac(du, True, "Khách trả một phần hoá đơn %s (số %s)." % (du[0]["name"], du[0].get("so")))
+	cua = [h for h, d in co if (d["mst"] or d["ten"]) and _f(h.get("no")) > 0]
+	if not so_hoa_don_trong(mo_ta) and cua and len({nguoi_mua(h) for h in cua}) == 1:
+		toi = [h for h in cua if not ngay or str(h.get("ngay") or "")[:10] <= ngay]
+		dung = [h for h in toi if _bang(h["no"], tien)]
+		ten = cua[0].get("ten_xhd") or cua[0].get("ten_khach") or ""
+		if len(dung) == 1:
+			chac(dung, False, "Nội dung có tên hay mã số thuế của %s, đúng số còn nợ của hoá đơn %s." % (ten, dung[0]["name"]))
+		elif not dung and len(toi) > 1 and _bang(sum(_f(h["no"]) for h in toi), tien):
+			chac(toi, False, "Khách %s trả đủ %d hoá đơn đang nợ." % (ten, len(toi)))
+	san = set(ra["chac"]) or set(to_hop(cua, tien) if len({nguoi_mua(h) for h in cua}) == 1 else [])
+	for h, d in co:
+		dt = dung_tien(h, tien)
+		if d["so"] or d["mst"] or d["ten"] or dt:
+			ra["goi_y"].append(dict(h, dau=[k for k in ("so", "mst", "ten") if d[k]], dung_tien=1 if dt else 0, chon=1 if h["name"] in san else 0))
+	ra["goi_y"].sort(key=lambda h: (-h["chon"], -(4 * ("so" in h["dau"]) + 3 * ("mst" in h["dau"]) + 2 * ("ten" in h["dau"]) + h["dung_tien"]),
+		str(h.get("ngay") or ""), h["name"]))
+	return ra
+
+
+def cau_du(tien, no):
+	"""Câu báo khi khách chuyển nhiều hơn các tờ đã chọn. THUẦN."""
+	def vn(x):
+		return "{:,.0f}".format(_f(x)).replace(",", ".")
+
+	return ("Khách chuyển %s đ, các hoá đơn đã chọn còn nợ %s đ, dư %s đ. Chọn thêm hoá đơn khách trả cùng lần này. Khách trả dư "
+		"thật thì chưa lập ở đây được: kế toán quyết phần dư trước." % (vn(tien), vn(no), vn(_f(tien) - _f(no))))
+
+
+def loc_tim(ds, tim):
+	"""Các tờ còn nợ khớp chữ kế toán gõ: tên, mã số thuế, số hoá đơn, mã tờ. THUẦN."""
+	from vagabond import tim_kiem
+
+	return [h for h in ds or [] if any(tim_kiem.khop(o, tim) for o in (
+		[h.get("ten_xhd"), h.get("ten_khach"), h.get("mst")], h.get("name"), h.get("so")))]
+
+
+# ------------------------------------------------------------ phần chạm hệ
+
+_O_HD = ["name", "custom_hddt_so as so", "vgb_xhd_mst as mst", "vgb_xhd_ten as ten_xhd", "customer", "customer_name as ten_khach",
+	"vgb_khach_no", "posting_date as ngay", "outstanding_amount as du_no"]
+
+
+def _gan_o(rows, no=None):
+	"""Dòng hoá đơn đọc từ hệ thành dòng của de_xuat."""
+	from vagabond import thu_tien as tt
+
+	nhap = tt.phan_bo_nhap_theo_hd([r["name"] for r in rows]) if rows else {}
+	ra = []
+	for r in rows:
+		ra.append({"name": r["name"], "so": r.get("so") or "", "mst": r.get("mst") or "", "ten_xhd": r.get("ten_xhd") or "",
+			"khach": r.get("vgb_khach_no") or r.get("customer") or "", "ten_khach": r.get("ten_khach") or "", "ngay": str(r.get("ngay") or "")[:10],
+			"con": tt.con_chua_phu(r.get("du_no"), nhap.get(r["name"])), "no": _f((no or {}).get(r["name"]))})
+	return ra
+
+
+def dang_no(cty, trong=None):
+	"""Mọi hoá đơn đang nợ của công ty, cùng tập và cùng số với màn Công nợ phải thu. trong: chỉ các tên này (ca kiểm)."""
+	import frappe
+
+	from vagabond import cong_no
+
+	if trong is None:
+		tho = cong_no._hd_no_tho(cong_ty=cty)
+	else:
+		tho = frappe.get_all("Sales Invoice", filters={"name": ["in", list(trong) or [""]], "docstatus": 1}, fields=cong_no.TRUONG_NO, limit_page_length=0)
+	no = {r["name"]: _f(r["con_doi"]) for r in cong_no.tinh_con_doi(tho, cty)[0]}
+	ten, rows = sorted(no), []
+	for i in range(0, len(ten), 200):
+		rows += frappe.get_all("Sales Invoice", filters={"name": ["in", ten[i:i + 200]]}, fields=_O_HD, limit_page_length=0)
+	return _gan_o(rows, no)
+
+
+def theo_so(cty, cac_so, trong=None):
+	"""Hoá đơn còn dư trên sổ cái mang một trong các số này, kể cả tờ không phải công nợ. trong: như dang_no."""
+	import frappe
+
+	so = sorted({str(x).zfill(n) for x in cac_so or () for n in range(len(str(x)), 9)})
+	if not so:
+		return []
+	loc = {"docstatus": 1, "is_return": 0, "company": cty, "outstanding_amount": [">", 0], "custom_hddt_so": ["in", so]}
+	if trong is not None:
+		loc["name"] = ["in", list(trong) or [""]]
+	return _gan_o(frappe.get_all("Sales Invoice", filters=loc, fields=_O_HD, limit_page_length=0))
+
+
+def ung_vien(cty, mo_ta, cho=None):
+	"""Các tờ để xét cho một dòng sao kê: mọi tờ đang nợ, cộng tờ mang số ghi trong nội dung. cho: túi đọc một lần của màn."""
+	cho = {} if cho is None else cho
+	k = ("dang_no", cty)
+	if k not in cho:
+		cho[k] = dang_no(cty)
+	co = {h["name"] for h in cho[k]}
+	return cho[k] + [h for h in theo_so(cty, so_hoa_don_trong(mo_ta)) if h["name"] not in co]
+
+
+def lap_phieu(g, ten, ghi_chu, ca_to):
+	"""Phiếu thu NHÁP trỏ đúng các hoá đơn. Mọi phép kiểm sau khoá (dư nợ, phiếu nháp, tài khoản, số dư của dòng sao kê)
+	nằm ở thu_tien.lap_phieu_thu_theo_gd; hoá đơn của nhiều mã khách thì mỗi khách một phiếu."""
+	from vagabond import thu_tien
+
+	return thu_tien.lap_phieu_thu_theo_gd(ten, g, _f(g.unallocated_amount), ghi_chu, tach_khach=True, ca_to=ca_to)

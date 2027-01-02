@@ -1142,3 +1142,10 @@
 - Phiếu thưởng, phiếu phạt và phiếu hoa hồng là sổ ghi trong tháng. Cuối tháng máy tổng kết vào tệp tính lương, trả một lần. Không đi qua luồng chi của tiệm, không lập đề nghị chi.
 - Giám đốc duyệt phiếu hoa hồng xong là vào lương luôn. Phiếu của kỳ cũ hơn tháng trước thì người xem lại đã trả chưa rồi mới bấm Cộng vào lương, tránh trả hai lần.
 - Một nguồn: `ttnb_thuong.cua_thang` gộp phiếu thưởng và `kpi.khoan_luong`. Ca chốt `thu_kpi` (khung), `thu_kpi_tu_khai_1379` (bench).
+
+## Tiền khách chuyển khoản khớp vào hoá đơn còn nợ (kế toán trưởng 02/01/2027, v1390)
+- Nguyên văn: "Nếu sao kê có tên hay nội dung có tên thì mình gắn với công nợ và hóa đơn để clear công nợ cho hết k?"
+- Làm trên màn Sao kê chưa có chứng từ đang có. Máy khớp theo số hoá đơn, tên, mã số thuế và số tiền; kế toán bấm xác nhận. Chỉ lập phiếu thu nháp trỏ đúng hoá đơn, ghi sổ vẫn cần ảnh chuyển khoản khách gửi.
+- Chỉ có số hoá đơn mà không đúng số tiền thì phải có thêm tên hay mã số thuế người mua mới tự nhận. Hai người mua cùng khớp thì không đoán.
+- Khách trả dư: máy không lập, kế toán quyết phần dư. Bút toán đã ghi sổ không sửa, chỉ liệt kê.
+- Một nguồn: `khop_cong_no.de_xuat`; số còn nợ lấy ở `cong_no.tinh_con_doi` và `thu_tien.con_chua_phu`.

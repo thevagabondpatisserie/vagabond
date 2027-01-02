@@ -1068,7 +1068,7 @@ Máy làm giúp:
 - Lô chi MB, hồ sơ APP: ghi nhận đã thanh toán khi giám đốc đã duyệt và có uỷ nhiệm chi. Hồ sơ chờ duyệt giữ nguyên, duyệt xong bấm lại.
 - Thẻ Visa MB, trừ quảng cáo Meta: ghi Nợ tài khoản mọi lần trước của đơn vị đó, Có ngân hàng. Đơn vị mới: phần mềm ghi 6417, còn lại ghi 3311 chờ hoá đơn. Sai tài khoản thì lập bút toán tay ở khoản đó.
 - Lãi tiền gửi: Có 515.
-- Khách ghi đúng số hoá đơn, đúng số còn nợ: lập phiếu thu nháp. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ, tab Tiền đã về.
+- Khách trả hoá đơn còn nợ: lập phiếu thu nháp. Xem mục Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ.
 
 Tin 08:00 không nhắc làm khoản chưa tới lúc: Meta trong tháng, tiền khách đặt trước trong 14 ngày.
 
@@ -1077,6 +1077,34 @@ Tin 08:00 không nhắc làm khoản chưa tới lúc: Meta trong tháng, tiền
 |---|---|
 | Các lần trước ghi vào nhiều tài khoản | Lập bút toán, chọn tài khoản |
 | Chứng từ ... có thể đã ghi khoản này | Mở chứng từ đó, bấm Gắn sao kê |
+
+## Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
+Từ khoá: khách trả công nợ, clear công nợ, tên công ty trong nội dung, số hoá đơn, mã số thuế, trả một phần, trả nhiều hoá đơn, phiếu thu nháp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | [[Khách trả hoá đơn còn nợ]] |
+
+Máy dò số hoá đơn, tên công ty, mã số thuế trong nội dung chuyển khoản với các hoá đơn còn nợ. Chắc thì máy soạn sẵn, chưa chắc thì bày ra để chọn.
+
+**Các bước**
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ, chip [[Tiền vào]].
+2. Khoản máy soạn sẵn: đọc dòng máy sẽ làm gì rồi bấm duyệt.
+3. Khoản khác: bấm vào khoản, bấm [[Khách trả hoá đơn còn nợ]]. Đánh dấu hoá đơn khách trả, hoặc gõ tên công ty, số hoá đơn để tìm.
+4. Đọc dòng tổng (đủ, trả một phần), bấm [[Lập phiếu thu nháp]].
+5. Mở Công nợ phải thu, thẻ [[Tiền đã về]], đính ảnh chuyển khoản khách gửi rồi ghi sổ. Ghi sổ xong hoá đơn mới hết nợ.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Khách chuyển ... dư ... | Chọn thêm hoá đơn khách trả cùng lần. Khách trả dư thật thì kế toán quyết phần dư trước |
+| Khoản này đã có phiếu thu ... | Mở Công nợ phải thu, thẻ Tiền đã về để ghi sổ |
+| Chứng từ ... có thể đã ghi khoản này | Mở chứng từ đó, bấm Gắn sao kê |
+| Hoá đơn ... không còn nợ | Tải lại danh sách rồi chọn lại |
+
+**Lưu ý**
+- Hoá đơn của nhiều mã khách: mỗi mã khách một phiếu thu.
+- Bút toán đã ghi sổ từ trước không đổi.
 
 ## Sao kê chưa có chứng từ: máy nhận phí ngân hàng, hoá đơn mua, bút toán có sẵn
 Từ khoá: tiền ra chưa rõ, phí MB, phí thẻ Visa, trả hoá đơn mua, gắn sao kê, máy soạn sẵn
