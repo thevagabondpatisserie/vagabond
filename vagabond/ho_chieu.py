@@ -53,11 +53,14 @@ def _da_thu(si):
 	from vagabond import ban_hang as B
 	from vagabond import ghi_so_dieu_kien as GS
 	from vagabond import pt_ck
+	from vagabond import thanh_toan_nhieu as ttn
 
-	pt = (si.get("vgb_pt_thanh_toan") or "").strip()
-	if not pt or pt in (GS.HANG_TANG, GS.CONG_NO):
+	dong = ttn.gom_dong([{"pt": d.get("pt"), "so_tien": d.get("so_tien")} for d in si.get(ttn.BANG) or []])
+	# Bill chia nhiều cách trả: ô phương thức chỉ mang dòng lớn nhất, nên phải xét từng dòng.
+	cac_pt = {(d.get("pt") or "").strip() for d in dong} | {(si.get("vgb_pt_thanh_toan") or "").strip()}
+	if cac_pt & {"", GS.HANG_TANG, GS.CONG_NO} or (dong and not ttn.khop_tong(dong, flt(si.grand_total))):
 		return False
-	if not pt_ck.la_ck(pt):
+	if not any(pt_ck.la_ck(p) for p in cac_pt):
 		return True
 	g, _cau = B._bo_khoan_gan_noi_khac(si, B._sepay_cho_bill(si))
 	return flt((g or {}).get("nhan")) >= B._can_ck(si) - 1

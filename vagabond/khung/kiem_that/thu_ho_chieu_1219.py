@@ -375,6 +375,9 @@ def _():
 	that, nhom = _that(), _nhom("Banh")
 	a, q1, q2 = _banh("Tarte Thử", nhom), _banh("Quà Thử 1", nhom, 60000, 10000), _banh("Quà Thử 2", nhom, 60000, 10000)
 	kh = _khach(SDT[0])
+	for pt in ("Tiền mặt", "Chuyển khoản", "Công nợ", "OnePay", "Hàng tặng"):
+		if not frappe.db.exists("Mode of Payment", pt):
+			frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": pt, "type": "General"}).insert(ignore_permissions=True)
 
 	def nhap(tien, **k):
 		si = frappe.new_doc("Sales Invoice")
@@ -383,7 +386,7 @@ def _():
 		si.append("items", {"item_code": a, "qty": 1, "rate": tien, "price_list_rate": tien})
 		si.flags.ignore_permissions = True
 		HT._luu(si)
-		frappe.db.set_value("Sales Invoice", si.name, dict({"vgb_pt_thanh_toan": "Tiền mặt", "vgb_huy": 0, "vgb_tam_tinh": 0, "custom_nguon": "Tại chỗ"}, **k), update_modified=False)
+		frappe.db.set_value("Sales Invoice", si.name, dict({"vgb_pt_thanh_toan": "Tiền mặt", "vgb_huy": 0, "vgb_tam_tinh": 0, "custom_nguon": "Tại chỗ"}, **{x: y for x, y in k.items() if x != "vgb_thanh_toan_nhieu"}), update_modified=False)
 		return si.name
 
 	with _canh():
@@ -403,6 +406,23 @@ def _():
 			la("bấm thẳng vào máy chủ cũng không ra quà", (B18._goi(P.chon_qua, SDT[0], ct=km, mon=q1, vong=1)["ok"], P.xet(kh), frappe.db.count(Q.VC, {"ctkm": km}), frappe.db.count(Q.DT, {"ctkm": km})), (0, [], 0, 0))
 			frappe.db.set_value("Sales Invoice", hd, "vgb_huy", 1, update_modified=False)
 			la("huỷ bill thì mất", xem(), (1, 1, 0))
+		# Bill chia nhiều cách trả: ô phương thức chỉ mang dòng lớn nhất (Codex #1505).
+		chia = lambda *d: nhap(100000, vgb_thanh_toan_nhieu=[{"pt": p, "so_tien": t} for p, t in d])  # noqa: E731
+		tien = {}
+		with patch.object(B, "_sepay_cho_bill", lambda si: {"nhan": tien.get(si.name, 0), "gd": []}):
+			la("trước khi có bill chia", xem(), (1, 0, 0))
+			chia(("Tiền mặt", 60000), ("Công nợ", 40000))
+			la("còn một phần công nợ", xem(), (1, 0, 0))
+			hai = chia(("Tiền mặt", 60000), ("Chuyển khoản", 40000))
+			la("phần chuyển khoản chưa về", xem(), (1, 0, 0))
+			tien[hai] = 39000
+			la("về thiếu", xem(), (1, 0, 0))
+			tien[hai] = 40000
+			la("về đủ phần chuyển khoản", xem(), (1, 1, 0))
+			frappe.db.set_value("Sales Invoice", hai, "vgb_huy", 1, update_modified=False)
+			chia(("Tiền mặt", 60000), ("OnePay", 40000))
+			la("tiền mặt và OnePay", xem(), (1, 1, 0))
+			frappe.db.set_value("Sales Invoice", frappe.get_all("Sales Invoice", filters={"customer": kh, "docstatus": 0}, order_by="creation desc", limit=1, pluck="name")[0], "vgb_huy", 1, update_modified=False)
 		with patch.object(P, "_cho_ghi", side_effect=ValueError("giả")):
 			la("đọc bill chờ hỏng thì hành tinh thật vẫn hiện", xem(), (1, 0, 0))
 		_hd(kh, (a, 1, 150000))
