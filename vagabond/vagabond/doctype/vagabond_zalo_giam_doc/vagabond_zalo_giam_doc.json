@@ -16,7 +16,10 @@
   "nhat_ky",
   "goi_chi",
   "giay_nhom",
-  "giay_nho"
+  "giay_nho",
+  "goi_dia_chi",
+  "goi_ma",
+  "goi_tt"
  ],
  "fields": [
   {
@@ -92,11 +95,29 @@
    "fieldtype": "Long Text",
    "label": "Ảnh giấy bếp đã xem, đã mã hoá",
    "read_only": 1
+  },
+  {
+   "fieldname": "goi_dia_chi",
+   "fieldtype": "Data",
+   "label": "Địa chỉ gọi Claude",
+   "read_only": 1
+  },
+  {
+   "fieldname": "goi_ma",
+   "fieldtype": "Password",
+   "label": "Mã kết nối Claude",
+   "read_only": 1
+  },
+  {
+   "fieldname": "goi_tt",
+   "fieldtype": "Long Text",
+   "label": "Lần gọi Claude gần nhất, đã mã hoá",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-30 17:30:00.000000",
+ "modified": "2027-01-02 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Zalo Giam Doc",

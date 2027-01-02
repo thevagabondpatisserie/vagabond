@@ -1,4 +1,4 @@
-/* v1406: khách điền form quảng cáo trong Madeleine: danh sách, khung chat có nút gọi, mục Kết nối kênh. Dữ liệu bịa.
+/* v1411: khách điền form quảng cáo trong Madeleine: danh sách, khung chat có nút gọi, mục Kết nối kênh. Dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1406_form_quang_cao.cjs --che-do bat --khung 390x844 --ra /tmp/anh1406
  */
 'use strict';

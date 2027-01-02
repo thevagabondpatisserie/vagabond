@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1406 (anh Việt chọn 02/01/2027): khách điền form quảng cáo vào thẳng Madeleine. Dữ liệu giả. Bảng thật: kiem_that/thu_form_quang_cao_1406.py."""
+"""v1411 (anh Việt chọn 02/01/2027): khách điền form quảng cáo vào thẳng Madeleine. Dữ liệu giả. Bảng thật: kiem_that/thu_form_quang_cao_1406.py."""
 
 import datetime as dt
 import json
@@ -18,7 +18,7 @@ def _lead(ma="L1", phut=30, **o):
 	return {"id": ma, "created_time": _gio(phut), "field_data": [{"name": k, "values": [v]} for k, v in o.items()]}
 
 
-@ca("v1406 đọc một lượt điền form: đủ tên, số, câu hỏi tự đặt; thiếu số vẫn nhận; điền thử của Meta, lượt trống thì bỏ")
+@ca("v1411 đọc một lượt điền form: đủ tên, số, câu hỏi tự đặt; thiếu số vẫn nhận; điền thử của Meta, lượt trống thì bỏ")
 def _doc():
 	x = F.doc_lead(_lead(), "Hộp Tết thử", t.tim_sdt)
 	la("tên, số", (x["ma"], x["ten"], x["sdt"]), ("L1", "Khách Giả", "0900000123"))
@@ -29,7 +29,7 @@ def _doc():
 	la("cùng số thì một khách", {F.thanh_tin(F.doc_lead(_lead(m), "", t.tim_sdt))["ma_khach"] for m in ("A", "B")}, {"0900000123"})
 
 
-@ca("v1406 kênh Form quảng cáo: không gửi được tin dù bị bật nhầm, trợ lý không đọc, tắt Nhận thì không ghi, có công tắc ở Kết nối kênh")
+@ca("v1411 kênh Form quảng cáo: không gửi được tin dù bị bật nhầm, trợ lý không đọc, tắt Nhận thì không ghi, có công tắc ở Kết nối kênh")
 def _kenh():
 	tin = F.thanh_tin(F.doc_lead(_lead(), "Thử", t.tim_sdt))
 	kho = Kho(dict(CD_BAT, fqc_nhan=0))
@@ -81,7 +81,7 @@ def _chay(H, ghi):
 		return F.chay(H, log, lambda s: s), tt
 
 
-@ca("v1406 một số nằm ở nhiều chat: chỉ ghép khi chắc là một người, xét trên mọi chat kể cả chat hết giờ nhắn hay im lặng")
+@ca("v1411 một số nằm ở nhiều chat: chỉ ghép khi chắc là một người, xét trên mọi chat kể cả chat hết giờ nhắn hay im lặng")
 def _nhieu_chat():
 	h = lambda ten, khach=None, mo=1: type("H", (), {"name": ten, "khach": khach, "kenh": "facebook", "ma_khach_kenh": ten, "mo": mo, "khach_nhan_cuoi": mo})
 	P = type("P", (), {"RIENG": "zalo_rieng", "la_nhom": staticmethod(lambda m: m.startswith("g"))})
@@ -96,7 +96,7 @@ def _nhieu_chat():
 	la("nhóm chat không tính là người thứ hai", ten([h("A"), h("g1")]), ["A"])
 
 
-@ca("v1406 lượt lấy khách: lật đủ trang, mọi form, cũ trước; khách vừa điền thì chờ lượt sau; một khách hỏng không chặn khách khác")
+@ca("v1411 lượt lấy khách: lật đủ trang, mọi form, cũ trước; khách vừa điền thì chờ lượt sau; một khách hỏng không chặn khách khác")
 def _luot():
 	da, H = [], _HK()
 
@@ -113,14 +113,14 @@ def _luot():
 	la("lọc 14 ngày", json.loads(H.goi[1][3]["filtering"])[0]["value"], int((BAY_GIO - dt.timedelta(days=14, hours=7)).replace(tzinfo=dt.timezone.utc).timestamp()))
 
 
-@ca("v1406 Meta từ chối: không ghi gì, tình trạng nói rõ thiếu quyền gì")
+@ca("v1411 Meta từ chối: không ghi gì, tình trạng nói rõ thiếu quyền gì")
 def _loi():
 	kq, tt = _chay(_HK(_HK.LoiGui("Meta chưa cho.")), lambda x: 1 / 0)
 	la("báo lỗi", kq, {"loi": 1})
 	dung("nêu quyền", "leads_retrieval" in tt[0][1] and tt[0][0] is False)
 
 
-@ca("v1406 khung chat form quảng cáo chạy thật: nút Gọi, Nhắn Zalo đúng số, Đã liên hệ và Nhắc lại sau gọi đúng cửa, lỗi thì mở lại nút; công tắc chỉ có Nhận")
+@ca("v1411 khung chat form quảng cáo chạy thật: nút Gọi, Nhắn Zalo đúng số, Đã liên hệ và Nhắc lại sau gọi đúng cửa, lỗi thì mở lại nút; công tắc chỉ có Nhận")
 def _man():
 	import os
 	import subprocess
@@ -133,7 +133,7 @@ def _man():
 		"cong_tac": ["fqc_nhan"], "goi_luu": {"bat": 1, "fqc_nhan": 1}, "tt": [True, True]})
 
 
-@ca("v1406 phiếu form nằm trong chat Facebook: trợ lý soạn tin, gợi ý, Điền từ chat chỉ đọc tin khách nhắn; dòng Form quảng cáo thì Điền từ chat bị chặn")
+@ca("v1411 phiếu form nằm trong chat Facebook: trợ lý soạn tin, gợi ý, Điền từ chat chỉ đọc tin khách nhắn; dòng Form quảng cáo thì Điền từ chat bị chặn")
 def _tro_ly_khong_doc():
 	import frappe
 

@@ -195,13 +195,18 @@ def cho_man(ds_ten):
 			filters={"name": ["in", list(ds_ten)]}, fields=["name", "docstatus", "workflow_state", "party", "vgb_huy"], limit_page_length=0)}
 
 
-def ung_vien():
+def ung_vien(trong=None):
 	"""Phiếu trả trước kế toán đã kiểm (chờ giám đốc, hoặc đã duyệt chờ chuyển
-	tiền). Không giới hạn ngày: phiếu cũ còn treo vẫn phải thấy."""
+	tiền). Không giới hạn ngày: phiếu cũ còn treo vẫn phải thấy.
+	trong: chỉ đọc đúng các mã này (v1398); None là tất cả."""
+	if trong is not None and not trong:
+		return []
 	from vagabond.tra_truoc import TT_CHO_GD, TT_DA_DUYET_CHI, neo_don_mua
 
-	ds = frappe.get_all(PE, filters={"payment_type": "Pay", "party_type": "Supplier", "docstatus": 0, "vgb_huy": 0,
-		"workflow_state": ["in", [TT_CHO_GD, TT_DA_DUYET_CHI]]},
+	loc = {"payment_type": "Pay", "party_type": "Supplier", "docstatus": 0, "vgb_huy": 0, "workflow_state": ["in", [TT_CHO_GD, TT_DA_DUYET_CHI]]}
+	if trong is not None:
+		loc["name"] = ["in", list(trong)]
+	ds = frappe.get_all(PE, filters=loc,
 		fields=["name", "posting_date", "party", "party_name", "paid_amount", "workflow_state", "party_bank_account", "bank_account"],
 		order_by="posting_date asc, name asc", limit_page_length=0)
 	if not ds:
@@ -269,7 +274,7 @@ def gd_duyet(ten):
 		frappe.throw("Phiếu chưa sang bước đã duyệt chi.")
 
 
-def ghi_nhan(ten, so_tien=None, tu_dong=False):
+def ghi_nhan(ten, so_tien=None, tu_dong=False, may_lo=False):
 	"""Ghi sổ phiếu trả trước khi đủ bằng chứng. Trả câu lý do khi chưa được, "" khi xong.
 
 	Cùng hàm điều kiện với hồ sơ (`tu_ghi_nhan_app.ly_do_chua_tu_ghi`), rồi đúng
@@ -277,7 +282,10 @@ def ghi_nhan(ten, so_tien=None, tu_dong=False):
 
 	tu_dong (v1198, anh Việt chọn 29/12/2026): máy tự ghi khi giám đốc duyệt, chặt hơn
 	lượt kế toán bấm ở lô: không nhận dòng gộp cả lô, dòng sao kê phải còn nguyên, và
-	không nối được sao kê thì ném lỗi để nơi gọi lùi cả bút toán."""
+	không nối được sao kê thì ném lỗi để nơi gọi lùi cả bút toán.
+
+	may_lo (v1398): lượt máy mỗi sáng ghi phần của phiếu trên dòng gộp cả lô. Điều kiện như kế toán bấm ở lô,
+	thêm đúng một điều: không nối được sao kê thì lùi cả bút toán."""
 	from vagabond import duyet_chi as dc
 	from vagabond.tu_ghi_nhan_app import ly_do_chua_tu_ghi
 
@@ -299,10 +307,10 @@ def ghi_nhan(ten, so_tien=None, tu_dong=False):
 		ly = dc.ly_do_dong_rieng(pe, bc["ma_gd"])
 	if ly:
 		return ly
-	if tu_dong:
+	if tu_dong or may_lo:
 		pe.flags["vgb_may_tu_ghi"] = 1
 	dc.ghi_so_da_chuyen(pe)
-	if tu_dong:
+	if tu_dong or may_lo:
 		ly = dc.noi_sao_ke(ten)
 		if ly:
 			frappe.throw("Chưa nối được dòng sao kê: %s." % ly)

@@ -20,5 +20,13 @@ function mo(bam) {
   };
 }
 function k(ten, m, bam) { return { ten: ten, cho: '.gwrap', mo: mo(bam), du_lieu: Object.assign({}, nen, { 'vagabond.zalo_gd.cho_man': m }) }; }
+var GOI = 'https://api.anthropic.com/v1/claude_code/routines/trig_MauGia123/fire';
+function cuon(ten, goi) {
+  var x = k(ten, man(DS, { nv: 9, goi: goi }), '[data-hzlcai]'), truoc = x.mo;
+  x.mo = async function (t) { await truoc(t); await t.$eval('#hzlGoiDc', function (e) { e.parentNode.scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); };
+  return x;
+}
 module.exports = [k('v1192-1-khoi', man(DS)), k('v1192-3-cai-dat', man(DS), '[data-hzlcai]'),
+  cuon('v1406-1-chua-khai', { co: 0, dia_chi: '', luc: '', loi: '' }), cuon('v1406-2-dang-goi', { co: 1, dia_chi: GOI, luc: '2026-12-29 14:55', loi: '' }),
+  cuon('v1406-3-ma-hong', { co: 1, dia_chi: GOI, luc: '2026-12-29 14:55', loi: 'Claude không nhận mã kết nối. Tạo mã mới trên claude.ai rồi dán lại ở đây.' }),
   k('v1192-4-khong-co-tin', man([])), k('v1192-5-chua-noi', { message: { khai: 1 } }), k('v1192-6-loi-pancake', man([], { tt: { luc: '2026-12-29 15:01', ok: 0, chu: 'Pancake không nhận Mã truy cập trang. Lấy lại mã ở Pancake, Cài đặt trang, Công cụ, ô Public API access token rồi dán vào Cài đặt.' } }))];

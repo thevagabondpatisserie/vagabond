@@ -227,13 +227,12 @@ def cach_huy(loai, trang_thai):
 
 def soan_nop_chua_khop(ds):
 	"""THUẦN: (tiêu đề, dòng) tin nhắc kế toán các phiếu nộp ngân hàng chưa thấy tiền về."""
-	td = "Tiền mặt đã nộp ngân hàng chưa thấy về tài khoản"
-	dong = ["%d phiếu, tổng %s, quá %d ngày chưa khớp SePay" % (len(ds), tien(sum(_f(x.get("so_tien")) for x in ds)), NGAY_NHAC)]
-	for x in ds[:8]:
-		dong.append("%s · %s · %s · nộp %s" % (x.get("name"), tien(x.get("so_tien")), x.get("ten_tai_khoan") or "",
-			str(x.get("ngay") or "")[8:10] + "/" + str(x.get("ngay") or "")[5:7]))
-	dong.append("Kế toán kiểm sao kê: tiền về số khác thì sửa phiếu, nộp nhầm tài khoản thì huỷ phiếu rồi lập lại.")
-	return td, dong
+	dong = ["%s/%s nộp %s vào %s (%s)" % (str(x.get("ngay") or "")[8:10], str(x.get("ngay") or "")[5:7], tien(x.get("so_tien")),
+		x.get("ten_tai_khoan") or "ngân hàng", x.get("name")) for x in ds[:5]]
+	if len(ds) > 5:
+		dong.append("và %d phiếu nữa" % (len(ds) - 5))
+	dong.append("Xem sao kê: về số khác thì sửa phiếu, nộp nhầm tài khoản thì huỷ rồi lập lại.")
+	return "Tiền mặt đã nộp ngân hàng, chưa thấy về: %d phiếu, %s" % (len(ds), tien(sum(_f(x.get("so_tien")) for x in ds))), dong
 
 
 def dong_cuoi_ngay(cac_phieu):
@@ -770,17 +769,19 @@ def lich_khop():
 
 def nhac_nop_chua_khop():
 	"""Lịch 08:10: phiếu nộp ngân hàng quá NGAY_NHAC ngày chưa thấy tiền về."""
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nhip_nhac
 	try:
 		lich_khop()
+		if nhip_nhac.hom_nay_nghi():
+			return
 		het = add_days(nowdate(), -NGAY_NHAC)
 		ds = frappe.get_all(DT, filters={"loai": NOP, "trang_thai": "Chờ tiền về", "ngay": ["<=", het]},
 			fields=["name", "ngay", "so_tien", "ten_tai_khoan"], order_by="ngay asc", limit_page_length=0)
 		if not ds:
 			return
 		td, dong = soan_nop_chua_khop(ds)
-		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", td, dong, link=_url("/quy-tien-mat-cong-ty"), nguoi="Kế toán",
-			han="trong ngày", khoa="nop-nh-chua-khop:%s" % nowdate(), ma_tin="kt_nop_nh_chua_khop")
+		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", td, dong, link=_url("/quy-tien-mat-cong-ty"),
+			khoa="nop-nh-chua-khop:%s" % nowdate(), ma_tin="kt_nop_nh_chua_khop")
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise

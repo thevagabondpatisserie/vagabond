@@ -34,6 +34,12 @@ O_LINK_DON = "[Link đơn]"
 DONG_LINK_DON = "Theo dõi đơn hàng: " + O_LINK_DON
 O_HOAN = "[Hoàn tiền]"
 
+
+def sang_nay(chu, gio, gio_tu):
+	"""THUẦN: câu hẹn ngoài giờ gửi sau nửa đêm, trước giờ làm việc thì "sáng mai" phải là "sáng nay"."""
+	return str(chu or "").replace("sáng mai", "sáng nay") if str(gio) < str(gio_tu)[:5] else chu
+
+
 # v1085 (anh Việt chọn "Đổi cả 13 tin" 27/12/2026): chữ mặc định viết trang trọng, cùng giọng với trang đơn hàng.
 # Mã tin, tên, khi nào gửi, kiểu ("tu_dong": máy gửi theo sự kiện, có công tắc;
 # "sales": gửi khi Sales bấm nút, chỉ sửa chữ), bật mặc định, ô bắt buộc, ô dùng được, chữ mặc định.
@@ -285,7 +291,7 @@ def xung_theo_ten(ten):
 
 
 # Khách nhắc người khác hay gọi người trực chat thì không phải tự xưng: "tặng chị gái", "anh trai em", "chị ơi". "Cho chị hỏi" vẫn là tự xưng.
-_KHONG_TU_XUNG = re.compile(r" (?:anh chị|chị anh|(?:tặng|biếu|mừng) (?:cho )?(?:anh|chị)|(?:anh|chị) (?:gái|trai|ruột|họ|rể|dâu|xã|hai|mình|tôi|em|nhà|ơi|sếp))(?= )")
+_KHONG_TU_XUNG = re.compile(r" (?:anh[ ]chị|chị[ ]anh|(?:tặng|biếu|mừng) (?:cho )?(?:anh|chị)|(?:anh|chị) (?:gái|trai|ruột|họ|rể|dâu|xã|hai|mình|tôi|em|nhà|ơi|sếp))(?= )")
 
 
 def xung_ho(chon, gioi_tinh, tin_khach, gioi_tinh_kenh="", tin_sales=None, ten=""):

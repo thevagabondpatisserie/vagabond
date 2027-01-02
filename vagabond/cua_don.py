@@ -368,8 +368,8 @@ def sua(ma, than, ly_do=None, diem=None, soat=None):
 	if diem and not diem(o):
 		return _doi(d)
 	tra = 0
-	if not diem and o.get("diem_tru"):
-		# Khách đang dùng điểm mà đơn huỷ, bớt món hay đã trả dư: trả phần điểm thừa cùng giao dịch này.
+	if not diem and (o.get("diem_tru") or o.get("diem_cho_lai")):
+		# Khách đang dùng điểm mà đơn huỷ, bớt món hay đã trả dư: trả phần điểm thừa cùng giao dịch này. Sales sửa lại như cũ thì giữ lại.
 		from vagabond import diem_don
 
 		tra = diem_don.can_lai(ma, cu, o)
@@ -377,7 +377,7 @@ def sua(ma, than, ly_do=None, diem=None, soat=None):
 		d.huy_ly_do = str(ly_do)[:140]
 	ra = _ghi(d, o, giao)
 	if tra:
-		diem_don.bao_tra_lai(ma, o, tra, cu.get("diem_khach"))
+		diem_don.bao_tra_lai(ma, o, tra, cu.get("diem_khach") or o.get("diem_khach"))
 	_keo_ngay(giao)
 	return ra
 

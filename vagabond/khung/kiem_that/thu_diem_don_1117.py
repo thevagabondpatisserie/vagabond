@@ -183,6 +183,37 @@ def _tra_lai():
 		la("không chứng từ", [_so_sach(x) for x in (a, b, c, e, f)], [(0, 0, 0)] * 5)
 
 
+@ca("v1404 đơn đã trả đủ nhờ điểm, Sales bỏ nhầm phí giao rồi đặt lại trên thẻ Sửa đơn: điểm về như cũ, khách không thiếu, vận đơn không thu thêm, xem trước đúng số sẽ lưu, không chứng từ")
+def _sua_nham():
+	ma, ba = _banh(100000), _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
+	with _ca(11400) as k:
+		k.phien = k.sdt
+		a, duoi = _don(k, ma, giam=0)
+		la("dùng điểm", _la_khach(lambda: D.dung(duoi, "11400")).get("ok"), 1)
+		_sao_ke(ba, 218600, a)
+		khong_nem("quét tiền", lambda: C.quet_tien([a]))
+		_khop("đã trả đủ", k, a, 11400, 218600, 0)
+
+		def sua(phi):
+			m = khong_nem("mở thẻ Sửa đơn", lambda: SD.mo_sua_don(a))
+			p = json.dumps(dict(m["p"], phi_giao=phi))
+			x = khong_nem("xem trước", lambda: SD.xem_sua(a, p))
+			r = khong_nem("lưu", lambda: SD.cap_nhat_don(a, p, m["sua"]["phien_ban"]))
+			la("xem trước bằng lúc lưu, phí %s" % phi, (x["tong_moi"], x["loi"]), (r["tong"], []))
+			return r
+
+		for _i in range(2):
+			la("bỏ nhầm phí giao", sua(0)["tong"], 200000)
+			_khop("trả lại điểm", k, a, 0, 200000, 11400)
+			r = sua(30000)
+			la("đặt lại phí giao, không mời khách trả thêm", (r["tong"], r["gui_qr"]), (218600, 0))
+			_khop("điểm về như cũ", k, a, 11400, 218600, 0)
+		la("khách không còn thiếu", C.doc(a)["con_thu"], 0)
+		_keo()
+		la("vận đơn không thu khách", flt(_vd(a).tien_thu_ho), 0.0)
+		la("không chứng từ", _so_sach(a), (0, 0, 0))
+
+
 @ca("v1117 đơn trả tiền khi nhận: Vận đơn thu đúng số còn lại sau khi trừ điểm; đã gọi xe thì không đổi điểm; hai đơn cùng một số điểm không dùng quá số dư")
 def _cod():
 	ma = _banh(100000)

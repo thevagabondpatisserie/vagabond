@@ -149,6 +149,10 @@ def tong_hop(tu=None):
 	ra = {"luc": str(nay)[:19], "bat": cint(c.bat), "da_gui": [], "cho": [], "giam_doc": [], "chua_tra_loi": [], "ngoai": 0, "hen": []}
 	if not cint(c.bat) or not Z._chu_con_dung(c.chu):
 		return ra
+	from vagabond import zalo_gd_goi
+
+	# v1406: để người soạn biết lời gọi ngay có đang hỏng không.
+	ra["goi"] = {a: b for a, b in zalo_gd_goi.cho_man(c).items() if a != "dia_chi"}
 	nv, moc = Z.nhan_vien(c), str(moc or add_to_date(nay, days=-1))[:19]
 	ra["da_gui"] = [{"luc": x["luc"], "ten": x.get("ten") or "", "chu": x.get("chu") or ""} for x in Z._mo(c.get("nhat_ky"), c.chu).get("ds") or [] if x.get("k") in nv and x["luc"] >= moc]
 	ra["cho"] = cau_hoi()
@@ -173,12 +177,30 @@ def tong_hop(tu=None):
 	return ra
 
 
+def _tin_cho(x, nd, nv):
+	"""Các tin còn chờ trả lời của một chat, bỏ tin bot và câu dạ vâng. Một nguồn cho bản tổng hợp và lời gọi người soạn."""
+	tu = 0 if T.chat_vgb(nd.get("ten")) else cint((nv.get(x.name) or {}).get("tu"))
+	cho = nd.get("cho")
+	return [t for t in (T.chua_dap(nd.get("tin")) if cho is None else cho) if t["ms"] >= tu and not T.la_may(t) and not T.chi_da(t["chu"])]
+
+
+def dang_cho(c):
+	"""v1406 Chat có tin chờ người soạn, chỉ dấu băm và giờ tin: đúng các chat tong_hop báo ở chua_tra_loi, trừ chat máy đã soạn xong câu để gửi."""
+	nv, ra = Z.nhan_vien(c), []
+	for x in frappe.get_all(Z.DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", T.CHUA_TRA_LOI], "khong_doc": 0}, fields=["name", "trang_thai", "kin"], limit_page_length=0):
+		nd = Z._mo(x.kin, c.chu)
+		if cint(nd.get("tu")) or not T.chua_dap(nd.get("tin")) or not Z.duoc_doc(c, x.name, nd.get("ten")):
+			continue
+		ms = [t["ms"] for t in _tin_cho(x, nd, nv)]
+		if ms:
+			ra.append({"k": x.name, "ms": ms, "may": 1 if x.name in nv and x.trang_thai == T.CHO_SOAN else 0})
+	return ra
+
+
 def _chua_tra_loi(x, nd, nv, gio):
 	"""Một chat còn tin chưa được đáp, nguyên văn từng tin. None khi chỉ còn câu dạ vâng. Chat chọn vì tên khác (không có chữ VGB) thì chỉ tin gửi từ lúc
 	chọn. tu_dap: chat máy được phép trả lời; 0 là chỉ đọc, có thể có người ngoài."""
-	tu = 0 if T.chat_vgb(nd.get("ten")) else cint((nv.get(x.name) or {}).get("tu"))
-	cho = nd.get("cho")
-	tin = [t for t in (T.chua_dap(nd.get("tin")) if cho is None else cho) if t["ms"] >= tu and not T.la_may(t) and not T.chi_da(t["chu"])]
+	tin = _tin_cho(x, nd, nv)
 	# Đã biết là thiếu thì vẫn báo chat này, để người soạn mở Pancake xem, dù phần đang giữ không còn câu nào cần trả lời.
 	if not tin and not cint(nd.get("thieu")):
 		return None

@@ -9,6 +9,9 @@
   "mon",
   "ten_giay",
   "lan",
+  "me_lon",
+  "nhan",
+  "tu_lan",
   "trang_thai",
   "vi_sao",
   "ngay",
@@ -22,6 +25,7 @@
   "bo_di",
   "nhan_xet",
   "in_san",
+  "in_goc",
   "dong",
   "anh",
   "phieu",
@@ -50,6 +54,25 @@
    "label": "Lần thử",
    "read_only": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "me_lon",
+   "fieldtype": "Check",
+   "label": "Mẻ lớn ở bếp",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "nhan",
+   "fieldtype": "Float",
+   "label": "Nhân mấy lần từ mẻ thử",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tu_lan",
+   "fieldtype": "Data",
+   "label": "Từ lần thử",
+   "read_only": 1
   },
   {
    "fieldname": "trang_thai",
@@ -137,6 +160,12 @@
    "ignore_xss_filter": 1
   },
   {
+   "fieldname": "in_goc",
+   "fieldtype": "Long Text",
+   "label": "Nội dung phiếu mẻ lớn đã in",
+   "read_only": 1
+  },
+  {
    "fieldname": "dong",
    "fieldtype": "Long Text",
    "label": "Nguyên liệu đọc được",
@@ -173,7 +202,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2027-01-01 08:30:00.000000",
+ "modified": "2027-01-02 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lan Thu",

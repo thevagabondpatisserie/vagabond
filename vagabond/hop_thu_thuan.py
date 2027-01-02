@@ -36,7 +36,7 @@ TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", SO.FB: "Facebook S
 # - TikTok: 48 giờ, tối đa 10 tin liền nhau khi khách chưa trả lời (v979, qua Pancake).
 # - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
 #   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
-# - Form quảng cáo: không nhắn được, 30 ngày là hạn nằm ở Chưa trả lời để Sales gọi (v1406).
+# - Form quảng cáo: không nhắn được, 30 ngày là hạn nằm ở Chưa trả lời để Sales gọi (v1411).
 # - Zalo cá nhân: Zalo không đặt hạn; 30 ngày để khách cũ không nằm mãi ở Chưa trả lời (v1066).
 CUA_SO_GIO = {"facebook": 24, "instagram": 24, SO.FB: 24, SO.IG: 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720, "zalo_rieng": 720, FQ.KENH: 720}
 MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, SO.FB: 24, SO.IG: 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720, "zalo_rieng": 720, FQ.KENH: 720}

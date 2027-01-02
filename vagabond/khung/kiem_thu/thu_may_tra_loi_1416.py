@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Anh Việt 02/01/2027: trợ lý tự trả lời thì ngoài danh sách phải nói rõ là máy, không để Sales tưởng đồng nghiệp đã trả lời.
-Dữ liệu giả. Cột thật, lọc SQL, mở khách ra xem: kiem_that/thu_may_tra_loi_1415.py."""
+Dữ liệu giả. Cột thật, lọc SQL, mở khách ra xem: kiem_that/thu_may_tra_loi_1416.py."""
 
 import datetime as dt
 import json
@@ -30,7 +30,7 @@ def _gui(nguon, nguoi, truoc=0, khach_nhan_them=0):
 	return h.get("may_dap"), h["cho_tra_loi"], h["tin_cuoi"]
 
 
-@ca("v1415 trợ lý tự gửi: bật Máy đã trả lời, dòng xem trước ghi Madeleine; Sales gửi (kể cả gửi câu trợ lý soạn) thì tắt, ghi Bạn; tin hệ thống vẫn để khách chờ")
+@ca("v1416 trợ lý tự gửi: bật Máy đã trả lời, dòng xem trước ghi Madeleine; Sales gửi (kể cả gửi câu trợ lý soạn) thì tắt, ghi Bạn; tin hệ thống vẫn để khách chờ")
 def _gui_tin():
 	la("trợ lý tự gửi", _gui("Trợ lý", None), (1, 0, "Madeleine: Dạ em chào"))
 	la("Sales bấm gửi câu trợ lý soạn", _gui("Trợ lý", "s@x", 1), (0, 0, "Bạn: Dạ em chào"))
@@ -39,7 +39,7 @@ def _gui_tin():
 	la("khách nhắn thêm lúc trợ lý đang gửi: khách vẫn chờ, chưa bật dấu", _gui("Trợ lý", None, 0, 1), (0, 1, "Còn bánh không"))
 
 
-@ca("v1415 nhãn từng dòng cùng luật với mục lọc: chỉ khách không còn chờ trả lời mới là Máy đã trả lời; hết giờ, chờ thanh toán giữ nhãn chính")
+@ca("v1416 nhãn từng dòng cùng luật với mục lọc: chỉ khách không còn chờ trả lời mới là Máy đã trả lời; hết giờ, chờ thanh toán giữ nhãn chính")
 def _nhan():
 	g = {"may_dap": 1, "cho_tra_loi": 0, "han_nhan": 2000, "giai_doan": "Tư vấn"}
 	f = lambda **k: t.trang_thai_dong(dict(g, **k), 1000)
@@ -51,9 +51,9 @@ def _nhan():
 	dung("lọc theo DK_MAY", t.DK_MAY in dk and dk.count("%s") == len(ts))
 
 
-@ca("v1415 màn Madeleine (chạy thật 97-hop-thu.js): dòng khách, khung chat nói rõ câu nào máy tự gửi")
+@ca("v1416 màn Madeleine (chạy thật 97-hop-thu.js): dòng khách, khung chat nói rõ câu nào máy tự gửi")
 def _man():
-	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "may_tra_loi_1415.js")
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "may_tra_loi_1416.js")
 	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
 	la("node chạy được", (r.returncode, r.stderr.decode("utf-8")[-400:]), (0, ""))
 	k = json.loads(r.stdout.decode("utf-8") or "{}")

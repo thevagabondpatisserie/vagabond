@@ -1076,6 +1076,7 @@ def tra_phi(cua_hang=None, dia_chi=None, lat=None, lng=None):
 	import time
 
 	from vagabond import don_quay, greensm, pickup
+	from vagabond.giao_hang import so_lien_he
 	from vagabond.lib import cfg
 
 	hop_thu._kiem()
@@ -1096,7 +1097,7 @@ def tra_phi(cua_hang=None, dia_chi=None, lat=None, lng=None):
 		lat, lng = g.get("lat"), g.get("lng")
 	if not (lat and lng):
 		frappe.throw("Không tìm được vị trí địa chỉ này. Chọn địa chỉ từ gợi ý, hoặc nhập phí giao tay.")
-	lay = greensm.diem("PICK UP", toa["lat"], toa["lng"], toa["ten"], c.get("ahamove_mobile"), toa["dia_chi"], hang=True)
+	lay = greensm.diem("PICK UP", toa["lat"], toa["lng"], toa["ten"], so_lien_he(c), toa["dia_chi"], hang=True)
 	giao = greensm.diem("DROP OFF", float(lat), float(lng), "Khách", "", str(dia_chi or ""))
 	try:
 		bg, _than = greensm.bao_gia(c, lay, giao, int(time.time()))

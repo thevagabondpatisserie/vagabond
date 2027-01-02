@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1406: khách điền form quảng cáo vào Madeleine, chạy thật trên MariaDB. Khách, số, form đều giả; Cài đặt đọc ghi ở bản riêng; không gọi
+"""Bench v1411: khách điền form quảng cáo vào Madeleine, chạy thật trên MariaDB. Khách, số, form đều giả; Cài đặt đọc ghi ở bản riêng; không gọi
 Meta; don_trung chỉ xét hội thoại của ca. Không ghi sổ, không kho."""
 
 from contextlib import contextmanager

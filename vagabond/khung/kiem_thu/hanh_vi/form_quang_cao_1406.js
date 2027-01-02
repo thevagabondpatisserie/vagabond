@@ -1,4 +1,4 @@
-/* v1406: khung chat của khách điền form quảng cáo và dòng kênh ở Kết nối kênh. Chạy THẬT 97-hop-thu.js trên DOM giả, API giả, không mạng. */
+/* v1411: khung chat của khách điền form quảng cáo và dòng kênh ở Kết nối kênh. Chạy THẬT 97-hop-thu.js trên DOM giả, API giả, không mạng. */
 'use strict';
 var fs = require('fs');
 var path = require('path');

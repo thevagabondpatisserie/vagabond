@@ -272,6 +272,8 @@ CUA_NGO = {
 		"xhd_khach_tra_mst", "ghi_hoa_don_thay_the", "go_hoa_don_thay_the", "bien_ban_thay_the",
 		"dinh_bien_ban_thay_the", "go_bien_ban_thay_the", "tai_bien_ban_thay_the", "tim_don",
 	],
+	# v1401 đơn sót hoá đơn: danh_sach đọc như màn Đơn còn treo, danh_dau chỉ Kế toán.
+	"soat_tu_don.py": ["danh_dau", "danh_sach"],
 	"can_tru_san.py": ["diem_ban", "doi_chieu", "thu_lai"],
 	# v673 cấn trừ hoá đơn phí đối tác theo đối soát (chị Dung 18/11/2026).
 	"can_tru_phi.py": ["de_xuat", "lap", "xac_nhan"],
@@ -415,7 +417,7 @@ CUA_NGO = {
 	"mon_moi.py": ["bao_ca_cong_ty", "the", "can_hoc", "hoi", "tra_loi", "lam", "nguoi_giao", "giao", "doi_ngay"],
 	"can_ba_lan.py": ["tien_do", "ghi_tay", "can_lai"],
 	"giay_nop.py": ["danh_dau", "thuong", "luu_thuong", "soan_phieu"],
-	"thu_mon.py": ["ds_mon", "cac_lan", "mot_lan", "cho_xem", "anh", "xac_dong", "tim_ma", "ds_kho", "chon_kho", "soan_lai", "xep_to", "bo_to", "doc_lai", "in_to"],
+	"thu_mon.py": ["ds_mon", "cac_lan", "mot_lan", "cho_xem", "anh", "xac_dong", "tim_ma", "ds_kho", "chon_kho", "soan_lai", "xep_to", "bo_to", "doc_lai", "in_to", "in_me_lon"],
 	"giay_bep_zalo.py": ["khung", "luu_nhom", "cho", "anh"],
 	"kiem_kho.py": [
 		"bang", "chot", "con_lai", "diem_ds", "them_dong", "tim_mon",
@@ -918,7 +920,7 @@ CUA_NGO = {
 	# v718 Gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ (kế toán).
 	"but_toan_sao_ke.py": ["bo_gan", "gan", "ung_vien"],
 	"sao_ke_cho.py": ["but_toan_cho", "danh_sach"],
-	"sao_ke_duyet.py": ["duyet_doi_tac", "duyet_loat", "ghi_tra_truoc", "goi_y_tra_truoc"],
+	"sao_ke_duyet.py": ["duyet_doi_tac", "duyet_loat", "ghi_tra_truoc", "goi_y_tra_truoc", "hoa_don_cho", "lap_thu_hoa_don"],
 	"cong_no_ncc.py": ["tai_unc", "bo_truoc_erp", "danh_sach", "duyet_truoc_erp", "khoan_da_tra", "lap_truoc_erp",
 		"luu_unc", "xem_truoc_erp"],
 	"cong_no.py": ["tai_unc", "ds_khach_no", "ds_phieu", "ds_tien_da_ve", "gui_thu_da_nhan", "huy_phieu",
@@ -1210,7 +1212,7 @@ CUA_NGO = {
 	# dữ liệu giả; moi_danh_gia gửi qua cửa gửi chung, máy chủ xét lại điều kiện mời.
 	"tin_tu_dong.py": ["luu_xung_ho", "moi_danh_gia", "xem_thu"],
 	"tin_tu_dong_thuan.py": [],
-	# v1406: Sales bấm Đã gọi cho khách điền form quảng cáo; kiểm vai Sales (hop_thu_khach._kiem), chỉ kênh Form quảng cáo.
+	# v1411: Sales bấm Đã gọi cho khách điền form quảng cáo; kiểm vai Sales (hop_thu_khach._kiem), chỉ kênh Form quảng cáo.
 	"form_quang_cao.py": ["da_goi"],
 	# v761 Form đặt bánh gửi khách tự điền: tao_form kiểm vai Sales (hop_thu_khach._kiem);
 	# mo_form là cửa khách (allow_guest, rate_limit), chìa khoá là mã ngẫu nhiên trong link,
@@ -1222,6 +1224,9 @@ CUA_NGO = {
 	"tro_ly_hoc.py": ["bao_cao", "danh_gia", "dat_chu_de_tu_gui", "ds_cau_mau", "duyet_cau_mau", "luu_cau_mau", "rut_cau_mau"],
 	"tro_ly_bo_de.py": ["chay", "ket_qua", "luu_khoa_meta"],
 	"tro_ly_tu_lieu.py": [],
+	# v1399 Cách nói với khách: xem (vai Sales); lưu, duyệt, quay bản cũ, tải tài liệu (quản lý Sales, Giám đốc).
+	"cach_noi.py": ["lich_su", "luu", "tai_tai_lieu", "ve_ban", "xem", "xu_ly"],
+	"cach_noi_thuan.py": [],
 	"tro_ly_tu_lieu_thuan.py": [],
 }
 

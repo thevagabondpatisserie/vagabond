@@ -27,6 +27,7 @@ from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 
 TRAN_NGAY = 400  # số câu soạn tối đa một ngày, chặn tiền API chạy quá tay
+TRE_PHUT = 30  # tin khách cũ hơn mức này thì máy không tự gửi gì, chờ Sales
 SO_TIN = 20
 CHO_MO_HINH = 50
 DAI_TRA_LOI = 700
@@ -85,12 +86,13 @@ def luat(c, kenh, goi):
 	co = LUAT_SALES_GUI_KHACH % {"kenh": kenh, "goi": goi}
 	if not TL.bat(c):
 		return co
+	from vagabond import cach_noi
 	from vagabond import skill_tra_loi as SK
 
 	for cu, moi in LUAT_SKILL_DOI:
 		co = co.replace(cu, moi)
 	return co.replace(_CHU_DE_V810, _CHU_DE_V811).replace("\nTrả về đúng MỘT khối JSON",
-		LUAT_THEM + "\n" + SK.skill(bo_d=bool(c.get("bo_muc_d"))) + "\n\nTrả về đúng MỘT khối JSON")
+		LUAT_THEM + "\n" + SK.skill(bo_d=bool(c.get("bo_muc_d")), y=cach_noi.dang_dung()) + "\n\nTrả về đúng MỘT khối JSON")
 
 
 def _mon_tro_ly():
@@ -123,7 +125,7 @@ class AiTamDung(ValueError):
 		self.ngan = ngan or cau
 
 
-def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_khach"):
+def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_khach", cho=CHO_MO_HINH):
 	"""Gọi mô hình. mo_hinh: chỉ bộ đề truyền (so mô hình); câu gửi khách luôn dùng ô Mô hình chung.
 	v811: tên bắt đầu bằng muse- gọi Meta Model API bằng khoá riêng (meta_model_khoa).
 	v822: viec để ghi chi phí AI đúng việc (điền đơn, gợi ý Sales, bộ đề truyền mã riêng).
@@ -148,7 +150,7 @@ def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_kh
 		raise ValueError("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
 	mo_hinh = mo_hinh_ai.chon_mo_hinh(mo_hinh or c_goc.get("tro_ly_mo_hinh"))
 	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
-		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0, cache=True), CHO_MO_HINH, tro_ly.API, viec=viec)
+		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0, cache=True), cho, tro_ly.API, viec=viec)
 	if getattr(r, "vuot_tran", False):
 		raise AiTamDung(r.text)
 	if getattr(r, "tam_dung", False):
@@ -215,6 +217,8 @@ def soan(ht, ep=0):
 	bay_gio = now_datetime()
 	ma_che_do = dict((v, k) for k, v in t.TEN_CHE_DO.items()).get(c.get("che_do") or "", t.CHE_DO_MAC_DINH)
 	kenh_td = h.kenh in hop_thu.doc_ds(c.get("tu_dong_kenh"), ())
+	# 02/01/2027: tin bù về trễ (đọc lại kênh 7 ngày) từng kích câu ngoài giờ gửi khách lúc 1:29 sáng.
+	tre = (bay_gio - frappe.utils.get_datetime(vao[-1].luc)).total_seconds() > TRE_PHUT * 60
 	trong = t.trong_gio(bay_gio.strftime("%H:%M"), c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0], c.get("gio_den") or t.GIO_LAM_MAC_DINH[1])
 	# Anh Việt 02/01/2027 (thay luật 27/12/2026): chưa rõ thì hỏi anh hay chị kèm tên, trong chat không gọi quý khách.
 	xung = tin_tu_dong.xung_cua(ht)
@@ -231,7 +235,7 @@ def soan(ht, ep=0):
 		"""v1335: không có câu đáng gửi thì không bày câu cho Sales đọc, chỉ nói cần xem gì. Ngoài giờ vẫn gửi
 		câu hẹn cho khách như khi có câu soạn (cùng quyet_va_ly_do)."""
 		quyet, ly_do = t.quyet_va_ly_do(ma_che_do, kenh_td, [], [], 1, "khac", trong)
-		if quyet == "hen" and _gui_cau_hen(ht, c, bay_gio):
+		if quyet == "hen" and not tre and _gui_cau_hen(ht, c, bay_gio):
 			ghi("hen", ly_do)
 		else:
 			ghi("cho_sales", can_tra)
@@ -273,6 +277,9 @@ def soan(ht, ep=0):
 		if not tra_loi:
 			hop_thu_goi_y.ghi_loai_tu_chu_de(ht, kq["chu_de"], vao[-1].luc)
 			return cho_sales("cần tra: " + kq["can_tra"] if kq["can_tra"] else "câu này cần Sales trả lời")
+		if SK.het_du_da_nhan(tra_loi, tin):
+			hop_thu_goi_y.ghi_loai_tu_chu_de(ht, kq["chu_de"], vao[-1].luc)
+			return cho_sales("web báo hết bánh này nhưng tiệm đã nhận khách, Sales chốt tiếp")
 	if not tra_loi:
 		ghi("khong_soan", "Trợ lý không soạn được câu")
 		return ""
@@ -301,6 +308,14 @@ def soan(ht, ep=0):
 		md_ok = t.muon_dat_hop_le(yc, tra_loi, [m.ten for m in ds_mon])
 	quyet, ly_do = t.quyet_va_ly_do(ma_che_do, kenh_td, nhom, hop_thu.doc_ds(c.get("quan_trong"), t.QUAN_TRONG_MAC_DINH),
 		kq["can_nguoi"], kq["chu_de"], trong, md_ok, t.doc_chu_de_them(c.get("chu_de_tu_gui_them")) if TL.bat(c) else ())
+	if tre and quyet in ("tu_gui", "hen"):
+		quyet, ly_do = "cho_duyet", "Khách nhắn đã quá %d phút, Sales xem rồi gửi" % TRE_PHUT
+	if quyet == "tu_gui":
+		from vagabond import skill_tra_loi
+
+		can = skill_tra_loi.phai_sales_xem(tra_loi, tin, kq["chu_de"])
+		if can:
+			quyet, ly_do = "cho_duyet", can
 	d = frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": tra_loi,
 		"ma_tin": "soan:" + secrets.token_hex(10), "luc": bay_gio, "nguon": "Trợ lý", "trang_thai": "Chờ duyệt",
 		"dua_tren": kq["dua_tren"] or "Sổ tay trả lời khách, bảng giá", "nhom": ",".join(nhom), "tra_loi_tin": vao[-1].name,
@@ -376,7 +391,7 @@ def cach_goi(xung, ten=""):
 	ten = ten_de_hoi(ten)
 	return ('gọi khách theo cách khách tự xưng (anh hoặc chị). Chưa rõ mà khách chỉ mới chào thì hỏi đúng câu "Dạ em đang nói chuyện với '
 		'anh hay chị%s ạ?". Khách đã hỏi việc cụ thể, hoặc đã được hỏi câu đó rồi, thì trả lời thẳng việc khách hỏi bằng câu không kèm cách gọi. '
-		'Không gọi "quý khách", không bao giờ viết "anh/chị".') % (" " + ten if ten else "")
+		'Không gọi "quý khách", không bao giờ ghép chữ anh với chữ chị bằng dấu gạch chéo.') % (" " + ten if ten else "")
 
 
 def _gui_cau_hen(ht, c, bay_gio):
@@ -390,7 +405,10 @@ def _gui_cau_hen(ht, c, bay_gio):
 	khoa = "hen:%s:%s" % (ht, bay_gio.strftime("%Y%m%d"))
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
 		return 0
-	return _tu_gui(ht, tin_tu_dong.soan("hen", ht, {}, k), khoa)
+	from vagabond import tin_tu_dong_thuan
+
+	chu = tin_tu_dong_thuan.sang_nay(tin_tu_dong.soan("hen", ht, {}, k), bay_gio.strftime("%H:%M"), c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0])
+	return _tu_gui(ht, chu, khoa)
 
 
 @frappe.whitelist(methods=["POST"])
