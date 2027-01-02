@@ -13,6 +13,7 @@ from frappe.utils import now_datetime, today
 from vagabond import bien_dong_ns as bd
 from vagabond import chuong
 from vagabond import de_nghi_chi as dc
+from vagabond import doi_soat_sepay as dss
 from vagabond import giao_viec
 from vagabond import gioi_thieu as gt
 from vagabond import kpi
@@ -85,6 +86,7 @@ def _thay(ma):
 	ghi("danh sách", any(x["name"] == ma for x in man.get("ds") or []))
 	ghi("số đếm, tổng", man.get("tong_loc") or sum((man.get("dem") or {}).values()))
 	ghi("nhóm duyệt gộp", ma in json.dumps(man.get("gop") or [], default=str))
+	ghi("cửa đối soát chung", _doc(lambda: dss.ung_vien("ttnb", ma)))
 	ghi("danh sách cũ", any(x["name"] == ma for x in (_doc(lambda: dc.danh_sach("", 500)) or {}).get("ds") or []))
 	ghi("chi tiết", _doc(lambda: dc.chi_tiet(ma)))
 	ghi("danh sách API", _doc(lambda: frappe.get_list(dc.DT, filters={"name": ma})))
@@ -137,7 +139,7 @@ def _phieu_kin():
 			la("%s không có loại thưởng" % k, dc.NV_THUONG in ((_doc(dc.danh_muc) or {}).get("loai_nghiep_vu") or []), False)
 		frappe.set_user(chan["kế toán giá thành"])
 		thay = _thay(thuong_chi)
-		dung("đối chứng: phiếu chi thường vẫn thấy đủ: %s" % thay, {"danh sách", "số đếm, tổng", "chi tiết", "danh sách API", "mở bản ghi", "việc cần làm", "việc được giao", "chuông", "ToDo API", "Vagabond Tin Kenh API", "mở việc được giao"} <= set(thay))
+		dung("đối chứng: phiếu chi thường vẫn thấy đủ: %s" % thay, {"danh sách", "số đếm, tổng", "chi tiết", "danh sách API", "mở bản ghi", "việc cần làm", "cửa đối soát chung", "việc được giao", "chuông", "ToDo API", "Vagabond Tin Kenh API", "mở việc được giao"} <= set(thay))
 		frappe.set_user(mua)
 		thay = _thay(luong)
 		dung("người lập vẫn theo dõi phiếu của mình, không phải duyệt: %s" % thay, {"danh sách", "chi tiết", "mở bản ghi", "việc được giao", "chuông"} <= set(thay) and "việc cần làm" not in thay)

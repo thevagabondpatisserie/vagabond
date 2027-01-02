@@ -139,6 +139,37 @@ def _tin_cu():
 				lk.co_quyen_tin({"nguon": ""}, user=user)], [con == 2, con == 2, con != 2, True, con != 2, True])
 
 
+@ca("v1418 cửa đối soát sao kê dùng chung: biết mã phiếu lương cũng không đọc được tiền, không khớp, không bỏ bộ; kết quả cả mẻ không kể phiếu kín")
+def _doi_soat():
+	from vagabond import bo_sao_ke_luong as bsk, doi_soat_sepay as dss
+	phieu = {"L": {"loai_nghiep_vu": "Chi phí", "ten_khoan_chi": "Trả lương tháng 12", "nguoi_tao": "a", "tong_tien": 1234567},
+		"M": {"loai_nghiep_vu": "Chi phí", "ten_khoan_chi": "Mua đá", "nguoi_tao": "a", "tong_tien": 20000}}
+	class DaQua(Exception):
+		pass
+	def qua(*a, **k):
+		raise DaQua
+	cua = {"ung_vien": lambda m: dss.ung_vien("ttnb", m), "khop_tay": lambda m: dss.khop_tay("ttnb", m, "GD"),
+		"tu_dong": lambda m: dss.tu_dong("ttnb", m), "bo": lambda m: bsk.bo("ttnb", m), "khop": lambda m: bsk.khop("ttnb", m, [])}
+	for user, vai, chan in (("c", {"Sales Manager"}, True), ("a", {"AP Officer"}, False), ("gd", GD, False)):
+		fr = _fr(user, vai)
+		fr.db.exists, fr.get_doc = (lambda dt, m: m in phieu), (lambda dt, m, **k: phieu[m])
+		with patch.object(lk, "frappe", fr), patch.object(dc, "frappe", fr), patch.object(dss, "_cong_chung", lambda: None), \
+				patch.object(dss, "nap_so", lambda: None), patch.object(dss, "frappe", SimpleNamespace(get_doc=qua, get_all=qua, throw=_nem)), \
+				patch.object(bsk, "frappe", SimpleNamespace(get_doc=qua, throw=_nem)), patch.object(bsk, "_khop", qua):
+			for ten, goi in cua.items():
+				for m in ("L", "M"):
+					try:
+						goi(m)
+						kq = "xong"
+					except PermissionError:
+						kq = "chặn"
+					except DaQua:
+						kq = "qua cửa"
+					la("%s %s %s" % (user, ten, m), kq, "chặn" if chan and m == "L" else "qua cửa")
+		with patch.object(lk, "frappe", fr), patch.object(lk, "phieu_kin", lambda: [SimpleNamespace(name="L", loai="Chi phí", nguoi_tao="a")]):
+			la("%s, kết quả mẻ" % user, lk.bo_ket_qua_khop([{"phieu": "L"}, {"phieu": "M"}], []), ([{"phieu": "M"}] if chan else [{"phieu": "L"}, {"phieu": "M"}], []))
+
+
 # Hàm đọc nhiều phiếu chi hoặc phiếu KPI mà KHÔNG cần lọc, kèm lý do. Thêm hàm đọc mới thì lọc bằng luong_kin,
 # hoặc ghi lý do vào đây.
 KHONG_CAN_LOC = {

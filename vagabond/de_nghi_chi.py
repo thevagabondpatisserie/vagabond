@@ -2485,6 +2485,12 @@ def _loi_nguon_chi_ttnb(g):
 		"và trạng thái hoạt động; không đổi tài khoản cá nhân thành tài khoản công ty.")
 
 
+def _quyen_phieu_ttnb(ma):
+	"""Phiếu lương, thưởng: cửa đối soát dùng chung cũng chỉ mở cho người được xem phiếu (Codex PR 1517)."""
+	if frappe.db.exists(DT, ma):
+		luong_kin.chan_xem(frappe.get_doc(DT, ma))
+
+
 def _khai_doi_soat():
 	"""Khai luồng thanh toán nội bộ vào sổ đối soát SePay dùng chung.
 
@@ -2512,6 +2518,7 @@ def _khai_doi_soat():
 		loc_chiem={"trang_thai": ["!=", TT_TRA_LAI]},
 		loi_giao_dich=_loi_nguon_chi_ttnb,
 		loi_phieu=_loi_phieu_chua_duyet,
+		quyen_phieu=_quyen_phieu_ttnb,
 	)
 
 
@@ -2609,6 +2616,7 @@ def doi_soat(so_ngay=30):
 				xem.append(bo)
 			continue
 
+	da_khop_rows, xem = luong_kin.bo_ket_qua_khop(da_khop_rows, xem)
 	return {
 		"da_khop": da, "da_khop_rows": da_khop_rows[:5], "xem_xet": xem, "so_phieu_quet": len(ds),
 		"ghi_chu": "" if da or xem else "Chưa có dòng tiền ra nào khớp phiếu đang chờ chi.",

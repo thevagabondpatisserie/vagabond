@@ -152,6 +152,12 @@ def bo_viec(ds):
 	return [d for d in ds if d.get("reference_type") != DT or d.get("reference_name") not in an]
 
 
+def bo_ket_qua_khop(*cac_ds):
+	"""Kết quả máy khớp sao kê: không kể phiếu kín mà người bấm không được xem. Máy vẫn khớp đủ."""
+	an = set(ma_an()) if any(cac_ds) else ()
+	return tuple([r for r in ds if r.get("phieu") not in an] for ds in cac_ds)
+
+
 def dieu_kien_viec(user=None):
 	an = _khong_trong("ifnull(`tabToDo`.reference_name, '')", ma_an(user))
 	return "(ifnull(`tabToDo`.reference_type, '') != %s or %s)" % (frappe.db.escape(DT), an) if an else ""
