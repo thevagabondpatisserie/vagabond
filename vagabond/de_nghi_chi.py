@@ -43,7 +43,7 @@ import frappe
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
 from vagabond import ten_ho_so as ths
-from vagabond import giam_doc_sua_huy, tep_dinh_kem
+from vagabond import giam_doc_sua_huy, luong_kin, tep_dinh_kem
 
 from vagabond.bo_loc_luu import tri
 
@@ -671,14 +671,14 @@ def khoa_trung_hoa_don(mst, so_hoa_don, ngay_hoa_don):
 	return "%s|%s|%s" % (sach(mst), sach(so_hoa_don), getdate(ngay_hoa_don) if ngay_hoa_don else "")
 
 
-def duoc_duyet_khong(trang_thai, vai_nguoi_bam, la_nguoi_lap):
+def duoc_duyet_khong(trang_thai, vai_nguoi_bam, la_nguoi_lap, kin=False):
 	"""Người này có được bấm duyệt ở bước hiện tại không. THUẦN.
 
 	Trả về (được, lý do nếu không được).
 
 	Hai luật cứng, lấy nguyên từ `ho_so_tt.py` vì chúng đã đúng ở đó:
 	duyệt phải đúng thứ tự không nhảy cóc, và người lập không tự duyệt phiếu
-	của chính mình.
+	của chính mình. kin: phiếu lương, thưởng thì chỉ giám đốc và kế toán trưởng giữ bước (luong_kin).
 	"""
 	vai = set(vai_nguoi_bam or [])
 	can = {
@@ -686,6 +686,8 @@ def duoc_duyet_khong(trang_thai, vai_nguoi_bam, la_nguoi_lap):
 		TT_CHO_GIAM_DOC: VAI_GIAM_DOC,
 		TT_CHO_KE_TOAN: VAI_KE_TOAN,
 	}.get(trang_thai)
+	if kin and can:
+		can = luong_kin.vai_buoc(can, trang_thai)
 
 	if not can:
 		return False, "Phiếu đang ở trạng thái %s nên không có gì để duyệt." % (
@@ -1194,6 +1196,7 @@ def gui_duyet(ma_phieu):
 	"""Nhân viên bấm Gửi duyệt."""
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT, (ma_phieu,))
 	doc = frappe.get_doc(DT, ma_phieu)
+	luong_kin.chan_xem(doc)
 	if doc.trang_thai not in (TT_NHAP, TT_TRA_LAI):
 		frappe.throw(
 			"Phiếu đang ở trạng thái %s nên không gửi duyệt lại được."
@@ -1273,7 +1276,7 @@ def duyet(ma_phieu, ghi_chu=None, tk_chi=None):
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT, (ma_phieu,))
 	doc = frappe.get_doc(DT, ma_phieu)
 	duoc, vi_sao = duoc_duyet_khong(
-		doc.trang_thai, _vai(), doc.nguoi_tao == frappe.session.user
+		doc.trang_thai, _vai(), doc.nguoi_tao == frappe.session.user, luong_kin.phieu_la_kin(doc)
 	)
 	if not duoc:
 		frappe.throw(vi_sao)
@@ -1355,6 +1358,7 @@ def huy(ma_phieu, ly_do):
 	giam_doc_sua_huy.chan("huỷ phiếu thanh toán nội bộ")
 	ly_do = giam_doc_sua_huy.doc_ly_do(ly_do)
 	doc = frappe.get_doc(DT, ma_phieu)
+	luong_kin.chan_xem(doc)
 	giam_doc_sua_huy.da_huy(doc, TT_HUY)
 
 	if doc.trang_thai == TT_DA_CHI:
@@ -1434,10 +1438,13 @@ def _bao_buoc_ke_tiep(doc):
 	nguyên việc giao (ToDo) và chuông web, thêm tin Zalo "Đề nghị chi chờ duyệt
 	hoặc bị trả lại" cho nhóm đã tích tin đó.
 	"""
+	kin = luong_kin.phieu_la_kin(doc)
 	vai = VAI_BUOC.get(doc.trang_thai)
+	if vai and kin:
+		vai = luong_kin.vai_buoc(vai, doc.trang_thai)
 	if vai:
 		nhan = NHAN_TRANG_THAI.get(doc.trang_thai) or doc.trang_thai
-		_bao_zalo(doc, "Đề nghị chi %s %s" % (doc.name, nhan[:1].lower() + nhan[1:]))
+		_bao_zalo(doc, "%s %s %s" % (_ten_tin(doc), doc.name, nhan[:1].lower() + nhan[1:]))
 	try:
 		from vagabond import giao_viec
 
@@ -1450,7 +1457,7 @@ def _bao_buoc_ke_tiep(doc):
 			DT,
 			doc.name,
 			sorted(vai),
-			"%s · %s đ · %s" % (
+			"%s · %s" % (doc.name, _ten_tin(doc).lower()) if kin else "%s · %s đ · %s" % (
 				doc.name, _tien(tien),
 				(doc.get("ten_khoan_chi") or "").strip() or "đề nghị chi",
 			),
@@ -1458,6 +1465,13 @@ def _bao_buoc_ke_tiep(doc):
 		)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "de_nghi_chi: bao buoc ke tiep loi")
+
+
+def _ten_tin(doc):
+	"""Tên phiếu trong tin nhắn, chuông. Phiếu lương, thưởng không mang nội dung hay số tiền ra khỏi app."""
+	if la_thuong(doc.get("loai_nghiep_vu")):
+		return "Phiếu thưởng"
+	return "Phiếu chi lương" if luong_kin.phieu_la_kin(doc) else "Đề nghị chi"
 
 
 DUONG_TTNB = "/danh-sach-thanh-toan-noi-bo"
@@ -1477,13 +1491,16 @@ VAI_GIU_BUOC = {
 }
 
 
-def giu_cua_buoc(trang_thai, nguoi_tao):
+def giu_cua_buoc(trang_thai, nguoi_tao, kin=False):
 	"""THUẦN (B1, B2 bộ tin Kế toán trưởng): ai giữ việc khi phiếu tới bước này.
 	Trả dict: vai_buoc (vai cần tìm người), mang, nguoi_giu, vai_giu, tru_giu. {} là bước không báo ai riêng.
 	- Chờ mua hàng duyệt, chờ giám đốc: đúng người có vai duyệt bước đó, trừ người lập.
 	- Chờ kế toán hạch toán: người giữ mảng Tiền, còn vai kế toán, trừ người lập.
 	- Bị trả lại: đúng người lập."""
 	lap = [nguoi_tao] if nguoi_tao else []
+	if kin and trang_thai in VAI_BUOC:
+		vai = luong_kin.vai_buoc(VAI_BUOC[trang_thai], trang_thai)
+		return {"vai_buoc": sorted(vai - {"System Manager"}), "vai_giu": sorted(vai), "tru_giu": lap}
 	if trang_thai in VAI_GIU_BUOC:
 		return {"vai_buoc": sorted(VAI_GIU_BUOC[trang_thai]), "vai_giu": sorted(VAI_BUOC[trang_thai]), "tru_giu": lap}
 	if trang_thai == TT_CHO_KE_TOAN:
@@ -1495,11 +1512,15 @@ def giu_cua_buoc(trang_thai, nguoi_tao):
 
 def _giu(doc):
 	"""Đổi `vai_buoc` của giu_cua_buoc thành danh sách người có vai đó (một bậc)."""
-	g = dict(giu_cua_buoc(doc.trang_thai, doc.get("nguoi_tao")))
+	kin = luong_kin.phieu_la_kin(doc)
+	g = dict(giu_cua_buoc(doc.trang_thai, doc.get("nguoi_tao"), kin))
 	vai = g.pop("vai_buoc", None)
 	if vai:
 		g["nguoi_giu"] = [sorted(set(frappe.get_all("Has Role", filters={"role": ["in", vai], "parenttype": "User"},
 			pluck="parent")))]
+		if kin and doc.trang_thai == TT_CHO_KE_TOAN:
+			from vagabond import giao_viec
+			g["nguoi_giu"] = [giao_viec.bo_giam_doc(g["nguoi_giu"][0])]
 	return g
 
 
@@ -1516,6 +1537,8 @@ def _bao_zalo(doc, tieu_de, them=None):
 		tien = tien_phieu(doc.as_dict() if hasattr(doc, "as_dict") else doc)
 		dong = ["%s đ · %s" % (_tien(tien), (doc.get("ten_khoan_chi") or "").strip() or "đề nghị chi")]
 		dong += list(them or [])
+		if luong_kin.phieu_la_kin(doc):
+			dong = [luong_kin.CAU_TIN]
 		kenh_zalo.bao_hoac_ghi_loi(
 			"viec", "cong_no", tieu_de, dong,
 			link=frappe.utils.get_url(duong_mo(doc.name)),
@@ -1535,7 +1558,7 @@ def tra_lai(ma_phieu, ly_do):
 		frappe.throw("Phải ghi lý do trả lại thì người lập mới biết đường sửa.")
 	doc = frappe.get_doc(DT, ma_phieu)
 	duoc, vi_sao = duoc_duyet_khong(
-		doc.trang_thai, _vai(), doc.nguoi_tao == frappe.session.user
+		doc.trang_thai, _vai(), doc.nguoi_tao == frappe.session.user, luong_kin.phieu_la_kin(doc)
 	)
 	if not duoc:
 		frappe.throw(vi_sao)
@@ -1546,7 +1569,7 @@ def tra_lai(ma_phieu, ly_do):
 	doc.tra_lai_luc = now_datetime()
 	doc.save(ignore_permissions=True)
 	# v604: báo nhóm Zalo phiếu bị trả lại (giữ việc giao đích danh bên dưới).
-	_bao_zalo(doc, "Đề nghị chi bị trả lại: %s" % doc.name, ["Lý do: %s" % doc.ly_do_tra_lai[:200]])
+	_bao_zalo(doc, "%s bị trả lại: %s" % (_ten_tin(doc), doc.name), ["Lý do: %s" % doc.ly_do_tra_lai[:200]])
 	# Trả lại thì việc thuộc về NGƯỜI LẬP, không còn thuộc người duyệt. Giao
 	# đích danh chứ không giao theo vai: chỉ một người sửa được phiếu này.
 	try:
@@ -1555,7 +1578,7 @@ def tra_lai(ma_phieu, ly_do):
 		if doc.nguoi_tao:
 			giao_viec.giao(
 				DT, doc.name, [doc.nguoi_tao],
-				"%s bị trả lại: %s" % (doc.name, doc.ly_do_tra_lai[:120]),
+				"%s bị trả lại: %s" % (doc.name, "mở phiếu để xem lý do" if luong_kin.phieu_la_kin(doc) else doc.ly_do_tra_lai[:120]),
 			)
 		else:
 			giao_viec.go_giao(DT, doc.name)
@@ -1586,7 +1609,9 @@ def _doc_ds_man(chip="tat_ca", so_ngay=30, tim="", so_dong=100, nguoi_lap="", co
 	nào (bài học từ màn Hoàn tiền).
 	"""
 
-	goc = {"company": cong_ty} if cong_ty is not None else {}
+	# Phiếu thưởng nằm ở Biến động nhân sự, không hiện ở đây với bất kỳ ai. Phiếu chi lương chỉ người lập,
+	# kế toán trưởng và giám đốc thấy. Giấu ngay ở bộ lọc gốc để số trên chip, tổng, tìm kiếm cũng không lộ.
+	goc = luong_kin.bo_kin({"company": cong_ty} if cong_ty is not None else {}, man_chi=True)
 	# Người thường chỉ thấy phiếu của mình. Mua hàng, giám đốc, kế toán thấy
 	# hết, vì họ là người duyệt và người chi.
 	if not chi_doc and not (_vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN)):
@@ -1665,7 +1690,8 @@ def _doc_ds_man(chip="tat_ca", so_ngay=30, tim="", so_dong=100, nguoi_lap="", co
 	return {
 		"ds": ds, **({"chi_doc": 1} if chi_doc else {}), "gop": gop, "dem": dem, "chip": chip, "so_ngay": sn, "tim": tim,
 		"tong_loc": tong_loc, "nguoi_lap": [{"value": k, "label": v or "Chưa có họ tên"} for k, v in ten_nguoi.items()],
-		"chip_trang_thai": [{"k": k, "ten": t} for k, t, _n in CHIP_TRANG_THAI],
+		# Cộng vào lương chỉ có ở phiếu thưởng, mà phiếu thưởng không nằm ở màn này nữa.
+		"chip_trang_thai": [{"k": k, "ten": t} for k, t, _n in CHIP_TRANG_THAI if k != "vao_luong"],
 		"chip_thoi_gian": [{"k": k, "ten": t} for k, t in CHIP_THOI_GIAN],
 		"duoc_duyet": 0 if chi_doc else 1 if (_vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN)) else 0,
 		"nguong_giam_doc": NGUONG_GIAM_DOC,
@@ -1680,7 +1706,7 @@ def danh_sach(trang_thai="", so_dong=100):
 	Lọc ở MÁY CHỦ chứ không lọc trên màn: lọc trên màn thì số đếm sẽ chỉ đếm
 	phần đã kéo về, và người khéo tay vẫn xem được phiếu của người khác.
 	"""
-	loc = {}
+	loc = luong_kin.bo_kin({}, man_chi=True)
 	if (trang_thai or "").strip() and trang_thai != "tat_ca":
 		loc["trang_thai"] = trang_thai
 	if not (_vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN)):
@@ -1733,8 +1759,8 @@ def danh_sach(trang_thai="", so_dong=100):
 def danh_muc():
 	"""Danh mục cho màn hình đổ vào các ô chọn."""
 	return {
-		"loai_nghiep_vu": [x for x in LOAI_NGHIEP_VU if x != NV_THUONG
-			or _vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN)],
+		# Phiếu thưởng lập từ Biến động nhân sự (anh Việt 02/01/2027), không còn là một loại ở màn này.
+		"loai_nghiep_vu": [x for x in LOAI_NGHIEP_VU if x != NV_THUONG],
 		"gui_la_duyet": 1 if _vai() & VAI_GIAM_DOC else 0,
 		"phan_loai": list(PHAN_LOAI),
 		"phan_loai_tam_ung": list(PL_TAM_UNG),
@@ -1767,6 +1793,7 @@ def luu_mau(ma_phieu, ten_mau=None):
 	import json
 
 	doc = frappe.get_doc(DT, ma_phieu)
+	luong_kin.chan_xem(doc)
 	toi = frappe.session.user
 	if doc.nguoi_tao != toi and "System Manager" not in _vai():
 		frappe.throw("Chỉ lưu mẫu từ phiếu của chính mình.")
@@ -2027,11 +2054,11 @@ def tam_ung_cua_toi(nguoi=None):
 	ra = []
 	for r in frappe.get_all(
 		DT,
-		filters={
+		filters=luong_kin.bo_kin({
 			"loai_nghiep_vu": NV_TAM_UNG,
 			"nguoi_tao": nguoi,
 			"trang_thai": TT_DA_CHI,
-		},
+		}),
 		fields=["name", "ten_khoan_chi", "tong_tien", "so_tien", "creation", "ngay_can_tt", "yeu_cau_phat_sinh"],
 		order_by="creation desc",
 		limit_page_length=0,
@@ -2066,7 +2093,7 @@ def _phieu_chung_anh(doc, cong_ty=None):
 		"attached_to_name": ["!=", doc.name]}, pluck="attached_to_name", limit_page_length=0))
 	if not ma:
 		return []
-	loc = {**({"company": cong_ty} if cong_ty is not None else {}), "name": ["in", list(ma)], "trang_thai": ["!=", TT_HUY]}
+	loc = {**({"company": cong_ty} if cong_ty is not None else {}), "name": ["in", list(ma - set(luong_kin.ma_an())) or [""]], "trang_thai": ["!=", TT_HUY]}
 	if cong_ty is None and not _vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN):
 		loc["nguoi_tao"] = frappe.session.user
 	return [{
@@ -2098,7 +2125,8 @@ def _doc_chi_tiet(ma_phieu=None, cong_ty=None, chi_doc=False):
 	if not chi_doc and doc.nguoi_tao != frappe.session.user and not (
 		_vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN)
 	):
-		frappe.throw("Phiếu này của người khác nên anh chị không mở được.")
+		frappe.throw("Phiếu này của người khác nên không mở được.")
+	luong_kin.chan_xem(doc)
 
 	ra = doc.as_dict()
 	from vagabond.bo_sao_ke_luong import duoc_bo
@@ -2134,7 +2162,7 @@ def _doc_chi_tiet(ma_phieu=None, cong_ty=None, chi_doc=False):
 	# TẠI. Không để màn hình tự suy theo vai: luật thật còn có "người lập
 	# không tự duyệt phiếu của chính mình", mà màn hình thì không biết ai lập.
 	duoc, vi_sao = duoc_duyet_khong(
-		doc.trang_thai, _vai(), doc.nguoi_tao == frappe.session.user
+		doc.trang_thai, _vai(), doc.nguoi_tao == frappe.session.user, luong_kin.phieu_la_kin(doc)
 	)
 	ra["duoc_duyet_buoc_nay"] = 1 if duoc else 0
 	ra["gui_duoc"] = 1 if doc.trang_thai == TT_NHAP and doc.nguoi_tao == frappe.session.user else 0
@@ -2425,11 +2453,13 @@ def _bao_da_chi(doc, ma_gd=""):
 		tien = tien_phieu(doc.as_dict() if hasattr(doc, "as_dict") else doc)
 		dong = ["%s đ · %s" % (_tien(tien), (doc.get("ten_khoan_chi") or "").strip() or "đề nghị chi"),
 			"Người lập: %s" % (frappe.utils.get_fullname(doc.get("nguoi_tao")) if doc.get("nguoi_tao") else "chưa rõ")]
-		if ma_gd:
+		if luong_kin.phieu_la_kin(doc):
+			dong = [luong_kin.CAU_TIN]
+		elif ma_gd:
 			dong.append("Đã khớp giao dịch ngân hàng %s" % ma_gd)
 		# v940 (B3): tiền đã đi thì người LẬP là người cần biết; chưa nối Zalo thì cả phòng như cũ.
 		lap = doc.get("nguoi_tao")
-		kenh_zalo.bao_hoac_ghi_loi("thong_bao", "cong_no", "Đề nghị chi %s đã chi xong" % doc.name, dong,
+		kenh_zalo.bao_hoac_ghi_loi("thong_bao", "cong_no", "%s %s đã chi xong" % (_ten_tin(doc), doc.name), dong,
 			link=frappe.utils.get_url(duong_mo(doc.name)), khoa="de-nghi-chi-da-chi:%s" % doc.name,
 			nguon=doc.name, ma_tin="kt_de_nghi_chi_da_chi", nguoi_giu=[[lap]] if lap else None)
 		frappe.db.commit()
@@ -2453,6 +2483,12 @@ def _loi_nguon_chi_ttnb(g):
 	return ("Tài khoản chưa được khai là nguồn chi công ty hoặc quỹ tạm ứng 141 "
 		"của người ứng. Nhờ kế toán kiểm Bank Account: tài khoản sổ cái, Party "
 		"và trạng thái hoạt động; không đổi tài khoản cá nhân thành tài khoản công ty.")
+
+
+def _quyen_phieu_ttnb(ma):
+	"""Phiếu lương, thưởng: cửa đối soát dùng chung cũng chỉ mở cho người được xem phiếu (Codex PR 1517)."""
+	if frappe.db.exists(DT, ma):
+		luong_kin.chan_xem(frappe.get_doc(DT, ma))
 
 
 def _khai_doi_soat():
@@ -2482,6 +2518,7 @@ def _khai_doi_soat():
 		loc_chiem={"trang_thai": ["!=", TT_TRA_LAI]},
 		loi_giao_dich=_loi_nguon_chi_ttnb,
 		loi_phieu=_loi_phieu_chua_duyet,
+		quyen_phieu=_quyen_phieu_ttnb,
 	)
 
 
@@ -2498,6 +2535,8 @@ def tim_gd_ra(phieu=None, so_ngay=45, tu_khoa=""):
 	"""
 	from vagabond.doi_soat_sepay import ung_vien
 
+	if phieu and frappe.db.exists(DT, phieu):
+		luong_kin.chan_xem(frappe.get_doc(DT, phieu))
 	return ung_vien("ttnb", phieu, so_ngay=so_ngay, tu_khoa=tu_khoa)
 
 
@@ -2510,6 +2549,8 @@ def khop_tay(phieu=None, gd=None):
 	"""
 	from vagabond.doi_soat_sepay import khop_tay as chung
 
+	if phieu and frappe.db.exists(DT, phieu):
+		luong_kin.chan_xem(frappe.get_doc(DT, phieu))
 	if isinstance(gd,list) or (isinstance(gd,str) and gd.lstrip().startswith("[")):
 		return chung("ttnb",phieu,gd)
 	if not frappe.db.exists(DT, phieu):
@@ -2575,6 +2616,7 @@ def doi_soat(so_ngay=30):
 				xem.append(bo)
 			continue
 
+	da_khop_rows, xem = luong_kin.bo_ket_qua_khop(da_khop_rows, xem)
 	return {
 		"da_khop": da, "da_khop_rows": da_khop_rows[:5], "xem_xet": xem, "so_phieu_quet": len(ds),
 		"ghi_chu": "" if da or xem else "Chưa có dòng tiền ra nào khớp phiếu đang chờ chi.",
@@ -2644,7 +2686,7 @@ def _doc_xuat_excel(chip="tat_ca", so_ngay=30, tim="", nguoi_lap="", cong_ty=Non
 	import base64
 	from frappe.utils.xlsxutils import make_xlsx
 
-	loc = {"company": cong_ty} if cong_ty is not None else {}
+	loc = luong_kin.bo_kin({"company": cong_ty} if cong_ty is not None else {}, man_chi=True)
 	if not chi_doc and not (_vai() & (VAI_DUYET | VAI_GIAM_DOC | VAI_KE_TOAN)):
 		loc["nguoi_tao"] = frappe.session.user
 	elif nguoi_lap and (_vai() & (VAI_DUYET | VAI_KE_TOAN | VAI_GIAM_DOC)):

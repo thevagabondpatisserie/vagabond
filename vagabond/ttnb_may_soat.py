@@ -377,7 +377,9 @@ def cho_man():
 	vai = dc._vai()
 	if not vai & (dc.VAI_DUYET | dc.VAI_GIAM_DOC | dc.VAI_KE_TOAN):
 		return {}, []
-	cho = frappe.get_all(dc.DT, filters={"trang_thai": ["in", list(BUOC_GOP)]}, fields=["name", "trang_thai", "nguoi_tao",
+	from vagabond import luong_kin
+	kin = {r.name for r in luong_kin.phieu_kin()}
+	cho = frappe.get_all(dc.DT, filters=luong_kin.bo_kin({"trang_thai": ["in", list(BUOC_GOP)]}, man_chi=True), fields=["name", "trang_thai", "nguoi_tao",
 		"ten_khoan_chi", "tong_tien", "so_tien"], order_by="creation asc", limit_page_length=0)
 	kq = soat([p.name for p in cho])
 	for ma, s in kq.items():
@@ -388,7 +390,7 @@ def cho_man():
 	gop = []
 	for buoc in BUOC_GOP:
 		ds = [p for p in cho if p.trang_thai == buoc and kq[p.name]["dat"]
-			and dc.duoc_duyet_khong(buoc, vai, p.nguoi_tao == frappe.session.user)[0]]
+			and dc.duoc_duyet_khong(buoc, vai, p.nguoi_tao == frappe.session.user, p.name in kin)[0]]
 		if ds:
 			gop.append({"buoc": buoc, "nhan": "Duyệt gộp" if buoc == dc.TT_CHO_DUYET else "Kế toán duyệt gộp",
 				"ds": [{"ma": p.name, "ten": p.ten_khoan_chi or "", "tien": dc.tien_phieu(p), "nguoi": ten.get(p.nguoi_tao) or ""} for p in ds],

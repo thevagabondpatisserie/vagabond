@@ -158,6 +158,12 @@ def _doc_tin(ma, gioi_han=0, sau=None, truoc=None, den=None):
 	gioi_han 0 là không cắt."""
 	moc = str(add_days(now_datetime(), -SO_NGAY))
 	dk = [["luc_gui", ">=", moc], ["an_chuong", "!=", 1]]
+	# Tin gửi trước v1418 còn chép số tiền phiếu lương, thưởng: người không được xem phiếu thì không đọc lại ở chuông.
+	from vagabond import luong_kin
+
+	an = luong_kin.ma_an()
+	if an:
+		dk.append(["nguon", "not in", an])
 	if sau:
 		dk.append(["luc_gui", ">", str(sau)])
 	if truoc:
