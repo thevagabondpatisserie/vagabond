@@ -5131,7 +5131,7 @@ Từ khoá: gợi ý trả lời, cần tra, câu AI, AI gợi ý, trợ lý kh�
 1. Dưới tin cuối có dòng "Trợ lý: ...": đang soạn, đã tự gửi (trễ bao lâu), chờ duyệt vì sao, hay chưa soạn được thì Sales trả lời tay.
 2. Khung "Gợi ý trả lời" là câu soạn sẵn. Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]]. Có dòng "Cần tra: ..." thì xem điều đó trước khi gửi.
 3. Câu có dòng "Gửi kèm thẻ món" thì [[Gửi]] gửi cả thẻ có ảnh, giá. Thẻ lỗi thì bấm [[Gửi món]] gửi lại.
-4. Máy gọi anh, chị theo hồ sơ, cách Sales đang gọi, cách khách tự xưng. Chưa rõ mà khách mới chào thì câu soạn hỏi anh hay chị kèm tên; không gọi "Quý khách".
+4. Máy xưng hô theo hồ sơ, cách Sales đang gọi, cách khách tự xưng. Chưa rõ mà khách mới chào thì câu soạn hỏi cách xưng hô kèm tên; không gọi "Quý khách".
 5. Khách chỉ nói muốn đặt, chưa nói món, ngày, số lượng: ở Duyệt tin quan trọng trợ lý tự hỏi và gửi link đặt trước. Đã nói món, ngày hay chốt thì chờ duyệt.
 6. Gợi ý cho Sales: khách vừa nhắn thì ghi "Trợ lý đang đọc tin mới", không hiện tóm tắt cũ; quá 3 phút thì ghi lý do.
 

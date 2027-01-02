@@ -389,7 +389,7 @@ def cach_goi(xung, ten=""):
 	# v930 (anh Việt 21/12/2026): không bao giờ gọi khách là "anh/chị". 02/01/2027 20:28 anh Việt: trong chat phải xưng đúng
 	# anh, chị, không gọi "quý khách"; chưa rõ thì hỏi kèm tên khách.
 	ten = ten_de_hoi(ten)
-	return ('gọi khách theo cách khách tự xưng (anh hoặc chị). Chưa rõ mà khách chỉ mới chào thì hỏi đúng câu "Dạ em đang nói chuyện với '
+	return ('gọi khách theo cách khách tự xưng (anh hoặc chị). Chưa rõ mà khách chỉ mới chào thì hỏi đúng câu "Dạ em đang nói chuyện với '  # khong-hien-chu: lời dặn AI, không hiện cho khách
 		'anh hay chị%s ạ?". Khách đã hỏi việc cụ thể, hoặc đã được hỏi câu đó rồi, thì trả lời thẳng việc khách hỏi bằng câu không kèm cách gọi. '
 		'Không gọi "quý khách", không bao giờ ghép chữ anh với chữ chị bằng dấu gạch chéo.') % (" " + ten if ten else "")
 
