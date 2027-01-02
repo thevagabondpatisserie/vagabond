@@ -35367,7 +35367,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1407';
+var APPVER = '1408';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -45661,7 +45661,7 @@ function scrDiemBanSua() {
   if (d.co_quay) {
     html += '<div class="sec">Nhân viên đứng điểm này</div><div class="card" data-dbnv="1" style="padding:12px">' +
       '<div style="font-size:13px;color:#475467;line-height:1.5;margin-bottom:9px">Người có tên ở đây mở Tính tiền là vào thẳng điểm này, không phải chọn. ' +
-      'Người đứng nhiều điểm (quản lý) thì có tên ở nhiều điểm và chỉ chọn trong các điểm đó.</div>' +
+      'Người đứng nhiều điểm (quản lý) thì có tên ở nhiều điểm và chỉ chọn trong các điểm đó. Khách gọi món hay bấm chuông ở bàn thì điện thoại người ở đây đang trong ca báo.</div>' +
       dbChipNguoi(d) +
       (d._laGoiY ? '<div data-dbgoiy="1" style="font-size:13px;color:#166534;background:#ecfdf3;border-radius:9px;padding:8px 10px;margin-top:10px;line-height:1.5">' +
         'Gợi ý từ bill 30 ngày qua. Bấm Lưu để dùng; bỏ chip là bỏ người đó khỏi điểm.</div>' : '') + '</div>';
@@ -96097,11 +96097,14 @@ var GMB_NHIP_VE = 1500;
 var GMB_HOI_MOI = 15000;
 var GMB_KHOA_CHUONG = 'vgb_gmb_chuong';
 
+/* v1408: tắt chuông chỉ có hiệu lực trong ngày. Ca trước tắt rồi quên bật lại thì sáng hôm sau máy vẫn kêu.
+   Lần tắt từ bản cũ không ghi ngày cũng coi là đã qua ngày. */
+function gmbNgay() { var n = new Date(); return n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(); }
 function gmbChuongBat() {
-  try { return localStorage.getItem(GMB_KHOA_CHUONG) !== '0'; } catch (e) { return true; }
+  try { return localStorage.getItem(GMB_KHOA_CHUONG) !== '0' || localStorage.getItem(GMB_KHOA_CHUONG + '_ngay') !== gmbNgay(); } catch (e) { return true; }
 }
 function gmbDatChuong(bat) {
-  try { localStorage.setItem(GMB_KHOA_CHUONG, bat ? '1' : '0'); } catch (e) { }
+  try { localStorage.setItem(GMB_KHOA_CHUONG, bat ? '1' : '0'); localStorage.setItem(GMB_KHOA_CHUONG + '_ngay', gmbNgay()); } catch (e) { }
 }
 /* v664 (chị Dễ 16/11/2026: chuông chỉ kêu một tiếng ngắn, dễ lỡ): phát mẫu chuông
    dài máy quầy đã chọn (77-chuong-mau.js). Dùng lại MỘT AudioContext: Safari giới
@@ -96239,7 +96242,11 @@ function gmbVeDai() {
     '<button data-gmbchuong="1" aria-label="' + (bat ? 'Tắt chuông' : 'Bật chuông') + '" style="' + nut + '">' + (bat ? 'Tắt chuông' : 'Bật chuông') + '</button>' +
     '<button data-gmbchon="1" aria-label="Chọn tiếng chuông" style="' + nut + '">Chọn chuông</button></div></div>';
   dai.onclick = function (e) {
-    if (e.target.closest('[data-gmbchuong]')) { gmbDatChuong(!gmbChuongBat()); gmbVeDai(); return; }
+    if (e.target.closest('[data-gmbchuong]')) {
+      gmbDatChuong(!gmbChuongBat()); gmbVeDai();
+      if (!gmbChuongBat()) toast('Đã tắt chuông máy này hôm nay. Sáng mai chuông tự bật lại.', 4000);
+      return;
+    }
     if (e.target.closest('[data-gmbchon]')) { gmbMoChonChuong(); return; }
     if (e.target.closest('[data-gmbmo]')) {
       /* Chỉ có đơn giao chờ: mở thẳng màn Đơn giao của quầy. */

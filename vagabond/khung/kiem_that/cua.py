@@ -484,6 +484,8 @@ from vagabond.khung.kiem_that import thu_tra_truoc_tu_dong_1198  # noqa: F401,E4
 from vagabond.khung.kiem_that import thu_can_phan_cong_1159  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_tien_quay_1190  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hai_ma_bill_1190  # noqa: F401,E402
+# v1408 bàn gọi báo điện thoại người trong ca, không vào nhóm Zalo.
+from vagabond.khung.kiem_that import thu_bao_ban_1405  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_du_tien_1184  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
 # v1168 bộ lọc đã lưu (riêng, dùng chung), bản vá gieo bộ chung, bộ lọc mới của Chat tư vấn khách.

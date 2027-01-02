@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "creation": "2026-11-04 12:00:00.000000",
- "modified": "2026-12-31 09:00:00.000000",
+ "modified": "2027-01-02 14:00:00.000000",
  "owner": "Administrator",
  "modified_by": "Administrator",
  "autoname": "format:TQ-{YY}{MM}{DD}-{####}",
@@ -24,6 +24,7 @@
   "ten_gioi_thieu",
   "nhan_luc",
   "nhan_boi",
+  "nhac_lai_luc",
   "ly_do",
   "hoa_don",
   "muc_ky_thuat",
@@ -127,6 +128,13 @@
    "fieldtype": "Data",
    "label": "Thu ngân xử lý",
    "read_only": 1
+  },
+  {
+   "fieldname": "nhac_lai_luc",
+   "fieldtype": "Datetime",
+   "label": "Nhắc lại điện thoại lúc",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "ly_do",

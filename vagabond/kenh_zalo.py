@@ -230,7 +230,7 @@ TIN = {
 		"Tài xế huỷ hoặc giao không được, vận đơn về Chờ giao để phân công lại.", "viec", "ban_hang"),
 	# v638 (anh Việt 04/11/2026): khách gọi món tại bàn qua QR (goi_mon_ban.py).
 	"bh_goi_mon_tai_ban": ("Bán hàng, cửa hàng", "Khách gọi món tại bàn qua QR",
-		"Khách quét QR trên bàn và gọi món; quầy nhận đơn trên màn Tính tiền trong 10 phút.", "viec", "ban_hang"),
+		"Chỉ báo điện thoại người trong ca và chuông trong app, không vào nhóm Zalo dù có tích.", "viec", "ban_hang"),
 	# v662 (anh Việt 15/11/2026): đơn đặt qua tab Tại quầy trên trang chủ, khách đã trả trước.
 	"bh_weborder_moi": ("Bán hàng, cửa hàng", "Đơn giao của quầy đã trả tiền, chờ xác nhận",
 		"Khách đặt qua tab Tại quầy trên web và đã trả online; quầy xác nhận ở màn Đơn giao của quầy.", "viec", "ban_hang"),
@@ -242,7 +242,7 @@ TIN = {
 	"bh_ban_da_chuyen_khoan": ("Bán hàng, cửa hàng", "Bàn đã chuyển khoản, bill tự chốt",
 		"Khách chuyển khoản đủ tiền bill tạm tính (tại bàn hoặc quầy); hệ thống tự chốt bill, quầy không thu nữa.", "thong_bao", "ban_hang"),
 	"bh_khach_can_tro_giup": ("Bán hàng, cửa hàng", "Khách cần trợ giúp tại bàn",
-		"Khách bấm chuông trên trang bàn: gọi nhân viên, xin tính tiền, xin nước đá; quầy tới bàn rồi bấm Đã tới bàn.", "viec", "ban_hang"),
+		"Chỉ báo điện thoại người trong ca và chuông trong app, không vào nhóm Zalo dù có tích.", "viec", "ban_hang"),
 	# v838 (anh Việt 16/12/2026): quầy xin quản lý duyệt hàng tặng trước khi giao.
 	"bh_tang_cho_ql": ("Bán hàng, cửa hàng", "Hàng tặng chờ quản lý duyệt tại quầy",
 		"Quầy chọn Hàng tặng và xin một quản lý duyệt; quản lý mở link, xem món, tiền, lý do rồi bấm Duyệt cho giao.", "viec", "ban_hang"),

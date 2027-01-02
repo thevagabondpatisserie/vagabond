@@ -1214,3 +1214,7 @@
 ## Quảng cáo trên màn hình khách ở quầy (anh Việt 02/01/2027, v1407)
 - Nguyên văn: "phải quảng cáo những món gì đang bán chứ, đang có tồn chẳng hạn". Món lên màn khách phải là món chính quầy đó đang có: bánh còn hàng theo Kiểm bánh, đồ uống đang bật trên menu. Một nguồn: `kiem_kho.con_tren_quay_web`, cùng danh sách tab Tại quầy trên web. Không lấy thẳng từ danh mục món.
 - Bánh mùa nhận đặt trước và hình Marketing tự đặt ở thẻ Banner vẫn chạy.
+## Khách gọi món, gọi nhân viên tại bàn không vào nhóm Zalo (anh Việt 02/01/2027, v1408)
+- Anh chọn "Tắt hẳn ngay bây giờ" cho hai tin Khách gọi món tại bàn qua QR và Khách cần trợ giúp tại bàn. Không nhóm Zalo nào nhận, kể cả khi chờ lâu.
+- Thay bằng: điện thoại người đang trong ca báo ngay, quá 3 phút chưa ai nhận thì báo lại một lần; máy quầy vẫn reo; chuông trong app giữ một dòng.
+- Một nguồn: `bao_ban.py`. Ca chốt `thu_bao_ban_1405` (khung, bench).

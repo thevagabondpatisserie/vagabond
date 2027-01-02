@@ -1498,6 +1498,8 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.tin_giao_web.quet")
 # v638: đơn gọi món tại bàn chờ quá 10 phút không ai nhận thì chuyển Hết hạn.
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.goi_mon_ban.quet_het_han")
+# v1408: bàn gọi món, bàn cần trợ giúp chờ quá 3 phút chưa ai nhận thì báo lại điện thoại người trong ca.
+scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.bao_ban.quet")
 
 # v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
 # Đọc hộp thư mỗi 15 phút (Cài đặt tắt thì không làm gì); 08:30 nhắc một lần những việc máy không tự xử

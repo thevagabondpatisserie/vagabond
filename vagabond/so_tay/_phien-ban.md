@@ -11,6 +11,14 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1408
+- Nhận đơn khách gọi món tại bàn qua QR
+- Chọn tiếng chuông báo đơn gọi món tại bàn
+Mới: Khách gọi món hay xin tính tiền qua QR thì điện thoại thu ngân, quản lý đang trong ca báo ngay, ghi rõ bàn nào, cần gì. Quá 3 phút chưa ai nhận thì báo lại cho cả ca. | Nhận đơn khách gọi món tại bàn qua QR
+Sửa: Nhóm Zalo không còn nhận tin khách gọi món, khách cần trợ giúp. Xem lại ở chuông trong app. | Nhận đơn khách gọi món tại bàn qua QR
+Sửa: Tắt chuông máy quầy chỉ có hiệu lực trong ngày, sáng hôm sau chuông tự bật lại. | Chọn tiếng chuông báo đơn gọi món tại bàn
+Việc Sales / Quầy: Bật thông báo của app trên điện thoại trước khi vào ca. Nghe báo thì bấm vào, màn Bán tại quầy mở ra để nhận đơn. | Nhận đơn khách gọi món tại bàn qua QR
+
 ## v1407
 - Màn hình khách ở quầy: bill, mã QR và quảng cáo
 Sửa: Màn hình khách ở quầy tự phủ kín, không còn thanh địa chỉ và thanh tác vụ, không phải chạm vào màn phụ. Tải lại app thì màn khách nhận bill mới ngay. | Màn hình khách ở quầy: bill, mã QR và quảng cáo

@@ -3124,7 +3124,7 @@ Từ khoá: gọi món tại bàn, QR bàn, order tại bàn, chuông gọi nhâ
 |---|---|---|
 | Thu ngân, phục vụ | Bán tại quầy (/ban-tai-quay) | [[Nhận đơn và in phiếu pha chế]], [[Đã tới bàn]] |
 
-Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tính tiền kèm tin Zalo nhóm Bán hàng. Từ v655 đang ở màn khác (Hoá đơn hôm nay, mở một bill) vẫn thấy dải báo nổi trên cùng màn và nghe chuông, tên tab ghi "(N) Đơn mới".
+Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tính tiền, điện thoại thu ngân, quản lý trong ca báo ngay. Quá 3 phút chưa ai nhận thì báo lại cả ca. Nhóm Zalo không nhận. Đang ở màn khác vẫn thấy dải báo nổi và nghe chuông.
 
 **Các bước**
 1. Thẻ đơn tại bàn hiện trên màn Tính tiền, hoặc bấm dải báo nổi ở màn khác: xem bàn, món, tuỳ chọn.
@@ -3139,7 +3139,8 @@ Khách quét mã QR trên bàn, chọn món, gửi. Đơn hiện trên màn Tín
 - Khách tự chọn ưu đãi tại bàn phải nhập mã Zalo gửi tới số của mình.
 - Món, tuỳ chọn, ảnh trên trang bàn sửa ở màn Biên tập menu.
 - Máy quầy không có loa thì không nghe chuông: cắm một loa nhỏ vào máy. Dải báo vẫn hiện.
-- Nhóm Zalo nhân viên muốn nhận tin đơn mới thì tích tin Khách gọi món tại bàn qua QR và Khách cần trợ giúp tại bàn.
+- Điện thoại không báo: bật thông báo của app, và khai tên ở Cài đặt, Điểm bán.
+- Xem lại lượt khách gọi ở chuông trong app.
 
 
 ## Trang khách quét QR trên bàn để chọn món
@@ -3183,7 +3184,7 @@ Có đơn gọi món tại bàn, bàn cần trợ giúp hay đơn giao chờ xá
 
 **Lưu ý**
 - Mỗi máy quầy nhớ mẫu của máy đó. Quán ồn thì chọn Chuông tháp, trầm và rõ nhất.
-- Nút Tắt chuông trên dải báo vẫn tắt hẳn chuông của máy đó.
+- Nút Tắt chuông trên dải báo chỉ tắt trong ngày. Sáng hôm sau chuông tự bật lại.
 - Máy chưa có cú chạm nào từ lúc mở app thì trình duyệt chưa cho phát âm thanh: chạm vào màn một lần sau khi mở.
 ## Âm báo tiền chuyển khoản về
 Từ khoá: tiền về, chuyển khoản, SePay, đã nhận đủ, giọng đọc, tiếng Anh, Payment received, âm báo
