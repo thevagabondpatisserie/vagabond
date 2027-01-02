@@ -100,17 +100,19 @@ def _tu_xu():
 	chi = {"don": [giao, hong, cho, soat, huy, noi_bo]}
 	S._ghi_dau("don:" + soat, "kế toán giữ lại", chi=chi)
 	la("phân việc", {r["ma"]: (r["may"], bool(r["may_cho"])) for r in S.gan_viec_may(S.ket_qua(chi)[0])}, {giao: ("lap", False), hong: ("", True), cho: ("", True), huy: ("", True)})
-	hang = frappe.db.get_value("Item", {"disabled": 0, "is_sales_item": 1, "has_variants": 0}, "name")
-	goi = []
+	hang, khach, goi, loi = _banh(500000), _khach(), [], []
 
 	def doc(m):
 		goi.append(m)
 		return {"id": m, "display_id": m, "status": 3, "bill_full_name": "Khách Giả", "bill_phone_number": "0900000001"}
 	dong = [{"item_code": hang, "qty": 1, "rate": 500000, "price_list_rate": 500000}]
-	with patch.object(cua_don, "doc", doc), patch.object(ban_hang, "_dong_hang", lambda o: ([dict(d) for d in dong], [])):
+	with patch.object(cua_don, "doc", doc), patch.object(ban_hang, "_dong_hang", lambda o: ([dict(d) for d in dong], [])), \
+			patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", _mau_thue(cong_ty())), patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach), \
+			patch.object(frappe, "log_error", lambda *a, **k: loi.append(str(a)[-900:])):
 		ra = S.tu_xu(chi=chi)
 		for t in frappe.get_all("Sales Invoice", filters={"custom_pancake_id": ["in", [giao, hong, cho, soat]]}, pluck="name"):
 			_DA_TAO.append(("Sales Invoice", t))
+		la("không lỗi nào", loi, [])
 		la("chỉ hỏi đơn đã giao", goi, [giao])
 		co = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": ["in", [giao, hong, cho, soat]]}, fields=["name", "docstatus", "custom_pancake_id", "posting_date"])
 		la("một tờ nháp, mang ngày giao", [(r.docstatus, r.custom_pancake_id, str(r.posting_date)) for r in co], [(0, giao, str(QUA))])

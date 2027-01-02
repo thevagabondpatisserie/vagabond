@@ -118,7 +118,7 @@ def _viec_may():
 def _tran():
 	import types
 
-	from vagabond import ban_hang, cua_don
+	import vagabond
 
 	class H(dict):
 		__getattr__ = dict.get
@@ -138,7 +138,7 @@ def _tran():
 			return {"loi": []}
 		doc = lambda dt, loc, cot: [H(name="HD-" + m, grand_total=1) for m in loc[0][2] if m in co]
 		with patch.object(S, "ket_qua", lambda chi=None: (con, [])), patch.object(S, "gan_viec_may", lambda c: c), patch.object(S, "_doc", doc), \
-				patch.object(ban_hang, "_dong_bo_doanh_so", dong_bo, create=True), patch.object(cua_don, "doc", lambda m: {"id": m}), \
+				patch.multiple(vagabond, create=True, ban_hang=types.SimpleNamespace(_dong_bo_doanh_so=dong_bo), cua_don=types.SimpleNamespace(doc=lambda m: {"id": m})), \
 				patch.multiple(frappe, create=True, _dict=H, log_error=lambda *a, **k: None, get_traceback=lambda: "", db=types.SimpleNamespace(rollback=lambda: None),
 					utils=types.SimpleNamespace(getdate=lambda x: x), cache=lambda: types.SimpleNamespace(delete_value=lambda k: None)):
 			return S.tu_xu(40), thu
