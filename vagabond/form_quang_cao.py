@@ -63,7 +63,7 @@ def doc_lead(lead, ten_form, tim_sdt):
 	ten = d.get("full_name") or " ".join(x for x in (d.get("last_name"), d.get("first_name")) if x)
 	dau = 'Khách điền form quảng cáo%s:' % (' "%s"' % str(ten_form).strip() if str(ten_form or "").strip() else "")
 	return {"ma": str(lead["id"]), "luc_ms": luc, "ten": ten[:140], "sdt": so,
-		"chu": "\n".join([dau] + ["%s: %s" % (ten_o(k), v) for k, v in o])[:TRAN_CHU]}
+		"chu": "\n".join([dau] + ["%s%s %s" % (ten_o(k), "" if ten_o(k).endswith("?") else ":", v) for k, v in o])[:TRAN_CHU]}
 
 
 def thanh_tin(x):

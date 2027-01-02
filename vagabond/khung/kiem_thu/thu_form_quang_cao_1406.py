@@ -22,7 +22,7 @@ def _lead(ma="L1", phut=30, **o):
 def _doc():
 	x = F.doc_lead(_lead(), "Hộp Tết thử", t.tim_sdt)
 	la("tên, số", (x["ma"], x["ten"], x["sdt"]), ("L1", "Khách Giả", "0900000123"))
-	la("chữ Sales đọc", x["chu"], 'Khách điền form quảng cáo "Hộp Tết thử":\nHọ tên: Khách Giả\nSố điện thoại: +84900000123\nBạn cần bao nhiêu hộp?: 20')
+	la("chữ Sales đọc", x["chu"], 'Khách điền form quảng cáo "Hộp Tết thử":\nHọ tên: Khách Giả\nSố điện thoại: +84900000123\nBạn cần bao nhiêu hộp? 20')
 	x = F.doc_lead(_lead(last_name="Trần", first_name="Thử", email="thu@vi-du.example"), "", t.tim_sdt)
 	la("không có số", (x["ten"], x["sdt"], F.thanh_tin(x)["ma_khach"], x["chu"].split("\n")[0]), ("Trần Thử", "", "L1", "Khách điền form quảng cáo:"))
 	la("bỏ", [F.doc_lead(y, "", t.tim_sdt) for y in (_lead(full_name="<test lead: dummy data for full_name>"), _lead(full_name=" "), {"id": "L2", "field_data": []}, dict(_lead(), created_time=""))], [None] * 4)
@@ -103,3 +103,16 @@ def _loi():
 	kq, tt = _chay(_HK(_HK.LoiGui("Meta chưa cho.")), lambda x: 1 / 0)
 	la("báo lỗi", kq, {"loi": 1})
 	dung("nêu quyền", "leads_retrieval" in tt[0][1] and tt[0][0] is False)
+
+
+@ca("v1406 khung chat form quảng cáo chạy thật: nút Gọi đúng số, Đã gọi và Nhắc gọi lại gọi đúng cửa, lỗi thì mở lại nút; công tắc chỉ có Nhận")
+def _man():
+	import os
+	import subprocess
+
+	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "form_quang_cao_1406.js")], capture_output=True, timeout=60)
+	la("kết quả", json.loads(r.stdout.decode("utf-8") or "{}"), {
+		"cho": {"goi": "tel:0900000123", "nut": [True, True, True], "o_soan": False}, "da": [True, False, False], "khong_so": [False, True],
+		"da_goi": ["vagabond.form_quang_cao.da_goi", {"ht": "HT-1"}], "sau": [1, 1], "loi": [False, 1],
+		"lai": ["vagabond.hop_thu_khach.hua_nhan_lai", {"ht": "HT-1", "bat": 1, "hen_luc": "2027-01-03 09:00:00"}], "len_don": 1,
+		"cong_tac": ["fqc_nhan"], "goi_luu": {"bat": 1, "fqc_nhan": 1}, "tt": [True, True]})

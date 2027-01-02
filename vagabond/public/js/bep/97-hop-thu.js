@@ -763,7 +763,7 @@ function htkNhanPhu(r) {
   return r.giai_doan && r.giai_doan !== 'Mới hỏi' && r.tt !== 'cho_thanh_toan' && !htkLaSo(r.kenh) ? htkTt('vi', r.giai_doan) : '';
 }
 function htkDong(r, chon) {
-  var chip = [htkTt(r.tt_mau, r.tt_chu)].concat(+r.la_nhom ? [htkTt('xm', 'Nhóm chat')] : []).concat(r.kenh === 'zalo_rieng' ? [htkTt('vi', 'Chỉ bạn thấy', 'lock')] : []), phu = htkNhanPhu(r), soMoi = +r.so_chua_doc || 0;
+  var chip = [htkTt(r.tt_mau, r.tt_chu)].concat(+r.la_nhom ? [htkTt('xm', 'Nhóm chat')] : []).concat(r.kenh === 'zalo_rieng' ? [htkTt('vi', 'Chỉ bạn thấy', 'lock')] : []).concat(r.kenh === 'form_qc' ? [htkTt('vi', 'Form quảng cáo')] : []), phu = htkNhanPhu(r), soMoi = +r.so_chua_doc || 0;
   if (phu) chip.push(phu);
   /* v1060: khách nhắn nhiều kênh là một dòng; các kênh khác hiện bằng biểu tượng. */
   if ((r.kenh_khac || []).length) chip.push('<span class="hk-kk" title="Khách còn nhắn qua ' + h(r.kenh_khac.map(function (k) { return HTK_TEN_KENH[k] || k; }).join(', ')) + '">' + r.kenh_khac.map(function (k) { return htkLogo(k, 16); }).join('') + '</span>');
@@ -1527,7 +1527,7 @@ function htkCaoTa(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(160
 /* v1406 (anh Việt chọn 02/01/2027): khách điền form quảng cáo mà chưa nhắn tin. Meta chỉ cho số điện thoại nên chỗ ô soạn là nút gọi. THUẦN. */
 function htkGoiFormHtml(x, rong) {
   var so = String(x.sdt || '').replace(/[^\d+]/g, ''), cho = +x.cho_tra_loi || +x.hua_nhan_lai;
-  return '<div class="nhac">' + (so ? 'Khách điền form quảng cáo, chưa nhắn tin. Gọi điện để tư vấn.' : 'Khách điền form quảng cáo mà không để số gọi được. Xem các ô khách đã điền ở trên.') + '</div><div class="hk-goif">' +
+  return '<div class="nhac">' + (!so ? 'Form này chưa có số điện thoại Việt Nam. Xem các ô khách đã điền ở trên.' : cho ? 'Khách điền form quảng cáo, chưa nhắn tin. Gọi điện để tư vấn.' : 'Khách điền form quảng cáo, đã được gọi.') + '</div><div class="hk-goif">' +
     (so ? '<a class="btn" href="tel:' + h(so) + '" data-goi1>' + htkIc('phone', 18) + 'Gọi ' + h(so) + '</a>' : '') +
     (cho ? '<button class="btn gh" data-dagoi>Đã gọi khách</button><button class="btn gh" data-goilai>Nhắc gọi lại</button>' : '<span class="xong">' + htkTt('xa', 'Đã gọi') + '</span>') +
     (rong ? '' : '<button class="btn gh" data-ldon>Lên đơn</button>') + '</div>';
