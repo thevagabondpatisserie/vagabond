@@ -807,7 +807,7 @@ Tên đúng như trong hộp Chọn tin nhận.
 | 23:55 | Đã ghi sổ mà chưa xuất hoá đơn điện tử | Kế toán |
 | 02:00 | Đơn có hoá đơn trùng (doanh thu tính đôi) | Kế toán |
 | Mỗi 15 phút | Đặt bàn còn 3 giờ mà chưa xác nhận | Bán hàng, cửa hàng |
-| 10:00, 16:00 | Hàng chuyển tới quá 2 giờ chưa xác nhận (tin gộp) | Kho |
+| Mỗi giờ | Hàng chuyển tới quá 2 giờ chưa xác nhận | Chỉ trong app |
 | Mỗi giờ | Hồ sơ quá 24 giờ chưa ai gọi | Nhân sự |
 | Mỗi giờ | Hồ sơ quá 3 ngày chưa ai gọi | Ban giám đốc |
 
@@ -1068,7 +1068,7 @@ Giờ trong bảng là mặc định, sửa ở [[Sửa giờ, hạn]].
 | Bếp | Ghi nhận sản lượng cuối ca | 19:00 việc Ghi nhận sản lượng, mở thẳng lệnh hôm nay | 22:00 còn lệnh chưa ghi: nhắn nhóm Bếp |
 | Kho | Chuyển nguyên liệu cho kế hoạch | 00:15 gửi phiếu chuyển món bếp thiếu mà Kho tổng có | 05:00 chưa chuyển: nhắn nhóm Kho |
 | Kho | Đếm hôm nay | 07:30 chia 10 món mỗi kho bếp và Kho tổng 307 | Như cũ |
-| Kho | Duyệt, ghi sổ phiếu kiểm kê | Việc Phiếu kiểm kê chờ chốt sổ cho quản lý kho | 24 giờ nhắn nhóm Kho, 48 giờ nhắn Ban giám đốc |
+| Kho | Duyệt, ghi sổ phiếu kiểm kê | Việc Phiếu kiểm kê chờ chốt sổ cho quản lý kho | 24 giờ báo Kho trong app, 48 giờ nhắn Ban giám đốc |
 | Thu mua | Giữ tồn tối thiểu Kho tổng | 06:00 món dưới tồn tối thiểu, món kế hoạch thiếu vào Gom yêu cầu mua | Theo giờ của việc Gom yêu cầu mua |
 | Thu mua | Gom yêu cầu mua thành đơn mua | 09:00 việc Gom yêu cầu mua cho thu mua | 15:00 còn yêu cầu: nhắn nhóm Thu mua |
 | Bán hàng | Yêu cầu sản xuất cho bánh đang thiếu | 17:00 việc Bánh thiếu ngày mai cho Sales | 21:00 còn thiếu: nhắn nhóm Bán hàng |

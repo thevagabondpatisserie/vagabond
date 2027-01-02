@@ -249,8 +249,9 @@ def _het_don():
 	la("rỗng", nhan_du.phieu_het_don([]), set())
 
 
-@ca("v1172 việc cần làm của Kho: hơn 60 phiếu nhập chờ vẫn hiện đủ, bỏ phiếu của đơn đã đóng")
+@ca("v1172 việc cần làm của Kho: hơn 60 phiếu nhập chờ vẫn hiện đủ, chỉ phiếu hàng đã về")
 def _viec_nhap():
+	from vagabond import hang_ve
 	from vagabond import viec_can_lam as v
 	ds = [D(name="P%03d" % i, supplier_name="NCC", posting_date="2026-12-20", set_warehouse="KHAC" if i < 70 else "K") for i in range(75)]
 	bat = {}
@@ -258,12 +259,13 @@ def _viec_nhap():
 	def get_all(dt, **k):
 		bat.update(k)
 		n = k.get("limit_page_length")
-		return ds[:n] if n else ds
+		ra = [x for x in ds if x.name in k["filters"]["name"][1]]
+		return ra[:n] if n else ra
 	with patch.object(frappe, "get_all", get_all), patch.object(nhan_du, "co_o", lambda *a: True), \
-			patch.object(nhan_du, "phieu_het_don", lambda x: {"P071"}):
+			patch.object(hang_ve, "can_dem", lambda *a: {x.name for x in ds} - {"P071"}):
 		ra = v._viec_nhap_kho({list(v.VAI_KHO)[0]}, ["K"])
 	la("đủ phiếu của kho mình", [x["ma"] for x in ra], ["P070", "P072", "P073", "P074"])
-	la("không lấy phiếu đã bỏ", bat["filters"].get("vgb_huy"), ["!=", 1])
+	la("chỉ phiếu nháp", bat["filters"]["docstatus"], 0)
 
 
 @ca("v1172 nhận hàng nhập máy muộn: chỉ hỏi khi lần kiểm kê gần đây đã thấy dư đúng món đang nhận")
@@ -312,15 +314,15 @@ def _app_cu():
 	dung("báo tải lại app", "Tải lại app" in _nem(lambda: _ghi_huy(d, sau)) and not d.ghi_so)
 
 
-@ca("v1172 tab Chờ nhận và ô Nhập kho: bỏ phiếu đã huỷ, phiếu của đơn đã đóng, giữ phiếu còn lại")
+@ca("v1172 tab Chờ nhận: bỏ phiếu đã huỷ, phiếu của đơn đã đóng, giữ phiếu còn lại")
 def _cho_nhan():
-	from vagabond import nhan_hang
+	from vagabond import hang_ve
 	bat = {}
 
 	def get_all(dt, **k):
 		bat.update(k["filters"])
 		return ["P1", "P2", "P3"]
-	with patch.object(nhan_hang, "_kiem_quyen", lambda: None), patch.object(frappe, "get_all", get_all), \
+	with patch.object(frappe, "get_all", get_all), \
 			patch.object(nhan_du, "co_o", lambda *a: True), patch.object(nhan_du, "phieu_het_don", lambda x: {"P2"}):
-		la("còn hai", nhan_hang.phieu_cho_nhan(), ["P1", "P3"])
+		la("còn hai", hang_ve.phieu_song(), ["P1", "P3"])
 	la("loại phiếu trả và phiếu đã huỷ", (bat["is_return"], bat["vgb_huy"]), (0, ["!=", 1]))

@@ -292,6 +292,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chong_nham_1090,
 	thu_si_van_don_1102,
 	thu_si_cong_no_1253, thu_cong_no_cong_ty_1377,
+	thu_may_lo_nhap_kho_1385,
+	thu_kiem_ke_cua_hang_1421,
 	thu_don_event_gom_1254,
 	thu_si_xuat_thieu_1255,
 	# v1292 hoá đơn trả ngay một phần, còn lại công nợ, gom được vào phiếu đòi nợ.

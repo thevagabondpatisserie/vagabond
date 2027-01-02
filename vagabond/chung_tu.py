@@ -144,12 +144,14 @@ def _kiem_quyen_huy(doc=None, cho_chu_phieu=True):
 	frappe.throw("Chỉ kế toán, giám đốc hoặc người lập phiếu mới huỷ được phiếu này.")
 
 
-def danh_dau_huy(doc, ly_do=None, ghi_vet=True):
+def danh_dau_huy(doc, ly_do=None, ghi_vet=True, chot=True):
 	"""Danh dau mot ban nhap la da huy. Ghi thang bang db.set_value.
 
 	Khong dung doc.save(): ban nhap sai co the dang vuong validate (thieu
 	kho, thieu tai khoan, gia am) - dung save thi chinh cai phieu can bo di
 	lai la cai khong luu duoc, nguoi dung ket cung khong loi ra.
+
+	chot=False: bên gọi đang giữ giao dịch (điểm lưu) và tự chốt, hỏng thì lùi được cả dấu huỷ (Codex #1475).
 	"""
 	from vagabond.bao_ve_hddt import chan_huy
 	chan_huy(doc)
@@ -185,7 +187,8 @@ def danh_dau_huy(doc, ly_do=None, ghi_vet=True):
 	frappe.db.set_value(dt, ten, gt)
 	if ghi_vet:
 		_ghi_vet(dt, ten, "Huỷ phiếu nháp. Lý do: %s" % ((ly_do or "").strip() or "không ghi"))
-	frappe.db.commit()
+	if chot:
+		frappe.db.commit()
 
 	# TRA LAI DIEM DA TRU. Duong nay KHONG di qua on_cancel.
 	#

@@ -1880,13 +1880,14 @@ async function scrHangVeKho() {
              02/09/2026). Man nay von CHI DOC; nut nay van khong dung toi so
              kho, no chi ghi lai loi khai cua nguoi nhan. Xem doan dai o dau
              vagabond/nhan_dieu_chuyen.py. */
-          (x.da_nhan
+          (x.tu_dong ? '<div style="font-size:13px;color:#475467;line-height:1.5;margin-top:10px">Máy tự đóng vì quá 48 giờ không ai báo thiếu. Đếm thấy lệch thì vẫn khai được.</div>' : '') +
+          (x.da_nhan && !x.tu_dong
             ? '<div style="font-size:11.5px;color:#0f766e;margin-top:10px;font-weight:600">' +
               '\u2713 ' + h(x.da_nhan) + (x.nhan_boi ? ' - ' + h(x.nhan_boi) : '') + '</div>'
             : (x.can_nhan === 0
               ? '<div style="font-size:13px;color:#475467;line-height:1.5;margin-top:10px">Kho này không phải bấm nhận: hàng đã vào kho khi kho giao ghi sổ. Chỉ khai khi đếm thấy lệch.</div>' : '') +
               '<button class="vxb o" data-hvx="' + h(x.ma) + '" style="margin-top:10px">' +
-              (x.can_nhan === 0 ? 'Khai số đếm lệch' : '\u2713 X\u00e1c nh\u1eadn nh\u1eadn h\u00e0ng') + '</button>') +
+              (x.can_nhan === 0 || x.da_nhan ? 'Khai số đếm lệch' : '\u2713 X\u00e1c nh\u1eadn nh\u1eadn h\u00e0ng') + '</button>') +
           '</div>'
           : '') +
         '</div>';

@@ -11,6 +11,24 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1421
+- Kiểm kê kho: tạo phiếu và đếm hàng
+Mới: Phiếu Kho D1, Kho NVHTN tự đếm, lệch dưới 2 triệu thì chốt xong vào sổ kho luôn, không chờ duyệt. Lệch nhiều hơn vẫn chờ kế toán. | Kiểm kê kho: tạo phiếu và đếm hàng
+Việc Sales / Quầy: Đếm trong ngày, xem lại đơn vị rồi bấm Chốt phiếu. Vào sổ rồi thì không sửa trên app được. | Kiểm kê kho: tạo phiếu và đếm hàng
+Việc Kế toán / Thu mua: Chỉ còn phiếu cửa hàng lệch từ 2 triệu hoặc có món chưa có giá vốn nằm ở Việc cần làm để ghi sổ. | Kiểm kê kho: tạo phiếu và đếm hàng
+
+## v1420
+- Phiếu nào cần đếm, phiếu nào còn chờ hàng về
+- Thu mua in sẵn phiếu nhập kho nháp từ đơn mua
+- Giao dư nhiều: phần dư chờ Thu mua duyệt
+- Xác nhận hàng chuyển về kho tôi
+Mới: Màn Nhập kho tách hai khối Cần đếm và Chờ hàng về. Hoá đơn hay ảnh phiếu giao về thì app báo đúng người giữ kho, số điền sẵn. | Phiếu nào cần đếm, phiếu nào còn chờ hàng về
+Mới: Phiếu chuyển về Kho D1, Kho NVHTN quá 48 giờ không ai báo thiếu thì máy tự đóng, vẫn khai lệch được sau đó. | Xác nhận hàng chuyển về kho tôi
+Sửa: Nhắc đếm hàng chuyển tới, phiếu kiểm kê chờ duyệt chỉ báo trong app, không vào nhóm Zalo nữa. | Xác nhận hàng chuyển về kho tôi
+Sửa: Thu mua xác nhận đơn phần giao dư ở nút nào thì hàng cũng vào kho luôn, không còn nằm nháp. | Giao dư nhiều: phần dư chờ Thu mua duyệt
+Việc Bếp / Kho: Mở Nhập kho, chỉ lo khối Cần đếm: đếm, sửa số, bấm Xác nhận nhập kho. | Phiếu nào cần đếm, phiếu nào còn chờ hàng về
+Việc Kế toán / Thu mua: Đơn quá hẹn báo trên app lúc 08:00. Mở Đơn mua hàng, hẹn lại ngày giao hoặc bấm Huỷ phần chưa giao. | Phiếu nào cần đếm, phiếu nào còn chờ hàng về
+
 ## v1418
 - Phiếu thưởng: lập từ màn Biến động nhân sự
 - Thưởng nhân viên cộng vào kỳ lương

@@ -67,6 +67,11 @@ KHO_PHAI_NHAN = ("Kho D1", "Kho NVHTN")
 
 DU = "Đã nhận đủ"
 THIEU = "Nhận thiếu"
+# v1420 (anh Việt chọn 02/01/2027): quá 48 giờ không ai báo thiếu thì máy đóng việc. KHÔNG phải lời khai đã nhận đủ:
+# không ghi số thực nhận, không đụng sổ kho, và kho nhận vẫn khai lệch được sau đó.
+TU_DONG = "Máy tự đóng"
+GIO_TU_DONG = 48
+NGAY_TU_DONG = 60
 
 TRUONG_MOI = {
 	"Stock Entry": [
@@ -74,7 +79,7 @@ TRUONG_MOI = {
 			"fieldname": "vgb_nhan_tt",
 			"label": "Người nhận xác nhận",
 			"fieldtype": "Select",
-			"options": "\n%s\n%s" % (DU, THIEU),
+			"options": "\n%s\n%s\n%s" % (DU, THIEU, TU_DONG),
 			"read_only": 1,
 			"insert_after": "to_warehouse",
 			"description": (
@@ -446,7 +451,7 @@ def dong_de_nhan(phieu=None):
 		"ngay": str(doc.posting_date),
 		"kho_xuat": kho_cua_phieu(doc)[0],
 		"kho_nhan": kho_cua_phieu(doc)[1],
-		"da_xac_nhan": doc.get("vgb_nhan_tt") or "",
+		"da_xac_nhan": "" if doc.get("vgb_nhan_tt") == TU_DONG else doc.get("vgb_nhan_tt") or "",
 		"nhan_boi": doc.get("vgb_nhan_boi") or "",
 		"nhan_luc": str(doc.get("vgb_nhan_luc") or ""),
 		"nhan_ghi_chu": doc.get("vgb_nhan_ghi_chu") or "",
@@ -543,11 +548,41 @@ def _trang_thai_hien_hanh(phieu):
 	)
 
 
+def tu_dong(chi_ma=None, bay_gio=None):
+	"""Lịch mỗi giờ: phiếu chuyển tới kho phải bấm nhận, ghi sổ quá GIO_TU_DONG giờ mà không ai khai thì máy đóng việc.
+
+	Cùng khoá tên với xac_nhan và đọc lại trạng thái trong khoá: người đang khai thiếu thì máy nhường. Trả số phiếu đã đóng."""
+	from frappe.utils import add_days, add_to_date
+
+	from vagabond.tin_kho import MOC_GHI_SO
+
+	bg = bay_gio or now_datetime()
+	loc = {"docstatus": 1, "purpose": xuat_kho.LOAI["chuyen"], "vgb_huy": ["!=", 1], "vgb_nhan_tt": ["is", "not set"],
+		MOC_GHI_SO: ["<=", add_to_date(bg, hours=-GIO_TU_DONG)], "posting_date": [">=", add_days(bg, -NGAY_TU_DONG)]}
+	if chi_ma is not None:
+		loc["name"] = ["in", list(chi_ma) or [""]]
+	n = 0
+	for ten in frappe.get_all("Stock Entry", filters=loc, pluck="name", order_by="name asc", limit_page_length=0):
+		khoa = TEN_KHOA_NHAN % ten
+		if not phai_bam_nhan(kho_cua_phieu(frappe.get_doc("Stock Entry", ten))[1]) or not _lay_khoa(khoa, 0):
+			continue
+		try:
+			if _trang_thai_hien_hanh(ten)[0]:
+				continue
+			frappe.db.set_value("Stock Entry", ten, {"vgb_nhan_tt": TU_DONG, "vgb_nhan_luc": bg}, update_modified=False)
+			_ghi_vet(ten, TU_DONG, [], "Quá %d giờ không ai báo thiếu" % GIO_TU_DONG)
+			frappe.db.commit()
+			n += 1
+		finally:
+			_nha_khoa(khoa)
+	return n
+
+
 def _xac_nhan_trong_khoa(phieu, dong, ghi_chu):
 	doc = frappe.get_doc("Stock Entry", phieu)
 	_chan_khong_phai_kho_nhan(doc)
 	tt_cu, boi_cu, _ = _trang_thai_hien_hanh(phieu)
-	if tt_cu:
+	if tt_cu and tt_cu != TU_DONG:
 		frappe.throw(
 			"Phiếu %s đã được %s xác nhận rồi. Khai sai thì báo thủ kho, đừng "
 			"xác nhận đè lên." % (doc.name, boi_cu or "người khác")
@@ -683,7 +718,7 @@ def _cong_ty_cua(doc):
 def _ghi_vet(name, tt, lech, ghi_chu):
 	"""Ai khai gi luc nao. Hong ghi vet khong duoc chan viec xac nhan."""
 	try:
-		noi = "Người nhận xác nhận: %s" % tt
+		noi = "Máy tự đóng việc nhận hàng" if tt == TU_DONG else "Người nhận xác nhận: %s" % tt
 		cau = cau_bao_lech(lech)
 		if cau:
 			noi += " (%s)" % cau

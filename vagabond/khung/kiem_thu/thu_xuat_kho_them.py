@@ -689,7 +689,7 @@ def _chan_nguoi_la():
 	than = m.split("def xac_nhan(")[1].split("\ndef _ghi_vet")[0]
 	# Codex PR #542 vong 2: doc trang thai bang locking read trong khoa, khong
 	# tin anh chup cua doc.
-	dung("chan xac nhan de len bang trang thai hien hanh", "_trang_thai_hien_hanh(phieu)" in than and "if tt_cu:" in than)
+	dung("chan xac nhan de len bang trang thai hien hanh", "_trang_thai_hien_hanh(phieu)" in than and "if tt_cu and tt_cu != TU_DONG:" in than)
 	dung("doc lai bang for_update", "for_update=True" in m.split("def _trang_thai_hien_hanh(")[1].split("\ndef ")[0])
 
 
