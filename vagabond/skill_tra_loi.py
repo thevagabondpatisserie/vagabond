@@ -132,10 +132,12 @@ RE_SUC_KHOE = re.compile(r"dị ứng|\bdi ung\b|allerg|không dung nạp|gluten
 	r"\bbệnh\b|\bbenh\b|ngộ độc|\bngo doc\b|ngứa|mẩn|(không|ko|k|hông) ăn được (sữa|trứng|hạt|đậu|bơ|bột)|"
 	r"(ăn|dùng) [^.!?\n]{0,20}an toàn|an toàn (cho|với)", re.I)
 # Hẹn một giờ cụ thể: câu có chuyện giao hàng VÀ một mốc giờ, mốc đứng trước hay sau đều tính. Khung giờ giao chung
-# ("từ 8 giờ đến 21 giờ", "8:00 - 21:00") bỏ ra trước nên vẫn tự gửi.
+# của tiệm ("từ 8 giờ đến 21 giờ") dài từ KHUNG_CHUNG tiếng thì bỏ ra trước nên vẫn tự gửi; khoảng ngắn hơn ("9h - 10h")
+# là hẹn cho một đơn.
+KHUNG_CHUNG = 6
 _SO_GIO = r"(\d{1,2}|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười( một| hai)?)"
 _MOC = _SO_GIO + r"\s*([:.]\d{2}\b|h\b|h\d{2}\b|giờ\b|gio\b|g\b|phút\b|tiếng\b|rưỡi\b|hours?\b|minutes?\b|[ap]\.?m\b|o'clock)( ?(rưỡi|\d{2}\b))?"
-RE_KHUNG_GIO = re.compile(r"(từ |from )?" + _MOC + r"( sáng| tối| trưa| chiều)? ?(đến|tới|-|to|until) ?" + _MOC, re.I)
+RE_KHUNG_GIO = re.compile(r"(?:từ |from )?(?P<a>" + _MOC + r"(?: sáng| trưa| chiều| tối)?) ?(?:đến|tới|-|to|until) ?(?P<b>" + _MOC + r"(?: tối| chiều)?)", re.I)
 RE_MOC_GIO = re.compile(r"(?<![\d.,])" + _MOC + r"|\b(at|by|before|within) \d{1,2}\b", re.I)
 RE_GIAO = re.compile(r"\bgiao\b|\bship\b|gửi tới|có mặt|bánh [^.!?\n]{0,15}\b(tới|đến)\b|nhận được bánh|deliver|arrive", re.I)
 
@@ -144,12 +146,21 @@ def _gon(chu):
 	return re.sub(r"[\s\u200b\u2060\ufeff]+", " ", unicodedata.normalize("NFC", str(chu or "")))
 
 
+def _bo_khung_chung(m):
+	"""Khung giờ giao chung thì bỏ khỏi câu đang xét; khoảng ngắn hay không đọc được số thì giữ lại."""
+	a, b = (re.match(r"\d{1,2}", m.group(x)) for x in ("a", "b"))
+	if not a or not b:
+		return m.group(0)
+	dau, cuoi = (int(x.group(0)) + (12 if int(x.group(0)) < 12 and re.search(r"tối|chiều|p\.?m", m.group(o), re.I) else 0) for x, o in ((a, "a"), (b, "b")))
+	return " " if cuoi - dau >= KHUNG_CHUNG else m.group(0)
+
+
 def phai_sales_xem(chu, tin):
 	"""THUẦN: lý do câu soạn không được tự gửi, rỗng là không dính. Xét cả câu soạn lẫn mọi tin khách đang đọc, vì khách
 	nói dị ứng ở tin trước thì câu tư vấn sau vẫn phải có người xem."""
 	if any(RE_SUC_KHOE.search(_gon(x)) for x in [chu] + [x.get("noi_dung") for x in tin or [] if x.get("chieu") == "Vào"]):
 		return "Có chuyện dị ứng, rượu hay sức khoẻ, Sales xem rồi gửi"
-	if any(RE_GIAO.search(c) and RE_MOC_GIO.search(RE_KHUNG_GIO.sub(" ", c)) for c in re.split(r"[!?]+|\.(?!\d)", _gon(chu))):
+	if any(RE_GIAO.search(c) and RE_MOC_GIO.search(RE_KHUNG_GIO.sub(_bo_khung_chung, c)) for c in re.split(r"[!?]+|\.(?!\d)", _gon(chu))):
 		return "Câu có hẹn giờ giao, Sales xem rồi gửi"
 	return ""
 
