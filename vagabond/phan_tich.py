@@ -1488,11 +1488,12 @@ def _tao_viec(x, ds, han, ghi_chu=None, may=0, ghi_xuong=True):
 		so = _gan_nguoi(t, ds, x["tieu_de"][:140], han)
 		if so != len(ds):
 			frappe.throw("Không giao được việc cho người đã chọn. Tải lại màn rồi thử lại; vẫn lỗi thì báo quản trị.")
-		from vagabond import thong_bao
+		from vagabond import dieu_hanh_sales_thuan, thong_bao
 
+		dau = dieu_hanh_sales_thuan.TEN_GON if may else "Việc mới"
 		for e in ds:
 			if e != frappe.session.user:
-				thong_bao.gui(e, "Việc mới: %s" % x["tieu_de"][:80], x["goi_y"][:160], "/viec-can-lam", "Task:%s" % t.name)
+				thong_bao.gui(e, "%s: %s" % (dau, x["tieu_de"][:80]), x["goi_y"][:160], "/viec-can-lam", "Task:%s" % t.name)
 		# Codex #353 vòng 2: ghi hẳn xuống TRƯỚC khi nhả khoá. Nhả trước khi
 		# Frappe commit thì người bấm thứ hai lấy được khoá mà chưa thấy Task
 		# vừa tạo, và sinh việc thứ hai (vgb_goi_y_khoa không có ràng buộc duy

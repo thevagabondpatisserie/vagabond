@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1229 Trưởng phòng Sales ảo: phần chạm hệ (anh Việt 30/12/2026 "cần một trưởng phòng online", chọn làm luôn đợt 1 và 2).
+"""v1229 Trưởng phòng Sales ảo, tên Éclair Tôm Tươi: phần chạm hệ (anh Việt 30/12/2026 "cần một trưởng phòng online", chọn làm luôn đợt 1 và 2).
 
 Không có màn riêng: việc nằm ở Việc hôm nay và Việc của ca, báo cáo nằm ở Hôm nay của giám đốc.
 - Chỉ hiện (mặc định): máy tính sẵn việc và người sẽ nhận, không giao, không nhắn ai.
@@ -186,7 +186,7 @@ def _tu_xong():
 
 def _dong_viec(d, vi):
 	t = frappe.get_doc("Task", d.name)
-	t.status, t.completed_on, t.vgb_goi_y_ket_qua = "Completed", nowdate(), "Máy tự kiểm: %s." % vi
+	t.status, t.completed_on, t.vgb_goi_y_ket_qua = "Completed", nowdate(), "%s tự kiểm: %s." % (T.TEN_GON, vi)
 	t.completed_by = d.nguoi[0] if d.nguoi else None
 	t.flags.ignore_permissions = True
 	t.save()
@@ -224,12 +224,12 @@ def _mot_buoc(d, buoc, ql, bay_gio):
 	pt = _pt()
 	if buoc == "nhac":
 		frappe.db.set_value("Task", d.name, "vgb_may_nhac", bay_gio, update_modified=False)
-		pt._bao_viec(d.name, d.subject, d.nguoi, "Nhắc việc")
+		pt._bao_viec(d.name, d.subject, d.nguoi, T.TEN_GON + " nhắc việc")
 		return 1
 	if not ql or set(d.nguoi) & set(ql) or pt._chuyen(d.name, ql[:1]) is None:
 		return 0
 	frappe.db.set_value("Task", d.name, "vgb_may_len", bay_gio, update_modified=False)
-	pt._bao_viec(d.name, d.subject, ql[:1], "Việc Sales chưa xong")
+	pt._bao_viec(d.name, d.subject, ql[:1], T.TEN_GON + ": việc Sales chưa xong")
 	return 1
 
 
