@@ -525,8 +525,8 @@ Một hành tinh tương đương 100.000 đ giá trị hoá đơn, phần lẻ 
 4. Vài ngày sau mở lại phiếu đọc số liệu. Giám đốc duyệt thì đổi sang [[Tự chạy]], bấm Lưu.
 
 **Hệ thống tự làm**
-- Bill quầy vừa thu tiền thì hành tinh hiện ngay trên trang của khách, mờ và ghi Chờ. Bill ghi sổ xong thì sáng lên và mới được chọn quà. Bill huỷ thì mất.
-- Đếm hành tinh từ hoá đơn đã ghi sổ có tên khách. Tính giá trị hoá đơn sau giảm giá, không gồm phí giao, nên quà tặng 0 đ không được tính.
+- Bill quầy vừa thu tiền thì hành tinh hiện mờ, ghi Chờ. Bill ghi sổ xong mới sáng và được chọn quà.
+- Đếm hành tinh từ hoá đơn đã ghi sổ có tên khách. Tính sau giảm giá, không gồm phí giao.
 - Ngân sách giữ theo giá vốn của món khách chọn. Mô phỏng thì tính theo món có giá vốn cao nhất.
 - Khách trả hàng, thiếu hành tinh thì thu hồi quà chưa dùng. Quà đã dùng thì ghi vào Cần xử lý trên phiếu.
 
