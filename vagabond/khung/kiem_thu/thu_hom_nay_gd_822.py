@@ -147,9 +147,11 @@ def _mot_nguon():
 		s = p.read_text(encoding="utf-8")
 		# Tệp nào biết địa chỉ API Anthropic hay mượn tro_ly.API thì không được tự post.
 		biet = "api.anthropic.com" in s or "tro_ly.API" in s or re.search(r"^API\s*=.*anthropic", s, re.M)
-		if biet and re.search(r"\b(requests|rq)\.post\(", s) and p.name not in ("mo_hinh_ai.py", "hop_thu_tro_ly.py"):
+		if biet and re.search(r"\b(requests|rq)\.post\(", s) and p.name not in ("mo_hinh_ai.py", "hop_thu_tro_ly.py", "zalo_gd_goi.py"):
 			tu_goi.append(p.name)
 	la("không ai tự post tới /v1/messages", tu_goi, [])
+	# v1405 zalo_gd_goi chỉ gõ cửa lịch chạy của claude.ai (không gọi mô hình, không tính vào trần chi AI của app).
+	dung("gọi người soạn không chạm /v1/messages", "/v1/messages" not in (goc / "zalo_gd_goi.py").read_text(encoding="utf-8"))
 	cho = {"tro_ly.py": "tro_ly_huong_dan", "bai_dang.py": "soan_bai", "tuyen_dung_ai.py": "ho_so_ung_vien",
 		"hop_thu_don.py": "dien_don", "hop_thu_goi_y.py": "goi_y_sales", "tro_ly_bo_de.py": "bo_de"}
 	for ten, viec in cho.items():

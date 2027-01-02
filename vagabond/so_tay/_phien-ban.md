@@ -11,6 +11,10 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1405
+- Tin Zalo của giám đốc: gọi Claude ngay khi có tin chờ
+Mới: Nhân viên nhắn Zalo giám đốc mà máy chưa trả lời được thì hệ thống gọi Claude vào đọc ngay, không đợi tới đầu giờ. Giám đốc dán mã kết nối một lần thì mới chạy. | Tin Zalo của giám đốc: gọi Claude ngay khi có tin chờ
+
 ## v1395
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

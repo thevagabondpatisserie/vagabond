@@ -1611,6 +1611,28 @@ Từ khoá: zalo giám đốc, nối zalo pancake, trả lời zalo thay giám �
 - Tin máy không tự trả lời được thì trả lời thẳng trên Zalo. Tin bot trong nhóm không tính là chờ.
 - Chat có chữ VGB trong tên thì luôn được đọc để báo tin chưa trả lời, kể cả nhóm có đối tác (v1358). Nhóm chưa chọn thì máy chỉ đọc, không nhắn vào. Câu chỉ "Dạ" không tính. Nhắn vào chat là hết báo.
 
+## Tin Zalo của giám đốc: gọi Claude ngay khi có tin chờ
+Từ khoá: gọi claude ngay, mã kết nối claude, fire url, token claude, tin nhân viên chờ lâu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), dòng Zalo của giám đốc ở cuối màn | [[Cài đặt]], [[Lưu]] |
+
+**Trước đây:** tin máy không tự trả lời được thì chờ tới lượt Claude vào đọc, mỗi giờ một lần.
+**Từ nay (v1405):** nhân viên ngừng nhắn 2 phút là hệ thống gọi Claude vào đọc. Chưa khai mã thì vẫn như cũ.
+
+**Bật, làm một lần**
+1. Mở claude.ai/code/routines, chọn lịch tổng hợp Zalo, bấm Edit.
+2. Ở dòng Trigger bấm dấu cộng, chọn API. Chép ô Fire URL. Bấm Generate token rồi chép mã, mã chỉ hiện một lần.
+3. Mở Hôm nay của giám đốc, kéo xuống cuối, bấm [[Cài đặt]]. Dán vào ô Địa chỉ gọi và ô Mã kết nối Claude, bấm [[Lưu]].
+
+**Lưu ý**
+- Lời gọi chỉ báo có tin chờ, không kèm nội dung tin, tên, số điện thoại.
+- Từ 7 giờ tới 19 giờ. Hai lần gọi cách nhau ít nhất 5 phút, một ngày tối đa 40 lần, mỗi tin gọi một lần.
+- Câu chỉ "Dạ", tin bot, tin giám đốc đã đáp thì không gọi.
+- Chữ đỏ dưới tên mục là mã hỏng, làm theo câu ghi ở đó. Mỗi giờ Claude vẫn vào một lần.
+- Muốn tắt thì bấm [[Ngừng gọi Claude ngay]].
+
 ## Tin Zalo của giám đốc: máy tự trả lời nhân viên
 Từ khoá: tự trả lời zalo, tự gửi zalo, chat nhân viên, máy đã tự gửi, nhắn nhân viên từ zalo giám đốc
 
