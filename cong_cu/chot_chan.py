@@ -553,8 +553,9 @@ def tim_chu_da_nhac(dong, doc):
 	return ra
 
 
-def kiem_luat_moi(them, chu):
-	"""C14. them: các dòng PR thêm (tệp, số dòng, chữ); chu: cả tệp luật ở bản PR. THUẦN.
+def kiem_luat_moi(them, chu, ten_ca=None):
+	"""C14. them: các dòng PR thêm (tệp, số dòng, chữ); chu: cả tệp luật ở bản PR; ten_ca: tên các tệp ca đang có,
+	None là không đối chiếu. THUẦN.
 
 	Mục mới thì đòi đủ hai dòng. Mục cũ chỉ xét khi PR thêm câu nói anh nhắc lại: khi đó phải có ca thật."""
 	dong, ra, xet = chu.split("\n"), [], {}
@@ -565,16 +566,17 @@ def kiem_luat_moi(them, chu):
 		muc = max((i for i in dau if i <= so), default=0)
 		if muc and d.startswith("## "):
 			xet.setdefault(muc, set()).add("moi")
-		elif muc and re.search(r"nhắc lại|lần thứ hai|nhắc lần hai", d, re.I):
+		if muc and re.search(r"nhắc lại|lần thứ hai|nhắc lần hai", d, re.I):
 			xet.setdefault(muc, set()).add("lai")
 	for muc, vi in sorted(xet.items()):
 		than = "\n".join(dong[muc:min((i for i in dau if i > muc), default=len(dong) + 1) - 1])
 		giu = re.search(r"^- Máy giữ: *(\S.*)$", than, re.M)
-		co_ca = re.search(r"(Máy giữ:|[Cc]a chốt).*\bthu_\w+", than)
+		ca = {t for d in re.findall(r"(?:Máy giữ:|[Cc]a chốt)(.*)", than) for t in re.findall(r"\bthu_\w+|\b\w+(?=\.c?js\b)", d)}
+		co_ca = ca if ten_ca is None else ca & ten_ca
 		if "moi" in vi and not re.search(r"^- Chỗ cũ: *\S", than, re.M):
 			ra.append((TEP_LUAT, muc, "C14 luật mới chưa ghi dòng `- Chỗ cũ: ...`: đã tìm mã đang làm ngược luật này ở đâu, sửa chưa"))
 		if "lai" in vi and not co_ca:
-			ra.append((TEP_LUAT, muc, "C14 luật anh Việt đã phải nhắc lại thì phải có ca kiểm: ghi `- Máy giữ: thu_...`"))
+			ra.append((TEP_LUAT, muc, "C14 luật anh Việt đã phải nhắc lại thì phải có ca kiểm có thật: ghi `- Máy giữ: thu_...` hoặc tên tệp .js"))
 		elif "moi" in vi and not co_ca and not (giu and re.match(r"chưa, vì \S", giu.group(1))):
 			ra.append((TEP_LUAT, muc, "C14 luật mới chưa ghi `- Máy giữ: thu_...`, hoặc `- Máy giữ: chưa, vì <lý do>`"))
 	return ra
@@ -668,12 +670,16 @@ def chay(base=None, cay=False, muc=False):
 		loi += nhac
 	else:
 		canh += ["%s:%d %s (chặn từ %s)" % (t, s, c, CHAN_TU_NHAC) for t, s, c in nhac]
-	luat = kiem_luat_moi(them, _doc(pr_rev, TEP_LUAT)) if TEP_LUAT in ten else []
+	luat = kiem_luat_moi(them, _doc(pr_rev, TEP_LUAT), _ten_ca()) if TEP_LUAT in ten else []
 	if dang_chan(datetime.date.today(), CHAN_TU_LUAT):
 		loi += luat
 	else:
 		canh += ["%s:%d %s (chặn từ %s)" % (t, s, c, CHAN_TU_LUAT) for t, s, c in luat]
 	return loi, canh
+
+
+def _ten_ca():
+	return {os.path.splitext(t)[0] for _g, _d, ten in os.walk("vagabond/khung") for t in ten if t.endswith((".py", ".js", ".cjs"))}
 
 
 def _nhac(nen, pr_rev, ten):

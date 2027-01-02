@@ -114,12 +114,15 @@
   "ten": "Phép kiểm lại giữ hoá đơn, không cho ghi sổ hay xuất",
   "ap_dung": {
    "tep": [
-    "vagabond/xuat_khong_chan.py",
     "vagabond/ban_hang.py",
-    "vagabond/soat_tu_don.py",
+    "vagabond/hach_toan_ban.py",
+    "vagabond/hddt_bu.py",
+    "vagabond/hooks.py",
     "vagabond/minvoice_an_toan.py",
+    "vagabond/soat_tu_don.py",
     "vagabond/thanh_toan_nhieu.py",
-    "vagabond/hddt_bu.py"
+    "vagabond/tra_truoc_khach.py",
+    "vagabond/xuat_khong_chan.py"
    ],
    "chu": [
     "_chuan_bi_ghi_so\\(",
@@ -153,8 +156,19 @@
   "ten": "Số đếm hằng ngày lại phải chờ người khác nhận",
   "ap_dung": {
    "tep": [
+    "vagabond/giu_vo.py",
+    "vagabond/goi_y_ycsx.py",
+    "vagabond/kiem_banh.py",
+    "vagabond/mua_vu.py",
     "vagabond/mua_vu_dem.py",
-    "vagabond/mua_vu_dem_thuan.py"
+    "vagabond/mua_vu_dem_thuan.py",
+    "vagabond/mua_vu_web.py",
+    "vagabond/nen_dat.py",
+    "vagabond/public/js/bep/11-khach-ca-hop-dong.js",
+    "vagabond/tra_banh.py",
+    "vagabond/trang/kiem-banh.js",
+    "vagabond/vagabond/doctype/kiem_banh_ngay/kiem_banh_ngay.py",
+    "vagabond/vagabond/doctype/vagabond_mua_vu/vagabond_mua_vu.py"
    ],
    "chu": [
     "cho_chot"
@@ -184,7 +198,13 @@
   "ap_dung": {
    "tep": [
     "vagabond/can_ba_lan.py",
-    "vagabond/can_ba_lan_thuan.py"
+    "vagabond/can_ba_lan_thuan.py",
+    "vagabond/giay_bep.py",
+    "vagabond/giay_bep_bo.py",
+    "vagabond/giay_bep_thuan.py",
+    "vagabond/giay_nop.py",
+    "vagabond/public/js/bep/05-san-xuat.js",
+    "vagabond/vagabond/doctype/vagabond_lan_can/vagabond_lan_can.py"
    ],
    "chu": [
     "can_ba_lan"
@@ -217,10 +237,19 @@
   "ten": "Phiếu giám đốc đã duyệt vẫn nằm ở Việc cần làm của giám đốc",
   "ap_dung": {
    "tep": [
-    "vagabond/viec_can_lam.py",
-    "vagabond/hom_nay_gd_thuan.py",
+    "vagabond/de_xuat_mon.py",
+    "vagabond/du_chi.py",
+    "vagabond/ho_so_nhan_su.py",
     "vagabond/ho_so_tt.py",
-    "vagabond/tra_truoc.py"
+    "vagabond/hom_nay_gd.py",
+    "vagabond/hom_nay_gd_thuan.py",
+    "vagabond/lich_su_ns.py",
+    "vagabond/onboard.py",
+    "vagabond/so_xe.py",
+    "vagabond/tai_san_ban_giao.py",
+    "vagabond/thu_viec.py",
+    "vagabond/tra_truoc.py",
+    "vagabond/viec_can_lam.py"
    ],
    "chu": [
     "ben_cho",
@@ -254,10 +283,30 @@
     "vagabond/trang/*",
     "vagabond/www/*",
     "vagabond/public/web_vue/*",
-    "vagabond/tin_tu_dong_thuan.py",
+    "vagabond/public/web_order/chu-mac-dinh.json",
+    "vagabond/noi_dung_web.py",
+    "vagabond/ban_hang.py",
+    "vagabond/blog.py",
+    "vagabond/crm.py",
+    "vagabond/dat_ban.py",
+    "vagabond/dat_ban_thu.py",
+    "vagabond/don_web.py",
     "vagabond/hoi_truoc_giao_thuan.py",
     "vagabond/hop_thu_thuan.py",
-    "vagabond/public/js/bep/97-hop-thu.js"
+    "vagabond/in_san_web.py",
+    "vagabond/llms_web.py",
+    "vagabond/mua_vu_web.py",
+    "vagabond/onepay_dat.py",
+    "vagabond/public/js/bep/57-dat-ban.js",
+    "vagabond/public/js/bep/97-hop-thu.js",
+    "vagabond/public/web_order/chu.js",
+    "vagabond/tang_qua.py",
+    "vagabond/theo_doi_giao_thuan.py",
+    "vagabond/thu_khung.py",
+    "vagabond/tin_tu_dong_thuan.py",
+    "vagabond/trang_don_thuan.py",
+    "vagabond/tuyen_dung_form.py",
+    "vagabond/web_vue.py"
    ],
    "chu": []
   },

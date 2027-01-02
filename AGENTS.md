@@ -59,7 +59,7 @@ grep APPVER vagabond/public/js/bep/12-van-don.js && tail -3 vagabond/patches.txt
 Anh chê hoặc chốt một luật dùng nhiều nơi thì ghi ngay trong lượt đó, không đợi anh nhắc lại:
 1. Luật nghiệp vụ vào [quy-tac-da-chot.md](docs/nghiep-vu/quy-tac-da-chot.md), luật chữ vào [quy-tac-chu-erp.md](docs/quy-tac-chu-erp.md), luật cách làm vào tệp này. Ghi kèm ngày. Không ghi dữ liệu thật hay chuyện riêng vì repo công khai; phần đó vào bộ nhớ dự án.
 2. Cùng một lời chê lặp lần thứ hai thì viết thành phép kiểm máy, không chỉ thêm chữ vào luật: ca kiểm cộng một mẫu trong [mau-loi.json](docs/van-hanh-agent/mau-loi.json), hoặc `chot_chan.py`.
-3. Mục luật mới trong quy-tac-da-chot.md có hai dòng, thiếu thì chốt chặn C14 báo: `- Chỗ cũ: <đã tìm ở đâu, còn chỗ nào làm ngược, đã sửa chưa>` và `- Máy giữ: <tên ca>`. Không viết ca được thì ghi `- Máy giữ: chưa, vì <lý do>`.
+3. Mục luật mới trong quy-tac-da-chot.md có hai dòng, thiếu thì chốt chặn C14 báo: `- Chỗ cũ: <đã tìm ở đâu, còn chỗ nào làm ngược, đã sửa chưa>` và `- Máy giữ: <tên tệp ca có thật>`. Không viết ca được thì ghi `- Máy giữ: chưa, vì <lý do>`.
 
 ## Phiên bản, bản vá, sổ tay
 - Đặt số theo `origin/main` đọc ngay trước khi đặt:

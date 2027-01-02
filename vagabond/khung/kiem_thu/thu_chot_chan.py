@@ -268,6 +268,12 @@ def _luat_moi():
 	lai = "- Anh Việt nhắc lại 09/01/2027"
 	la("nhắc lại thì lý do không đủ", soi("- Chỗ cũ: không có\n- Máy giữ: chưa, vì khó\n" + lai, [lai]), [(6, False, True)])
 	la("nhắc lại đã có ca", soi("- Ca chốt: `thu_a_1`\n" + lai, [lai]), [])
+	lai_dau = "## Luật giả (anh Việt 08/01/2027, nhắc lại 09/01/2027)"
+	la("chữ nhắc lại nằm ngay tiêu đề (Codex #1519)", [soi("- Chỗ cũ: không có\n- Máy giữ: " + x, dau=lai_dau) for x in ("chưa, vì khó", "thu_a_1")], [[(6, False, True)], []])
+	la("ca viết bằng js vẫn là ca (Codex #1519)", soi("- Chỗ cũ: không có\n- Ca chốt `pos_gia_1.js`"), [])
+	chu = "## Luật (anh Việt)\n- Chỗ cũ: không có\n- Máy giữ: thu_khong_co"
+	la("tên ca bịa thì không tính, ca thật thì được", [len(CC.kiem_luat_moi([(CC.TEP_LUAT, 1, "## Luật")], chu, {t})) for t in ("thu_khac", "thu_khong_co")], [1, 0])
+	dung("đọc được tên ca thật của repo", {"thu_chot_chan", "pos_o_anh_1296"} <= CC._ten_ca())
 	la("sửa chữ trong mục cũ thì thôi", soi("- Nguyên văn", ["- Nguyên văn"]), [])
 	la("tệp khác thì thôi", CC.kiem_luat_moi([("docs/khac.md", 1, "## Luật")], "## Luật"), [])
 

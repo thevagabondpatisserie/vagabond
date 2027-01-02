@@ -49,8 +49,8 @@ Chữa: cổng giao diện đang có, cộng PR #1473 của Codex (phòng nhầm
 
 ## Đã làm trong PR này
 
-1. Năm luật hay bị làm ngược thành mẫu chạy được, ML-004 tới ML-008. Sửa tệp thuộc mảng nào thì máy in đúng luật của mảng đó và chạy ca. CI thử đưa lỗi cũ trở lại, ca phải đỏ.
-2. Chốt chặn C14: luật mới ghi vào sổ phải kèm dòng "Chỗ cũ" (đã tìm chỗ đang làm ngược chưa) và "Máy giữ" (ca nào giữ luật). Luật đã phải nhắc lại thì bắt buộc có ca. Cảnh báo tới 07/01, chặn từ 08/01/2027.
+1. Năm luật hay bị làm ngược thành mẫu chạy được, ML-004 tới ML-008, phủ mọi tệp đang đọc nguồn luật đó (có ca giữ). Sửa tệp thuộc mảng nào thì máy in đúng luật của mảng đó và chạy ca. CI thử đưa lỗi cũ trở lại, ca phải đỏ.
+2. Chốt chặn C14: luật mới ghi vào sổ phải kèm dòng "Chỗ cũ" (đã tìm chỗ đang làm ngược chưa) và "Máy giữ" (ca nào giữ luật). Luật đã phải nhắc lại thì bắt buộc có ca, tên ca phải có thật. Cảnh báo tới 07/01, chặn từ 08/01/2027.
 3. Sổ mẫu lỗi thêm loại 17 (làm ngược luật đã chốt) và loại 18 (kết luận khi chưa nhìn đủ).
 
 Máy chưa giữ được: giọng văn, độ dài tin, màn đẹp hay xấu, con số báo miệng trong chat. Những điều này vẫn phải dựa vào instruction và skill. C14 chỉ buộc ghi đã tìm chỗ cũ, không chứng minh được là tìm đủ; người rà phải hỏi.
