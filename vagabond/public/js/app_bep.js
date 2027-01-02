@@ -57738,6 +57738,7 @@ function skcTongHd(tien, chon) {
   return { duoc: 1, cau: 'Đã chọn ' + ten.length + ' hoá đơn, còn nợ ' + money(tong) + ' đ. Khách trả một phần, sau khoản này còn ' + money(tong - tien) + ' đ.' };
 }
 
+/* Màn con của scrSaoKeChoXem: chọn hoá đơn mà khoản tiền vào này trả. */
 async function scrSaoKeChoHoaDon() {
   var t = skcHd; if (!t || !t.r) return back();
   var r = t.r, td = 'Khách trả hoá đơn còn nợ';
