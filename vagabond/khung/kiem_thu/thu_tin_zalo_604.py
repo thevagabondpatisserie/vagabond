@@ -454,7 +454,10 @@ def _zalo_gia(ket=("ZL-1",)):
 		goi.append(dict(kw, loai=loai, chu_de=chu_de, tieu_de=tieu_de, dong=list(dong or [])))
 		return list(ket)
 	gia = NS(bao=ghi, bao_hoac_ghi_loi=ghi, cat_dong=kz.cat_dong, tach_tin=kz.tach_tin)
-	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia):
+	from vagabond import soat_tu_don  # v1401: đơn sót có tệp ca riêng, ở đây coi như không sót đơn nào
+
+	with patch.dict(sys.modules, {"vagabond.kenh_zalo": gia}), patch.object(vagabond, "kenh_zalo", gia), \
+			patch.object(soat_tu_don, "dong_tin", lambda: []):
 		yield goi
 
 

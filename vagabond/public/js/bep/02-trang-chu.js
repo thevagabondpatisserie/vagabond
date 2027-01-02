@@ -2173,7 +2173,7 @@ function vclMo(x) {
   /* v1361: bước chờ Kế toán: mở đúng màn, lọc sẵn đúng nhóm việc, xoá bộ lọc cũ để không che mất việc. */
   if (l === 'kt_sao_ke') return go(function () { skcLoc.chieu = x.chieu || ''; skcLoc.nhom = x.nhom_sk || ''; skcLoc.so_ngay = 0; skcLoc.tim = ''; return scrSaoKeCho(); });
   if (l === 'kt_hoa_don') return go(function () { dcmNhom = x.nhom_hd || ''; dcmNgay = 60; dcmTim = ''; return scrDoiChieuMua(); });
-  if (l === 'kt_don_treo') return go(function () { dtNgay = 14; dtHomNay = 0; dtLoc = 'san_sang'; return scrDonTreo(); });
+  if (l === 'kt_don_treo') return go(function () { dtPhan = x.mo === 'don_sot' ? 'sot' : ''; dtNgay = 14; dtHomNay = 0; dtLoc = 'san_sang'; return scrDonTreo(); });
   /* v1389: mở thẳng đơn cần soát tiền, tìm ở mọi ngày. */
   if (l === 'kt_soat_tien') return go(function () { SDD_MO = { ma: x.don, ngay: '' }; return scrSoDonDatTruoc(); });
   if (l === 'kt_but_toan' && x.mo === 'meta') return go(function () { return scrDsMetaThang(x.ky); });
@@ -3383,7 +3383,7 @@ function vgbGo(k) {
   if (k === 'NBANH') return go(scrNhanBanh);
   if (k === 'KK') return go(scrKkList);
   if (k === 'DS') return go(scrDoanhSo);
-  if (k === 'DTREO') { dtHomNay = 0; return go(scrDonTreo); }
+  if (k === 'DTREO') { dtHomNay = 0; dtPhan = ''; return go(scrDonTreo); }
   if (k === 'DSCK') return go(scrDoiSoatCk);
   if (k === 'TCTQ') return go(scrTcTongQuan);
   if (k === 'TCTIEN') return go(scrTcTien);

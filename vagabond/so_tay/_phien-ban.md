@@ -11,6 +11,17 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1401
+- Hết ngày hệ thống xuất hoá đơn dù còn thiếu thông tin
+- Sót hoá đơn: xem và đánh dấu đã soát
+- Đơn hôm trước máy tự ghi sổ
+- Vì sao đơn còn treo, chưa ghi sổ được
+Mới: Hết ngày hệ thống vẫn ghi sổ và xuất hoá đơn dù đơn còn thiếu thông tin. Chỉ chừa đơn tặng chưa duyệt, phiếu tạm tính, đơn 0 đồng. | Hết ngày hệ thống xuất hoá đơn dù còn thiếu thông tin
+Mới: Mỗi đêm hệ thống soát từ đơn đặt và từ tiền đã về để tìm đơn chưa có hoá đơn. Xem ở Đơn còn treo, chip Xem, chọn Sót hoá đơn. | Sót hoá đơn: xem và đánh dấu đã soát
+Mới: 21:35 mỗi tối hệ thống tự lập và xuất hoá đơn cho đơn đã giao và bill quầy còn sót, kể cả khi chưa thấy tiền. | Sót hoá đơn: xem và đánh dấu đã soát
+Việc Kế toán / Thu mua: Mỗi sáng mở Đơn còn treo, phần Sót hoá đơn: bổ sung điều còn thiếu, lập hoá đơn còn sót, hoặc ghi lý do rồi bấm Đánh dấu đã soát. | Sót hoá đơn: xem và đánh dấu đã soát
+Việc Sales / Quầy: Vẫn chọn đủ phương thức thanh toán ngay lúc bán. Giao xong nhớ bấm Đã giao, khách không lấy thì huỷ đơn, để đơn không nằm ở Sót hoá đơn. | Sót hoá đơn: xem và đánh dấu đã soát
+
 ## v1400
 - Không đổi thao tác: chuẩn bị cho bản nền ERPNext mới. Món chưa khai kho riêng vẫn lấy đúng kho mặc định chung sau khi nâng nền.
 

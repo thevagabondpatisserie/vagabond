@@ -244,7 +244,7 @@ def _bh():
 
 	g = dict(frappe=_fr, re=re, flt=_fr.utils.flt, pt_thanh_toan=pt_thanh_toan,
 		cfg=lambda: D(pancake_shop_id="67355"), _sepay_theo_don=lambda shop, ma: {})
-	for ten in ("_tien", "_ck_don_web", "_pt_don_web", "_soat_sepay", "_chuan_ma_tham_chieu"):
+	for ten in ("_tien", "_ck_don_web", "_pt_don_web", "_soat_sepay", "_ma_dung_dang", "_chuan_ma_tham_chieu"):
 		nap("ban_hang.py", ten, g)
 	return types.SimpleNamespace(**{k: g[k] for k in ("_ck_don_web", "_pt_don_web", "_soat_sepay", "_chuan_ma_tham_chieu")})
 

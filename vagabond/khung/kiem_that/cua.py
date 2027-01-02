@@ -585,3 +585,7 @@ from vagabond.khung.kiem_that import thu_hoa_hong_may_1380  # noqa: F401,E402
 
 from vagabond.khung.kiem_that import thu_nguyen_lieu_mon_1384  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cach_noi_1399  # noqa: F401,E402
+
+# v1401 hết ngày thiếu gì cũng ghi sổ: sổ cái đúng, không tự sinh phiếu thu; soát đơn sót từ đơn và từ tiền.
+from vagabond.khung.kiem_that import thu_xuat_khong_chan_1391  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_soat_tu_don_1391  # noqa: F401,E402

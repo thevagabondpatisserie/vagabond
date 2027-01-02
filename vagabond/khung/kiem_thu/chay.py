@@ -1106,6 +1106,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_soat_may_tu_lo_1378,
 	# v1397 tin Kế toán buổi sáng: ngắn, mỗi việc một tin, nghỉ thứ Bảy, Chủ nhật, lễ (anh Việt 02/01/2027).
 	thu_tin_ke_toan_gon_1393,
+	# v1401 không phép kiểm nào được giữ hoá đơn lại (anh Việt 02/01/2027).
+	thu_xuat_khong_chan_1391,
+	# v1401 soát đơn sót hoá đơn đi từ đơn và từ tiền.
+	thu_soat_tu_don_1391,
 )
 
 
