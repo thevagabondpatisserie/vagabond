@@ -2402,10 +2402,10 @@ Từ khoá: đặt trước tháng 1, đặt xa ngày trên web, ngày cuối, t
 Từ v1096 (giám đốc chọn 27/12/2026).
 
 **Trước đây:** web chỉ nhận bánh ổ trong 3 ngày tới, cuối tháng 12 khách không đặt được cho tháng 1.
-**Từ nay:** web nhận tới ngày cuối ghi ở đầu màn Kiểm bánh, mới đầu là 31/01/2027. Ngày mai, ngày kia và ngày thứ ba vẫn như cũ. Từ ngày thứ tư, mỗi cỡ bánh nhận tối đa 5 bánh một ngày.
+**Từ nay:** web nhận tới ngày cuối ghi trong Việc khác của Kiểm bánh, mới đầu là 31/01/2027. Ngày mai, ngày kia và ngày thứ ba vẫn như cũ. Từ ngày thứ tư, mỗi cỡ bánh nhận tối đa 5 bánh một ngày.
 
 **Cách đổi**
-1. Mở Kiểm bánh, tìm dòng "Web nhận đặt trước tới" ngay dưới các ngày.
+1. Mở Kiểm bánh, bấm [[Việc khác]], tìm dòng "Web nhận đặt trước tới".
 2. Bấm **Đổi**.
 3. Chọn **Nhận tới hết ngày**, sửa **Mỗi cỡ bánh, một ngày nhận tối đa**, bấm **Lưu**. Trang đặt bánh đổi theo sau khoảng 1 phút.
 
@@ -2429,7 +2429,7 @@ Từ v1100 (giám đốc chọn 27/12/2026). Từ v1334 mỗi lần chỉ mở n
 **Từ nay:** máy soạn sẵn menu, duyệt hai lần một tháng: nửa đầu nhận tới ngày 15, nửa sau nhận tới hết tháng. Duyệt xong thì khách chọn ngày xa thấy đủ menu, không phụ thuộc BTP trong tủ hôm nay.
 
 **Cách duyệt**
-1. Bấm link trong tin nhắc. Hoặc mở Kiểm bánh, bấm **Đổi** ở dòng "Web nhận đặt trước tới", rồi **Xem, duyệt** ở menu của nửa tháng đó.
+1. Bấm link trong tin nhắc. Hoặc vào Kiểm bánh, **Việc khác**, **Đổi** ở dòng "Web nhận đặt trước tới", rồi **Xem, duyệt** ở menu của nửa tháng đó.
 2. Bỏ chọn bánh không làm. Nửa sau có sẵn menu nửa đầu, chỉ sửa chỗ thay đổi.
 3. Sửa số trong ô của từng cỡ: số bánh web nhận tối đa mỗi ngày, 0 là không nhận cỡ đó.
 4. Bấm **Duyệt menu**. Trang đặt bánh đổi theo sau khoảng 1 phút.

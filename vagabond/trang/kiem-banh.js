@@ -434,9 +434,15 @@ var KB_LOC = (function () {
 		window.GIAY_BEP.dem(ngay).then(function (so) {
 			if (ngay !== NGAY_CHON) return;
 			n.textContent = so ? "Số từ giấy bếp: " + so + " món chờ ghi" : "Số từ giấy bếp";
-			var k = document.getElementById("kb-khac-so");
-			if (k) k.textContent = so ? "Giấy bếp: " + so + " món chờ ghi" : "";
+			nhacKhac("giay", so ? "Giấy bếp: " + so + " món chờ ghi" : "");
 		});
+	}
+	/* Việc đang chờ trong khung Việc khác: nói ngay trên dòng gập để không ai bỏ sót. */
+	var NHAC_KHAC = {};
+	function nhacKhac(viec, chu) {
+		var k = document.getElementById("kb-khac-so");
+		NHAC_KHAC[viec] = chu;
+		if (k) k.textContent = [NHAC_KHAC.giay, NHAC_KHAC.menu].filter(Boolean).join(" · ");
 	}
 
 	/* v770 (#704 đợt 2): nhóm Đơn sỉ theo ngày. Chờ xếp lịch để Bếp cân đối, không cộng;
@@ -1263,6 +1269,7 @@ var KB_LOC = (function () {
 			+ (SUA_XA ? '<button type="button" id="kb-wx-sua">Đổi</button>' : "");
 		var nut = document.getElementById("kb-wx-sua");
 		if (nut) nut.onclick = moWebXa;
+		nhacKhac("menu", SUA_XA && (WEB_XA.menu || []).some(function (t) { return !t.duyet; }) ? "Menu chờ duyệt" : "");
 		/* Link trong tin nhắc (?menu=2027-01-16, tin cũ là 2027-01) mở thẳng menu, một lần khi vào màn. */
 		if (SUA_XA && MENU_LINK && DANG_SUA === null) { var t = MENU_LINK; MENU_LINK = ""; moMenu(t); }
 	}
