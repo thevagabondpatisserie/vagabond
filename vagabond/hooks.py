@@ -1811,3 +1811,8 @@ scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("v
 scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vagabond.doi_chieu_tin.quet_ngay")
 scheduler_events.setdefault("cron", {}).setdefault("25 6 * * *", []).append("vagabond.doi_chieu_tin.quet_tuan")
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.khach_bo_quen.quet")
+
+# v1403: lịch sử sửa bỏ cặp dòng chụp lặp ngay lúc ghi; 03:50 Chủ nhật gọn tệp bảng giữ nhiều chỗ trống (don_dep_db.py).
+_cu_ver = doc_events.setdefault("Version", {}).get("before_insert", [])
+doc_events["Version"]["before_insert"] = ([_cu_ver] if isinstance(_cu_ver, str) else list(_cu_ver)) + ["vagabond.don_dep_db.gon_khi_ghi"]
+scheduler_events.setdefault("cron", {}).setdefault("50 3 * * 0", []).append("vagabond.don_dep_db.thu_cho_trong")

@@ -11,6 +11,9 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1403
+- Không đổi thao tác: máy bỏ phần lịch sử chụp lặp và tệp kèm trong thư đã gửi, để dữ liệu bớt phình và đỡ phải nâng gói. Lịch sử ai sửa gì, lúc nào vẫn xem như cũ.
+
 ## v1395
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)
 Mới: Công nợ phải thu, Theo công ty: công ty nào đã trả tiền mà sổ chưa trừ vào hoá đơn thì hiện số tiền đó ngay trên dòng và trong Excel. | Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

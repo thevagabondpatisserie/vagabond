@@ -122,25 +122,32 @@ def chay_gon():
 			d = frappe.get_doc(dict(doctype='Version', ref_doctype=dt, docname=ma, data=doi_that if k == 'may-doi-that' else du_lieu))
 			d.insert(ignore_permissions=True)
 			ten[k] = d.name
-			gia = {'creation': add_days(nowdate(), ngay)}
+			# v1403: hook before_insert đã gọn lúc ghi; đặt lại dữ liệu thô để giả lần lưu có trước bản này.
+			luc_ghi = json.loads(frappe.db.get_value('Version', d.name, 'data'))
+			nen_gon = dt == 'Sales Invoice' and k != 'may-doi-that'
+			if bool(luc_ghi.get(dd.DAU_GON)) != nen_gon or (nen_gon and (luc_ghi['added'] or luc_ghi['removed'])):
+				raise AssertionError('Hook gọn lúc ghi sai ở %s: %r' % (k, luc_ghi))
+			gia = {'creation': add_days(nowdate(), ngay), 'data': doi_that if k == 'may-doi-that' else du_lieu}
 			if owner:
 				gia['owner'] = owner
 			frappe.db.set_value('Version', d.name, gia, update_modified=False)
 		frappe.db.commit()
-		kq = dd.gon_lich_su_may('Sales Invoice', lo=2)
-		if kq['so_dong'] != 1 or kq['byte'] <= 0:
+		kq = dd.gon_lich_su_lap('Sales Invoice', lo=2)
+		if kq['so_dong'] != 2 or kq['byte'] <= 0:
 			raise AssertionError('Gọn sai số dòng trên MariaDB thật: %r' % kq)
 		d = json.loads(frappe.db.get_value('Version', ten['may-cu'], 'data'))
 		if d['added'] or d['removed'] or d['changed'] != [['status', 'Draft', 'Unpaid']] or dd.DAU_GON not in d:
 			raise AssertionError('Lịch sử máy cũ gọn sai: %r' % d)
-		for k in ('nguoi-cu', 'may-moi'):
-			if frappe.db.get_value('Version', ten[k], 'data') != du_lieu:
-				raise AssertionError('Đụng nhầm lịch sử ' + k)
+		n = frappe.db.get_value('Version', ten['nguoi-cu'], ['data', 'owner'], as_dict=True)
+		if n.owner != 'kt618@example.com' or json.loads(n.data)['changed'] != [['status', 'Draft', 'Unpaid']] or json.loads(n.data)['added']:
+			raise AssertionError('Lịch sử người sửa gọn sai: %r' % n)
+		if frappe.db.get_value('Version', ten['may-moi'], 'data') != du_lieu:
+			raise AssertionError('Đụng nhầm lịch sử mới')
 		if frappe.db.get_value('Version', ten['may-doi-that'], 'data') != doi_that:
 			raise AssertionError('Mất dấu vết đổi món thật')
 		if not frappe.db.get_global(khoa_con_tro):
 			raise AssertionError('Không lưu con trỏ gọn')
-		if dd.gon_lich_su_may('Sales Invoice', lo=2)['so_dong'] != 0:
+		if dd.gon_lich_su_lap('Sales Invoice', lo=2)['so_dong'] != 0:
 			raise AssertionError('Lượt hai vẫn gọn lại dòng đã gọn')
 		if dd.don_version_ngan('Web Page', lo=1) != 1:
 			raise AssertionError('Không xoá đúng một lịch sử trang web cũ')
@@ -148,11 +155,60 @@ def chay_gon():
 			raise AssertionError('Xoá sai lịch sử trang web')
 		if not all(frappe.db.exists('Version', ten[k]) for k in ('may-cu', 'nguoi-cu', 'may-moi')):
 			raise AssertionError('Mất lịch sử hoá đơn bán')
-		print('PASS v619: gọn lịch sử máy ghi, giữ đổi món thật, lịch sử người sửa và lịch sử mới, lưu con trỏ, xoá lịch sử web cũ trên MariaDB thật.', flush=True)
+		print('PASS v619: gọn lúc ghi và gọn lịch sử cũ, giữ đổi món thật, người lưu và lịch sử mới, lưu con trỏ, xoá lịch sử web cũ trên MariaDB thật.', flush=True)
 	finally:
 		frappe.db.rollback()
 		frappe.db.delete('Version', {'docname': ma})
 		frappe.db.set_global(khoa_con_tro, None)
+		frappe.db.commit()
+
+
+def chay_thu_va_tep():
+	"""v1403: bỏ ruột tệp kèm của thư đã gửi, gọn tệp bảng trên MariaDB thật."""
+	from email import message_from_string
+	from email.mime.application import MIMEApplication
+	from email.mime.multipart import MIMEMultipart
+	from email.mime.text import MIMEText
+	if (os.environ.get('GITHUB_ACTIONS') != 'true' or frappe.local.site != 'bench-ci.localhost'
+		or not frappe.conf.get('vagabond_bench_thu')):
+		raise RuntimeError('Chỉ kiểm dọn dữ liệu trên bench GitHub dùng một lần.')
+	frappe.set_user('Administrator')
+	m = MIMEMultipart()
+	m['Subject'], m['Message-Id'] = 'KT1403', '<kt1403@example.com>'
+	m.attach(MIMEText('Nội dung thư', 'plain', 'utf-8'))
+	t = MIMEApplication(b'x' * 200000)
+	t.add_header('Content-Disposition', 'attachment', filename='unc-gia.pdf')
+	m.attach(t)
+	thu, ten = m.as_string(), {}
+	try:
+		for k, tt, ngay in (('cu', 'Sent', -8), ('moi', 'Sent', -2), ('cho', 'Not Sent', -8)):
+			d = frappe.get_doc(dict(doctype='Email Queue', sender='kt1403@example.com', message=thu, status='Sent',
+				recipients=[dict(recipient='kt1403@example.com', status='Sent')]))
+			d.insert(ignore_permissions=True)
+			ten[k] = d.name
+			frappe.db.set_value('Email Queue', d.name, {'creation': add_days(nowdate(), ngay), 'status': tt, 'message': thu}, update_modified=False)
+		frappe.db.commit()
+		if dd.bo_tep_thu_da_gui() != 1 or dd.bo_tep_thu_da_gui() != 0:
+			raise AssertionError('Bỏ tệp sai số thư')
+		for k in ('moi', 'cho'):
+			if frappe.db.get_value('Email Queue', ten[k], 'message') != thu:
+				raise AssertionError('Đụng nhầm thư ' + k)
+		sau = message_from_string(frappe.db.get_value('Email Queue', ten['cu'], 'message'))
+		if [p.get_filename() for p in sau.walk() if p.get_filename()] != ['unc-gia.pdf'] or sau['Message-Id'] != '<kt1403@example.com>':
+			raise AssertionError('Mất tên tệp hay mã thư')
+		truoc = frappe.db.count('Version')
+		cu = frappe.db.sql('select @@session.lock_wait_timeout')[0][0]
+		with patch.object(dd, 'bang_can_thu', lambda ds: [t for t, *_ in ds if t in ('tabVersion', 'tabError Log')]):
+			if sorted(dd.thu_cho_trong()) != ['tabError Log', 'tabVersion']:
+				raise AssertionError('OPTIMIZE không xác nhận OK trên MariaDB thật')
+		if frappe.db.count('Version') != truoc or frappe.db.sql('select @@session.lock_wait_timeout')[0][0] != cu:
+			raise AssertionError('Gọn tệp làm đổi dữ liệu hoặc không trả lại giờ chờ khoá')
+		print('PASS v1403: bỏ ruột tệp thư đã gửi, giữ tên tệp; gọn tệp bảng trên MariaDB thật.', flush=True)
+	finally:
+		frappe.db.rollback()
+		for n in ten.values():
+			frappe.db.delete('Email Queue Recipient', {'parent': n})
+			frappe.db.delete('Email Queue', {'name': n})
 		frappe.db.commit()
 
 
@@ -164,6 +220,7 @@ if __name__ == '__main__':
 	try:
 		chay()
 		chay_gon()
+		chay_thu_va_tep()
 	finally:
 		frappe.db.rollback()
 		frappe.destroy()
