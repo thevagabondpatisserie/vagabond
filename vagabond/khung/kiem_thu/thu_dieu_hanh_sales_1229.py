@@ -153,7 +153,7 @@ def _ten():
 	from vagabond import thong_bao
 
 	html = _ve({"che_do": T.GIAO, "o": [], "quyet": [], "chon": [], "thanh": [], "cot": T.cot_viec([], [])})
-	dung("đầu khối", html.startswith(T.TEN))
+	dung("đầu khối", '<div class="ten">%s</div>' % T.TEN in html and "Trưởng phòng Sales" in html)
 	la("tối có việc", T.tin_toi([], [1, 2])[0], "Éclair: 2 việc cần anh")
 	la("tối yên", T.tin_toi([], [])[0], "Éclair: Sales hôm nay")
 	x = {"khoa": "k", "luat": "mua_dem", "tieu_de": "Đếm bánh", "goi_y": "g", "muc": "cao", "cau": "", "doi": {}}
@@ -165,23 +165,42 @@ def _ten():
 		la("thông báo giao việc, may=%d" % may, gui, [dau])
 
 
+@ca("v1400 Éclair báo một việc gấp nhất: đỏ trước vàng, số chưa đọc được không thành việc gấp, số nào cũng còn mặt; món hết gom một dòng, hàng ảnh luôn kín")
+def _viec_gap():
+	o = T.o_so({"mua": [_mon("A", 9)], "don": {"tong": 20, "gan": 12, "tra": 0}, "khach": 43})
+	goi = lambda o, thanh=(), che=T.GIAO: _ve({"che_do": che, "o": o, "quyet": [], "chon": [], "thanh": list(thanh), "cot": T.cot_viec([], [])})
+	dau = lambda s: s.split('class="cac"')[0]
+	s = goi(o)
+	dung("khách chờ lên đầu, các số khác là dòng", "<b>43</b><span>khách chờ trả lời<br>quá 2 giờ" in dau(s) and "<b>20</b>" in s.split('class="cac"')[1] and "<b>9</b>" in s.split('class="cac"')[1])
+	la("không nói hai lần", s.count("<b>43</b>"), 1)
+	s = goi(T.o_so({"mua": [_mon("A", 9)], "don": {"tong": 20, "gan": 12, "tra": 0}}))
+	dung("hết khách chờ số: đơn lên đầu, khách chờ ghi chưa đọc được", "<b>20</b><span>đơn giao hôm nay<br>12 chưa phân công" in dau(s) and "<b>?</b>" in s and "chưa đọc được" in s)
+	dung("đọc hỏng hết thì không bịa việc gấp", "Hôm nay chưa có gì gấp" not in dau(goi(T.o_so({}))) and "Chưa đọc được số" in dau(goi(T.o_so({}))))
+	dung("mọi thứ ổn", "Hôm nay chưa có gì gấp" in goi(T.o_so({"mua": [_mon("A", 9)], "don": {"tong": 2, "gan": 0, "tra": 0}, "khach": 0})))
+	dung("tắt thì nói đang nghỉ, không khay bánh", "Đang nghỉ" in goi([], che=T.TAT) and 'class="khay"' not in goi([], che=T.TAT))
+	for n, lop in ((3, None), (4, "mb dai"), (5, "mb to")):
+		s = goi(o, T.thanh_banh([_mon("Bánh Mon%d, hộp 9" % i, 5 + i, da_ban=5) for i in range(n)] + [_mon("Bánh Xong", 0, da_ban=4, tren_web=0)]))
+		la("%d món: ô ảnh, ô lớn" % n, (s.count('class="anh"'), s.count("mb dai") + s.count('mb to"')), (n, 1 if lop else 0))
+		dung("%d món: ô lớn là món còn nhiều nhất, tên gọn, món hết gom dòng" % n, (not lop or 'class="%s"' % lop in s) and ">Mon%d</div>" % (n - 1) in s and "Đã hết: Xong" in s)
+
+
 def _ve(d, them=""):
 	"""Chạy đúng đoạn vẽ khối Phòng Sales của app bằng node, trả HTML."""
 	with open(os.path.join(os.path.dirname(vagabond.__file__), "public/js/bep/58-crm.js"), encoding="utf-8") as f:
 		s = f.read()
 	ma = s[s.index("var hngdSl = null;"):s.index("function hslVe() {")]
-	gia = "var h=String,money=String,anhMon=function(){return ''},ccChip=function(c){return c},hngdTieuDe=function(t){return t},CC_MAU={g:['',''],y:['',''],r:['',''],x:['',''],b:['','']};"
+	gia = "var APPVER='1',h=String,money=String,anhMon=function(){return ''},ccChip=function(c){return c},hngdTieuDe=function(t){return t},CC_MAU={g:['',''],y:['',''],r:['',''],x:['',''],b:['','']};"
 	kq = subprocess.run(["node", "-e", gia + ma + "hngdSl=" + json.dumps(d) + ";" + them + "console.log(hslKhoi())"], capture_output=True, text=True, timeout=30)
 	return kq.stdout if kq.returncode == 0 else kq.stderr
 
 
-@ca("v1229 màn Phòng Sales: cột quá năm việc, quá sáu món thì phần còn lại mở ngay tại chỗ, không dẫn sang danh sách khác")
+@ca("v1229 màn Phòng Sales: cột quá năm việc thì phần còn lại mở ngay tại chỗ, món mùa nào cũng có mặt, không dẫn sang danh sách khác")
 def _mo_tai_cho():
 	viec = [{"name": "T%d" % i, "tieu_de": "Viec so %d." % i, "nguoi": "a", "luc": "09:00", "nhac": None, "len": None, "status": "Working"} for i in range(8)]
 	html = _ve({"che_do": T.GIAO, "o": [], "quyet": [], "chon": [], "thanh": T.thanh_banh([_mon("Mon so %d." % i, 5, da_ban=5) for i in range(9)]), "cot": T.cot_viec([], viec)})
 	la("đủ mọi việc", [i for i in range(8) if "Viec so %d." % i not in html], [])
 	la("đủ mọi món", [i for i in range(9) if "Mon so %d." % i not in html], [])
-	dung("nút nói đúng số còn lại", "Xem 3 việc còn lại" in html and "Xem 3 món còn lại" in html)
+	dung("nút nói đúng số còn lại", "Xem 3 việc còn lại" in html)
 	la("không nút nào dẫn sang Việc hôm nay", "/viec-hom-nay" in html, False)
 
 
@@ -198,7 +217,7 @@ def _chua_so():
 	th = T.thanh_banh([pan, dict(pan, ten="Cho", dem_cu="lần đếm 01/01 chưa được tính")])
 	la("thanh sọc xám, không nói bán quá", [(x["ten"], x["chip"], x["p_ban"], x["p_con"], x["ngo"], x["chua_so"]) for x in th], [("Pan", "Cần đếm", 0, 100, 1, 1), ("Cho", "Cần đếm", 0, 100, 1, 1)])
 	html = _ve({"che_do": T.HIEN, "o": o, "quyet": [], "chon": [], "thanh": th, "cot": T.cot_viec([], [])})
-	dung("màn ghi dấu hỏi và số đã bán", html.count(">?</div>") == 5 and "Đã bán 34" in html and "còn chưa rõ" in html)
+	dung("màn ghi dấu hỏi và số đã bán", html.count("<b>?</b>") == 5 and "còn, bán 34" in html and "còn chưa rõ" in html)
 	la("Marketing khoan đăng, không phải hết bánh", D.nen_dang(pan), "dem")
 	la("xin bếp làm thêm thì nhắc", D.cau_truoc_xin([pan], ["MA-Pan"]), ["Pan: chưa đếm lần nào, chưa biết còn bao nhiêu"])
 	la("gom vào việc đếm lại", [x["luat"] for x in pt.nhan_dinh_mua([pan])], ["mua_dem_cu"])
