@@ -320,7 +320,9 @@
         "vagabond.sao_ke_duyet.duyet_doi_tac",
         "vagabond.sao_ke_duyet.duyet_loat",
         "vagabond.sao_ke_duyet.ghi_tra_truoc",
-        "vagabond.sao_ke_duyet.goi_y_tra_truoc"
+        "vagabond.sao_ke_duyet.goi_y_tra_truoc",
+        "vagabond.sao_ke_duyet.hoa_don_cho",
+        "vagabond.sao_ke_duyet.lap_thu_hoa_don"
       ],
       "chua_ro": [
         [
@@ -2500,6 +2502,14 @@
     "vagabond.sao_ke_duyet.goi_y_tra_truoc": {
       "loai": "dung_chung",
       "ly_do": "Bộ chọn chuẩn bị thao tác giữ quyền vai cũ; dùng ở màn khác, thu một ô không chặn bộ chọn chung."
+    },
+    "vagabond.sao_ke_duyet.hoa_don_cho": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoá đơn chuẩn bị lập phiếu thu nháp, máy chủ đòi quyền ghi sổ bút toán; quyền đọc ô không mở được."
+    },
+    "vagabond.sao_ke_duyet.lap_thu_hoa_don": {
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.sua_ma_hoa_don.lua_chon": {
       "loai": "dung_chung",

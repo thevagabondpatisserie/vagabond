@@ -40,9 +40,9 @@ class _Nguon(_DongBo):
 
 	def __init__(self, dong_bo, cua_ca, ho_so=(), hoa_don=(), lich=()):
 		super(_Nguon, self).__init__(dong_bo, cua_ca)
-		hs_that, hd_that = S._ho_so_da_duyet, S._hoa_don_con_no
+		self.hoa_don = tuple(hoa_don)
+		hs_that = S._ho_so_da_duyet
 		self.nguon = [um.patch.object(S, "_ho_so_da_duyet", lambda: hs_that(trong=ho_so)),
-			um.patch.object(S, "_hoa_don_con_no", lambda cty, ngay, tien: hd_that(cty, ngay, tien, trong=hoa_don)),
 			um.patch.object(S, "_lich_the_tin_dung", lambda cty: list(lich))]
 
 	def _get_all(self, doctype, *a, **k):
