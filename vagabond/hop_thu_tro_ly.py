@@ -22,6 +22,7 @@ import frappe
 from frappe.utils import cint, now_datetime
 
 from vagabond import chat_rieng
+from vagabond import form_qc_ten as FQ
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 
@@ -195,9 +196,9 @@ def soan(ht, ep=0):
 	if not h or not (cint(h.cho_tra_loi) or cint(ep)) or la_nhom(h.get("ma_khach_kenh")) or chat_rieng.la_rieng(h) or hop_thu.t.may_im(h.kenh):
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
-		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["name", "chieu", "noi_dung", "luc"],
+		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["name", "chieu", "noi_dung", "luc", "ma_tin"],
 		order_by="luc desc", limit_page_length=SO_TIN)
-	tin = list(reversed(tin))
+	tin = FQ.bo_phieu(list(reversed(tin)))
 	vao = [x for x in tin if x.chieu == "Vào"]
 	if not vao:
 		return ""

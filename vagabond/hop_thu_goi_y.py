@@ -22,6 +22,7 @@ import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
 from vagabond import chat_rieng
+from vagabond import form_qc_ten as FQ
 from vagabond import goi_y_sales_thuan as G
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
@@ -113,8 +114,8 @@ def doc_mot(ht):
 		_ghi_loi(ht, "hết lượt đọc tự động trong ngày (để dành cho nút Điền từ chat)")
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"], "trang_thai": ["not in", TT_TIN_BO]},
-		fields=["name", "chieu", "noi_dung", "luc"], order_by="luc desc, creation desc", limit_page_length=SO_TIN)
-	tin = [x for x in reversed(tin) if str(x.noi_dung or "").strip()]
+		fields=["name", "chieu", "noi_dung", "luc", "ma_tin"], order_by="luc desc, creation desc", limit_page_length=SO_TIN)
+	tin = [x for x in FQ.bo_phieu(reversed(tin)) if str(x.noi_dung or "").strip()]
 	vao = [x for x in tin if x.chieu == "Vào"]
 	if not vao:
 		return ""
@@ -251,9 +252,9 @@ def _nhap_du(ht):
 
 
 def _tin_khach_cuoi(ht):
-	"""Lúc tin khách mới nhất mà trợ lý sẽ đọc (cùng bộ lọc doc_mot: tin Vào, không bỏ, có chữ)."""
+	"""Lúc tin khách mới nhất mà trợ lý sẽ đọc (cùng bộ lọc doc_mot: tin Vào, không bỏ, có chữ, không phải phiếu form)."""
 	r = frappe.db.sql("""select max(luc) from `tab%s` where hoi_thoai = %%s and chieu = 'Vào'
-		and trang_thai not in %%s and trim(ifnull(noi_dung, '')) != ''""" % hop_thu.DT_TIN, (ht, tuple(TT_TIN_BO)))
+		and trang_thai not in %%s and trim(ifnull(noi_dung, '')) != '' and ifnull(ma_tin, '') not like %%s""" % hop_thu.DT_TIN, (ht, tuple(TT_TIN_BO), FQ.KENH + ":%"))
 	return r[0][0] if r and r[0][0] else None
 
 

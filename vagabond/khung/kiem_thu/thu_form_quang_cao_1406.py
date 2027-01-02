@@ -131,3 +131,31 @@ def _man():
 		"da_goi": ["vagabond.form_quang_cao.da_goi", {"ht": "HT-1"}], "sau": [1, 1], "loi": [False, 1],
 		"lai": ["vagabond.hop_thu_khach.hua_nhan_lai", {"ht": "HT-1", "bat": 1, "hen_luc": "2027-01-03 09:00:00"}], "len_don": 1, "ve_lai": [False, True, False, True],
 		"cong_tac": ["fqc_nhan"], "goi_luu": {"bat": 1, "fqc_nhan": 1}, "tt": [True, True]})
+
+
+@ca("v1411 phiếu form nằm trong chat Facebook: trợ lý soạn tin, gợi ý, Điền từ chat chỉ đọc tin khách nhắn; dòng Form quảng cáo thì Điền từ chat bị chặn")
+def _tro_ly_khong_doc():
+	import frappe
+
+	from vagabond import hop_thu_tro_ly as tl
+	from vagabond.khung.kiem_thu import thu_dien_tu_chat_754 as DC, thu_goi_y_sales_777 as GY, thu_tro_ly_810 as TL
+
+	phieu = Doi(name="P1", chieu="Vào", noi_dung="Khách điền form quảng cáo:\nGhi chú: CHỈ Ở PHIẾU", luc="2026-12-10 10:05:00", ma_tin="form_qc:L1")
+	tin = [Doi(name="T1", chieu="Vào", noi_dung="Bánh còn không tiệm", luc="2026-12-10 10:00:00", ma_tin="facebook:m1"), phieu]
+	luu, hoi = GY._doc_mot(tin, {"loai": "Hỏi giá", "tom_tat": "x", "viec": []}, moc=None)
+	la("gợi ý Sales: không có chữ phiếu, mốc là tin khách nhắn", ("CHỈ Ở PHIẾU" in hoi, "Bánh còn không" in hoi, luu["tin"]), (False, True, "T1"))
+	la("chỉ có phiếu thì không gọi", GY._doc_mot([phieu], {}, moc=None), (None, ""))
+	def kenh(k):
+		return patch.object(frappe.db, "get_value", lambda dt, ten, cot, *a, **kw: k if cot == "kenh" else None)
+	with kenh("facebook"):
+		_kq, ghi = DC._chay(tin)
+	la("Điền từ chat", ("CHỈ Ở PHIẾU" in ghi["goi"][0][1], "Bánh còn không" in ghi["goi"][0][1]), (False, True))
+	with kenh("form_qc"):
+		kq, ghi = DC._chay(tin)
+	la("dòng form: chặn trước khi gọi", (str(kq).startswith("LỖI: Trợ lý không đọc phiếu form"), ghi["goi"]), (True, []))
+	kho, hoi = TL._kho(), []
+	kho.bang["Vagabond Tin Nhan"]["P1"] = dict(phieu, hoi_thoai="HT-1", trang_thai="Đã nhận", luc=BAY_GIO - dt.timedelta(minutes=5))
+	that = tl.t.hoi_thoai_theo_luot
+	with patch.object(tl.t, "hoi_thoai_theo_luot", lambda ds: hoi.append([x.noi_dung for x in ds]) or that(ds)):
+		TL._soan(kho, {"tra_loi": "Dạ tiệm xem giúp ạ.", "chu_de": "hoi_gia"}, ["Bánh còn không tiệm"])
+	la("soạn tin", hoi, [["Bánh còn không tiệm"]])

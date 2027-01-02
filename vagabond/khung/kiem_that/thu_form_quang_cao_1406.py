@@ -170,3 +170,54 @@ def _bo_noi():
 		frappe.db.set_value(H.DT_HT, f, "khong_tu_noi", 0)
 		gop_kenh.khong_gop(ten[2])
 		la("dòng form đã bỏ nối thì giữ nguyên", (_don(ten), _cua(c)[0].cho_tra_loi), (0, 1))
+
+
+@contextmanager
+def _mo_hinh():
+	"""Mô hình giả: chỉ giữ lại chữ được đưa tới, không gọi ra ngoài. Tắt cờ của nen để việc nền chạy thật tới chỗ gọi mô hình."""
+	from vagabond import hop_thu_don as D, hop_thu_tro_ly as L, lib, mo_hinh_ai
+
+	doc, co = [], frappe.flags.vagabond_kiem_that
+
+	def goi(c, he, hoi, *a, **k):
+		doc.append(mo_hinh_ai.chuoi_nguoi(hoi))
+		raise L.AiTamDung("ca kiểm không gọi mô hình")
+	with patch.object(L, "_goi", goi), patch.object(lib, "key", lambda *a: "khoa-gia"), patch.object(D, "_dem_dien", lambda: 1), patch.object(D, "so_dien_hom_nay", lambda: 0), \
+			patch.object(D, "_co_ai", lambda: 1), patch.object(frappe, "log_error", lambda *a, **k: None):
+		frappe.flags.vagabond_kiem_that = False
+		try:
+			yield doc
+		finally:
+			frappe.flags.vagabond_kiem_that = co
+
+
+@ca("1406 phiếu form nằm trong chat Facebook: Sales thấy, trợ lý chỉ nhận tin khách nhắn ở cả soạn tin, gợi ý, Điền từ chat, câu mẫu; dòng form thì không có nút Điền từ chat")
+def _tro_ly_khong_doc():
+	from vagabond import hop_thu_don as D, hop_thu_goi_y as G, hop_thu_tro_ly as L, tro_ly_hoc
+
+	a, b, kin = _so(), _so(), "KTFORM" + frappe.generate_hash(length=10)
+	with _rieng():
+		F.ghi(dict(_x(a, 60), chu="Khách điền form quảng cáo:\nGhi chú: " + kin))
+		dong, chat = _cua(a)[0].name, _nhan(a, "Bánh còn không, số %s" % a)
+		_don([dong])
+		F.ghi(dict(_x(a, 2), chu="Khách điền form quảng cáo:\nGhi chú: " + kin))
+		la("Sales thấy đủ hai phiếu", sum(kin in x for x in _phieu(chat)), 2)
+		frappe.db.set_value(H.DT_HT, chat, "cho_tra_loi", 1)
+		# Câu trợ lý soạn chưa có ma_tin: lọc phiếu không được làm rơi các dòng này.
+		frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": chat, "chieu": "Ra", "loai": "Chữ", "noi_dung": "Tiệm đáp không mã", "nguon": "Sales",
+			"trang_thai": "Đã gửi", "luc": add_to_date(now_datetime(), minutes=-4)}).insert(ignore_permissions=True)
+		F.ghi(dict(_x(b, 30), chu="Khách điền form quảng cáo:\nGhi chú: " + kin))
+		with _mo_hinh() as doc:
+			L.soan(chat, ep=1)
+			G.doc_mot(chat)
+			for ht in (chat, _cua(b)[0].name):
+				try:
+					D.dien_tu_chat(ht)
+					dung("mô hình giả phải dừng lượt này", False)
+				except frappe.ValidationError as e:
+					dung("dòng form bị chặn đúng câu" if ht != chat else "chat thường đi tới mô hình", ("không đọc phiếu form" in str(e)) == (ht != chat))
+			la("ba chỗ đọc, đều có tin khách và tin tiệm, không có chữ của phiếu", [("Bánh còn không" in x, "Tiệm đáp không mã" in x, kin in x) for x in doc], [(True, True, False)] * 3)
+			la("nút Điền từ chat", (D._the_tao_don(chat)["ai"], D._the_tao_don(_cua(b)[0].name)["ai"]), (1, 0))
+		tin = frappe._dict(hoi_thoai=chat, luc=now_datetime())
+		la("câu khách kèm câu mẫu", (kin in tro_ly_hoc._khach_truoc(tin), "Bánh còn không" in tro_ly_hoc._khach_truoc(tin)), (False, True))
+		la("giờ tin khách cuối của Gợi ý khớp tin trợ lý đọc", G._tin_khach_cuoi(chat), frappe.db.get_value(H.DT_TIN, {"hoi_thoai": chat, "ma_tin": ["not like", "form_qc:%"], "chieu": "Vào"}, "luc"))
