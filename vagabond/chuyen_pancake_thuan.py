@@ -127,14 +127,14 @@ def chuan(o, gd=(), moc=""):
 	o["items"] = [_dong(x, i) for i, x in enumerate(x for x in o.get("items") or [] if S.so(x.get("quantity")) > 0)]
 	ngan_hang = {g["name"]: S._tron(g["tien"]) for g in gd or [] if S._tron(g["tien"]) > 0}
 	khac = sum(max(0, S._tron(o.get(k))) for k in S.O_TIEN if k != "transfer_money")
-	khoan, sau = _khoan_pancake(o), 0
+	khoan, sau, mo_ho = _khoan_pancake(o), 0, []
 	for g in gd or []:
 		v, moi = ngan_hang.get(g["name"]), S.sau_moc(g, moc)
 		if not v or _pancake_da_ghi(g, khoan):
 			continue
 		sau += v if moi else 0
 		if moi is None and moc:
-			cu["chua_ro"] = 1  # coi là khoản Pancake đã tính; chuyen_pancake báo người soát, kể cả khi số tiền tình cờ khớp
+			mo_ho.append(v)  # coi là khoản Pancake đã tính; cuối hàm mới xét có phải nhờ người xem không
 	ck = max(0, tra - khac - (sum(ngan_hang.values()) - sau))
 	cu.update(ck_chot=ck, moc=str(moc or "")[:19])
 	o.update(bank_payments=ngan_hang, transfer_money=ck, tra_truoc=0,
@@ -148,6 +148,10 @@ def chuan(o, gd=(), moc=""):
 		o["total_discount" if lech > 0 else "surcharge"] += abs(lech)
 		S.tinh_tien(o)
 		cu["lech"] = lech
+	cu.pop("chua_ro", None)
+	cu["mo"] = {"ds": mo_ho, "da": max(0, tra - khac - (sum(ngan_hang.values()) - sau - sum(mo_ho)))}
+	if S.phai_hoi(mo_ho, cu["mo"]["da"], o["con_thu"]):
+		cu["chua_ro"] = 1  # Việc cần làm của Kế toán đọc dấu này (cua_don.don_cho_soat)
 	o[KHOA] = cu
 	return o
 

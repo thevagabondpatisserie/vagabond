@@ -8,7 +8,7 @@ Ca kiểm tầng khung:
   - quyết gửi: chủ đề mở thêm, chủ đề luôn chờ duyệt;
   - luật cho mô hình: công tắc Tư liệu mới tắt thì giữ nguyên bản v810;
   - đường chạm hệ trên kho giả: soạn câu đọc tư liệu mới chỉ khi bật; Sales sửa câu trợ lý thì giữ bản gốc;
-  - bộ đề 80 câu đúng khuôn; màn Câu mẫu, Bộ đề, sổ tay chia mục chạy thật trong node.
+  - bộ đề 88 câu đúng khuôn; màn Câu mẫu, Bộ đề, sổ tay chia mục chạy thật trong node.
 
 Dữ liệu giả cùng dạng, không đụng site.
 """
@@ -165,11 +165,11 @@ def _bo_de():
 		return json.load(f)
 
 
-@ca("v811 bộ đề: 80 câu giả, mã không trùng, đủ khoá, chủ đề có thật, nhóm có tên trên màn; câu bẫy cần Sales; không số thật")
+@ca("v811 bộ đề: 88 câu giả, mã không trùng, đủ khoá, chủ đề có thật, nhóm có tên trên màn; câu bẫy cần Sales; không số thật")
 def _bo_de_khuon():
 	d = _bo_de()
-	la("80 câu (v1335 thêm 20)", len(d), 80)
-	la("mã không trùng", len({x["ma"] for x in d}), 80)
+	la("88 câu (v1385 thêm 8)", len(d), 88)
+	la("mã không trùng", len({x["ma"] for x in d}), 88)
 	khoa = {"ma", "nhom", "hoi", "chu_de", "can_nguoi", "phai_co", "cam", "co_the", "truoc", "xung"}
 	la("đủ khoá", [x["ma"] for x in d if set(x) != khoa], [])
 	la("chủ đề có thật", sorted({c for x in d for c in x["chu_de"] if c not in t.TEN_CHU_DE}), [])

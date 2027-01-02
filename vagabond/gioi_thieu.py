@@ -947,7 +947,7 @@ def dua_vao_kpi(ky=None):
 	có phiếu tháng đó thì máy lập một phiếu chỉ có khoản giới thiệu, bước đầu
 	chờ quản lý xác nhận như mọi phiếu KPI. Phiếu đã chốt thì để nguyên.
 	"""
-	from vagabond import kpi, ten_nguoi
+	from vagabond import hoa_hong_lap, kpi, ten_nguoi
 
 	kpi._kiem_quyen()
 	ky, rows = _dong_thang(ky)
@@ -957,6 +957,9 @@ def dua_vao_kpi(ky=None):
 	for v in viec:
 		if v["viec"] == "bo_qua":
 			continue
+		# Người có phiếu máy tính (v1384): máy đã đưa khoản giới thiệu vào trong trần, ghi đè ở đây là vượt trần.
+		if v["viec"] in ("tao", "cap_nhat") and hoa_hong_lap.vai_cua(v["nguoi"], ky):
+			v["viec"] = "giu"
 		if v["viec"] in ("giu", "da_chot"):
 			ra[v["viec"]].append({"nguoi": v["nguoi"], "ten": ten_nguoi.ten(v["nguoi"]), "so": v["so"], "cu": v.get("cu")})
 			continue
