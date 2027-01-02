@@ -65,6 +65,38 @@ def _ten_de_nham():
 		("0399999991", "0399999991001 tt"), ("0399999991", "FT10399999991 tt"), ("", "tt"))], [True, True, True, False, False])
 
 
+@ca("v1390: tên gần giống người mua khác thì máy không tự nhận, chỉ bày cho kế toán xem hay bỏ qua; đúng trọn tên mới nhận (Codex #1482)")
+def _ten_gan_giong():
+	an, cty, an_phat = "Nguyễn Văn An", MAU, "CÔNG TY TNHH BẾP MẪU"
+	bang = [(an, "NGUYEN VAN ANH chuyen tien", 0), (an, "NGUYEN VAN AN chuyen tien", 2), (an, "NGUYENVANAN CK", 2), (an, "MBVCB 123 NGUYEN VAN AN", 2),
+		(an, "LE NGUYEN VAN AN ck", 1), (an, "NGUYEN VAN AN BINH ck", 1), (an, "NGUYEN VAN AN TIEN", 1), (an, "NGUYEN VAN AN thanh toan", 2),
+		(cty, "CTY PHONG TRA MAU HONG ck", 1), (cty, "CTY PHONG TRA MAUX DON ck", 0), (cty, "CTY PHONG TRA MAU DON ck", 2), (cty, "FT99 CONG TY TNHH PHONG TRA MAU DO", 2),
+		(cty, "CONG TY TNHH PHONG TRA MAU", 2), (cty, "CTY PHONG TRA MAU ck", 1), (cty, "CTY TNHH SEN PHONG TRA MAU DON ck", 1), (cty, "CTY TNHH TM DV PHONG TRA MAU DON", 2),
+		("CÔNG TY TNHH PHÒNG TRÀ MẪU", "CTY PHONG TRA MAU PHAT ck", 1), ("CÔNG TY TNHH PHÒNG TRÀ MẪU", "CTY PHONG TRA MAU HONG ck", 1),
+		(an_phat, "CONG TY TNHH BEP MAU HONG tt", 1), (an_phat, "CONG TY TNHH BEP MAU tt", 2)]
+	la("mức tên", [(nd, K.muc_ten(t, nd)) for t, nd, _m in bang], [(nd, m) for _t, nd, m in bang])
+	hd = [_hd("SI-1", 500000, ten_khach=an)]
+	la("An nợ, Anh chuyển đúng số tiền", _chac(hd, "NGUYEN VAN ANH chuyen tien", 500000), ([], ""))
+	la("An chuyển", _chac(hd, "NGUYEN VAN AN chuyen tien", 500000), (["SI-1"], "no"))
+	la("tên dài hơn: không nhận nhưng có bày", ([h["name"] for h in K.de_xuat(hd, "LE NGUYEN VAN AN ck", 500000)["goi_y"]], _chac(hd, "LE NGUYEN VAN AN ck", 500000)), (["SI-1"], ([], "")))
+	la("số hoá đơn kèm tên gần giống, trả một phần", _chac([_hd("SI-1", 500000, so="1234", ten_khach=an)], "LE NGUYEN VAN AN TT HD 1234", 200000), ([], ""))
+	la("hai người giống tên cùng nợ", _chac(hd + [_hd("SI-2", 70000, ten_khach="Văn An Bình Mẫu", khach="KH-2"), _hd("SI-3", 90000, ten_khach="Lê Nguyễn Văn An", khach="KH-3")],
+		"LE NGUYEN VAN AN ck", 90000), ([], ""))
+
+
+@ca("v1390: phiếu thu nháp đã phủ hết nợ thì tờ rời danh sách nợ; màn vẫn chỉ tới phiếu đã lập, không mời lập lần hai (QA #1482)")
+def _da_co_phieu():
+	from unittest import mock
+
+	from vagabond import may_soan_sao_ke as ms
+
+	for co, ds in (("PE-GIA-1", []), ("PE-GIA-1", [_hd("SI-1", 500000, ten=MAU)]), ("", [])):
+		r = {"chieu": "vao", "nhom": "khac", "mo_ta": "CTY PHONG TRA MAU DON ck", "tien": 500000, "ngay": "2026-12-20", "viec": "cũ"}
+		with mock.patch.object(ms.khop_cong_no, "ung_vien", lambda *a: ds), mock.patch.object(ms, "phieu_thu_cua", lambda ref: co):
+			ms._soan_thu(r, "CTY", {}, "FTGIA1")
+		la("phiếu %s, %d tờ" % (co, len(ds)), (r.get("da_co_phieu"), r.get("may_soan"), co in r["viec"] if co else r["viec"]), (co or None, None, True if co else "cũ"))
+
+
 @ca("v1390: trả vài tờ trong số đang nợ: duy nhất một cách cộng thì tick sẵn, không tự lập; hai cách thì không tick")
 def _to_hop():
 	hd = [_hd("SI-1", 100000, ten=MAU), _hd("SI-2", 250000, ten=MAU), _hd("SI-3", 400000, ten=MAU)]

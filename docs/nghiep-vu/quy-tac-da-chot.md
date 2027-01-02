@@ -1146,7 +1146,7 @@
 ## Tiền khách chuyển khoản khớp vào hoá đơn còn nợ (kế toán trưởng 02/01/2027, v1390)
 - Nguyên văn: "Nếu sao kê có tên hay nội dung có tên thì mình gắn với công nợ và hóa đơn để clear công nợ cho hết k?"
 - Làm trên màn Sao kê chưa có chứng từ đang có. Máy khớp theo số hoá đơn, tên, mã số thuế và số tiền; kế toán bấm xác nhận. Chỉ lập phiếu thu nháp trỏ đúng hoá đơn, ghi sổ vẫn cần ảnh chuyển khoản khách gửi.
-- Chỉ có số hoá đơn mà không đúng số tiền thì phải có thêm tên hay mã số thuế người mua mới tự nhận. Hai người mua cùng khớp thì không đoán.
+- Chỉ có số hoá đơn mà không đúng số tiền thì phải có thêm tên hay mã số thuế người mua mới tự nhận. Hai người mua cùng khớp thì không đoán. Tên phải đúng trọn: "Nguyễn Văn Anh" không phải Nguyễn Văn An; gần giống chỉ bày ra cho kế toán xem (`khop_cong_no.muc_ten`).
 - Hoá đơn vừa có công nợ vừa có phần khách trả ngay chưa có phiếu thu: tiền đúng bằng đúng một phần thì máy nhận phần đó, không thì kế toán chọn. Phiếu thu mang dấu đúng phần để màn Công nợ trừ đúng một lần (`khop_cong_no.phan_thu`).
 - Khách trả dư: máy không lập, kế toán quyết phần dư. Bút toán đã ghi sổ không sửa, chỉ liệt kê.
 - Một nguồn: `khop_cong_no.de_xuat`; số còn nợ lấy ở `cong_no.tinh_con_doi` và `thu_tien.con_chua_phu`.

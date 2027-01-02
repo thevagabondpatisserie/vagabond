@@ -141,6 +141,27 @@ def _hai_phan_hai_khach():
 				la(phan + ": Công nợ sau ghi sổ", _no(k), [(h.name, con)] if con else [])
 
 
+@ca("v1390 bench (QA #1482) nội dung chỉ có tên công ty, một tờ nợ: máy soạn, duyệt xong tải lại thì màn chỉ tới phiếu nháp đã lập, không mời lập nữa")
+def _chi_co_ten():
+	_ct, _vat, mau, _tk, mon = _dung()
+	hd = _hd(cong_ty(), mau, "Công nợ", [(mon, 410000)], khach=_khach())
+	frappe.db.set_value(SI, hd.name, {"vgb_xhd_ten": "CÔNG TY TNHH KIỂM THẬT CHỈ GHI TÊN", "vgb_xhd_mst": ""})
+	a, _b = _hai_tk()
+	cl = _DongBo([a], [a])
+	cl.hoa_don = (hd.name,)
+	with cl:
+		gan = _sao_ke(a, vao=410000, noi_dung="CONG TY TNHH KIEM THAT CHI GHI TEN KHAC CK")
+		la("tên dài hơn là công ty khác: máy không soạn", _man(gan)["may_soan"], 0)
+		g = _sao_ke(a, vao=410000, noi_dung="CONG TY TNHH KIEM THAT CHI GHI TEN CK")
+		la("máy soạn", (_man(g)["may_soan"], _man(g).get("cac_hoa_don")), (1, [hd.name]))
+		skd.duyet_doi_tac(g.name)
+		ds, r = _phieu(g), _man(g)
+		la("một phiếu nháp", [(p.docstatus, flt(p.paid_amount)) for p in ds], [(0, 410000.0)])
+		dung("màn chỉ tới phiếu đã lập: %s" % r["viec"], r["may_soan"] == 0 and r.get("da_co_phieu") == ds[0].name and ds[0].name in r["viec"])
+		_nem("lập lần hai", lambda: skd.lap_thu_hoa_don(g.name, json.dumps([hd.name])), "đã có phiếu thu")
+		la("vẫn một phiếu", len(_phieu(g)), 1)
+
+
 @ca("v1390 bench kế toán tự chọn hoá đơn: hai tờ hai mã khách cùng công ty thì mỗi khách một phiếu nháp; trả dư, tờ đã hết nợ, người không có quyền ghi sổ, chứng từ ghi tay nghi trùng đều không lập gì")
 def _tu_chon():
 	_ct, _vat, mau, _tk, mon = _dung()

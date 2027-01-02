@@ -387,7 +387,7 @@ def hoa_don_cho(giao_dich, tim=""):
 
 	_kiem_ghi()
 	g, r, cty = _dong_khach_tra(giao_dich)
-	ds = K.con_nhan_duoc(K.ung_vien(cty, g.description or ""))
+	ds = K.ung_vien(cty, g.description or "")
 	dx = K.de_xuat(ds, g.description or "", r["tien"], r["ngay"])
 	dau = {h["name"]: h for h in dx["goi_y"]}
 	rows = [dau.get(h["name"]) or dict(h, dau=[], dung_tien=0, chon=0) for h in K.loc_tim(ds, tim)] if str(tim or "").strip() else dx["goi_y"]
@@ -409,7 +409,7 @@ def _lap_thu(giao_dich, ds, phan):
 	from vagabond import khop_cong_no as K
 
 	g, r, cty = _dong_khach_tra(giao_dich, khoa=True)
-	co = {h["name"]: h for h in K.con_nhan_duoc(K.ung_vien(cty, g.description or ""))}
+	co = {h["name"]: h for h in K.ung_vien(cty, g.description or "")}
 	la_ = [x for x in ds if x not in co]
 	if la_:
 		frappe.throw("Hoá đơn %s không còn nợ. Tải lại danh sách rồi chọn lại." % ", ".join(la_))

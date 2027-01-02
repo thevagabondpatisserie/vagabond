@@ -558,15 +558,16 @@ def phieu_thu_cua(ref):
 
 def _soan_thu(r, cty, cho, ref):
 	"""Khách trả hoá đơn còn nợ (khop_cong_no). Khớp chắc thì soạn phiếu thu nháp, không thì chỉ báo có mấy tờ để chọn."""
-	dx = khop_cong_no.de_xuat(khop_cong_no.ung_vien(cty, r["mo_ta"], cho), r["mo_ta"], r["tien"], r["ngay"])
-	if not dx["goi_y"] or not ref:
+	if not ref:
 		return
+	# Hỏi phiếu đã lập TRƯỚC: nháp phủ hết nợ thì tờ rời danh sách nợ, không còn gì để gợi ý (Codex #1482).
 	cu = phieu_thu_cua(ref)
 	if cu:
 		r["viec"] = "Đã có phiếu thu %s cho khoản này. Đính ảnh chuyển khoản khách gửi rồi ghi sổ ở Công nợ phải thu, thẻ Tiền đã về." % cu
 		r["da_co_phieu"] = cu
 		return
-	goi_y = khop_cong_no.con_nhan_duoc(dx["goi_y"])
+	dx = khop_cong_no.de_xuat(khop_cong_no.ung_vien(cty, r["mo_ta"], cho), r["mo_ta"], r["tien"], r["ngay"])
+	goi_y = dx["goi_y"]
 	r["so_goi_y"] = len(goi_y)
 	if not dx["chac"]:
 		if any(h["dau"] for h in goi_y):

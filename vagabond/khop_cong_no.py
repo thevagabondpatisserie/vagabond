@@ -28,7 +28,13 @@ _RE_SO_HD = re.compile(r"\b(?:VAT|HDDT|HD|HOA\s*DON|INVOICE|INV)\s*(?:SO|NO)?[\s
 # Chữ chung của tên công ty, bỏ ra khi so tên: ngân hàng và hoá đơn hay viết tắt khác nhau đúng ở đây.
 CHU_CHUNG = {"cong", "ty", "cty", "tnhh", "cp", "co", "phan", "mtv", "mot", "thanh", "vien", "thuong", "mai", "dich", "vu", "san", "xuat",
 	"viet", "nam", "vietnam", "va", "hai", "ho", "kinh", "doanh", "cua", "hang", "chi", "nhanh", "nhap", "khau", "dau", "tu", "phat",
-	"trien", "ltd", "company", "limited", "joint", "stock", "tm", "dv", "sx"}
+	"trien", "ltd", "company", "limited", "joint", "stock", "tm", "dv", "sx", "vn"}
+LOAI_CTY = {"cty", "ty", "tnhh", "cp", "company"}
+# Chữ được đứng ngay sau tên công ty mà vẫn là chính công ty đó. "Phát", "Thành", "Mai" thì có thể là tên công ty khác.
+SAU_TEN_CTY = LOAI_CTY | {"cong", "co", "mtv", "chi", "ltd", "limited", "joint", "tm", "dv", "sx", "vn", "viet", "vietnam", "thuong", "dich", "san", "nhap"}
+# Chữ của câu chuyển tiền, không lẫn với tên người. Không thêm "tien", "tra", "dat", "tu": đều là tên hay họ thật.
+CHU_CHUYEN = {"ck", "ckhoan", "chuyen", "tt", "ttoan", "thanhtoan", "gui", "mua", "coc", "hd", "hddt", "vat", "invoice", "inv", "hoa", "mst", "payment", "transfer",
+	"ibft", "ft", "mbvcb", "vcb", "mb"}
 
 
 # ------------------------------------------------------------ phần thuần
@@ -65,27 +71,76 @@ def la_cong_ty(ten):
 	return bool({"cty", "tnhh", "ltd", "company"} & set(chu)) or " cong ty " in " %s " % " ".join(chu)
 
 
-def co_ten(ten, mo_ta):
-	"""Nội dung chuyển khoản có tên người mua này không. THUẦN.
+def _doan(muc, nd):
+	"""Các đoạn (đầu, cuối) chữ liền nhau của nd ghép lại đúng bằng muc. Không bao giờ cắt giữa một chữ. THUẦN."""
+	ra = []
+	for i in range(len(nd)):
+		ghep = ""
+		for j in range(i, len(nd)):
+			ghep += nd[j]
+			if len(ghep) >= len(muc):
+				if ghep == muc:
+					ra.append((i, j + 1))
+				break
+	return ra
 
-	Tên công ty: ba chữ riêng đầu (ngân hàng hay cắt đuôi, viết tắt chữ chung), hay đủ cả tên khi phần riêng ngắn.
-	Tên người: phải đủ cả tên, vì "Nguyễn Văn" thì ai cũng trùng."""
+
+def _het_ten(nd, j, them=()):
+	"""Sau vị trí j là hết tên: hết nội dung, số, hay chữ của câu chuyển tiền. THUẦN."""
+	return j >= len(nd) or bool(re.search(r"\d", nd[j])) or nd[j] in CHU_CHUYEN or nd[j] in them or nd[j:j + 2] == ["thanh", "toan"]
+
+
+def _dau_ten(nd, i, cty=False):
+	"""Trước vị trí i không còn chữ nào của tên: đầu nội dung, số, chữ của câu chuyển tiền, hay "công ty". THUẦN."""
+	while cty and i > 0 and nd[i - 1] in CHU_CHUNG:
+		if nd[i - 1] in LOAI_CTY:
+			return True
+		i -= 1
+	return i == 0 or bool(re.search(r"\d", nd[i - 1])) or nd[i - 1] in CHU_CHUYEN or nd[max(0, i - 2):i] == ["thanh", "toan"]
+
+
+def muc_ten(ten, mo_ta):
+	"""Tên người mua trong nội dung chuyển khoản: 2 đúng trọn tên, 1 giống một phần (chỉ để gợi ý), 0 không có. THUẦN.
+
+	Chỉ mức 2 đủ cho máy tự soạn: "NGUYEN VAN ANH", "LE NGUYEN VAN AN" không phải Nguyễn Văn An, "PHONG TRA MAU HONG" không
+	phải Phòng Trà Mẫu Đơn (Codex #1482). Tên công ty bị ngân hàng cắt đuôi ở cuối nội dung, còn từ ba chữ riêng, vẫn là mức 2."""
 	chu, nd = _chu(ten), _chu(mo_ta)
-	du, lien = "".join(chu), "".join(nd)
+	du = "".join(chu)
 	if not la_cong_ty(ten):
-		return len(chu) >= 2 and len(du) >= TEN_NGAN and du in lien
-	rieng = "".join([x for x in chu if x not in CHU_CHUNG][:3])
-	return (len(rieng) >= TEN_NGAN and rieng in "".join(x for x in nd if x not in CHU_CHUNG)) or (len(du) >= TEN_DU and du in lien)
+		if len(chu) < 2 or len(du) < TEN_NGAN:
+			return 0
+		return max([2 if _dau_ten(nd, i) and _het_ten(nd, j) else 1 for i, j in _doan(du, nd)] or [0])
+	muc = [2 if _het_ten(nd, j, SAU_TEN_CTY) else 1 for _i, j in _doan(du, nd)] if len(du) >= TEN_DU else []
+	rieng, vt = [x for x in chu if x not in CHU_CHUNG], [k for k, x in enumerate(nd) if x not in CHU_CHUNG]
+	nd_rieng = [nd[k] for k in vt]
+	for n in range(len(rieng), min(3, len(rieng)) - 1, -1):
+		muc_n = "".join(rieng[:n])
+		if len(muc_n) < TEN_NGAN:
+			break
+		for i, j in _doan(muc_n, nd_rieng):
+			cuoi = vt[j - 1] + 1
+			if n == len(rieng):
+				het = _het_ten(nd, cuoi, SAU_TEN_CTY)
+			else:
+				het = cuoi >= len(nd) or (cuoi == len(nd) - 1 and rieng[n].startswith(nd[cuoi]))
+			muc.append(2 if het and _dau_ten(nd, vt[i], True) else 1)
+	return max(muc or [0])
+
+
+def co_ten(ten, mo_ta):
+	"""Nội dung có tên giống tên này, đủ để bày ra cho kế toán xem. THUẦN."""
+	return muc_ten(ten, mo_ta) > 0
 
 
 def dau_hieu(h, mo_ta):
-	"""{"so", "mst", "ten"}: hoá đơn này có dấu hiệu nào trong nội dung chuyển khoản. THUẦN."""
+	"""{"so", "mst", "ten", "ten_chac"}: hoá đơn này có dấu hiệu nào trong nội dung chuyển khoản. THUẦN."""
 	nd = str(mo_ta or "")
 	so = str(h.get("so") or "").strip().lstrip("0")
 	mst = re.sub(r"\D", "", str(h.get("mst") or ""))[:10]
+	ten = max(muc_ten(h.get("ten_xhd"), nd), muc_ten(h.get("ten_khach"), nd))
 	return {"so": bool(so and so in so_hoa_don_trong(nd)),
 		"mst": bool(len(mst) == 10 and re.search(r"(?<!\d)%s(?!\d)|(?<!\d)%s\d{3}(?!\d)" % (mst, mst), nd)),
-		"ten": co_ten(h.get("ten_xhd"), nd) or co_ten(h.get("ten_khach"), nd)}
+		"ten": ten > 0, "ten_chac": ten > 1}
 
 
 def nguoi_mua(h):
@@ -179,7 +234,7 @@ def de_xuat(ds, mo_ta, tien, ngay=""):
 		chac(khop, "Khách trả đúng %s của hoá đơn %s (số %s)." % (
 			"phần trả ngay chưa có phiếu thu" if phan_thu(khop, tien) == "ngay" else "số còn nợ", khop[0]["name"], khop[0].get("so")))
 	elif not khop:
-		du = [h for h, d in toi_ngay if d["so"] and (d["mst"] or d["ten"]) and _f(h.get("con")) > 0]
+		du = [h for h, d in toi_ngay if d["so"] and (d["mst"] or d["ten_chac"]) and _f(h.get("con")) > 0]
 		tong = sum(_f(h["con"]) for h in du)
 		if len(du) > 1 and _bang(tong, tien):
 			chac(du, "Khách trả đủ %d hoá đơn ghi trong nội dung: %s." % (len(du), ", ".join(h["name"] for h in du)))
@@ -187,7 +242,9 @@ def de_xuat(ds, mo_ta, tien, ngay=""):
 			chac(du, "Khách trả một phần hoá đơn %s (số %s)." % (du[0]["name"], du[0].get("so")))
 	cua = [h for h, d in co if (d["mst"] or d["ten"]) and _f(h.get("no")) > 0]
 	toi = [h for h, d in toi_ngay if (d["mst"] or d["ten"]) and _f(h.get("no")) > 0]
-	if not so_hoa_don_trong(mo_ta) and cua and len({nguoi_mua(h) for h in cua}) == 1:
+	# Đếm người mua theo cả tên gần giống: còn người khác giống tên thì không đoán. Nhưng phải có một dấu hiệu chắc mới tự nhận.
+	ro = any(d["mst"] or d["ten_chac"] for h, d in co if _f(h.get("no")) > 0)
+	if not so_hoa_don_trong(mo_ta) and ro and len({nguoi_mua(h) for h in cua}) == 1:
 		dung = [h for h in toi if _bang(h["no"], tien)]
 		ten = cua[0].get("ten_xhd") or cua[0].get("ten_khach") or ""
 		if len(dung) == 1:
@@ -237,6 +294,8 @@ def _gan_o(rows, no=None):
 	ra = []
 	for r in rows:
 		con = tt.con_chua_phu(r.get("du_no"), nhap.get(r["name"]))
+		if con <= 0:
+			continue
 		ra.append({"name": r["name"], "so": r.get("so") or "", "mst": r.get("mst") or "", "ten_xhd": r.get("ten_xhd") or "",
 			"khach": r.get("vgb_khach_no") or r.get("customer") or "", "ten_khach": r.get("ten_khach") or "", "ngay": str(r.get("ngay") or "")[:10],
 			"con": con, "no": min(_f((no or {}).get(r["name"])), _f(cn.get(r["name"]))), "tra_ngay": max(0.0, con - _f(cn.get(r["name"])))})
@@ -271,11 +330,6 @@ def theo_so(cty, cac_so, trong=None):
 	if trong is not None:
 		loc["name"] = ["in", list(trong) or [""]]
 	return _gan_o(frappe.get_all("Sales Invoice", filters=loc, fields=_O_HD, limit_page_length=0))
-
-
-def con_nhan_duoc(ds):
-	"""Các tờ còn lập được phiếu thu, bỏ tờ phiếu thu nháp đã phủ đủ. THUẦN."""
-	return [h for h in ds or [] if _f(h.get("con")) > 0]
 
 
 def ung_vien(cty, mo_ta, cho=None):
