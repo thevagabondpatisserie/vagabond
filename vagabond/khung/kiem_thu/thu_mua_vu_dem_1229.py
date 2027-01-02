@@ -220,7 +220,7 @@ def _():
 		doc["dinh_muc"][0].as_dict = lambda: {"ma_hop": "B", "ma_banh": "RUOT", "so_luong": 9}
 		la("hộp không phải đếm", MD.ma_dem(doc), set())
 		with um.patch.object(MD, "mua_nay", lambda n: [doc]):
-			la("không giữ Ra ca vì hộp, tấm đếm không có hộp", (MD.con_phai_dem(D), MD.phieu(D)), (([], []), {}))
+			la("không giữ Ra ca vì hộp, tấm đếm không có hộp", (MD.con_phai_dem(D), MD.phieu(D), MD.hop_nay(D)), (([], []), {}, {"B"}))
 		la("màn cũ gửi lên số 0: không ghi, web giữ nguyên", (MD.luu(D, {"B": 0}, ("B",)), doc.web, doc.chot_ton), ((set(), []), 70, []))
 		doc.append("chot_ton", {"ma_hang": "B", "ngay": D, "dem_ngay": "2026-12-19", "so_luong": 0, "ap_mua": 1, "cho_chot": 1})
 		la("lần đếm cũ của hộp cũng không kéo hộp vào lại", MD.ma_dem(doc), set())
