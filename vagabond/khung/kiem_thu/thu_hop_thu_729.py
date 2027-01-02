@@ -774,7 +774,7 @@ def _nut_dang_ky_trang():
 	la("có nút và dòng giải thích", (k.get("co_nut"), k.get("co_giai_thich")), (True, True))
 	la("người chỉ xem không thấy nút", k.get("xem_khong_nut"), True)
 	la("đang bấm: khoá nút, đổi chữ", k.get("dang_bam"), [True, "Đang đăng ký..."])
-	la("gọi đúng hàm", k.get("goi"), ["vagabond.hop_thu_khach.dang_ky_trang"])
+	la("gọi đúng hàm", [g for g in k.get("goi") or [] if "cach_noi" not in g], ["vagabond.hop_thu_khach.dang_ky_trang"])
 	la("báo đạt có tên Trang và Instagram", k.get("bao_dat"), ["Đã đăng ký nhận tin Trang Trang Giả, Instagram @tiem_gia."])
 	la("Trang chưa nối Instagram thì nói rõ", k.get("chua_noi_ig"), ["Đã đăng ký nhận tin Trang Trang Giả, Trang chưa nối Instagram."])
 	la("lỗi: báo câu lỗi của hệ thống", k.get("bao_loi"), ["Token Facebook thiếu quyền nhắn tin."])

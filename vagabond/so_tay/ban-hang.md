@@ -5118,6 +5118,30 @@ Từ khoá: skill, trí nhớ, skill và trí nhớ, tư liệu mới, trợ lý
 - Trợ lý chưa nhắc hãng: bếp lập công thức bánh, Thu mua ghi Nhãn hiệu trên đơn mua.
 - Số điện thoại, số tài khoản, email trong câu mẫu được che.
 
+## Madeleine: dạy trợ lý cách nói với khách ngay trên app
+Từ khoá: cách nói với khách, dạy trợ lý, sửa câu trợ lý, tải tài liệu, training trợ lý, khách chê đắt, lịch sử cách nói, dùng lại bản cũ, skill
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, giám đốc | Madeleine, bánh răng, mục Cách nói với khách | [[Thêm ý]], [[Tải tài liệu]], [[Lịch sử]] |
+
+**Sửa cách nói**
+1. Bấm Các ý đang dùng, chọn một ý hoặc bấm [[Thêm ý]]. Viết như dặn một bạn Sales mới, câu mẫu ở dòng riêng.
+2. Bấm [[Lưu, dùng ngay]]. Trợ lý dùng từ tin khách kế tiếp, không cần bấm Lưu cài đặt.
+
+**Dạy bằng tài liệu**
+1. Bấm [[Tải tài liệu]], chọn tệp Word (.docx) hoặc PDF. Máy đọc khoảng một hai phút.
+2. Mỗi ý máy rút ra: bấm [[Duyệt]], [[Sửa]] hoặc [[Bỏ]]. Chưa duyệt thì trợ lý chưa dùng.
+
+**Quay lại bản cũ**
+- Bấm [[Lịch sử]], mở một bản, bấm [[Dùng lại bản này]].
+
+**Lưu ý**
+- Công tắc Skill và trí nhớ phải đang bật.
+- Rượu, dị ứng, tiền, giảm giá, không giục khách theo luật cố định, không sửa ở đây.
+- Khách nhắn đã quá 30 phút, có chuyện dị ứng, rượu, bầu bí, hay câu hẹn giờ giao cụ thể: trợ lý chỉ soạn, chờ Sales. Tiệm đã nhận khách thì trợ lý không báo hết bánh theo số trên web.
+- PDF chụp ảnh, quét giấy thì chép chữ vào Word rồi tải.
+
 ## Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
 Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề tự gửi, Sales gửi nguyên văn, nên mở
 

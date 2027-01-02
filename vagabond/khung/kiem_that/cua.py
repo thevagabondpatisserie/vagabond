@@ -584,3 +584,4 @@ from vagabond.khung.kiem_that import thu_doi_soat_may_tu_lo_1378  # noqa: F401,E
 from vagabond.khung.kiem_that import thu_hoa_hong_may_1380  # noqa: F401,E402
 
 from vagabond.khung.kiem_that import thu_nguyen_lieu_mon_1384  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_cach_noi_1399  # noqa: F401,E402

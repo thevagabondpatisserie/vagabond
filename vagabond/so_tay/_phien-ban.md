@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1399
+- Madeleine: dạy trợ lý cách nói với khách ngay trên app
+Mới: Quản lý Sales sửa cách nói của trợ lý ngay trên app, lưu là dùng; tải Word, PDF lên thì máy rút ý chờ duyệt. | Madeleine: dạy trợ lý cách nói với khách ngay trên app
+Sửa: Tiệm đã gửi món hay đang xin thông tin lên đơn thì trợ lý không soạn câu báo hết bánh nữa. | Madeleine: dạy trợ lý cách nói với khách ngay trên app
+Sửa: Khách nhắn đã quá 30 phút thì trợ lý không tự gửi gì, chờ Sales xem. | Madeleine: dạy trợ lý cách nói với khách ngay trên app
+
 ## v1398
 - Mỗi sáng máy tự ghi sổ khoản giám đốc đã duyệt chi
 - Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
