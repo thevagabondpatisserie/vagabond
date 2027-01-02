@@ -1995,9 +1995,10 @@ Từ khoá: KPI, hoa hồng, commission, thưởng doanh số, chỉ tiêu, đi�
 | Ô ý kiến bị khoá | Phiếu đã chốt, trao đổi trực tiếp với quản lý |
 
 **Lưu ý**
-- Phiếu đi qua kế toán soát rồi giám đốc duyệt, không ai tự duyệt phiếu của mình.
+- Phiếu đi qua kế toán trưởng soát rồi giám đốc duyệt, không ai tự duyệt phiếu của mình.
+- Số tiền chỉ người nhận, kế toán trưởng, giám đốc thấy; quản lý chấm điểm không thấy.
 - Giám đốc duyệt xong thì máy cộng hoa hồng vào bảng lương của tháng, trả cùng lương. Không lập đề nghị chi. Tháng đó đã chốt lương thì sang tháng kế.
-- Phiếu của kỳ cũ hơn tháng trước thì máy không tự cộng: kế toán hoặc giám đốc xem đã trả chưa rồi bấm [[Cộng vào lương]].
+- Phiếu của kỳ cũ hơn tháng trước thì máy không tự cộng: kế toán trưởng hoặc giám đốc xem đã trả chưa rồi bấm [[Cộng vào lương]].
 - Duyệt nhầm mà lương tháng đó chưa chốt: giám đốc mở phiếu, bấm [[Rút khỏi bảng lương, duyệt lại]].
 - Chỉ tiêu và bậc hoa hồng: việc này do giám đốc quyết.
 
@@ -3255,7 +3256,8 @@ Từ khoá: hoa hồng giới thiệu, mã giới thiệu, giới thiệu khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý, kế toán lương | Hoa hồng giới thiệu | [[Đưa vào phiếu KPI tháng]] |
+| Kế toán trưởng, giám đốc | Hoa hồng giới thiệu | [[Đưa vào phiếu KPI tháng]] |
+| Quản lý | Hoa hồng giới thiệu | [[Đổi]] |
 
 Khách gõ số điện thoại của nhân viên ở ô Mã giới thiệu (web hoặc gọi món tại bàn). Hoá đơn ghi sổ thì nhân viên được hoa hồng.
 
@@ -3266,6 +3268,7 @@ Khách gõ số điện thoại của nhân viên ở ô Mã giới thiệu (web
 4. Cuối tháng bấm [[Đưa vào phiếu KPI tháng]]. Phiếu duyệt xong thì khoản này vào bảng lương cùng hoa hồng. Cần file thì bấm [[Xuất Excel]].
 
 **Lưu ý**
+- Quản lý thấy đơn để đổi người, không thấy tiền hoa hồng, không xuất Excel.
 - Tính trên tiền hàng sau ưu đãi, không gồm phí giao. Huỷ hoặc hoàn tiền thì hoa hồng về 0.
 - Số của khách thường (không phải nhân viên) ở ô Mã giới thiệu thì khách đó nhận mã cảm ơn qua Zalo (kịch bản Cảm ơn khách giới thiệu bạn), không có hoa hồng.
 - Tỉ lệ hoa hồng: việc này do giám đốc quyết.

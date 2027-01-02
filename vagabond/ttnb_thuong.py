@@ -85,8 +85,43 @@ def _dc():
 
 
 def vai_lap():
+	"""Ai lập và xem phiếu thưởng: kế toán trưởng và giám đốc (anh Việt 02/01/2027), không còn mua hàng."""
+	from vagabond import luong_kin
+	return luong_kin.VAI_XEM
+
+
+CAU_LAP = "Phiếu thưởng do giám đốc hoặc kế toán trưởng lập ở Biến động nhân sự."
+
+
+def dong_man(vai, tu=None, den=None):
+	"""Dòng phiếu thưởng trên màn Biến động nhân sự, cùng khuôn bien_dong_ns._dong. Người không được xem nhận danh sách rỗng."""
 	dc = _dc()
-	return dc.VAI_DUYET | dc.VAI_GIAM_DOC | dc.VAI_KE_TOAN
+	if not set(vai) & vai_lap():
+		return []
+	loc = {"loai_nghiep_vu": dc.NV_THUONG}
+	if tu or den:
+		loc["ngay_su_kien"] = ["between", [str(tu or "2000-01-01")[:10], str(den or "2100-01-01")[:10]]]
+	ds = frappe.get_all(dc.DT, filters=loc, fields=["name", "trang_thai", "dien_giai", "ngay_su_kien", "thang_luong", "tong_tien",
+		"so_tien", "nguoi_tao", "creation", "gd_boi"], order_by="ngay_su_kien desc, creation desc", limit_page_length=0)
+	so = {}
+	for d in frappe.get_all("Vagabond De Nghi Chi Dong", filters={"parent": ["in", [r.name for r in ds] or [""]]}, fields=["parent"],
+			limit_page_length=0):
+		so[d.parent] = so.get(d.parent, 0) + 1
+	from vagabond import ten_nguoi
+	ra = []
+	for r in ds:
+		tt = "Cộng lương " + nhan_thang(r.thang_luong) if r.thang_luong and r.trang_thai == dc.TT_VAO_LUONG else (
+			dc.NHAN_TRANG_THAI.get(r.trang_thai) or r.trang_thai)
+		ra.append({"ma": r.name, "loai": "Phiếu thưởng", "tt": NHOM_MAN.get(r.trang_thai, "Chờ duyệt"), "nhan_tt": tt,
+			"mau": {"Vao luong": "g", "Da huy": "x", "Bi tra lai": "r"}.get(r.trang_thai, "y"),
+			"ho_ten": "%d người" % so.get(r.name, 0), "ten_bo_phan": "", "bo_phan": "", "ngay": str(r.ngay_su_kien or "")[:10],
+			"noi_dung": r.dien_giai or "", "tien": dc.tien_phieu(r), "nguoi_de_xuat": ten_nguoi.ten(r.nguoi_tao) if r.nguoi_tao else "",
+			"luc": str(r.creation)[:16], "den_han": 0})
+	return ra
+
+
+# Trạng thái phiếu thưởng gom về chip trạng thái của màn Biến động nhân sự; nháp, bị trả lại nằm chung Chờ duyệt.
+NHOM_MAN = {"Vao luong": "Đã duyệt", "Da huy": "Đã huỷ"}
 
 
 O_GIU = ("loai_nghiep_vu", "dien_giai", "ngay_su_kien", "thang_luong", "trang_thai")
@@ -110,7 +145,7 @@ def truoc_khi_luu(doc):
 		if cu.trang_thai not in (dc.TT_NHAP, dc.TT_TRA_LAI) and _dau_van(doc) != _dau_van(cu):
 			frappe.throw("Phiếu thưởng đã gửi, không sửa thẳng được. Giám đốc huỷ phiếu rồi lập lại.", frappe.PermissionError)
 	if not dc._vai() & vai_lap():
-		frappe.throw("Thưởng nhân viên do giám đốc, kế toán hoặc mua hàng lập.", frappe.PermissionError)
+		frappe.throw(CAU_LAP, frappe.PermissionError)
 	doc.hinh_thuc = dc.HT_NHAN_VIEN
 	doc.phuong_thuc = None
 	doc.nha_cung_cap = doc.ten_tk = doc.so_tk = doc.ngan_hang = None
@@ -217,7 +252,7 @@ def nguoi_lam(ngay=None):
 	"""Nhân viên đang làm, kèm ai có chấm công ngày sự kiện và ai đã có phiếu thưởng ngày đó."""
 	dc = _dc()
 	if not dc._vai() & vai_lap():
-		frappe.throw("Thưởng nhân viên do giám đốc, kế toán hoặc mua hàng lập.", frappe.PermissionError)
+		frappe.throw(CAU_LAP, frappe.PermissionError)
 	from vagabond import cham_cong as cc
 	from vagabond.onboard import _ten_bp
 	d = cc.ngay(ngay)

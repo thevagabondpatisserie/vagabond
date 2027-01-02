@@ -802,7 +802,7 @@ chip trạng thái trên từng dòng. Màn đề xuất có bản nháp tự l�
 
 var BNS_TT = [{ k: '', t: 'Tất cả' }, { k: 'Chờ duyệt', t: 'Chờ duyệt' }, { k: 'Đã duyệt', t: 'Đã duyệt' }, { k: 'Đã áp dụng', t: 'Đã áp dụng' },
   { k: 'Từ chối', t: 'Từ chối' }, { k: 'Đã huỷ', t: 'Đã huỷ' }];
-var BNS_LOAI = [{ k: '', t: 'Mọi loại' }, { k: 'Nghỉ việc', t: 'Nghỉ việc' }, { k: 'Thay đổi', t: 'Thay đổi' }, { k: 'Phiếu phạt', t: 'Phiếu phạt' }];
+var BNS_LOAI = [{ k: '', t: 'Mọi loại' }, { k: 'Nghỉ việc', t: 'Nghỉ việc' }, { k: 'Thay đổi', t: 'Thay đổi' }, { k: 'Phiếu phạt', t: 'Phiếu phạt' }, { k: 'Phiếu thưởng', t: 'Phiếu thưởng' }];
 var BNS_KY = [{ k: '', t: 'Mọi lúc' }, { k: 'thang', t: 'Tháng này' }, { k: 'truoc', t: 'Tháng trước' }, { k: 'sap', t: 'Sắp tới' }];
 var bdS = { tt: 'Chờ duyệt', loai: '', ky: '', tim: '' };
 var bdKq = null, bdTay = null, bdKhoiPhuc = null;
@@ -847,7 +847,8 @@ function bdVe() {
   var kq = bdKq || {}, s = bdS, dong = kq.dong || [], hn = kq.hom_nay || '';
   var dT = bdLoc(dong, s, hn, 'tt'), dL = bdLoc(dong, s, hn, 'loai'), dK = bdLoc(dong, s, hn, 'ky');
   var hT = BNS_TT.map(function (x) { return ccNutChip('data-bdtt="' + h(x.k) + '"', x.t, x.k ? dT.filter(function (r) { return r.tt === x.k; }).length : dT.length, s.tt === x.k, x.k === 'Từ chối' ? '#b42318' : '#0d9488'); }).join('');
-  var hL = BNS_LOAI.map(function (x) { return ccNutChip('data-bdloai="' + h(x.k) + '"', x.t, x.k ? dL.filter(function (r) { return r.loai === x.k; }).length : dL.length, s.loai === x.k, '#4338ca'); }).join('');
+  /* v1418 (anh Việt 02/01/2027): phiếu thưởng nằm ở đây, máy chủ chỉ trả cho kế toán trưởng và giám đốc. */
+  var hL = BNS_LOAI.filter(function (x) { return x.k !== 'Phiếu thưởng' || +kq.thuong; }).map(function (x) { return ccNutChip('data-bdloai="' + h(x.k) + '"', x.t, x.k ? dL.filter(function (r) { return r.loai === x.k; }).length : dL.length, s.loai === x.k, '#4338ca'); }).join('');
   var hK = BNS_KY.map(function (x) { return ccNutChip('data-bdky="' + x.k + '"', x.t, x.k ? dK.filter(function (r) { return bdKy(r.ngay, hn) === x.k; }).length : dK.length, s.ky === x.k, '#075985'); }).join('');
   var html = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + locGon([
       { ten: 'Trạng thái', tap: s.tt || '', html: ccHang(hT) },
@@ -859,13 +860,13 @@ function bdVe() {
   html += !dong.length ? '<div class="emp"><div class="e1">🗂️</div><div>Chưa có phiếu nào. Bấm Đề xuất mới, hoặc chạm một người ở ô Nhân viên.</div></div>' :
     (!ds.length ? '<div class="emp"><div class="e1">🔎</div><div>Không có phiếu khớp bộ lọc.</div></div>' :
       '<div class="card" style="padding:0 16px">' + ds.map(function (r, i) {
-        var phu = [r.ten_bo_phan, (r.loai === 'Nghỉ việc' ? 'làm cuối ' : r.loai === 'Phiếu phạt' ? 'ngày ' : 'từ ') + obDmy(r.ngay), r.loai === 'Nghỉ việc' ? r.ly_do : r.noi_dung].filter(Boolean).join(' · ');
+        var phu = [r.ten_bo_phan, (r.loai === 'Nghỉ việc' ? 'làm cuối ' : r.loai === 'Phiếu phạt' || r.loai === 'Phiếu thưởng' ? 'ngày ' : 'từ ') + obDmy(r.ngay), r.tien ? money(r.tien) + ' đ' : '', r.loai === 'Nghỉ việc' ? r.ly_do : r.noi_dung].filter(Boolean).join(' · ');
         return '<div role="button" tabindex="0" data-phim="1" data-bdmo="' + h(r.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
           '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(r.ho_ten) + ' · ' + h(r.loai) + '</div>' +
           '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' + h(phu) + '</div>' +
           (r.y_kien ? '<div style="font-size:13px;color:#b54708;margin-top:2px;overflow-wrap:anywhere">Nhân viên: ' + h(r.y_kien) + '</div>' : '') +
           (r.ap_ghi ? '<div style="font-size:13px;color:' + (r.tt === 'Đã duyệt' ? '#b42318' : '#067647') + ';margin-top:2px">' + h(r.ap_ghi) + '</div>' : '') +
-          ((r.tai_san || []).length ? '<div data-bdts="1" style="font-size:13px;color:#b54708;margin-top:2px;overflow-wrap:anywhere">' + h(bdTaiSanCau(r.tai_san)) + '</div>' : '') + '</div>' + ccChip(r.tt, r.mau) + '</div>';
+          ((r.tai_san || []).length ? '<div data-bdts="1" style="font-size:13px;color:#b54708;margin-top:2px;overflow-wrap:anywhere">' + h(bdTaiSanCau(r.tai_san)) + '</div>' : '') + '</div>' + ccChip(r.nhan_tt || r.tt, r.mau) + '</div>';
       }).join('') + '</div>');
   var k = frame('Biến động nhân sự', html + '<div style="height:20px"></div>', kq.ghi === 0 ? {} : { footer: '<button type="button" class="btn" data-bdmoi="1" style="min-height:48px">+ Đề xuất mới</button>' });
   var o = k.querySelector('#bd_tim');
@@ -877,7 +878,7 @@ async function bdBam(e) {
   if ((t = e.target.closest('[data-bdtt]'))) { bdS.tt = t.getAttribute('data-bdtt'); bdVe(); return; }
   if ((t = e.target.closest('[data-bdloai]'))) { bdS.loai = t.getAttribute('data-bdloai'); bdVe(); return; }
   if ((t = e.target.closest('[data-bdky]'))) { bdS.ky = t.getAttribute('data-bdky'); bdVe(); return; }
-  if ((t = e.target.closest('[data-bdmo]'))) { var r = ((bdKq || {}).dong || []).filter(function (x) { return x.ma === t.getAttribute('data-bdmo'); })[0]; if (r) (r.loai === 'Phiếu phạt' ? ppMo : bdMo)(r); return; }
+  if ((t = e.target.closest('[data-bdmo]'))) { var r = ((bdKq || {}).dong || []).filter(function (x) { return x.ma === t.getAttribute('data-bdmo'); })[0]; if (r && r.loai === 'Phiếu thưởng') return go(function () { return ttnbCt(r.ma, false, true); }); if (r) (r.loai === 'Phiếu phạt' ? ppMo : bdMo)(r); return; }
   if (e.target.closest('[data-ppgoiy]')) { ppChonGoiY(); return; }
   if (e.target.closest('[data-bdmoi]')) {
     var ng;
@@ -998,7 +999,7 @@ async function bdTaoBam(e) {
 
 /* ==================== v1273 Phiếu phạt, lối Phiếu thưởng ====================
 Anh Việt chọn 30/12/2026: phiếu phạt "Chỉ ghi lỗi, không tính tiền". Lưu lỗi để đánh giá, xét thưởng Tết.
-Phiếu thưởng dùng đúng form Thưởng nhân viên ở Đề nghị chi, không có form thứ hai. Máy chủ: phieu_phat_ns.py. */
+Phiếu thưởng dùng đúng form Thưởng nhân viên (dncVeThuong), không có form thứ hai. Máy chủ: phieu_phat_ns.py. */
 var ppTay = null, ppKhoiPhuc = null, ppDm = null, ppGy = [], ppGyCau = '';
 
 /* Thẻ gợi ý từ chấm công. Đọc sau khi danh sách đã hiện, chỉ thay đúng khung của thẻ để không mất chữ đang gõ. */
@@ -1019,7 +1020,7 @@ function ppChonGoiY() {
     return { value: String(i), label: x.ho_ten + ' · ' + x.loi, phu: [obDmy(x.ngay), x.ten_bo_phan, x.mo_ta].filter(Boolean).join(' · ') };
   }), '', function (it) { var x = ppGy[+it.value]; if (x) go(function () { return scrPpTao(x); }); }, true);
 }
-/* Phiếu thưởng: mở form Thưởng nhân viên của Đề nghị chi, chọn sẵn người và ngày hôm nay. */
+/* Phiếu thưởng: mở form Thưởng nhân viên (dncVeThuong), chọn sẵn người và ngày hôm nay. */
 async function ppThuong(nv) {
   if (!nv) return;
   var ngay = (bdKq || {}).hom_nay || today(), da = [];
