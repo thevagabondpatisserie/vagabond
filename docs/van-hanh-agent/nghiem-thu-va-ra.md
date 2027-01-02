@@ -66,6 +66,93 @@ Giữ số mục cũ (2c, H10, H10.5) để các tài liệu và skill dẫn t�
    chờ bench. Người bàn giao ghi số của PR mình trong comment bàn giao cuối;
    Codex gom sau PR thứ mười và gửi anh Việt một bản tổng để chỉnh quy tắc.
 
+### 2c.9. Thiết kế để khó nhầm, không chỉ cảnh báo sau khi nhầm (02/01/2027)
+
+Áp cho app, Desk, web khách, nội dung in và thông báo dẫn người dùng làm việc.
+Bổ sung cho 2b và 2c, không thay mẫu giao diện, nhận diện, thuật ngữ, luồng đã
+duyệt. Tiếp thu phần còn giá trị của [PR #753 đã đóng chưa merge](https://github.com/thevagabondpatisserie/vagabond/pull/753);
+không chép nhánh cũ, không tạo skill thứ hai.
+
+Trước code, dùng [skill giao việc UX/UI](/.agents/skills/vagabond-uxui-giao-viec/SKILL.md):
+chốt vai nào cần làm gì, dữ kiện phân biệt lựa chọn đúng, hậu quả bấm nhầm
+và ai xử lý. Thứ tự ưu tiên phòng lỗi (poka-yoke):
+
+1. **Bỏ cơ hội nhầm.** Một việc một nơi chính, một hành động chính theo trạng
+   thái. Mở từ đơn/phiếu/việc cần làm thì đi đúng đối tượng, không bắt nhớ mã,
+   chọn lại ở màn khác hoặc tìm nút tương tự. Chỉ đưa lựa chọn đủ điều kiện.
+   Nếu nguồn xác định duy nhất theo nghiệp vụ đã duyệt, tự điền và cho biết
+   căn cứ. Nhiều ứng viên thì không đoán từ tên, số tiền hoặc lấy dòng đầu;
+   cho chọn hoặc chuyển đúng vai xử lý. Tự động hóa không tự mở quyền hay
+   suy chính sách.
+2. **Phân biệt ngay trước khi bấm.** Thẻ hiện đủ dữ kiện quyết định, tùy việc:
+   mã, kho/điểm bán, giờ/ca, cỡ/đơn vị, bên nhận, số còn thu/chi. Không mất
+   phần phân biệt khi rút gọn tên; không đổ toàn bộ dữ liệu lên thẻ. Màu đi
+   kèm chữ, một trạng thái một nghĩa theo [quy tắc chữ ERP](/docs/quy-tac-chu-erp.md).
+   Số đếm, danh sách, bộ lọc và chi tiết cùng nguồn, phạm vi, mốc thời gian;
+   nói rõ số dự kiến và số đã ghi sổ nếu khác nhau.
+3. **Tự điền an toàn, giữ lựa chọn đã chốt.** Phân biệt mặc định máy, đã chọn
+   rõ, chưa nhập và số 0 hợp lệ. Đổi khách/kho/ngày/điểm thì tính lại trường
+   phụ thuộc, chỉ giữ lựa chọn còn hợp lệ; nếu dữ kiện ảnh hưởng quyết định
+   thay đổi, báo phần thay đổi và xác nhận lại, không tự ghi. Máy chủ kiểm
+   lại quyền, định danh, trạng thái và căn cứ ngay trước khi ghi; tab cũ
+   không vượt được điều kiện máy chủ.
+4. **Nút nói đúng hậu quả.** Trước khi thu/chi, ghi sổ, duyệt, hủy, gửi ra
+   ngoài, hiện đối tượng, số lượng/tiền, nơi đi/nơi đến và hậu quả liên quan;
+   dùng thành phần xác nhận sẵn có theo 2b. Không hỏi thêm mọi nút vô hại;
+   cho hoàn tác nếu nghiệp vụ cho phép, không xóa chứng từ đã ghi sổ. Không
+   gọi mới xếp hàng là Đã xong: phân biệt đang làm, chờ xác minh, thất bại
+   và đã hoàn tất khi có căn cứ. Không tự gửi lại khi chưa rõ lần trước.
+5. **Không có ngõ cụt.** Tại lỗi hoặc việc chờ: đã làm được gì, vướng gì, ai
+   xử lý, việc tiếp theo. Nút sửa/thử lại dẫn đúng đối tượng và quyền;
+   không chỉ sang màn/nút không tồn tại. Giữ dữ liệu đã nhập. Lỗi nhiều
+   dòng chỉ rõ phần cần sửa, không che câu chặn. Việc chưa xong còn tìm được;
+   phân biệt rỗng do lọc, không có dữ liệu, đang tải, thiếu quyền và tải lỗi.
+6. **Giữ UX/UI nhất quán và nhẹ.** Dùng thành phần hiện có theo [2b](/vagabond/public/js/bep/AGENTS.md),
+   không tự vẽ CSS hoặc thêm chip cho đủ. Tránh chữ lặp và khối chỉ đọc lấn
+   việc cần bấm. Giữ bộ lọc, vị trí cuộn, lựa chọn, tiêu điểm và nháp khi
+   quay lại hay mạng chậm; không vẽ đè ô đang gõ tiếng Việt. Kiểm điểm chạm,
+   tương phản, tên dài, bàn phím mở, phóng chữ và điều hướng bàn phím khi
+   liên quan. Không đổi chuẩn thiết kế đã duyệt. Bản in phải đọc được trên
+   PDF thực tế, giữ đủ ký tự dùng để nhận diện, không chỉ xem HTML.
+7. **Hiệu năng là UX.** So thời gian từ bấm tới lúc có thông tin dùng được
+   trên cùng dữ liệu, thiết bị và mạng, tách máy chủ/mạng/render. Với màn bị
+   đổi hiệu năng hoặc thành phần dùng chung, thử 1/nhiều dòng, tránh truy vấn
+   từng dòng, gọi tuần tự thừa, vẽ lại toàn màn. Tác vụ lâu có phản hồi rõ,
+   không khóa giao diện vô cớ. Không đánh đổi tính đúng lấy tốc độ.
+
+**Hai lượt kiểm theo vai cho mọi PR đổi giao diện**, kể cả nhãn, trạng thái,
+thành phần chung. Tác giả tự thử, reviewer độc lập làm việc dễ nhầm nhất trước
+khi đọc hướng dẫn bấm của tác giả. Viết đề bài bằng việc cần làm, không chỉ
+tên nút; chốt đáp án từ dữ liệu giả/quy tắc độc lập.
+
+- Lượt một: bắt đầu từ nơi người dùng thường vào (kể cả mở link thẳng), nhìn
+  màn và tìm cách hoàn thành. Ghi chỗ phải đoán, bấm thừa, tra màn khác, hỏi
+  người khác; trước hành động có hậu quả phải biết mình đang xử lý cái gì.
+- Lượt hai: dùng cặp dữ liệu giả gần giống nhau, chỉ khác một chi tiết quyết
+  định, và một trường hợp thực sự trùng. Thử ghi/lưu trên môi trường thử,
+  đọc lại kết quả, không chỉ tin lời báo thành công.
+
+| Vai | Cặp dễ nhầm | Điều phải chứng minh |
+|---|---|---|
+| Quản lý duyệt công | Cùng người, cùng ngày nhưng khác giờ/ca; ca chồng giờ | Thấy giờ, điểm, công và căn cứ, duyệt đúng ca |
+| Thu ngân | Hai đơn cùng tiền, khác số còn nợ; giao dịch có hai mã | Đúng đơn, không tự chốt mơ hồ, số còn thu và sổ khớp |
+| Kho | Cùng món khác lô/kho/đơn vị, nhận nhiều đợt | Đúng kho, lô, số lượng và đơn vị, không ghi nhầm |
+| Kế toán | Cùng tổng tiền, khác người nhận hoặc phân bổ | Đúng bên nhận, tài khoản, từng dòng và không chi hai lần |
+| Sales/khách | Cùng tên khác cỡ/điểm nhận; đổi ngày, tab cũ | Màn, phí, tồn, giỏ và yêu cầu gửi cùng lựa chọn |
+
+Bằng chứng theo 2c.5: CSS thật, 390x844 và desktop, thêm khổ hẹp/WebKit
+hoặc máy quầy khi liên quan; ảnh trước/sau nếu đổi bố cục. Kiểm cả lúc đã
+chọn, mở bàn phím, quay lại và lỗi mạng. Đừng suy kết quả iPhone thật từ
+giả lập. Site thật chỉ thao tác đọc an toàn trong quyền đã cấp, không ghi.
+
+Ghi gọn trên PR: **vai + việc / bẫy / mong đợi và thực tế / môi trường,
+SHA, ảnh hoặc ca / Đạt, Trượt, Chưa kiểm hoặc Không áp dụng có lý do**.
+Thiếu dữ kiện khiến người dùng quyết định sai, mất chức năng, không có
+đường giải quyết hoặc sai tiền/kho/quyền là lỗi chặn. Tách thẩm mỹ và cải
+tiến độc lập. Cần quyết định nghiệp vụ/nhận diện mới thì hỏi anh Việt kèm
+phương án, đánh đổi. Thiếu bằng chứng bắt buộc thì chưa nghiệm thu.
+
+
 ---
 
 <!-- Chuyển nguyên văn ngày 22/11/2026 (PR luật gọn), từ AGENTS.md dòng 34 tới 48. Luật gốc: [AGENTS.md](/AGENTS.md). -->
@@ -84,3 +171,81 @@ Giữ số mục cũ (2c, H10, H10.5) để các tài liệu và skill dẫn t�
 - H3: Sau khoảng 15 phút, nếu chưa chứng minh được, ghi điều kiện còn thiếu và chọn phép kiểm quyết định. Với lỗi đồng thời hoặc giao dịch cần cho hai phiên bench chạy đan xen thực sự khi hành vi phụ thuộc cơ sở dữ liệu.
 - H5: Chạy từng thay đổi cố tình phá hành vi trong bản thử cô lập. Nếu một lớp khác vẫn bảo vệ đúng kết quả, ghi lớp đó. Khi cần kiểm hợp đồng của từng lớp, viết ca riêng. Chỉ kết luận một lỗi có thể đến tay người dùng khi có bằng chứng trên đường thao tác tương ứng.
 - H8.1: Khóa phần đọc quyết định lần ghi trên tài nguyên dùng chung. Đọc lại trạng thái quyết định trong cùng giao dịch sau khi lấy khóa. Báo cáo chỉ đọc có thể dùng ảnh chụp nhất quán. Thêm khóa dàn trải gây chờ mà chưa chắc ngăn được sai tiền.
+
+### H10.7. Kiểm phản chứng theo rủi ro, từ thiết kế đến phát hành (02/01/2027)
+
+Trước code, nêu vài cách tính năng có thể sai nghiêm trọng nhất (pre-mortem)
+và kết quả **không được xảy ra**. Với hợp đồng dữ liệu, trạng thái, quyền,
+tiền/kho hay tích hợp, chốt nguồn sự thật, cửa ghi, bất biến, ranh giới giao
+dịch, đường lỗi/phục hồi và phần không được chạm. Ghi phương án và đánh đổi
+trong hồ sơ issue/PR hiện có khi thay kiến trúc. Mục nào chưa có nghiệp vụ
+đã duyệt thì hỏi trước, không đoán.
+
+Reviewer tự lập phản ví dụ từ yêu cầu và đường chạy, không chỉ kiểm ca tác
+giả đã viết. Ưu tiên negative/adversarial test, giữ đối chứng đúng tối thiểu
+để tránh chặn nhầm và không bỏ ca hồi quy/cổng bắt buộc. Chọn kỹ thuật phù
+hợp theo danh sách rủi ro của [luật gốc](/AGENTS.md), H5, H8,
+[sổ mẫu lỗi](so-mau-loi.md); không biến tất cả thành cổng mới.
+
+| Câu hỏi phản chứng | Kỹ thuật và bằng chứng | Bài học |
+|---|---|---|
+| Màn có đúng số thật không? | Invariant/independent oracle: chốt từng dòng, đơn vị, quyền, trạng thái và số đếm; không dùng hàm đang thử để tự tính kỳ vọng. So UI, payload, DB, GL/SLE khi liên quan. | [#1343](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8249332708) tổng đúng nhưng phân bổ sai; [#1450](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8280742967) giá và nhãn khác tập cỡ |
+| Dữ liệu đẹp đã đủ chưa? | Boundary/equivalence/property-based: 0/1/nhiều, rỗng, thiếu khóa, âm, trùng, số sát ngưỡng, đơn vị, làm tròn, các tổ hợp rủi ro. Dữ liệu giả, seed tái hiện và thu nhỏ phản ví dụ, có giới hạn. | [#1466](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8285958775) lấy nhóm số đầu thay số đầy đủ |
+| Chia lô hoặc đảo thứ tự có làm đổi kết quả? | Metamorphic/differential: cùng dữ liệu chạy một lượt/nhiều lượt, khác thứ tự khi nghiệp vụ cho phép; đối chiếu lõi hoặc đáp án độc lập, không lấy bản cũ sai làm chuẩn. | [#1467](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8286875882) chia sao kê làm mất việc cần soát |
+| Có chuyển trạng thái cấm nào lọt qua? | State-machine: thử bỏ bước, hủy, duyệt lặp, đổi kỳ, nháp cũ; đọc lại DB và UI trên các cửa ghi áp dụng. | [#1456](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8284756663) nháp cũ và nháp đã khóa cùng docstatus |
+| Hai người, worker chết, timeout sau tác động? | Hai phiên DB thật đan xen đúng điểm tranh chấp; fault injection tại biên trước/sau tác động, sự kiện trùng/trễ, retry/idempotency. Kiểm số chứng từ, trạng thái chờ, phục hồi và không tác động ngoài ý muốn. | [Bài học #246, #210, #476](/docs/bai-hoc-su-co.md) về khóa, retry HTTP, đọc sau khóa |
+| Chỉ ẩn nút đã đủ an toàn? | Threat modeling/abuse case: vai sai, đổi ID, pháp nhân, điểm bán, từ client, quyền bị thu hồi, gọi thẳng API. Từ chối không ghi và không rò dữ liệu. | [#1125](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8140222675) thu lại quyền khi sửa lời mời |
+| Ca kiểm có tự che lỗi? | Đỏ trên lỗi cũ, xanh sau sửa, đột biến theo H5; đúng entrypoint, đúng phiên mã, không gọi thêm bước chữa lỗi hoặc skip assertion bằng cùng điều kiện sai. Ghi mutant sống và lý do, không chỉ báo phần trăm. | [#1334](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8244637309) fixture từ chính danh sách cần kiểm; [#1456](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8284756663) skip cùng điều kiện sai |
+| Lần nâng cấp đầu chạy đúng? | Dựng schema/dữ liệu cũ giả, chạy đúng thứ tự migrate; kiểm trạng thái sau lần một, lần hai chỉ kiểm lặp an toàn. Thử lỗi giữa chừng; không gọi patch thêm để ca tự xanh. | [#1456](https://github.com/thevagabondpatisserie/vagabond/issues/1120#issuecomment-8284981474) bản vá trước cột cần dùng |
+
+Mọi phá lỗi, fuzz, race, diễn tập hồi phục chỉ thực hiện trên bản cô lập, dữ
+liệu giả. Giữ nguyên [luật Bench](/vagabond/khung/kiem_that/AGENTS.md), không
+gỡ hàng rào giao dịch/HTTP/job/thư để thử. Nếu cần thử giao tranh hoặc rollback
+thật ngoài khung hiện có, phải có môi trường riêng cách ly và được phép.
+Không thử ghi, tạo đơn, gửi thông báo/hóa đơn thật, sửa dữ liệu lịch sử.
+
+### H10.8. Tăng tốc bằng phòng lỗi và dùng lại bằng chứng
+
+- Trước code: lấy đúng issue/claim, main, diff, tra bài học theo loại việc;
+  chọn mẫu bằng `cong_cu/mau_loi.py`. Tìm các đường dùng chung, một lõi quyết
+  định và một nguồn số. Thấy một lỗi thì quét cùng nguyên nhân theo H2, không
+  vá từng biểu hiện. Thay hợp đồng phải kiểm các điểm gọi cũ/mới.
+- Trong lúc làm: chạy ca hẹp + phản chứng trước, ghi ca đỏ đầu tiên, dùng lại
+  lượt CI đúng bản, không bấm chạy tay trùng. Bộ đầy đủ và hai lượt migrate,
+  Bench thật, trình duyệt, cổng kế toán vẫn theo luật gốc. Chỉ song song khi
+  chứng minh cách ly và không mất kiểm rò trạng thái; không đổi kỳ vọng cho
+  xanh. Tách lỗi runner, fixture, nghiệp vụ, đặc tả chưa chốt.
+- Bàn giao: ghi đúng head/base, phạm vi, bằng chứng, phần chưa kiểm và finding
+  mở. Vòng đầu quét toàn diff theo loại nguyên nhân; vòng sau rà delta, phần
+  ảnh hưởng và finding mở. Không chạy lại ca đã đạt nếu mã/nền/môi trường vẫn
+  hợp lệ; đổi nguồn, dependency hay hợp đồng thì đánh giá lại. Giữ cổng cuối
+  đúng head và main, luật dừng, không gọi model lặp khi đang chờ CI.
+- Học từ PR cũ: xác minh đã merge, đóng hay gộp; đối chiếu nội dung trên main,
+  ghi đã hấp thụ, lỗi thời hay còn thiếu, kèm liên kết. Không cherry-pick
+  nguyên một PR tài liệu cũ. [#753](https://github.com/thevagabondpatisserie/vagabond/pull/753)
+  là ví dụ đóng chưa merge; [#1120](https://github.com/thevagabondpatisserie/vagabond/issues/1120)
+  đã có sổ lỗi và đo tốc độ, không tạo workflow bot trùng. Cùng lỗi lặp thì
+  đề xuất test hành vi và đột biến qua sổ hiện có, chưa chứng minh thì chưa
+  làm điều kiện chặn. Không biến log/comment hay dữ liệu thật thành luật máy.
+
+### H10.9. Lớp chuyên nghiệp ngoài kiểm thử và review
+
+Với thay đổi rủi ro theo luật gốc, ngoài phản chứng còn xem: hợp đồng API
+và dữ liệu tương thích bản cũ; quyền tối thiểu, bất biến và giao dịch; quan
+sát khi lỗi lọt; triển khai và phục hồi. Ghi dấu vết trạng thái/tác vụ/chứng
+từ có căn cứ, phân loại lỗi, cảnh báo đúng vai, không spam, không nhầm chờ
+xử lý với thành công. Không ghi PII/secret vào log công khai. Thiết kế
+đường thử lại/đối soát và rollback phù hợp, kể cả schema, dữ liệu và tác
+động ngoài. Với màn quan trọng đề xuất ngưỡng độ trễ/tỷ lệ thành công
+(SLO), kiểm tải và diễn tập phục hồi trên bản sao thử. Triển khai theo
+nhóm nhỏ/feature flag chỉ khi cơ chế đã có và được phép. Không tự thêm
+theo dõi, hạ tầng, thay quyền/cổng hoặc phát hành chỉ vì tài liệu này.
+
+Từ 10 PR tương đương tiếp theo, bổ sung vào đo lường 2c.8: thời gian tới lỗi
+đầu, lỗi lọt sau merge/phát hành, số vòng lặp cùng nguyên nhân, lỗi dễ quyết
+định sai/chặn việc, số bước và thời gian tới hành động đúng, mutant sống
+chưa giải thích, phút runner và lượt model thực tế. Ghi nguồn, nhóm rủi ro,
+thiếu dữ liệu. Không dùng tổng ca xanh, số commit/comment làm KPI chất
+lượng. Chỉ ghi cải thiện khi có so sánh thực; không đánh đổi cổng để nhanh.
+Thử thành phần dùng chung phòng lỗi và ca tự động ổn định trên một luồng
+rủi ro trước khi mở rộng bằng PR riêng, không tự thay hàng loạt màn.
