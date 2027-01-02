@@ -80,7 +80,7 @@ function nap() {
   la('đang gõ chưa lưu', a.ghi(), []);
   await a.roi(i);
   la('rời ô là lưu đúng món', a.ghi(), [[{ ma: 'BA1', so: { dem_sx: '4' } }]]);
-  la('lưu xong mới hiện số máy và lệch', /Máy 5, đếm 4, thiếu 1/.test(a.kq('BA1')), true);
+  la('lưu xong mới hiện số máy và lệch', [/Thiếu 1/.test(a.kq('BA1')), /máy 5, đếm 4/.test(a.kq('BA1'))], [true, true]);
   la('ô đếm không bị thay khi có kết quả', a.mon('BA1').querySelector('[data-o]') === i, true);
 
   i = a.go('BA2', 'dem_d1', '3'); await a.roi(i);
@@ -105,6 +105,8 @@ function nap() {
   a.dongY = true; await a.bam(a.lop().querySelector('[data-het]'));
   la('ghi 0 chỉ cho món chưa đếm, có số hôm nay', a.ghi(), [[{ ma: 'BA1', so: { dem_sx: 0 } }]]);
 
+  la('lệch: hàng nút lý do chỉ sổ khi bấm Chọn lý do', [!!a.mon('BA1').querySelector('[data-lydo]'), a.mon('BA1').querySelector('[data-molydo]').textContent], [false, 'Chọn lý do']);
+  await a.bam(a.mon('BA1').querySelector('[data-molydo]'));
   await a.bam(a.mon('BA1').querySelector('[data-cho]'));
   var o = a.mon('BA1').querySelector('.db-cho'), l = o.querySelector('a');
   la('chỗ lệch có đường dẫn tới đúng đơn', l.getAttribute('href').replace(/&amp;/g, '&'), '/quan-ly-don-hang-dat-truoc?mo=W1&ngay=2026-12-29');
@@ -164,11 +166,11 @@ function nap() {
   a = nap(); a.db.dong[0].lo[0].so = 4; a.db.dong[0].ket = { dem: 4, may: 5, lech: -1, sau: 0, ly_do: '', luc: '20:00', boi: '' };
   await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
   a.treo = 1; i = a.go('BA1', 'dem_sx', '3'); await a.roi(i); a.goi = [];
-  await a.bam(a.mon('BA1').querySelector('[data-lydo="hong"]')); await a.bam(dongNut()); await a.bam(dongNut());
+  await a.bam(a.mon('BA1').querySelector('[data-molydo]')); await a.bam(a.mon('BA1').querySelector('[data-lydo="hong"]')); await a.bam(dongNut()); await a.bam(dongNut());
   la('bấm Đóng lần hai trong lúc gửi thì hỏi rồi đóng', [a.hoi.length, !!a.lop()], [1, false]);
   a.db.diem = 'D1'; a.db.ten = 'District 1';
   await a.g.DEM_BANH.mo('D1', '2026-12-28'); await nghi();
-  var truoc = a.lop().querySelector('#db-tieu').textContent; a.db.ten = 'Câu trả lời cũ'; a.db.dong[0].ket.ly_do = ''; a.tha(''); await nghi();
+  var truoc = a.lop().querySelector('#db-tieu').textContent; a.db.ten = 'Câu trả lời cũ'; a.db.dong[0].ket.ly_do = ''; a.tha(''); await nghi(); await a.bam(a.mon('BA1').querySelector('[data-molydo]'));
   var ly = a.goi.filter(function (x) { return x[0] === 'luu_ly_do'; }).map(function (x) { return [x[1].diem, x[1].ngay, x[1].ly_do]; });
   la('lý do vẫn ghi đúng điểm, đúng ngày lúc bấm', ly, [['SALES', '2026-12-29', 'hong']]);
   la('câu trả lời của tấm cũ không thay tấm mới', [a.lop().querySelector('#db-tieu').textContent, a.mon('BA1').querySelector('[data-lydo="hong"]').getAttribute('aria-pressed')], [truoc, 'false']);
@@ -177,8 +179,8 @@ function nap() {
   var ketMua = function (k) { return Object.assign({ dem: 0, may: 0, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '', cho: 0, con_ban: 0 }, k); };
   a = nap(); a.db.dong[0].lo[0].so = 0; a.db.dong[0].ket = ketMua({ dau: 1 }); a.db.dong[2].lo[0].so = 0; a.db.dong[2].ket = ketMua({ may: 400, lech: -400, cho: 1, con_ban: null });
   await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
-  la('lần đầu', [/Khớp/.test(a.kq('BA1')), /Đếm được 0/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('button')], [false, true, false]);
-  la('số cũ chưa được tính', [/chưa được tính. Đếm lại/.test(a.kq('BA3')), /400/.test(a.kq('BA3')), !!a.mon('BA3').querySelector('button')], [true, false, false]);
+  la('lần đầu', [/Khớp/.test(a.kq('BA1')), /Đếm được 0/.test(a.kq('BA1')), !!a.mon('BA1').querySelector('.db-kq').querySelector('button')], [false, true, false]);
+  la('số cũ chưa được tính', [/chưa được tính. Đếm lại/.test(a.kq('BA3')), /400/.test(a.kq('BA3')), !!a.mon('BA3').querySelector('.db-kq').querySelector('button')], [true, false, false]);
   a.goi = []; await a.roi(a.go('BA3', 'dem_sx', '0'));
   la('đếm lại ra đúng số cũ vẫn phải gửi', a.ghi().length, 1);
 
@@ -189,14 +191,27 @@ function nap() {
     await a.roi(a.go('BA1', 'dem_sx', '0'));
     la('hỏi một câu, ' + dung, [a.hoi.length, /Bánh A: đếm được 0 cái/.test(a.hoi[0]), /máy|5/.test(a.hoi[0])], [1, true, false]);
     la('gửi, ' + dung, a.ghi(), dung ? [[{ ma: 'BA1', so: { dem_sx: '0' } }], [{ ma: 'BA1', so: { dem_sx: '0' }, chac: 1 }]] : [[{ ma: 'BA1', so: { dem_sx: '0' } }]]);
-    la('kết quả, ' + dung, [/Máy 5, đếm 0/.test(a.kq('BA1')), /Chưa lưu. Đếm lại món này/.test(a.kq('BA1')), String(a.mon('BA1').querySelector('[data-o]').value)], [dung, !dung, '0']);
+    la('kết quả, ' + dung, [/máy 5, đếm 0/.test(a.kq('BA1')), /Chưa lưu. Đếm lại món này/.test(a.kq('BA1')), String(a.mon('BA1').querySelector('[data-o]').value)], [dung, !dung, '0']);
     if (dung) continue;
     a.lech = {}; await a.roi(a.go('BA1', 'dem_sx', '4'));
-    la('đếm lại số khác thì lưu, hết câu nhắc', [/Máy 5, đếm 4/.test(a.kq('BA1')), /Chưa lưu/.test(a.kq('BA1'))], [true, false]);
+    la('đếm lại số khác thì lưu, hết câu nhắc', [/máy 5, đếm 4/.test(a.kq('BA1')), /Chưa lưu/.test(a.kq('BA1'))], [true, false]);
   }
-  a = nap(); a.lech = { BA1: 1 }; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];
+  /* Tối 02/01/2027 cả danh sách bị ghi 0 trong một phút: nút ghi 0 hàng loạt chỉ mời khi đã đếm, kê tên món, không gồm bánh mùa. */
+  a = nap(); a.db.dong[2].mua = 1; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi(); a.goi = [];
+  la('chưa đếm món nào: KHÔNG có nút ghi 0 hàng loạt', !!a.lop().querySelector('[data-het]'), false);
+  la('bánh mùa đứng nhóm riêng, sau bánh trong tủ', a.lop().querySelectorAll('.db-nhom').map(function (n) { return n.textContent; }), ['Bánh trong tủ 2 món', 'Bánh mùa 1 món, đếm cả ở kho và bếp']);
+  await a.bam(a.mon('BA2').querySelector('[data-hetmon]'));
+  la('nút Hết: một chạm ghi 0 đủ mọi ngày làm, đúng một món, không hỏi', [a.ghi(), a.hoi.length, /Thiếu 7/.test(a.kq('BA2'))], [[[{ ma: 'BA2', so: { dem_d1: 0, dem_sx: 0 } }]], 0, true]);
+  la('tiến độ đếm', /1\D+3/.test(a.lop().querySelector('#db-tien').textContent), true);
   await a.bam(a.lop().querySelector('[data-het]'));
-  la('ghi 0 hàng loạt: món thường vào luôn, món lệch hẳn vẫn phải hỏi', [a.hoi.length, a.ghi().map(function (x) { return x.length; }), a.kq('BA1') !== ''], [2, [3, 1], true]);
+  la('ghi 0 hàng loạt: kê tên món, KHÔNG gồm bánh mùa', [a.ghi(), /- Bánh A/.test(a.hoi[0]), /Bánh B/.test(a.hoi[0]), a.kq('BA3')], [[[{ ma: 'BA1', so: { dem_sx: 0 } }]], true, false, '']);
+  la('chỉ còn bánh mùa: hết nút ghi 0 hàng loạt', !!a.lop().querySelector('[data-het]'), false);
+  a = nap(); a.lech = { BA1: 1 }; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
+  await a.roi(a.go('BA3', 'dem_sx', '2')); a.goi = [];
+  await a.bam(a.lop().querySelector('[data-het]'));
+  la('ghi 0 hàng loạt: món thường vào luôn, món lệch hẳn vẫn phải hỏi', [a.hoi.length, a.ghi().map(function (x) { return x.length; }), a.kq('BA1') !== ''], [2, [2, 1], true]);
+  a = nap(); a.db.dong[2].mua = 1; a.db.dong[2].lo[0].so = 2; a.db.dong[2].ket = ketMua({ dem: 2, may: 2, con_ban: -1 }); await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
+  la('đơn nhận lố thì nói bằng lời, không ghi số âm', [/đơn đã nhận nhiều hơn số đếm 1 cái/.test(a.kq('BA3')), /-1/.test(a.kq('BA3'))], [true, false]);
   a = nap(); a.lech = { BA1: 1 }; a.dongY = false; await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
   a.treo = 1; await a.roi(a.go('BA1', 'dem_sx', '0')); a.go('BA1', 'dem_sx', '3'); a.hoiTreo = [{ ma: 'BA1', ten: 'Bánh A', dem: 0 }]; a.tha(''); await nghi();
   la('đang hỏi mà đã gõ số khác thì thôi hỏi, giữ số mới', [a.hoi.length, a.mon('BA1').querySelector('[data-o]').value], [0, '3']);
