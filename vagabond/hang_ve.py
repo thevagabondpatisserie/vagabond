@@ -109,11 +109,16 @@ def xep(p, hd, hom_nay):
 # -------------------------------------------------------------- chạm hệ
 
 
+def _loc_song():
+	"""Bộ lọc đọc phiếu nháp. Một chỗ duy nhất, để ca chạy thật thu hẹp về phiếu của chính ca (kiem_that/nen.py)."""
+	return {"docstatus": 0, "is_return": 0}
+
+
 def phieu_song():
 	"""Phiếu nhập nháp còn hàng để chờ: bỏ phiếu trả, phiếu đã huỷ, phiếu của đơn đã đóng hay đã huỷ."""
 	from vagabond import nhan_du
 
-	loc = {"docstatus": 0, "is_return": 0}
+	loc = _loc_song()
 	if nhan_du.co_o("Purchase Receipt", "vgb_huy"):
 		loc["vgb_huy"] = ["!=", 1]
 	ds = frappe.get_all("Purchase Receipt", filters=loc, pluck="name", order_by="name asc", limit_page_length=0)
@@ -224,8 +229,13 @@ def bao_can_dem(chi_ten=None):
 	return n
 
 
-def la_co_dau_hieu(doc):
-	"""Phiếu VỪA lập: hàng đang ở trước mặt (không có đơn mua, hoặc đã kèm ảnh) hay Thu mua lập sẵn lúc đặt."""
+def co_anh(doc):
+	"""Phiếu đã kèm ảnh phiếu giao."""
 	from vagabond.nhan_du import O_ANH
 
-	return not any(r.get("purchase_order") for r in doc.get("items") or []) or any(doc.get(o) for o in O_ANH)
+	return any(doc.get(o) for o in O_ANH)
+
+
+def la_co_dau_hieu(doc):
+	"""Phiếu VỪA lập: hàng đang ở trước mặt (không có đơn mua, hoặc đã kèm ảnh) hay Thu mua lập sẵn lúc đặt."""
+	return not any(r.get("purchase_order") for r in doc.get("items") or []) or co_anh(doc)

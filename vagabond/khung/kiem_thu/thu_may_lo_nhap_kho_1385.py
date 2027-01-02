@@ -91,14 +91,17 @@ def _bao():
 		name = "PNK-GIA"
 
 	tin = []
-	with patch.object(tin_kho.kenh_zalo, "bao", lambda *a, **k: tin.append(k.get("khoa"))):
+	with patch.object(tin_kho.kenh_zalo, "bao", lambda *a, **k: tin.append(k)), patch.object(hv, "_nguoi_dem", lambda p: ["k@gia.invalid"]):
 		def goi(**k):
 			del tin[:]
 			tin_kho.khi_lap_phieu_nhap(Doc(dict({"docstatus": 0, "items": [Doc(item_code="A", item_name="Món", qty=1, uom="Kg", purchase_order="DM-GIA")]}, **k)))
 			return len(tin)
 		la("lập sẵn: im", goi(), 0)
 		la("kèm ảnh: báo", goi(**{nhan_du.O_ANH[0]: "/files/a.jpg"}), 1)
+		la("tin này cũng chỉ ở app, riêng người giữ kho, chung khoá với tin ảnh của lịch", (tin[0].get("chi_app"), tin[0].get("nguoi_giu"), tin[0]["khoa"]),
+			(1, [["k@gia.invalid"]], "pnk-dem:PNK-GIA:anh"))
 		la("không có đơn mua: báo", goi(items=[Doc(item_code="A", item_name="Món", qty=1, uom="Kg")]), 1)
+		la("không có đơn mua: cũng chỉ ở app, mở thẳng phiếu", (tin[0].get("chi_app"), tin[0]["khoa"], tin[0]["link"].endswith("/nhap-kho?mo=PNK-GIA")), (1, "pnk-cho:PNK-GIA", True))
 	goi_bao = []
 	with patch.object(hv, "phan_loai", lambda ds=None: {"P1": {"nhom": "dem", "hd": "H", "vi": "Hoá đơn"}, "P2": {"nhom": "cho", "hd": "", "vi": ""},
 			"P3": {"nhom": "dem", "hd": "", "vi": "Phiếu lập lúc hàng tới"}, "P4": {"nhom": "dem", "hd": "", "vi": "Đã có ảnh phiếu giao"}}), \

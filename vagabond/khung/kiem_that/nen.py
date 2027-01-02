@@ -65,7 +65,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import nowdate
 
-from vagabond import thue_ban_ra
+from vagabond import hang_ve, thue_ban_ra
 from vagabond.khung.kiem_that import cach_ly_thuan as clt
 
 HAN_8_THAT = thue_ban_ra.han_8
@@ -460,6 +460,9 @@ def _cach_ly():
 	# v1020: từ 01/01/2027 đơn ngày hôm nay tính 10%. Các ca cũ khai mẫu 8% và mong số 8%,
 	# nên trong ca hạn 8% đứng yên. Ca về mốc đổi thuế tự đặt hạn, xem thu_thue_ky_hieu_1020.
 	vo = [patch.object(thue_ban_ra, "han_8", lambda: datetime.date(2999, 12, 31))]
+	# v1420 (Codex #1475): hang_ve xét mọi phiếu nhập nháp để chia hoá đơn. Trong ca chỉ đọc phiếu của nhà cung cấp do ca dựng.
+	vo.append(patch.object(hang_ve, "_loc_song", lambda: {"docstatus": 0, "is_return": 0,
+		"supplier": ["in", [ten for dt, ten in _DA_TAO if dt == "Supplier"] or [""]]}))
 	try:
 		import rq as _rq
 		vo.append(patch.object(_rq.Queue, "enqueue_call", _chan_viec))

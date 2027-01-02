@@ -37,6 +37,11 @@ def _phan_loai():
 	def nhom():
 		v = hang_ve.phan_loai(hai)
 		return [v[x]["nhom"] for x in hai if x in v]
+	# Phiếu nháp của nhà cung cấp ngoài ca (đứng thay phiếu thật trên site) không được đọc tới.
+	ngoai = _ncc()
+	pn = _pr_nhap(ct, ngoai, ma, kho, 10)
+	nen._DA_TAO.remove(("Supplier", ngoai))
+	la("phiếu ngoài ca không bị đọc", (pn.name in hang_ve.phieu_song(), set(hai) <= set(hang_ve.phieu_song()), hang_ve.phan_loai([pn.name])), (False, True, {}))
 	don = p1.items[0].purchase_order
 	la("chưa có dấu hiệu: cả hai chờ hàng", nhom(), ["cho", "cho"])
 	la("đơn không mang tiếng Kho đang nhận", don_mua_cho.tinh_trang(don)["dang_nhan"], 0)

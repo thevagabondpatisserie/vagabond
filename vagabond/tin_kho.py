@@ -387,9 +387,12 @@ def khi_lap_phieu_nhap(doc, method=None):
 		dong = ["Phiếu %s, nhà cung cấp %s, kho %s" % (doc.name, doc.get("supplier_name") or doc.get("supplier") or "",
 			ten_kho(doc.get("set_warehouse")))]
 		dong += dong_hang(hang_tu_items(doc.get("items")))
+		# v1420: cũng là tin cần đếm nên đi như bao_can_dem: riêng người giữ kho, chỉ trong app. Có ảnh thì chung khoá với tin
+		# của lịch, không báo lần hai cho cùng tấm ảnh.
+		nguoi = hang_ve._nguoi_dem(doc.name)
 		kenh_zalo.bao("viec", "kho", "Phiếu nhập chờ kho đếm và ghi sổ", dong,
-			link=_url("/app/purchase-receipt/%s" % doc.name), khoa="pnk-cho:%s" % doc.name, ma_tin="kho_nhap_cho_kiem",
-			kiem="pnk_cho_dem", nguon=doc.name)
+			link=_app("/nhap-kho?mo=%s" % doc.name), khoa=("pnk-dem:%s:anh" if hang_ve.co_anh(doc) else "pnk-cho:%s") % doc.name,
+			ma_tin="kho_nhap_cho_kiem", kiem="pnk_cho_dem", nguon=doc.name, chi_app=1, nguoi_giu=[nguoi] if nguoi else None)
 	except Exception as e:
 		if kenh_zalo.chet_giao_dich(e):
 			raise
