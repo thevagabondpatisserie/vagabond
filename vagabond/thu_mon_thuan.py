@@ -194,8 +194,10 @@ def dung_dong(d, in_san, tim, cach_cua=None, dvt_ma=None):
 def _theo_so_in(d, san):
 	"""Phiếu mẻ lớn in sẵn số cần cân nên 1.500 không còn hai nghĩa: lấy nghĩa nào gần số in (lệch dưới ba phần mười).
 	Máy đọc chưa rõ nét chữ, hay không nghĩa nào gần, thì vẫn để người xem."""
+	if not d["dvt"] and san.get("can_dvt"):
+		d = dict(d, dvt=san["can_dvt"])  # đơn vị đã in cạnh ô, bếp chỉ ghi số
 	can, dv = san.get("can_so"), dsc.dvt_chuan(d["dvt"])
-	if d["chac"] or not d.get("ro") or not d["so"] or not can or (dv and dv != san.get("can_dvt")):
+	if d["chac"] or not d.get("ro") or not d["so"] or not can or not dv or dv != san.get("can_dvt"):
 		return d
 	gan = [s for s in (d["so"], d["so"] / 1000) if abs(s - can) <= can * 0.3]
 	return dict(d, so=gan[0], chac=1) if gan else d
@@ -423,23 +425,29 @@ def ra_nhan(ra_duoc, k):
 	return ("%s %s" % (so_vn(so * k), m.group(2).strip(" .,;"))).strip() if so and chac else ""
 
 
-def dong_me_lon(thu, k, me=(), k_me=0):
+def dong_me_lon(thu, k, cac_me=()):
 	"""Dòng của phiếu mẻ lớn: số mẻ thử nhân k. thu: dòng của lần thử đã chốt Đạt.
 
-	me, k_me: mẻ lớn gần nhất của chính lần thử đó và số lần nhân của nó. Bếp đã cân lệch quá 2 phần trăm là đã chỉnh, mẻ sau in theo số
-	đã chỉnh; lệch ít hơn là sai số cân, giữ số của R&D. Nguyên liệu bếp thêm cũng vào. Số chưa chắc thì để trống, không đoán; một mã có
-	nhiều dòng mà không rõ bếp chỉnh dòng nào cũng để trống. Dòng bếp đã ghi thì không bao giờ rơi khỏi phiếu."""
-	kthu, kme = _khop(thu, me)
-	sua, ra, co = dict(zip(kme, me)), [], set(kthu)
-	# Không rõ: mã còn dòng gốc chưa khớp mà bếp cũng có dòng lạ cùng mã. Dòng gốc khớp hết rồi thì dòng lạ là bếp thêm.
-	ro = {x.get("ma") for kh, x in zip(kthu, thu) if x.get("ma") and kh not in sua} & {x.get("ma") for kh, x in sua.items() if kh not in co}
-	for kh, x in zip(kthu, thu):
-		so, dv = so_dung(x) if kh in sua or x.get("ma") not in ro else (None, "")
-		ra.append(_dong_nhan(x, so, dv, k, sua.get(kh), k_me))
-	for kh, x in sua.items():
-		if kh not in co:
-			ra.append(_dong_nhan(x, None, "", k, None if x.get("ma") in ro else x, k_me))
-	return ra
+	cac_me: [(dòng, số lần nhân)] các mẻ lớn của chính lần thử đó, cũ trước. Mỗi dòng theo mẻ gần nhất CÓ số chắc: bếp để trống ô hay ảnh thiếu
+	dòng ở một mẻ thì chỗ đã chỉnh, nguyên liệu đã thêm từ mẻ trước vẫn còn. Bếp cân lệch quá 2 phần trăm là đã chỉnh, mẻ sau in theo số đã
+	chỉnh; lệch ít hơn là sai số cân, giữ số của R&D. Số chưa chắc thì để trống, không đoán; một mã có nhiều dòng mà không rõ bếp chỉnh dòng
+	nào cũng để trống. Dòng bếp đã ghi thì không bao giờ rơi khỏi phiếu."""
+	hang = [{"x": x, "them": 0, "mo": 0, "me": None, "k": 0} for x in thu]
+	for me, k_me in cac_me:
+		kcu, kme = _khop([r["x"] for r in hang], me)
+		co, sua = dict(zip(kcu, hang)), set(kme)
+		# Không rõ: mã còn dòng trên phiếu chưa khớp mà bếp cũng có dòng lạ cùng mã. Dòng trên phiếu khớp hết rồi thì dòng lạ là bếp thêm.
+		ro = {r["x"].get("ma") for kh, r in co.items() if kh not in sua and r["x"].get("ma")} & {x.get("ma") for kh, x in zip(kme, me) if kh not in co}
+		for kh, r in co.items():
+			if kh not in sua and r["x"].get("ma") in ro:
+				r.update(mo=1, me=None)
+		for kh, x in zip(kme, me):
+			if kh not in co:
+				hang.append({"x": x, "them": 1, "mo": 1, "me": None, "k": 0})
+			r = co.get(kh) or hang[-1]
+			if so_dung(x)[0] is not None and (kh in co or x.get("ma") not in ro):
+				r.update(mo=0, me=x, k=k_me)
+	return [_dong_nhan(r["x"], *((None, "") if r["them"] or r["mo"] else so_dung(r["x"])), k, r["me"], r["k"]) for r in hang]
 
 
 def _dong_nhan(x, so, dv, k, me, k_me):

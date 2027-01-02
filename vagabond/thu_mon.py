@@ -724,10 +724,9 @@ def _san_me_lon(mon, nhan):
 	"""Nội dung in của phiếu mẻ lớn. Mẻ lớn trước của chính lần thử đó mà bếp đã chỉnh số thì theo số đã chỉnh."""
 	tat, thu, goc = _goc_me_lon(mon)
 	me = [r for r in tat if r.me_lon and r.tu_lan == goc.name]
-	cuoi = me[-1] if me else None
 	return {"nhan": nhan, "tu_lan": goc.lan, "goc": goc.name, "ra": T.ra_nhan(goc.ra_duoc, nhan), "nhan_xet": goc.nhan_xet or "",
 		"cach_lam": [("%s %d" % (t, r.lan), r.cach_lam) for t, ds in (("Lần", thu), ("Mẻ lớn", me)) for r in ds if r.cach_lam],
-		"dong": T.dong_me_lon(_json(goc.dong, []), nhan, _json(cuoi.dong, []) if cuoi else [], flt(cuoi.nhan) if cuoi else 0)}
+		"dong": T.dong_me_lon(_json(goc.dong, []), nhan, [(_json(r.dong, []), flt(r.nhan)) for r in me])}
 
 
 @frappe.whitelist(methods=["POST"])

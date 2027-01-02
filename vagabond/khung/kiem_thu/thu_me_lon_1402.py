@@ -40,21 +40,28 @@ def _nhan():
 def _chinh():
 	thu = [_dong("Đường Cát", "120"), _dong("Bột Mì", "300"), _dong("Kem Dừa", "50")]
 	me = [_dong("Đường Cát", "500"), _dong("Bột Mì", "1510"), _dong("Muối", "10")]
-	la("nhân 10 sau mẻ nhân 5", _can(T.dong_me_lon(thu, 10, me, 5)),
+	la("nhân 10 sau mẻ nhân 5", _can(T.dong_me_lon(thu, 10, [(me, 5)])),
 		[("Đường Cát", "100 g", "1.000 g", 1), ("Bột Mì", "300 g", "3.000 g", 0), ("Kem Dừa", "50 g", "500 g", 0), ("Muối", "2 g", "20 g", 1)])
-	la("số mẻ trước chưa chắc thì không theo", _can(T.dong_me_lon(thu[:1], 10, [_dong("Đường Cát", "1.500")], 5)), [("Đường Cát", "120 g", "1.200 g", 0)])
+	la("số mẻ trước chưa chắc thì không theo", _can(T.dong_me_lon(thu[:1], 10, [([_dong("Đường Cát", "1.500")], 5)])), [("Đường Cát", "120 g", "1.200 g", 0)])
 
 	khac = lambda ten, ma, v: dict(_dong("Đường Cát", v), ten=ten, ma=ma)  # noqa: E731
-	la("tên ghi hơi khác mà cùng mã: một dòng, không in hai lần", _can(T.dong_me_lon(thu[:1], 10, [khac("Đường cát trắng", "NVLX01", "500")], 5)), [("Đường Cát", "100 g", "1.000 g", 1)])
+	la("tên ghi hơi khác mà cùng mã: một dòng, không in hai lần", _can(T.dong_me_lon(thu[:1], 10, [([khac("Đường cát trắng", "NVLX01", "500")], 5)])), [("Đường Cát", "100 g", "1.000 g", 1)])
 	hai = [khac("Đường vỏ", "NVLX01", "100"), khac("Đường kem", "NVLX01", "40")]
-	la("một mã hai dòng, tên khớp thì ai theo nấy", [x["can"] for x in T.dong_me_lon(hai, 10, [khac("Đường kem", "NVLX01", "250"), khac("Đường vỏ", "NVLX01", "500")], 5)], ["1.000 g", "500 g"])
+	la("một mã hai dòng, tên khớp thì ai theo nấy", [x["can"] for x in T.dong_me_lon(hai, 10, [([khac("Đường kem", "NVLX01", "250"), khac("Đường vỏ", "NVLX01", "500")], 5)])], ["1.000 g", "500 g"])
 	la("một mã hai dòng mà không rõ bếp chỉnh dòng nào: để trống cả ba, không đoán mà cũng không rơi dòng bếp ghi",
-		[(x["ten"], x["can"]) for x in T.dong_me_lon(hai, 10, [khac("Đường", "NVLX01", "700")], 5)], [("Đường vỏ", ""), ("Đường kem", ""), ("Đường", "")])
+		[(x["ten"], x["can"]) for x in T.dong_me_lon(hai, 10, [([khac("Đường", "NVLX01", "700")], 5)])], [("Đường vỏ", ""), ("Đường kem", ""), ("Đường", "")])
 	# QA-1120 #1497: dòng gốc đã khớp tên thì dòng cùng mã còn lại chắc chắn là bếp thêm, phải giữ kèm số.
 	vo, kem = khac("Đường vỏ", "NVLX01", "500"), khac("Đường kem", "NVLX01", "200")
 	for me2 in ([vo, kem], [kem, vo]):
-		la("bếp thêm dòng cùng mã", [(x["ten"], x["can"]) for x in T.dong_me_lon(hai[:1], 10, me2, 5)], [("Đường vỏ", "1.000 g"), ("Đường kem", "400 g")])
-	la("bếp thêm dòng cùng mã, cùng tên", [x["can"] for x in T.dong_me_lon(hai[:1], 10, [vo, dict(vo, **{k: kem[k] for k in kem if k != "ten"})], 5)], ["1.000 g", "400 g"])
+		la("bếp thêm dòng cùng mã", [(x["ten"], x["can"]) for x in T.dong_me_lon(hai[:1], 10, [(me2, 5)])], [("Đường vỏ", "1.000 g"), ("Đường kem", "400 g")])
+	# Codex #1497: bếp thêm Muối, chỉnh Đường ở mẻ 1; giấy mẻ 2 trống hai ô đó (máy đọc bỏ ô trống) thì mẻ 3 không được quên.
+	nho = [([_dong("Đường Cát", "500"), _dong("Muối", "10")], 5), ([_dong("Bột Mì", "3000")], 10)]
+	la("mẻ gần nhất thiếu dòng", _can(T.dong_me_lon(thu[:2], 10, nho)), [("Đường Cát", "100 g", "1.000 g", 1), ("Bột Mì", "300 g", "3.000 g", 0), ("Muối", "2 g", "20 g", 1)])
+	la("mẻ gần nhất ghi số chưa rõ", [x["can"] for x in T.dong_me_lon(thu[:1], 10, nho[:1] + [([_dong("Muối", "1.500")], 10)])], ["1.000 g", "20 g"])
+	la("mẻ sau cân lại thì theo mẻ sau", [x["can"] for x in T.dong_me_lon(thu[:1], 10, nho[:1] + [([_dong("Đường Cát", "1200"), _dong("Muối", "30")], 10)])], ["1.200 g", "30 g"])
+	la("mẻ 1 không rõ dòng nào, mẻ 2 ghi rõ hai dòng: dòng lạ vẫn hỏi, không thành nguyên liệu thêm",
+		[x["can"] for x in T.dong_me_lon(hai, 10, [([khac("Đường", "NVLX01", "700")], 5), ([khac("Đường vỏ", "NVLX01", "1000"), khac("Đường kem", "NVLX01", "400")], 10)])], ["1.000 g", "400 g", ""])
+	la("bếp thêm dòng cùng mã, cùng tên", [x["can"] for x in T.dong_me_lon(hai[:1], 10, [([vo, dict(vo, **{k: kem[k] for k in kem if k != "ten"})], 5)])], ["1.000 g", "400 g"])
 
 
 @ca("v1402 giấy mẻ lớn gửi về: 1.500 cạnh số in 1.500 thì rõ nghĩa; lệch xa hoặc nét chữ mờ thì vẫn chờ người xem")
@@ -62,6 +69,15 @@ def _doc_ve():
 	san = lambda can: [dict(x, ten="Bột Mì", ma="NVLX02") for x in T.dong_me_lon([_dong("Bột Mì", str(can))], 1)]  # noqa: E731
 	la("một nghìn rưỡi", [(x["so"], x["chac"]) for x in [_dong("Bột Mì", "1.500", san(1480))]], [(1500.0, 1)])
 	la("một phẩy rưỡi", [(x["so"], x["chac"]) for x in [_dong("Bột Mì", "1.500", [dict(san(2)[0], can_so=1.5)])]], [(1.5, 1)])
+	# Codex #1497: đơn vị in sẵn cạnh ô nên bếp chỉ ghi số. Máy đọc không thấy đơn vị thì theo đơn vị in, không ngầm coi là gram.
+	kg = [dict(san(2)[0], can_so=1.5, can_dvt="Kg")]
+	def doc(viet, dvt):
+		d = T.doc_tra_loi({"mon": [{"ten": "A", "dong": [{"ten": "Bột Mì", "so": viet, "dvt": dvt, "chac": True}]}]}, 1, NAY)[0]["dong"][0]
+		x = T.dung_dong(d, kg, lambda t: [])
+		return x["sl"], x["chac"]
+	la("phiếu in kg", [doc("1.500", ""), doc("1,6", ""), doc("1,6", "kg"), doc("1600", "g")], [(1500.0, 1), (1600.0, 1), (1600.0, 1), (1600.0, 1)])
+	la("đơn vị lạ hoặc khác đơn vị in thì chờ người xem", [doc("1.500", "xyz")[1], doc("1.500", "g")[1]], [0, 0])
+	la("và số giữ nguyên như đã đọc", T._theo_so_in({"so": 1500.0, "dvt": "xyz", "chac": 0, "ro": 1}, kg[0])["so"], 1500.0)
 	la("lệch xa số in", _dong("Bột Mì", "1.500", san(600))["chac"], 0)
 	la("nét mờ", _dong("Bột Mì", "1.500", san(1500), chac=False)["chac"], 0)
 	la("giấy ghi kg mà số in là g thì không tự nhận", T._theo_so_in({"viet": "1.500", "so": 1500.0, "dvt": "kg", "chac": 0, "ro": 1}, san(1500)[0])["chac"], 0)
@@ -111,6 +127,7 @@ def _nguon():
 	la("đạt", san(dat), ("L1", "30 cái", ["600 g"], ["Lần 1"]))
 	me = {"lan": 1, "me_lon": 1, "nhan": 5, "tu_lan": "L1", "chot": "Sửa tiếp", "dong": d("500"), "cach_lam": "b"}
 	la("bếp đã chỉnh", san(dat, me), ("L1", "30 cái", ["500 g"], ["Lần 1", "Mẻ lớn 1"]))
+	la("giấy mẻ kế tiếp trống hết ô cân thì vẫn nhớ chỗ đã chỉnh", san(dat, me, dict(me, lan=2, nhan=10, dong="[]", cach_lam=""))[2], ["500 g"])
 	la("R&D chốt công thức mới", san(dat, me, dict(dat, lan=2, dong=d("90"))), ("L3", "30 cái", ["450 g"], ["Lần 1", "Lần 2"]))
 
 
