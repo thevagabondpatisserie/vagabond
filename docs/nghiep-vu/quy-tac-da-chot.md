@@ -472,7 +472,10 @@
 - Nhắc lại 01/01/2027, v1368, nguyên văn: "Anh đã đồng ý cứ kiểm kê thì nhập luôn mà. Đâu cần duyệt". Áp cho mọi số đếm nhân viên lưu hằng ngày, gồm đếm bánh mùa:
   lưu là có hiệu lực ngay, không thiết kế bước chờ người khác nhận. Lệch hẳn (từ 10 cái và gấp 10 lần) thì hỏi lại chính người đếm một câu, không chặn, không nói số hệ thống.
   Một nguồn `mua_vu_dem.luu`, mốc `mua_vu_dem_thuan.lech_han`; ca chốt `thu_mua_vu_dem_1229` (khung), `thu_truong_phong_sales_1229` (bench).
-- Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
+- Cửa hàng D1, NVHTN tự đếm (anh Việt chọn trên thẻ 02/01/2027, v1421): "Lệch dưới 2 triệu thì vào sổ luôn". Thiếu Nợ 1381, thừa Có 3381. Từ 2 triệu thì chờ kế toán.
+  Chính sách tự động theo cổng H10.5. Một nguồn `kiem_ke.may_vao_so_duoc`, mức `kiem_ke.MUC_TU_VAO_SO`, số tiền đọc từ chính sổ kho vừa ghi (`tong_lech`), vượt mức thì lùi cả phiếu điều chỉnh.
+  Cách hiểu của người làm, sửa được: lệch là thiếu cộng thừa, không bù trừ; chỉ khi người giữ kho đó (hoặc người ghi sổ được) chốt đúng ngày kiểm; món chưa có giá vốn thì phiếu chờ kế toán. Ca chốt `thu_kiem_ke_cua_hang_1421` (khung và bench).
+- Phiếu kiểm kê lập tay khác (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
   Bếp Pastry, Bếp Baker, Sonneto Lab, Kho; một người đếm là cả bộ phận xong. Xong nghĩa là đã nhập đủ món và chốt phiếu, không có lối Không làm được.
   Không giữ người lại khi tắt Đếm hôm nay, ca của hôm qua, kho không có món đến hạn, tài khoản không có quyền đếm, hay máy đọc lỗi.
@@ -1233,5 +1236,5 @@
 - Thu mua xác nhận đơn phần giao dư ở nút nào cũng là duyệt, máy nhập kho luôn, đúng một lần (`nhan_du.khi_xac_nhan_don`).
 - Phiếu chuyển về kho phải bấm Đã nhận, quá 48 giờ không ai báo thiếu thì máy đóng việc (`nhan_dieu_chuyen.tu_dong`). Không ghi số thực nhận, không đụng sổ kho, khai lệch sau đó vẫn được.
 - Tin cần đếm và đơn mua trễ hẹn chỉ ở app, không vào nhóm Zalo.
-- 02/01/2027 22:54, anh Việt xem tin nhắc đếm phiếu chuyển và phiếu kiểm kê chờ duyệt ở nhóm Đặt hàng: "Các thông báo này hình như là sai hết đúng không em?". Hai loại tin này chỉ ở app: phiếu chuyển báo người giữ kho nhận (7 giờ tới 21 giờ), kiểm kê báo ở chuông và Việc cần làm. Phiếu kiểm kê lập tay vẫn chờ duyệt như cũ tới khi anh chọn khác.
+- 02/01/2027 22:54, anh Việt xem tin nhắc đếm phiếu chuyển và phiếu kiểm kê chờ duyệt ở nhóm Đặt hàng: "Các thông báo này hình như là sai hết đúng không em?". Hai loại tin này chỉ ở app: phiếu chuyển báo người giữ kho nhận (7 giờ tới 21 giờ), kiểm kê báo ở chuông và Việc cần làm. Phiếu cửa hàng lập tay: xem mục Phiếu kiểm kê hàng ngày, v1421.
 - Ca chốt `thu_may_lo_nhap_kho_1385` (khung và bench).

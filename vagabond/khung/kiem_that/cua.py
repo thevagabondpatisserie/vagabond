@@ -338,6 +338,7 @@ from vagabond.khung.kiem_that import thu_si_van_don_1102  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_si_cong_no_1253  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cong_no_cong_ty_1377  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_may_lo_nhap_kho_1385  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_kiem_ke_cua_hang_1421  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_event_gom_1254  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_si_xuat_thieu_1255  # noqa: F401,E402
 # v1287 đơn sỉ mỗi món trừ đúng kho của nó, hoá đơn đứng tên công ty trong sổ của khách.

@@ -706,7 +706,8 @@ Mỗi phiếu kiểm kê là một kho, một nhóm hàng. Phiếu tự lưu nê
 - Người đếm không thấy tồn trên máy (đếm mù), cứ ghi đúng số đếm.
 - Món trong nhóm mà chưa đếm thì không ghi vào sổ, tồn giữ nguyên.
 - Kho tổng 307 chỉ bộ phận Kho tổng 307 chốt số.
-- Chốt rồi vẫn bấm [[Mở lại để sửa]] được. Lập nhầm thì bấm [[Huỷ phiếu kiểm kê này]].
+- Kho D1, Kho NVHTN: người giữ kho chốt đúng ngày kiểm, lệch dưới 2 triệu thì vào sổ luôn. Lệch nhiều hơn, hoặc món chưa có giá vốn, thì chờ kế toán.
+- Phiếu còn chờ duyệt thì vẫn bấm [[Mở lại để sửa]] được. Lập nhầm thì bấm [[Huỷ phiếu kiểm kê này]].
 
 ## Đếm hộp, cup bánh mùa trước khi đặt thêm
 Từ khoá: đếm hộp, đếm cup, hộp Panettone, hộp Tết, phiếu đếm bao bì, đang đựng bánh, in dư hộp, đặt thêm hộp

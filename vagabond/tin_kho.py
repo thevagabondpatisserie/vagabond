@@ -916,7 +916,7 @@ def khi_doi_phieu_kiem_ke(doc, method=None):
 			return
 		# v1085: phiếu Đếm hôm nay vào sổ luôn, không nhắc ai duyệt.
 		from vagabond import kiem_ke
-		if kiem_ke.tu_ghi_so_duoc(doc):
+		if kiem_ke.may_vao_so_duoc(doc):
 			return
 		ds = _dong_lech_kiem_ke(doc)
 		dong = ["Phiếu %s, kho %s, %s kiểm ngày %s, %d dòng lệch" % (doc.name, ten_kho(doc.get("kho")), doc.get("nguoi_kiem") or "",
@@ -932,10 +932,12 @@ def khi_doi_phieu_kiem_ke(doc, method=None):
 
 
 def bao_dem_chua_vao_so(doc, ly_do):
-	"""Gọi từ kiem_ke._thu_ghi_so: phiếu Đếm hôm nay máy không ghi sổ được, một lần mỗi phiếu."""
+	"""Gọi từ kiem_ke._thu_ghi_so: phiếu Đếm hôm nay hoặc phiếu cửa hàng máy không ghi sổ được, một lần mỗi phiếu."""
 	try:
+		from vagabond import kiem_ke
+
 		dong = ["Phiếu %s, kho %s, kiểm ngày %s" % (doc.name, ten_kho(doc.get("kho")), ngay_vn(doc.get("ngay_kiem"))), ly_do]
-		kenh_zalo.bao("viec", "kho", "Phiếu Đếm hôm nay chưa vào sổ được", dong,
+		kenh_zalo.bao("viec", "kho", "Phiếu Đếm hôm nay chưa vào sổ được" if kiem_ke.tu_ghi_so_duoc(doc) else "Phiếu kiểm kê cửa hàng chờ kế toán ghi sổ", dong,
 			link=_url("/app/phieu-kiem-ke/%s" % doc.name), khoa="kk-chua-vao:%s" % doc.name, ma_tin="kho_kiem_ke_cho_duyet",
 			chi_app=1)
 	except Exception as e:

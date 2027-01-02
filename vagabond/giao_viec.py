@@ -432,7 +432,7 @@ def _ai_phai_lam(doc):
 		from vagabond import kiem_ke
 
 		# v1085: phiếu Đếm hôm nay chốt là vào sổ luôn, không giao ai duyệt.
-		if (doc.get("trang_thai") or "") != "Chờ duyệt" or kiem_ke.tu_ghi_so_duoc(doc):
+		if (doc.get("trang_thai") or "") != "Chờ duyệt" or kiem_ke.may_vao_so_duoc(doc):
 			return ([], "")
 		from vagabond.viec_can_lam import VAI_GIAM_DOC, VAI_KE_TOAN
 

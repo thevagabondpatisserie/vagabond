@@ -1905,6 +1905,7 @@ async function scrKkDoc(name) {
   catch (e) { toast(errMsg(e)); return back(); }
   kk.doc = doc; kk.q = ''; kk.tab = 'da'; kk.dirty = 0; kk.savedAt = '';
   kk.mu = doc.dem_mu ? 1 : 0;
+  kk.cuaHang = doc.cua_hang_dem ? 1 : 0; /* v1421: D1, NVHTN lech duoi 2 trieu thi vao so luon */
   kk.tuGhi = doc.tu_ghi_so ? 1 : 0; /* v1085: Dem hom nay chot la vao so luon */
   kk.baoBi = doc.dem_bao_bi ? 1 : 0; /* 30/12/2026: đếm hộp, cup bánh mùa trước khi đặt thêm (nen_dat.py) */
   kk.lyDo = doc.ly_do_lech || [];
@@ -2406,7 +2407,8 @@ async function kkFinish() {
     chua = 0;
   }
   if (chua > 0) msg += '\n\nCòn ' + chua + ' món trong nhóm chưa đếm. Những món này sẽ KHÔNG được ghi vào sổ, tồn kho của chúng giữ nguyên như cũ.';
-  msg += '\n\nChốt xong thì không sửa số được nữa (vẫn mở lại được nếu cần).';
+  msg += kk.cuaHang ? '\n\nLệch dưới 2 triệu thì vào sổ kho luôn, không sửa lại trên app được. Lệch nhiều hơn thì chờ kế toán xem.' :
+    '\n\nChốt xong thì không sửa số được nữa (vẫn mở lại được nếu cần).';
   var ok = await confirmSheet('Chốt phiếu kiểm kê?', msg, 'Chốt phiếu');
   if (!ok) return;
   if (!await kkSave(1)) return toast('Chưa lưu được phiếu, kiểm tra mạng rồi chốt lại');
@@ -2414,10 +2416,16 @@ async function kkFinish() {
   try {
     kk.doc.trang_thai = 'Chờ duyệt';
     kk.doc = await api('frappe.client.save', { doc: kk.doc });
-    busy(0);
-    toast('Đã chốt phiếu ' + kk.doc.name);
-    kkDraw();
-  } catch (e) { busy(0); kk.doc.trang_thai = 'Đang kiểm'; toast(errMsg(e)); }
+  } catch (e) { busy(0); kk.doc.trang_thai = 'Đang kiểm'; return toast(errMsg(e)); }
+  if (!kk.cuaHang) { busy(0); toast('Đã chốt phiếu ' + kk.doc.name); return kkDraw(); }
+  /* Đã chốt xong rồi mới ghi sổ: rớt mạng ở đây thì phiếu vẫn chốt, máy chủ tự ghi nốt. */
+  var ten = kk.doc.name, cau = 'Đã chốt, máy đang ghi sổ kho.';
+  try {
+    var r = (await api('vagabond.kiem_ke.vao_so_cua_hang', { name: ten })) || {};
+    cau = r.da_ghi ? 'Đã chốt, tồn kho đã cập nhật' : 'Đã chốt, số đếm đã lưu. ' + (r.ly_do || 'Chờ kế toán ghi sổ.');
+  } catch (e) { }
+  busy(0); toast(cau, 5000);
+  return scrKkDoc(ten);
 }
 
 async function kkCancel() {

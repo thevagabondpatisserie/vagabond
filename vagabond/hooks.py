@@ -598,7 +598,7 @@ doc_events = {
 		# Codex #527 vòng 4: giữ ảnh chụp cũ trước, rồi phiếu đếm hằng ngày chụp
 		# lại tồn sổ đúng lúc bếp chốt (phiếu đó không khoá nhập xuất).
 		"before_validate": ["vagabond.kiem_ke.giu_anh_chup_ton", "vagabond.kiem_ke.chup_lai_khi_chot",
-			"vagabond.kiem_ke.giu_dau_may_chia"],
+			"vagabond.kiem_ke.giu_dau_may_chia", "vagabond.kiem_ke.giu_dau_cua_hang"],
 		"after_insert": [
 			"vagabond.giao_viec.khi_sinh_phieu",
 			# Ghi lai thoi diem chup ton so: chenh lech dem ra la chenh lech so

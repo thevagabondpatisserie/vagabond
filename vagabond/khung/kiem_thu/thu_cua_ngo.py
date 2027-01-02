@@ -1036,6 +1036,7 @@ CUA_NGO = {
 		"ds_dem_hom_nay", "mo_phieu_hom_nay",
 		# v1085: chot phieu Dem hom nay la vao so luon, khong cho duyet.
 		"chot_dem_hang_ngay",
+		"vao_so_cua_hang",
 	],
 	# v547: goi y gia von cho man Ghi so kiem ke. `dien_gia` la HOOK, nam NGOAI.
 	"gia_von_kiem_ke.py": ["goi_y_gia"],

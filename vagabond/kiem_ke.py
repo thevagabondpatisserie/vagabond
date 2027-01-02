@@ -289,6 +289,77 @@ def tu_ghi_so_duoc(doc):
 		and la_kho_dem_ngay(doc.get("kho")))
 
 
+# ------------------ cửa hàng tự đếm: lệch dưới 2 triệu thì vào sổ luôn (v1421)
+#
+# Anh Việt chọn 02/01/2027 trên thẻ hỏi phiếu cửa hàng D1, NVHTN tự đếm: "Lệch dưới 2 triệu thì vào sổ luôn".
+# Danh sách riêng, không mượn danh sách kho phải bấm Đã nhận: kho thêm vào đó không được tự có đường ghi sổ.
+KHO_CUA_HANG = ("Kho D1", "Kho NVHTN")
+MUC_TU_VAO_SO = 2000000
+
+
+class LechQuaMuc(frappe.ValidationError):
+	"""Phiếu cửa hàng lệch từ MUC_TU_VAO_SO trở lên: chờ kế toán xem."""
+
+
+def la_kho_cua_hang(kho):
+	"""THUẦN."""
+	from vagabond.tin_kho import ten_kho
+
+	return ten_kho(kho) in KHO_CUA_HANG
+
+
+def cua_hang_tu_dem(doc):
+	"""Phiếu lập tay của kho cửa hàng, đếm đúng hôm nay, người đang bấm giữ kho đó (hoặc ghi sổ được)."""
+	from vagabond import viec_can_lam
+
+	return bool(la_kho_cua_hang(doc.get("kho")) and not la_phieu_dem_hang_ngay(doc.get("ghi_chu"))
+		and str(doc.get("ngay_kiem") or "")[:10] == str(nowdate())[:10]
+		and (duoc_duyet() or doc.get("kho") in viec_can_lam._kho_cua()))
+
+
+def _so_dem(doc):
+	return sorted((str(r.get("item_code")), flt(r.get("so_luong")), cint(r.get("da_dem"))) for r in doc.get("items") or [])
+
+
+def giu_dau_cua_hang(doc, method=None):
+	"""Dấu cho phép vào sổ luôn do máy chủ đặt đúng lúc chốt (Đang kiểm sang Chờ duyệt), không nhận từ màn gửi lên.
+	Chốt rồi mà đổi kho, đổi ngày, đổi số hay mở lại thì mất dấu, phiếu chờ người ghi sổ."""
+	cu, tt = doc.get_doc_before_save(), doc.get("trang_thai")
+	giu = 0
+	if cu and cu.get("trang_thai") == "Đang kiểm" and tt == "Chờ duyệt":
+		giu = cua_hang_tu_dem(doc)
+	elif cu and cint(cu.get("vgb_cua_hang_dem")) and tt in TRANG_THAI_DA_DEM and cu.get("trang_thai") in TRANG_THAI_DA_DEM:
+		giu = cu.get("kho") == doc.get("kho") and str(cu.get("ngay_kiem")) == str(doc.get("ngay_kiem")) and _so_dem(cu) == _so_dem(doc)
+	doc.vgb_cua_hang_dem = 1 if giu else 0
+
+
+def la_cua_hang_vao_so(doc):
+	"""THUẦN: phiếu cửa hàng đã chốt, còn dấu vào sổ luôn."""
+	return bool(cint(doc.get("vgb_cua_hang_dem")) and la_kho_cua_hang(doc.get("kho")) and not la_phieu_dem_hang_ngay(doc.get("ghi_chu")))
+
+
+def may_vao_so_duoc(doc):
+	"""THUẦN, một nguồn: máy được ghi sổ phiếu này mà không chờ ai (Đếm hôm nay, hoặc cửa hàng tự đếm)."""
+	return tu_ghi_so_duoc(doc) or la_cua_hang_vao_so(doc)
+
+
+def tong_lech(so_kho):
+	"""THUẦN: tổng tiền lệch của phiếu điều chỉnh, thiếu và thừa cộng vào nhau chứ không bù trừ. Cộng theo từng dòng phiếu
+	trước, vì hàng theo lô có hai dòng sổ kho (ra hết rồi vào lại) cho một dòng đếm."""
+	theo = {}
+	for r in so_kho or []:
+		theo[r.get("voucher_detail_no")] = theo.get(r.get("voucher_detail_no"), 0) + flt(r.get("stock_value_difference"))
+	return sum(abs(x) for x in theo.values())
+
+
+def _chan_qua_muc(sr):
+	"""Đọc đúng số tiền vừa vào sổ kho, không ước lại. Từ mức trở lên thì ném lỗi để cả phiếu điều chỉnh lùi hết."""
+	lech = tong_lech(frappe.get_all("Stock Ledger Entry", filters={"voucher_type": "Stock Reconciliation", "voucher_no": sr.name, "is_cancelled": 0},
+		fields=["voucher_detail_no", "stock_value_difference"], limit_page_length=0))
+	if lech >= MUC_TU_VAO_SO:
+		raise LechQuaMuc("Phiếu lệch từ 2 triệu trở lên, chờ kế toán xem rồi ghi sổ.")
+
+
 def giu_dau_may_chia(doc, method=None):
 	"""Dau may chia chi `_tao_phieu_lich` dat. Phieu moi luon bat dau khong co
 	dau; phieu cu giu dau dang nam trong CSDL. Doi kho, doi ngay, hay nguoi
@@ -744,6 +815,15 @@ TRUONG_MOI = {
 			"no_copy": 1,
 			"description": "Máy tự đặt khi bếp bấm Đếm hôm nay. Phiếu có dấu này chốt xong là vào sổ kho luôn.",
 		},
+		{
+			"fieldname": "vgb_cua_hang_dem",
+			"insert_after": "vgb_may_chia",
+			"label": "Cửa hàng tự đếm",
+			"fieldtype": "Check",
+			"read_only": 1,
+			"no_copy": 1,
+			"description": "Máy tự đặt khi người giữ Kho D1, Kho NVHTN chốt phiếu. Lệch dưới 2 triệu thì vào sổ kho luôn.",
+		},
 	],
 	# Site that da co san bon o huy mem nay (tao tay tu truoc), site moi cai thi chua: thieu o thi khong khoa duoc phieu nhap da bo.
 	"Stock Reconciliation": [
@@ -901,6 +981,7 @@ def mo_phieu(name):
 	ra["duoc_duyet"] = 1 if quan_ly else 0
 	ra["ly_do_lech"] = kho_sap.LY_DO_LECH
 	ra["tu_ghi_so"] = 1 if tu_ghi_so_duoc(doc) else 0
+	ra["cua_hang_dem"] = 1 if cua_hang_tu_dem(doc) else 0
 	ra["dem_bao_bi"] = 1 if la_dem_bao_bi(doc.get("ghi_chu")) else 0
 	# Codex #527 vòng 4: phiếu đếm hằng ngày ghi sổ đúng mốc bếp chốt; màn Ghi sổ
 	# tra giá vốn theo cùng mốc (máy chủ vẫn tự đặt mốc lúc ghi sổ).
@@ -1044,7 +1125,7 @@ def _ghi_so(name, phieu, tu_dong=False):
 	# REPEATABLE READ sau khi đã đợi phiên khác ghi sổ xong.
 	doc = frappe.get_doc("Phieu Kiem Ke", name, for_update=True)
 	if tu_dong:
-		if not tu_ghi_so_duoc(doc):
+		if not may_vao_so_duoc(doc):
 			frappe.throw("Phiếu này phải qua quản lý ghi sổ.")
 		doc.flags.tu_ghi_so = True
 		doc.flags.ignore_permissions = True
@@ -1102,6 +1183,8 @@ def _ghi_so(name, phieu, tu_dong=False):
 			ma = None
 		else:
 			ma = sr.name
+			if tu_dong and la_cua_hang_vao_so(doc):
+				_chan_qua_muc(sr)
 		doc.trang_thai = "Đã ghi sổ"
 		doc.stock_reconciliation = ma
 		frappe.flags.vgb_kk_dang_ghi_so = name
@@ -1222,11 +1305,15 @@ def _thu_ghi_so(name, kho):
 	số đếm không mất, trả lý do."""
 	from vagabond.loi_csdl import chet_giao_dich
 
-	so_tin = len(frappe.message_log)
+	so_tin, qua_muc = len(frappe.message_log), False
 	try:
 		kq = _ghi_so(name, _vao_tu_dong(kho), tu_dong=True)
 		frappe.db.commit()
 		return {"ok": 1, "da_ghi": 1, "name": kq["name"], "khong_doi": kq["khong_doi"]}
+	except LechQuaMuc as e:
+		# Phiếu điều chỉnh đã nộp rồi mới lùi: lùi cả giao dịch để việc hẹn sau commit của nó không chạy.
+		frappe.db.rollback()
+		ly_do, qua_muc = str(e), True
 	except frappe.ValidationError as e:
 		ly_do = frappe.utils.strip_html(str(e))[:300]
 	except Exception as e:
@@ -1240,6 +1327,9 @@ def _thu_ghi_so(name, kho):
 		del frappe.message_log[so_tin:]
 	from vagabond import tin_kho
 
+	if qua_muc:
+		# Bỏ dấu: nhịp nền không thử lại, phiếu thành phiếu chờ người ghi sổ như trước.
+		frappe.db.set_value("Phieu Kiem Ke", name, "vgb_cua_hang_dem", 0, update_modified=False)
 	tin_kho.bao_dem_chua_vao_so(frappe.get_doc("Phieu Kiem Ke", name), ly_do)
 	frappe.db.commit()
 	return {"ok": 1, "da_ghi": 0, "ly_do": ly_do}
@@ -1308,6 +1398,20 @@ def chot_dem_hang_ngay(name, da_xac_nhan=0):
 	return _thu_ghi_so(doc.name, doc.kho)
 
 
+@frappe.whitelist(methods=["POST"])
+def vao_so_cua_hang(name):
+	"""App gọi ngay sau khi người giữ Kho D1, Kho NVHTN chốt phiếu. Mất mạng giữa chừng thì nhịp nền ghi nốt.
+	Bấm lại thì trả kết quả cũ, không sinh phiếu thứ hai."""
+	_duoc_dem()
+	doc = frappe.get_doc("Phieu Kiem Ke", name)
+	doc.check_permission("write")
+	if doc.trang_thai == "Đã ghi sổ":
+		return {"ok": 1, "da_ghi": 1, "name": doc.stock_reconciliation, "khong_doi": not bool(doc.stock_reconciliation)}
+	if doc.trang_thai not in ("Chờ duyệt", "Đã chốt") or not la_cua_hang_vao_so(doc):
+		return {"ok": 1, "da_ghi": 0, "ly_do": ""}
+	return _thu_ghi_so(doc.name, doc.kho)
+
+
 def ghi_so_dem_con_lai():
 	"""Nhịp nền: phiếu Đếm hôm nay đã chốt mà chưa vào sổ (app mở từ bản cũ, chốt
 	trên Desk, lỗi tạm thời) thì ghi nốt. Chỉ phiếu trong SO_NGAY_THU_LAI ngày,
@@ -1316,6 +1420,6 @@ def ghi_so_dem_con_lai():
 	ds = frappe.get_all(
 		"Phieu Kiem Ke",
 		filters={"trang_thai": ["in", ["Chờ duyệt", "Đã chốt"]], "ngay_kiem": [">=", tu]},
-		fields=["name", "kho", "ghi_chu", "vgb_may_chia"], order_by="vgb_chup_luc asc", limit_page_length=0,
+		fields=["name", "kho", "ghi_chu", "vgb_may_chia", "vgb_cua_hang_dem"], order_by="vgb_chup_luc asc", limit_page_length=0,
 	)
-	return [_thu_ghi_so(p["name"], p["kho"]) for p in ds if tu_ghi_so_duoc(p)]
+	return [_thu_ghi_so(p["name"], p["kho"]) for p in ds if may_vao_so_duoc(p)]

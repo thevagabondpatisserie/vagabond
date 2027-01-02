@@ -11,6 +11,12 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1421
+- Kiểm kê kho: tạo phiếu và đếm hàng
+Mới: Phiếu Kho D1, Kho NVHTN tự đếm, lệch dưới 2 triệu thì chốt xong vào sổ kho luôn, không chờ duyệt. Lệch nhiều hơn vẫn chờ kế toán. | Kiểm kê kho: tạo phiếu và đếm hàng
+Việc Sales / Quầy: Đếm trong ngày, xem lại đơn vị rồi bấm Chốt phiếu. Vào sổ rồi thì không sửa trên app được. | Kiểm kê kho: tạo phiếu và đếm hàng
+Việc Kế toán / Thu mua: Chỉ còn phiếu cửa hàng lệch từ 2 triệu hoặc có món chưa có giá vốn nằm ở Việc cần làm để ghi sổ. | Kiểm kê kho: tạo phiếu và đếm hàng
+
 ## v1420
 - Phiếu nào cần đếm, phiếu nào còn chờ hàng về
 - Thu mua in sẵn phiếu nhập kho nháp từ đơn mua
