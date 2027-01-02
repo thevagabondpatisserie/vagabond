@@ -9,9 +9,9 @@ process.on('unhandledRejection', function () {});
 
 const D = (o) => Object.assign({ ten: '', hien: '', goi_y: '' }, o);
 const kho = (quyen) => ({
-  rows: [D({ khoa: 'hd:CU1', nhom: 'hd', ma: 'CU1', mo: 'CU1', loai: 'nhap', ngay: '2026-10-01', tien: 50000, nguon: 'Quầy TCV' }),
+  rows: [D({ khoa: 'hd:CU1', nhom: 'hd', ma: 'CU1', mo: 'CU1', loai: 'nhap', ngay: '2026-10-01', tien: 50000, nguon: 'Quầy TCV', may: 'ghi', may_cho: '' }),
     D({ khoa: 'don:VGBTEST1', nhom: 'don', ma: 'VGBTEST1', mo: 'VGBTEST1', loai: 'giao_chua_hd', ngay: '2026-10-05', tien: 500000, nguon: 'Đơn đặt trước', ten: '<img src=x>', goi_y: 'HDB-GIA-1' }),
-    D({ khoa: 'tien:GD1', nhom: 'tien', ma: 'GD1', mo: '', hien: 'TCVAAAAA', loai: 'tien_mat_bill', ngay: '2026-12-31', tien: 96000, nguon: 'Tiền về' })],
+    D({ khoa: 'tien:GD1', nhom: 'tien', ma: 'GD1', mo: '', hien: 'TCVAAAAA', loai: 'tien_mat_bill', ngay: '2026-12-31', tien: 96000, nguon: 'Tiền về', may_cho: 'Vì sao để lại' })],
   da_soat: [D({ khoa: 'don:XONG', nhom: 'don', ma: 'XONG', mo: 'XONG', loai: 'qua_ngay', ngay: '2026-11-01', tien: 1, nguon: 'Đơn đặt trước', ly_do_soat: 'khách huỷ', nguoi_soat: 'Kế toán Giả' })],
   ly_do: { giao_chua_hd: 'Đã giao, chưa có hoá đơn', nhap: 'Hoá đơn còn nháp, máy không tự ghi sổ', tien_mat_bill: 'Tiền đã về, không thấy bill', qua_ngay: 'Qua ngày giao' },
   viec: { giao_chua_hd: 'Việc A', nhap: 'Việc B', tien_mat_bill: 'Việc C' }, duoc_soat: quyen ? 1 : 0, moc: '2026-08-01'
@@ -37,6 +37,8 @@ const kho = (quyen) => ({
   kq.dau = a.goi2.filter(x => /danh_dau/.test(x[0])).pop()[1];
   o(a, '[data-dsly]').filter(x => x.getAttribute('data-dsly') === 'tien_mat_bill')[0].onclick(); await nghi();
   kq.loc = ten(a);
+  const nguonLa = async (v) => { a.chay('dsS.ly = ""; dsS.nguon = ' + JSON.stringify(v)); a.chay('go')(a.chay('scrDonTreo'), true); await nghi(); return ten(a); };
+  kq.nhieu = await nguonLa('Quầy TCV|Tiền về'); kq.tru = await nguonLa('!Quầy TCV'); kq.la = await nguonLa('Nguồn đã hết'); await nguonLa('');
   o(a, '[data-dtphan]').filter(x => x.getAttribute('data-dtphan') === 'soat')[0].onclick(); await nghi();
   o(a, '[data-dsdau]')[0].onclick(); await nghi(); await nghi();
   kq.go = a.goi2.filter(x => /danh_dau/.test(x[0])).pop()[1];

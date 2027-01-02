@@ -206,6 +206,18 @@ def _dau():
 			("tờ thường", "", {}, [])):
 		la(nhan, xkc.con_thieu(dict(r, vgb_thieu_khi_ghi=ma, **them), "LE"), mong)
 	la("tiền đã về", xkc.con_thieu(dict(r, vgb_thieu_khi_ghi="chua_ve_tien"), "LE", tien_ve=100), [])
+	# Codex #1489: ô có chữ chưa phải là đã sửa. Chạy phép kiểm dạng mã thật của ban_hang.
+	import ast
+	import re
+	from pathlib import Path
+	from vagabond import luat_thanh_toan
+	cay = ast.parse((Path(xkc.__file__).parent / "ban_hang.py").read_text(encoding="utf-8"))
+	cay.body = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == "_ma_dung_dang"]
+	g = {"re": re, "luat_thanh_toan": luat_thanh_toan, "pt_thanh_toan": D(theo_ten=lambda t: {"GrabFood": {"bat": 1, "mau": r"^GF-\d+$"}, "Tiền mặt": {}}.get(t))}
+	exec(compile(cay, "ban_hang.py", "exec"), g)
+	for nhan, pt, ma, mong in (("sai dạng", "GrabFood", "INVALID", ["thieu_ma"]), ("trống", "GrabFood", "", ["thieu_ma"]), ("đúng dạng", "GrabFood", "GF-583", []),
+			("đổi sang cách trả không đòi mã", "Tiền mặt", "", [])):
+		la(nhan, xkc.con_thieu(dict(r, vgb_thieu_khi_ghi="thieu_ma", vgb_pt_thanh_toan=pt, vgb_ma_tham_chieu=ma), "LE", 0, g["_ma_dung_dang"]), mong)
 
 
 @ca("v1394 người mua sai thông tin: chỉ bỏ phần sai rồi xuất; tờ thường vẫn báo sửa; đã sửa đúng thì giữ đủ")
@@ -256,3 +268,59 @@ def _thu_tu_hook():
 
 	ds = hooks.doc_events["Sales Invoice"]["before_submit"]
 	return ds.index("vagabond.xuat_khong_chan.ghi_dau") > max(i for i, x in enumerate(ds) if "can_tru_khi_ghi_so" in x or "kiem_truoc_ghi_so" in x)
+
+
+@ca("v1394 cửa phát hành đọc đúng bản người mua đã bỏ phần sai: tên cụt, địa chỉ lẫn ghi chú, hai yêu cầu xuất vẫn gửi được; tờ thường sai thông tin vẫn báo sửa")
+def _cua_phat_hanh():
+	import ast
+	from pathlib import Path
+	from unittest.mock import MagicMock
+
+	from vagabond import hoa_don_vat
+
+	class Loi(Exception):
+		pass
+
+	class Gui(Exception):
+		pass
+
+	class To(D):
+		items = ()
+	cay = ast.parse((Path(xkc.__file__).parent / "ban_hang.py").read_text(encoding="utf-8"))
+	cay.body = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == "xuat_hoa_don_dien_tu"]
+	cay.body[0].decorator_list = []
+
+	def nem(cau, *a, **k):
+		raise Loi(cau)
+
+	def chay(yeu_cau=lambda m: None, **o):
+		si = To(dict({"name": "HD1", "docstatus": 1, "posting_date": "2027-01-02", "vgb_xhd_ten": "Công ty TNHH", "vgb_xhd_mst": "0100000003", "vgb_xhd_dia_chi": "1 Đường Thử",
+			"vgb_xhd_email": "", "vgb_thieu_khi_ghi": "nguoi_mua"}, **o))
+		fr = MagicMock(get_doc=lambda *a: si, throw=nem, ValidationError=Loi)
+		g = dict(frappe=fr, _kiem_quyen_doc_luu_don=lambda: None, noi_bo=MagicMock(), _yeu_cau_xhd_dung_don=yeu_cau, _chuan_mst=lambda m: (m or "").strip(), hoa_don_vat=hoa_don_vat,
+			cfg=lambda: MagicMock(minvoice_ma_thue=10), flt=float, cint=lambda x: int(x or 0), _minvoice_login=lambda c: ("h", "t"), pt_thanh_toan=MagicMock())
+		exec(compile(cay, "ban_hang.py", "exec"), g)
+		gui = []
+
+		def kiem(ten, than, giu_cho=0):
+			gui.append(than["data"][0])
+			raise Gui()
+		with patch.object(minvoice_an_toan, "kiem_goi", kiem):
+			try:
+				g["xuat_hoa_don_dien_tu"]("HD1")
+			except Gui:
+				return gui[0]
+			except Loi as e:
+				return str(e)
+	k = chay()
+	la("tên cụt: bỏ mã số thuế, vẫn gửi", (k["inv_buyerTaxCode"], k["inv_buyerLegalName"], k["inv_buyerDisplayName"]), ("", "", "Công ty TNHH"))
+	xau = "[HOÁ ĐƠN] MST 0100000003 · mail ke@gia-lap.test"
+	dung("địa chỉ này đúng là loại bị chặn", hoa_don_vat.dia_chi_lan_ghi_chu(xau))
+	k = chay(vgb_xhd_ten="Công ty TNHH Giả Lập Xanh", vgb_xhd_dia_chi=xau)
+	la("địa chỉ lẫn ghi chú: bỏ địa chỉ, giữ mã số thuế", (k["inv_buyerAddressLine"], k["inv_buyerTaxCode"]), ("", "0100000003"))
+	dung("tờ thường vẫn báo sửa", "tên riêng" in chay(vgb_thieu_khi_ghi=""))
+
+	def hai(m):
+		raise Loi("nhiều yêu cầu")
+	k = chay(hai, vgb_xhd_ten="Công ty TNHH Giả Lập Xanh", vgb_thieu_khi_ghi="")
+	la("hai yêu cầu xuất: người mua lấy từ chính tờ", k["inv_buyerLegalName"], "Công ty TNHH Giả Lập Xanh")

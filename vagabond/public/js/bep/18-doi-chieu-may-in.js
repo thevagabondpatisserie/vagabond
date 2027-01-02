@@ -1741,12 +1741,12 @@ async function dsVeSot(conMan) {
   var ten = rows.map(function (r) { return r.nguon; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort();
   var NG = [{ k: '', nhan: 'Mọi nguồn', loc: function () { return true; } }].concat(ten.map(function (k) { return { k: k, nhan: h(k), loc: function (r) { return r.nguon === k; } }; }));
   if (!rows.some(locTim(LY, dsS.ly).loc)) dsS.ly = '';
-  if (ten.indexOf(dsS.nguon) < 0) dsS.nguon = '';
+  if (locTim(NG, dsS.nguon) === NG[0]) dsS.nguon = '';  /* locTim hiểu cả chọn nhiều a|b và loại trừ !a */
   var ly = locTim(LY, dsS.ly), ng = locTim(NG, dsS.nguon);
   var loc = rows.filter(function (r) { return ly.loc(r) && ng.loc(r) && (!dsS.ngay || dsTuoi(r.ngay, nay) <= dsS.ngay); });
   var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.6;color:#374151">' +
     (soat ? 'Đơn Kế toán đã xem và ghi lý do không cần xử nữa. Bấm Gỡ dấu nếu đánh nhầm; số tiền hoặc tình trạng đổi thì đơn tự về lại Sót hoá đơn.'
-      : 'Máy soát từ <b>đơn đặt</b> và từ <b>tiền đã về</b>, kể từ 01/08/2026: đơn nào qua ngày mà chưa có hoá đơn thì nằm ở đây, đơn nằm lâu nhất lên đầu. Máy chỉ nhắc, không tự lập hay huỷ hoá đơn nào.') + '</div>';
+      : 'Máy soát từ <b>đơn đặt</b> và từ <b>tiền đã về</b>, kể từ 01/08/2026: đơn nào qua ngày mà chưa có hoá đơn thì nằm ở đây, đơn nằm lâu nhất lên đầu. Đơn đã giao và bill quầy thì máy tự xuất hoá đơn lúc 21:35 mỗi tối, còn lại chờ người xác nhận.') + '</div>';
   html += locGonThe([{ ten: 'Xem', chon: 1, html: dtChipPhan() }, { ten: 'Lý do', tap: dsS.ly, html: locHang(LY, dsS.ly, 'data-dsly', rows) },
     { ten: 'Nguồn', tap: dsS.nguon, html: locHang(NG, dsS.nguon, 'data-dsng', rows) },
     { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip([[0, 'Từ 01/08/2026'], [14, '14 ngày'], [30, '30 ngày'], [90, '90 ngày']].map(function (x) { return posChipNut('data-dsngay="' + x[0] + '"', x[1], dsS.ngay === x[0]); }).join('')) }]);
@@ -1761,7 +1761,7 @@ async function dsVeSot(conMan) {
       '<div class="t2">' + dtNgayVn(r.ngay) + ' · ' + (tuoi ? 'đã ' + tuoi + ' ngày' : 'hôm nay') + ' · ' + h(r.nguon) + '</div>' +
       '<div style="margin-top:4px"><span style="display:inline-block;background:' + m[0] + ';border:1px solid ' + m[1] + ';color:' + m[2] + ';border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700">' + h(LD[r.loai] || r.loai) + '</span></div>' +
       '<div style="font-size:13px;color:#4b5563;margin-top:4px;line-height:1.5">' + (soat ? 'Đã soát: ' + h(r.ly_do_soat) + (r.nguoi_soat ? ' (' + h(r.nguoi_soat) + ')' : '')
-        : (r.thieu ? 'Còn ' + h(r.thieu) + '. ' : '') + h(r.viec) + (r.goi_y ? '. Có bill cùng số tiền, cùng số điện thoại: <b>' + h(r.goi_y) + '</b>' : '')) + '</div></div>' +
+        : (r.thieu ? 'Còn ' + h(r.thieu) + '. ' : '') + (r.may ? 'Máy tự xuất hoá đơn lúc 21:35 tối nay' : h((!r.goi_y && r.may_cho) || r.viec)) + (r.goi_y ? '. Có bill cùng số tiền, cùng số điện thoại: <b>' + h(r.goi_y) + '</b>' : '')) + '</div></div>' +
       '<b style="white-space:nowrap">' + money(r.tien) + ' đ</b></div>' +
       (+d.duoc_soat ? '<div style="padding:0 14px 10px;text-align:right"><button class="btn gh" data-dsdau="' + i + '" style="min-height:44px;font-size:13px;padding:8px 14px;width:auto">' + (soat ? 'Gỡ dấu đã soát' : 'Đánh dấu đã soát') + '</button></div>' : '') + '</div>';
   });

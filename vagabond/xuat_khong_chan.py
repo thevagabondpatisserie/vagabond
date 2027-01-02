@@ -94,12 +94,14 @@ def cau(cac_ma):
 	return ", ".join(THIEU.get(m, m) for m in ds if m)
 
 
-def con_thieu(r, khach_le="", tien_ve=0):
-	"""THUẦN: các mã còn thiếu THẬT của tờ đã ghi sổ: người đã bổ sung, tiền đã về thì tự hết nhắc."""
-	du = float(r.get("outstanding_amount") or 0) <= 0
+def con_thieu(r, khach_le="", tien_ve=0, ma_dung=None):
+	"""THUẦN: các mã còn thiếu THẬT của tờ đã ghi sổ: người đã bổ sung, tiền đã về thì tự hết nhắc.
+
+	ma_dung: hàm (phương thức, mã) cho biết mã đã đúng dạng chưa; có chữ trong ô chưa đủ để coi là đã sửa."""
+	du, ma = float(r.get("outstanding_amount") or 0) <= 0, (r.get("vgb_ma_tham_chieu") or "").strip()
 	xong = {
 		"chua_pt": bool((r.get("vgb_pt_thanh_toan") or "").strip()),
-		"thieu_ma": bool((r.get("vgb_ma_tham_chieu") or "").strip()),
+		"thieu_ma": ma_dung(r.get("vgb_pt_thanh_toan"), ma) if ma_dung else bool(ma),
 		"thieu_khach_no": bool((r.get("vgb_khach_no") or "").strip()) or (r.get("customer") or "") not in ("", khach_le),
 		"chua_ve_tien": bool((r.get("vgb_gd_sepay") or "").strip()) or float(tien_ve or 0) >= float(r.get("grand_total") or 0) - 1,
 		"thieu_nguon": bool((r.get("custom_nguon") or "").strip()),

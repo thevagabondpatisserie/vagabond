@@ -155,8 +155,11 @@
     trên. Trong ngày vẫn nhắc điền cho đủ; hết ngày thì thiếu gì cũng đi, điều thiếu ghi ở `vgb_thieu_khi_ghi`, cả
     tiền nằm ở 131, không tự sinh phiếu thu. Một nguồn: `xuat_khong_chan.py`.
   - Vẫn chờ người: đơn tặng chưa duyệt (anh Việt chọn giữ bước duyệt, cùng ngày), phiếu tạm tính, đơn 0 đồng chưa
-    có giá. Đơn bán năm trước và đơn quá 14 ngày không tự chuyển sang hôm nay vì đổi ngày là đổi thuế suất; nằm ở
-    Sót hoá đơn cho Kế toán xử.
+    có giá, đơn chưa có dấu Đã giao, vận đơn Không giao được, đơn có bill gợi ý trùng.
+  - **Đơn cũ bị sót máy tự xử mỗi tối 21:35.** Anh Việt 02/01/2027: *"Máy xử luôn được không? Cho luồng automation vào
+    đây"*. Đơn đã giao chưa có tờ thì lập, nháp cũ thì chuyển sang hôm nay, không cửa sổ ngày, không thấy tiền hay lệch
+    tiền vẫn xuất, thuế 10% theo ngày xuất kể cả đơn bán năm 2026 (kế toán trưởng trả lời, anh đồng ý cùng ngày). Một
+    nguồn: `soat_tu_don.viec_may`.
   - Soát sót phải đi từ ĐƠN và từ TIỀN, không đi từ tờ hoá đơn, không có cửa sổ ngày trượt: `soat_tu_don.py`.
   - Thời điểm xuất: bánh xuất lúc giao, dù đã thu tiền hay chưa; dịch vụ thu tiền trước thì xuất lúc thu, trừ đặt
     cọc bảo đảm hợp đồng (Điều 9 Nghị định 254/2026). Tiền về mà chưa giao thì để khách trả trước.

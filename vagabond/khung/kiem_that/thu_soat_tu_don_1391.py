@@ -3,10 +3,12 @@
 
 Bắt điều bản giả không thấy: cột có thật, bộ lọc ô trống của số hoá đơn điện tử, dấu đã soát ghi được và tự hết
 giá trị khi số tiền đổi."""
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_days, flt, today
 
-from vagabond import soat_tu_don as S
+from vagabond import ban_hang, cua_don, soat_tu_don as S
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_bill_quay_cu_1229 import _bill
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
@@ -80,3 +82,35 @@ def _tien():
 	hd = _bill()
 	frappe.db.set_value("Sales Invoice", hd.name, "vgb_ma_tham_chieu", ma)
 	la("có bill giữ mã thì hết", S.quet(chi), [])
+
+
+@ca("v1394 bench: máy tự xử đơn sót: đơn đã giao chưa có tờ thì lập đúng một tờ nháp, chạy lại không lập thêm; không giao được, chưa giao, đã soát thì không đụng")
+def _tu_xu():
+	giao, hong, cho, soat = (_ma() + str(i) for i in range(4, 8))
+	for m, tt in ((giao, 3), (hong, 3), (cho, 1), (soat, 3)):
+		_so_don(m, trang_thai=tt)
+	vd = frappe.get_doc({"doctype": "Van Don", "pancake_id": hong, "ma_don": hong, "trang_thai": "Không giao được", "ngay_giao": QUA})
+	vd.flags.ignore_mandatory = vd.flags.ignore_links = vd.flags.ignore_validate = True
+	vd.name = "VDKT" + frappe.generate_hash(length=8).upper()
+	vd.db_insert()
+	_DA_TAO.append((vd.doctype, vd.name))
+	chi = {"don": [giao, hong, cho, soat]}
+	S._ghi_dau("don:" + soat, "kế toán giữ lại", chi=chi)
+	la("phân việc", {r["ma"]: (r["may"], bool(r["may_cho"])) for r in S.gan_viec_may(S.ket_qua(chi)[0])}, {giao: ("lap", False), hong: ("", True), cho: ("", True)})
+	hang = frappe.db.get_value("Item", {"disabled": 0, "is_sales_item": 1, "has_variants": 0}, "name")
+	goi = []
+
+	def doc(m):
+		goi.append(m)
+		return {"id": m, "display_id": m, "status": 3, "bill_full_name": "Khách Giả", "bill_phone_number": "0900000001"}
+	dong = [{"item_code": hang, "qty": 1, "rate": 500000, "price_list_rate": 500000}]
+	with patch.object(cua_don, "doc", doc), patch.object(ban_hang, "_dong_hang", lambda o: ([dict(d) for d in dong], [])):
+		ra = S.tu_xu(chi=chi)
+		for t in frappe.get_all("Sales Invoice", filters={"custom_pancake_id": ["in", [giao, hong, cho, soat]]}, pluck="name"):
+			_DA_TAO.append(("Sales Invoice", t))
+		la("chỉ hỏi đơn đã giao", goi, [giao])
+		co = frappe.get_all("Sales Invoice", filters={"custom_pancake_id": ["in", [giao, hong, cho, soat]]}, fields=["name", "docstatus", "custom_pancake_id", "posting_date"])
+		la("một tờ nháp, mang ngày giao", [(r.docstatus, r.custom_pancake_id, str(r.posting_date)) for r in co], [(0, giao, str(QUA))])
+		la("trả đúng tờ để ghi sổ", list(ra), [co[0].name])
+		S.tu_xu(chi=chi)
+		la("chạy lại không lập thêm", frappe.db.count("Sales Invoice", {"custom_pancake_id": giao}), 1)

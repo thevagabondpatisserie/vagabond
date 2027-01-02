@@ -4,6 +4,7 @@
 Chạy phép thuần thật của soat_tu_don và màn thật. Trên site: kiem_that/thu_soat_tu_don_1391.py.
 Bẫy: đơn đã giao chưa có tờ nào không hiện; có cửa sổ ngày trượt nên đơn cũ rơi mất; tờ nháp của đợt chạy thử bị đưa
 vào; đơn đã huỷ bị kêu; soát hỏng mà tin im; dấu đã soát che luôn đơn đổi số tiền."""
+import ast
 import json
 import subprocess
 from pathlib import Path
@@ -90,6 +91,29 @@ def _dau():
 	la("gợi ý, đơn vẫn nằm lại", (len(g), g[0].get("goi_y")), (1, "B1"))
 
 
+@ca("v1394 máy tự xử: đơn đã giao thì lập, bill quầy nháp cũ thì ghi sổ, không thấy tiền vẫn đi; chưa giao, không giao được, đã huỷ, trùng, tạm tính, tặng chưa duyệt thì để người kèm câu vì sao")
+def _viec_may():
+	cay = ast.parse((Path(S.__file__).parent / "ban_hang.py").read_text(encoding="utf-8"))
+	tt = next(ast.literal_eval(n.value) for n in cay.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "TT_DOANH_SO")
+	la("một nghĩa Đã giao với doanh số", set(S.DA_GIAO), tt)
+	don = lambda **k: dict(dict(nhom="don", loai="giao_chua_hd", ma="A", tt_don=3), **k)
+	hd = lambda **k: dict(dict(nhom="hd", loai="nhap", ma="H", quay="TCV", don=""), **k)
+	sales = lambda **k: hd(quay="", don="B", **k)
+	for nhan, r, mong, chu in (("đã giao", don(), "lap", ""), ("chưa thấy tiền vẫn lập", don(da_thu=0), "lap", ""), ("trạng thái đã thu tiền", don(tt_don=16), "lap", ""),
+			("đơn quên bấm, vận đơn Đã giao", don(tt_don=1, loai="thu_chua_giao", van_don=["Đã giao"]), "lap", ""),
+			("giao hỏng rồi giao lại được", don(van_don=["Không giao được", "Đã giao"]), "lap", ""),
+			("không giao được dù đơn ghi đã nhận", don(van_don=["Không giao được"]), "", "hoàn tiền"), ("chưa giao", don(tt_don=1, loai="thu_chua_giao", van_don=["Chờ giao"]), "", "Chưa có dấu Đã giao"),
+			("có bill trùng", don(goi_y="B1"), "", "B1"), ("nháp quầy", hd(), "ghi", ""), ("quầy không bật", hd(quay="SUKIEN"), "", "không bật"), ("tạm tính", hd(tam_tinh=1), "", "tạm tính"),
+			("tặng chưa duyệt", hd(tang_cho=1), "", "tặng"), ("nháp không đơn không quầy", hd(quay=""), "", "không gắn đơn"), ("nháp Sales đã giao", sales(tt_don=3), "ghi", ""),
+			("nháp Sales không giao được", sales(tt_don=3, van_don=["Không giao được"]), "", "hoàn tiền"), ("nháp Sales đơn đã huỷ", sales(tt_don=6), "", "đã huỷ"), ("nháp Sales chưa giao", sales(tt_don=1), "", "Chưa có dấu"),
+			("tiền về không bill", dict(nhom="tien", loai="tien_mat_bill", ma="G"), "", ""), ("hợp đồng", dict(nhom="hop_dong", loai="hop_dong", ma="X"), "", ""), ("đã ghi sổ", hd(loai="chua_hddt"), "", "")):
+		viec, cau = S.viec_may(r, {"TCV"})
+		la(nhan, viec, mong)
+		dung(nhan + ": câu vì sao", chu in cau and bool(cau) == bool(chu))
+	tang = lambda **k: S.tu_hoa_don([dict(dict(name="H", docstatus=0, posting_date="2026-10-30", grand_total=9, vgb_quay="TCV", vgb_pt_thanh_toan="Hàng tặng"), **k)], NAY, "2026-12-19", {"TCV"})[0]["tang_cho"]
+	la("đơn tặng chờ, đã duyệt", (tang(), tang(vgb_tang_duyet="Đã duyệt"), tang(vgb_pt_thanh_toan="Tiền mặt")), (1, 0, 0))
+
+
 @ca("v1394 tin 23:55: nối dòng đơn sót vào tin cũ, không còn việc khác thì thành tin riêng, không sót thì im; soát hỏng thì nói ra")
 def _tin():
 	r = S.tu_so_don([_don("A", trang_thai=3), _don("B")], set(), {}, NAY)
@@ -138,8 +162,10 @@ def _man():
 	la("gọi đúng cửa", k["goi"], "vagabond.soat_tu_don.danh_sach")
 	la("đủ dòng, cũ nhất trước", k["dong"], ["#CU1", "#VGBTEST1", "#TCVAAAAA"])
 	dung("có lý do, việc cần làm, gợi ý", all(x in k["chu"] for x in ("Đã giao, chưa có hoá đơn", "Việc A", "HDB-GIA-1", "đã 89 ngày")))
+	dung("nói rõ máy tự làm gì, vì sao để lại", "Máy tự xuất hoá đơn lúc 21:35" in k["chu"] and "Vì sao để lại" in k["chu"] and "Việc B" not in k["chu"] and "Việc C" not in k["chu"])
 	dung("chữ khách nhập được giữ nguyên chữ, không thành thẻ", k["the_la"] == 0)
 	la("lọc lý do", k["loc"], ["#TCVAAAAA"])
+	la("nguồn: chọn nhiều, loại trừ, nguồn không còn", (k["nhieu"], k["tru"], len(k["la"])), (["#CU1", "#TCVAAAAA"], ["#VGBTEST1", "#TCVAAAAA"], 3))
 	la("mở đơn đặt", k["mo_don"], "VGBTEST1")
 	la("đánh dấu", k["dau"], {"khoa": "don:VGBTEST1", "ly_do": "Đã có ở bill HDB-GIA-1", "bo": 0})
 	la("gỡ dấu", k["go"], {"khoa": "don:XONG", "ly_do": "", "bo": 1})

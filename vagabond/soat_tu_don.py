@@ -13,8 +13,11 @@ Sáu nguồn, KHÔNG có cửa sổ ngày trượt (chỉ có mốc bắt đầu
   5. tiền vào ngân hàng mang mã đơn, mã bill mà không còn đơn hay bill nào giữ;
   6. hoá đơn máy đã xuất lúc hết ngày dù còn thiếu thông tin (xuat_khong_chan), tới khi được bổ sung.
 
-Chỉ ĐỌC và NHẮC: không lập, không ghi sổ, không xuất tờ nào, không chặn ai. Việc duy nhất được ghi là dấu "đã
-soát" kèm lý do của kế toán; số tiền hoặc tình trạng đổi thì đơn tự hiện lại.
+Phần soát chỉ ĐỌC và NHẮC, không chặn ai. Dấu "đã soát" kèm lý do là của kế toán; số tiền hoặc tình trạng đổi thì
+đơn tự hiện lại.
+Mỗi tối 21:35 máy tự xử đơn đã chắc là bán (tu_xu; anh Việt 02/01/2027: "Máy xử luôn được không? Cho luồng automation
+vào đây"): đơn đã giao thì lập hoá đơn, tờ nháp cũ thì chuyển sang hôm nay, rồi đi đúng đường ghi sổ có sẵn. Không thấy
+tiền, lệch tiền vẫn xuất: tiền thiếu nằm ở phải thu. Đơn máy để lại cho người đều kèm câu vì sao (may_cho).
 Tiền của đơn đã HUỶ thuộc màn hoàn tiền (don_huy.py), không lặp ở đây.
 """
 
@@ -23,7 +26,7 @@ import re
 import frappe
 from frappe.utils import cint, flt
 
-from vagabond import ma_bill, so_don_erp_thuan as sdt, xuat_khong_chan
+from vagabond import ghi_so_dieu_kien, ma_bill, so_don_erp_thuan as sdt, xuat_khong_chan
 
 DT = "Vagabond Don Da Soat"
 KHOA_NHO = "vgb_don_sot_cho_viec"
@@ -34,12 +37,15 @@ MOC = "2026-08-01"
 MOC_NHAP = "2026-09-01"
 MOC_NHAP_QUAY = {"NVHTN": "2026-10-01"}
 
+# Trạng thái đơn đã tính doanh số, cùng nghĩa với ban_hang.TT_DOANH_SO (ca kiểm giữ hai nơi bằng nhau).
+DA_GIAO = (3, 16)
+
 LY_DO = {
 	"giao_chua_hd": "Đã giao, chưa có hoá đơn",
 	"thu_chua_giao": "Đã thu tiền, qua ngày giao, chưa bấm Đã giao",
 	"qua_ngay": "Qua ngày giao, chưa giao và chưa thu",
 	"hop_dong": "Hợp đồng qua ngày, chưa có hoá đơn",
-	"nhap": "Hoá đơn còn nháp, máy không tự ghi sổ",
+	"nhap": "Hoá đơn còn nháp",
 	"chua_hddt": "Đã ghi sổ, chưa có hoá đơn điện tử",
 	"tien_mat_bill": "Tiền đã về, không thấy bill",
 	"thieu_sau": "Đã xuất hoá đơn, còn thiếu thông tin",
@@ -89,7 +95,7 @@ def tu_so_don(don, co_hd, tien_ve, hom_nay):
 			continue
 		thu = max(flt(d.get("da_tra")), flt((tien_ve or {}).get(ma)))
 		loai = "giao_chua_hd" if d.get("trang_thai") == sdt.TT_DA_NHAN else "thu_chua_giao" if thu >= 1 else "qua_ngay"
-		ra.append(_dong("don", ma, loai, ngay, d.get("phai_tra"), "Đơn đặt trước", ten=d.get("ten_khach") or "", sdt=d.get("sdt") or "", da_thu=thu))
+		ra.append(_dong("don", ma, loai, ngay, d.get("phai_tra"), "Đơn đặt trước", tt_don=d.get("trang_thai"), ten=d.get("ten_khach") or "", sdt=d.get("sdt") or "", da_thu=thu))
 	return ra
 
 
@@ -130,16 +136,18 @@ def tu_hoa_don(ds, hom_nay, tu_14, quay_bat):
 		else:
 			loai = "nhap"
 		ra.append(_dong("hd", r["name"], loai, ngay, r.get("grand_total"), "Quầy " + quay if quay else "Hoá đơn Sales",
-			ten=r.get("customer_name") or "", hien=r.get("custom_pancake_display_id") or r["name"]))
+			ten=r.get("customer_name") or "", hien=r.get("custom_pancake_display_id") or r["name"], quay=quay, tam_tinh=cint(r.get("vgb_tam_tinh")),
+			don="" if quay else str(r.get("custom_pancake_id") or ""),
+			tang_cho=1 if (r.get("vgb_pt_thanh_toan") or "") == ghi_so_dieu_kien.HANG_TANG and (r.get("vgb_tang_duyet") or "") != ghi_so_dieu_kien.TANG_DA_DUYET else 0))
 	return ra
 
 
-def tu_thieu(ds, khach_le, tien_ve):
+def tu_thieu(ds, khach_le, tien_ve, ma_dung=None):
 	"""THUẦN: tờ máy xuất lúc hết ngày còn thiếu gì, tính theo tình trạng BÂY GIỜ. Tờ hôm nay cũng kê: đã xuất rồi."""
 	ra = []
 	for r in ds:
 		ve = max([flt(tien_ve.get(str(r.get(o) or "").strip().upper())) for o in ("name", "vgb_ma_tham_chieu", "custom_pancake_display_id")])
-		con = xuat_khong_chan.con_thieu(r, khach_le, ve)
+		con = xuat_khong_chan.con_thieu(r, khach_le, ve, ma_dung)
 		if con and not cint(r.get("is_return")):
 			quay = (r.get("vgb_quay") or "").strip()
 			ra.append(_dong("thieu", r["name"], "thieu_sau", r.get("posting_date"), r.get("grand_total"), "Quầy " + quay if quay else "Hoá đơn Sales",
@@ -183,6 +191,37 @@ def gan_goi_y(rows, hd):
 			if co:
 				d["goi_y"] = co[0]
 	return rows
+
+
+LOAI_DON = ("giao_chua_hd", "thu_chua_giao", "qua_ngay")
+
+
+def viec_may(r, quay_bat):
+	"""THUẦN: (việc máy tự làm, câu vì sao để lại cho người). Việc: "lap" lập hoá đơn cho đơn, "ghi" ghi sổ tờ nháp, "" là để lại.
+
+	Chỉ làm khi CHẮC là đã bán: đơn có dấu Đã giao (ở đơn hoặc ở vận đơn), bill của quầy đang bật tự ghi sổ. Tiền chưa thấy
+	hay lệch không phải lý do để lại (QT-34). Để lại khi có dấu hiệu không bán hoặc đã có hoá đơn khác."""
+	if r["loai"] not in LOAI_DON + ("nhap",):
+		return "", ""
+	if r.get("goi_y"):
+		return "", "Có thể đã có hoá đơn %s, Kế toán so món rồi đánh dấu đã soát." % r["goi_y"]
+	if cint(r.get("tam_tinh")):
+		return "", "Phiếu tạm tính, quầy xác nhận khách đã trả tiền chưa."
+	if r.get("tang_cho"):
+		return "", "Đơn hàng tặng chưa duyệt."
+	la_don = r["nhom"] == "don" or r.get("don")
+	if not la_don:
+		if r.get("quay") in quay_bat:
+			return "ghi", ""
+		return "", "Quầy này không bật tự ghi sổ, Kế toán ghi sổ tay." if r.get("quay") else "Tờ không gắn đơn nào, Kế toán mở xem."
+	if r.get("tt_don") in sdt.DA_HUY:
+		return "", "Đơn đã huỷ, Kế toán huỷ tờ nháp và xem có phải hoàn tiền không."
+	vd = r.get("van_don") or ()
+	if "Đã giao" not in vd and "Không giao được" in vd:
+		return "", "Vận đơn ghi Không giao được. Sales xác nhận hoàn tiền hay đã giao lại."
+	if "Đã giao" in vd or r.get("tt_don") in DA_GIAO:
+		return ("lap" if r["nhom"] == "don" else "ghi"), ""
+	return "", "Chưa có dấu Đã giao ở đơn lẫn vận đơn."
 
 
 def soan_tin(con, tien_vn, toi_da=5):
@@ -287,12 +326,12 @@ def quet(chi=None):
 
 	return (tu_so_don(don, co_hd, tien_ve, nay) + tu_phieu_dat(dat, co_hd, nay) + tu_hop_dong(hdg, gan_hd, nay)
 		+ tu_hoa_don(hd, nay, str(add_days(nay, -14)), ban_hang._quay_tu_ghi_so()) + tien
-		+ tu_thieu(thieu, ban_hang.KHACH_LE, tien_ve))
+		+ tu_thieu(thieu, ban_hang.KHACH_LE, tien_ve, ban_hang._ma_dung_dang))
 
 
 COT_HD = ["name", "docstatus", "posting_date", "grand_total", "customer_name", "vgb_quay", "vgb_huy", "vgb_tam_tinh", "is_return",
-	"custom_hddt_so", "custom_pancake_id", "custom_pancake_display_id"]
-COT_THIEU = [xuat_khong_chan.O, "customer", "outstanding_amount", "vgb_pt_thanh_toan", "vgb_ma_tham_chieu", "vgb_khach_no", "vgb_gd_sepay", "custom_nguon"]
+	"custom_hddt_so", "custom_pancake_id", "custom_pancake_display_id", "vgb_pt_thanh_toan", "vgb_tang_duyet"]
+COT_THIEU = [xuat_khong_chan.O, "customer", "outstanding_amount", "vgb_ma_tham_chieu", "vgb_khach_no", "vgb_gd_sepay", "custom_nguon"]
 
 
 def ket_qua(chi=None):
@@ -302,6 +341,58 @@ def ket_qua(chi=None):
 	for lo in _lo([r["khoa"] for r in rows]):
 		dau.update({d.khoa: d for d in _doc(DT, [["khoa", "in", lo]], ["khoa", "loai", "tien", "ly_do", "nguoi"])})
 	return tach_da_soat(rows, dau)
+
+
+def gan_viec_may(con):
+	"""Gắn may (máy tự làm gì) và may_cho (vì sao để lại) cho từng dòng. MỘT nguồn cho màn và lượt tự xử."""
+	from vagabond import ban_hang
+
+	xet = [r for r in con if r["loai"] in LOAI_DON + ("nhap",)]
+	tien = sorted({r["tien"] for r in xet if r["nhom"] == "don"})
+	if tien:
+		gan_goi_y(xet, _doc("Sales Invoice", [["docstatus", "=", 1], ["is_return", "=", 0], ["posting_date", ">=", MOC], ["grand_total", "in", tien]], ["name", "grand_total", "remarks"]))
+	don = {r["ma"] if r["nhom"] == "don" else r.get("don") for r in xet} - {"", None}
+	vd, tt = {}, {}
+	for lo in _lo(don):
+		for v in _doc("Van Don", [["pancake_id", "in", lo]], ["pancake_id", "trang_thai"]):
+			vd.setdefault(str(v.pancake_id), []).append(v.trang_thai)
+		tt.update({str(d.name): d.trang_thai for d in _doc("Vagabond So Don", [["name", "in", lo]], ["name", "trang_thai"])})
+	quay = ban_hang._quay_tu_ghi_so()
+	for r in xet:
+		ma = r["ma"] if r["nhom"] == "don" else r.get("don")
+		r["van_don"] = vd.get(str(ma), [])
+		if ma in tt:
+			r["tt_don"] = tt[ma]
+		r["may"], r["may_cho"] = viec_may(r, quay)
+	return con
+
+
+def tu_xu(toi_da=40, chi=None):
+	"""Đơn sót máy tự xử được tối nay: {tên hoá đơn nháp: dòng}. Nơi gọi (ban_hang.tu_keo_don_hom_truoc) chuyển ngày, ghi sổ.
+
+	Ở đây chỉ LẬP tờ nháp cho đơn chưa có tờ. Đơn kế toán đã đánh dấu đã soát thì không đụng. Hỏng thì ghi nhật ký và trả
+	rỗng: đơn vẫn nằm trong tin 23:55, lượt chuyển đơn hôm trước vẫn chạy."""
+	from vagabond import ban_hang, cua_don
+
+	try:
+		con = [r for r in gan_viec_may(ket_qua(chi)[0]) if r.get("may")]
+		con.sort(key=lambda r: (r["ngay"], r["ma"]))
+		con = con[:toi_da]
+		ra = {r["ma"]: frappe._dict(grand_total=r["tien"], custom_pancake_display_id=r.get("hien")) for r in con if r["may"] == "ghi"}
+		lap = {r["ma"]: r for r in con if r["may"] == "lap"}
+		if lap:
+			don = [(cua_don.doc(m), frappe.utils.getdate(r["ngay"])) for m, r in lap.items()]
+			kq = ban_hang._dong_bo_doanh_so(im_lang=True, don_san=[x for x in don if x[0]])
+			if kq.get("loi"):
+				frappe.log_error("\n".join(kq["loi"]), "soat_tu_don: chua lap duoc hoa don")
+			for h in _doc("Sales Invoice", [["custom_pancake_id", "in", list(lap)], ["docstatus", "=", 0], ["vgb_huy", "=", 0]], ["name", "grand_total", "custom_pancake_display_id"]):
+				ra[h.name] = h
+		frappe.cache().delete_value(KHOA_NHO)
+		return ra
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "soat_tu_don: tu xu don sot")
+		return {}
 
 
 def cho_viec():
@@ -338,9 +429,7 @@ def danh_sach():
 
 	ban_hang._kiem_quyen_doc_luu_don()
 	con, xong = ket_qua()
-	tien = sorted({r["tien"] for r in con if r["nhom"] == "don"})
-	if tien:
-		gan_goi_y(con, _doc("Sales Invoice", [["docstatus", "=", 1], ["is_return", "=", 0], ["posting_date", ">=", MOC], ["grand_total", "in", tien]], ["name", "grand_total", "remarks"]))
+	gan_viec_may(con)
 	for r in xong:
 		r["nguoi_soat"] = ten_nguoi.ten(r["nguoi_soat"])
 	for r in con + xong:

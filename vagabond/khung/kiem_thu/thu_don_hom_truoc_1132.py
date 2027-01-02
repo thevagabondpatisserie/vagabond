@@ -35,7 +35,7 @@ def _don(ten="HDB-1", ngay="2026-12-27", ly_do="san_sang", **kw):
 		custom_pancake_display_id=ten, **kw)
 
 
-@ca("v1394 chọn đơn: mọi đơn ngày trước kể cả còn thiếu thông tin, trong 14 ngày tính theo ngày bán gốc, cùng năm; chừa tạm tính, đơn tặng chưa duyệt, đơn 0 đồng")
+@ca("v1394 chọn đơn: mọi đơn ngày trước kể cả còn thiếu thông tin, trong 14 ngày tính theo ngày bán gốc, qua năm mới vẫn đi; chừa tạm tính, đơn tặng chưa duyệt, đơn 0 đồng")
 def _chon():
 	f = _g()["_duoc_tu_keo"]
 	for nhan, r, nay, mong in (
@@ -54,18 +54,18 @@ def _chon():
 		("hàng tặng chờ duyệt", _don(ly_do="tang_cho_duyet"), NAY, False),
 		("công nợ chưa chọn khách", _don(vgb_pt_thanh_toan="Công nợ"), NAY, True),
 		("công nợ khách lẻ", _don(vgb_pt_thanh_toan="Công nợ") | {"customer": "LE"}, NAY, True),
-		("đơn 31/12/2026 sang 01/01/2027: để kế toán", _don(ngay="2026-12-31"), "2027-01-01", False),
-		("đơn năm cũ đã lỡ mang ngày năm mới", _don(ngay="2027-01-01", vgb_ngay_ban="2026-12-31"), "2027-01-02", False),
+		("đơn 31/12/2026 sang 01/01/2027: đi, thuế 10% theo ngày xuất", _don(ngay="2026-12-31"), "2027-01-01", True),
+		("đơn năm cũ đã lỡ mang ngày năm mới", _don(ngay="2027-01-01", vgb_ngay_ban="2026-12-31"), "2027-01-02", True),
 		("trong năm mới lại chạy", _don(ngay="2027-01-01"), "2027-01-02", True),
 	):
 		la(nhan, f(r, nay), mong)
 
 
-def _chay(treo, bat=1, hong=(), chi_don=None):
+def _chay(treo, bat=1, hong=(), chi_don=None, gio=7, sot=None):
 	"""Chạy hàm thật tu_keo_don_hom_truoc với _keo_va_xep thật, chỉ giả cửa ngoài."""
 	import sys
-	so = NS(doi=[], xep=[], tin=[], loi=[])
-	si = {r.name: D(name=r.name, docstatus=0, posting_date=r.posting_date, flags=NS()) for r in treo}
+	so = NS(doi=[], xep=[], tin=[], loi=[], hoi=[])
+	si = {r.name: D(name=r.name, docstatus=0, posting_date=r.posting_date, flags=NS()) for r in list(treo) + [D(name=t, posting_date="2026-09-01") for t in sot or {}]}
 
 	def doi_ngay(s, ngay, ly_do, cach):
 		if s.name in hong:
@@ -79,7 +79,7 @@ def _chay(treo, bat=1, hong=(), chi_don=None):
 	f = NS(get_doc=lambda dt, t: si[t], local=NS(message_log=[]), log_error=lambda *a, **kw: so.loi.append(a),
 		get_traceback=lambda: "vet", db=NS(commit=lambda: None, rollback=lambda: None), utils=NS(get_url=lambda d: "https://x" + d))
 	g = _g()
-	g.update(frappe=f, cint=lambda x: int(x or 0), flt=float, nowdate=lambda: NAY, now_datetime=lambda: datetime(2026, 12, 28, 7, 35),
+	g.update(frappe=f, cint=lambda x: int(x or 0), flt=float, nowdate=lambda: NAY, now_datetime=lambda: datetime(2026, 12, 28, gio, 35),
 		cfg=lambda: {"tu_ghi_so_bat": bat}, _khach_le=lambda: "LE", _quet_don_treo=lambda n, chi=None: [r for r in treo if chi is None or r.name in chi], giau_khoa=lambda x: x,
 		_tien=lambda x: "%d" % x, loi_gian=NS(ghi=lambda t, n, fr=None: so.loi.append(t)),
 		hddt_cho_xuat=NS(xuat_ngay_cu_truoc=lambda: True), _doi_ngay_ban_nhap=doi_ngay,
@@ -88,8 +88,12 @@ def _chay(treo, bat=1, hong=(), chi_don=None):
 	import vagabond
 	cu = (sys.modules.get("vagabond.kenh_zalo"), getattr(vagabond, "kenh_zalo", None))
 	sys.modules["vagabond.kenh_zalo"] = vagabond.kenh_zalo = kz
+	from unittest.mock import patch
+
+	from vagabond import soat_tu_don
 	try:
-		so.ket = nap("tu_keo_don_hom_truoc", g)(chi_don=chi_don)
+		with patch.object(soat_tu_don, "tu_xu", lambda n: so.hoi.append(n) or dict(sot or {})):
+			so.ket = nap("tu_keo_don_hom_truoc", g)(chi_don=chi_don)
 	finally:
 		for dat, v in ((lambda x: sys.modules.__setitem__("vagabond.kenh_zalo", x), cu[0]), (lambda x: setattr(vagabond, "kenh_zalo", x), cu[1])):
 			with contextlib.suppress(Exception):
@@ -118,6 +122,17 @@ def _im():
 	for nhan, so in (("không đơn", _chay([])), ("đơn tặng chờ duyệt", _chay([_don(ly_do="tang_cho_duyet")])),
 			("công tắc tắt", _chay([_don()], bat=0)), ("ngoài danh sách", _chay([_don()], chi_don=["KHAC"]))):
 		la(nhan, (so.doi, so.xep, so.tin, so.loi), ([], [], [], []))
+
+
+@ca("v1394 lượt 21:35 kéo thêm đơn sót máy tự xử được, một tin chung; lượt sáng, trưa, lượt của ca kiểm và công tắc tắt thì không")
+def _sot():
+	sot = {"CU": D(grand_total=300000, custom_pancake_display_id="1"), "A": D(grand_total=1, custom_pancake_display_id="2")}
+	so = _chay([_don("A")], gio=21, sot=sot)
+	la("cả hai, không lặp", (so.xep[0][0], so.hoi), (["A", "CU"], [40]))
+	dung("một tin, tiền lấy từ đơn", len(so.tin) == 1 and "2 đơn" in so.tin[0][0][2] and "400000 đ" in so.tin[0][0][2])
+	la("không có đơn hôm trước vẫn xử đơn sót", _chay([], gio=21, sot=sot).xep[0][0], ["CU", "A"])
+	for nhan, k in (("sáng", dict(gio=7)), ("trưa", dict(gio=13)), ("ca kiểm", dict(gio=21, chi_don=["A"])), ("tắt", dict(gio=21, bat=0))):
+		la(nhan, _chay([_don("A")], sot=sot, **k).hoi, [])
 
 
 @ca("v1132 trần 40 đơn mỗi lượt chỉ đếm đơn chuyển ĐƯỢC: 45 đơn cũ hỏng không chặn đơn sau")

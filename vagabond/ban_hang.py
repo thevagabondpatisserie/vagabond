@@ -730,6 +730,16 @@ def _pt_cho_nguon_kem_co(nguon):
 	return (pt_thanh_toan.ten_quay(), False)
 
 
+def _ma_dung_dang(pt, ma):
+	"""Mã tham chiếu đã hợp với phương thức chưa: đúng khuôn, hoặc trống mà phương thức không đòi. MỘT nguồn cho cửa ghi
+	sổ và lượt nhắc bổ sung (soat_tu_don), để mã sai dạng không bị coi là đã bổ sung (Codex #1489)."""
+	q = pt_thanh_toan.theo_ten(pt) or {}
+	ma = luat_thanh_toan.chuan_ma(pt, ma)
+	if not ma:
+		return not q.get("bat")
+	return bool(not q.get("mau") or re.match(q["mau"], ma))
+
+
 def _chuan_ma_tham_chieu(pt, ma, bat_buoc=True):
 	"""Chuan hoa va kiem ma tham chieu theo phuong thuc thanh toan.
 
@@ -746,8 +756,7 @@ def _chuan_ma_tham_chieu(pt, ma, bat_buoc=True):
 				% (pt, q.get("nhan") or "mã tham chiếu", (" (ví dụ %s)" % q["vd"]) if q.get("vd") else "")
 			)
 		return ""
-	mau = q.get("mau")
-	if mau and not re.match(mau, ma):
+	if not _ma_dung_dang(pt, ma):
 		frappe.throw(q.get("loi") or ("Mã tham chiếu %s không đúng dạng." % ma))
 	return ma
 
@@ -2080,7 +2089,7 @@ def _loi_pancake_nguoi_doc(e):
 	return "Chưa kéo được đơn từ sổ đơn: %s" % chuoi[:120]
 
 
-def _dong_bo_doanh_so(ngay=None, im_lang=False):
+def _dong_bo_doanh_so(ngay=None, im_lang=False, don_san=None):
 	"""Than that cua viec dong bo. KHONG whitelist va khong nhan co tu ngoai.
 
 	Truoc day co "im lang" duoc dat thang lam tham so cua ham whitelist.
@@ -2089,11 +2098,14 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 	mo duoc URL kem co do de TAT KHOA. Hai tab nhu vay chay song song la
 	quay lai dung vu 07/08: don 91475 sinh hai hoa don. Nen co dieu khien
 	phai nam o ham noi bo, ngoai tam voi cua URL.
+
+	don_san: [(đơn, ngày giao)] do soat_tu_don chọn đích danh (v1394). Khi đó không kéo cả ngày, chỉ lập đúng các
+	đơn đó, cùng khoá và cùng luật không trùng, không dựng lại tờ đã huỷ.
 	"""
 	ngay = getdate(ngay or nowdate())
 	c = cfg()
 	k = key(c, "pancake_api_key")
-	if not k:
+	if not k and don_san is None:
 		frappe.throw("Chưa đọc được sổ đơn cũ vì thiếu khoá trong Cài đặt. Báo quản trị hệ thống.")
 
 	khoa = _khoa_dong_bo(im_lang=im_lang)
@@ -2106,9 +2118,11 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 	# moi request, con flags thi nguoi ta hay quen tra ve.
 	frappe.local.vgb_dong_bo = True
 	try:
-		dau, cuoi = _khoang_unix(ngay)
-		dons = _keo_don(c, k, "estimate_delivery_date", dau, cuoi)
-		dons = [o for o in dons if o.get("status") in TT_DOANH_SO]
+		dons = []
+		if don_san is None:
+			dau, cuoi = _khoang_unix(ngay)
+			dons = _keo_don(c, k, "estimate_delivery_date", dau, cuoi)
+			dons = [o for o in dons if o.get("status") in TT_DOANH_SO]
 
 		# Pancake tra ve trung mot don thi cung khong duoc tao hai hoa don.
 		da_thay, sach = set(), []
@@ -2119,7 +2133,9 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 			da_thay.add(ma)
 			sach.append(o)
 		dons = [(o, ngay) for o in sach]
-		if str(ngay) == nowdate():
+		if don_san is not None:
+			dons = list(don_san)
+		elif str(ngay) == nowdate():
 			dons += _don_giao_tre(ngay)
 
 		cong_ty = _cong_ty()
@@ -2153,6 +2169,8 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 		# nay van duoc mien kiem, ma request do co the la nguoi that dang
 		# bam nut Dong bo roi sua don ngay sau do.
 		frappe.local.vgb_dong_bo = False
+	if don_san is not None:
+		return kq
 	cache_set("bh_loi_%s" % ngay, json.dumps(kq["loi"]), 6 * 3600)
 	cache_set("bh_luc_%s" % ngay, str(now_datetime())[:16], 6 * 3600)
 	kq["so_don_pancake"] = len(dons)
@@ -4703,14 +4721,14 @@ def _duoc_tu_keo(r, hom_nay):
 	Mọi đơn bán của ngày trước, kể cả còn thiếu thông tin (v1394, anh Việt 02/01/2027: không phép kiểm nào được chặn
 	xuất hoá đơn). Chỉ trừ phiếu tạm tính, đơn tặng chưa duyệt, đơn 0 đồng chưa có giá. Tính theo ngày bán gốc
 	(vgb_ngay_ban): đơn ghi sổ hỏng hoài thì quá SO_NGAY_KEO ngày là thôi, để người xem ở mục Đơn sót hoá đơn. Đơn bán
-	năm trước KHÔNG tự chuyển: sang 01/01/2027 thuế 8% thành 10%, chuyển ngày là sai thuế suất, kế toán quyết."""
+	năm 2026 cũng chuyển, thuế 10% theo ngày xuất (kế toán trưởng trả lời, anh Việt đồng ý 02/01/2027)."""
 	from vagabond import ngay_ban
 
 	nay = getdate(hom_nay)
 	if r.get("ly_do") in xuat_khong_chan.KHONG_GHI or getdate(r.get("posting_date")) >= nay:
 		return False
 	goc = getdate(ngay_ban.ngay_dem(r))
-	return goc.year == nay.year and (nay - goc).days <= SO_NGAY_KEO
+	return (nay - goc).days <= SO_NGAY_KEO
 
 
 def tu_keo_don_hom_truoc(chi_don=None):
@@ -4720,7 +4738,7 @@ def tu_keo_don_hom_truoc(chi_don=None):
 	đó, nên tiền về sau nửa đêm là đơn nằm nháp chờ người bấm.
 
 	Đi đúng công tắc "tự ghi sổ" của chuỗi cuối ngày. Báo kế toán số đơn trong bản tin 22:00, không việc
-	phải làm. chi_don: danh sách tên của ca kiểm, để không chạm đơn thật (#592)."""
+	phải làm. Lượt 21:35 kéo thêm đơn sót hoá đơn máy tự xử được (soat_tu_don.tu_xu). chi_don: danh sách tên của ca kiểm, để không chạm đơn thật (#592)."""
 	try:
 		c = cfg()
 		if not cint(c.get("tu_ghi_so_bat") if c.get("tu_ghi_so_bat") is not None else 1):
@@ -4728,6 +4746,11 @@ def tu_keo_don_hom_truoc(chi_don=None):
 		hom_nay = nowdate()
 		treo = _quet_don_treo(SO_NGAY_KEO, chi_don)
 		cho = {r.name: r for r in treo if _duoc_tu_keo(r, hom_nay)}
+		if chi_don is None and now_datetime().hour >= 21:
+			# v1394 (anh Việt 02/01/2027 "Cho luồng automation vào đây"): mỗi tối thêm đơn sót đã giao, không cửa sổ ngày.
+			from vagabond import soat_tu_don
+
+			cho.update({t: r for t, r in soat_tu_don.tu_xu(TRAN_KEO_HOM_TRUOC).items() if t not in cho})
 		if not cho:
 			return None
 		ket = _keo_va_xep(list(cho), "đơn hôm trước đã đủ điều kiện", "máy tự chuyển", "keo-tu-dong",
@@ -5817,13 +5840,25 @@ def xuat_hoa_don_dien_tu(si_name):
 	# tu Desk thi khong. Hoa don da gui sang co quan thue rat kho go lai.
 	noi_bo.chan_hoa_don_dien_tu(si)
 
-	hd = _yeu_cau_xhd_dung_don(si.get("custom_pancake_display_id"))
+	try:
+		hd = _yeu_cau_xhd_dung_don(si.get("custom_pancake_display_id"))
+	except frappe.ValidationError:
+		# Đơn có hai yêu cầu xuất hoá đơn: người mua vẫn lấy từ chính tờ này, chỉ không đánh dấu yêu cầu nào là đã xuất.
+		# Không vì vậy mà giữ tờ lại (QT-34).
+		frappe.clear_last_message()
+		hd = None
 	# Nguoi mua lay tu chinh hoa don nay. Mot don = mot hoa don VAT, khong gop.
 	ten_mua = (si.vgb_xhd_ten or "").strip()
 	# m-invoice nhan MST chi nhanh CO gach ngang, khong co thi tra loi 296.
 	mst_mua = _chuan_mst(si.vgb_xhd_mst)
 	dc_mua = (si.vgb_xhd_dia_chi or "").strip()
 	em_mua = (si.vgb_xhd_email or "").strip()
+	if "nguoi_mua" in (si.get("vgb_thieu_khi_ghi") or "").split(","):
+		# v1394: tờ máy ghi sổ khi người mua sai: các phép kiểm dưới phải đọc ĐÚNG bản đã bỏ phần sai mà gói gửi đi dùng,
+		# không thì tờ vẫn kẹt ở đây mãi (Codex #1489).
+		nm = minvoice_an_toan.nguoi_mua(si)
+		ten_mua = nm["inv_buyerLegalName"] or nm["inv_buyerDisplayName"]
+		mst_mua, dc_mua, em_mua = nm["inv_buyerTaxCode"], nm["inv_buyerAddressLine"] or "", nm["inv_buyerEmail"]
 	if not ten_mua:
 		frappe.throw(
 			"Đơn %s chưa có tên khách xuất hoá đơn. Mở đơn ở màn Doanh số, "

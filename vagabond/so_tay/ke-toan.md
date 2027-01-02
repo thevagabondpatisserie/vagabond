@@ -1513,14 +1513,16 @@ Mỗi đêm hệ thống soát từ đơn đặt và từ tiền đã về, kể
 | Đã thu tiền, qua ngày giao, chưa bấm Đã giao | Sales: bấm Đã giao, hoặc huỷ đơn và hoàn tiền |
 | Qua ngày giao, chưa giao và chưa thu | Sales: bấm Đã giao hoặc huỷ đơn |
 | Hợp đồng qua ngày, chưa có hoá đơn | Kế toán gắn hoá đơn vào hợp đồng hoặc lập hoá đơn |
-| Hoá đơn còn nháp, máy không tự ghi sổ | Kế toán kiểm ngày, tiền, thuế suất rồi ghi sổ hoặc huỷ |
+| Hoá đơn còn nháp | Kế toán ghi sổ hoặc huỷ |
 | Đã ghi sổ, chưa có hoá đơn điện tử | Kế toán bấm Xuất hoá đơn điện tử |
 | Tiền đã về, không thấy bill | Quầy tìm lại bill |
 
 **Lưu ý**
-- Hệ thống chỉ nhắc, không tự lập hay huỷ hoá đơn nào ở phần này.
-- Dòng có gợi ý bill cùng số tiền, cùng số điện thoại: mở bill đó so món trước khi đánh dấu.
-- Số tiền hoặc tình trạng đổi sau khi soát thì đơn tự hiện lại.
+- 21:35 máy tự xuất đơn đã giao và bill quầy còn sót, kể cả chưa thấy tiền. Thuế theo ngày xuất.
+- Máy để lại thì ghi vì sao dưới đơn.
+- Đơn không được xuất: đánh dấu đã soát trước 21:35.
+- Dòng gợi ý bill trùng: so món trước khi đánh dấu.
+- Số tiền, tình trạng đổi thì đơn tự hiện lại.
 
 ## Đơn hôm trước máy tự ghi sổ
 Từ khoá: đơn hôm qua, bill quầy hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm nay, tự ghi sổ, đơn còn treo, đơn nháp ngày cũ, sang năm mới, thuế 10%
@@ -1539,10 +1541,10 @@ Từ khoá: đơn hôm qua, bill quầy hôm qua, tiền về sau nửa đêm, k
 | Đơn | Việc cần làm |
 |---|---|
 | Hàng tặng chưa khai xong, chờ duyệt; phiếu tạm tính; đơn 0 đồng | Gỡ theo lý do ở màn Đơn còn treo. Xong thì lượt sau máy tự làm |
-| Đã bán quá 14 ngày mà vẫn chưa ghi sổ được | Mở đơn xem lỗi rồi xử |
-| Bán năm 2026, sang 2027 còn nháp | Kế toán xem thuế suất 8% hay 10% trước khi ghi sổ |
+| Đã bán quá 14 ngày mà vẫn chưa ghi sổ được | Xem ở Sót hoá đơn, lượt 21:35 máy thử tiếp |
 
 **Lưu ý**
+- Đơn bán năm 2026 chuyển sang 2027 tính thuế 10% theo ngày xuất.
 - Tắt tự ghi sổ ở Cài đặt cuối ngày thì máy cũng ngừng việc này.
 
 ## Nhập tệp sao kê ngân hàng
