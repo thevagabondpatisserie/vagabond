@@ -68,12 +68,14 @@ def _hon_hop():
 			la("màn Công nợ hết đòi tờ này", _no(kh), [])
 
 
-def _to_hai_phan(ngay, no):
+def _to_hai_phan(ngay, no, ba=None):
 	"""Tờ trả ngay `ngay` mà phiếu thu chưa lập được, còn nợ `no`."""
 	ct, _vat, mau, _tk, mon = _dung()
 	_moc()
-	ba, kh = _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)), _khach()
-	_chuyen_khoan(ct, ba.name)
+	kh = _khach()
+	if not ba:
+		ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct))
+		_chuyen_khoan(ct, ba.name)
 	with patch.object(tt, "ghi_thu_tien", side_effect=RuntimeError("kiểm 1390")):
 		hd = _hd(ct, mau, "Chuyển khoản", [(mon, ngay + no)], khach=kh, vgb_thanh_toan_nhieu=[
 			dict(pt="Chuyển khoản", so_tien=ngay), dict(pt="Công nợ", so_tien=no)])
@@ -114,6 +116,29 @@ def _phan_tra_ngay():
 				la(nhan + "sổ cái", _gl(PE, ds[0].name), {(ba.account, ""): float(tien), (hd.debit_to, kh): -float(tien)})
 				la(nhan + "dư hoá đơn", flt(frappe.db.get_value(SI, hd.name, "outstanding_amount")), float(ngay + no - tien))
 				la(nhan + "Công nợ sau ghi sổ", _no(kh), mong)
+
+
+@ca("v1390 bench (Codex #1482 vòng 3) một khoản trả cho hai mã khách, tờ nào cũng có hai phần: mọi phiếu thu đều mang đúng dấu, ghi sổ xong màn Công nợ của từng khách đúng")
+def _hai_phan_hai_khach():
+	for phan, moi_to, dau, con in (("no", 700000, (0, 1), 0.0), ("ngay", 300000, (1, 0), 700000.0)):
+		ba, k1, h1, _s1 = _to_hai_phan(300000, 700000)
+		_ba, k2, h2, _s2 = _to_hai_phan(300000, 700000, ba)
+		cl = _DongBo([ba], [ba])
+		cl.hoa_don = (h1.name, h2.name)
+		with cl:
+			g = _sao_ke(ba, vao=2 * moi_to, noi_dung="KIEM THAT 1390 HAI KHACH")
+			skd.lap_thu_hoa_don(g.name, json.dumps([h1.name, h2.name]), phan)
+			ds = _phieu(g)
+			la(phan + ": mỗi khách một phiếu nháp, cùng một dấu", sorted((p.docstatus, p.party, flt(p.paid_amount), (p.get(tt.O_GHI_SO), p.get(tt.O_TRA_NO))) for p in ds),
+				sorted((0, k, float(moi_to), dau) for k in (k1, k2)))
+			for p in ds:
+				with _Tep() as t:
+					la(phan + ": ghi sổ", tt.ghi_so_phieu_thu(p.name, unc=[t.file_url]).get("ok"), 1)
+				hd = h1 if p.party == k1 else h2
+				la(phan + ": sổ cái", _gl(PE, p.name), {(ba.account, ""): float(moi_to), (hd.debit_to, p.party): -float(moi_to)})
+			for k, h in ((k1, h1), (k2, h2)):
+				la(phan + ": dư hoá đơn", flt(frappe.db.get_value(SI, h.name, "outstanding_amount")), 1000000.0 - moi_to)
+				la(phan + ": Công nợ sau ghi sổ", _no(k), [(h.name, con)] if con else [])
 
 
 @ca("v1390 bench kế toán tự chọn hoá đơn: hai tờ hai mã khách cùng công ty thì mỗi khách một phiếu nháp; trả dư, tờ đã hết nợ, người không có quyền ghi sổ, chứng từ ghi tay nghi trùng đều không lập gì")

@@ -2291,12 +2291,12 @@ def lap_phieu_thu_theo_gd(cac_si, g, so_tien, ghi_chu="", tach_khach=False, chu_
 				pe.flags[CO_MAY_GHI_NHOM] = True
 			if frappe.db.exists("Mode of Payment", "Chuyển khoản"):
 				pe.mode_of_payment = "Chuyển khoản"
-			for ten, phan in phan_khach:
+			for ten, tien_hd in phan_khach:
 				h = theo_ten[ten]
 				pe.append("references", {
 					"reference_doctype": SI, "reference_name": ten,
 					"total_amount": flt(h.grand_total), "outstanding_amount": flt(h.outstanding_amount),
-					"allocated_amount": phan, "due_date": h.due_date,
+					"allocated_amount": tien_hd, "due_date": h.due_date,
 				})
 			pe.remarks = ("Khách chuyển khoản gộp %d hoá đơn, giao dịch %s%s. %s" % (
 				len(chia), ref, (" (chia %d pháp nhân, nhóm %s)" % (len(cum), nhom)) if nhom else "",
