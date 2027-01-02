@@ -16,7 +16,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
 Mới: Máy đọc thẳng báo cáo Shinhan và đối tác khác từ Gmail gốc của tiệm, không còn sót khi bản chuyển tiếp bị từ chối. Chạy sau khi Giám đốc khai mật khẩu ứng dụng. | Đối soát đối tác: máy đọc thẳng Gmail của tiệm
 Sửa: Kế toán đã chọn tay tiền GrabFood mà thiếu đúng một lượt voucher làm lại thì hệ thống tự hết báo lệch, không cần bấm Bỏ lựa chọn. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
-Sửa: Tệp Payoo cũ trước đây báo lỗi mọi dòng nay hệ thống đọc được, tự đọc lại, kể cả dòng cấn trừ phí tối thiểu. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
+Sửa: Tệp Payoo cũ trước đây báo lỗi mọi dòng nay hệ thống đọc được, tự đọc lại, kể cả dòng cấn trừ phí tối thiểu. Bảng kê Xanh SM tháng 9 cũng hết báo lỗi chuyến. | Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận
 
 ## v1395
 - Công nợ phải thu theo công ty, mã số thuế (cho kế toán)

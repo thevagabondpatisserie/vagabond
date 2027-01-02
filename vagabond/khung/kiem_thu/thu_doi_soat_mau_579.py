@@ -461,6 +461,25 @@ def _():
 	dung("lệch Total", any("Total" in l for l in kq["loi"]))
 
 
+@ca("v1408 Xanh SM doanh nghiệp: giá cước in đã làm tròn thì kiểm bằng các cột trước VAT; sai thật vẫn là lỗi")
+def _():
+	def tep(doi=None):
+		t = _xanh_taxi("43049,36")
+		o = t["trang"][0]["o"]
+		del o[5]
+		o[4][22:41] = [41000, 0, 0, 0, 0, 0.05, 0, 0, 35419, 2833.52, 0, 0, 0, 0, 1898, 151.84, 2543.5185185185182, 203.48148148148147,
+			43049.359999999993]
+		for c, v in (doi or {}).items():
+			o[4][c] = v
+		return M.doc(t)
+	kq = tep()
+	la("đọc đủ, khớp Total", ([d["thuc_nhan"] for d in kq["dong"]], kq["dong_loi"], kq["loi"]), ([43049], [], []))
+	la("giảm trước VAT bị trừ", len(tep({34: 1852, 35: 148.16, 40: 41049.2})["dong"]), 1)
+	la("phụ phí trước VAT được cộng", len(tep({32: 1000, 33: 80, 40: 44129.36})["dong"]), 1)
+	for ten, doi in (("tổng sai 1 đồng", {40: 43050.36}), ("cột phí nền tảng trống", {38: None}), ("cột VAT không phải số", {31: "x"})):
+		la(ten + ": giữ làm dòng lỗi", (len(tep(doi)["dong"]), len(tep(doi)["dong_loi"])), (0, 1))
+
+
 # ------------------------------------------------------------ Thẻ tín dụng Shinhan
 
 THE = """

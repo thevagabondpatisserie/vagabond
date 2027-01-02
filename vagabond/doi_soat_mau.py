@@ -1697,6 +1697,22 @@ def nhan_xanh_taxi(tep):
 	return None
 
 
+# v1408: cột tách thuế của bảng kê Xanh SM, theo dấu trong tổng thanh toán.
+_XANH_TRUOC_VAT = (("gia cuoc truoc vat", 1), ("vat gia cuoc", 1), ("phu phi truoc vat", 1), ("vat phu phi", 1),
+	("chiet khau/khuyen mai truoc vat", -1), ("vat chiet khau/khuyen mai", -1), ("phi quan ly truoc vat", 1),
+	("vat phi quan ly", 1), ("phi nen tang truoc vat", 1), ("vat phi nen tang", 1))
+
+
+def _khop_truoc_vat(h, c_, kieu, tt):
+	"""THUẦN. Từ kỳ tháng 9/2026 cột Giá cước in số đã làm tròn (41.000) còn Tổng thanh
+	toán cộng từ các cột trước VAT (40.999,52), lệch tới hơn một đồng. Đủ mười cột và
+	cộng lại đúng tổng thì dòng đúng; thiếu cột thì không kết luận."""
+	cot = [(c_(ten), dau) for ten, dau in _XANH_TRUOC_VAT]
+	if any(c is None for c, _dau in cot):
+		return False
+	return abs(sum(dau * tien_le(o_tai(h, c), kieu, "Cột trước VAT") for c, dau in cot) - tt) <= Decimal("0.05")
+
+
 def doc_xanh_taxi(tep, mau):
 	"""Xanh SM bảng kê chuyến đi doanh nghiệp (ba bố cục T4, T5 trả trước, T7).
 
@@ -1755,7 +1771,7 @@ def doc_xanh_taxi(tep, mau):
 			ck = tien_le(o_tai(h, c_ck), kieu, "Chiết khấu") if c_ck is not None else Decimal(0)
 			ql = (tien_le(o_tai(h, c_ql), kieu, "Phí quản lý") + tien_le(o_tai(h, c_vql), kieu, "VAT phí quản lý")) if c_ql is not None else Decimal(0)
 			tt = tien_le(o_tai(h, cot["tt"]), kieu, "Tổng thanh toán", cho_rong=False)
-			if abs(gc + pp - km - ck + ql - tt) > Decimal("0.05"):
+			if abs(gc + pp - km - ck + ql - tt) > Decimal("0.05") and not _khop_truoc_vat(h, c_, kieu, tt):
 				raise LoiDong("Giá cước cộng phụ phí trừ khuyến mại, chiết khấu (cộng phí quản lý) khác tổng thanh toán.")
 			dem_le += tt
 			bd = o_tai(h, cot["bd"])
