@@ -148,6 +148,7 @@ def _():
 	la("nhiều điểm: điểm của đơn xong là xong, chưa xong thì chờ", [viec([_diem(cua, a), _diem(khac, b)]) for a, b in (("xong", ""), ("", "xong"))], [("xong", True), ("", True)])
 	la("nhiều điểm, có điểm hỏng", [viec([_diem(cua, a), _diem(khac, b)], "hong") for a, b in (("xong", "hong"), ("hong", "xong"), ("", "hong"))], [("xong", True), ("hong", True), ("", False)])
 	la("mang bánh về mà không rõ điểm nào: không phải đã giao", [viec([_diem(cua, "xong")], "hong"), viec([_diem(cua, "xong"), _diem(khac, "xong")], "hong"), viec([_diem(cua, "xong"), _diem(khac, "xong")], "hong", het=True)], [("hong", True), ("", False), ("hong", False)])
+	la("hãng báo xong cả chuyến mà điểm của đơn chưa có dấu xong: chỉ nhắc", viec([_diem(cua)], "xong"), ("xong", False))
 	la("huỷ sau khi điểm của đơn đã xong", viec([_diem(cua, "xong"), _diem(khac)], "huy"), ("xong", True))
 	la("hai điểm cùng nơi phải cùng xong", viec([_diem(cua, "xong"), _diem(cua)]), ("", True))
 	la("số khách hơn địa chỉ", viec([_diem(khac, "xong", sdt="+84900000009"), _diem(cua)]), ("xong", True))
@@ -221,12 +222,26 @@ def _():
 def _():
 	a = {"address": "9 Đường Giả", "unix_delivered_at": 1798790400}
 	b = {"address": "", "unix_delivered_at": None}
-	nha = {"address": "9 Đường Giả", "phone": "+84900000009"}
-	for ten, diem, chinh in (("A rồi B", [a, b], None), ("B rồi A", [b, a], None), ("không điểm nào có địa chỉ", [dict(a, address=""), b], nha)):
-		k, muc = g.theo_don(g.doc_chuyen_be(_be(delivery=chinh, order_proof={"proof": {"deliveries": diem, "returned": {"address": "x"}}})), DON)
+	for ten, diem in (("A rồi B", [a, b]), ("B rồi A", [b, a])):
+		k, muc = g.theo_don(g.doc_chuyen_be(_be(delivery=None, order_proof={"proof": {"deliveries": diem, "returned": {"address": "x"}}})), DON)
 		vd = {"kenh": "BE", "cuoc_ngoai": "CX", "tracking_url": "B1"}
 		luu = json.loads(g.o_luu(k, vd, dt.datetime(2027, 1, 1, 9)))
 		la(ten, (k["viec"], muc, luu["viec"], luu["kiem"]), ("", 0, "", 1))
 	k, muc = g.theo_don(g.doc_chuyen_be(_be(order_proof={"proof": {"deliveries": [a], "returned": {"address": "x"}}})), DON)
 	la("chỉ một điểm thì đúng là đơn này bị trả", (k["viec"], muc >= 3), ("hong", True))
 	la("thường ngày không có dấu hỏi tài xế", json.loads(g.o_luu(g.doc_chuyen_be(_be()), {"kenh": "BE"}, dt.datetime(2027, 1, 1, 9)))["kiem"], 0)
+
+
+@ca("v1421: Be hai điểm đều thiếu địa chỉ thì nhận theo số khách của từng điểm, không lấy giờ giao của khách kia")
+def _():
+	nha, som, tre = {"address": "9 Đường Giả", "phone": "+84900000009"}, 1798790400, 1798794000
+	a = lambda u, **k: dict({"address": "", "phone_no": "+84900000009", "unix_delivered_at": u}, **k)  # noqa: E731
+	b = lambda u: {"address": "", "phone_no": "+84900000010", "unix_delivered_at": u}  # noqa: E731
+	doc = lambda diem, **k: g.theo_don(g.doc_chuyen_be(_be(delivery=nha, order_proof=dict({"proof": dict({"deliveries": diem}, **k)}))), DON)  # noqa: E731
+	for diem in (lambda x, y: [a(x), b(y)], lambda x, y: [b(y), a(x)]):
+		la("A giao trước, B còn đi: A xong ngay, giờ của A", [(k["viec"], k["xong_luc"], m >= 3) for k, m in [doc(diem(som, None))]], [("xong", dt.datetime(2027, 1, 1, 15, 0), True)])
+		la("B giao trước: A chờ", [(k["viec"], m >= 3) for k, m in [doc(diem(None, som))]], [("", True)])
+		la("cả hai xong: vẫn giờ của A", doc(diem(som, tre))[0]["xong_luc"], dt.datetime(2027, 1, 1, 15, 0))
+	la("không số, không địa chỉ: không biết điểm nào là của đơn, không tự đổi", [(k["viec"], m) for k, m in [doc([a(som, phone_no=""), b(tre)])]], [("xong", 0)])
+	la("trả hàng mà không nhận ra điểm: không tự đổi", [m for k, m in [doc([a(som, phone_no=""), b(None)], returned={"address": "x"})]], [0])
+	la("lúc dán link vẫn đọc được nơi giao chính", [x["dia_chi"] for x in lc.doc_chuyen_be(_be(delivery=nha, order_proof={"proof": {"deliveries": [a(None), b(None)]}}))["diem_giao"]], ["9 Đường Giả"])

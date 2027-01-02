@@ -136,7 +136,8 @@ def theo_don(k, don):
 			return k, cao
 		# Điểm hỏng là của đơn khác, hay không rõ của ai: nhắc Sales hỏi tài xế (kiem) mà vẫn hỏi hãng tiếp tới khi chuyến khép.
 		return (k if k["het"] else dict(k, viec="", kiem=1, tt="Có điểm giao không giao được")), 0
-	return k, cao
+	# Hãng báo xong cả chuyến mà riêng điểm của đơn chưa có dấu xong: chưa đủ chắc.
+	return k, 0 if k["viec"] == "xong" else cao
 
 
 def la_link(vd):
