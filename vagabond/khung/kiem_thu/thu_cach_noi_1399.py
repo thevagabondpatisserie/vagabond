@@ -239,4 +239,4 @@ def _thu_lai():
 
 @ca("v1422 ý rút từ tài liệu gọi khách là anh hoặc chị, không dạy trợ lý gọi Quý khách (anh Việt 02/01/2027)")
 def _rut_xung():
-	la("câu mẫu", ('gọi "anh" hoặc "chị"' in C.LUAT_RUT_CACH_NOI, 'gọi "Quý khách", chỗ' in C.LUAT_RUT_CACH_NOI), (True, False))
+	la("câu mẫu", ('gọi "anh" hoặc "chị"' in C.LUAT_RUT_CACH_NOI, 'xưng em, gọi "Quý khách"' in C.LUAT_RUT_CACH_NOI), (True, False))
