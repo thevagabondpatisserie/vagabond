@@ -1730,8 +1730,7 @@ def _bu_thay_the(dong):
 		if flt(d.get("thieu")) <= lo_hang.LI_TI:
 			continue
 		if ma not in thay_cua:
-			lo = bool(lo_hang._theo_lo(ma))
-			thay_cua[ma] = [m for m in lo_hang._cac_ma_thay_the(ma) if bool(lo_hang._theo_lo(m)) == lo]
+			thay_cua[ma] = lo_hang.cac_ma_bu(ma)
 		for m in thay_cua[ma]:
 			if (m, kho) not in ton:
 				ton[(m, kho)] = ton_luc_ghi(m, kho)

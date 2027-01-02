@@ -166,13 +166,19 @@ def no_thanh_phan(bom, sl, thanh_phan, sau=0):
 	return ra
 
 
-def tinh_thieu_nvl(can_lam, thanh_phan, ton):
+def tinh_thieu_nvl(can_lam, thanh_phan, ton, thay=None, ten_hien=None, khong_ton=None):
 	"""THUẦN: nguyên liệu thiếu cho các món cần làm.
 
 	can_lam: [{"ma","ten","sl","bom"}] (sl theo đơn vị kho của món);
 	thanh_phan: {bom: {"so_ra","dong":[{ma,ten,dvt,sl,phantom,bom_no}]}} (_cay_bom, gồm cả công thức
 	con của dòng phantom); ton: {ma: tồn trong kho nguyên liệu của bếp}.
+	v1417 (anh Việt 02/01/2027, tin còn báo whipping mã cũ): thay: {ma: [mã thay thế đã khai]}, tồn mã
+	thay trong kho bếp được tính bù, cùng luật lúc trừ kho (lo_hang.bu_thay_the_nhom), nhiều nguyên liệu
+	chung một túi tồn; ten_hien: {ma: tên hiện nay}, vì tên trên dòng công thức là tên lúc lập công thức;
+	khong_ton: mã không quản tồn (nước) thì không bao giờ báo thiếu.
 	Trả (thiếu [{"ten","sl","dvt","ghi"}], món không có công thức [tên])."""
+	from vagabond.lo_hang import bu_thay_the_nhom
+
 	can, khong_ct = {}, []
 	for m in can_lam or []:
 		ct = (thanh_phan or {}).get(m.get("bom") or "")
@@ -182,12 +188,16 @@ def tinh_thieu_nvl(can_lam, thanh_phan, ton):
 		for d, sl in no_thanh_phan(m.get("bom"), flt(m.get("sl")), thanh_phan):
 			o = can.setdefault(d.get("ma"), {"ten": d.get("ten") or d.get("ma"), "dvt": d.get("dvt") or "", "sl": 0.0})
 			o["sl"] += sl
+	can = {ma: o for ma, o in can.items() if ma not in (khong_ton or ())}
+	tui = {(ma, ""): max(flt(x), 0.0) for ma, x in (ton or {}).items()}
+	bu = {x["ma"]: flt(x["bu"]) for x in bu_thay_the_nhom([{"ma": ma, "kho": "", "can": o["sl"],
+		"thieu": o["sl"] - tui.get((ma, ""), 0.0)} for ma, o in can.items()], thay, tui)}
 	thieu = []
 	for ma, o in can.items():
-		co = flt((ton or {}).get(ma))
+		co = tui.get((ma, ""), 0.0) + bu.get(ma, 0.0)
 		if o["sl"] - co > LECH:
-			thieu.append({"ten": o["ten"], "sl": o["sl"] - co, "dvt": o["dvt"],
-				"ghi": "cần %s, kho bếp còn %s" % (so(o["sl"]), so(max(co, 0.0)))})
+			thieu.append({"ten": (ten_hien or {}).get(ma) or o["ten"], "sl": o["sl"] - co, "dvt": o["dvt"],
+				"ghi": "cần %s, kho bếp còn %s" % (so(o["sl"]), so(co))})
 	thieu.sort(key=lambda x: (-x["sl"], x["ten"]))
 	return thieu, sorted({x for x in khong_ct if x})
 
@@ -390,6 +400,7 @@ def _cay_bom(cac_bom):
 def nhac_thieu_nvl_ngay_mai():
 	"""Lịch 20:45: nguyên liệu trong kho bếp không đủ làm các yêu cầu cần ngày mai (một tin mỗi bếp)."""
 	try:
+		from vagabond import lo_hang
 		from vagabond.kho_san_xuat import NGUYEN_LIEU, ten_kho_cua
 
 		mai = add_days(nowdate(), 1)
@@ -405,9 +416,12 @@ def nhac_thieu_nvl_ngay_mai():
 				continue
 			can = [{"ma": m, "ten": o["ten"], "sl": o["sl"], "bom": bom.get(m)} for m, o in mon.items()]
 			thanh = {d["ma"] for x in can if x["bom"] for d, _ in no_thanh_phan(x["bom"], 1, thanh_phan)}
-			ton = {b.item_code: flt(b.actual_qty) for b in frappe.get_all("Bin", filters={"warehouse": kho,
-				"item_code": ["in", sorted(thanh) or [""]]}, fields=["item_code", "actual_qty"])}
-			thieu, khong_ct = tinh_thieu_nvl(can, thanh_phan, ton)
+			hang = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", sorted(thanh) or [""]]},
+				fields=["name", "item_name", "is_stock_item"], limit_page_length=0)}
+			thay = {m: lo_hang.cac_ma_bu(m) for m in thanh}
+			ton = {m: lo_hang.ton_lay_duoc(m, kho) for m in thanh | {t for v in thay.values() for t in v}}
+			thieu, khong_ct = tinh_thieu_nvl(can, thanh_phan, ton, thay, {m: i.item_name for m, i in hang.items()},
+				{m for m, i in hang.items() if not cint(i.is_stock_item)})
 			if not thieu and not khong_ct:
 				continue
 			dong = ["%s, ngày %s, kho %s" % (ten_bep(bep), ngay_vn(mai), ten_kho(kho))]
