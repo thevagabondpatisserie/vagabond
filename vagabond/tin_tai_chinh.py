@@ -441,13 +441,19 @@ def nhac_tien_ra():
 	try:
 		# Anh Việt 19/11/2026: chỉ khoản từ mốc MOC_NHAC, tin gom theo nhóm việc.
 		# v718: phép đọc dời về sao_ke_cho, cùng nguồn với màn Sao kê chưa có chứng từ.
-		from vagabond import sao_ke_cho
+		from vagabond import nhip_nhac, sao_ke_cho
 
-		kq = tcc.soan_ra([dict(g, tien=g["con"]) for g in sao_ke_cho.danh_dau_may_soan(sao_ke_cho.tien_ra(GIO_CHUA_GAN), sao_ke_cho.RA)], GIO_CHUA_GAN, hom_nay=nowdate())
-		if not kq:
+		if nhip_nhac.hom_nay_nghi():
 			return
+		ds = tcc.can_lam([dict(g, tien=g["con"]) for g in sao_ke_cho.tien_ra(GIO_CHUA_GAN)], tcc.NHOM_RA, nowdate())
+		ten = [g["ten"] for g in ds]
+		gui, moi, dau = nhip_nhac.xet("ra", ten)
+		if not gui:
+			return
+		kq = tcc.soan_ra(sao_ke_cho.danh_dau_may_soan(ds, sao_ke_cho.RA), nowdate(), moi)
 		kenh_zalo.bao_hoac_ghi_loi("viec", "cong_no", kq[0], kq[1], link=_link("/sao-ke-chua-co-chung-tu"),
-			nguoi="Kế toán", han="trong ngày", khoa="tien-ra-chua-gan:%s" % nowdate(), ma_tin="kt_tien_ra_chua_gan")
+			khoa="tien-ra-chua-gan:%s" % nowdate(), ma_tin="kt_tien_ra_chua_gan", dau=dau)
+		nhip_nhac.nho("ra", ten, "kt_tien_ra_chua_gan", dau)
 	except Exception:
 		_ghi_loi("tiền ra chưa gắn")
 

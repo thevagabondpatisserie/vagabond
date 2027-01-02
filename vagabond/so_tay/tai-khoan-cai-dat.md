@@ -822,7 +822,7 @@ Từ khoá: tin gộp, gom tin Zalo, nhật ký kho, nhật ký cuối ngày, ti
 |---|---|---|
 | Quản trị hệ thống chọn nhóm nhận | Cài đặt lõi và API (/cai-dat-loi-va-api) | [[Chọn tin nhận]] |
 
-Tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc một dòng.
+Tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc một dòng. Việc kế toán: mỗi việc một tin.
 
 **Giờ gộp**
 | Giờ | Tin trong hộp Chọn tin nhận | Gồm |

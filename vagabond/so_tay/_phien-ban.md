@@ -11,6 +11,13 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1397
+- Tin Zalo buổi sáng của Kế toán: mỗi việc một tin
+- Tin Zalo gộp theo giờ và nhật ký cuối ngày
+Sửa: Tin 09:00 của Kế toán không còn dồn nhiều việc vào một dòng. Mỗi việc một tin ngắn, ghi rõ mấy khoản, bao nhiêu tiền, bấm nút nào, ký tên Financier Kiểm Kế. | Tin Zalo buổi sáng của Kế toán: mỗi việc một tin
+Sửa: Thứ Bảy, Chủ nhật, ngày lễ không gửi việc cho Kế toán, việc dồn sang ngày làm việc kế tiếp. Khoản tiền đã nhắc không nhắc lại y nguyên mỗi sáng. | Tin Zalo buổi sáng của Kế toán: mỗi việc một tin
+Việc Kế toán / Thu mua: Mở Việc cần làm để xem đủ việc, tin Zalo chỉ báo khoản mới và nhắc lại khoản cũ vào đầu tuần. | Tin Zalo buổi sáng của Kế toán: mỗi việc một tin
+
 ## v1396
 - Sao kê chưa có chứng từ: khách trả hoá đơn còn nợ
 - Sao kê chưa có chứng từ: máy làm giúp lô chi, hồ sơ APP, thẻ Visa, hoá đơn

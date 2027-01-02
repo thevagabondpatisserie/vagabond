@@ -517,7 +517,9 @@ def _dau_vao():
 		g = dict(frappe=f, DT_HD="MInvoice Invoice", LOAI_VAO="Đầu vào", PI="Purchase Invoice", cint=lambda x: int(x or 0),
 			_dem_trung=lambda: {"so_to_thua": trung, "so_nhom": 1, "ds": [{"ten": ["PI-1", "PI-2"]}]},
 			nhip_da_tac=lambda c, h: c > 0)
-		with _zalo_gia() as goi:
+		from vagabond import nhip_nhac
+
+		with _zalo_gia() as goi, patch.object(nhip_nhac, "hom_nay_nghi", lambda: False):
 			nap("minvoice_chung_tu.py", "canh_bao_tac_nhip", g)()
 		la("số tin (chờ=%s, trùng=%s)" % (cho, trung), len(goi), mong)
 		if goi:

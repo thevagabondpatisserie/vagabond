@@ -742,6 +742,25 @@ Mỗi lần hồ sơ đổi bước, máy gửi Zalo riêng cho đúng người 
 - Trước khi gửi máy đọc lại hồ sơ: đã sang bước khác thì bỏ tin cũ.
 - Tin cho Thu mua không ghi số tiền.
 
+## Tin Zalo buổi sáng của Kế toán: mỗi việc một tin
+Từ khoá: tin 9 giờ kế toán, tin buổi sáng, việc kế toán buổi sáng, tin rối, tin dài, cuối tuần không nhắc, nhắc lại mỗi ngày, khoản mới, Financier Kiểm Kế, kế toán AI
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Zalo, rồi Việc cần làm (/viec-can-lam) | đường mở cuối tin |
+
+Lúc 09:00 ngày làm việc, mỗi việc là một tin ngắn: việc gì, mấy khoản, bao nhiêu tiền, bấm nút nào. Bấm đường mở cuối tin là tới đúng màn. Tin ký tên Financier Kiểm Kế, kế toán AI của tiệm.
+
+**Cách tin chạy**
+- Nhiều nhất bốn tin một sáng. Quá bốn việc thì ba việc đầu đi riêng, phần còn lại chung một tin chỉ ghi tên việc.
+- Thứ Bảy, Chủ nhật, ngày lễ không gửi. Việc của những ngày đó gửi vào ngày làm việc kế tiếp.
+- Tiền vào, tiền ra chưa có chứng từ: chỉ gửi khi có khoản mới. Khoản cũ nhắc lại một lần vào ngày làm việc đầu tuần.
+- Khoản chưa làm được (Meta chưa hết tháng, đơn khách đặt trước) không đưa vào tin.
+
+**Lưu ý**
+- Không có tin không có nghĩa là hết việc: xem đủ ở Việc cần làm.
+- Báo cáo đối tác thiếu nhiều ngày thì tin ghi một dòng cho mỗi đối tác. Mở màn Đối soát nhà cung cấp để xem từng ngày.
+
 ## Tin Zalo đề nghị chi, hoàn tiền và cảnh báo kế toán tới đúng người
 Từ khoá: tin đề nghị chi, đề nghị chi bị trả lại, đã chi xong, hoàn tiền chờ chi, đối soát, hoá đơn kẹt ghi sổ, người giữ mảng
 
@@ -1619,7 +1638,7 @@ Khách xin số tài khoản rồi chuyển tay vào tài khoản chính, không
 **Lưu ý**
 - Nghe "SePay không ghi nhận" thì mở chip này trước. Tài khoản chính còn nhận tiền khách sỉ trả nợ, đối chiếu kỹ.
 - Lệch tiền máy vẫn gắn, ghi số lệch vào ghi chú đối soát.
-- 08:00 mỗi sáng kế toán nhận tin "Tiền vào tài khoản công ty chưa gắn chứng từ" cho khoản quá 24 giờ chưa thuộc đơn hay phiếu nào.
+- Khoản quá 24 giờ chưa thuộc đơn hay phiếu nào nằm trong tin "Tiền vào chưa có chứng từ" lúc 09:00 ngày làm việc.
 
 ## Ký nhận biên nhận nộp tiền mặt
 Từ khoá: nộp quỹ, nộp tiền mặt, biên nhận nộp tiền, ký nhận tiền, tiền mặt quầy, bảng kê mệnh giá, lệch tiền mặt, cash deposit
@@ -2069,7 +2088,7 @@ Mỗi giờ máy tự làm phần kế toán từng phải bấm từng nguồn.
 - Nguồn đủ năm bước xanh: máy tự xác nhận. Cần ngay thì bấm [[Xác nhận đã đối soát]].
 
 **Tin Zalo**
-Nằm trong tin Việc kế toán buổi sáng, mỗi việc nhắc một lần:
+Gửi 09:00 ngày làm việc, mỗi việc nhắc một lần:
 - Báo cáo đối tác quá 3 ngày làm việc chưa về. OnePay, Shinhan: tiền đã về quá 2 ngày làm việc mà chưa có báo cáo. Cuối tuần, ngày lễ không tính.
 - Lệch tiền về máy không tìm ra lý do; báo đã chuyển quá 2 ngày làm việc mà chưa thấy tiền.
 
