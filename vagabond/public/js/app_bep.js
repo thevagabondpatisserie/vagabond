@@ -62022,7 +62022,7 @@ function cfdQuangCao(diem) {
   cfdQcLuc = Date.now();
   api('vagabond.man_khach.quang_cao', { diem: hoi }).then(function (r) {
     if (hoi !== cfdQcDiem || !r || !Array.isArray(r.ds)) return;
-    cfdQcGoi = { gt: CFD_GT, loai: 'quang_cao', luc: Date.now(), ds: r.ds };
+    cfdQcGoi = { gt: CFD_GT, loai: 'quang_cao', tab: cfdMaTab(), luc: Date.now(), ds: r.ds };
     cfdPhat(cfdQcGoi);
   }).catch(function () { cfdQcLuc = Date.now() - CFD_QC_NHIP + 60000; });
 }

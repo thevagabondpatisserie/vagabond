@@ -493,9 +493,16 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
     try { Promise.resolve(document.documentElement.requestFullscreen()).then(function () { noiCha('da_to'); }, function () { }); } catch (e1) { }
   });
 
+  var qcTheoTab = {};
   function nhan(m) {
     if (!m || m.gt !== GT) return;
-    if (m.loai === 'quang_cao') { qcNhan(m.ds, m.luc); return; }
+    /* Món quảng cáo theo tồn và giá của từng quầy, nên chỉ chạy danh sách của tab đang
+       bám. Danh sách tab khác cất lại, lúc chuyển sang bám tab đó thì dùng. */
+    if (m.loai === 'quang_cao') {
+      if (m.tab) qcTheoTab[m.tab] = m;
+      if (!m.tab || !tabNghe || m.tab === tabNghe) qcNhan(m.ds, m.luc);
+      return;
+    }
     /* Tab đang bám vừa tải lại hoặc đóng: nhường ngay cho tab kế tiếp. */
     if (m.loai === 'roi') {
       if (m.tab && m.tab === tabNghe) { nhanLuc = 0; tabNghe = ''; goi = null; ve(); }
@@ -506,7 +513,9 @@ body[data-qc="1"][data-che="qr"] .tong b { font-size: clamp(26px, 2.9vw, 50px); 
        nhay lai. Tab dang nghe im qua lau thi moi nhuong cho tab khac. */
     var im = Date.now() - nhanLuc;
     if (tabNghe && m.tab !== tabNghe && im < HET_HAN) return;
+    var doiTab = tabNghe !== (m.tab || '');
     tabNghe = m.tab || '';
+    if (doiTab && qcTheoTab[tabNghe]) qcNhan(qcTheoTab[tabNghe].ds, qcTheoTab[tabNghe].luc);
     nhanLuc = Date.now();
     goi = m;
     ve();

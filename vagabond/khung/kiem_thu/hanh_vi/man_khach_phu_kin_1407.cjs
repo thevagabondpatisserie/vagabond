@@ -22,15 +22,16 @@ exports.main = async function () {
   o.closest = () => null; /* các bộ nghe cú bấm khác của app không liên quan ở đây */
 
   /* Trang khách, mở ra từ app; biến to giả lập việc đang phủ kín. */
+  const khoTrang = {};
   const d = taiLieuGia(), nghe = {}, gui = []; let phong = 0, choPhong = true;
   for (const id of ['man', 'qc', 'nutTo']) { const x = d.createElement('div'); x.setAttribute('id', id); d.body.appendChild(x); }
   d.addEventListener = () => {}; d.fullscreenElement = null;
   d.documentElement = { requestFullscreen() { phong++; if (!choPhong) return Promise.reject(Error('chặn')); d.fullscreenElement = d.documentElement; return Promise.resolve(); } };
   const cua = { closed: false, postMessage(m, kieu) { gui.push(kieu); nghe.message({ data: m, origin: GOC }); } };
   const c = { document: d, console, navigator: {}, location: { search: '?phu=1', origin: GOC }, addEventListener: (k, f) => { nghe[k] = f; }, innerWidth: 1024, innerHeight: 768, BroadcastChannel: Kenh, Date: Ngay,
-    localStorage: { getItem: () => null, setItem() {} }, setTimeout: () => 0, setInterval: () => 0, clearInterval() {}, clearTimeout() {}, Image: function () {},
+    localStorage: { getItem: () => null, setItem(k, v) { khoTrang[k] = v; } }, setTimeout: () => 0, setInterval: () => 0, clearInterval() {}, clearTimeout() {}, Image: function () {},
     opener: { closed: false, postMessage(m, dich) { assert.strictEqual(dich, GOC); g.tinGia = { data: m, origin: GOC, source: cua }; run('cfdNhanXinTo(window.tinGia)'); } } };
-  c.window = c; vm.createContext(c); vm.runInContext(TRANG, c);
+  c.window = c; vm.createContext(c); vm.runInContext(TRANG, c); c.kenhTrang = [...ben].slice(-1)[0];
   const man = () => d.getElementById('man').innerHTML;
   const day = ten => { g.tenMon = ten; run('cfdDay({mon:[{ten:window.tenMon,qty:1,rate:1000}],pt:"Tiền mặt"},{ten:"Quầy mẫu"},1000,"",false,"")'); };
 
@@ -72,5 +73,17 @@ exports.main = async function () {
   hoiQc[1][1]({ ds: [{ ten: 'của Q2' }] }); await cho(); hoiQc[0][1]({ ds: [{ ten: 'của Q1' }] }); await cho();
   assert.strictEqual(run('cfdQcGoi.ds[0].ten'), 'của Q2');
   gio += 301000; quay('Q2'); assert.strictEqual(hoiQc.length, 3, 'năm phút hỏi lại một lần');
+
+  /* 7. Codex PR 1503: hai tab tính tiền ở hai điểm. Quảng cáo đi theo đúng tab màn khách đang bám, kể cả khi
+     quảng cáo của tab kia tới trước, và đổi theo lúc chuyển tab. */
+  ben.forEach(k => { if (k !== c.kenhTrang) ben.delete(k); });
+  const phat = m => c.kenhTrang.onmessage({ data: Object.assign({ gt: 1, luc: gio }, m) });
+  const qc = (tab, ten) => phat({ loai: 'quang_cao', tab, ds: [{ ten, anh: '/files/' + tab + '.jpg', gia: 1000 }] });
+  const tt = tab => phat({ loai: 'trang_thai', tab, man: 'chao', mon: [], quay: tab });
+  const dang = () => JSON.parse(Object.values(khoTrang)[0]).ds.map(x => x.ten).join();
+  phat({ loai: 'roi', tab: run('cfdMaTab()') });
+  qc('A', 'Món quầy A'); qc('B', 'Món quầy B'); tt('A'); assert.strictEqual(dang(), 'Món quầy A');
+  qc('B', 'Món quầy B mới'); tt('B'); assert.strictEqual(dang(), 'Món quầy A', 'tab không được bám không đổi được quảng cáo');
+  phat({ loai: 'roi', tab: 'A' }); tt('B'); assert.strictEqual(dang(), 'Món quầy B mới');
   console.log('man_khach_phu_kin_1407: đạt');
 };
