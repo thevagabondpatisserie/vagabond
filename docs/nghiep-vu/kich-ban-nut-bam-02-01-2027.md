@@ -4,35 +4,36 @@ Giám đốc nhắn thử Messenger: trợ lý chào "tìm bánh hay kiểm tra 
 
 ## Nguyên tắc
 - Câu chữ cố định, không gọi AI, không chờ duyệt. Bánh, giá, ảnh, lớp vị đọc từ nguồn web đang dùng; chỉ đưa bánh nhận được đúng ngày khách chọn.
-- Giọng trang trọng, gọi Quý khách khi chưa rõ. Không phủ định khách, luôn để khách chọn.
+- Giọng (Giám đốc chốt 02/01/2027, sau bản vẽ 1): luôn xưng em. Biết tên thì "Dạ em chào chị Lan", chưa rõ thì "Dạ em chào Quý khách". Không "Kính chào", không "Mời Quý khách chọn một mục", không "nhắn điều Quý khách cần". Mọi câu theo mục D của `vagabond/skill_tra_loi_khach.md`: bắt đầu từ dịp của khách, chọn giúp và nói nghiêng về chiếc nào, tả bằng một chi tiết thật trong bài viết của bánh, nghĩ trước một bước. Mỗi tin một câu hỏi.
+- Thẻ bánh mang một câu kể lấy từ bài viết trên web, không ghi giá, không ghi số còn. Giá ở trang bánh; khách hỏi thì trả lời thẳng. Rượu, chất gây dị ứng phải nói rõ ở tin chọn bánh.
 - Máy im khi Sales đã trả lời trong cuộc chat. Khách phàn nàn thì chuyển Sales, không hiện nút bán bánh. Khách gõ chữ tự do thì trợ lý và Sales trả lời như hiện nay.
 - Không có lời mời sang kênh nhắn tin khác trong luồng đặt bánh.
 
 ## Một lượt bấm, một bộ trả lời
 - Mỗi nút mang mã riêng của kịch bản. Tin vào có mã đó do kịch bản trả lời, không hẹn và không xếp việc cho trợ lý; lượt trợ lý đang chờ của cuộc chat bị bỏ. Cùng một mã tin vào chỉ trả lời một lần.
-- Cuộc chat có ba trạng thái: kịch bản, chờ Sales, Sales đang trả lời. Gặp nhân viên, Đặt qua tin nhắn, Đổi giờ hoặc địa chỉ, phàn nàn: chuyển sang chờ Sales ngay lúc bấm, trước khi Sales kịp trả lời. Từ đó kịch bản và trợ lý đều không tự gửi, chỉ soạn gợi ý cho Sales.
+- Cuộc chat có ba trạng thái: kịch bản, chờ Sales, Sales đang trả lời. Nhờ tư vấn riêng, Nhắn em đặt giúp, Dời giờ, đổi địa chỉ, phàn nàn: chuyển sang chờ Sales ngay lúc bấm, trước khi Sales kịp trả lời. Từ đó kịch bản và trợ lý đều không tự gửi, chỉ soạn gợi ý cho Sales.
 - Khách gõ chữ trùng tên nút thì tính như bấm nút; chữ khác thì về trợ lý và Sales.
 - Bấm lại nút của tin cũ: ngày đã qua hoặc bánh đã hết thì hỏi lại ngày, không đưa bánh cũ.
 
 ## Khách mới
-1. Chào, bốn nút: Chọn bánh, Đơn đã đặt, Bánh hộp Tết, Gặp nhân viên. Khách đến từ quảng cáo hộp Tết thấy hộp Tết trước.
-2. Chọn bánh: hỏi ngày. Nút ghi ngày cụ thể: Hôm nay, hai ngày kế tiếp (ví dụ Chủ nhật 03/01), Ngày khác. Ngày khác mở tiếp bảy ngày sau đó; xa hơn thì khách gõ ngày. Ngày gõ không đọc được, đã qua hoặc ngoài lịch web thì hỏi lại một lần kèm nút ngày gần nhất, lần nữa thì chuyển Sales. Chưa có ngày cụ thể thì chưa đưa bánh.
+1. "Dạ em chào Quý khách. Chiếc bánh lần này dành cho dịp nào ạ?" Năm nút: Sinh nhật, Quà Tết, Gặp mặt, Đơn đã đặt, Nhờ tư vấn riêng. Khách đến từ quảng cáo hộp Tết vào thẳng Quà Tết. Dịp quyết định câu hỏi ngày và câu nói nghiêng, được ghi vào tóm tắt cho Sales.
+2. Hỏi ngày theo dịp ("Dạ em gửi lời chúc mừng sinh nhật ạ. Tiệc vào ngày nào vậy ạ?"). Nút ghi ngày cụ thể: Hôm nay, hai ngày kế tiếp (ví dụ Chủ nhật 03/01), Ngày khác. Ngày khác mở tiếp bảy ngày sau đó; xa hơn thì khách gõ ngày. Ngày gõ không đọc được, đã qua hoặc ngoài lịch web thì hỏi lại một lần kèm nút ngày gần nhất, lần nữa thì chuyển Sales. Chưa có ngày cụ thể thì chưa đưa bánh.
    Nguồn bánh: hôm nay dùng `kiem_banh.co_the_ban_hom_nay`, ngày sau dùng lịch web qua `tro_ly_tu_lieu.con_nhan`. Kết quả chưa rõ thì không đưa bánh đó; không còn bánh nào chắc chắn thì chuyển Sales.
-3. Ba mẫu bánh khác hẳn nhau về vị, mỗi thẻ có Xem bánh và Chọn bánh này. Dưới thẻ: Xem thêm mẫu, Chọn theo vị, Gặp nhân viên.
-4. Chọn bánh này: nút mở trang bánh trên web. Phụ: Đặt qua tin nhắn (Sales), Chọn bánh khác.
+3. Ba chiếc khác hẳn nhau về vị, mỗi thẻ có Xem bánh và Chọn bánh này. Dưới thẻ một câu nói em nghiêng về chiếc nào và vì sao, chỉ về chiếc đang hiện; rồi Xem thêm, Chọn theo vị, Nhờ tư vấn riêng.
+4. Chọn bánh này: một câu dặn cách dùng, nói rõ rượu hoặc chất gây dị ứng nếu có; nút Chọn giờ nhận và lời chúc mở trang bánh trên web. Phụ: Nhắn em đặt giúp (Sales), Xem chiếc khác.
 
 ## Chưa ưng
-- Lần 1: Chọn theo vị (Trái cây; Trà, thảo mộc; Chocolate, cà phê; Hương vị Việt), đưa mẫu chưa xem.
-- Lần 2: Xem cả tủ bánh, hoặc Nhân viên chọn giúp. Máy dừng. Sales nhận tóm tắt: ngày nhận, vị, số mẫu đã xem.
+- Lần 1: Chọn theo vị (Trái cây; Trà và lá thơm; Chocolate, cà phê; Vị Việt), đưa mẫu chưa xem.
+- Lần 2: Ngắm cả tủ bánh, hoặc Kể em nghe về người nhận bánh. Máy hỏi đúng một câu rồi dừng, Sales trả lời tiếp cùng giọng em. Sales nhận tóm tắt: dịp, ngày dùng, vị, số chiếc đã xem.
 - Hết bánh ngày đó: đưa ngày gần nhất có bánh.
 - Ngoài 8 giờ tới 21 giờ: báo Sales phản hồi từ 8 giờ sáng, khách vẫn xem bánh được.
 
 ## Khách cũ (chỉ khi cuộc chat đã nối đúng hồ sơ)
-- Đang có đơn: báo giờ nhận, nút Xem đơn, Đổi giờ hoặc địa chỉ (Sales làm), Đặt thêm bánh, Gặp nhân viên.
-- Đã từng mua: nhắc bánh lần trước, nút Đặt lại bánh này, Vị gần giống (so lớp vị), Bánh khác, Việc khác.
+- Đang có đơn: chào đúng tên, nói ngay giờ nhận. Nút Xem đơn; Dời giờ, đổi địa chỉ (Sales làm); Thêm lời chúc (Sales làm); Đặt thêm bánh. Không nói bếp đang làm tới đâu.
+- Đã từng mua: hỏi chiếc lần trước có hợp ý không. Nút Rất hợp, đặt lại; Muốn thử vị khác (máy so lớp vị, đưa một chiếc gần nhất và nói vì sao); Chưa hợp lắm (chuyển Sales hỏi thăm, không hiện bánh để bán); Việc khác.
 - Chưa nối hồ sơ: bấm Đơn đã đặt thì để lại số, Sales đối chiếu. Máy không đọc đơn ra chat vì số có thể là của người khác.
 
 ## Theo kênh
 - Messenger, Instagram: nút trả lời nhanh (tối đa 13 nút, 20 ký tự) và băng thẻ ảnh. Instagram trên máy tính không hiện nút trả lời nhanh: khách gõ chữ, máy khớp chữ với tên nút.
-- Zalo OA: tối đa 5 nút một tin, không có băng thẻ. Ghép ba bánh vào một ảnh, rồi một tin đúng năm nút: ba nút tên bánh, Xem hướng khác, Gặp nhân viên. Bấm tên bánh mới sang tin riêng của bánh đó: Đặt bánh này (mở trang bánh trên web, cũng là chỗ xem chi tiết), Đặt qua tin nhắn, Chọn bánh khác. Xem hướng khác mở tin bốn vị và Gặp nhân viên. Cần khuôn riêng, không dùng nguyên `goi_the_mon`.
+- Zalo OA: tối đa 5 nút một tin, không có băng thẻ. Ghép ba bánh vào một ảnh, rồi một tin đúng năm nút: ba nút tên bánh, Xem chiếc khác, Nhờ tư vấn riêng. Bấm tên bánh mới sang tin riêng của bánh đó: Chọn giờ nhận và lời chúc (mở trang bánh trên web, cũng là chỗ xem chi tiết), Nhắn em đặt giúp, Xem chiếc khác. Xem chiếc khác mở tin bốn vị và Nhờ tư vấn riêng. Cần khuôn riêng, không dùng nguyên `goi_the_mon`.
 - Nền có sẵn để mở rộng: `hop_thu_thuan.doc_meta` (postback), `goi_the_mon`, `kiem_banh.co_the_ban_hom_nay`, `tro_ly_tu_lieu.con_nhan`. Không vẽ màn mới.
