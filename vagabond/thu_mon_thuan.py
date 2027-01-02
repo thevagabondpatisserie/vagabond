@@ -428,16 +428,17 @@ def dong_me_lon(thu, k, me=(), k_me=0):
 
 	me, k_me: mẻ lớn gần nhất của chính lần thử đó và số lần nhân của nó. Bếp đã cân lệch quá 2 phần trăm là đã chỉnh, mẻ sau in theo số
 	đã chỉnh; lệch ít hơn là sai số cân, giữ số của R&D. Nguyên liệu bếp thêm cũng vào. Số chưa chắc thì để trống, không đoán; một mã có
-	nhiều dòng mà không rõ bếp chỉnh dòng nào cũng để trống."""
+	nhiều dòng mà không rõ bếp chỉnh dòng nào cũng để trống. Dòng bếp đã ghi thì không bao giờ rơi khỏi phiếu."""
 	kthu, kme = _khop(thu, me)
 	sua, ra, co = dict(zip(kme, me)), [], set(kthu)
-	ro = {x.get("ma") for x in thu if x.get("ma")} & {x.get("ma") for kh, x in sua.items() if kh not in co}
+	# Không rõ: mã còn dòng gốc chưa khớp mà bếp cũng có dòng lạ cùng mã. Dòng gốc khớp hết rồi thì dòng lạ là bếp thêm.
+	ro = {x.get("ma") for kh, x in zip(kthu, thu) if x.get("ma") and kh not in sua} & {x.get("ma") for kh, x in sua.items() if kh not in co}
 	for kh, x in zip(kthu, thu):
-		so, dv = so_dung(x) if x.get("ma") not in ro or kh in sua else (None, "")
+		so, dv = so_dung(x) if kh in sua or x.get("ma") not in ro else (None, "")
 		ra.append(_dong_nhan(x, so, dv, k, sua.get(kh), k_me))
 	for kh, x in sua.items():
-		if kh not in co and x.get("ma") not in ro:
-			ra.append(_dong_nhan(x, None, "", k, x, k_me))
+		if kh not in co:
+			ra.append(_dong_nhan(x, None, "", k, None if x.get("ma") in ro else x, k_me))
 	return ra
 
 

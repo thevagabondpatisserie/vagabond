@@ -36,7 +36,7 @@ function tra(m, a) {
     { name: 'M3', ten_mon: 'Flan Dừa Nướng', nhom: '', trang_thai: 'chua_thu', so_lan: 0, gan: null }], dem_tt: { tat: 3, dang_thu: 1, dat: 1, chua_thu: 1 }, tu_khoa: a.tu_khoa || '', tong: 3, tong_loc: 3, con: false, nhom_ban: [], xem_gia: false, sua_duoc: false, he_so: {}, cho: 2, trang_thai: a.trang_thai || '', nhom: '', khoang: '' };
   if (t === 'thu_mon.cac_lan' && a.mon === 'M2') return { mon: 'M2', ten_mon: 'Bánh Nếp Xoài', nhom: '', ket_luan: 'dat', ds: [Object.assign({}, gan1, { chot: 'Đạt' })], xem_gia: false, to_cho: [], me_du: 3, me_da: che.trong ? 0 : 1, me_trong: che.trong ? 2 : 0,
     me_lon: che.trong ? [] : [Object.assign({}, gan1, { ten: 'TM2701-011', lan: 1, me_lon: 1, nhan: 5, ra_duoc: '29 cái', chot: 'Sửa tiếp', cho_xac: 1, cach_lam: 'Nướng thêm 4 phút, lò đầy khay', nhan_xet: 'Viền hơi sậm' }), Object.assign({}, gan1, { ten: 'TM2701-010', lan: 0, me_lon: 1, cu: 1, nhan: 5, ra_duoc: '28 cái', chot: 'Đạt' })],
-    me_cho: che.nhieu ? Array.from({ length: 9 }, function (_x, i) { return { ten: 'TM2701-1' + i, lan: 10 + i, ngay: '2027-01-06', me_lon: 1, nhan: 10 }; }) : che.trong ? [] : [{ ten: 'TM2701-012', lan: 2, ngay: '2027-01-06', me_lon: 1, nhan: 10 }], nhan_san: [2, 3, 4, 5, 8, 10, 15, 20].map(function (k) { return { nhan: k, ra: 6 * k + ' cái' }; }) };
+    me_cho: che.nhieu ? Array.from({ length: 9 }, function (_x, i) { return { ten: 'TM2701-1' + i, lan: 10 + i, ngay: '2027-01-06', me_lon: 1, nhan: 10 }; }) : che.trong ? [] : [{ ten: 'TM2701-012', lan: 2, ngay: '2027-01-06', me_lon: 1, nhan: 10 }, { ten: 'TM2701-013', lan: 3, ngay: '2027-01-04', me_lon: 1, nhan: 5, cu: 1 }], nhan_san: [2, 3, 4, 5, 8, 10, 15, 20].map(function (k) { return { nhan: k, ra: 6 * k + ' cái' }; }) };
   if (t === 'thu_mon.cac_lan') return { mon: a.mon, ten_mon: 'Tart Chanh Dây', nhom: '', ket_luan: 'dang_thu', ds: [gan2, gan1], xem_gia: false, to_cho: [] };
   if (t === 'thu_mon.mot_lan' || t === 'thu_mon.xac_dong') return LAN2;
   if (t === 'thu_mon.cho_xem') return { to: [Object.assign({}, gan1, { ten: 'TM2701-004', ten_giay: '', trang_thai: 'Chờ xem lại', vi_sao: 'Giấy không ghi tên món' })], anh: [{ ten: 'AT2701-0003', luc: '2027-01-05 09:12', so_anh: 2, loi: 'Máy chưa đọc được giấy này.' }], mon: [{ name: 'M1', ten_mon: 'Tart Chanh Dây' }], sua_duoc: true };
@@ -115,7 +115,7 @@ function TRA_THEM(t, a) {
   var phai = function (dk, cau) { if (!dk) throw new Error(cau); };
   await canh('phiếu mẻ lớn', async function () {
     await mo(['[data-gvtp="M2"]']); await p.waitForSelector('#mthInMe'); await chup('8-me-lon');
-    await p.click('#mthInMe'); await p.waitForSelector('.sh .shi'); await chup('9-in-lai', '.sh');
+    await p.click('#mthInMe'); await p.waitForSelector('.sh .shi'); phai(await p.$$eval('.sh .shi', function (a) { return a.length; }) === 2, 'phiếu công thức cũ lọt vào danh sách in lại'); await chup('9-in-lai', '.sh');
     await p.click('.sh .shi >> text=In phiếu mới'); await p.waitForSelector('.sh .shi >> text=Nhân 5 lần'); await chup('10-nhan-me', '.sh');
     goi = []; var m = nc.waitForEvent('page'); await p.click('.sh .shi >> text=Nhân 5 lần'); await (await m).close(); await p.waitForTimeout(300);
     var x = goi.filter(function (c) { return c[0] === 'vagabond.thu_mon.in_me_lon'; }); phai(JSON.stringify(x.map(function (c) { return c[1]; })) === '[{"mon":"M2","nhan":5}]', 'gửi sai: ' + JSON.stringify(x));

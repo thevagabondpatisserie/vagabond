@@ -466,7 +466,7 @@ def cac_lan(mon):
 	# Chỗ đổi so với lần liền trước, để nhìn một dòng là biết lần này thử gì.
 	for i, x in enumerate(ds):
 		x["doi"] = T.khac_lan_truoc(_json(doc[i].dong, []), _json(doc[i + 1].dong, [])) if i + 1 < len(doc) else []
-	cho = lambda cac: [{"ten": r.name, "lan": r.lan, "ngay": str(getdate(r.creation)), "me_lon": cint(r.me_lon), "nhan": flt(r.nhan)} for r in cac if r.trang_thai == T.DA_IN]  # noqa: E731
+	cho = lambda cac: [{"ten": r.name, "lan": r.lan, "ngay": str(getdate(r.creation)), "me_lon": cint(r.me_lon), "nhan": flt(r.nhan), "cu": 1 if r.me_lon and r.tu_lan != nay else 0} for r in cac if r.trang_thai == T.DA_IN]  # noqa: E731
 	# Ba mẻ là ba mẻ của công thức đang chốt. R&D thử lại thì mẻ cũ chỉ còn để tra.
 	nay = doc[0].name if doc else ""
 	kl = T.ket_luan(list(reversed(doc)))
@@ -711,13 +711,18 @@ def in_to(mon, in_lai=None):
 	return {"html": T.html_to(d.name, frappe.db.get_value(DT_MON, mon, "ten_mon"), d.lan, _json(d.in_san, [])), "ten": d.name, "lan": d.lan}
 
 
-def _san_me_lon(mon, nhan):
-	"""Nội dung in của phiếu mẻ lớn: lần thử gần nhất phải chốt Đạt. Mẻ lớn trước của chính lần thử đó mà bếp đã chỉnh số thì theo số đã chỉnh."""
+def _goc_me_lon(mon):
+	"""(mọi tờ đã đọc, các lần thử, lần thử gần nhất). Lần thử gần nhất phải chốt Đạt mới có phiếu mẻ lớn, in mới hay in lại."""
 	tat = frappe.get_all(DT, filters={"mon": mon, "trang_thai": T.DA_DOC}, fields=O_GON, order_by="lan asc", limit_page_length=0)
 	thu = [r for r in tat if not r.me_lon]
 	if T.ket_luan(thu) != "dat":
 		frappe.throw("Lần thử gần nhất chưa chốt Đạt. Đánh dấu ô Đạt trên tờ thử, chụp gửi lại nhóm Zalo rồi in phiếu mẻ lớn.")
-	goc = thu[-1]
+	return tat, thu, thu[-1]
+
+
+def _san_me_lon(mon, nhan):
+	"""Nội dung in của phiếu mẻ lớn. Mẻ lớn trước của chính lần thử đó mà bếp đã chỉnh số thì theo số đã chỉnh."""
+	tat, thu, goc = _goc_me_lon(mon)
 	me = [r for r in tat if r.me_lon and r.tu_lan == goc.name]
 	cuoi = me[-1] if me else None
 	return {"nhan": nhan, "tu_lan": goc.lan, "goc": goc.name, "ra": T.ra_nhan(goc.ra_duoc, nhan), "nhan_xet": goc.nhan_xet or "",
@@ -733,6 +738,8 @@ def in_me_lon(mon, nhan=None, in_lai=None):
 		d = _khoa(in_lai)
 		if not d or d.mon != mon or d.trang_thai != T.DA_IN or not cint(d.me_lon):
 			frappe.throw("Phiếu này đã có giấy gửi về. In phiếu mới.")
+		if d.tu_lan != _goc_me_lon(mon)[2].name:
+			frappe.throw("Phiếu này in theo công thức cũ. Bếp trưởng đã chốt công thức khác, in phiếu mới.")
 		san = _json(d.in_goc, {})
 	else:
 		k = T.chuan_nhan(nhan)

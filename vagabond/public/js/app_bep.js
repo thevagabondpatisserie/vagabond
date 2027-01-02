@@ -83023,19 +83023,21 @@ async function scrMonThuLan(mon) {
   if (!con()) return null;
   var gan = d.ds[0];
   var lanSau = Math.max.apply(null, [0].concat(d.ds.map(function (x) { return x.lan; }), d.to_cho.map(function (x) { return x.lan; }))) + 1;
-  var dat = d.ket_luan === 'dat', me = d.me_lon || [], meCho = d.me_cho || [];
+  var dat = d.ket_luan === 'dat', me = d.me_lon || [], tatCho = d.me_cho || [];
+  /* Phiếu in theo công thức cũ không được in lại như phiếu của công thức đang chốt. */
+  var meCho = tatCho.filter(function (x) { return !x.cu; });
   var html = '<div class="card" style="padding:14px"><div class="gvt-dau">' + anhMon('') + '<div class="gvt-th"><div class="gvt-ten">' + h(d.ten_mon) + '</div>' +
     '<div class="gvt-chips">' + mthChip(MTH_KL[d.ket_luan]) + '</div></div></div>' +
     '<div class="gvt-so" style="grid-template-columns:repeat(' + (d.xem_gia ? 2 : 1) + ',minmax(0,1fr))">' + gvtO('Đã thử', d.ds.length + ' lần') +
     (d.xem_gia ? gvtO(gan ? 'Tiền hàng lần ' + gan.lan : 'Tiền hàng thử', gan ? money(gan.tien) + 'đ' : 'Chưa có', '', gan ? 0 : 1) : '') + '</div></div>' +
-    (dat || me.length || meCho.length ? '<div class="sec">Mẻ lớn ở bếp, đã cân ' + d.me_da + ' trên ' + d.me_du + ' mẻ</div><div class="card">' +
+    (dat || me.length || tatCho.length ? '<div class="sec">Mẻ lớn ở bếp, đã cân ' + d.me_da + ' trên ' + d.me_du + ' mẻ</div><div class="card">' +
       (me.length ? me.map(function (x) {
         return '<div class="gvt-the" data-mthlan="' + h(x.ten) + '"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<b style="font-size:15.5px;color:#101828">Mẻ lớn ' + x.lan + ' · ' + mthNgay(x.ngay) + '</b>' + mthChip(MTH_CHOT[x.chot]) + (x.cu ? '<span class="gvt-c">Công thức cũ</span>' : '') +
           (x.cho_xac ? '<span class="gvt-c" style="color:#b45309;background:#fffbeb">' + x.cho_xac + ' dòng chờ xác nhận</span>' : '') + '</div>' +
           '<div class="gvt-ghi" style="color:#344054;margin-top:6px">' + h('Nhân ' + num(x.nhan) + ' lần từ mẻ thử' + (x.ra_duoc ? ', ra được ' + x.ra_duoc : '')) +
           (x.cach_lam ? '<br>' + h('Đã chỉnh: ' + x.cach_lam) : '') + (x.nhan_xet ? '<br>' + h('Nhận xét: ' + x.nhan_xet) : '') + '</div></div>';
-      }).join('') : '<div style="padding:14px;font-size:14px;line-height:1.5;color:#475467">' + (meCho.length ? 'Đã in phiếu, chưa thấy giấy bếp gửi về.' :
+      }).join('') : '<div style="padding:14px;font-size:14px;line-height:1.5;color:#475467">' + (meCho.length || !dat ? 'Đã in phiếu, chưa thấy giấy bếp gửi về.' :
         'Công thức đã chốt Đạt. In phiếu mẻ lớn giao bếp: số cần cân đã nhân sẵn, bếp ghi số cân thật rồi chụp gửi nhóm Zalo.') + '</div>') +
       (d.me_trong ? '<div style="padding:0 14px 14px;font-size:14px;line-height:1.5;color:#b45309">' + d.me_trong + ' nguyên liệu chưa rõ số. Xác nhận ở lần thử gần nhất rồi hãy in, không thì phiếu ghi Hỏi R&amp;D ở dòng đó.</div>' : '') + '</div>' : '') +
     '<div class="sec">Các lần thử, đọc từ giấy</div><div class="card">' +
@@ -83260,7 +83262,7 @@ async function mthXepTo(d, con) {
     var cac = c.ds.concat(c.to_cho, c.me_lon || [], c.me_cho || []).sort(function (a, b) { return (a.me_lon || 0) - (b.me_lon || 0) || b.lan - a.lan; });
     if (!cac.length) return gui({ mon: it.value });
     sheet('Giấy này là lần nào', [{ value: '', label: 'Một lần thử mới', phu: 'Chưa có trong các lần bên dưới', icon: '➕' }].concat(cac.map(function (x) {
-      return { value: x.ten, label: (x.me_lon ? 'Mẻ lớn ' : 'Lần ') + x.lan + ' · ' + mthNgay(x.ngay), phu: 'Chụp lại, hoặc ghi thêm vào tờ này', icon: '🔁' };
+      return { value: x.ten, label: (x.me_lon ? 'Mẻ lớn ' : 'Lần ') + x.lan + ' · ' + mthNgay(x.ngay), phu: (x.cu ? 'Công thức cũ. ' : '') + 'Chụp lại, hoặc ghi thêm vào tờ này', icon: '🔁' };
     })), null, function (l) { return gui(l.value ? { lan_cu: l.value } : { mon: it.value }); }, mthTim(cac));
   }, 'tim');
 }

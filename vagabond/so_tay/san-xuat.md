@@ -394,6 +394,7 @@ Lần thử gần nhất đã chốt Đạt thì nút mới hiện. Phiếu in s
 |---|---|
 | Lần thử gần nhất chưa chốt Đạt. ... | Đánh dấu ô Đạt trên tờ thử, chụp gửi lại |
 | Phiếu này đã có giấy gửi về. In phiếu mới. | Bấm In phiếu mẻ lớn, chọn In phiếu mới |
+| Phiếu này in theo công thức cũ. ... | Bếp trưởng đã chốt công thức khác. Chọn In phiếu mới |
 
 **Lưu ý**
 - Bếp cân khác số in quá 2% thì mẻ lớn sau in theo số đã chỉnh.

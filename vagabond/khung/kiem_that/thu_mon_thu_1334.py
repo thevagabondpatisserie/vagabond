@@ -230,6 +230,9 @@ def _me_lon():
 		M.chon_kho(r["ten"], o.kho)
 		o.ghi_nho()
 		la("người chọn kho thì có một phiếu nháp đúng số", [_sl(p) for p in o.phieu(r["ten"])], [{o.a: 500.0, o.b: 251.0}])
+		o.gui(dict(to1, ma_to=M.cac_lan(thu.mon)["to_cho"][0]["ten"], chot="Đạt"))
+		la("R&D chốt công thức mới: phiếu chờ của công thức cũ có ghi là cũ", [(x["lan"], x["cu"]) for x in M.cac_lan(thu.mon)["me_cho"]], [(2, 1)])
+		dung("và không in lại được nữa", str(_la("Administrator", lambda: M.in_me_lon(thu.mon, in_lai=r2["ten"]))).startswith("CHẶN"))
 
 
 @ca("v1343 thật: tờ chưa rõ món xếp tay được; máy đọc hỏng ba lần thì hiện ở Tờ chờ xem lại; hỏng phiếu thì lần thử vẫn còn")

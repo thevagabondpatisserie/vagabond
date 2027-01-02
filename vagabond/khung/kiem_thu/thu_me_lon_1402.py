@@ -48,8 +48,13 @@ def _chinh():
 	la("tên ghi hơi khác mà cùng mã: một dòng, không in hai lần", _can(T.dong_me_lon(thu[:1], 10, [khac("Đường cát trắng", "NVLX01", "500")], 5)), [("Đường Cát", "100 g", "1.000 g", 1)])
 	hai = [khac("Đường vỏ", "NVLX01", "100"), khac("Đường kem", "NVLX01", "40")]
 	la("một mã hai dòng, tên khớp thì ai theo nấy", [x["can"] for x in T.dong_me_lon(hai, 10, [khac("Đường kem", "NVLX01", "250"), khac("Đường vỏ", "NVLX01", "500")], 5)], ["1.000 g", "500 g"])
-	la("một mã hai dòng mà không rõ bếp chỉnh dòng nào: để trống cả hai, không thêm dòng, không đoán",
-		[x["can"] for x in T.dong_me_lon(hai, 10, [khac("Đường", "NVLX01", "700")], 5)], ["", ""])
+	la("một mã hai dòng mà không rõ bếp chỉnh dòng nào: để trống cả ba, không đoán mà cũng không rơi dòng bếp ghi",
+		[(x["ten"], x["can"]) for x in T.dong_me_lon(hai, 10, [khac("Đường", "NVLX01", "700")], 5)], [("Đường vỏ", ""), ("Đường kem", ""), ("Đường", "")])
+	# QA-1120 #1497: dòng gốc đã khớp tên thì dòng cùng mã còn lại chắc chắn là bếp thêm, phải giữ kèm số.
+	vo, kem = khac("Đường vỏ", "NVLX01", "500"), khac("Đường kem", "NVLX01", "200")
+	for me2 in ([vo, kem], [kem, vo]):
+		la("bếp thêm dòng cùng mã", [(x["ten"], x["can"]) for x in T.dong_me_lon(hai[:1], 10, me2, 5)], [("Đường vỏ", "1.000 g"), ("Đường kem", "400 g")])
+	la("bếp thêm dòng cùng mã, cùng tên", [x["can"] for x in T.dong_me_lon(hai[:1], 10, [vo, dict(vo, **{k: kem[k] for k in kem if k != "ten"})], 5)], ["1.000 g", "400 g"])
 
 
 @ca("v1402 giấy mẻ lớn gửi về: 1.500 cạnh số in 1.500 thì rõ nghĩa; lệch xa hoặc nét chữ mờ thì vẫn chờ người xem")
@@ -138,3 +143,27 @@ def _tien_do():
 		x = M.cac_lan("M1")
 		la("màn món", (x["me_da"], [(m["lan"], m["cu"]) for m in x["me_lon"]]), (1, [(4, 0), (3, 1), (2, 1), (1, 1)]))
 		la("danh sách món", M.ds_mon()["ds"][0]["so_me_lon"], 1)
+		rows += _rows(*[{}] * 6, dict(me(5, "L1"), trang_thai=T.DA_IN, creation="2027-01-05"), dict(me(6, "L2"), trang_thai=T.DA_IN, creation="2027-01-05"))[6:]
+		gia.get_all.side_effect = lambda dt, **k: sorted((r for r in rows if r["trang_thai"] in str(k["filters"]["trang_thai"])), key=lambda r: r["lan"], reverse="desc" in k.get("order_by", ""))
+		la("phiếu chờ giấy của công thức cũ có ghi là cũ", [(m["lan"], m.get("cu")) for m in M.cac_lan("M1")["me_cho"]], [(6, 0), (5, 1)])
+
+
+@ca("v1402 in lại: chỉ phiếu của lần thử đang chốt Đạt; phiếu công thức cũ thì máy chủ chặn, kể cả gọi thẳng")
+def _in_lai():
+	from vagabond import thu_mon as M
+
+	d1 = json.dumps([_dong("Đường Cát", "120")])
+	A, B = {"lan": 1, "chot": "Đạt", "dong": d1}, {"lan": 2, "chot": "Đạt", "dong": d1}
+	san = json.dumps({"nhan": 5, "tu_lan": 1, "ra": "", "dong": [], "cach_lam": [], "nhan_xet": ""})
+	def in_lai(tu, *thu):
+		gia = MagicMock()
+		gia.get_all.return_value, gia.throw.side_effect, gia.db.get_value.return_value = _rows(*thu), ValueError, "Bánh A"
+		to = SimpleNamespace(name="TM9", mon="M1", trang_thai=T.DA_IN, me_lon=1, tu_lan=tu, in_goc=san, lan=1)
+		with patch.object(M, "frappe", gia), patch.object(M, "_kiem_xem", lambda: None), patch.object(M, "_khoa", lambda ten: to):
+			try:
+				return M.in_me_lon("M1", in_lai="TM9")["ten"]
+			except ValueError:
+				return "CHẶN"
+	la("đang chốt A", in_lai("L1", A), "TM9")
+	la("đã chốt B: phiếu A chặn, phiếu B in lại được", (in_lai("L1", A, B), in_lai("L2", A, B)), ("CHẶN", "TM9"))
+	la("đang thử lại, chưa chốt", in_lai("L1", A, dict(B, chot="Sửa tiếp")), "CHẶN")
