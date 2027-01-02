@@ -72,7 +72,9 @@ Quyền đọc khách điền form (mục "Quyền truy cập dữ liệu khách
 | Đọc khách điền form của Vagabond | Được, form đang chạy trả về đủ ô khách điền |
 | Danh mục sản phẩm, tài khoản quảng cáo, WhatsApp | Đọc được |
 
-Chưa thử: gửi đi (chờ tin Sales trả lời khách bằng mã mới), đăng bài, trả lời bình luận, sửa danh mục. Trang Sonneto không có MANAGE_LEADS, form của Sonneto hiện chưa lấy nên chưa cần.
+Gửi đi (đếm lúc 19:32 ngày 02/01): từ khi dán mã mới, Facebook và Instagram của Vagabond đều đã có tin trả lời khách ở trạng thái Đã gửi, không có tin lỗi. Sonneto chưa có tin gửi đi nào; cùng mã, cùng đường gửi.
+
+Chưa thử: gửi đi ở Sonneto, đăng bài, trả lời bình luận, sửa danh mục. Trang Sonneto không có MANAGE_LEADS, form của Sonneto hiện chưa lấy nên chưa cần.
 
 ## Nguồn
 
