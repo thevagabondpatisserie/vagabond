@@ -192,5 +192,22 @@ def _mot_kho():
 	la("trừ nốt ở A", (si.vgb_tru_bu, _ton(x.m2, x.ka), _ton(x.m2, x.kb)), ("Đủ", 0, 9))
 
 
+
+@ca("v1400 món chưa khai kho: mọi cửa lập phiếu đọc được kho mặc định chung trên nền đang chạy, không lỗi ô đã dời")
+def _kho_chung():
+	from vagabond import banh_si, bao_gia_mua, don_chat_erp, lib
+	from vagabond.khung.kiem_that import nen
+
+	ct = nen.cong_ty()
+	ma = _mon_thu("KT1400-" + nen.chu_thu())
+	frappe.db.delete("Item Default", {"parent": ma})
+	frappe.db.set_value("Item", ma, "is_stock_item", 1, update_modified=False)
+	chung = lib.kho_mac_dinh_chung(ct)
+	for ten, ham in (("đơn sỉ", banh_si._kho_mac_dinh), ("đơn chat", don_chat_erp._kho_mac_dinh)):
+		la(ten, ham(ma, ct), chung)
+	with patch.object(bao_gia_mua, "KHO_MAC_DINH", "Kho không có 1400"):
+		la("đơn mua từ báo giá", bao_gia_mua._kho_cua(ma, ct), chung)
+
+
 # Ca đổi ngày bật, kho điểm bán và Stock Settings: dựng, chạy, dọn đều trên Cài đặt riêng.
 cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings", "Accounts Settings")

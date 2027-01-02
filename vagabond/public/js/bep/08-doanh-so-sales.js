@@ -1347,7 +1347,7 @@ async function scrDsView(name, can) {
     if (!await dsvNham()) return;
     if (!await xacNhan('Ghi sổ hoá đơn cho đơn #' + (d.custom_pancake_display_id || '') + '? Số sẽ vào doanh thu chính thức.')) return;
     busy(true);
-    try { await luuXhd(d.name); await api('vagabond.ban_hang.chot_mot_don', { si_name: d.name, pt: DSV_PT, ma_tham_chieu: mtcGiaTri(), khach: dsvKhach.ma || '', doi_pt: DSV_DOI_PT ? 1 : 0 }); busy(false); toast('Đã ghi sổ ' + d.name); }
+    try { await luuXhd(d.name); var kqChot = await api('vagabond.ban_hang.chot_mot_don', { si_name: d.name, pt: DSV_PT, ma_tham_chieu: mtcGiaTri(), khach: dsvKhach.ma || '', doi_pt: DSV_DOI_PT ? 1 : 0 }); busy(false); toast('Đã ghi sổ ' + d.name + (kqChot && kqChot.thieu ? '. Nhớ bổ sung: ' + kqChot.thieu : ''), kqChot && kqChot.thieu ? 6000 : 0); }
     catch (e) { busy(false); baoTin((e && e.message) || 'Chốt lỗi'); }
     go(scrDoanhSo, true);
   };

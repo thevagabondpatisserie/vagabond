@@ -82,7 +82,7 @@ def _tu_bat():
 		_la_ai(la_, lambda: _chan("người ngoài bộ phận xác nhận", gui_, "Bếp"))
 		_la_ai(ql, lambda: _chan("thiếu hạn", lambda: gui_(han_gio=0), "Chọn đủ"))
 		_la_ai(ql, lambda: _chan("sai việc", lambda: U.luu_an_toan(ma["web"].name, "{}"), "không có bước"))
-		with patch.object(at, "di_ung_mon", lambda m: {"co": ["gluten"], "chua_gan": []}):
+		with patch.object(at, "di_ung_nhieu", lambda ds: {m: {"co": ["gluten"], "chua_gan": []} for m in ds}):
 			_la_ai(ql, lambda: _chan("bỏ nhóm công thức đang có", gui_, "Gluten"))
 		d = _la_ai(ql, gui_)
 		dung("việc của Bếp tự xong", next(v for v in d["viec"] if v["ma"] == ma["an_toan"].name)["xong"] == 1)

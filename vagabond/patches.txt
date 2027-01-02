@@ -1173,3 +1173,22 @@ vagabond.patches.dong_bo_cau_truc #v1392
 vagabond.patches.dong_bo_cau_truc #v1393
 vagabond.patches.dong_bo_cau_truc #v1394
 vagabond.patches.dong_bo_cau_truc #v1395
+vagabond.patches.dong_bo_cau_truc #v1396
+vagabond.patches.dong_bo_cau_truc #v1397
+vagabond.patches.dong_bo_cau_truc #v1398
+vagabond.patches.dong_bo_cau_truc #v1399
+vagabond.patches.dong_bo_cau_truc #v1400
+vagabond.patches.dong_bo_cau_truc #v1401
+vagabond.patches.dong_bo_cau_truc #v1402
+vagabond.patches.dong_bo_cau_truc #v1403
+vagabond.patches.v1403_chuan_bao_quan
+vagabond.patches.dong_bo_cau_truc #v1404
+vagabond.patches.dong_bo_cau_truc #v1405
+vagabond.patches.dong_bo_cau_truc #v1406
+vagabond.patches.dong_bo_cau_truc #v1407
+vagabond.patches.dong_bo_cau_truc #v1408
+vagabond.patches.dong_bo_cau_truc #v1409
+vagabond.patches.dong_bo_cau_truc #v1410
+vagabond.patches.dong_bo_cau_truc #v1411
+vagabond.patches.dong_bo_cau_truc #v1412
+vagabond.patches.dong_bo_cau_truc #v1413

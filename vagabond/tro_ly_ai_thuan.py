@@ -29,12 +29,13 @@ TEN_LOAI = {SO_TAY: "Theo sổ tay", GOI_Y: "AI gợi ý", THIEU: "Sổ tay thi�
 
 TRAN_MUC = 5
 TRAN_MAN = 6
-DAI_TU_KHOA = 160
+DAI_TU_KHOA = 140
 # Trên 100.000 token thì mô hình rẻ tính giá gấp năm. Tiếng Việt khoảng 2 ký tự một token.
 # v1100: 150.000 lên 160.000 (khoảng 80.000 token) vì sổ tay đã 704 mục, quá trần là mất hết từ khoá.
 # v1188: 170.000 (khoảng 85.000 token), sổ tay 752 mục. Còn chỗ tới 200.000, gần tới thì rút DAI_TU_KHOA.
 # v1250: 180.000 (khoảng 90.000 token), sổ tay 798 mục.
 # v1316: 190.000 (khoảng 95.000 token), sổ tay 846 mục. Lần sau rút DAI_TU_KHOA, không nâng nữa.
+# Đợt gộp 02/01/2027 (v1410): sổ tay 892 mục, giữ trần, rút DAI_TU_KHOA 160 xuống 140.
 TRAN_MUC_LUC = 190000
 TRAN_NUT_MAN = 25
 

@@ -315,6 +315,8 @@ def loi_tk_gd(tk, cong_ty):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, nowdate  # noqa: E402
 
+from vagabond import xuat_khong_chan  # noqa: E402
+
 SI = "Sales Invoice"
 PE = "Payment Entry"
 JE = "Journal Entry"
@@ -726,7 +728,7 @@ def can_tru_khi_ghi_so(doc, method=None):
 	cho_hoan, _da = _hoan(doc.get("customer"), doc.get("company"))
 	giu_hoan(nguon, cho_hoan.get(doc.get("customer"), 0))
 	chia, thieu = phan_bo(can, nguon)
-	if thieu > 0:
+	if thieu > 0 and not xuat_khong_chan.them(doc, "thieu_so_du"):
 		s = so_du_khach(doc.get("customer"), cty=doc.get("company"))
 		frappe.throw(
 			"Đơn %s cần trừ %s đ vào số dư trả trước nhưng khách %s mới có %s đ đã ghi "

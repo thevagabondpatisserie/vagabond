@@ -23,12 +23,24 @@ async function trang(h, them) {
   return t;
 }
 (async function () {
+  var MON = [{ ma: 'M1', ten: 'Bánh Giả Một', sl: 1, anh: '/files/m1.jpg', het: 0 }, { ma: 'M2', ten: 'Bánh Giả Hai', sl: 2, anh: '/files/m2.jpg', het: 0 }, { ma: 'M3', ten: 'Bánh Giả Ba', sl: 1, anh: '', het: 1 }];
+  var chonQua = function (co, them) { return Object.assign(hc(co, Object.assign({ tu_chon: 1, ct: 'KM1', vong: co >= 10 ? 1 : 0, mon: MON }, them || {})), { cho: 0 }); };
+  var hop = function (t) { return t.tl.body.querySelectorAll('.hc-hop')[0]; };
   await ca('mười điểm dừng: đã tới là hành tinh ghi ngày, điểm kế tiếp nổi lên, còn lại là số; nói còn mấy dấu, quà gì, luật bao nhiêu tiền; chưa đủ thì không xin quà', async function () {
     var t = await trang(hc(7)), o = t.hc.querySelectorAll('li');
     bang('mười ô', o.map(chu), ['01/12', '02/12', '03/12', '04/12', '05/12', '06/12', '07/12', '8', '9', '10']);
     bang('đóng dấu, kế tiếp', [t.hc.querySelectorAll('.co').length, t.hc.querySelectorAll('.ke').map(chu)], [7, ['8']]);
     var c = chu(t.hc); bang('câu', ['7/10 hành tinh', 'Còn 3 hành tinh nữa để nhận 1 Bánh Giả.', 'Một hành tinh tương đương 100.000đ giá trị hoá đơn', 'Đã nhận'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true, false]);
     bang('không xin quà', t.cac('cap_vi_tv').length, 0);
+  });
+  await ca('v1409 bill quầy vừa thu tiền: hành tinh hiện ngay, mờ, ghi Chờ; câu còn mấy hành tinh tính cả phần chờ; chưa xác nhận thì không có nút chọn quà', async function () {
+    var t = await trang(chonQua(5, { cho_ghi: 2 })), c = chu(t.hc);
+    bang('ô', [t.hc.querySelectorAll('.co').length, t.hc.querySelectorAll('.cho').map(chu), t.hc.querySelectorAll('.ke').map(chu)], [5, ['Chờ', 'Chờ'], ['8']]);
+    bang('câu', ['7/10 hành tinh', 'Còn 3 hành tinh nữa để chọn 1 trong 3 món quà.', '2 hành tinh đang chờ xác nhận'].map(function (x) { return c.indexOf(x) >= 0; }), [true, true, true]);
+    t = await trang(chonQua(8, { cho_ghi: 9 })); c = chu(t.hc);
+    bang('đủ nhưng còn chờ', [t.hc.querySelectorAll('li').length, t.hc.querySelectorAll('.cho').length, c.indexOf('10/10 hành tinh') >= 0, c.indexOf('Quà sẽ mở khi các hành tinh được xác nhận.') >= 0, c.indexOf('Chọn quà') < 0, c.indexOf('được chọn 1 trong') < 0], [10, 2, true, true, true, true]);
+    t.hc.querySelectorAll('.hc-dich')[0].onclick(); bang('hộp chỉ xem', [hop(t).querySelectorAll('.hc-nhan').length, chu(hop(t)).indexOf('Quà sẽ mở') >= 0], [0, true]);
+    t = await trang(chonQua(5)); bang('máy chủ cũ không gửi cho_ghi', [t.hc.querySelectorAll('.cho').length, chu(t.hc).indexOf('chờ xác nhận') < 0], [0, true]);
   });
   await ca('13 hình hộ chiếu: Marketing thay được ở trình biên tập; để trống hay ảnh lạ thì về hình có sẵn', async function () {
     var m = (await import('../../../public/web_vue/banh/du-lieu.js')).ANH_O_MAC_DINH, khoa = Object.keys(m).filter(function (k) { return /^anh_hc_/.test(k); }).sort();
@@ -60,9 +72,6 @@ async function trang(h, them) {
     bang('gọi một lần', t.cac('cap_vi_tv').length, 1);
     bang('chặng mới', [t.hc.querySelectorAll('.co').length, chu(t.hc).indexOf('Đã nhận 1 phần quà') >= 0], [2, true]);
   });
-  var MON = [{ ma: 'M1', ten: 'Bánh Giả Một', sl: 1, anh: '/files/m1.jpg', het: 0 }, { ma: 'M2', ten: 'Bánh Giả Hai', sl: 2, anh: '/files/m2.jpg', het: 0 }, { ma: 'M3', ten: 'Bánh Giả Ba', sl: 1, anh: '', het: 1 }];
-  var chonQua = function (co, them) { return Object.assign(hc(co, Object.assign({ tu_chon: 1, ct: 'KM1', vong: co >= 10 ? 1 : 0, mon: MON }, them || {})), { cho: 0 }); };
-  var hop = function (t) { return t.tl.body.querySelectorAll('.hc-hop')[0]; };
   await ca('ngôi sao đích không có ảnh món; bấm mới mở hộp có ảnh; chưa đủ hành tinh thì chỉ xem, không có nút nhận; bấm Đóng là gỡ hộp', async function () {
     var t = await trang(chonQua(7)), sao = t.hc.querySelectorAll('.hc-dich')[0];
     bang('trước khi bấm', [sao.querySelectorAll('img').length, chu(t.hc).indexOf('Bánh Giả') >= 0, !!hop(t), chu(t.hc).indexOf('Còn 3 hành tinh nữa để chọn 1 trong 3 món quà.') >= 0], [0, false, false, true]);

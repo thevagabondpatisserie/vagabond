@@ -16,6 +16,10 @@ GOC = pathlib.Path(__file__).resolve().parents[3]
 NAY = datetime.date(2027, 1, 1)
 
 
+def _dong(**k):
+	return type("Dong", (dict,), {"__getattr__": dict.get})(k)
+
+
 def _mon(ten, lap, gia=100000, anh="/files/a.png", ban=1):
 	return {"ten": ten, "lap": lap, "gia": gia, "anh": anh, "ban": ban}
 
@@ -67,9 +71,42 @@ def _():
 def _():
 	t = lambda loai, n: m.trang(loai, loai + str(n), "/files/%s%s.jpg" % (loai, n))
 	ds = m.soan(banner=[t("hinh", 1)], mua=[t("mua", 1)], moi=[t("moi", 1), m.trang("moi", "Trùng", "/files/mua1.jpg")], uu_dai=[t("uu_dai", 1)], them=[t("banh", i) for i in range(9)])
-	la("thứ tự", [x["ten"] for x in ds], ["hinh1", "mua1", "moi1", "uu_dai1", "banh0", "banh1"])
+	la("thứ tự", [x["ten"] for x in ds], ["hinh1", "mua1", "moi1", "uu_dai1"] + ["banh%s" % i for i in range(m.MUC_DU - 4)])
 	la("đủ rồi thì không thêm", len(m.soan(moi=[t("moi", i) for i in range(20)], them=[t("banh", 1)])), m.TOI_DA)
 	la("rỗng", m.soan(), [])
+
+
+
+@ca("v1407: chỉ món quầy đang có mới lên: mã mới mà quầy không bán thì không, món đã hết thì không, giá theo điểm, hết ngày thì gỡ")
+def _():
+	from unittest.mock import patch
+
+	kho = [_dong(item_code=c, item_name=t, creation="2026-12-20 08:00:00") for c, t in
+		(("BAEN1", "Bánh mới còn"), ("BAEN2", "Bánh mới đã hết"), ("BAEN3", "Choux sự kiện, SET 3 cái"), ("NUTR1", "Trà mới, đá / Iced"))]
+	quay = {"ma": "Q1", "mon": [{"ma": "BAEN1", "ten": "Bánh mới còn", "gia": 90000, "anh": "/files/1.jpg", "con": 5},
+		{"ma": "BANU1", "ten": "Bánh cũ ít", "gia": 30000, "anh": "/files/2.jpg", "con": 3}, {"ma": "BANU2", "ten": "Bánh cũ nhiều", "gia": 40000, "anh": "/files/3.jpg", "con": 9},
+		{"ma": "BANU3", "ten": "Bánh bán chạy, size 12cm", "gia": 50000, "anh": "/files/4.jpg", "con": 2}, {"ma": "BANU4", "ten": "Bánh bán chạy, size 16cm", "gia": 70000, "anh": "/files/5.jpg", "con": 2},
+		{"ma": "BANU5", "ten": "Chưa có ảnh", "gia": 1000, "anh": "", "con": 9}],
+		"do_uong": [{"ma": "NUTR1", "ten": "Trà mới, đá / Iced", "gia": 60000, "anh": "/files/6.jpg"}, {"ma": "NUTR2", "ten": "Trà ít gọi", "gia": 60000, "anh": "/files/7.jpg"}], "hot": ["BANU3", "BAEN1"]}
+	with patch.object(m, "_ma_quay", lambda: kho):
+		moi = m._mon_moi(quay, NAY)
+		la("món mới", sorted((x["ten"], x["gia"], x["den"]) for x in moi), [("Bánh mới còn", 90000, "2027-01-01"), ("Trà mới", 60000, "2027-01-01")])
+		la("không rõ quầy thì không đoán", m._mon_moi({}, NAY), [])
+	la("đang có", [(x["ten"], x["gia"], x["gia_tu"], x["nhan"]) for x in m.tu_quay(quay, NAY)], [("Bánh bán chạy", 50000, 1, "Đang có tại quầy"), ("Bánh mới còn", 90000, 0, "Đang có tại quầy"),
+		("Bánh cũ nhiều", 40000, 0, "Đang có tại quầy"), ("Bánh cũ ít", 30000, 0, "Đang có tại quầy")])
+	la("món mới không lặp lại ở phần đang có", [x["ten"] for x in m.soan(moi=moi, them=m.tu_quay(quay, NAY))].count("Bánh mới còn"), 1)
+	la("quầy trống", m.tu_quay({}, NAY), [])
+
+
+@ca("v1407: đúng quầy đang đứng, không lấy nhầm quầy khác; không có mã điểm thì để trống")
+def _():
+	from unittest.mock import patch
+
+	from vagabond import kiem_kho
+
+	with patch.object(kiem_kho, "con_tren_quay_web", lambda: {"quay": [{"ma": "Q1", "mon": [1]}, {"ma": "Q2", "mon": [2]}]}):
+		la("quầy hai", m._quay("q2").get("mon"), [2])
+		la("thiếu, lạ", (m._quay(None), m._quay(""), m._quay("Q9")), ({}, {}, {}))
 
 
 @ca("Ảnh trên màn khách chỉ nhận tệp công khai hoặc https, không nhận tệp riêng, không nhận mã chen vào")
@@ -122,6 +159,12 @@ def _():
 def _():
 	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "gia_lap_trang.js"), "--man-khach"], capture_output=True, text=True, timeout=60)
 	la("node %s" % r.stderr[-600:], (r.returncode, "man_khach_1367: đạt" in r.stdout), (0, True))
+
+
+@ca("v1407: màn phụ không cảm ứng tự phủ kín nhờ cú chạm của thu ngân, tải lại app thì nhường tab ngay")
+def _():
+	r = subprocess.run(["node", str(pathlib.Path(__file__).parent / "gia_lap_trang.js"), "--man-khach-phu-kin"], capture_output=True, text=True, timeout=60)
+	la("node %s" % r.stderr[-600:], (r.returncode, "man_khach_phu_kin_1407: đạt" in r.stdout), (0, True))
 
 
 @ca("Trang màn hình khách: chữ gửi khách trang trọng, không còn Anh Chị")

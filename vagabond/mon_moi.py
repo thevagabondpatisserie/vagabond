@@ -143,13 +143,15 @@ def du_viec(t):
 
 def _len_web(t, phieu):
 	"""Món vừa có mã: ghi dị ứng, bảo quản nếu Bếp đã khai, dựng thẻ web. Hỏng phần này không được làm mất thẻ món; lịch mỗi giờ làm lại."""
-	from vagabond import mon_moi_web
+	from vagabond import chuan_bao_quan, mon_moi_web
 	from vagabond.ho_so_nhan_su import bo_phan_cua_tk
 
 	mon, diem = du_lieu(phieu), "vgb_mon_moi_len_web"
 	frappe.db.savepoint(diem)
 	try:
 		mon_moi_web.ghi_an_toan(mon, lambda u: bool(u) and bo_phan_cua_tk(u) in _phong().get(T.BEP, []))
+		# Bếp chưa khai thì theo chuẩn chung, không bắt Bếp tra từng món (anh Việt 02/01/2027).
+		chuan_bao_quan.ap([s["ma"] for s in mon["sizes"] if s.get("ma")])
 		mon_moi_web.lo_mot(t, mon, _viec(t.name))
 	except Exception:
 		frappe.db.rollback(save_point=diem)
