@@ -281,7 +281,7 @@ def cho_hoi_thoai(h):
 def _cho_hoi_thoai(h):
 	c = hop_thu.cd()
 	gy = G.doc_luu(h.get("goi_y"))
-	doc = not chat_rieng.la_rieng(h) and not hop_thu.SO.la(h.get("kenh"))  # chat riêng, chat Sonneto: trợ lý không đọc
+	doc = not chat_rieng.la_rieng(h) and not hop_thu.t.may_im(h.get("kenh"))  # chat riêng, chat Sonneto, form quảng cáo: trợ lý không đọc
 	ra = {"bat": bat(c) and doc, "tu_dien": tu_dien_bat(c) and doc, "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
 		"loai_ai": gy.get("loai") or "", "loai_ds": [{"ma": x, "giai_thich": G.GIAI_THICH_LOAI[x], "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
 		"mau": G.MAU_LOAI.get(h.get("loai_chat") or "", "xm"), "tom_tat": "", "viec": [], "luc": "", "dang_doc": 0, "ly_do": ""}

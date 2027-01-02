@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1411
+- Madeleine: khách điền form quảng cáo
+Mới: Madeleine: khách điền form trong quảng cáo Facebook mà chưa nhắn tin tự vào Chưa trả lời, có sẵn số để Sales gọi hoặc nhắn Zalo. | Madeleine: khách điền form quảng cáo
+Việc Sales / Quầy: Thấy khách có nhãn Form quảng cáo thì bấm Gọi điện hoặc Nhắn Zalo, xong bấm Đã liên hệ. Khách chưa nghe máy thì bấm Nhắc lại sau. | Madeleine: khách điền form quảng cáo
+
 ## v1410
 - Phiếu mẻ lớn: giao công thức đã chốt cho bếp
 - Món thử của R&D: ghi giấy rồi chụp

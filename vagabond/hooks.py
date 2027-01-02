@@ -1819,3 +1819,5 @@ scheduler_events.setdefault("cron", {}).setdefault("25 6 * * *", []).append("vag
 # v1398 (anh Việt chọn 02/01/2027 "Chỉ khoản anh đã duyệt chi"): sau lượt nối sao kê 07:40, trước tin sáng của Kế toán.
 scheduler_events.setdefault("cron", {}).setdefault("50 7 * * *", []).append("vagabond.may_ghi_khoan_duyet.chay")
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.khach_bo_quen.quet")
+# v1411 (anh Việt 02/01/2027): khách điền form quảng cáo mà không nhắn tin thì vào thẳng Chưa trả lời của Madeleine.
+scheduler_events.setdefault("cron", {}).setdefault("3-58/5 * * * *", []).append("vagabond.form_quang_cao.quet")

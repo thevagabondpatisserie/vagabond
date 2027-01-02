@@ -4232,6 +4232,26 @@ Từ khoá: sót khách, mất tin nhắn, quên trả lời, trả lời story,
 - Thấy dòng "Khách gửi tin Madeleine không đọc được nội dung" thì mở Facebook, Instagram hoặc Zalo để xem tin đó.
 - Chưa đọc lại được: bình luận dưới bài, tin Facebook xếp vào mục Spam, cuộc chat ở mục Yêu cầu đã im quá 30 ngày, tin khách sửa lại sau khi gửi.
 
+## Madeleine: khách điền form quảng cáo
+Từ khoá: lead form, mẫu quảng cáo, khách hàng tiềm năng, điền form, gọi khách, form hộp Tết
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach) | [[Gọi điện]], [[Nhắn Zalo]], [[Đã liên hệ]], [[Nhắc lại sau]] |
+| Quản trị hệ thống | Cài đặt trợ lý trả lời khách, mục Kết nối kênh | [[Lưu kết nối]] |
+
+1. Khách điền form trong quảng cáo Facebook mà không nhắn tin thì tự vào [[Chưa trả lời]] trong khoảng 10 phút, nhãn Form quảng cáo. Mở ra thấy đủ các ô khách đã điền.
+2. Bấm [[Gọi điện]], hoặc [[Nhắn Zalo]] để mở khung chat Zalo theo số của khách. Xong thì bấm [[Đã liên hệ]], khách rời danh sách.
+3. Khách chưa nghe máy, chưa trả lời: bấm [[Nhắc lại sau]], chọn giờ.
+4. Khách chốt thì bấm [[Lên đơn]] như khách chat.
+5. Khách điền form rồi mới nhắn tin kèm số: phiếu form tự sang chat đó, trả lời ở đó, khỏi gọi.
+
+**Lưu ý**
+- Facebook không cho tiệm nhắn trước cho khách chỉ điền form. Nhắn Zalo thì dùng Zalo của tiệm trên máy đang mở; khách không dùng Zalo bằng số đó hoặc chặn người lạ thì gọi.
+- Khách đã có chat còn giờ nhắn và trùng số: phiếu form nằm ngay trong chat đó.
+- Chỉ lấy form của trang The Vagabond, trong 14 ngày gần nhất. Bật kênh xong thì so số khách với Meta Business Suite; khách cũ hơn thì gọi theo danh sách của Meta.
+- Kênh này mới có thì đang tắt. Quản trị hệ thống tạo lại mã Facebook có quyền đọc form, rồi bật Nhận ở dòng Form quảng cáo. Ngay dưới công tắc có dòng lần lấy khách gần nhất, bị lỗi thì ghi rõ thiếu gì.
+
 ## Madeleine: thẻ tự động của Facebook không tính là đã trả lời khách
 Từ khoá: sót khách, trôi tin nhắn, tin tự gửi, Shipping address, Enter address, thẻ tự động, câu chào tự động, khách biến mất khỏi danh sách
 

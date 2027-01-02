@@ -191,6 +191,7 @@ def _du_kenh():
 	ht, c = doc("vagabond_hoi_thoai"), doc("vagabond_cai_dat_hop_thu")
 	la("doctype", ht["kenh"]["options"].split("\n"), list(t.KENH))
 	for k in t.KENH:
-		dung(k, k in t.TEN_KENH and k in t.CUA_SO_GIO and k in t.MIEN_PHI_GIO and all(o in c and o in t.O_KET_NOI_BAT for o in H.O_KENH[k]))
+		dung(k, k in t.TEN_KENH and k in t.CUA_SO_GIO and k in t.MIEN_PHI_GIO and all(o in c and o in t.O_KET_NOI_BAT for o in H.O_KENH[k] if o))
+	la("kênh chỉ nhận, không có công tắc Trả lời", [k for k in t.KENH if not H.O_KENH[k][1]], ["form_qc"])
 	for o in P.O.values():
 		dung("ô Pancake có thật", all(x in c for v in o.values() for x in (v if isinstance(v, tuple) else (v,)) if x))
