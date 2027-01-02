@@ -3498,14 +3498,29 @@ function sessionGone() {
   goneOnce = 1;
   setTimeout(function () { try { busy(0); reset(scrLogin); } catch (e) { } }, 60);
 }
+/* v1375: máy chủ trả nhiều câu một lượt, câu đầu có khi chỉ là lời nhắc phụ. Câu chặn
+   thật mang raise_exception. 01/01/2027: kế toán thấy "Đã xóa sản phẩm không có thay
+   đổi..." thay vì tên món bị âm, bấm lại hơn tám lần. */
+function cauChan(ds) {
+  var dau = '', chan = '';
+  (ds || []).forEach(function (x) {
+    var t = null;
+    try { t = typeof x === 'string' ? JSON.parse(x) : x; } catch (e) { return; }
+    if (!t || !t.message) return;
+    if (!dau) dau = t.message;
+    if (t.raise_exception) chan = t.message;
+  });
+  return chan || dau;
+}
 function srvErr(status, body) {
   var msg = '', exc = '';
   try {
     var j = JSON.parse(body);
     exc = j.exc_type || '';
-    if (j._server_messages) { try { msg = JSON.parse(JSON.parse(j._server_messages)[0]).message || ''; } catch (x) { } }
+    if (j._server_messages) { try { msg = cauChan(JSON.parse(j._server_messages)); } catch (x) { } }
     if (!msg) msg = j.message || j._error_message || '';
   } catch (x) { }
+  var dayDu = (msg + '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').trim();
   msg = (msg + '').replace(/<[^>]*>/g, '');
   if (!msg) {
     msg = status === 401 ? 'Phiên đăng nhập đã hết hạn'
@@ -3515,7 +3530,7 @@ function srvErr(status, body) {
       : 'Lỗi máy chủ (mã ' + status + ')';
   }
   var e = new Error(msg.slice(0, 200));
-  e.status = status; e.exc_type = exc;
+  e.status = status; e.exc_type = exc; e.day_du = dayDu;
   return e;
 }
 /* Hạn giờ cho MỌI lời gọi máy chủ (anh Việt báo 18/08/2026).
@@ -10928,7 +10943,7 @@ async function doReceive(mr, src, dst, opt) {
 
 function errMsg(e) {
   var m = (e && (e.message || e._server_messages || '')) + '';
-  try { var a = JSON.parse(e._server_messages); m = JSON.parse(a[0]).message; } catch (x) { }
+  try { var a = JSON.parse(e._server_messages); m = (typeof cauChan === 'function' && cauChan(a)) || JSON.parse(a[0]).message; } catch (x) { }
   /* v649: <br> của câu máy chủ thành xuống dòng thật (trước đây bị xoá nên ra
      "Pastry - Nguyên liệu - TVĐếm xong..."), trần 180 lên 320 ký tự để câu
      chặn kiểm kê còn đủ số phiếu và việc cần làm. */
@@ -18586,6 +18601,7 @@ async function scrKkPost(name) {
   catch (e) { toast(errMsg(e)); return back(); }
   if (d.trang_thai === 'Đã ghi sổ') { toast('Phiếu này đã ghi sổ rồi'); return back(); }
   kkp.doc = d;
+  kkp.loiSo = '';
   kkp.lyDo = d.ly_do_lech || [];
   kkp.rows = (d.items || []).filter(function (r) { return r.da_dem; });
   var codes = kkp.rows.map(function (r) { return r.item_code; });
@@ -18625,8 +18641,8 @@ async function scrKkPost(name) {
   var luc = new Date();
   kkp.ngay = d.ngay_kiem || ymdOf(luc);
   kkp.gio = hmOf(luc);
-  /* Codex #527 vong 4: phieu dem hang ngay khong khoa nhap xuat, ghi so DUNG
-     moc bep chot dem (may chu tra moc_ghi_so) de phat sinh sau luc dem van con. */
+  /* Codex #527 vong 4, v1375: ghi so DUNG moc dem may chu tra (moc_ghi_so), khong
+     phai gio bam nut, de phat sinh sau luc dem van con. */
   kkp.mocDem = (d.moc_ghi_so || []).length === 2;
   if (kkp.mocDem) { kkp.ngay = d.moc_ghi_so[0]; kkp.gio = d.moc_ghi_so[1]; }
   /* Codex #401 F3: tra gia loi thi CHAN ghi so, khong roi ve cach doc cu
@@ -18676,15 +18692,22 @@ function kkpDraw() {
   var noRate = kkp.rows.filter(function (r) { return kkNum(r.so_luong) > 0 && !kkp.rates[r.item_code]; });
   var batchN = kkp.rows.filter(function (r) { return (kkp.info[r.item_code] || {}).has_batch_no && kkNum(r.so_luong) > 0; }).length;
 
-  var body = '<div class="rcvh">Bước này ghi số đã đếm vào sổ kho thật. Máy sẽ tạo <b>một phiếu điều chỉnh tồn kho</b> (Stock Reconciliation) và nộp luôn. Sau khi nộp thì tồn kho đổi theo số đã đếm.</div>' +
+  /* Cảnh báo một câu, nút xử lý ngay dưới, danh sách món thu gọn bên dưới nút (mục 17 luật giao diện). */
+  var loiDau = String(kkp.loiSo || '').split('\n')[0].replace(/:$/, '');
+  var loiCt = String(kkp.loiSo || '').split('\n').slice(1).join('\n').trim();
+  var body = (kkp.loiSo ? '<div class="kwn" id="kkploiso">' + h(loiDau) + '</div>' +
+    '<button class="btn gh" id="kkpboam" style="margin:8px 0">Ghi sổ các món còn lại</button>' +
+    '<details class="card" style="margin-bottom:12px"><summary style="min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:14px;cursor:pointer">Xem món thiếu và cách xử lý &#8250;</summary>' +
+    '<div style="white-space:pre-line;font-size:14px;line-height:1.5;padding:0 14px 14px">' + h(loiCt) + '</div></details>' : '') +
+    '<div class="rcvh">Bước này ghi số đã đếm vào sổ kho thật. Máy sẽ tạo <b>một phiếu điều chỉnh tồn kho</b> (Stock Reconciliation) và nộp luôn. Sau khi nộp thì tồn kho đổi theo số đã đếm.</div>' +
     '<div class="card">' +
     '<div class="kv"><span>Phiếu kiểm kê</span><b>' + h(d.name) + '</b></div>' +
     '<div class="kv"><span>Kho</span><b>' + h(shortWh(d.kho)) + '</b></div>' +
     '<div class="kv"><span>Nhóm hàng</span><b>' + h(d.pham_vi) + '</b></div>' +
     '<div class="kv"><span>Số món ghi sổ</span><b>' + kkp.rows.length + '</b></div>' +
     '<div class="kv"><span>Món quản lý theo lô</span><b>' + batchN + '</b></div>' +
-    (kkp.mocDem ? '<div class="kv"><span>Ghi sổ theo giờ bếp chốt đếm</span><b>' + h(String(kkp.gio).slice(0, 5) + ' ' + String(kkp.ngay).split('-').reverse().join('/')) + '</b></div>' +
-      '<div style="font-size:12.5px;color:#667085;margin-top:4px">Phiếu đếm hằng ngày không khoá nhập xuất. Hàng nhập, xuất sau giờ chốt vẫn giữ nguyên trong sổ.</div>' : '') +
+    (kkp.mocDem ? '<div class="kv"><span>' + (d.moc_kieu === 'cuoi_ngay' ? 'Ghi sổ theo tồn cuối ngày kiểm' : d.moc_kieu === 'chot' ? 'Ghi sổ theo giờ chốt đếm' : 'Ghi sổ theo giờ bếp chốt đếm') + '</span><b>' + h(String(kkp.gio).slice(0, 5) + ' ' + String(kkp.ngay).split('-').reverse().join('/')) + '</b></div>' +
+      '<div style="font-size:12.5px;color:#667085;margin-top:4px">' + (d.moc_kieu === 'cuoi_ngay' ? 'Phiếu chốt sau ngày kiểm nên số đếm tính là tồn cuối ngày kiểm. Hàng nhập, xuất từ hôm sau vẫn giữ nguyên trong sổ.' : d.moc_kieu === 'chot' ? 'Hàng nhập, xuất sau giờ chốt vẫn giữ nguyên trong sổ.' : 'Phiếu đếm hằng ngày không khoá nhập xuất. Hàng nhập, xuất sau giờ chốt vẫn giữ nguyên trong sổ.') + '</div>' : '') +
     '</div>' +
     '<div class="card"><div class="fld" data-op><div class="fi">📘</div><div class="ft">' +
     '<div class="fl">Kiểu ghi sổ</div><div class="fv">' + (kkp.opening ? 'Tồn đầu kỳ (lần đầu đưa số lên máy)' : 'Điều chỉnh tồn (kiểm kê định kỳ)') + '</div></div>' +
@@ -18770,7 +18793,9 @@ function kkpDraw() {
     var ri = e.target.closest('[data-rate]');
     if (ri) kkp.rates[ri.dataset.rate] = kkNum(ri.value);
   });
-  document.getElementById('kkpgo').onclick = kkpSubmit;
+  document.getElementById('kkpgo').onclick = function () { return kkpSubmit(false); };
+  var nutBo = document.getElementById('kkpboam');
+  if (nutBo) nutBo.onclick = function () { return kkpSubmit(true); };
 }
 
 /* v561: anh Viet chot 03/10/2026 tai khoan chenh lech do ke toan chon, may
@@ -18784,7 +18809,7 @@ async function kkpGoiYTk() {
   } catch (e) { }
 }
 
-async function kkpSubmit() {
+async function kkpSubmit(boAm) {
   var d = kkp.doc;
   var rows = kkp.rows.filter(function (r) { return r.da_dem; });
   if (!rows.length) return toast('Phiếu không có món nào để ghi sổ');
@@ -18797,7 +18822,9 @@ async function kkpSubmit() {
   });
   if (thieuLy.length) return toast('Còn ' + thieuLy.length + ' món lệch chưa chọn lý do, chọn đủ rồi ghi sổ');
 
-  var ok = await confirmSheet('Ghi sổ ' + rows.length + ' món?',
+  var ok = boAm ? await confirmSheet('Ghi sổ các món còn lại?',
+    'Những món đang thiếu phiếu giữ nguyên tồn trên máy, không lấy theo số đếm. Phiếu ghi lại tên các món đó. Lần kiểm kê sau đếm lại là tồn đúng.\n\nCác món khác vào sổ theo số đếm và không sửa lại bằng app được.',
+    'Ghi sổ ngay') : await confirmSheet('Ghi sổ ' + rows.length + ' món?',
     'Kho ' + shortWh(d.kho) + ' · ' + d.pham_vi + '\n\nCó ' + rows.filter(function (r) { return kkNum(r.so_luong) === 0; }).length + ' món đếm bằng 0, sẽ đưa tồn về 0 tại thời điểm kiểm kê.\nMáy sẽ tạo phiếu điều chỉnh tồn kho và NỘP luôn. Sau đó tồn kho đổi theo số đã đếm và không sửa lại bằng app được, phải huỷ phiếu trên máy tính.',
     'Ghi sổ ngay');
   if (!ok) return;
@@ -18832,6 +18859,7 @@ async function kkpSubmit() {
       set_warehouse: d.kho,
       expense_account: kkp.acc,
       cost_center: kkp.cc || undefined,
+      bo_mon_am: boAm ? 1 : undefined,
       items: rows.map(function (r) {
         var it = { item_code: r.item_code, warehouse: d.kho, qty: kkNum(r.so_luong), valuation_rate: kkp.rates[r.item_code] || 0 };
         if (kkp.cc) it.cost_center = kkp.cc;
@@ -18851,7 +18879,18 @@ async function kkpSubmit() {
     toast(doc.khong_doi ? 'Đã kiểm xong: số lượng và giá trị không đổi, không cần phiếu điều chỉnh.' : 'Đã ghi sổ bằng phiếu ' + doc.name, 4200);
     kk.doc = null; kk.cat = null; kk.catKey = '';
     reset(scrHome); go(scrKkList);
-  } catch (e) { busy(0); toast(errMsg(e), 5000); }
+  } catch (e) {
+    busy(0);
+    /* Câu kể nhiều món thì để đứng yên cho người ghi sổ đọc, toast tự tắt không kịp chép. */
+    if (e && e.exc_type === 'NegativeStockError' && e.day_du) {
+      kkp.loiSo = e.day_du;
+      kkpDraw();
+      var b0 = document.getElementById('kkploiso');
+      if (b0 && b0.scrollIntoView) b0.scrollIntoView();
+      return;
+    }
+    toast(errMsg(e), 5000);
+  }
 }
 
 /* ---------- 15. Yeu cau mua hang test (R&D) ---------- */
@@ -35219,7 +35258,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1386';
+var APPVER = '1387';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

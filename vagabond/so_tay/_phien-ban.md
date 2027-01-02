@@ -11,6 +11,16 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1387
+- Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+- Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
+- Vì sao bị chặn "Đang có phiếu kiểm kê mở trên những mặt hàng này"
+Sửa: Phiếu kiểm kê ghi sổ muộn không còn bị báo âm kho vì giờ bấm nút. Máy lấy giờ chốt đếm, hoặc cuối ngày kiểm nếu chốt hôm sau. | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+Sửa: Ghi sổ kiểm kê không được thì máy kể đủ các món đang thiếu và việc cần làm, không còn câu "Đã xóa sản phẩm không có thay đổi". | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+Sửa: Phiếu kiểm kê trên 100 món chỉ hiện Đã ghi sổ khi tồn đã đổi thật. | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+Sửa: Phiếu kiểm kê đang chờ duyệt không còn khoá phiếu chuyển, phiếu nhập của hàng về sau giờ chốt đếm. | Vì sao bị chặn "Đang có phiếu kiểm kê mở trên những mặt hàng này"
+Việc Kế toán / Thu mua: Phiếu kiểm kê chưa ghi được thì đọc danh sách món thiếu, lập đủ phiếu chuyển hàng về kho rồi ghi sổ lại, hoặc bấm Ghi sổ các món còn lại. | Ghi sổ kiểm kê báo thiếu hàng, số đếm vào sổ lúc nào
+
 ## v1386
 - Không đổi thao tác: sửa nút In thử ở Cài đặt, Mẫu in ấn báo "Chưa đọc được cấu hình bán hàng" khi mở thẳng màn.
 
