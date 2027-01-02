@@ -153,7 +153,8 @@ def _mot_nguon():
 		if "khung" in p.parts or "patches" in p.parts:
 			continue
 		s = p.read_text(encoding="utf-8")
-		if ("x-api-key" in s or "anthropic-version" in s) and p.name != "mo_hinh_ai.py":
+		# v1405 zalo_gd_goi gõ cửa lịch chạy của claude.ai bằng mã riêng của lịch, không gọi mô hình: được ghi số bản, vẫn cấm khoá API.
+		if ("x-api-key" in s or ("anthropic-version" in s and p.name != "zalo_gd_goi.py")) and p.name != "mo_hinh_ai.py":
 			tieu_de.append(p.name)
 		if "mo_hinh_ai" not in s:
 			continue
