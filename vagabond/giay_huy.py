@@ -239,9 +239,15 @@ def cho():
 	from vagabond import xuat_kho
 
 	xuat_kho._duoc_xuat()
-	tat = _cho_ghi()
+	return _cho()
+
+
+def _cho(cac=None):
+	"""Phần đọc của `cho`. cac: chỉ các giấy này (ca bench), không đọc giấy thật của bếp."""
+	rieng = {} if cac is None else {"name": ["in", list(cac) or [""]]}
+	tat = _cho_ghi(cac)
 	# So với cả giấy vừa ghi và giấy chỉ ghi nhận tiền: bếp chụp lại tờ hôm qua thì nhắc, kẻo huỷ hai lần.
-	gan = frappe.get_all(DT, filters={"trang_thai": ["in", [T.CHO_GHI, T.DA_GHI, T.KHONG_TRU]], "luc": [">=", add_to_date(now_datetime(), days=-GIU_CHO)]},
+	gan = frappe.get_all(DT, filters=dict(rieng, trang_thai=["in", [T.CHO_GHI, T.DA_GHI, T.KHONG_TRU]], luc=[">=", add_to_date(now_datetime(), days=-GIU_CHO)]),
 		fields=["name as ten", "luc", "dong"], order_by="luc asc, creation asc", limit_page_length=0)
 	lap = T.giong([{"ten": x.ten, "luc": x.luc, "dong": _json(x.dong)} for x in gan])
 	ra = []
@@ -250,7 +256,7 @@ def cho():
 		ra.append({"ten": x.ten, "luc": str(x.luc), "ngay": str(x.ngay or ""), "bep": x.bep or "", "kho": x.kho or "", "ly_do": x.ly_do or "",
 			"nguoi": x.nguoi_ghi or "", "mon": [d["ten"] or d["giay"] for d in dong], "can_xem": sum(1 for d in dong if d["nhac"]),
 			"lap": lap.get(x.ten, 0), "phieu_cu": x.phieu or ""})
-	hong = frappe.get_all(DT, filters={"trang_thai": T.HONG}, fields=["name as ten", "luc", "loi", "anh"], order_by="luc desc", limit_page_length=20)
+	hong = frappe.get_all(DT, filters=dict(rieng, trang_thai=T.HONG), fields=["name as ten", "luc", "loi", "anh"], order_by="luc desc", limit_page_length=20)
 	return {"ds": ra, "hong": [{"ten": x.ten, "luc": str(x.luc), "loi": x.loi or "", "so_anh": len(_json(x.anh))} for x in hong]}
 
 
@@ -354,7 +360,7 @@ def lan_cu(ma_gui, dau):
 	return dict(ket_qua_ghi_nhan(r[0].name), da_co=1)
 
 
-def viec():
-	"""Việc cần làm: giấy báo huỷ của kho mình đang chờ ghi."""
+def viec(cac=None):
+	"""Việc cần làm: giấy báo huỷ của kho mình đang chờ ghi. cac: chỉ các giấy này (ca bench)."""
 	return [{"loai": "giay_huy", "ma": x.ten, "nhom": "Giấy báo huỷ chờ ghi phiếu", "tieu": "Báo huỷ %s" % (", ".join(d["ten"] or d["giay"] for d in _json(x.dong)[:2]) or "hàng"),
-		"phu": " · ".join(y for y in (x.kho or x.bep, x.ly_do) if y), "ngay": str(x.ngay or ""), "tt": "cho_lam"} for x in _cua_kho(_cho_ghi())]
+		"phu": " · ".join(y for y in (x.kho or x.bep, x.ly_do) if y), "ngay": str(x.ngay or ""), "tt": "cho_lam"} for x in _cua_kho(_cho_ghi(cac))]

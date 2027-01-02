@@ -272,7 +272,7 @@ def _trung_ghi_nhan():
 	def lay(dt_, filters=None, **k):
 		tt = filters["trang_thai"]
 		return sorted([x for t in (tt[1] if isinstance(tt, list) else []) for x in cu.get(t, [])], key=lambda x: x.luc)
-	with patch.object(X, "_duoc_xuat", lambda: None), patch.object(G, "_cho_ghi", lambda: [moi]), patch.object(G, "_cua_kho", lambda ds: ds), \
+	with patch.object(X, "_duoc_xuat", lambda: None), patch.object(G, "_cho_ghi", lambda cac=None: [moi]), patch.object(G, "_cua_kho", lambda ds: ds), \
 			patch.object(G, "now_datetime", lambda: LUC), patch.object(G, "add_to_date", lambda *a, **k: LUC), patch.object(fr, "get_all", lay):
 		la("nhắc trùng", [(x["ten"], x["lap"]) for x in G.cho()["ds"]], [("B", 1)])
 

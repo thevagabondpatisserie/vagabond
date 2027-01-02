@@ -68,7 +68,7 @@ class _Canh:
 		for m, sl in ((self.bot, bot), (self.sua, sua), (self.bo, bo)):
 			if sl:
 				_nhap(self.ct, m, self.kho, sl)
-		self.tra = {}
+		self.tra, self.giay = {}, []
 
 	def ton(self):
 		return tuple(_ton(m, self.kho) for m in (self.bot, self.sua, self.bo, self.kem, self.cot))
@@ -89,9 +89,11 @@ class _Canh:
 		self.tra = {"to": [dict({"anh": [1], "bep": "Pastry"}, **t) for t in to]}
 		lo = G.nhan_anh([(b.getvalue(), "image/jpeg", "giay:" + frappe.generate_hash(length=16))], now_datetime(), "Bếp Pastry giả")
 		_DA_TAO.append((G.DT, lo))
-		truoc = set(frappe.get_all(G.DT, pluck="name"))
-		G.doc_cho([lo])
-		ds = [lo] + sorted(set(frappe.get_all(G.DT, pluck="name")) - truoc)
+		them, moi = [], G._moi
+		with patch.object(G, "_moi", lambda **k: them.append(moi(**k)) or them[-1]):
+			G.doc_cho([lo])
+		ds = [lo] + them
+		self.giay += ds
 		for x in ds[1:]:
 			_DA_TAO.append((G.DT, x))
 		for f in frappe.get_all("File", filters={"attached_to_doctype": G.DT, "attached_to_name": ["in", ds]}, pluck="name"):
@@ -265,7 +267,7 @@ def _giay():
 		la("một giấy chờ ghi, chưa trừ kho", (len(ds), frappe.db.get_value(G.DT, g, "trang_thai"), o.ton()[:3]), (1, T.CHO_GHI, (10000.0,) * 3))
 		m = G.mo(g)
 		la("soạn sẵn", (m["kho"], m["ly_do"], [(d["ma"], d["sl"], bool(d["nhac"])) for d in m["dong"]]), (o.kho, LY, [(o.cot, 1000.0, False), ("", None, True)]))
-		dung("có ở danh sách và Việc cần làm", g in [x["ten"] for x in G.cho()["ds"]] and g in [x["ma"] for x in G.viec()])
+		dung("có ở danh sách và Việc cần làm", g in [x["ten"] for x in G._cho(o.giay)["ds"]] and g in [x["ma"] for x in G.viec(o.giay)])
 		p = o.huy(1000, giay=g, anh="")["name"]
 		la("đã ghi, trừ một lần", (frappe.db.get_value(G.DT, g, ["trang_thai", "phieu"]), o.ton()[0]), ((T.DA_GHI, p), 9400.0))
 		f = frappe.get_all("File", filters={"attached_to_doctype": "Stock Entry", "attached_to_name": p}, fields=["name", "file_url", "is_private"])
@@ -274,11 +276,11 @@ def _giay():
 		dung("người thứ hai ghi cùng giấy bị chặn", "đã có người ghi" in str(_la("Administrator", lambda: o.huy(1000, giay=g, anh=""))))
 		la("không trừ lần hai", o.ton()[0], 9400.0)
 		lap = o.gui(to)[0]
-		la("chụp lại tờ đã ghi thì nhắc trùng", [x["lap"] for x in G.cho()["ds"] if x["ten"] == lap], [1])
+		la("chụp lại tờ đã ghi thì nhắc trùng", [x["lap"] for x in G._cho(o.giay)["ds"] if x["ten"] == lap], [1])
 		G.bo(lap, "gửi trùng")
 		dung("giấy đã bỏ không ghi được", "đã bỏ" in str(_la("Administrator", lambda: o.huy(1000, giay=lap, anh=""))))
 		frappe.get_doc("Stock Entry", p).cancel()
-		la("huỷ phiếu: tồn về, giấy mở lại, nêu phiếu cũ", (o.ton()[0], [x["phieu_cu"] for x in G.cho()["ds"] if x["ten"] == g]), (10000.0, [p]))
+		la("huỷ phiếu: tồn về, giấy mở lại, nêu phiếu cũ", (o.ton()[0], [x["phieu_cu"] for x in G._cho(o.giay)["ds"] if x["ten"] == g]), (10000.0, [p]))
 		hai = o.gui(dict(to, dong=[to["dong"][0], dict(to["dong"][0], ly_do="hết hạn")]))
 		la("hai lý do thành hai giấy, mỗi giấy có ảnh riêng", sorted((frappe.db.get_value(G.DT, x, "ly_do"), len(G._json(frappe.db.get_value(G.DT, x, "anh")))) for x in hai), sorted([(LY, 1), (T.HET_HAN, 1)]))
 
@@ -291,7 +293,7 @@ def _giay_ghi_nhan_trung():
 		r = o.huy(1000, giay=g, anh="")
 		la("giấy thành ghi nhận", (r["ghi_nhan"], frappe.db.get_value(G.DT, g, "trang_thai")), (g, T.KHONG_TRU))
 		lap = o.gui(to)[0]
-		la("chụp lại thì nhắc", [x["lap"] for x in G.cho()["ds"] if x["ten"] == lap], [1])
+		la("chụp lại thì nhắc", [x["lap"] for x in G._cho(o.giay)["ds"] if x["ten"] == lap], [1])
 
 
 @ca("v1411 thật: máy đọc hỏng ba lần thì hiện giấy chưa đọc được; dọn giấy cũ không đụng giấy còn chờ và mẻ chỉ ghi nhận; người không có quyền kho bị chặn")
@@ -300,7 +302,7 @@ def _hong_don():
 		with patch.object(G, "_goi_ai", side_effect=RuntimeError("Máy chưa đọc được giấy này.")):
 			lo = o.gui({})[0]
 			G.doc_cho([lo]), G.doc_cho([lo])
-		la("dừng ở ba lần, hiện ở màn", (frappe.db.get_value(G.DT, lo, "trang_thai"), lo in [x["ten"] for x in G.cho()["hong"]]), (T.HONG, True))
+		la("dừng ở ba lần, hiện ở màn", (frappe.db.get_value(G.DT, lo, "trang_thai"), lo in [x["ten"] for x in G._cho(o.giay)["hong"]]), (T.HONG, True))
 		cho = o.gui({"dong": [{"ten": "abc", "so": "1"}]})[0]
 		gn = G.ghi_khong_tru(None, o.kho, LY, [{"ma": o.bot, "tien": 1}])
 		_DA_TAO.append((G.DT, gn))
