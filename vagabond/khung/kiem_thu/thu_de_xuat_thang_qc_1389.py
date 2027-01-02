@@ -102,13 +102,17 @@ def _ghi():
 	dung("bị chặn vẫn nhả khoá", _luu(luc_db="L2")[1][-1] == "release_lock")
 
 
-@ca("v1389 Đề xuất tháng màn (nạp hàm thật): nút theo quyền, chữ đang gõ không mất, lưu lỗi giữ ô nhập, xoá hết phải hỏi lại, đổi tháng nhanh không lẫn")
-def _man():
-	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "de_xuat_thang_qc_1389.js")
+def _node(ten):
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", ten)
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
 	if r.returncode:
 		raise AssertionError(r.stderr[-800:])
-	ra = json.loads(r.stdout)
+	return json.loads(r.stdout)
+
+
+@ca("v1389 Đề xuất tháng màn (nạp hàm thật): nút theo quyền, chữ đang gõ không mất, lưu lỗi giữ ô nhập, xoá hết phải hỏi lại, đổi tháng nhanh không lẫn")
+def _man():
+	ra = _node("de_xuat_thang_qc_1389.js")
 	s = ra["sua_duoc"]
 	dung("tiến độ", "Đã xử lý 1/2 việc" in s)
 	la("một việc chưa bấm có đủ hai nút", (s.count(">Đã chỉnh</button>"), s.count(">Bỏ qua</button>")), (1, 1))
@@ -128,3 +132,13 @@ def _man():
 	dung("xoá hết: hỏi, không đồng ý thì không gửi", "2 việc" in ra["xoa_het"]["hoi"][0] and ra["xoa_het"]["goi"] == [])
 	dung("lưu xong đóng ô nhập", ra["luu_xong"]["sua"] == 0 and "textarea" not in ra["luu_xong"]["html"])
 	la("trả lời muộn của tháng cũ bị bỏ", ra["doi_thang"], "2027-02")
+
+
+@ca("v1389 Đề xuất tháng (Codex #1479): đang gõ mà phản hồi Đã chỉnh, lượt tải lại cả màn hay lỗi mạng về muộn thì vẫn đúng ô đó, gõ tiếp vẫn được ghi")
+def _dang_go():
+	ra = _node("de_xuat_thang_go_1389.js")
+	con = [True, "Đang go nữa", "Đang go nữa"]
+	la("việc trong tháng", ra["viecThang"], con)
+	dung("gợi ý máy: khung chờ không đè ô", ra["khungCho"])
+	la("gợi ý máy: vẽ lại cả màn", ra["caMan"], con)
+	la("gợi ý máy: tải lại lỗi chỉ báo", ra["loi"], con + ["Mất mạng"])

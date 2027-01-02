@@ -137,11 +137,14 @@ function qcgKhoang() {
 }
 async function qcmScrMoi() {
   var tieuDe = 'Quảng cáo Meta';
-  frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc số từ Meta...</div></div>').onclick = qcmBamTab;
+  /* Tải lại do phản hồi muộn trong lúc đang gõ đề xuất tháng: không vẽ khung chờ đè lên ô. */
+  var dangGo = function () { return vgbODangGo(document.getElementById('vgbBody')); };
+  if (!dangGo()) frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc số từ Meta...</div></div>').onclick = qcmBamTab;
   var luot = QCM.luot = QCM.luot + 1, d, b;
   try { d = await api(QCG_P + 'tong_hop', Object.assign({ tai_khoan: QCM.tk }, qcgKhoang())); }
   catch (e) { if (qvLoi(e, 'Quảng cáo Meta')) return;
     if (luot !== QCM.luot) return;
+    if (dangGo()) return toast(errMsg(e) || 'Không đọc được số từ Meta.');
     b = frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được số từ Meta.') + '</div><button class="btn gh" id="qcgLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
     b.onclick = qcmBamTab;
     return;
@@ -260,7 +263,7 @@ function qcgThangNut(i, loai, truoc, phu) {
 }
 function qcgThangVe() {
   var o = document.getElementById('qcgThang'); if (!o || !QCD.d) return;
-  o.innerHTML = qcgThangHtml(QCD);
+  vgbVeGiuO(o, qcgThangHtml(QCD)); /* phản hồi Đã chỉnh về muộn: ô đang gõ phải còn nguyên (Codex #1479) */
   var t = document.getElementById('qcgDxChu'); if (t) t.oninput = function () { QCD.chu = t.value; };
 }
 async function qcgThangTai() {
@@ -300,7 +303,8 @@ async function qcgThangBam(n) {
 }
 function qcgTheGy(d) {
   var ds = d.goi_y || [];
-  var dau = '<div id="qcgThang"><div class="card" style="padding:14px;font-size:14px;color:#667085;text-align:center">Đang đọc đề xuất tháng...</div></div>' +
+  /* Đang sửa danh sách thì bản vẽ cả màn có sẵn ô nhập, để frame() nhận ra và giữ ô đang gõ. */
+  var dau = '<div id="qcgThang">' + (QCD.sua && QCD.d ? qcgThangHtml(QCD) : '<div class="card" style="padding:14px;font-size:14px;color:#667085;text-align:center">Đang đọc đề xuất tháng...</div>') + '</div>' +
     '<div style="display:flex;align-items:center;min-height:44px;margin:0 4px"><b style="font-size:16px">Gợi ý từ số liệu</b></div><div style="font-size:13.5px;color:#667085;margin:0 4px 8px">Máy đọc số của khoảng ngày đang chọn, đưa tối đa 3 gợi ý. Sáng thứ Hai gợi ý 14 ngày được gửi vào nhóm Zalo Marketing.' +
     (d.co_ma_sua ? ' Nút Áp dụng đổi ngân sách ngày trên Meta, mỗi lần tối đa 20%, mỗi chiến dịch một lần trong 24 giờ.' : ' Chưa có mã sửa ngân sách nên chưa có nút Áp dụng: Marketing chỉnh trong Ads Manager rồi bấm Đã chỉnh.') + '</div>';
   if (!ds.length) return dau + '<div class="emp"><div class="e1">✅</div><div>Chưa có gợi ý: các chiến dịch và khung giờ đang gần mức chung.</div></div>';

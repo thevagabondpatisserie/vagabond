@@ -16,7 +16,7 @@ function layDong(ten) { var dau = SRC.indexOf('var ' + ten + ' = '); return SRC.
 var goi = [], hoi = [], bao = [], khoi = { innerHTML: '' }, oChu = { value: '' };
 var ctx = {
   h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
-  ngayNgan: String, errMsg: function (e) { return e.message; }, toast: function (m) { bao.push(m); },
+  ngayNgan: String, errMsg: function (e) { return e.message; }, toast: function (m) { bao.push(m); }, vgbVeGiuO: function (g, html) { g.innerHTML = html; },
   cp2HangChip: function (x) { return x; },
   cp2Chip: function (a, g, c, on) { return '<button ' + a + '="' + g + '"' + (on ? ' aria-pressed="true"' : '') + '>' + c + '</button>'; },
   xacNhan: function (m) { hoi.push(m); return Promise.resolve(ctx.dongY); },

@@ -24,7 +24,7 @@ var FX = {
     viec: [{ ma: 'x', tieu_de: 'Giảm ngân sách Bánh mẫu B từ 200k còn 100k', ly_do: 'Giá mỗi đơn cao gấp đôi mức chung.', trang_thai: null }, { ma: 'y', tieu_de: 'Thay hình cho nhóm Bánh mẫu C', ly_do: 'Khách xem nhiều, ít người nhắn.', trang_thai: { loai: 'Đã chỉnh', luc: '2027-01-02 09:30' } }] }
 };
 var STUB = 'var S={stack:[1],roles:["Marketing"]};var root=document.getElementById("vgb");function frame(t,x){root.innerHTML="<div class=\\"vh\\"><button class=\\"ic\\">&#8249;</button><b>"+h(t)+"</b><span class=\\"ic\\"></span></div><div class=\\"vb\\" id=\\"vgbBody\\">"+x+"</div>";return document.getElementById("vgbBody");}' +
-  'function api(m){return Promise.resolve(JSON.parse(JSON.stringify(FX[m.split(".").pop()])));}function toast(){}function errMsg(e){return e.message;}function qvChan(){return false;}function qvLoi(){return false;}';
+  'function api(m){return Promise.resolve(JSON.parse(JSON.stringify(FX[m.split(".").pop()])));}function toast(){}function errMsg(e){return e.message;}function qvChan(){return false;}function qvLoi(){return false;}function vgbODangGo(){return null;}function vgbVeGiuO(g,x){g.innerHTML=x;}';
 (async function () {
   var b = await pw.chromium.launch(), hong = [];
   for (var [w, cao] of [[390, 844], [1280, 800]]) {

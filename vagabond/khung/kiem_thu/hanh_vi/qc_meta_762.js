@@ -34,6 +34,7 @@ var ctx = {
   scrQcMeta: function () { goi.push(['ve_lai']); },
   api: function (m, a) { goi.push([m, a]); return Promise.resolve({ loi_nhan: 'ok' }); },
   xacNhan: function (m) { hoi.push(m); return Promise.resolve(ctx.__dong_y); },
+  QCD: { sua: 0, d: null },
   QCM: { tab: 'gy', tk: '', loai: '', soGy: null }
 };
 require('./quyen_vao_gia.cjs')(ctx); vm.createContext(ctx); require('./loc_gon_that.js')(ctx);
