@@ -124,14 +124,17 @@ def thuc_ep(chu):
 
 # ---------------------------------------------------------------- nói hết bánh khi tiệm đã nhận
 # 02/01/2027: hai khách đã được Sales gửi món, xin thông tin lên đơn, mà câu soạn lại báo "đã hết" theo số trên web.
-RE_HET_BANH = re.compile(r"(?<!chưa )(?<!không )(?<!chưa bao giờ )\bhết\b(?! (hạn|sức|mình|lòng|giờ|cả))|\bsold out\b", re.I)
+# "hết" nói chuyện khác (dùng hết trong ngày, trước hết, đến hết ngày 5) thì không phải báo hết bánh.
+RE_HET_KHAC = re.compile(r"\b(chưa|không|chưa bao giờ|dùng|ăn|uống|thưởng thức|trước|tới|đến|cho tới|cho đến|đọc|xem|hỏi|kể|ghi|chọn|trả lời) hết\b|"
+	r"\bhết (hạn|sức|mình|lòng|giờ|cả|trong|ngày|tuần|tháng|đông|lạnh|bao nhiêu|tổng|\d+([.,]\d{3}|k\b))", re.I)
+RE_HET_BANH = re.compile(r"\bhết\b|\bsold out\b", re.I)
 RE_DA_NHAN_KHACH = re.compile(r"\[thẻ món\]|lên đơn|bổ sung đơn|thông tin thanh toán|xác nhận đơn", re.I)
 SO_TIN_XET = 12
 
 
 def het_du_da_nhan(chu, tin):
 	"""THUẦN: câu soạn báo hết bánh trong khi tiệm vừa gửi món hay xin thông tin lên đơn cho khách. tin: cũ trước."""
-	if not RE_HET_BANH.search(unicodedata.normalize("NFC", str(chu or ""))):
+	if not RE_HET_BANH.search(RE_HET_KHAC.sub(" ", unicodedata.normalize("NFC", str(chu or "")))):
 		return False
 	return any(x.get("chieu") == "Ra" and RE_DA_NHAN_KHACH.search(unicodedata.normalize("NFC", str(x.get("noi_dung") or "")))
 		for x in list(tin or [])[-SO_TIN_XET:])

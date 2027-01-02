@@ -172,21 +172,25 @@ def doc_rut(tra, y, tao_ma):
 		except (TypeError, ValueError):
 			so = 0
 		ra.append({"ma": tao_ma(), "chu": chu, "ly_do": " ".join(str(x.get("ly_do") or "").split())[:160],
-			"thay": y[so - 1]["ma"] if 1 <= so <= len(y) else "", "tt": ""})
+			"thay": y[so - 1]["ma"] if 1 <= so <= len(y) else "", "thay_cu": y[so - 1]["chu"] if 1 <= so <= len(y) else "", "tt": ""})
 		if len(ra) >= SO_DE_XUAT:
 			break
 	return ra
 
 
+def dich(y, c):
+	"""Ý đang dùng mà đề xuất c sẽ thay. None: ý đó đã bị bỏ hoặc đã đổi chữ sau lúc máy rút, c thành ý mới."""
+	return next((x for x in y if c.get("thay") and x["ma"] == c["thay"] and x["chu"] == c.get("thay_cu")), None)
+
+
 def ap(y, chon):
-	"""Đưa các ý đã duyệt vào danh sách đang dùng: thay đúng ý cũ nếu ý đó còn, không thì thêm cuối.
-	Hai ý cùng thay một ý cũ thì ý sau thêm cuối, không đè mất ý trước."""
-	ra, da = [dict(x) for x in y], set()
+	"""Đưa các ý đã duyệt vào danh sách đang dùng: thay ý cũ nếu ý đó còn y nguyên như lúc máy rút, không thì thêm
+	cuối. Nhờ vậy ý đã duyệt trước, hay câu quản lý vừa sửa, không bị đè mất."""
+	ra = [dict(x) for x in y]
 	for c in chon:
-		o = next((x for x in ra if c.get("thay") and x["ma"] == c["thay"] and x["ma"] not in da), None)
+		o = dich(ra, c)
 		if o:
 			o["chu"] = c["chu"]
-			da.add(o["ma"])
 		else:
 			ra.append({"ma": c["ma"], "chu": c["chu"]})
 	return ra

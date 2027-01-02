@@ -85,13 +85,12 @@ def xem():
 	hop_thu._kiem()
 	b = _ban_moi()
 	y = _doc_y(b.y) if b else _goc()
-	ten = {x["ma"]: C.ten_y(x["chu"]) for x in y}
 	tl = []
 	for x in _tai_lieu():
 		treo = x.trang_thai == DANG_DOC and (now_datetime() - frappe.utils.get_datetime(x.creation)).total_seconds() > PHUT_TREO * 60
 		tl.append({"ten": x.name, "tep": x.tep_ten, "trang_thai": LOI if treo else x.trang_thai, "luc": str(x.creation), "ghi_chu": x.ghi_chu or "",
 			"loi": "Máy đọc quá lâu. Tải lại tài liệu." if treo else (x.loi or ""),
-			"y": [dict(p, thay_ten=ten.get(p.get("thay"), "")) for p in _doc_y(x.y) if not p.get("tt")] if x.trang_thai == CHO else []})
+			"y": [dict(p, thay_ten=C.ten_y((C.dich(y, p) or {}).get("chu"))) for p in _doc_y(x.y) if not p.get("tt")] if x.trang_thai == CHO else []})
 	return {"y": [dict(x, ten=C.ten_y(x["chu"])) for x in y], "ban": b.name if b else "", "goc": 0 if b else 1,
 		"luc": str(b.creation) if b else "", "nguoi": _ten_nguoi([b.owner]).get(b.owner, "") if b else "",
 		"tai_lieu": tl, "duoc_sua": 1 if hop_thu._co(hop_thu.VAI_CAI) else 0, "dai_y": C.DAI_Y}

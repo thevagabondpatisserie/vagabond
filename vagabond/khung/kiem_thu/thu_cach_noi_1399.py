@@ -91,7 +91,11 @@ def _rut():
 	la("bỏ ý trùng, ngắn, rác", [(x["chu"][:10], x["thay"], x["tt"]) for x in ds], [("Chê giá: n", "m1", ""), ("Khách quen", "", ""), ("Chờ lâu: x", "", "")])
 	la("áp", [x["chu"][:10] for x in C.ap(y, ds[:2])], ["Chê giá: n", "Cần nghĩ: ", "Khách quen"])
 	la("ý cũ đã bị bỏ", [x["ma"] for x in C.ap(y[1:], ds[:1])], ["m2", "a"])
-	la("hai ý cùng thay một ý: giữ cả hai", [x["chu"] for x in C.ap(y, [{"ma": "p", "chu": "Ý một.", "thay": "m1"}, {"ma": "q", "chu": "Ý hai.", "thay": "m1"}])][::2], ["Ý một.", "Ý hai."])
+	hai = [{"ma": "p", "chu": "Ý một.", "thay": "m1", "thay_cu": y[0]["chu"]}, {"ma": "q", "chu": "Ý hai.", "thay": "m1", "thay_cu": y[0]["chu"]}]
+	la("hai ý cùng thay một ý, duyệt chung: giữ cả hai", [x["chu"] for x in C.ap(y, hai)][::2], ["Ý một.", "Ý hai."])
+	la("duyệt riêng từng ý: giữ cả hai", [x["chu"] for x in C.ap(C.ap(y, hai[:1]), hai[1:])][::2], ["Ý một.", "Ý hai."])
+	sua = [dict(y[0], chu="Quản lý vừa sửa câu này."), y[1]]
+	la("quản lý sửa trong lúc máy đọc: không đè", [x["chu"] for x in C.ap(sua, hai[:1])], ["Quản lý vừa sửa câu này.", y[1]["chu"], "Ý một."])
 	la("danh sách gốc giữ nguyên", y[0]["chu"], "Chê giá: đồng cảm.")
 	la("không có ý", C.doc_rut('{"y": []}', y, str), [])
 	for hong in ("", "xin lỗi", '{"y": 1}', "{hỏng"):
@@ -155,6 +159,11 @@ def _het():
 		la(c[:20], SK.het_du_da_nhan(het, [ra(c), vao]), True)
 	la("khách mới hỏi", SK.het_du_da_nhan(het, [ra("Dạ em chào chị ạ"), vao]), False)
 	la("khách tự nói lên đơn", SK.het_du_da_nhan(het, [{"chieu": "Vào", "noi_dung": "lên đơn giúp mình"}]), False)
+	for c in ("Dạ bánh nên dùng hết trong ngày để giữ hương vị ạ", "Dạ trước hết em xin ngày nhận ạ", "Dạ ưu đãi áp dụng đến hết ngày 05/01 ạ", "Dạ bánh chưa hết đâu ạ",
+			"Dạ bánh cần để hết lạnh rồi mới ăn ạ", "Dạ chị cứ ăn hết trong hai ngày ạ"):
+		la("không phải báo hết: " + c, SK.het_du_da_nhan(c, [ra("[Thẻ món] Bánh"), vao]), False)
+	for c in ("Dạ bánh này vừa hết ạ", "Dạ mẫu đó bên em đã bán hết ạ", "Dạ hôm nay hết size 16cm rồi ạ", "Dạ hết bánh này rồi, bánh kia nên dùng hết trong ngày ạ", "Sorry, it is sold out"):
+		la("báo hết: " + c, SK.het_du_da_nhan(c, [ra("[Thẻ món] Bánh"), vao]), True)
 	la("câu không báo hết", SK.het_du_da_nhan("Dạ chị cho em xin giờ nhận ạ?", [ra("[Thẻ món] Bánh"), vao]), False)
 	la("nhận món từ lâu", SK.het_du_da_nhan(het, [ra("[Thẻ món] Bánh")] + [vao] * 12), False)
 	from vagabond.khung.kiem_thu.thu_skill_tra_loi_1334 import _chay
@@ -184,3 +193,14 @@ def _quyen():
 			um.patch.object(N, "_ghi_ban", lambda *a: la("không được ghi", 1, 0)):
 		for ten, f in (("lưu", lambda: N.luu("[]", "")), ("duyệt", lambda: N.xu_ly("x", "duyet")), ("tải", N.tai_tai_lieu), ("bản cũ", lambda: N.ve_ban("goc", ""))):
 			nem(ten, f, frappe.PermissionError)
+
+
+@ca("v1399 tải mục lỗi mạng: nút Thử lại gọi lại máy chủ và vẽ được, không đứng ở Đang tải")
+def _thu_lai():
+	import os
+	import subprocess
+
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "cach_noi_thu_lai_1399.js")
+	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
+	la("node chạy được", (r.returncode, r.stderr.decode()[:300]), (0, ""))
+	la("lỗi, thử lại, được", json.loads(r.stdout.decode() or "{}"), {"loi": True, "goi": 2, "ra": True, "con_cho": False})

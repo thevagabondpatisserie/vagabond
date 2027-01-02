@@ -1321,7 +1321,7 @@ function htkCnVe(el) {
   if (el.hkTim) htkCdLoc(el);
   if (!cn.d && !cn.loi) { if (!cn.nap) htkCnNap(el); return; }
   function bam(chon, f) { o.querySelectorAll(chon).forEach(function (b) { b.onclick = function () { f(b); }; }); }
-  bam('[data-cnlai]', function () { cn.loi = ''; htkCnVe(el); });
+  bam('[data-cnlai]', function () { cn.loi = ''; htkCnVe(el); htkCnNap(el); });
   if (!cn.d) return;
   bam('[data-cnmo]', function () { cn.mo = cn.mo ? 0 : 1; htkCnVe(el); });
   bam('[data-cni]', function (b) { htkCnSua(el, cn.d.y[+b.dataset.cni]); });
@@ -1402,7 +1402,7 @@ function htkCnTaiTep(el) {
 }
 async function htkCnLichSu(el) {
   var s = htkSheet('Lịch sử Cách nói với khách', '<div class="hk-tb">Đang tải...</div>'), w = s.box.querySelector('.hk-shb'), ds, mo = -1;
-  try { ds = await api(HTK_CN + 'lich_su', {}); } catch (e) { w.innerHTML = '<div class="hk-tb loi">Chưa tải được: ' + h(htkLoi(e)) + '</div>'; return; }
+  try { ds = await api(HTK_CN + 'lich_su', {}); } catch (e) { w.innerHTML = '<div class="hk-tb loi">Chưa tải được: ' + h(htkLoi(e)) + '</div><div class="hk-o"><button class="hk-nb" data-cnlsl>Thử lại</button></div>'; w.querySelector('[data-cnlsl]').onclick = function () { s.dong(); htkCnLichSu(el); }; return; }
   function ve() {
     w.innerHTML = ds.map(function (x, i) {
       return '<div class="hk-g" data-cnl="' + i + '" role="button" tabindex="0" data-phim="1" aria-expanded="' + (mo === i) + '" style="cursor:pointer"><div class="g"><b>' + h(x.luc ? htkNgayGio(x.luc) + (x.nguoi ? ' · ' + x.nguoi : '') : 'Bản gốc') + '</b><span>' + h(x.ghi_chu) + ' · ' + x.y.length + ' ý</span></div>' +

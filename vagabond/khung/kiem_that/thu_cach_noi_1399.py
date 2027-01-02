@@ -66,7 +66,7 @@ def _tai_lieu():
 	from vagabond import hop_thu_tro_ly as TLY
 
 	chu = ("Lắng nghe khách nói hết câu rồi mới tư vấn. " * 20).encode()
-	tra = json.dumps({"y": [{"chu": "Nghe hết câu (ca 1399 a).", "ly_do": "x", "thay": 1}, {"chu": "Nhắc tên khách (ca 1399 b).", "thay": 0},
+	tra = json.dumps({"y": [{"chu": "Nghe hết câu (ca 1399 a).", "ly_do": "x", "thay": 1}, {"chu": "Nhắc tên khách (ca 1399 b).", "thay": 1},
 		{"chu": "Ý dở (ca 1399 c).", "thay": 0}]})
 	with um.patch.object(frappe.db, "commit", lambda *a, **k: None), um.patch.object(frappe, "enqueue", lambda *a, **k: None):
 		d = N.nhan_tai_lieu("Cham_soc khach.txt", chu)
@@ -85,7 +85,7 @@ def _tai_lieu():
 		dung("duyệt lần hai bị chặn", "đã được xử lý" in _loi(lambda: N.xu_ly(ten, "duyet", a, None, r["ban"])))
 		r = N.xu_ly(ten, "bo", c, None, r["ban"])
 		r = N.xu_ly(ten, "duyet", None, None, r["ban"])
-		la("duyệt phần còn lại", (len(r["y"]), cua(r)["trang_thai"]), (so + 1, "Đã xem"))
+		la("ý thứ hai cùng thay ý đầu: thêm mới, không đè ý đã duyệt", (len(r["y"]), cua(r)["trang_thai"]), (so + 1, "Đã xem"))
 		s = SK.skill(y=N.dang_dung())
 		la("vào trợ lý: a, b; không có c", ("(ca 1399 a)" in s, "(ca 1399 b)" in s, "(ca 1399 c)" in s), (True, True, False))
 		d = N.nhan_tai_lieu("loi.txt", chu)
