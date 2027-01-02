@@ -48,3 +48,25 @@ def _ap():
 	tt = at.doc_mon(a)["tt"]
 	at.ghi_mon(a, dict(tt, bao_quan="phong", chang=dict(tt["chang"], chinh=6)), nguoi=1)
 	la("người chọn lại sau thì chuẩn không đụng", (vp.execute([a]), at.doc_mon(a)["tt"]["chang"]["chinh"]), (0, 6))
+
+
+@ca("v1390 thật: phiếu món mới nhiều size: mọi mã đều nhận chất dị ứng ở thành phần; ô giờ cũ trên Món giữ nguyên (Codex #1481)")
+def _nhieu_size():
+	from vagabond import chuan_bao_quan as C
+
+	tag = nen.chu_thu(5).upper()
+	lanh = _nhom("Bánh lạnh")
+	a, b, c = [_ma("KT1390-%s-%s" % (k, tag), "Bánh kem thử %s %s" % (k, tag), lanh) for k in ("S1", "S2", "CU")]
+	for m in (a, b, c):
+		frappe.db.set_value("Item", m, "is_sales_item", 1)
+	p = frappe.get_doc({"doctype": "Vagabond De Xuat Mon", "name": "KT1390-" + tag, "ten_mon": "Bánh kem thử " + tag,
+		"ma_mon": a, "thanh_phan": "Walnut biscuit, cream"})
+	p.db_insert()
+	for i, m in enumerate((a, b), 1):
+		frappe.get_doc({"doctype": "Vagabond De Xuat Mon Size", "name": frappe.generate_hash(length=10), "parent": p.name,
+			"parenttype": "Vagabond De Xuat Mon", "parentfield": "cac_size", "idx": i, "ma_mon": m}).db_insert()
+	frappe.db.set_value("Item", c, at.O_GIO, 12)
+	la("ghi hai mã của phiếu", C.ap([a, b, c]), 2)
+	for m in (a, b):
+		dung("mã %s có óc chó" % m, "oc_cho" in at.doc_mon(m)["tt"]["co_xn"])
+	la("ô giờ cũ giữ 12", at.doc_mon(c)["tt"]["chang"]["chinh"], 12)

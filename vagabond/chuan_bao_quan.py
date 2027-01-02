@@ -91,7 +91,41 @@ def soan(ten, nhom, du, thanh_phan=""):
 	return tt
 
 
+def chon(cu, moi, bq_cu=""):
+	"""THUẦN: bản cần ghi, None là giữ nguyên. cu: phần an toàn đang có (gồm số giờ ở ô cũ của tem); bq_cu: ô bảo quản cũ.
+
+	Số giờ hay mục nào người đã khai, kể cả gõ ở ô cũ trên Desk trước hoặc sau khi áp chuẩn, thì giữ nguyên.
+	Ô cũ đang ghi giữ lạnh thì chuẩn không được nới thành nhiệt độ phòng."""
+	if not moi:
+		return None
+	moi = at.chuan_hoa(moi)
+	if bq_cu in (at.gia_tri_o_cu("mat"), at.gia_tri_o_cu("dong")) and moi["bao_quan"] in ("phong", "hop_kin"):
+		moi["bao_quan"] = "mat"
+	if not cu.get("chuan"):
+		if cu.get("moc") or cu.get("bao_quan") or cu.get("co_xn") is not None or cu["chang"].get("chinh") is not None:
+			return None
+		return moi
+	if dict(cu, chang=dict(cu["chang"], chinh=moi["chang"]["chinh"])) == moi:
+		return None
+	return moi
+
+
 # ------------------------------------------------------------- phần chạm Frappe
+
+def _thanh_phan(ma):
+	"""{mã món: thành phần trên phiếu Đề xuất mã hàng}, đủ mọi size: mã đầu ở phiếu, các mã còn lại ở bảng size."""
+	import frappe
+
+	size = {}
+	for r in frappe.get_all("Vagabond De Xuat Mon Size", filters={"ma_mon": ["in", ma], "parenttype": "Vagabond De Xuat Mon"}, fields=["parent", "ma_mon"], limit_page_length=0):
+		size.setdefault(r.parent, []).append(r.ma_mon)
+	tp = {}
+	for loc in ({"ma_mon": ["in", ma]}, {"name": ["in", list(size) or [""]]}):
+		for r in frappe.get_all("Vagabond De Xuat Mon", filters=dict(loc, thanh_phan=["is", "set"]), fields=["name", "ma_mon", "thanh_phan"], limit_page_length=0):
+			for m in [r.ma_mon] + size.get(r.name, []):
+				tp[m] = r.thanh_phan
+	return tp
+
 
 def ap(ma=None):
 	"""Áp chuẩn cho các món đang bán (ma: chỉ các mã này). Trả số món vừa ghi. Chạy lại không đổi gì thì không ghi."""
@@ -102,22 +136,18 @@ def ap(ma=None):
 	loc = {"disabled": 0, "is_sales_item": 1, "item_group": ["in", NHOM]}
 	if ma is not None:
 		loc["name"] = ["in", list(ma) or [""]]
-	tp, n = {}, 0
-	ds = frappe.get_all("Item", filters=loc, fields=["name", "item_name", "item_group", at.O_AN_TOAN], order_by="name asc", limit_page_length=0)
-	for r in frappe.get_all("Vagabond De Xuat Mon", filters={"ma_mon": ["in", [x.name for x in ds] or [""]], "thanh_phan": ["is", "set"]}, fields=["ma_mon", "thanh_phan"], limit_page_length=0):
-		tp[r.ma_mon] = r.thanh_phan
+	n = 0
+	ds = frappe.get_all("Item", filters=loc, fields=["name", "item_name", "item_group"], order_by="name asc", limit_page_length=0)
+	tp = _thanh_phan([x.name for x in ds] or [""])
 	for r in ds:
 		diem = "vgb_chuan_bq"
 		frappe.db.savepoint(diem)
 		try:
-			cu = at.doc_mon(r.name)["tt"] if r.get(at.O_AN_TOAN) else None
-			if cu and not cu.get("chuan") and (cu.get("moc") or cu.get("bao_quan") or cu.get("co_xn") is not None):
-				continue
-			moi = soan(r.item_name, r.item_group, at.di_ung_mon(r.name), tp.get(r.name, ""))
-			if not moi or (cu and at.chuan_hoa(moi) == cu):
-				continue
-			at.ghi_mon(r.name, moi)
-			n += 1
+			d = at.doc_mon(r.name)
+			moi = chon(d["tt"], soan(r.item_name, r.item_group, d["di_ung"], tp.get(r.name, "")), d["bao_quan_cu"])
+			if moi:
+				at.ghi_mon(r.name, moi)
+				n += 1
 		except Exception:
 			frappe.db.rollback(save_point=diem)
 			frappe.log_error(frappe.get_traceback(), "chuan_bao_quan: %s" % r.name)

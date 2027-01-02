@@ -67,6 +67,19 @@ def _nguoi_luu():
 	la("món người đã chọn không được gắn dấu", "chuan" in A.nguoi_luu(A.chuan_hoa({"moc": "ra_lo"}), gui), False)
 
 
+@ca("v1390: số giờ gõ ở ô cũ trên Desk không bị ghi đè, ô cũ đang giữ lạnh không bị nới ra nhiệt độ phòng (Codex #1481)")
+def _o_cu():
+	moi = A.chuan_hoa(C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU))
+	trong = A.doc_o("")
+	la("món trống thì áp", C.chon(trong, moi), moi)
+	la("ô cũ đã có 12 giờ", C.chon(dict(trong, chang=dict(trong["chang"], chinh=12)), moi), None)
+	la("áp rồi, người gõ 24 giờ trên Desk", C.chon(dict(moi, chang=dict(moi["chang"], chinh=24)), moi), None)
+	la("áp rồi, công thức thêm chất", C.chon(dict(moi, an_kieng=[]), dict(moi, an_kieng=["ruou"]))["an_kieng"], ["ruou"])
+	nuong = A.chuan_hoa(C.soan("Bánh Mì Mẫu", "Bánh nướng", DU))
+	la("ô cũ giữ lạnh", C.chon(trong, nuong, A.gia_tri_o_cu("mat"))["bao_quan"], "mat")
+	la("ô cũ nhiệt độ phòng, chuẩn lạnh", C.chon(trong, moi, A.gia_tri_o_cu("phong"))["bao_quan"], "mat")
+
+
 @ca("v1390: chữ dị ứng gộp các loại hạt, tem bỏ phần trong ngoặc")
 def _chu():
 	la("web", A.chu_di_ung(["gluten", "sua", "hanh_nhan"], C.VET), "Gluten (lúa mì, lúa mạch, yến mạch), Sữa, Hạnh nhân. Có thể lẫn vết: Trứng, Đậu phộng, Đậu nành, Mè (vừng), các loại hạt")
