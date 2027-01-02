@@ -64,10 +64,16 @@ def can_quay(loai, r):
 # ------------------------------------------------------------- phần chạm hệ
 
 def xep(loai, ten):
-	"""Gọi trong lượt ghi đơn: chỉ xếp việc sau commit. Hỏng thì nhịp quet vẫn báo, khách vẫn gọi được món."""
+	"""Gọi trong lượt ghi đơn: đăng ký xếp việc sau commit. Không dùng enqueue_after_commit: lỗi hàng đợi khi đó ném ra từ
+	commit, khách thấy báo lỗi dù đơn đã lưu (Codex PR #1438)."""
+	frappe.db.after_commit.add(lambda: _xep(loai, ten))
+
+
+def _xep(loai, ten):
+	"""Chạy sau commit, không ném lỗi: hàng đợi hỏng thì nhịp quet vẫn báo."""
 	try:
-		frappe.enqueue("vagabond.bao_ban.rung", queue="short", enqueue_after_commit=True,
-			job_id="bao_ban:%s:%s" % (loai, ten), deduplicate=True, loai=loai, ten=ten)
+		frappe.enqueue("vagabond.bao_ban.rung", queue="short", job_id="bao_ban:%s:%s" % (loai, ten), deduplicate=True,
+			loai=loai, ten=ten)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bao_ban: xếp việc lỗi")
 

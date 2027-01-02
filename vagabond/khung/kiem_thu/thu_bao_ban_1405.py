@@ -159,13 +159,22 @@ def _loi_le():
 		la("lỗi một đơn", (h.chay(b.quet), len(h.loi), [x["nguon"] for x in h.so]), (1, 1, ["TQ-2"]))
 
 
-@ca("v1405 xếp việc: sau commit, hàng đợi ngắn; hàng đợi hỏng thì khách vẫn gọi được món")
+@ca("v1405 xếp việc (Codex PR #1438): chưa commit thì chưa xếp; hàng đợi hỏng lúc chạy sau commit thì ghi lỗi, không ném ra cho khách")
 def _xep():
-	goi = []
-	with patch.object(_fr, "enqueue", lambda f, **k: goi.append((f, k["queue"], k["enqueue_after_commit"], k["loai"], k["ten"])), create=True):
-		b.xep(b.MON, "TQ-1")
-	la("xếp", goi, [("vagabond.bao_ban.rung", "short", True, "mon", "TQ-1")])
-	loi = []
-	with patch.object(_fr, "enqueue", side_effect=RuntimeError, create=True), patch.object(_fr, "log_error", lambda *a: loi.append(a), create=True), patch.object(_fr, "get_traceback", lambda: "", create=True):
-		b.xep(b.MON, "TQ-1")
-	la("ghi lỗi, không ném", len(loi), 1)
+	for hong in (False, True):
+		cho, goi, loi = [], [], []
+
+		def enqueue(f, **k):
+			if k.get("enqueue_after_commit"):  # như Frappe: chỉ đăng ký, lỗi ném ra lúc commit
+				return cho.append(lambda: enqueue(f, **dict(k, enqueue_after_commit=False)))
+			if hong:
+				raise RuntimeError("hàng đợi hỏng")
+			goi.append((f, k["queue"], k["loai"], k["ten"]))
+
+		with patch.object(_fr.db, "after_commit", type("Cho", (), {"add": staticmethod(cho.append)}), create=True), patch.object(_fr, "enqueue", enqueue, create=True), \
+				patch.object(_fr, "log_error", lambda *a: loi.append(a), create=True), patch.object(_fr, "get_traceback", lambda: "", create=True):
+			b.xep(b.MON, "TQ-1")
+			la("chưa commit", (len(cho), goi), (1, []))
+			for viec in cho:
+				viec()
+		la("sau commit, hàng đợi hỏng=%s" % hong, (goi, len(loi)), ([], 1) if hong else ([("vagabond.bao_ban.rung", "short", "mon", "TQ-1")], 0))
