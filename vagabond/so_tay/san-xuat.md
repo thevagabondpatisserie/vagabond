@@ -408,7 +408,7 @@ Từ khoá: sổ lệnh sản xuất, ghi sổ lệnh, làm xong, thiếu vì, l
 **Các bước**
 1. In tờ có sẵn thành phẩm: đã có mã, tên, số Yêu cầu sản xuất, số từng nơi cần.
 2. Cuối ngày đếm bánh, ghi vào cột ★ LÀM XONG. Mỗi món một dòng.
-3. Bếp Pastry: ghi số bánh đã giao vào ô Giao D1, Giao Sales, Giao NVHTN. Không giao nơi nào thì ghi 0.
+3. Bếp Pastry: ghi số bánh đã giao vào ô Giao D1, Giao Sales, Giao NVHTN. Không giao nơi nào thì ghi 0. Ghi số giao thì phải ghi cả LÀM XONG.
 4. Có bánh hỏng thì ghi cột Hỏng, bỏ.
 5. Làm ít hơn số cần thì tích một ô ở cột Thiếu vì: Hỏng, Thiếu nguyên liệu, Dời ngày, Khác.
 6. Chụp cả tờ giấy, gửi nhóm Zalo của bếp.

@@ -89,6 +89,10 @@ def _so_yeu_cau():
 	la("ô Giao: tờ cũ rỗng, số 0 giữ, ô trống bỏ khoá, không rõ hay lạ thì mờ, hai dòng cộng", [giao(*v) for v in (
 		[{}], [{"giao": {"D1": 5, "SALES": 0}}], [{"giao": {"D1": 5, "NVHTN": None}}], [{"giao": {"KHO": 2}}], [{"giao": {"D1": 5}}, {"giao": {"D1": 2, "NVHTN": 1}}])],
 		[({}, 0), ({"D1": 5, "SALES": 0}, 0), ({"D1": 5}, 1), ({}, 1), ({"D1": 7, "NVHTN": 1}, 0)])
+	x = _g(_lenh({"stt": 1, "ma": A, "ten": "Hoa Trà 12", "so": None, "hong": 0, "giao": {"D1": 5}}))["dong"][0]
+	la("trống LÀM XONG mà có số Giao: giữ dòng, chưa đọc rõ, không tích sẵn", (x["mo"], x["giao"], [(s["chac"], "Số trên giấy chưa đọc rõ" in s["nhac"]) for s in (T.soat_sx(x, 0), T.soat_sx(x, 5))]), (1, {"D1": 5}, [(0, True)] * 2))
+	la("bảng đang có 5 thì không mời thay bằng 0", T.soat_sx(x, 5)["nhac"], ["Số trên giấy chưa đọc rõ", "Bảng đang ghi 5"])
+	dung("dặn máy giữ dòng đó", "trừ khi có viết số ở ô Giao: vẫn chép, so là null" in T.HOI)
 	from vagabond import giay_bep_thuan
 	la("ô in trên giấy và ô máy đọc là một bộ", giay_bep_thuan.O_GIAO, T.NOI_GIAO)
 	dung("dặn máy bỏ chữ cần 5 in sẵn trong ô", "giao" in T.HOI and 'không lấy số in sẵn nhỏ trong ô ("cần 5")' in T.HOI)
