@@ -55,5 +55,5 @@ def _nap_san():
 	la("qua ô thêm không đổi chữ", T.tach_cau_them("\n".join(x[2] for x in CAU)), ([x[2] for x in CAU], []))
 	la("không bị che nhầm", [x[2] for x in CAU if T.che(x[2]) != x[2]], [])
 	la("dùng khi nào vừa ô", [x[1] for x in CAU if len(x[1]) > 120], [])
-	cam = ("quý khách", "chiếc", "câu chuyện", "kính chào", "chị hà", "chị lan", "thu hà", "—", "–")
+	cam = ("quý khách", "chiếc", "câu chuyện", "kính chào", "chị hà", "chị lan", "thu hà", "\u2014", "\u2013")
 	la("chữ không dùng", [x[2] for x in CAU if any(c in x[2].lower() for c in cam)], [])
