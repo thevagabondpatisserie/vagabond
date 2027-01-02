@@ -222,6 +222,14 @@ def _che_ma():
 	la("mã đọc nhầm sang một tờ thử", xep(doc(me_lon=True, ma_to="TM2701-001"), tho), ("cho", "M1"))
 	dung("lời dặn máy đọc có hỏi loại phiếu", '"me_lon": <true' in T.HOI)
 
+	giay_thu = {"anh": [1], "thu": True, "ten": "Bánh A", "dong": [{"ten": "Đường Cát", "so": "100", "dvt": "g", "chac": True}]}
+	che = {"anh": [2], "thu": False, "me_lon": True, "ten": "", "dong": [{"ten": "Đường Cát", "so": "500", "dvt": "g", "chac": True}]}
+	hang = {"anh": [2], "thu": False, "ten": "Bánh Khác", "dong": giay_thu["dong"]}
+	lo = lambda *cac: [(xep(m)[0], m["anh"]) for m in T.bo_phieu_hang(T.doc_tra_loi({"mon": list(cac)}, 2, NAY), ["Bánh A"])]  # noqa: E731
+	la("gửi chung lô với tờ thử, hai thứ tự", (lo(giay_thu, che), lo(che, giay_thu)), ([("lan_moi", [1]), ("cho", [2])], [("cho", [2]), ("lan_moi", [1])]))
+	la("chung lô, phiếu lớn không đọc được dòng nào", lo(giay_thu, dict(che, dong=[])), [("lan_moi", [1]), ("cho", [2])])
+	la("phiếu làm hàng bình thường chung lô vẫn bỏ", lo(giay_thu, hang), [("lan_moi", [1])])
+
 	def nhan(m, to=None):
 		luu, gia = SimpleNamespace(mon="", lan=0, me_lon=0), MagicMock()
 		gia.get_all.return_value, gia.db.count.return_value, gia.new_doc.return_value = [Doi(x) for x in mon], 0, luu
