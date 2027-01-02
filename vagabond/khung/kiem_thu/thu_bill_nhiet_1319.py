@@ -165,6 +165,14 @@ function fetch(u) { goi.push(u); return che === 'treo' ? new Promise(function ()
 		dung("có tệp " + t, os.path.exists(os.path.join(goc, "public", t.replace("/assets/vagabond/", ""))))
 
 
+@ca("thiếu phông v1391: tờ in chỉ khai Arial, vì trang chính có thể đã nạp dở một phần phông riêng")
+def _():
+	b = _js("10-bill-quay.js")
+	ra = _node(_ham(b, "inKhungBill") + "\nconsole.log(JSON.stringify(['', '@font-face{}'].map(function (p) { return inKhungBill(p, 72, 3, 3, 1).css; })))")
+	la("không phông thì chỉ còn Arial", set(re.findall(r"font-family:([^;}]*)", ra[0])), {"Arial,sans-serif", "Arial"})
+	la("đủ phông thì giữ phông riêng", set(re.findall(r"font-family:([^;}]*)", ra[1])), {"VT323,Arial,sans-serif", "VT323", '"IBM Plex Mono",Arial,sans-serif'})
+
+
 @ca("mẫu in v1391: bản đã lưu với câu cảm ơn mặc định cũ nhận câu mới, câu quầy tự viết giữ nguyên")
 def _():
 	doc = lambda x: mau_in_quay.chuan_mot("hoa_don", {"chan_trang": x})["chan_trang"]

@@ -113,7 +113,9 @@ function inPhong() {
 }
 
 /* CSS chung và hai dòng kẻ bằng ký tự, vừa khít bề ngang phần chữ. `ti` là tỉ lệ theo ô Cỡ chữ ở
-   màn Mẫu in; cuộn 58mm tự nhỏ lại. Không có phông thì chữ nền là Arial, dòng kẻ là đường gạch. THUẦN. */
+   màn Mẫu in; cuộn 58mm tự nhỏ lại. Không có phông thì chữ nền là Arial, dòng kẻ là đường gạch.
+   Lúc đó KHÔNG được nhắc tên hai phông kia: trang chính có thể đã nạp được một phần hoặc nạp xong sau
+   3 giây, khung in đo bằng Arial mà html2canvas vẽ bằng VT323 là chữ lệch. THUẦN. */
 function inKhungBill(phong, rongMm, leTrai, lePhai, ti) {
   var k = ti * (rongMm < 60 ? 0.84 : 1);
   function px(x) { return Math.round(x * k * 100) / 100 + 'px'; }
@@ -135,15 +137,15 @@ function inKhungBill(phong, rongMm, leTrai, lePhai, ti) {
   return {
     px: px, soTo: soTo, sao: ke('*'), gach: ke('-'),
     css: '*{margin:0;padding:0;box-sizing:border-box}b{font-weight:' + (phong ? 'inherit' : 'bold') + '}' +
-      'body{width:' + rongMm + 'mm;margin:0 auto;background:#fff;color:#000;font-family:VT323,Arial,sans-serif;font-size:' + px(phong ? 16.4 : 12) + ';line-height:' + (phong ? 1.02 : 1.3) +
+      'body{width:' + rongMm + 'mm;margin:0 auto;background:#fff;color:#000;font-family:' + (phong ? 'VT323,' : '') + 'Arial,sans-serif;font-size:' + px(phong ? 16.4 : 12) + ';line-height:' + (phong ? 1.02 : 1.3) +
       ';padding:.5mm ' + lePhai + 'mm 4mm ' + leTrai + 'mm}' +
       'h1{font-size:' + px(phong ? 40 : 20) + ';font-weight:' + (phong ? 'normal' : 'bold') + ';text-align:center;line-height:1}' +
-      '.art{font-family:VT323;font-size:' + Math.round(art * 100) / 100 + 'px;line-height:.72;white-space:pre;margin:-1.5mm ' + (nP - lePhai) + 'mm 0 ' + (nT - leTrai + 0.6) + 'mm}' +
+      '.art{font-family:' + (phong ? 'VT323' : 'Arial') + ';font-size:' + Math.round(art * 100) / 100 + 'px;line-height:.72;white-space:pre;margin:-1.5mm ' + (nP - lePhai) + 'mm 0 ' + (nT - leTrai + 0.6) + 'mm}' +
       '.g{overflow:hidden;white-space:nowrap;margin:.3mm 0}' +
       '.f,.d{display:flex;justify-content:space-between;align-items:baseline}.f>:last-child:not(:first-child){text-align:right;margin-left:2mm}' +
       '.ld{flex:1 1 0;min-width:3mm;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-end}.dp{flex:none}' +
       '.to{font-size:' + px(phong ? 34 : 18) + ';line-height:1}.tv{font-size:' + px(phong ? 26 : 15) + ';line-height:1;white-space:nowrap}.n{font-size:' + px(phong ? 15 : 11) + ';line-height:1}' +
-      '.m2{display:flex;margin-bottom:.8mm;font-family:"IBM Plex Mono",Arial,sans-serif;font-size:' + px(10.6) + ';line-height:1.25}.m2 b{font-weight:700}' +
+      '.m2{display:flex;margin-bottom:.8mm;font-family:' + (phong ? '"IBM Plex Mono",' : '') + 'Arial,sans-serif;font-size:' + px(10.6) + ';line-height:1.25}.m2 b{font-weight:700}' +
       '.m2>:first-child{flex:none;min-width:7mm;padding-right:1mm}.m2>div{flex:1;min-width:0;overflow-wrap:anywhere}.m2>:last-child{flex:none;padding-left:2mm}' +
       '.huy{border:2px solid #000;text-align:center;padding:1.5mm;margin:1.2mm 0}.gc{border:1px solid #000;padding:1mm 1.5mm;margin-top:1.2mm}' +
       '.qr{display:flex;align-items:center;margin-top:1.5mm;font-size:' + px(phong ? 14.6 : 11) + ';line-height:' + (phong ? 1.02 : 1.3) + '}.qr>div{flex:1;min-width:0;overflow-wrap:anywhere}.qr img{margin-right:3mm}' +
