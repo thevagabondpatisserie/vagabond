@@ -83,8 +83,8 @@ def _():
 			frappe.db.set_value("File", f.name, "creation", cu, update_modified=False)
 			frappe.db.set_value(H.DT_TIN, kq["tin"], "luc", cu, update_modified=False)
 			la("đêm nay xoá một", khong_nem("dọn", lambda: K.don_cu(hoi_thoai=[ht])), 1)
-			la("tin còn, ghi hết hạn; tệp mới giữ", (frappe.db.get_value(H.DT_TIN, kq["tin"], "tep"), os.path.exists(d1), frappe.db.get_value(H.DT_TIN, moi["tin"], "tep"), _dem(ht)),
-				(K.HET_HAN, False, moi["tep"], 1))
+			la("tin còn, ghi hết hạn; tệp mới giữ", (frappe.db.get_value(H.DT_TIN, kq["tin"], "tep"), nen.tep_da_xoa(d1, f.name), frappe.db.get_value(H.DT_TIN, moi["tin"], "tep"), _dem(ht)),
+				(K.HET_HAN, True, moi["tep"], 1))
 			la("chạy lại không còn gì", K.don_cu(hoi_thoai=[ht]), 0)
 			la("31 ngày sau, chỉ dọn hội thoại được giao", (K.don_cu(add_days(now_datetime(), 31), [ht]), _dem(ht), _dem(khac), frappe.db.get_value(H.DT_TIN, ngoai["tin"], "tep")), (1, 0, 1, ngoai["tep"]))
 			la("danh sách rỗng không dọn gì", K.don_cu(add_days(now_datetime(), 31), []), 0)
