@@ -50,6 +50,7 @@ def _di_ung():
 	la("sốt không biết gì thì không đoán", C.soan("Hũ sốt mẫu", "Topping cho món bánh", {"co": [], "chua_gan": [], "la": [], "co_cong_thuc": 0}), None)
 	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, khai=["oc_cho"], han_khai=24)
 	la("người đề xuất khai thì không bỏ sót, hạn lấy số ngắn hơn", (tt["co_xn"], tt["chang"]["chinh"]), (["oc_cho"], 24))
+	la("phiếu khai tủ đông, khai nhiệt độ phòng", [C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, bq_khai=b)["bao_quan"] for b in ("dong", "phong")], ["dong", "mat"])
 	la("khai dài hơn chuẩn thì theo chuẩn", C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, han_khai=96)["chang"]["chinh"], 48)
 	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, la=[{"ten": "Rượu rum trắng"}, {"ten": "Gelatin bột"}]))
 	la("rượu, gelatin theo công thức", tt["an_kieng"], ["ruou", "gelatin"])
@@ -82,6 +83,11 @@ def _o_cu():
 	la("đổi phần khác vẫn giữ 12 giờ đã gõ", (t12["chang"]["chinh"], t12["an_kieng"]), (12, ["ruou"]))
 	nuong = A.chuan_hoa(C.soan("Bánh Mì Mẫu", "Bánh nướng", DU))
 	la("ô cũ giữ lạnh", C.chon(trong, nuong, A.gia_tri_o_cu("mat"))["bao_quan"], "mat")
+	dong = C.chon(trong, nuong, "Freeze")
+	la("ô cũ tủ đông, chuẩn nhiệt độ phòng và chuẩn tủ mát", (dong["bao_quan"], C.chon(trong, moi, "Freeze")["bao_quan"]), ("dong", "dong"))
+	la("quét lại vẫn tủ đông, không ghi nữa", C.chon(dong, nuong, "Freeze"), None)
+	for k, v in {"vet": ["oc_cho"], "khac": {"vet": "Hạt mẫu"}, "khach": ["an_lanh"], "dung": ["hop_nap"], "an_kieng": ["ruou"], "cap_dong_lai": False, "ra_dong_phut": 60, "chang": {"ngoai_tu": 0}}.items():
+		la("Bếp lưu dở mục %s thì không ghi đè" % k, C.chon(A.chuan_hoa({k: v}), moi), None)
 	la("ô cũ nhiệt độ phòng, chuẩn lạnh", C.chon(trong, moi, A.gia_tri_o_cu("phong"))["bao_quan"], "mat")
 
 

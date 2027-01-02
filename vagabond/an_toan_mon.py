@@ -927,12 +927,20 @@ def chu_khach(tt, co, en=False):
 	return {"di_ung": di, "bao_quan": "" if en else chu_bao_quan_khach(tt), "chuan": tt.get("chuan") or 0}
 
 
+# Số nhỏ là phải giữ lạnh hơn; loại không có ở đây là nhiệt độ phòng.
+DO_LANH = {"dong": 0, "mat": 1, KHAC: 2, "mat_8_12": 3}
+
+
+def lanh_hon(a, b):
+	"""THUẦN: cách giữ a có lạnh hơn cách giữ b không."""
+	return DO_LANH.get(a, 4) < DO_LANH.get(b, 4)
+
+
 def gop_size(ds):
 	"""THUẦN: (tt, co) chung cho các size của một bánh, khi trang khách chỉ có một đoạn chữ. ds: [(tt, co)] đã có mốc.
 
 	Dị ứng, lẫn vết, rượu gộp mọi size; cách giữ theo size phải giữ lạnh nhất, số giờ lấy mức ngắn nhất."""
-	lanh = {"dong": 0, "mat": 1, KHAC: 2, "mat_8_12": 3}
-	tt = dict(min((x[0] for x in ds), key=lambda t: (lanh.get(t.get("bao_quan"), 4), t["chang"].get("chinh") or 10 ** 6)))
+	tt = dict(min((x[0] for x in ds), key=lambda t: (DO_LANH.get(t.get("bao_quan"), 4), t["chang"].get("chinh") or 10 ** 6)))
 	tt["chang"] = dict(tt["chang"])
 	for k in ("chinh", "ngoai_tu", "ngon_nhat"):
 		gio = [t["chang"][k] for t, _c in ds if (t["chang"].get(k) or 0) > 0]

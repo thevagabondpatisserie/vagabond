@@ -65,18 +65,21 @@ def phan_loai(ten, nhom):
 	return "bong_lan" if _BONG.search(t) else "nuong"
 
 
-def soan(ten, nhom, du, thanh_phan="", khai=(), han_khai=0):
+def soan(ten, nhom, du, thanh_phan="", khai=(), han_khai=0, bq_khai=""):
 	"""THUẦN: phần an toàn theo chuẩn cho một món, None là ngoài phạm vi. du: kết quả an_toan_mon.di_ung_mon.
 
 	Công thức đủ nhãn thì dị ứng lấy đúng theo công thức. Chưa có công thức, hoặc còn nguyên liệu chưa gắn nhãn,
 	thì nhận theo nền chung của bánh cộng tên món, thành phần: thà báo dư còn hơn sót.
-	khai, han_khai: nhóm dị ứng, số giờ người đề xuất đã khai trên phiếu. Nhóm đã khai luôn được tính, hạn lấy số ngắn hơn."""
+	khai, han_khai, bq_khai: nhóm dị ứng, số giờ, cách giữ người đề xuất đã khai trên phiếu. Nhóm đã khai luôn được tính,
+	hạn lấy số ngắn hơn, cách giữ lấy loại lạnh hơn."""
 	loai = phan_loai(ten, nhom)
 	if not loai:
 		return None
 	tt = dict(CHUAN[loai][1], vet=list(VET), chuan=1, an_kieng=[])
 	if han_khai and han_khai > 0:
 		tt["chang"] = dict(tt["chang"], chinh=min(han_khai, tt["chang"]["chinh"]))
+	if at.lanh_hon(bq_khai, tt["bao_quan"]):
+		tt["bao_quan"] = bq_khai
 	la = [x.get("ten") or "" for x in du.get("la") or []]
 	chua = du.get("chua_gan") or []
 	if chua or not du.get("co_cong_thuc"):
@@ -101,16 +104,16 @@ def chon(cu, moi, bq_cu=""):
 
 	Số giờ hay mục nào người đã khai, kể cả gõ ở ô cũ trên Desk trước hoặc sau khi áp chuẩn, thì giữ nguyên.
 	Bánh đổi sang cách giữ khác thì lấy số giờ ngắn hơn. Đổi số giờ trong CHUAN thì phải kèm bản vá riêng.
-	Ô cũ đang ghi giữ lạnh thì chuẩn không được nới thành nhiệt độ phòng."""
+	Ô cũ đang ghi giữ lạnh hơn chuẩn (tủ mát, tủ đông) thì giữ theo ô cũ.
+	Người lưu dở dù chỉ một mục (lẫn vết, lời dặn) cũng là đã khai: không ghi đè, màn vẫn nhắc phần còn thiếu."""
 	if not moi:
 		return None
 	moi = at.chuan_hoa(moi)
-	if bq_cu in (at.gia_tri_o_cu("mat"), at.gia_tri_o_cu("dong")) and moi["bao_quan"] in ("phong", "hop_kin"):
-		moi["bao_quan"] = "mat"
+	cu_la = at.MA_TU_O_CU.get(bq_cu or "", "")
+	if at.lanh_hon(cu_la, moi["bao_quan"]):
+		moi["bao_quan"] = cu_la
 	if not cu.get("chuan"):
-		if cu.get("moc") or cu.get("bao_quan") or cu.get("co_xn") is not None or cu["chang"].get("chinh") is not None:
-			return None
-		return moi
+		return moi if at.chuan_hoa(cu) == at.doc_o("") else None
 	gio = cu["chang"].get("chinh")
 	if gio is not None:
 		cung = (cu.get("moc"), cu.get("bao_quan")) == (moi["moc"], moi["bao_quan"])
@@ -129,15 +132,17 @@ def _phieu(ma):
 		size.setdefault(r.parent, []).append(r.ma_mon)
 	phieu, ra = {}, {}
 	for loc in ({"ma_mon": ["in", ma]}, {"name": ["in", list(size) or [""]]}):
-		for r in frappe.get_all("Vagabond De Xuat Mon", filters=loc, fields=["name", "ma_mon", "thanh_phan", "di_ung", "han_gio"], limit_page_length=0):
+		for r in frappe.get_all("Vagabond De Xuat Mon", filters=loc, fields=["name", "ma_mon", "thanh_phan", "di_ung", "han_gio", "bao_quan"], limit_page_length=0):
 			phieu[r.name] = r
 	for r in phieu.values():
 		for m in {r.ma_mon, *size.get(r.name, [])}:
-			x = ra.setdefault(m, {"thanh_phan": "", "khai": [], "han_khai": 0})
+			x = ra.setdefault(m, {"thanh_phan": "", "khai": [], "han_khai": 0, "bq_khai": ""})
 			x["thanh_phan"] = "\n".join(c for c in (x["thanh_phan"], r.thanh_phan) if c)
 			x["khai"] += at.doc_nhan_nl(r.di_ung) or []
 			gio = [g for g in (x["han_khai"], r.han_gio) if g and g > 0]
 			x["han_khai"] = min(gio) if gio else 0
+			if at.lanh_hon(r.bao_quan, x["bq_khai"]):
+				x["bq_khai"] = r.bao_quan
 	return ra
 
 

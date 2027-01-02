@@ -1355,7 +1355,7 @@ Bánh chưa ai chọn thì hệ thống tự áp bảng này, kể cả món m�
 
 **Lưu ý**
 - Dị ứng theo công thức đã duyệt. Chưa có công thức thì hệ thống ghi sẵn gluten, trứng, sữa và các chất thấy trong tên món, thành phần: báo dư chứ không báo thiếu.
-- Bếp thấy chuẩn chưa hợp món nào thì chọn lại rồi bấm [[Lưu]]: từ đó món theo lựa chọn của Bếp, hệ thống không ghi đè.
+- Bếp thấy chuẩn chưa hợp món nào thì chọn lại rồi bấm [[Lưu]]: từ đó món theo lựa chọn của Bếp, hệ thống không ghi đè. Lưu dở vài mục cũng vậy, nên chọn đủ mốc, số giờ, cách bảo quản.
 
 ## Xem event sắp tới và khách đổi gì
 Từ khoá: event sắp tới, đơn event, tea break, teabreak, catering, khách đổi món, bếp đã xem, đồng ý đổi sát giờ, xuất cho event, mã EV
