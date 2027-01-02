@@ -48,6 +48,9 @@ def _di_ung():
 	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, chua_gan=[{"ten": "Hạt điều rang"}]))
 	dung("nguyên liệu mới chưa gắn nhãn vẫn được tính theo tên", "hat_dieu" in tt["co_xn"])
 	la("sốt không biết gì thì không đoán", C.soan("Hũ sốt mẫu", "Topping cho món bánh", {"co": [], "chua_gan": [], "la": [], "co_cong_thuc": 0}), None)
+	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, khai=["oc_cho"], han_khai=24)
+	la("người đề xuất khai thì không bỏ sót, hạn lấy số ngắn hơn", (tt["co_xn"], tt["chang"]["chinh"]), (["oc_cho"], 24))
+	la("khai dài hơn chuẩn thì theo chuẩn", C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", DU, han_khai=96)["chang"]["chinh"], 48)
 	tt = C.soan("Bánh Ổ Mẫu", "Bánh ổ sinh nhật", dict(DU, la=[{"ten": "Rượu rum trắng"}, {"ten": "Gelatin bột"}]))
 	la("rượu, gelatin theo công thức", tt["an_kieng"], ["ruou", "gelatin"])
 	# Công thức duyệt sau có thêm nhóm: món theo chuẩn không quay lại đòi Bếp đối chiếu, khách đọc đủ cả hai.
@@ -89,6 +92,12 @@ def _gop_size():
 	for ds in ([(nho, ["gluten"]), (to, ["gluten", "oc_cho"])], [(to, ["gluten", "oc_cho"]), (nho, ["gluten"])]):
 		tt, co = A.gop_size(ds)
 		la("gộp", (co, tt["bao_quan"], tt["chang"]["chinh"], tt["an_kieng"]), (["gluten", "oc_cho"], "mat", 24, ["ruou"]))
+	dong = dict(to, bao_quan="dong", khac={"vet": "Hạt lupin"})
+	for ds in ([(to, ["sua"]), (dong, ["sua"])], [(dong, ["sua"]), (to, ["sua"])]):
+		la("size giữ đông thắng, thứ tự nào cũng vậy", A.gop_size(ds)[0]["bao_quan"], "dong")
+	dung("lẫn vết gõ ở ô Khác của size không được chọn làm gốc vẫn còn",
+		"Hạt lupin" in A.chu_khach(*A.gop_size([(dict(nho, khac={"vet": "Hạt lupin"}), ["sua"]), (to, ["sua"])]))["di_ung"])
+	la("ngoài tủ lấy mức ngắn nhất", A.gop_size([(nho, []), (to, [])])[0]["chang"]["ngoai_tu"], 1)
 	la("một size chưa biết chắc thì không tuyên bố", A.chu_khach(*A.gop_size([(nho, ["gluten"]), (to, None)]))["di_ung"], "")
 
 

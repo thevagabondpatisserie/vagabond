@@ -73,7 +73,7 @@ def _nhieu_size():
 	for m in (a, b, c):
 		frappe.db.set_value("Item", m, "is_sales_item", 1)
 	p = frappe.get_doc({"doctype": "Vagabond De Xuat Mon", "name": "KT1390-" + tag, "ten_mon": "Bánh kem thử " + tag,
-		"ma_mon": a, "thanh_phan": "Walnut biscuit, cream"})
+		"ma_mon": a, "thanh_phan": "Walnut biscuit, cream", "di_ung": "dau_phong", "han_gio": 36})
 	p.db_insert()
 	for i, m in enumerate((a, b), 1):
 		frappe.get_doc({"doctype": "Vagabond De Xuat Mon Size", "name": frappe.generate_hash(length=10), "parent": p.name,
@@ -83,6 +83,8 @@ def _nhieu_size():
 		frappe.db.set_value("Item", c, at.O_GIO, 12)
 	la("ghi hai mã của phiếu", C.ap([a, b, c] if co_gio else [a, b]), 2)
 	for m in (a, b):
-		dung("mã %s có óc chó" % m, "oc_cho" in at.doc_mon(m)["tt"]["co_xn"])
+		tt = at.doc_mon(m)["tt"]
+		dung("mã %s có óc chó và nhóm người đề xuất khai" % m, {"oc_cho", "dau_phong"} <= set(tt["co_xn"]))
+		la("mã %s lấy hạn ngắn hơn trên phiếu" % m, tt["chang"]["chinh"], 36)
 	if co_gio:
 		la("ô giờ cũ giữ 12", at.doc_mon(c)["tt"]["chang"]["chinh"], 12)

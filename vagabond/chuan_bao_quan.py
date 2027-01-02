@@ -65,24 +65,29 @@ def phan_loai(ten, nhom):
 	return "bong_lan" if _BONG.search(t) else "nuong"
 
 
-def soan(ten, nhom, du, thanh_phan=""):
+def soan(ten, nhom, du, thanh_phan="", khai=(), han_khai=0):
 	"""THUẦN: phần an toàn theo chuẩn cho một món, None là ngoài phạm vi. du: kết quả an_toan_mon.di_ung_mon.
 
 	Công thức đủ nhãn thì dị ứng lấy đúng theo công thức. Chưa có công thức, hoặc còn nguyên liệu chưa gắn nhãn,
-	thì nhận theo nền chung của bánh cộng tên món, thành phần: thà báo dư còn hơn sót."""
+	thì nhận theo nền chung của bánh cộng tên món, thành phần: thà báo dư còn hơn sót.
+	khai, han_khai: nhóm dị ứng, số giờ người đề xuất đã khai trên phiếu. Nhóm đã khai luôn được tính, hạn lấy số ngắn hơn."""
 	loai = phan_loai(ten, nhom)
 	if not loai:
 		return None
 	tt = dict(CHUAN[loai][1], vet=list(VET), chuan=1, an_kieng=[])
+	if han_khai and han_khai > 0:
+		tt["chang"] = dict(tt["chang"], chinh=min(han_khai, tt["chang"]["chinh"]))
 	la = [x.get("ten") or "" for x in du.get("la") or []]
 	chua = du.get("chua_gan") or []
 	if chua or not du.get("co_cong_thuc"):
-		co = set() if loai == "sot" else set(NEN_BANH)
+		co = set(khai) | (set() if loai == "sot" else set(NEN_BANH))
 		for x in [ten] + re.split(r"[,;\n]", str(thanh_phan or "")) + [y.get("ten") for y in chua]:
 			co |= set(at.goi_y_di_ung_nl(x))
 		if loai == "sot" and not co:
 			return None
 		tt["co_xn"] = [m for m in at.MA_DI_UNG if m in co]
+	elif khai:
+		tt["co_xn"] = [m for m in at.MA_DI_UNG if m in khai]
 	chu = " ".join(" %s " % at._bo_dau(x) for x in la + [ten, thanh_phan])
 	if re.search(r"ruou|\brum\b|liqueur|bailey|kahlua|tiramisu|tira-missing", chu):
 		tt["an_kieng"].append("ruou")
@@ -115,19 +120,25 @@ def chon(cu, moi, bq_cu=""):
 
 # ------------------------------------------------------------- phần chạm Frappe
 
-def _thanh_phan(ma):
-	"""{mã món: thành phần trên phiếu Đề xuất mã hàng}, đủ mọi size: mã đầu ở phiếu, các mã còn lại ở bảng size."""
+def _phieu(ma):
+	"""{mã món: phần đã khai trên các phiếu Đề xuất mã hàng}, đủ mọi size: mã đầu ở phiếu, các mã còn lại ở bảng size."""
 	import frappe
 
 	size = {}
 	for r in frappe.get_all("Vagabond De Xuat Mon Size", filters={"ma_mon": ["in", ma], "parenttype": "Vagabond De Xuat Mon"}, fields=["parent", "ma_mon"], limit_page_length=0):
 		size.setdefault(r.parent, []).append(r.ma_mon)
-	tp = {}
+	phieu, ra = {}, {}
 	for loc in ({"ma_mon": ["in", ma]}, {"name": ["in", list(size) or [""]]}):
-		for r in frappe.get_all("Vagabond De Xuat Mon", filters=dict(loc, thanh_phan=["is", "set"]), fields=["name", "ma_mon", "thanh_phan"], limit_page_length=0):
-			for m in [r.ma_mon] + size.get(r.name, []):
-				tp[m] = r.thanh_phan
-	return tp
+		for r in frappe.get_all("Vagabond De Xuat Mon", filters=loc, fields=["name", "ma_mon", "thanh_phan", "di_ung", "han_gio"], limit_page_length=0):
+			phieu[r.name] = r
+	for r in phieu.values():
+		for m in {r.ma_mon, *size.get(r.name, [])}:
+			x = ra.setdefault(m, {"thanh_phan": "", "khai": [], "han_khai": 0})
+			x["thanh_phan"] = "\n".join(c for c in (x["thanh_phan"], r.thanh_phan) if c)
+			x["khai"] += at.doc_nhan_nl(r.di_ung) or []
+			gio = [g for g in (x["han_khai"], r.han_gio) if g and g > 0]
+			x["han_khai"] = min(gio) if gio else 0
+	return ra
 
 
 def ap(ma=None):
@@ -141,14 +152,14 @@ def ap(ma=None):
 		loc["name"] = ["in", list(ma) or [""]]
 	n = 0
 	ds = frappe.get_all("Item", filters=loc, fields=["name", "item_name", "item_group"], order_by="name asc", limit_page_length=0)
-	tp = _thanh_phan([x.name for x in ds] or [""])
+	tp = _phieu([x.name for x in ds] or [""])
 	doc = at.doc_nhieu([x.name for x in ds])
 	for r in ds:
 		diem = "vgb_chuan_bq"
 		frappe.db.savepoint(diem)
 		try:
 			d = doc[r.name]
-			moi = chon(d["tt"], soan(r.item_name, r.item_group, d["di_ung"], tp.get(r.name, "")), d["bao_quan_cu"])
+			moi = chon(d["tt"], soan(r.item_name, r.item_group, d["di_ung"], **tp.get(r.name, {})), d["bao_quan_cu"])
 			if moi:
 				at.ghi_mon(r.name, moi)
 				n += 1

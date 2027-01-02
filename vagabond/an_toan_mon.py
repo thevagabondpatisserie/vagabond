@@ -930,11 +930,20 @@ def chu_khach(tt, co, en=False):
 def gop_size(ds):
 	"""THUẦN: (tt, co) chung cho các size của một bánh, khi trang khách chỉ có một đoạn chữ. ds: [(tt, co)] đã có mốc.
 
-	Dị ứng, lẫn vết, rượu gộp mọi size; cách giữ theo size phải giữ lạnh, hạn lấy số giờ ngắn nhất."""
-	lanh = {"dong": 0, "mat": 0, "mat_8_12": 1}
-	tt = dict(min((x[0] for x in ds), key=lambda t: (lanh.get(t.get("bao_quan"), 2), t["chang"].get("chinh") or 10 ** 6)))
-	gio = [t["chang"]["chinh"] for t, _c in ds if t["chang"].get("chinh")]
-	tt["chang"] = dict(tt["chang"], chinh=min(gio) if gio else None)
+	Dị ứng, lẫn vết, rượu gộp mọi size; cách giữ theo size phải giữ lạnh nhất, số giờ lấy mức ngắn nhất."""
+	lanh = {"dong": 0, "mat": 1, KHAC: 2, "mat_8_12": 3}
+	tt = dict(min((x[0] for x in ds), key=lambda t: (lanh.get(t.get("bao_quan"), 4), t["chang"].get("chinh") or 10 ** 6)))
+	tt["chang"] = dict(tt["chang"])
+	for k in ("chinh", "ngoai_tu", "ngon_nhat"):
+		gio = [t["chang"][k] for t, _c in ds if (t["chang"].get(k) or 0) > 0]
+		if gio:
+			tt["chang"][k] = min(gio)
+	# Chữ Khác người gõ (lẫn vết, dặn khách) của size nào cũng phải còn.
+	tt["khac"] = dict(tt.get("khac") or {})
+	for k in ("vet", "khach"):
+		chu = list(dict.fromkeys(t["khac"][k].rstrip(".") for t, _c in ds if (t.get("khac") or {}).get(k)))
+		if chu:
+			tt["khac"][k] = ", ".join(chu) if k == "vet" else ". ".join(chu)
 	co = None if any(c is None for _t, c in ds) else [m for m in MA_DI_UNG if any(m in c for _t, c in ds)]
 	tt["vet"] = [m for m in MA_DI_UNG if any(m in (t.get("vet") or []) for t, _c in ds)]
 	tt["an_kieng"] = ["ruou"] if any("ruou" in (t.get("an_kieng") or []) for t, _c in ds) else []
