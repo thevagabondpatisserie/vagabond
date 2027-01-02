@@ -2234,7 +2234,7 @@ def _():
 			from vagabond.lib import aha_url
 			hoi = nap("giao_hang.py", "_hoi_ahamove", {"requests": goi, "TIMEOUT": 10,
 				"_token": lambda c: "TOKEN-KHONG-DUOC-GHI", "_bao_ahamove_mot_lan": bao,
-				"_loi_http_ahamove": loi_http, "frappe": fr, "aha_url": aha_url})
+				"_loi_http_ahamove": loi_http, "frappe": fr, "aha_url": aha_url, "so_lien_he": lambda c: "84900000000"})
 			c = D(ahamove_base="https://api.ahamove.test", ahamove_mobile="0900000000",
 				ma_dich_vu="SGN-BIKE", dung_dich_vu_de_vo=0)
 			for _lan in range(2):

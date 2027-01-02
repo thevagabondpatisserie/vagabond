@@ -278,10 +278,12 @@ def _ma_moi():
 
 
 def _kho_mac_dinh(ma, cty):
+	from vagabond import lib
+
 	if not frappe.db.get_value("Item", ma, "is_stock_item"):
 		return None
 	return (frappe.db.get_value("Item Default", {"parent": ma, "company": cty}, "default_warehouse")
-		or frappe.db.get_single_value("Stock Settings", "default_warehouse"))
+		or lib.kho_mac_dinh_chung(cty))
 
 
 def phieu_cua_nhap(ma_nhap, khoa=False):

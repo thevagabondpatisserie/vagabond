@@ -95,6 +95,9 @@ eq('suy', [di('di_ung:trung', ['trung']), di('di_ung:khong', ['trung'])], ['trun
 dxmBatAt(f, 'gy_mon:1', gy); eq('mon', [f.moc_han, f.han_gio, f.bao_quan], ['ra_lo', 48, 'mat']);
 dxmBatAt(f, 'han_gio:48', gy); eq('bo gio', f.han_gio, ''); dxmBatAt(f, 'han_gio:48', gy); eq('gio la so', f.han_gio, 48);
 var t = dxmHtmlAt(f, dm, gy, []); eq('goi y', [t.indexOf('gy_ung') > 0, t.indexOf('gy_mon') > 0, t.indexOf('aria-pressed="true"') > 0], [true, false, true]);
+gy.mon = { ten: 'Croissant', chuan: 1, moc_han: 'ra_lo', han_gio: 720, bao_quan: 'mat' }; f = { di_ung: '', moc_han: '', han_gio: 0, bao_quan: '' };
+t = dxmHtmlAt(f, dm, gy, []); eq('de xuat theo nhom', [t.indexOf('đề xuất theo nhóm Croissant: Tủ mát, 30 ngày từ lúc ra lò. Để trống thì dùng số này.') > 0, f.han_gio], [true, 0]);
+dxmBatAt(f, 'gy_mon:1', gy); t = dxmHtmlAt(f, dm, gy, []); eq('so ngoai chip van thay', [/han_gio:720" aria-pressed="true">720 giờ .30 ngày./.test(t), t.indexOf('gy_mon')], [true, -1]);
 dxmBatKenh('web'); eq('bo web', DXM.f.kenh_ban, 'quay'); dxmBatKenh('quay'); eq('khong bo het', [DXM.f.kenh_ban, bao.length], ['quay', 1]); dxmBatKenh('web'); eq('du', DXM.f.kenh_ban, '');
 console.log('HONG ' + dem);
 """

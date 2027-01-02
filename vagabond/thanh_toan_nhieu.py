@@ -233,6 +233,8 @@ import json
 import frappe
 from frappe.utils import cint, flt
 
+from vagabond import xuat_khong_chan
+
 SI = "Sales Invoice"
 BANG = "vgb_thanh_toan_nhieu"
 DT_DONG = "Vagabond Dong Thanh Toan"
@@ -368,7 +370,7 @@ def kiem_truoc_ghi_so(doc):
 	if not dong:
 		return
 	tong_don = flt(doc.get("grand_total"))
-	if khop_tong(dong, tong_don):
+	if khop_tong(dong, tong_don) or xuat_khong_chan.them(doc, "lech_dong"):
 		return
 	l = lech(dong, tong_don)
 	frappe.throw(
@@ -395,6 +397,8 @@ def sau_khi_ghi_so(doc, method=None):
 	vi mot chung tu chua sinh duoc ma keo ca to ra. Ghi nhat ky de co nguoi
 	di sinh lai.
 	"""
+	if xuat_khong_chan.tien_chua_chac(doc):
+		return  # v1401: tờ xuất khi còn thiếu, chưa chắc tiền đã về đâu, không tự ghi thu.
 	try:
 		dong = gom_dong([
 			{"pt": d.get("pt"), "so_tien": d.get("so_tien")}

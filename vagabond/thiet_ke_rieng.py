@@ -693,10 +693,12 @@ def dat(du_lieu, ma_lan_gui):
 
 
 def _kho_cua_mon(cty):
+	from vagabond import lib
+
 	if not frappe.db.get_value("Item", MA_MON, "is_stock_item"):
 		return None
 	return (frappe.db.get_value("Item Default", {"parent": MA_MON, "company": cty}, "default_warehouse")
-		or frappe.db.get_single_value("Stock Settings", "default_warehouse"))
+		or lib.kho_mac_dinh_chung(cty))
 
 
 def _lap_phieu_dat(don, lan):

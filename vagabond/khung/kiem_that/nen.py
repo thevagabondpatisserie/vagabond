@@ -253,6 +253,20 @@ def xoa_tep_thu(tep):
 	return duong
 
 
+def tep_da_xoa(duong, ten):
+	"""Tệp `ten` đã được app xoá, kể cả khi nền mới hẹn xoá trên đĩa tới sau commit.
+
+	Chỉ chạy đúng lệnh xoá đang chờ của tệp này, không đụng việc chờ commit của chỗ khác.
+	"""
+	import os
+
+	for viec in list(getattr(frappe.db.after_commit, "_functions", None) or []):
+		tep = getattr(viec, "__self__", None)
+		if getattr(tep, "doctype", "") == "File" and tep.name == ten:
+			viec()
+	return not os.path.exists(duong)
+
+
 def _dem(cac_doctype):
 	return {dt: frappe.db.count(dt) for dt in cac_doctype}
 

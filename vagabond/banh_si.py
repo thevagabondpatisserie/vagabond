@@ -1277,10 +1277,12 @@ def _da_gui(khach, lan, dau, khoa=False):
 
 
 def _kho_mac_dinh(ma, cty):
+	from vagabond import lib
+
 	if not frappe.db.get_value("Item", ma, "is_stock_item"):
 		return None
 	return (frappe.db.get_value("Item Default", {"parent": ma, "company": cty}, "default_warehouse")
-		or frappe.db.get_single_value("Stock Settings", "default_warehouse"))
+		or lib.kho_mac_dinh_chung(cty))
 
 
 def _lap_don(kh, don, lan):

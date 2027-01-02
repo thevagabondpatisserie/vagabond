@@ -373,6 +373,36 @@ Từ khoá: món đang thử, hàng dùng thử, tờ chờ xem lại, xác nh�
 - Số như 1.500 luôn chờ xác nhận vì có thể là 1,5.
 - Tiền hàng chỉ người xem được giá vốn mới thấy.
 
+## Phiếu mẻ lớn: giao công thức đã chốt cho bếp
+Từ khoá: phiếu mẻ lớn, mẻ lớn, nhân công thức, bàn giao công thức, chốt công thức, nướng mẻ lớn, R&D, bếp pastry, cân thật
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, R&D | Món đang thử (/mon-dang-thu) | [[In phiếu mẻ lớn]] |
+
+Lần thử gần nhất đã chốt Đạt thì nút mới hiện. Phiếu in sẵn số cần cân, cách làm và lưu ý của R&D.
+
+**Các bước**
+1. R&D đánh dấu Đạt trên tờ thử, chụp gửi nhóm Zalo.
+2. Mở [[Món đang thử]], chọn món, bấm [[In phiếu mẻ lớn]].
+3. Chọn số lần nhân từ mẻ thử.
+4. Bếp cân tới đâu ghi vào cột Cân thật tới đó; ghi chỗ phải chỉnh, ra được, bỏ đi.
+5. R&D đánh dấu Đạt hoặc Sửa tiếp. Chụp cả tờ, gửi nhóm Zalo.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Lần thử gần nhất chưa chốt Đạt. ... | Đánh dấu ô Đạt trên tờ thử, chụp gửi lại |
+| Phiếu này đã có giấy gửi về. In phiếu mới. | Bấm In phiếu mẻ lớn, chọn In phiếu mới |
+| Phiếu này in theo công thức cũ. ... | Bếp trưởng đã chốt công thức khác. Chọn In phiếu mới |
+
+**Lưu ý**
+- Bếp cân khác số in quá 2% thì mẻ lớn sau in theo số đã chỉnh.
+- Dòng ghi Hỏi R&D là số trên tờ thử chưa rõ.
+- Chụp thấy rõ mã ở góc trên của phiếu. Mã bị che thì giấy nằm ở Tờ chờ xem lại: bấm [[Chọn món cho tờ này]], chọn đúng phiếu mẻ lớn đã in.
+- Bánh mẻ lớn đem bán thì trừ kho khi ghi sản xuất. Mẻ chỉ để thử: mở mẻ đó, bấm [[Chọn kho]] để có phiếu xuất.
+- Cân đủ 3 mẻ thì lấy trung bình để lập công thức. Công thức chỉ đổi khi người có quyền duyệt.
+
 ## In thành bộ theo bánh
 Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp giấy theo bánh, in theo bếp, bếp pastry, bếp baker
 
@@ -648,7 +678,7 @@ Từ khoá: in tem, tem HACCP, tem nhãn, nhãn bánh, NSX, HSD, hạn dùng, m�
 |---|---|---|
 | Bếp | Sản xuất (/san-xuat), chi tiết lệnh | [[In tem]] |
 
-Tem ghi tên món, khối lượng tịnh, điều kiện bảo quản, chất gây dị ứng, NSX, HSD, mã vạch món. Từ 03/10/2026 tem không cần lô: dòng lô cũ đổi thành "Ngày: ......" để bếp điền tay.
+Tem ghi tên món, khối lượng tịnh, điều kiện bảo quản, chất gây dị ứng, NSX, HSD, mã vạch món. Từ 03/10/2026 tem không cần lô: dòng lô cũ đổi thành "Ngày: ......" để bếp điền tay. Dị ứng dài thì tem bỏ dòng này; dài nữa thì ra thêm tem phụ, dán cạnh tem chính.
 
 **Các bước**
 1. Mở lệnh, bấm [[In tem]] hoặc [[In lại tem]]. Bấm [[Hoàn tất]] xong máy cũng tự mở màn In tem HACCP.
@@ -1351,10 +1381,36 @@ Từ khoá: hạn dùng, hạn sử dụng, số giờ, bảo quản, rã đông
 | Còn N nguyên liệu chưa gắn nhãn dị ứng | Bấm [[Gắn nhãn dị ứng]] rồi [[Lưu nhãn]] |
 
 **Lưu ý**
+- Chưa chọn thì theo mục Chuẩn chung bảo quản, hạn dùng.
 - Chỉ gõ khi chọn Khác. Chữ gõ trước đây hiện mờ để đối chiếu.
 - Lưu một chỗ trên món: tem (số giờ hạn chính), trang bánh web, báo giá, bản in A4 cùng đọc.
 - Nhãn gắn trên nguyên liệu, dùng chung cho mọi món có nguyên liệu đó. Gắn nhầm thì bấm [[Xem, sửa nhãn]] để sửa lại.
 - Hạn trên web và tin giao tính từ mốc Bếp chọn (ra lò...), khách xem giờ hết hạn trên tem.
+## Chuẩn chung bảo quản, hạn dùng của từng loại bánh
+Từ khoá: chuẩn bảo quản, hạn dùng, tủ mát, trưng quầy, cấp đông, panettone, dị ứng, tự áp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Sales xem; Bếp trưởng đổi khi cần | Hướng dẫn chế biến (/huong-dan-che-bien) | [[Lưu]] |
+
+Hệ thống đề xuất theo nhóm bánh ở bảng này, kể cả món mới. Không ai sửa thì dùng luôn số đó; có người chọn thì theo người.
+
+| Loại bánh | Bảo quản | Hạn dùng |
+|---|---|---|
+| Bánh kem, mousse, cheesecake, bánh crepe | Tủ mát, ngoài tủ tối đa 1 giờ | 3 ngày |
+| Croissant, chocolatine, bánh nướng có nhân | Tủ đông, nướng lại thẳng từ tủ đông; có nhân thì trưng quầy tối đa 4 giờ | 30 ngày từ lúc ra lò |
+| Bánh mì, brioche, bông lan không nhân ướt | Nhiệt độ phòng | 24 giờ từ lúc ra lò |
+| Canelé | Nhiệt độ phòng | 2 ngày |
+| Madeleine, financier không nhân ướt | Hộp kín | 72 giờ |
+| Cookie, biscotti, tuile, palmier trong hũ | Hộp kín | 45 ngày |
+| Panettone | Nhiệt độ phòng; cấp đông 30 ngày | 3 ngày; sau rã đông 24 giờ |
+| Bánh Tết nhỏ có nhân mứt | Nhiệt độ phòng | 7 ngày |
+| Sốt, kem chấm, pate trong hũ | Tủ mát | 48 giờ từ lúc nấu xong |
+
+**Lưu ý**
+- Dị ứng theo công thức đã duyệt. Chưa có công thức thì hệ thống ghi sẵn gluten, trứng, sữa và các chất thấy trong tên món, thành phần: báo dư chứ không báo thiếu.
+- Bếp thấy chuẩn chưa hợp món nào thì chọn lại rồi bấm [[Lưu]]: từ đó món theo lựa chọn của Bếp, hệ thống không ghi đè. Nên chọn đủ các mục.
+
 ## Xem event sắp tới và khách đổi gì
 Từ khoá: event sắp tới, đơn event, tea break, teabreak, catering, khách đổi món, bếp đã xem, đồng ý đổi sát giờ, xuất cho event, mã EV
 
