@@ -489,6 +489,51 @@ def trong_gio(nay):
 	return GIO_BAO[0] <= nay.hour < GIO_BAO[1]
 
 
+# ---------------------------------------------------------------- gọi người soạn (v1406)
+
+# Nhân viên ngừng gõ GOM_GOI giây thì gọi; gõ hoài không ngừng thì tối đa TRAN_CHO. Hai lần gọi cách nhau CACH_GOI, một ngày TRAN_GOI lần.
+GOM_GOI, CACH_GOI, TRAN_GOI = 120, 300, 40
+RE_GOI = re.compile(r"^https://api\.anthropic\.com/v1/claude_code/routines/trig_[A-Za-z0-9]{6,64}/fire\Z")
+RE_MA_GOI = re.compile(r"^[A-Za-z0-9._\-]{20,400}\Z")
+
+
+def duoc_goi(tt, giay, ngay):
+	"""Nhịp gọi: không trong hạn nghỉ sau lần hỏng, đủ cách, chưa quá trần ngày."""
+	so = int(tt.get("so") or 0) if tt.get("ngay") == ngay else 0
+	return giay >= int(tt.get("nghi") or 0) and giay - int(tt.get("luc") or 0) >= CACH_GOI and so < TRAN_GOI
+
+
+def den_luot_goi(cho, da, nay_ms):
+	"""Dấu "đã gọi" mới {chat: mili giây tin cuối đã gọi}; bằng dấu cũ là chưa phải gọi.
+	cho: [{k, ms: [giờ từng tin còn chờ], may: máy còn đang soạn câu tự trả lời}]. Tin đã gọi một lần thì thôi, dù chưa ai đáp."""
+	moi = dict(da or {})
+	for x in cho:
+		ms = [m for m in x["ms"] if m > int((da or {}).get(x["k"]) or 0)]
+		if ms and ((not x.get("may") and nay_ms - max(ms) >= GOM_GOI * 1000) or nay_ms - min(ms) >= TRAN_CHO * 1000):
+			moi[x["k"]] = max(ms)
+	return moi
+
+
+def nghi_goi(ma, cho=None):
+	"""Số giây nghỉ sau lần gọi hỏng. 4xx cần người sửa; 429 theo lời bên kia; còn lại là mạng hay máy bên kia trục trặc."""
+	if ma == 429:
+		try:
+			return min(max(int(cho), CACH_GOI), 6 * 3600)
+		except (TypeError, ValueError):
+			return 3600
+	return 6 * 3600 if ma and ma < 500 else 900
+
+
+def loi_goi(ma):
+	if ma in (401, 403, 404):
+		return "Claude không nhận mã kết nối. Tạo mã mới trên claude.ai rồi dán lại ở đây."
+	if ma == 400:
+		return "Claude từ chối lời gọi. Xem lịch tổng hợp Zalo trên claude.ai có đang tạm dừng không."
+	if ma == 429:
+		return "Claude báo đã gọi quá nhiều trong giờ này, hệ thống tự gọi lại sau."
+	return "Chưa nối được tới Claude, hệ thống tự gọi lại sau."
+
+
 def _sach(s):
 	"""Bỏ dấu thẻ để chữ trong tin không đóng được thẻ dữ liệu."""
 	return re.sub(r"[<>]", " ", str(s or ""))

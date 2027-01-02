@@ -1575,7 +1575,7 @@ function hnGiaTri(r) { return r.gia_tri_uoc_tinh == null ? 'Chưa ước tính �
 /* THUẦN: giờ phút ngày tháng từ 'YYYY-MM-DD HH:MM:SS'. */
 function hnLuc(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? m[4] + ':' + m[5] + ' ' + m[3] + '/' + m[2] : ''; }
 /* THUẦN: tên kênh viết hoa như trên app (mã kênh lưu chữ thường). */
-var HN_KENH = { zalo: 'Zalo', zalo_cn: 'Zalo cá nhân', zalo_rieng: 'Zalo riêng', facebook: 'Facebook', instagram: 'Instagram', facebook_so: 'Facebook Sonneto', instagram_so: 'Instagram Sonneto', whatsapp: 'WhatsApp' };
+var HN_KENH = { zalo: 'Zalo', zalo_cn: 'Zalo cá nhân', zalo_rieng: 'Zalo riêng', facebook: 'Facebook', instagram: 'Instagram', facebook_so: 'Facebook Sonneto', instagram_so: 'Instagram Sonneto', whatsapp: 'WhatsApp', form_qc: 'Form quảng cáo' };
 function hnNguon(r) { return r.nguon + (r.kenh ? ' ' + (HN_KENH[r.kenh] || r.kenh) : ''); }
 /* THUẦN: đếm theo chữ từ máy chủ [{t, so}]. */
 function hnSo(ds, t) { var x = (ds || []).filter(function (y) { return y.t === t; })[0]; return x ? x.so : 0; }
@@ -1851,75 +1851,93 @@ function hngdBonSo(b) {
    thanh bánh mùa, bảng cột việc Sales, và một công tắc. Máy chủ: vagabond.dieu_hanh_sales. */
 var hngdSl = null;
 var HSL_TEN = 'Éclair Tôm Tươi'; // anh Việt đặt 02/01/2027, cùng tên với dieu_hanh_sales_thuan.TEN
-function hslChe(d) {
-  return '<div style="display:flex;flex-direction:row;gap:8px;padding:12px 0 10px">' + (d.chon || []).map(function (x) {
-    var on = d.che_do === x.k;
-    return '<button type="button" data-hslche="' + h(x.k) + '" aria-pressed="' + on + '" style="flex:1;min-width:0;min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid ' + (on ? '#0d9488' : '#d0d5dd') + ';background:' + (on ? '#0d9488' : '#fff') + ';color:' + (on ? '#fff' : '#344054') + '">' + h(x.ten) + '</button>';
-  }).join('') + '</div><div style="font-size:13px;line-height:1.45;color:#475467;padding-bottom:12px">' + h(d.che_do === 'giao' ? 'Éclair giao việc cho Sales đang trong ca, nhắc một lần, vẫn chưa xong thì chuyển quản lý Sales.' : d.che_do === 'tat' ? 'Đang tắt: không giao việc, không báo cáo tối.' : 'Éclair chỉ xếp sẵn việc định giao, chưa giao và chưa nhắn ai. Báo cáo tối gửi lúc 21 giờ.') + '</div>';
-}
-/* Mỗi loại số một cách bày (anh Việt 30/12/2026, chê bản toàn chữ): ô số lớn, thanh ngang so từng món mùa, bảng cột cho việc.
-   Khối rộng từ 640 thì bốn cột đứng cạnh nhau; hẹp hơn thì bốn thẻ cột bấm để đổi, không phải kéo ngang. */
-var HSL_CSS = '<style>.hsl{container-type:inline-size}.hsl .o4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hsl .cot4{display:block}.hsl .cot4>div{display:none}.hsl .cot4>div.on{display:block}' +
-  '.hsl .dcot{display:none}.hsl .tcot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#eaecf0;margin-bottom:10px}' +
-  '.hsl .mon{display:grid;grid-template-columns:44px minmax(0,1fr) 62px;column-gap:12px;align-items:center}.hsl .mon .imm{width:44px;height:44px;margin:0}' +
-  '.hsl .the{display:block;box-sizing:border-box;width:100%;min-height:64px;margin:0 0 8px;padding:10px 12px;border:1px solid #e4e7ec;border-radius:12px;background:#fff;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.06)}' +
-  '@container (min-width:640px){.hsl .mon2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.hsl .o4{grid-template-columns:repeat(4,minmax(0,1fr))}.hsl .tcot{display:none}.hsl .cot4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}.hsl .cot4>div,.hsl .cot4>div.on{display:block;background:#f2f4f7;border-radius:14px;padding:10px 8px 2px}.hsl .dcot{display:flex}}</style>';
-var hslCot = '', HSL_TRAN = 5;
+/* Vẽ lại 02/01/2027 (anh Việt chê bản ô số và danh sách thanh): Éclair báo đúng MỘT việc gấp nhất bằng số lớn, các số khác là dòng mảnh;
+   bánh mùa là khay ảnh, món hết gom một dòng; việc của Sales là bảng cột ở máy rộng, xếp dọc ở điện thoại, cột trống thì ẩn. */
+var HSL_CHU = '#121619', HSL_MO = '#4a5f66', HSL_DO = '#b42318';
+var HSL_CSS = '<style>.hsl{container-type:inline-size;color:' + HSL_CHU + '}.hsl [role=button]{cursor:pointer}' +
+  '.hsl .dau{position:relative;overflow:hidden;border-radius:28px;background:#d6f5fb;padding:20px 20px 8px}.hsl .dau .hinh{position:absolute;right:12px;top:16px;height:196px;width:auto;pointer-events:none}' +
+  '.hsl .ten{font-size:19px;font-weight:700;line-height:1.25;padding-right:136px}.hsl .vai{font-size:13px;color:#4a5f66;padding-right:136px}' +
+  '.hsl .gap{min-height:164px;padding:14px 150px 12px 0;box-sizing:border-box}.hsl .gap b{display:block;font-size:68px;line-height:1;font-weight:700;letter-spacing:-.04em}.hsl .gap span{display:block;font-size:17px;line-height:1.35;font-weight:600;margin-top:6px}' +
+  '.hsl .dong{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:52px;border-top:1px solid rgba(18,22,25,.14);font-size:15px;line-height:1.35}.hsl .dong b{flex:none;min-width:52px;font-size:22px;font-weight:700}.hsl .dong span{flex:1;min-width:0}.hsl .dong i{font-style:normal;color:' + HSL_MO + '}' +
+  '.hsl .muc{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 4px 12px;font-size:19px;font-weight:700;color:var(--ui-ink,#121619)}.hsl .muc span{font-size:13px;font-weight:500;color:#475467}' +
+  '.hsl .khay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}.hsl .mb .anh{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#efe7dc}.hsl .mb .imm{display:flex;align-items:center;justify-content:center;width:100%;height:100%;margin:0;border:0;border-radius:0;object-fit:cover}' +
+  '.hsl .mb.to{grid-column:span 2}.hsl .mb.to .anh{aspect-ratio:auto;height:calc((100cqw - 20px)/3)}.hsl .mb.dai{grid-column:1/-1}.hsl .mb.dai .anh{aspect-ratio:2.2}' +
+  '.hsl .mb .nhac{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px;border-radius:13px;line-height:1.3;color:#fff;font-size:13px;font-weight:700}.hsl .vach{display:flex;flex-direction:row;height:4px;margin:8px 0 6px;border-radius:9px;overflow:hidden;background:#e7ddd2}.hsl .vach i{display:block;height:100%}' +
+  '.hsl .mb .tm{font-size:14px;font-weight:600;line-height:1.3;color:var(--ui-ink,#121619)}.hsl .mb .sl{font-size:13px;color:#475467;margin-top:2px}.hsl .mb .sl b{font-size:16px;font-weight:700;color:' + HSL_CHU + '}' +
+  '.hsl .hetb{margin:16px 4px 0;font-size:14px;line-height:1.5;color:#475467}.hsl .cv:not(.co){display:none}.hsl .cv{margin-bottom:14px}.hsl .cv>div:first-child{margin:0 4px 6px;font-size:14px;font-weight:700;color:' + HSL_MO + '}' +
+  '.hsl .the{box-sizing:border-box;width:100%;min-height:60px;margin:0 0 8px;padding:12px 16px;border-radius:18px;background:#fff;color:var(--ui-ink,#121619)}.hsl .the b{display:block;font-size:15px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}.hsl .the span{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:#475467}' +
+  '.hsl summary{display:flex;align-items:center;min-height:48px;padding:0 4px;font-size:14px;font-weight:600;color:' + HSL_CHU + ';cursor:pointer}.hsl .che{display:flex;flex-direction:row;gap:8px}.hsl .che button{flex:1;min-width:0;min-height:44px;border:0;border-radius:99px;background:#efe7dc;color:' + HSL_CHU + ';font:inherit;font-size:14px;font-weight:700;cursor:pointer}.hsl .che button[aria-pressed=true]{background:' + HSL_CHU + ';color:#fff}' +
+  '@container (min-width:640px){.hsl .khay{grid-template-columns:repeat(var(--cot),minmax(0,1fr))}.hsl .mb.to,.hsl .mb.dai{grid-column:auto}.hsl .mb.to .anh,.hsl .mb.dai .anh{aspect-ratio:1;height:auto}.hsl .gap b{font-size:84px}.hsl .dau{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:36px;padding:26px 236px 24px 32px;min-height:264px;box-sizing:border-box}.hsl .dau .hinh{right:36px;top:22px;height:226px}.hsl .ten,.hsl .vai{grid-column:1;padding-right:0}.hsl .gap{grid-column:1;padding-right:0}.hsl .cac{grid-column:2;grid-row:1/4;align-self:center}.hsl .dong{min-height:64px}.hsl .dong:first-child{border-top:0}' +
+  '.hsl .bcot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}.hsl .cv,.hsl .cv:not(.co){display:block;padding:12px 10px 4px;border-radius:20px;background:rgba(255,255,255,.5)}}</style>';
+var HSL_TRAN = 5;
 function hslNut(mo) { return 'role="button" tabindex="0" data-phim="1" data-hslmo="' + h(mo) + '"'; }
-function hslTieu(t, phu) { return '<div style="display:flex;flex-direction:row;align-items:baseline;gap:8px;margin:18px 4px 8px"><b style="font-size:15px;color:var(--ui-ink,#101828)">' + h(t) + '</b><span style="font-size:13px;color:#475467">' + h(phu || '') + '</span></div>'; }
-function hslO(x) {
-  var m = CC_MAU[x.mau] || CC_MAU.x;
-  return '<div ' + hslNut(x.mo) + ' style="min-width:0;min-height:92px;box-sizing:border-box;border-radius:16px;padding:12px 14px;background:#fff;border:1px solid #e4e7ec' + ';cursor:pointer">' +
-    '<div style="display:flex;flex-direction:row;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#475467"><span aria-hidden="true" style="flex:none;width:9px;height:9px;border-radius:99px;background:' + m[1] + '"></span>' + h(x.ten) + '</div><div style="font-size:28px;line-height:1.2;font-weight:700;color:var(--ui-ink,#101828)">' + h(x.so === '?' ? '?' : money(x.so)) + '</div>' +
-    '<div style="font-size:13px;font-weight:600;color:' + m[1] + '">' + h(x.phu) + '</div></div>';
+function hslMuc(t, phu) { return '<div class="muc">' + h(t) + '<span>' + h(phu || '') + '</span></div>'; }
+/* THUẦN: việc gấp nhất lên đầu bằng số lớn, còn lại là dòng. Số chưa đọc được không bao giờ thành việc gấp. */
+function hslBao(o) {
+  var diem = { r: 0, y: 1, b: 2, g: 3, x: 4 }, chu = { 'Khách chờ': 'khách chờ trả lời', 'Đơn hôm nay': 'đơn giao hôm nay', 'Có thể thừa': 'cái bánh mùa có thể thừa', 'Bánh mùa còn': 'bánh mùa còn để bán' };
+  var ds = (o || []).map(function (x, i) { var phu = x.phu.charAt(0).toLowerCase() + x.phu.slice(1); return { x: x, i: i, d: x.so === '?' ? 4 : diem[x.mau], chu: chu[x.ten] || x.ten, phu: x.ten === 'Khách chờ' && x.mau === 'r' ? 'quá 2 giờ' : phu }; })
+    .filter(function (v) { return v.x.ten !== 'Có thể thừa' || v.x.so === '?' || +v.x.so > 0; })
+    .sort(function (a, b) { return a.d - b.d || b.i - a.i; });
+  return { dau: ds[0] && ds[0].d < 2 ? ds[0] : null, con: ds[0] && ds[0].d < 2 ? ds.slice(1) : ds };
 }
-function hslDoan(p, nen) { return p > 0 ? '<span style="display:block;height:100%;width:' + p + '%;background:' + nen + '"></span>' : ''; }
-var HSL_XAM = 'repeating-linear-gradient(45deg,#d0d5dd 0 5px,#eaecf0 5px 10px)';
-function hslMon(x, chung) {
-  return '<div class="mon" ' + hslNut('/kiem-banh-theo-mua') + ' style="padding:12px 0;cursor:pointer;border-top:1px solid #f2f4f7">' + anhMon(x.hinh) +
-    '<div style="min-width:0"><div style="font-size:15px;font-weight:600;line-height:1.35;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.ten) + '</div>' +
-    '<div role="img" aria-label="' + h('Đã bán ' + x.ban + ', còn ' + (x.chua_so ? 'chưa rõ' : x.con) + (x.thua ? ', có thể thừa ' + x.thua : '')) + '" style="display:flex;flex-direction:row;gap:2px;height:12px;margin:7px 0 6px;border-radius:99px;overflow:hidden;background:#eaecf0">' +
-    hslDoan(x.p_ban, '#0d9488') + hslDoan(x.p_con, x.ngo ? HSL_XAM : '#99d6d0') + hslDoan(x.p_thua, '#e5484d') + '</div>' +
-    '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap">' + ccChip(x.chip, x.mau) + '<span style="font-size:13px;color:#475467">' + h('Đã bán ' + money(x.ban) + (chung ? '' : ' · còn ' + x.ngay_con + ' ngày')) + '</span></div></div>' +
-    '<div style="text-align:right"><div style="font-size:22px;line-height:1.15;font-weight:700;color:' + (x.con < 0 ? '#b42318' : 'var(--ui-ink,#101828)') + '">' + h(x.chua_so ? '?' : money(x.con)) + '</div><div style="font-size:13px;color:#475467">' + 'còn' + '</div></div></div>';
+function hslSo(v) { return v === '?' ? '?' : money(v); }
+function hslDau(d) {
+  var b = hslBao(d.o), g = b.dau;
+  return '<div class="dau"><img class="hinh" src="/assets/vagabond/images/nhan_vien/eclair.webp" alt="">' +
+    '<div class="ten">' + h(HSL_TEN) + '</div><div class="vai">' + h('Trưởng phòng Sales' + (d.luc ? ' · ' + d.luc : '')) + '</div>' +
+    (d.che_do === 'tat' ? '<div class="gap"><span>Đang nghỉ. Bật lại ở Cách giao việc bên dưới.</span></div>' :
+      g ? '<div class="gap" ' + hslNut(g.x.mo) + '><b>' + h(hslSo(g.x.so)) + '</b><span>' + h(g.chu) + '<br>' + h(g.phu) + '</span></div>' : '<div class="gap"><span>' + ((d.o || []).some(function (x) { return x.so === '?'; }) ? 'Chưa đủ số để báo, xem dòng có dấu hỏi.' : 'Hôm nay chưa có gì gấp.') + '</span></div>') +
+    '<div class="cac">' + b.con.map(function (v) { return '<div class="dong" ' + hslNut(v.x.mo) + '><b>' + h(hslSo(v.x.so)) + '</b><span>' + h(v.chu) + (v.x.mau === 'g' ? '' : '<i>, ' + h(v.phu) + '</i>') + '</span><span aria-hidden="true" style="flex:none">›</span></div>'; }).join('') + '</div></div>';
+}
+/* Tên gọn cho khay ảnh: bỏ chữ Bánh ở đầu và phần quy cách sau dấu phẩy. Tên đủ vẫn đọc được ở màn mở ra. */
+function hslTenGon(t) { t = String(t || '').split(',')[0].trim().replace(/^Bánh\s+/, ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+function hslMon(x, lop) {
+  return '<div class="mb ' + lop + '" ' + hslNut('/kiem-banh-theo-mua') + ' aria-label="' + h(x.ten + ', đã bán ' + x.ban + ', còn ' + (x.chua_so ? 'chưa rõ' : x.con) + ', ' + x.chip) + '"><div class="anh">' + anhMon(x.hinh) +
+    (x.bac < 4 ? '<span class="nhac" style="background:' + (x.mau === 'r' ? HSL_DO : HSL_CHU) + '">' + h(x.chip === 'Web đang tắt' ? 'Web tắt' : x.chip) + '</span>' : '') + '</div>' +
+    '<div class="vach"><i style="width:' + x.p_ban + '%;background:#fab626"></i><i style="width:' + x.p_con + '%;background:' + (x.ngo ? '#cfc4b8' : '#42d0ec') + '"></i><i style="width:' + x.p_thua + '%;background:#d9480f"></i></div>' +
+    '<div class="tm">' + h(hslTenGon(x.ten)) + '</div><div class="sl">' + (x.con < 0 ? '<b>Hết</b>, bán ' : '<b>' + h(x.chua_so ? '?' : money(x.con)) + '</b> còn, bán ') + h(money(x.ban)) + '</div></div>';
 }
 function hslThanh(ds) {
   if (!ds.length) return '';
-  var chu = [['#0d9488', 'Đã bán'], ['#99d6d0', 'Còn, bán kịp'], ['#e5484d', 'Có thể thừa'], [HSL_XAM, 'Số chưa chắc']].map(function (c) {
-    return '<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#475467"><i aria-hidden="true" style="width:12px;height:12px;border-radius:4px;background:' + c[0] + '"></i>' + c[1] + '</span>';
-  }).join('');
-  var chung = ds.every(function (x) { return x.ngay_con === ds[0].ngay_con; }), ve = function (l) { return '<div class="mon2">' + l.map(function (x) { return hslMon(x, chung); }).join('') + '</div>'; };
-  return hslTieu('Bánh mùa', (chung ? 'Còn ' + ds[0].ngay_con + ' ngày bán. ' : '') + 'Món cần xử đứng đầu') + '<div class="card" style="padding:12px 16px 2px;margin:0"><div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 14px;padding-bottom:12px">' + chu + '</div>' + ve(ds.slice(0, HSL_TRAN + 1)) +
-    (ds.length > HSL_TRAN + 1 ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('Xem ' + (ds.length - HSL_TRAN - 1) + ' món còn lại') + '</summary>' + ve(ds.slice(HSL_TRAN + 1)) + '</details>' : '') + '</div>';
+  var con = ds.filter(function (x) { return x.bac !== 5; }), het = ds.filter(function (x) { return x.bac === 5; }), chung = ds.every(function (x) { return x.ngay_con === ds[0].ngay_con; });
+  // Món nào cũng có mặt nhưng mùa nhiều món thì phần sau gấp lại, không đẩy bảng việc xuống xa.
+  return hslMuc('Bánh mùa', chung ? 'Còn ' + ds[0].ngay_con + ' ngày bán' : '') + hslLuoi(con.slice(0, HSL_ANH)) + hslThem(con.length - HSL_ANH, hslLuoi(con.slice(HSL_ANH))) +
+    (het.length ? '<div class="hetb">Đã hết' + (het.length > HSL_HET ? ' ' + het.length + ' món' : '') + ': ' + hslTenDs(het.slice(0, HSL_HET)) + '</div>' + hslThem(het.length - HSL_HET, '<div class="hetb" style="margin-top:0">' + hslTenDs(het.slice(HSL_HET)) + '</div>') : '');
+}
+var HSL_ANH = 9, HSL_HET = 4;
+function hslTenDs(ds) { return h(ds.map(function (x) { return hslTenGon(x.ten); }).join(', ')); }
+function hslThem(n, than) { return n > 0 ? '<details><summary>' + h('Xem ' + n + ' món còn lại') + '</summary>' + than + '</details>' : ''; }
+/* Món còn nhiều nhất là ảnh lớn, để hàng ba ô lúc nào cũng kín. */
+function hslLuoi(con) {
+  var le = con.length % 3, to = le ? con.reduce(function (a, b) { return b.con > a.con ? b : a; }) : null;
+  if (to) con = [to].concat(con.filter(function (x) { return x !== to; }));
+  return '<div class="khay" style="--cot:' + Math.max(4, Math.min(6, con.length)) + '">' + con.map(function (x) { return hslMon(x, x !== to ? '' : le === 2 ? 'to' : 'dai'); }).join('') + '</div>';
 }
 function hslThe(x) {
-  return '<div class="the" ' + (x.ma ? 'role="button" tabindex="0" data-phim="1" data-hslviec="' + h(x.ma) + '"' : hslNut('/viec-hom-nay')) + '><div style="font-size:14px;font-weight:600;line-height:1.4;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x.tieu_de) + '</div>' +
-    '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:8px"><span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:' + CC_MAU[x.mau][0] + ';color:' + CC_MAU[x.mau][1] + '">' + h((x.nguoi || '?').trim().split(' ').pop().charAt(0).toUpperCase()) + '</span>' +
-    '<div style="flex:1;min-width:0;font-size:13px;line-height:1.35;color:#475467"><b style="color:#344054">' + h(x.nguoi || 'Chưa có người nhận') + '</b><br>' + h(x.phu) + '</div></div></div>';
+  return '<div class="the" ' + (x.ma ? 'role="button" tabindex="0" data-phim="1" data-hslviec="' + h(x.ma) + '"' : hslNut('/viec-hom-nay')) + '><b>' + h(x.tieu_de) + '</b><span>' + h((x.nguoi || 'Chưa có người nhận') + '. ' + x.phu) + '</span></div>';
 }
 function hslBang(d) {
-  var dau = hslTieu('Việc của Sales', d.che_do === 'giao' ? 'Éclair tự giao cho người trong ca' : 'Éclair mới xếp sẵn, chưa tự giao');
-  if (!d.cot) return dau + '<div class="card" style="padding:14px 16px;margin:0;font-size:14px;color:#475467">Chưa đọc được việc của Sales.</div>';
-  if (!d.cot.some(function (c) { return c.the.length; })) return dau + '<div class="card" style="padding:14px 16px;margin:0;font-size:14px;font-weight:600;color:#067647">Không có việc nào cần giao.</div>';
-  var nay = d.cot.filter(function (c) { return c.k === hslCot; })[0] || d.cot.filter(function (c) { return c.the.length; })[0];
-  return dau + '<div class="tcot">' + d.cot.map(function (c) {
-    var on = c === nay;
-    return '<button type="button" data-hslcot="' + c.k + '" aria-pressed="' + on + '" style="min-width:0;min-height:52px;border:0;border-radius:11px;padding:4px 2px;font:inherit;font-size:13px;line-height:1.25;cursor:pointer;background:' + (on ? '#fff' : 'transparent') + ';color:' + (on ? '#0f766e' : '#475467') + ';font-weight:' + (on ? 700 : 500) + '"><b style="display:block;font-size:16px">' + c.the.length + '</b>' + h(c.k === 'xong' ? 'Xong' : c.ten) + '</button>';
-  }).join('') + '</div><div class="cot4">' + d.cot.map(function (c) {
-    return '<div class="' + (c === nay ? 'on' : '') + '"><div class="dcot" style="flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 8px;font-size:13px;font-weight:700;color:#344054"><span>' + h(c.ten) + '</span><span>' + c.the.length + '</span></div>' +
-      (c.the.length ? c.the.slice(0, HSL_TRAN).map(hslThe).join('') + (c.the.length > HSL_TRAN ? '<details><summary style="min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#0f766e;cursor:pointer">' + h('Xem ' + (c.the.length - HSL_TRAN) + ' việc còn lại') + '</summary>' + c.the.slice(HSL_TRAN).map(hslThe).join('') + '</details>' : '')
-        : '<div style="padding:12px 4px 14px;font-size:13px;color:#475467">Chưa có việc</div>') + '</div>';
+  var dau = hslMuc('Việc của Sales', d.che_do === 'giao' ? 'Éclair tự giao' : 'Éclair xếp sẵn, chưa giao');
+  if (!d.cot) return dau + '<div class="the">Chưa đọc được việc của Sales.</div>';
+  if (!d.cot.some(function (c) { return c.the.length; })) return dau + '<div class="the">Không có việc nào cần giao.</div>';
+  return dau + '<div class="bcot">' + d.cot.map(function (c) {
+    return '<div class="cv' + (c.the.length ? ' co' : '') + '"><div>' + h(c.ten) + ' · ' + c.the.length + '</div>' + c.the.slice(0, HSL_TRAN).map(hslThe).join('') +
+      (c.the.length > HSL_TRAN ? '<details><summary>' + h('Xem ' + (c.the.length - HSL_TRAN) + ' việc còn lại') + '</summary>' + c.the.slice(HSL_TRAN).map(hslThe).join('') + '</details>' : '') + '</div>';
   }).join('') + '</div>';
 }
+function hslChe(d) {
+  var nay = (d.chon || []).filter(function (x) { return x.k === d.che_do; })[0] || {};
+  return '<details style="margin-top:6px"' + (d.che_do === 'tat' ? ' open' : '') + '><summary><span style="flex:1">' + h('Cách giao việc: ' + (nay.ten || '')) + '</span><span aria-hidden="true">Đổi ›</span></summary><div class="che">' + (d.chon || []).map(function (x) {
+    return '<button type="button" data-hslche="' + h(x.k) + '" aria-pressed="' + (d.che_do === x.k) + '">' + h(x.ten) + '</button>';
+  }).join('') + '</div><div style="margin:10px 4px 0;font-size:13px;line-height:1.5;color:#475467">' + h(d.che_do === 'giao' ? 'Éclair giao việc cho Sales đang trong ca, nhắc một lần, vẫn chưa xong thì chuyển quản lý Sales.' : d.che_do === 'tat' ? 'Đang tắt: không giao việc, không báo cáo tối.' : 'Éclair chỉ xếp sẵn việc định giao, chưa giao và chưa nhắn ai. Báo cáo tối gửi lúc 21 giờ.') + '</div></details>';
+}
 function hslKhoi() {
-  var d = hngdSl, dau = hngdTieuDe(HSL_TEN, 'Trưởng phòng Sales. ' + (d && d.luc ? 'Số đọc lúc ' + d.luc + ', bấm ô nào mở màn đó' : 'Bánh mùa, đơn hôm nay, khách chờ, việc của Sales'));
-  if (!d) return dau + '<div class="card" style="padding:14px 16px;font-size:14px;color:#475467">Đang đọc số của Sales...</div>';
-  if (d.loi) return dau + '<div class="card" style="padding:14px 16px;font-size:14px;color:#b42318">' + h(d.loi) + '</div>';
-  var tat = d.che_do === 'tat', quyet = (d.quyet || []).map(function (x) {
-    return '<div ' + (x.mo ? hslNut(x.mo) : '') + ' style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px;padding:10px 14px;margin-top:10px;border-radius:14px;border:1px solid #fedf89;background:#fffaeb;color:#93370d;font-size:14px;line-height:1.45;' + (x.mo ? 'cursor:pointer' : '') + '"><div style="flex:1;min-width:0"><b>Cần anh quyết: </b>' + h(x.chu) + '</div>' + (x.mo ? '<span aria-hidden="true">›</span>' : '') + '</div>';
+  var d = hngdSl;
+  if (!d || d.loi) return hngdTieuDe(HSL_TEN, 'Trưởng phòng Sales') + '<div class="card" style="padding:14px 16px;font-size:14px;color:' + (d ? HSL_DO : '#475467') + '">' + (d ? h(d.loi) : 'Đang đọc số của Sales...') + '</div>';
+  var quyet = (d.quyet || []).map(function (x) {
+    return '<div ' + (x.mo ? hslNut(x.mo) : '') + ' style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px;padding:12px 18px;margin-top:10px;border-radius:20px;background:' + HSL_CHU + ';color:#fff;font-size:15px;line-height:1.45"><div style="flex:1;min-width:0"><b>Cần anh quyết: </b>' + h(x.chu) + '</div>' + (x.mo ? '<span aria-hidden="true">›</span>' : '') + '</div>';
   }).join('');
-  return dau + HSL_CSS + '<div class="hsl">' + (tat ? '' : '<div class="o4">' + (d.o || []).map(hslO).join('') + '</div>' + quyet + hslThanh(d.thanh || []) + hslBang(d)) +
-    '<div class="card" style="padding:0 16px;margin:12px 0 0">' + hslChe(d) + '</div></div>';
+  return HSL_CSS + '<div class="hsl" style="margin-top:14px">' + hslDau(d) + (d.che_do === 'tat' ? '' : quyet + hslThanh(d.thanh || []) + hslBang(d)) + hslChe(d) + '</div>';
 }
 function hslVe() { var o = document.getElementById('hngdSales'); if (o) o.innerHTML = hslKhoi(); }
 async function hslTai() {
@@ -2142,8 +2160,6 @@ function hngdBam(e) {
   if (hthBam(t)) return;
   var sl = t.closest('[data-hslche]');
   if (sl) return hslDoi(sl.dataset.hslche);
-  sl = t.closest('[data-hslcot]');
-  if (sl) { hslCot = sl.dataset.hslcot; return hslVe(); }
   sl = t.closest('[data-hslviec]');
   if (sl) { var mv = sl.dataset.hslviec; return go(function () { return scrViecGoiY(mv); }); }
   sl = t.closest('[data-hslmo]');
@@ -2325,6 +2341,12 @@ function hzlCai() {
     (+z.bat || (z.bo || []).length ? '<div><div style="' + nhan + '">Cuộc không đọc (' + (z.bo || []).length + ')</div>' + ((z.ds || []).length ? '<button type="button" class="btn gh" data-hzlche="1" style="width:100%!important">Thêm cuộc không đọc</button>' : '<div style="' + phu + '">Cuộc nào có tin mới chưa trả lời thì thêm được ở đây.</div>') + (z.bo || []).map(function (b) {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:52px;border-top:1px solid #f2f4f7"><div style="flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere">' + h(b.ten) + '</div><button type="button" class="btn gh" data-hzllai="' + h(b.ma) + '" style="width:auto!important;flex:none!important;padding:0 14px!important">Đọc lại</button></div>';
     }).join('') + '</div>' : '');
+  var gg = z.goi || {};
+  if (+z.bat) than += '<div><div style="' + nhan + '">Gọi Claude ngay khi có tin chờ</div><div style="' + phu + ';margin:0 0 8px">Từ 7 giờ tới 19 giờ, nhân viên nhắn mà máy chưa trả lời được thì gọi Claude vào đọc. Lời gọi không kèm nội dung tin. Chưa khai thì Claude chỉ vào mỗi giờ một lần.</div>' +
+    (+gg.co ? '<div style="font-size:13px;margin:0 0 8px;color:' + (gg.loi ? '#b42318' : '#067647') + '">' + h(gg.loi || (gg.luc ? 'Đang bật. Gọi lần cuối ' + gg.luc.slice(11, 16) + ' ngày ' + dmy(gg.luc.slice(0, 10)) : 'Đang bật, chưa có tin nào phải gọi.')) + '</div>' : '') +
+    '<label for="hzlGoiDc" style="' + nhan + '">Địa chỉ gọi</label><input id="hzlGoiDc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://api.anthropic.com/..." value="' + h(gg.dia_chi || '') + '" style="' + o + '"><div style="' + phu + ';margin-bottom:12px">Chép ô Fire URL trên claude.ai</div>' +
+    '<label for="hzlGoiMa" style="' + nhan + '">Mã kết nối Claude</label><input id="hzlGoiMa" type="password" autocomplete="new-password" placeholder="' + (+gg.co ? 'Đã lưu, để trống là giữ nguyên' : 'Dán mã vào đây') + '" style="' + o + '"><div style="' + phu + '">Chép ô Token trên claude.ai rồi bấm Lưu ở dưới. Lưu xong không ai xem lại được.</div>' +
+    (+gg.co ? '<div style="padding-top:12px"><button type="button" class="btn gh" data-hzlgoibo="1" style="width:100%!important">Ngừng gọi Claude ngay</button></div>' : '') + '</div>';
   var chan = z.bat ? '<button type="button" class="btn gh" data-hzlluu="0">Tắt</button><button type="button" class="btn" data-hzlluu="1">Lưu</button>'
     : '<button type="button" class="btn" data-hzlluu="1">Lưu và bật</button>';
   hzlHop('Nối Zalo qua Pancake', than, chan, async function (e, s) {
@@ -2342,9 +2364,16 @@ function hzlCai() {
       if (m) { hngdZl = m; hzlVe(); s.dong(); toast('Từ tin mới tiếp theo hệ thống đọc lại cuộc này', 4000); }
       return;
     }
+    if (e.target.closest('[data-hzlgoibo]')) {
+      m = await hzlGoi(s, 'luu', { goi_bo: 1 });
+      if (m) { hngdZl = m; hzlVe(); s.dong(); toast('Đã ngừng. Claude vẫn vào mỗi giờ một lần', 4000); }
+      return;
+    }
     if (!l) return;
-    var bat = +l.dataset.hzlluu;
-    m = await hzlGoi(s, 'luu', bat ? { trang: document.getElementById('hzlTrang').value, ma: document.getElementById('hzlMa').value, bat: 1 } : { bat: 0 });
+    var bat = +l.dataset.hzlluu, gui = bat ? { trang: document.getElementById('hzlTrang').value, ma: document.getElementById('hzlMa').value, bat: 1 } : { bat: 0 };
+    var dc = bat && document.getElementById('hzlGoiDc'), gm = bat && document.getElementById('hzlGoiMa');
+    if (dc && gm && (gm.value.trim() || dc.value.trim() !== (gg.dia_chi || ''))) { gui.goi_dia_chi = dc.value; gui.goi_ma = gm.value; }
+    m = await hzlGoi(s, 'luu', gui);
     if (!m) return;
     hngdZl = m; hzlVe();
     if (bat && hznHang().length) {

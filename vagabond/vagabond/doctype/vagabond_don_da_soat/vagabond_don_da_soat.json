@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "autoname": "field:khoa",
+ "creation": "2027-01-02 09:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "description": "Đơn sót hoá đơn mà kế toán đã xem và ghi lý do. Đổi số tiền hoặc tình trạng thì đơn hiện lại.",
+ "field_order": [
+  "khoa",
+  "loai",
+  "ma",
+  "tien",
+  "ly_do",
+  "nguoi",
+  "luc"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Data",
+   "label": "Tình trạng lúc soát",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ma",
+   "fieldtype": "Data",
+   "label": "Mã đơn",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tien",
+   "fieldtype": "Currency",
+   "label": "Số tiền lúc soát",
+   "options": "VND",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Kế toán ghi",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Người soát"
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc soát"
+  }
+ ],
+ "links": [],
+ "modified": "2027-01-02 09:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Don Da Soat",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

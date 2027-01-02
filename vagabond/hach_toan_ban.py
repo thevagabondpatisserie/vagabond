@@ -27,6 +27,8 @@ Tắt nhanh: xoá ngày ở Cài đặt; tờ đã ghi giữ nguyên.
 import frappe
 from frappe.utils import cint, flt
 
+from vagabond import xuat_khong_chan
+
 SI = "Sales Invoice"
 O_DT_TU = "vgb_tach_doanh_thu_tu"
 O_PT_TU = "vgb_phai_thu_kenh_tu"
@@ -246,6 +248,8 @@ def _xet_phai_thu(doc):
 		return None, 0
 	if any(flt(d.get("so_tien")) for d in doc.get("vgb_thanh_toan_nhieu") or []):
 		return None, 0
+	if set(xuat_khong_chan.ds_thieu(doc) or ()) & {"chua_pt", "pt_sai_nguon"}:
+		return None, 0  # v1401: chưa chắc ai giữ tiền thì để phải thu khách hàng
 	tk = tk_kenh(doc.company, doc.get("vgb_pt_thanh_toan"))
 	if not tk or _con_thu_khi_giao(doc):
 		return None, 0

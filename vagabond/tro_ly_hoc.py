@@ -19,6 +19,7 @@ import frappe
 from frappe.utils import add_days, cint, now_datetime
 
 from vagabond import chat_rieng
+from vagabond import form_qc_ten as FQ
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import tro_ly_tu_lieu_thuan as T
@@ -52,9 +53,10 @@ def _kiem_duyet():
 
 
 def _khach_truoc(tin):
-	"""Câu khách ngay trước tin Sales (cùng hội thoại), đã che."""
+	"""Câu khách ngay trước tin Sales (cùng hội thoại), đã che. Trợ lý đọc câu này nên bỏ qua phiếu form quảng cáo."""
 	r = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": tin.hoi_thoai, "chieu": "Vào", "luc": ["<=", tin.luc]},
-		fields=["noi_dung"], order_by="luc desc", limit_page_length=1)
+		fields=["noi_dung", "ma_tin"], order_by="luc desc", limit_page_length=20)
+	r = FQ.bo_phieu(r)
 	return T.che(r[0].noi_dung)[:300] if r else ""
 
 

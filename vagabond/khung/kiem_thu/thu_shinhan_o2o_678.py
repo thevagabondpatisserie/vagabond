@@ -318,7 +318,7 @@ def _kiem_tk_ck():
 	with patch.object(_fr.db, "sql", side_effect=AssertionError("không được đọc")):
 		kiem(si, "Chuyển khoản", [])
 	dung("cửa ghi sổ quầy gọi kiểm trước khi chiếm giao dịch",
-		src.index("_kiem_tk_ck(si, pt, g.get(\"gd\") or [])") < src.index("_chiem_gd_bill(si, g.get(\"gd\") or [])"))
+		src.index("_kiem_tk_ck(si, pt, gd)") < src.index("_chiem_gd_bill(si, gd)"))
 
 
 @contextlib.contextmanager
