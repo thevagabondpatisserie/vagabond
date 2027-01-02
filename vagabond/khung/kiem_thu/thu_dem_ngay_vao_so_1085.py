@@ -278,11 +278,11 @@ def _hoi_lai():
 def _khong_nhac_duyet():
 	def dem(p):
 		tin = []
-		with um.patch.object(tin_kho.kenh_zalo, "bao", lambda *a, **k: tin.append(k.get("ma_tin"))):
+		with um.patch.object(tin_kho.kenh_zalo, "bao", lambda *a, **k: tin.append((k.get("ma_tin"), k.get("chi_app")))):
 			tin_kho.khi_doi_phieu_kiem_ke(p)
 		return tin
 	la("đếm hôm nay im", dem(_phieu(trang_thai="Chờ duyệt")), [])
-	la("lập tay vẫn nhắn", dem(_phieu(trang_thai="Chờ duyệt", ghi_chu="Cuối tháng", items=[])), ["kho_kiem_ke_cho_duyet"])
+	la("lập tay vẫn nhắn", dem(_phieu(trang_thai="Chờ duyệt", ghi_chu="Cuối tháng", items=[])), [("kho_kiem_ke_cho_duyet", 1)])
 	ham = next(getattr(giao_viec, n) for n in dir(giao_viec) if callable(getattr(giao_viec, n))
 		and "phiếu kiểm kê chờ chốt sổ" in str(getattr(getattr(giao_viec, n), "__code__", NS(co_consts=())).co_consts))
 	with um.patch.object(giao_viec, "_nguoi_theo_vai", lambda v: ["ke-toan@vi-du.vn"]):

@@ -61,7 +61,8 @@ def _chay(ham, chet=False, nem_loi=None, cho_loi=False, **patch):
 	fr = sys.modules["frappe"]
 	loi = []
 	patch.setdefault("log_error", lambda *a, **k: loi.append(a))
-	ps = [um.patch.object(tk, "kenh_zalo", gia)] + [um.patch.object(fr, k, v, create=True) for k, v in patch.items()]
+	# v1420: người đếm đọc từ cơ sở dữ liệu thật, ca này chỉ xét tin (ca thu_may_lo_nhap_kho_1385 xét người đếm).
+	ps = [um.patch.object(tk, "kenh_zalo", gia), um.patch("vagabond.hang_ve._nguoi_dem", lambda ten: "")] + [um.patch.object(fr, k, v, create=True) for k, v in patch.items()]
 	for p in ps:
 		p.start()
 	try:
@@ -225,6 +226,7 @@ def _kiem_ke():
 	pk.trang_thai = "Chờ duyệt"
 	goi = _chay(lambda: tk.khi_doi_phieu_kiem_ke(pk))
 	la("chờ duyệt", [(g.ma_tin, g.loai, g.khoa) for g in goi], [("kho_kiem_ke_cho_duyet", "viec", "kk-cho-duyet:KK-1")])
+	la("v1420: chỉ trong app, không vào nhóm Zalo", goi[0].chi_app, 1)
 	la("chỉ dòng lệch", goi[0].dong[1:], ["Bột mì số 13: 24 Kg (lệch -1)"])
 	dung("đầu tin nêu 1 dòng lệch", "1 dòng lệch" in goi[0].dong[0])
 	db = types.SimpleNamespace(get_value=lambda dt, n, f=None, **k: -45000 if dt == "Stock Reconciliation" else None)
@@ -294,7 +296,8 @@ def _lich():
 			bo_loc.append(k.get("filters")); bo_loc_k.append(k)
 		return ga(dt) if dt == "Stock Entry" else []
 	from vagabond import nhan_dieu_chuyen
-	with um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten, chat: set()), um.patch.object(tk, "_chat_nhan", lambda: ["c-1"]):
+	with um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten: set()), um.patch.object(tk, "GIO_BAO_CHUYEN", (0, 24)), \
+			um.patch("vagabond.giao_viec._nguoi_giu_kho", lambda kho: []):
 		la("v1102: kho không phải bấm Đã nhận thì không nhắc", _chay(tk.nhac_chuyen_chua_nhan, get_all=ga_dc, db=db_k), [])
 		bo_loc.clear(); bo_loc_k.clear(); khoa_sql.clear()
 		with um.patch.object(nhan_dieu_chuyen, "KHO_PHAI_NHAN", ("Kho TC", "Kho D2")):

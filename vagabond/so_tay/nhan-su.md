@@ -1668,7 +1668,7 @@ Từ khoá: việc cần làm, nhắc việc, link nhắc việc, việc đượ
 |---|---|---|
 | Người trong nhóm Zalo bộ phận | Việc được nhắc (/viec-duoc-nhac), mở từ link trong tin | Bấm một dòng việc |
 
-Tin nói ai làm, ở đâu, làm gì, trước mấy giờ, kèm một link mở đúng chỗ làm. Có hai loại: việc của ca sắp hết hạn, hàng chuyển tới kho quá 2 giờ chưa xác nhận.
+Tin nói ai làm, ở đâu, làm gì, trước mấy giờ, kèm một link mở đúng chỗ làm. Nhóm Zalo nhận việc của ca sắp hết hạn. Hàng chuyển tới kho quá 2 giờ chưa xác nhận thì báo trong app cho người giữ kho.
 
 **Các bước**
 1. Bấm link trong tin. Chưa đăng nhập thì đăng nhập, app tự quay lại đúng link.

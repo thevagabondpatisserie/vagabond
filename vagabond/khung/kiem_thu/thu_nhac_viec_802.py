@@ -128,38 +128,42 @@ def _kho_quyen():
 	la("chưa khai kho: không thấy gì, có cờ để màn nói cách gỡ", (kq["dong"], kq["an"], kq["chua_khai_kho"]), ([], 2, 1))
 
 
-@ca("v802 Codex #755 vòng 2: kho chưa nhận xét đã nhắc theo TỪNG nhóm nhận; nhóm A có tin rồi thì nhóm B vẫn được gửi bù; truy vấn sổ tin lọc theo nhóm và đúng phiếu")
+@ca("v1420 kho chưa nhận: mỗi kho một tin CHỈ TRONG APP cho đúng người giữ kho, không vào nhóm Zalo; phiếu đã nhắc ở nhóm trước đây không nhắc lại; đêm thì để sáng")
 def _kho_nhom():
 	phieu = [_d(name="PDC-1", from_warehouse="Kho Tổng - TV", to_warehouse="Kho Mẫu A - TV", modified=datetime.datetime(2026, 12, 13, 5, 0)),
-		_d(name="PDC-2", from_warehouse="Kho Tổng - TV", to_warehouse="Kho Mẫu A - TV", modified=datetime.datetime(2026, 12, 13, 5, 5))]
+		_d(name="PDC-2", from_warehouse="Kho Tổng - TV", to_warehouse="Kho Mẫu A - TV", modified=datetime.datetime(2026, 12, 13, 5, 5)),
+		_d(name="PDC-3", from_warehouse="Kho Tổng - TV", to_warehouse="Kho Mẫu B - TV", modified=datetime.datetime(2026, 12, 13, 5, 6))]
 	goi = []
 	db = types.SimpleNamespace(sql=lambda q, a=None, **k: [[1]], commit=lambda: None)
-	bao = lambda loai, chu_de, tieu_de, dong=None, **k: (goi.append((k.get("chi_chat"), k.get("nguon"))), ["ZL-1"])[1]
-	da = {"c-A": {"PDC-1"}, "c-B": set()}
-	with um.patch.object(frappe, "get_all", lambda dt, **k: [frappe._dict(x) for x in phieu] if dt == "Stock Entry" else [], create=True), \
-			um.patch.object(frappe, "db", db, create=True), um.patch.object(tk.kenh_zalo, "bao", bao), \
-			um.patch.object(ndc, "KHO_PHAI_NHAN", ("Kho Mẫu A",)), um.patch.object(tk, "_chat_nhan", lambda: ["c-A", "c-B"]), um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten, chat: da[chat]):
-		kq = tk.nhac_chuyen_chua_nhan(bay_gio=datetime.datetime(2026, 12, 13, 9, 0))
-	la("nhóm A chỉ còn PDC-2, nhóm B nhận đủ hai phiếu, mỗi tin chỉ ghi cho đúng nhóm", sorted(goi), [("c-A", "PDC-2"), ("c-B", "PDC-1,PDC-2")])
-	la("đếm tin", kq, {"tin": 2})
-	goi.clear()
-	with um.patch.object(frappe, "get_all", lambda dt, **k: [frappe._dict(x) for x in phieu] if dt == "Stock Entry" else [], create=True), \
-			um.patch.object(frappe, "db", db, create=True), um.patch.object(tk.kenh_zalo, "bao", bao), \
-			um.patch.object(ndc, "KHO_PHAI_NHAN", ("Kho Mẫu A",)), um.patch.object(tk, "_chat_nhan", lambda: []), um.patch.object(tk, "_bao_thieu_nhom_mot_lan", lambda: goi.append("thieu")):
-		la("không nhóm nhận: không ghi tin", tk.nhac_chuyen_chua_nhan(bay_gio=datetime.datetime(2026, 12, 13, 9, 0)), {"tin": 0})
-	la("thiếu nhóm thì báo kỹ thuật", goi, ["thieu"])
+
+	def bao(loai, chu_de, tieu_de, dong=None, **k):
+		goi.append((k.get("nguon"), k.get("chi_app"), k.get("nguoi_giu"), k.get("chi_chat"), k["day"][1]))
+		k["vet"]["chuong"] = 1
+	from vagabond import giao_viec
+	giu = {"Kho Mẫu A - TV": ["a1@vi-du.test", "a2@vi-du.test"]}
+
+	def chay(gio, da):
+		goi.clear()
+		with um.patch.object(frappe, "get_all", lambda dt, **k: [frappe._dict(x) for x in phieu] if dt == "Stock Entry" else [], create=True), \
+				um.patch.object(frappe, "db", db, create=True), um.patch.object(tk.kenh_zalo, "bao", bao), \
+				um.patch.object(giao_viec, "_nguoi_giu_kho", lambda kho: giu.get(kho, [])), \
+				um.patch.object(ndc, "KHO_PHAI_NHAN", ("Kho Mẫu A", "Kho Mẫu B")), um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten: da):
+			return tk.nhac_chuyen_chua_nhan(bay_gio=datetime.datetime(2026, 12, 13, gio, 0))
+	la("đếm tin trong app", chay(9, {"PDC-1"}), {"tin": 2})
+	la("chỉ trong app, đúng người giữ kho; kho chưa khai người giữ thì vào chuông bộ phận Kho", goi,
+		[("PDC-2", 1, ["a1@vi-du.test", "a2@vi-du.test"], None, "Kho Mẫu A: 1 phiếu chưa bấm Đã nhận"), ("PDC-3", 1, None, None, "Kho Mẫu B: 1 phiếu chưa bấm Đã nhận")])
+	la("nhắc đủ rồi thì im", (chay(9, {"PDC-1", "PDC-2", "PDC-3"}), goi), ({"tin": 0}, []))
+	la("giờ nghỉ không rung máy, 7 giờ và 20 giờ thì báo", [chay(g, set())["tin"] for g in (6, 7, 20, 21, 2)], [0, 2, 2, 0, 0])
 	hoi = []
 
 	def ga(dt, **k):
 		hoi.append(k)
-		if "or_filters" in k:
-			return ["PDC-1,PDC-9", "PDC-3"]
-		return [kz.khoa_tin("chua-nhan:PDC-2", "c-A")]
+		return ["PDC-1,PDC-9", "PDC-3"]
 	with um.patch.object(frappe, "get_all", ga, create=True):
-		la("đã nhắc của nhóm A: tin mới PDC-1 và khoá kiểu cũ PDC-2; mã ngoài tập bị bỏ", tk._da_nhac_chua_nhan(["PDC-1", "PDC-2"], "c-A"), {"PDC-1", "PDC-2"})
-	la("truy vấn sổ tin lọc đúng nhóm", hoi[0]["filters"]["chat_id"], "c-A")
-	la("và đúng các phiếu đang xét", hoi[0]["or_filters"], [["nguon", "like", "%PDC-1%"], ["nguon", "like", "%PDC-2%"]])
-	la("không nhóm thì không đọc sổ", tk._da_nhac_chua_nhan(["PDC-1"], ""), set())
+		la("đã nhắc tính cả tin cũ ở nhóm Zalo; mã ngoài tập bị bỏ", tk._da_nhac_chua_nhan(["PDC-1", "PDC-2"]), {"PDC-1"})
+		la("không phiếu thì không đọc sổ", (tk._da_nhac_chua_nhan([]), len(hoi)), (set(), 1))
+	dung("không lọc theo nhóm", "chat_id" not in hoi[0]["filters"])
+	la("lọc đúng các phiếu đang xét", hoi[0]["or_filters"], [["nguon", "like", "%PDC-1%"], ["nguon", "like", "%PDC-2%"]])
 	ghi = []
 	nhom = [{"bat": 1, "chat_id": "c-A", "ten_nhom": "A", "tin_nhan": "kho_chuyen_chua_nhan"},
 		{"bat": 1, "chat_id": "c-B", "ten_nhom": "B", "tin_nhan": "kho_chuyen_chua_nhan"}]

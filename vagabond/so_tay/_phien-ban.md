@@ -18,6 +18,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Xác nhận hàng chuyển về kho tôi
 Mới: Màn Nhập kho tách hai khối Cần đếm và Chờ hàng về. Hoá đơn hay ảnh phiếu giao về thì app báo đúng người giữ kho, số điền sẵn. | Phiếu nào cần đếm, phiếu nào còn chờ hàng về
 Mới: Phiếu chuyển về Kho D1, Kho NVHTN quá 48 giờ không ai báo thiếu thì máy tự đóng, vẫn khai lệch được sau đó. | Xác nhận hàng chuyển về kho tôi
+Sửa: Nhắc đếm hàng chuyển tới, phiếu kiểm kê chờ duyệt chỉ báo trong app, không vào nhóm Zalo nữa. | Xác nhận hàng chuyển về kho tôi
 Sửa: Thu mua xác nhận đơn phần giao dư ở nút nào thì hàng cũng vào kho luôn, không còn nằm nháp. | Giao dư nhiều: phần dư chờ Thu mua duyệt
 Việc Bếp / Kho: Mở Nhập kho, chỉ lo khối Cần đếm: đếm, sửa số, bấm Xác nhận nhập kho. | Phiếu nào cần đếm, phiếu nào còn chờ hàng về
 Việc Kế toán / Thu mua: Đơn quá hẹn báo trên app lúc 08:00. Mở Đơn mua hàng, hẹn lại ngày giao hoặc bấm Huỷ phần chưa giao. | Phiếu nào cần đếm, phiếu nào còn chờ hàng về
