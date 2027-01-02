@@ -90,10 +90,10 @@ def goi(c):
 	loi, nghi, chac = _gui(c.goi_dia_chi, ma)
 	if not loi:
 		if tt.get("loi"):
-			_sau_goi(c, giay, {"loi": "", "nghi": 0})
+			_sau_goi(c, ma, giay, {"loi": "", "nghi": 0})
 		return 1
 	# Biết chắc lời gọi chưa tới thì trả dấu lại để lần sau gọi; không chắc thì coi như đã gọi.
-	_sau_goi(c, giay, dict({"loi": loi, "nghi": giay + nghi}, **({"da": cu} if chac else {})))
+	_sau_goi(c, ma, giay, {"loi": loi, "nghi": giay + nghi}, cu if chac else None)
 	from vagabond import loi_gian
 
 	loi_gian.ghi("Zalo giám đốc: chưa gọi được người soạn", loi, gio=12, fr=frappe)
@@ -105,16 +105,20 @@ def _luu(tt, chu):
 	frappe.db.commit()
 
 
-def _sau_goi(c, giay, doi):
-	"""Ghi kết quả. Chủ vừa đổi mã, đổi số hay tắt trong lúc gọi thì kết quả này của mã cũ, bỏ."""
+def _sau_goi(c, ma, giay, doi, da=None):
+	"""Ghi kết quả. ma là mã ĐÃ DÙNG để gọi, không đọc lại từ c: ô khoá luôn đọc từ bảng nên sẽ ra mã vừa dán. Chủ đổi mã trong lúc gọi thì lỗi,
+	hạn nghỉ của mã cũ bỏ; dấu của tin chưa tới (da) vẫn trả lại để gọi bằng mã mới. Đổi số hay ngừng gọi thì bỏ hết."""
 	frappe.db.sql("select value from tabSingles where doctype = %s for update", (Z.DT,))
 	m = Z._cd()
 	tt = _tt(m)
-	if m.chu == c.chu and m.get("goi_dia_chi") == c.goi_dia_chi and _ma(m) == _ma(c) and cint(tt.get("luc")) == giay:
-		tt.update(doi)
-		_luu(tt, m.chu)
-	else:
+	if m.chu != c.chu or not m.get("goi_dia_chi") or cint(tt.get("luc")) != giay:
 		frappe.db.commit()
+		return
+	if da is not None:
+		tt["da"] = da
+	if m.goi_dia_chi == c.goi_dia_chi and _ma(m) == ma:
+		tt.update(doi)
+	_luu(tt, m.chu)
 
 
 def _gui(dia_chi, ma):

@@ -23,14 +23,21 @@ def _():
 
 	def post(dia_chi, **k):
 		goi.append((dia_chi, k["json"], k["headers"]["Authorization"], bool(frappe.db.get_single_value(Z.DT, "goi_tt", cache=False))))
-		return types.SimpleNamespace(status_code=tra.pop(0), headers={})
+		x = tra.pop(0)
+		return types.SimpleNamespace(status_code=x() if callable(x) else x, headers={})
+
+	def dan_ma_moi():
+		frappe.set_user(chu)
+		Z.luu(goi_ma=ma + "9")
+		frappe.set_user("Administrator")
+		return 401
 
 	def dong(ms):
 		tin = [{"id": "t%d" % ms, "ra": 0, "ai": "Người Nhắn Giả", "chu": "cau gia bi mat", "ms": ms}]
 		return {"kin": Z._dong({"ma": "cuoc-gia-1405", "ten": "VGB Người Giả", "tin": tin}, chu), "trang_thai": T.CHUA_DAP, "tin_cuoi": "d%d" % ms}
 
 	with nen.singles_rieng(Z.DT) as ban_do, patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
-			patch.object(Z, "_khong_trung_chat_khach", lambda t: None), patch.object(T, "trong_gio", lambda n: True), patch("requests.post", post):
+			patch.object(Z, "_khong_trung_chat_khach", lambda t: None), patch.object(T, "trong_gio", lambda n: True), patch("requests.post", post), patch("vagabond.loi_gian.ghi", lambda *a, **k: None):
 		try:
 			d = frappe.get_doc(Z.DT)
 			d.name = ban_do[Z.DT]
@@ -51,8 +58,7 @@ def _():
 			la("gọi một lần", (G.goi(Z._cd()), G.goi(Z._cd()), goi), (1, 0, [(dc, {"text": G.CAU}, "Bearer " + ma, True)]))
 			frappe.db.set_value(Z.DT_TIN, ten, dong((bay - 150) * 1000))
 			frappe.db.set_single_value(Z.DT, "goi_tt", Z._dong(dict(G._tt(Z._cd()), luc=0), chu), update_modified=False)
-			with patch("vagabond.loi_gian.ghi", lambda *a, **k: None):
-				la("mã hỏng thì nghỉ", (G.goi(Z._cd()), G.goi(Z._cd()), len(goi)), (0, 0, 2))
+			la("mã hỏng thì nghỉ", (G.goi(Z._cd()), G.goi(Z._cd()), len(goi)), (0, 0, 2))
 			frappe.set_user(chu)
 			dung("màn báo lỗi", ((khong_nem("màn", Z.cho_man) or {}).get("goi") or {}).get("loi"))
 			khong_nem("ngừng", lambda: Z.luu(goi_bo=1))

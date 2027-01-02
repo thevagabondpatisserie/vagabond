@@ -50,7 +50,8 @@ def _gia(kho, cua, phut=0, nguoi=CHU, vai=("Giám đốc",)):
 	kho.nay = NAY + dt.timedelta(minutes=phut, hours=getattr(kho, "lui_gio", 0))
 	that = time.time() + phut * 60
 	with _g(kho, nguoi, vai), um.patch.object(G, "frappe", Z.frappe), um.patch.object(G, "now_datetime", lambda: kho.nay), \
-			um.patch.object(G, "time", types.SimpleNamespace(time=lambda: that)), um.patch.dict("sys.modules", {"requests": cua}):
+			um.patch.object(G, "time", types.SimpleNamespace(time=lambda: that)), um.patch.dict("sys.modules", {"requests": cua}), \
+			um.patch("vagabond.lib.key", lambda c, o: kho.cd.get(o) or "", create=True):  # Frappe thật đọc ô khoá từ bảng, không từ bản đã mở
 		yield
 
 
@@ -217,3 +218,17 @@ def _():
 	cua.tra = [ngung]
 	_quet(kho, cua)
 	la("vẫn trống", (kho.cd["goi_tt"], kho.cd["goi_dia_chi"]), ("", ""))
+
+
+@ca("v1405 dán mã mới cùng địa chỉ trong lúc mã cũ đang gọi: lỗi, hạn nghỉ của mã cũ không dính sang; tin đó được gọi lại bằng mã mới")
+def _():
+	kho, cua = _co()
+
+	def dan():
+		Z.luu(goi_ma=MA + "9")
+		return 401
+	cua.tra = [dan]
+	_quet(kho, cua)
+	with _gia(kho, cua):
+		la("màn không báo mã mới hỏng", (Z.cho_man()["goi"]["co"], Z.cho_man()["goi"]["loi"]), (1, ""))
+	la("gọi lại bằng mã mới", ([_quet(kho, cua, p) for p in (1, 5)], cua.goi[-1][1]["headers"]["Authorization"]), ([1, 2], "Bearer " + MA + "9"))
