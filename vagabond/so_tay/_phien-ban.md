@@ -11,6 +11,11 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v1418
+- Đếm bánh mùa cuối ngày
+Sửa: Hộp bánh Tết không còn nằm trong tấm Đếm bánh mỗi tối, nên đếm tủ không thấy hộp cũng không làm web ngưng bán hộp. | Đếm bánh mùa cuối ngày
+Việc Sales / Quầy: Không đếm hộp Tết nữa. Hộp hỏng, mất thì báo quản lý Sales sửa ô Tồn đầu ở Kiểm bánh theo mùa. | Đếm bánh mùa cuối ngày
+
 ## v1413
 - Đối soát đối tác: máy đọc thẳng Gmail của tiệm
 - Đối soát đối tác: máy tự khớp, tự đọc lại, tự xác nhận

@@ -153,6 +153,14 @@ def _danh_sach():
 		kho["KB-" + NAY] = _fr._dict(tinh_trang="Da chot", dong=[r("S1", ton_d1=2), r("S2", ton_d1=2, da_dem=1), r("MUA1", ton_d1=5), r("S3")])
 		with um.patch.object(K, "_dong_mua", lambda n: {"MUA1": {}, "MUA2": {}}), um.patch.object(mua_vu_dem, "con_phai_dem", lambda n: (["MUA1"], ["MUA2"])):
 			la("tủ Sales", K.con_phai_dem("SALES", NAY), (["MUA1", "S1"], ["MUA2", "S2"]))
+			kho["KB-" + NAY].dong.append(r("HOP", sx=10))
+			kho["KB-" + NAY].ngay = NAY
+			la("dòng có số thì phải đếm", K.con_phai_dem("SALES", NAY)[0], ["MUA1", "S1", "HOP"])
+			with um.patch.object(mua_vu_dem, "hop_nay", lambda n: {"HOP"}), um.patch.object(K, "_dong_mua", lambda n: {}), um.patch.object(K, "_ten_noi", lambda d: "Sales"), \
+					um.patch.object(K, "_ten_nguoi", lambda ds: {}), um.patch.object(K, "_dong", lambda s, d, n: {"ma": d.ma_hang, "ten": d.ma_hang, "size": "", "ket": None}):
+				la("v1418 hộp quà thêm tay vào bảng ngày: không giữ Ra ca, không lên tấm đếm, không tính ở màn Hôm nay, màn cũ gửi số thì bỏ",
+					("HOP" in K.con_phai_dem("SALES", NAY)[0], "HOP" in [x["ma"] for x in K._bang("SALES", kho["KB-" + NAY])["dong"]], K._noi(True, "Sales", kho["KB-" + NAY])["can"],
+						K._luu_mua(NAY, [{"ma": "HOP", "so": {"dem_sx": 0}}, {"ma": "S1", "so": {"dem_sx": 2}}])[0]), (False, False, 3, [{"ma": "S1", "so": {"dem_sx": 2}}]))
 
 
 @ca("v1334: trang Kiểm bánh thật: link của quầy mở được tấm Đếm bánh đúng ngày; chốt khi còn món chưa đếm thì nói trước (hanh_vi/dem_banh_ra_ca_1334.js)")

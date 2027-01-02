@@ -1420,7 +1420,7 @@ def bang(mua=None):
 
 	_dem_gan = {
 		ma: {"ngay": str(x.dem_ngay), "luc": str(x.luc_chot or "")[:16], "nguoi": mua_vu_dem.ten_nguoi(x.nguoi_chot), "so": cint(x.dem_tu) + cint(x.dem_quay), "cho_chot": cint(x.cho_chot)}
-		for ma, x in mua_vu_dem.dem_moi_nhat(doc).items()
+		for ma, x in mua_vu_dem.dem_moi_nhat(doc).items() if ma not in _la_hop
 	}
 	return {
 		"co_so": 1,
