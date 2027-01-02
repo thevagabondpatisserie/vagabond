@@ -40,7 +40,7 @@ def _doc():
 
 @ca("v1412 dòng chưa chắc thì không được ghi: chưa ghi giao, số giao mờ, nơi lạ, số làm mờ, tên khác bánh")
 def _mo():
-	for ten, d in {"tờ cũ không có ô giao": _dong(7), "giao mờ": _dong(7, {"D1": None}), "nơi lạ": _dong(7, {"Q7": 3}), "giao không phải bảng": _dong(7, [3]),
+	for ten, d in {"tờ cũ không có ô giao": _dong(7), "giao mờ": _dong(7, {"D1": None}), "một nơi rõ, một nơi mờ": _dong(7, {"D1": None, "SALES": 1}), "nơi lạ": _dong(7, {"Q7": 3}), "giao không phải bảng": _dong(7, [3]),
 			"số làm mờ": _dong(None, {"D1": 5}), "hỏng mờ": _dong(7, {"D1": 5}, hong=None), "tên khác": _dong(7, {"D1": 5}, ten="Bánh Ổ Sen Vàng size 12")}.items():
 		x = T.gop([_luot([_to([d])])], D)
 		dung("%s: %r" % (ten, x), x["BATH00001"]["nhac"])
@@ -55,10 +55,12 @@ def _chup_lai():
 	dung("số nhỏ đi", T.gop([b, a], D)["BATH00001"]["nhac"])
 	c = _luot([_to([_dong(10, {"SALES": 10})])], 21)
 	dung("hai tờ hai nơi", T.gop([a, c], D)["BATH00001"]["nhac"])
+	dung("làm như cũ mà giao ít đi", T.gop([a, _luot([_to([_dong(7, {"D1": 4, "SALES": 3})])], 21)], D)["BATH00001"]["nhac"])
 	dung("lần ba", T.gop([b, a, b], D)["BATH00001"]["nhac"])
 	mo = _luot([_to([_dong(7, {"D1": None})])], 14)
 	la("lần đầu mờ, chụp lại rõ: dùng được", T.gop([mo, a], D)["BATH00001"]["nhac"], [])
 	la("hai tờ trong cùng lượt thì cộng", T.gop([_luot([_to([_dong(7, {"D1": 5})]), _to([_dong(2, {"SALES": 2})])])], D)["BATH00001"]["giao"], {"D1": 5, "SALES": 2})
+	la("cùng nơi cũng cộng", T.gop([_luot([_to([_dong(7, {"D1": 5})]), _to([_dong(2, {"D1": 2})])])], D)["BATH00001"]["giao"], {"D1": 7})
 
 
 @ca("v1412 tờ không ghi ngày: gửi chiều là của hôm đó, gửi sáng thì không đoán; ngày chưa tới, tờ quá muộn đều nêu ra")
