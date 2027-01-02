@@ -121,16 +121,16 @@ def doc_tra_loi(v, so_anh, nay):
 			"nguoi": _chu(m.get("nguoi"), 80), "lay_o": [o for o in O_LAY if o.lower() in {str(y).strip().lower() for y in lay}], "dong": dong,
 			"cach_lam": _chu(m.get("cach_lam"), 1000), "ra_duoc": _chu(m.get("ra_duoc"), 80), "bo_di": _chu(m.get("bo_di"), 80), "nem": _o_nem(m.get("nem")),
 			"nhan_xet": _chu(m.get("nhan_xet"), 1000), "chot": next((c for c in CHOT if khoa_ten(c) == khoa_ten(m.get("chot"))), "")}
-		if x["ma_to"] or x["ten"] or dong:
+		if x["ma_to"] or x["ten"] or dong or x["me_lon"]:
 			ra.append(x)
 	return ra
 
 
 def bo_phieu_hang(ds, ten_dang_thu):
-	"""Cùng ảnh có thể có phiếu làm hàng bình thường. Mục không ghi chữ THỬ mà tên cũng không phải món đang thử thì bỏ,
+	"""Cùng ảnh có thể có phiếu làm hàng bình thường. Mục không ghi chữ THỬ mà tên cũng không phải món đang thử thì bỏ (phiếu mẻ lớn luôn giữ),
 	trừ khi cả ảnh không còn gì khác: lúc đó để người xem."""
 	dang = {khoa_ten(t) for t in ten_dang_thu}
-	giu = [m for m in ds if m["thu"] or khoa_ten(m["ten"]) in dang]
+	giu = [m for m in ds if m["thu"] or m.get("me_lon") or khoa_ten(m["ten"]) in dang]
 	return giu or ds
 
 
