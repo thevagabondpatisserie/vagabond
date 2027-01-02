@@ -510,16 +510,15 @@ Từ khoá: huỷ bán thành phẩm, huỷ BTP, bỏ mẻ, báo huỷ, giấy b
 **Huỷ bán thành phẩm chưa có trong kho**
 - Chọn bán thành phẩm và gõ số gram như hàng thường. Máy tách ra nguyên liệu theo công thức rồi trừ nguyên liệu.
 - Bán thành phẩm còn tồn thì trừ tồn trước, chỉ phần thiếu mới tách.
-- Kho vừa kiểm kê thì máy hỏi mẻ làm trước hay sau lần đếm. Làm trước thì nguyên liệu đã đếm không trừ lần nữa.
-- Lần kiểm kê vừa rồi đếm thiếu đúng món đang huỷ thì máy hỏi hàng bỏ trước hay sau lần đếm. Bỏ trước thì phần đã đếm thiếu chỉ ghi lại tiền, không trừ kho lần nữa.
-- Kho không đủ nguyên liệu thì máy trừ phần có, phần thiếu ghi lại. Không còn gì để trừ thì máy chỉ ghi nhận, tồn kho giữ nguyên.
+- Kho vừa kiểm kê thì máy hỏi hàng bỏ, hoặc mẻ làm, trước hay sau lần đếm. Trước thì phần đã đếm thiếu chỉ ghi lại tiền, không trừ kho lần nữa.
+- Kho không đủ nguyên liệu thì máy trừ phần có, phần thiếu chỉ ghi nhận tiền.
 - Lệnh sản xuất của mẻ đó còn mở thì máy nhắc: đừng hoàn tất lệnh cho phần đã huỷ.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Giấy này đã có người ghi phiếu hoặc đã bỏ | Tải lại danh sách |
-| Kho vừa kiểm kê | Chọn hàng bỏ, hoặc mẻ làm, trước hay sau lần đếm |
+| Kho vừa kiểm kê | Chọn trước hay sau lần đếm |
 | Kho này đang ghi một phiếu huỷ khác | Chờ vài giây rồi bấm lại |
 
 ## Xuất dùng nội bộ: chụp ảnh, mẫu thử, mời khách, ăn ca
