@@ -26,7 +26,7 @@ Bản bị chê: "cà phê, mascarpone / có chút rượu cà phê, từ 560.00
 | Chữ lớn | Chữ nhỏ | Dòng cuối |
 |---|---|---|
 | kéo tôi lên với | tiramisu bắt nguồn từ "tireme su", tiếng địa phương vùng treviso nước ý, nghĩa là kéo tôi lên, tiếp sức cho tôi. | tira-missing-u |
-| đủ mỏng để nắng xuyên qua | lớp crêpe mỏng hết mức mà vẫn giữ được cấu trúc thì mới thấm đượm độ ẩm từ kem và tan đều trong miệng. | mille crepe tiramisu |
+| đủ mỏng để nắng xuyên qua | lớp crêpe mỏng hết mức mà vẫn giữ được cấu trúc, đủ để thấm đượm độ ẩm từ kem và tan đều trong miệng. | mille crepe tiramisu |
 | một đoá hồng, hai người viết | roman de la rose là bài thơ tình hơn hai vạn câu, guillaume de lorris viết dở khoảng năm 1230. chừng bốn mươi năm sau jean de meun viết tiếp, tới đoạn cuối mới hái đoá hồng. | roman de la rose |
 | tươi sáng mà thanh nhã | là nghĩa của "hannari" trong tiếng kyoto, thường để nói về màu sắc. có người cho rằng chữ này sinh ra từ chữ hoa. | hannari |
 | một ngọn nến ngoài số tuổi | tiệc sinh nhật bá tước zinzendorf ở đức năm 1746, bánh cắm mỗi tuổi một ngọn nến, rồi thêm một ngọn ở chính giữa. | candle |
