@@ -317,8 +317,17 @@ def _tien_ra_that():
 		nowdate=lambda: "2026-11-02")
 	for v in vat:
 		v.start()
+	from vagabond import nhip_nhac, sao_ke_cho
+
+	nho = []
 	try:
-		ttc.nhac_tien_ra()
+		with um.patch.object(nhip_nhac, "hom_nay_nghi", lambda: True):
+			ttc.nhac_tien_ra()
+		la("ngày nghỉ không đọc, không gửi", (hoi, z.goi), ([], []))
+		with um.patch.object(nhip_nhac, "hom_nay_nghi", lambda: False), um.patch.object(nhip_nhac, "nho", lambda *a: nho.append(a)), \
+				um.patch.object(sao_ke_cho, "danh_dau_may_soan", lambda ds, chieu: ds), \
+				um.patch.object(nhip_nhac, "xet", lambda loai, ten: (True, 1, "DAU")):
+			ttc.nhac_tien_ra()
 	finally:
 		for v in vat:
 			v.stop()
@@ -330,8 +339,9 @@ def _tien_ra_that():
 	la("khoá theo ngày", g["khoa"], "tien-ra-chua-gan:2026-11-02")
 	# v675: chỉ hỏi khoản từ mốc 01/11/2026 (anh Việt chốt 19/11); dòng tổng ghi mốc.
 	la("mốc ngày nhắc", hoi[0][1][0], "2026-11-01")
-	la("dòng tổng: ô trống coi như cả khoản chưa gắn", g["dong"][0],
-		"2 khoản, tổng 8.053.933 đ, ra khỏi tài khoản công ty từ 01/11/2026, quá 24 giờ chưa có chứng từ")
+	la("tiêu đề: ô trống coi như cả khoản chưa gắn, nói số khoản mới", g["tieu_de"],
+		"Tiền ra chưa có chứng từ: 2 khoản, 8.053.933 đ (1 khoản mới)")
+	la("nhớ khoản đã nhắc", nho, [("ra", ["B1", "B2"], "kt_tien_ra_chua_gan", "DAU")])
 
 
 @ca("v628 tin 3 chạy thật: chot_ca ghi tin két lệch SAU khi lưu ca và TRƯỚC commit")
@@ -592,6 +602,7 @@ def _ghi_so_gia(doc, gio_duyet):
 	sr.insert = lambda: None
 	sr.submit = lambda: None
 	vat = [um.patch.dict(sys.modules, {core.__name__: core}), um.patch.object(kk, "duoc_duyet", lambda: True),
+		um.patch.object(kk, "nowdate", lambda: "2026-11-03"),
 		um.patch.object(_fr, "get_doc", lambda *a, **k: doc), um.patch.object(_fr, "new_doc", lambda dt: sr, create=True),
 		um.patch.object(_fr, "parse_json", lambda x: x, create=True), um.patch.object(_fr, "message_log", [], create=True),
 		um.patch.object(_fr, "db", NS(savepoint=lambda *a: None, get_value=lambda *a, **k: "CTY", rollback=lambda **k: None))]
@@ -622,9 +633,9 @@ def _dem_hang_ngay_ghi_dung_moc():
 	ton = _so_kho([(ngay + " 08:00:00", "nhap", 10), (ngay + " 10:00:00", "xuat", 3),
 		("%s %s" % (sr.posting_date, sr.posting_time), "kiem", 10)])
 	la("tồn sau duyệt giữ khoản xuất 3 kg", ton, 7)
-	# Phiếu kiểm kê thường đã khoá mã từ lúc lập: giữ giờ màn Ghi sổ gửi lên như cũ.
+	# v1375: phiếu lập tay của ngày đã qua, chưa có giờ chốt: tồn cuối ngày kiểm, không theo giờ bấm Ghi sổ.
 	sr2 = _ghi_so_gia(phieu("PKK-T", "Kiểm kê cuối tháng"), "11:00")
-	la("phiếu thường giữ giờ màn gửi", (str(sr2.posting_date), sr2.posting_time), (ngay, "11:00"))
+	la("phiếu thường ghi cuối ngày kiểm", (str(sr2.posting_date), sr2.posting_time), (ngay, "23:59:59"))
 
 
 @ca("v628 Codex #527 vòng 5: bếp chốt phiếu đếm hằng ngày thì chụp lại tồn sổ và mốc; phiếu thường và lần quản lý chốt không chụp lại")

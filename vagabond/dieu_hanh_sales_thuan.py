@@ -15,6 +15,8 @@ NHAC_SAU = 120         # giao quá chừng này phút mà chưa bấm Đang làm
 LEN_SAU = 60           # nhắc rồi thêm chừng này phút vẫn vậy thì chuyển quản lý
 GIO_TU, GIO_DEN = 8, 21
 GIO_QUAN_LY = 10       # trước giờ này mà chưa Sales nào vào ca thì chờ, không dồn việc sáng cho quản lý
+TEN = "Éclair Tôm Tươi"  # anh Việt đặt tên trưởng phòng Sales ảo 02/01/2027: bán đắt như tôm tươi. Màn app giữ cùng tên ở HSL_TEN (58-crm.js)
+TEN_GON = TEN.split(" ")[0]  # tiêu đề thông báo iPhone chỉ hiện chừng 20 chữ
 VI_HET_NGUOI = "không còn ai trong ca nhận được"
 LUAT_SALES = ("mua_dem_cu", "mua_thua", "mua_web_dong")
 LUAT_QUAN_LY = ("mua_lech",)
@@ -124,9 +126,9 @@ def nam_dong(d):
 	if viec is None:
 		b5 = hong
 	elif d.get("che_do") == GIAO:
-		b5 = {"chu": "Máy giao %d, xong %d, còn mở %d" % (viec["giao"], viec["xong"], viec["mo"]), "mau": "y" if viec["mo"] else "g"}
+		b5 = {"chu": TEN_GON + " giao %d, xong %d, còn mở %d" % (viec["giao"], viec["xong"], viec["mo"]), "mau": "y" if viec["mo"] else "g"}
 	else:
-		b5 = {"chu": "Máy định giao %d việc, chưa giao ai" % viec["dinh"], "mau": "b" if viec["dinh"] else "g"}
+		b5 = {"chu": TEN_GON + " định giao %d việc, chưa giao ai" % viec["dinh"], "mau": "b" if viec["dinh"] else "g"}
 	return [dict(b1, ten="Bánh mùa", mo="/kiem-banh-theo-mua"), dict(b2, ten="Đang thừa", mo="/kiem-banh-theo-mua"), dict(b3, ten="Đơn giao hôm nay", mo="/quan-ly-don-hang-dat-truoc"),
 		dict(b4, ten="Khách chờ", mo="/chat-tu-van-khach"), dict(b5, ten="Việc của Sales", mo="/viec-hom-nay")]
 
@@ -214,7 +216,7 @@ def can_quyet(d, hom_nay):
 	if d.get("che_do") == HIEN and tu:
 		n = (hom_nay - datetime.date.fromisoformat(tu)).days
 		if n >= THU_NGAY:
-			ra.append({"chu": "Máy đã chạy thử %d ngày. Xem danh sách bên dưới, thấy đúng thì bật Tự giao." % n, "mo": ""})
+			ra.append({"chu": TEN_GON + " đã chạy thử %d ngày. Xem danh sách bên dưới, thấy đúng thì bật Tự giao." % n, "mo": ""})
 	return ra[:4]
 
 
@@ -222,4 +224,4 @@ def tin_toi(dong, quyet):
 	"""(tiêu đề, thân) của thông báo tối. iPhone chỉ hiện chừng 20 chữ ở tiêu đề."""
 	xau = [x for x in dong if x["mau"] in ("r", "y", "x")]
 	than = ". ".join("%s: %s" % (x["ten"], x["chu"]) for x in (xau or dong)[:3])
-	return "Sales hôm nay" + (": %d việc cần anh" % len(quyet) if quyet else ""), than[:220]
+	return TEN_GON + (": %d việc cần anh" % len(quyet) if quyet else ": Sales hôm nay"), than[:220]

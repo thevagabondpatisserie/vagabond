@@ -249,7 +249,10 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 		return "nhom"  # v1082: nhóm chat không nhận tin tự động
 	if chat_rieng.chu_cua(ht) is not None:
 		return "rieng"  # v1144: máy không tự nhắn từ Zalo riêng của một người
-	if hop_thu.SO.la(frappe.db.get_value(hop_thu.DT_HT, ht, "kenh")):
+	kenh = frappe.db.get_value(hop_thu.DT_HT, ht, "kenh")
+	if kenh == hop_thu.t.FQ.KENH:
+		return "form_qc"  # khách điền form quảng cáo, chưa có đường nhắn
+	if hop_thu.SO.la(kenh):
 		return "sonneto"  # câu tự động soạn cho The Vagabond, không gửi từ Trang Sonneto
 	khoa = str(khoa)[:60]
 	if don:
@@ -481,6 +484,8 @@ def danh_gia(ht):
 	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["khach", "kenh"], as_dict=True) or {}
 	if hop_thu.SO.la(h.get("kenh")):
 		return {"duoc": 0, "ly_do": "Link đánh giá Google là của The Vagabond nên không mời khách nhắn qua Sonneto.", "goi_y": 0, "cua_hang": [], "mac_dinh": ""}
+	if h.get("kenh") == hop_thu.t.FQ.KENH:
+		return {"duoc": 0, "ly_do": "Khách điền form quảng cáo, chưa nhắn tin nên chưa gửi lời mời được.", "goi_y": 0, "cua_hang": [], "mac_dinh": ""}
 	hts = _hts_cua_khach(ht, h.get("khach"))
 	bay_gio = now_datetime()
 	tu = bay_gio - timedelta(days=T.NGAY_KHOA_PHAN_NAN)

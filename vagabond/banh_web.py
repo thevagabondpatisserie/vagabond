@@ -304,6 +304,24 @@ def seo_theo_ma():
 		return {}
 
 
+def chu_an_toan(at, di, bq):
+	"""THUẦN: (dị ứng, bảo quản) khách đọc. at: nguồn chung trên Món; di, bq: chữ Marketing ở thẻ Bánh.
+
+	Người đã chọn trên Món thì lấy theo Món. Món theo chuẩn chung (v1403) thì nhóm dị ứng vẫn theo công thức, nhưng giữ
+	lời dặn riêng Marketing đã viết sau câu đầu (có cà phê, có thịt heo...). Bảo quản luôn theo Món để trang khớp với tem."""
+	if not at.get("di_ung"):
+		return di, at.get("bao_quan") or bq
+	if not at.get("chuan"):
+		return at["di_ung"], at.get("bao_quan") or bq
+	dan = di.split(". ", 1)[1].strip() if ". " in di else ""
+	goc = at["di_ung"]
+	if "rượu" in dan.lower():
+		from vagabond.an_toan_mon import CAU_RUOU
+
+		goc = goc.replace(CAU_RUOU, "").strip()
+	return (goc.rstrip(".") + ". " + dan if dan else goc), at.get("bao_quan") or bq
+
+
 def ap_nhom(ds_nhom, so_ghi):
 	"""THUẦN: trả các nhóm bánh khách được thấy, đã mang ảnh, mô tả, tầng hương
 	vị của bản ghi web. Nhóm chưa có bản ghi, Chờ ảnh, Đã ẩn hay không ảnh bị
@@ -325,8 +343,7 @@ def ap_nhom(ds_nhom, so_ghi):
 		# v928: Bếp đã chọn ở Hướng dẫn chế biến (nguồn chung trên Món, gắn vào
 		# "_an_toan" lúc đọc) thì lấy chữ đó; chưa chọn thì giữ chữ Marketing.
 		at = bg.get("_an_toan") or {}
-		g["di_ung"] = at.get("di_ung") or " ".join(tach_dong(bg.get("di_ung")))
-		g["bao_quan"] = at.get("bao_quan") or " ".join(tach_dong(bg.get("bao_quan")))
+		g["di_ung"], g["bao_quan"] = chu_an_toan(at, " ".join(tach_dong(bg.get("di_ung"))), " ".join(tach_dong(bg.get("bao_quan"))))
 		# v697: đồ kèm Marketing chọn; None là chưa chọn, trang khách dùng bộ mặc định.
 		g["kem_theo"] = doc_kem(bg.get("kem_theo"))
 		g["tu_web"] = 1
@@ -365,9 +382,9 @@ def bam_hinh(noi_dung):
 		return ""
 
 
-def _byte_anh(url):
+def _byte_anh(url, tran=15 * 1024 * 1024, cho=8):
 	"""Đọc byte của một ảnh: tệp công khai của site đọc thẳng trên đĩa, ảnh
-	ngoài (Pancake) tải về có giới hạn thời gian và cỡ."""
+	ngoài (Pancake) tải về có giới hạn thời gian và cỡ. Việc nền cần ảnh gốc máy ảnh thì nới `tran`, `cho`."""
 	u = anh_cong_khai(url)
 	if not u:
 		return b""
@@ -377,18 +394,18 @@ def _byte_anh(url):
 			from urllib.parse import unquote
 
 			p = frappe.get_site_path("public", "files", unquote(u[len("/files/"):].split("?")[0]))
-			if os.path.isfile(p) and os.path.getsize(p) <= 15 * 1024 * 1024:
+			if os.path.isfile(p) and os.path.getsize(p) <= tran:
 				with open(p, "rb") as f:
 					return f.read()
 			return b""
 		if u.startswith("https://"):
 			import requests
 
-			r = requests.get(u, timeout=8, stream=True)
+			r = requests.get(u, timeout=cho, stream=True)
 			if r.status_code != 200:
 				return b""
-			noi = r.raw.read(15 * 1024 * 1024 + 1, decode_content=True)
-			return b"" if len(noi) > 15 * 1024 * 1024 else noi
+			noi = r.raw.read(tran + 1, decode_content=True)
+			return b"" if len(noi) > tran else noi
 	except Exception:
 		return b""
 	return b""
@@ -452,7 +469,7 @@ def ap_cho_web(ds_nhom):
 
 def gan_an_toan(sg):
 	"""Gắn chữ dị ứng, bảo quản từ nguồn chung (v928) vào từng bánh web, đọc
-	theo mã đầu tiên của bánh mà Bếp đã chọn. Lỗi thì bỏ qua: trang khách
+	gộp mọi size đã chọn, vì các size dùng chung một đoạn chữ. Lỗi thì bỏ qua: trang khách
 	không được hỏng vì phần này."""
 	try:
 		from vagabond import an_toan_mon as at
@@ -466,11 +483,11 @@ def gan_an_toan(sg):
 			return
 		da_chon = set(frappe.get_all("Item", filters={"name": ["in", cac_ma], at.O_AN_TOAN: ["is", "set"]},
 			pluck="name", limit_page_length=0))
+		doc = at.doc_nhieu(da_chon)
 		for bg in (sg or {}).values():
-			for ma in tach_dong(bg.get("ma_hang")):
-				if ma in da_chon:
-					bg["_an_toan"] = at.chu_cho_khach(ma)
-					break
+			ds = [doc[ma] for ma in tach_dong(bg.get("ma_hang")) if ma in da_chon]
+			if ds:
+				bg["_an_toan"] = at.chu_cua(ds)
 	except Exception:
 		frappe.log_error(title="Bánh trên web: không đọc được dị ứng, bảo quản của Món", message=frappe.get_traceback())
 

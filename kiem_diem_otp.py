@@ -6383,8 +6383,10 @@ if _ham50:
 		# so dien thoai, hang the hay so diem cua khach, nhung khach van phai
 		# thay minh duoc uu dai. Nhan do man tinh tien tinh san roi chuyen
 		# sang, va TUYET DOI khong mang ten hang the.
+		# 02/01/2027 them o "ma_quay": ma diem ban, khong phai du lieu khach.
+		# Man khach doi chieu de khong giu mon, gia cua quay khac.
 		la("chi co dung cac o da khai", sorted(_goi50.keys()),
-		   ["giam", "giam_vi", "gt", "loai", "luc", "man", "mon", "pt", "qr",
+		   ["giam", "giam_vi", "gt", "loai", "luc", "ma_quay", "man", "mon", "pt", "qr",
 		    "quay", "tab", "tong", "tra"])
 		la("nhan ly do giam di qua", _goi50["giam_vi"], "thành viên")
 		# 01/09/2026 them o "anh" theo y anh Viet: *"hien thi ten mon anh mon,

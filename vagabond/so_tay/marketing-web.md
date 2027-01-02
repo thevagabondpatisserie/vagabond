@@ -1202,7 +1202,7 @@ Sáng thứ Hai hệ thống đếm câu khách hỏi trong chat 7 ngày qua, ch
 
 **Lưu ý**
 - Chỉ có số cuộc chat, không có câu chat hay tên khách. Dưới 5 cuộc chat thì không nêu. Các chat đã nối cùng một hồ sơ khách tính là một.
-- Chỉ nêu món đang bán. Món vừa có bài trong 10 ngày thì nhường món khác, câu hỏi đã viết bài từ gợi ý thì nghỉ 4 tuần.
+- Chỉ nêu món đang bán. Bánh mùa còn dưới 5 cái thì không nêu; đang hiện mà bánh hết thì gợi ý tự rút. Món vừa có bài trong 10 ngày thì nhường món khác, câu hỏi đã viết bài từ gợi ý thì nghỉ 4 tuần.
 - Đã lên đơn là đơn có đúng món đó, lên từ chat. Đơn web và mua ở quầy không thấy được ở đây, nên đừng đọc thành tỷ lệ khách bỏ đi.
 - Câu có thể là nút bấm sẵn của quảng cáo thì ghi riêng là chưa tính. Không đọc nhóm chat, chat riêng của nhân viên và chat khiếu nại.
 - Chưa tuần nào đủ câu hỏi thì khối này không hiện. Không tự đăng gì.
@@ -1729,7 +1729,9 @@ Từ v676 (giám đốc duyệt 19/11/2026).
 - Điền ô nào thì khách thấy mục đó dưới phần Mô tả và hương vị của bánh. Ô để trống thì trang không hiện mục đó, nên lúc mới cập nhật chưa thấy gì trên web là đúng.
 - Trang Sự kiện khi chưa có sự kiện mở đăng ký chỉ còn một nút Theo dõi Zalo OA.
 
-**Bạn cần làm:** Marketing lấy nội dung từ Bếp, mở Biên tập web, thẻ Bánh, chọn từng bánh, điền hai ô rồi bấm Lưu.
+- Từ v1403 mỗi bánh có sẵn dị ứng, bảo quản theo chuẩn chung. Danh sách chất gây dị ứng lấy theo công thức; lời dặn viết sau câu đầu (có cà phê, có thịt heo...) vẫn giữ trên trang. Câu bảo quản lấy theo Món cho khớp tem.
+
+**Bạn cần làm:** Chỉ khi bánh có lời dặn riêng: mở Biên tập web, thẻ Bánh, chọn bánh, viết thêm rồi bấm Lưu.
 
 ## Trang chọn bánh: dòng Mua thêm phụ kiện và chữ mới của trang Thông tin đơn hàng
 Từ khoá: mua thêm phụ kiện, nến số, nón, sash, màu giao ngẫu nhiên, nhãn chữ, ghi chú chọn nhanh, lời chúc và thiệp

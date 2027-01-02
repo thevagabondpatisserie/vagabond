@@ -41,7 +41,7 @@ function layBien(src, ten) {
 var MA = ['h', 'money', 'today', 'anhMon'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
   layHam(POS, 'posChipNut') + '\n' + layHam(SALES, 'nguonBH') + '\n' + layHam(SALES, 'ptCuaSan') + '\n' + layHam(SALES, 'ptTheoNguon') + '\n' +
   layBien(BILL, 'POS_NHOM_NUOC') + layBien(BILL, 'IN_MAU_MD') +
-  ['posLaNuoc', 'posMonNuoc', 'inKho', 'inMau', 'posInPhieuMon'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
+  ['posLaNuoc', 'posMonNuoc', 'inKho', 'inMau', 'inKhungBill', 'posInPhieuMon'].map(function (t) { return layHam(BILL, t); }).join('\n') + '\n' +
   layHam(IN, 'inThemLenhIn') + '\n' + GMB + '\n' + doc('77-chuong-mau.js');
 
 var ket = { dat: 0, hong: 0 };
@@ -70,7 +70,7 @@ function moApp(o) {
   var cho = o.cho || THE;
   var g = {
     document: tai, console: console, Math: Math, JSON: JSON, String: String, Array: Array, Object: Object,
-    RegExp: RegExp, Promise: Promise, Number: Number, Date: o.gio ? { now: function () { return o.gio.t; } } : Date, isNaN: isNaN, parseInt: parseInt,
+    RegExp: RegExp, Promise: Promise, Number: Number, Date: o.gio ? Object.assign(function () { return new Date(o.gio.t); }, { now: function () { return o.gio.t; } }) : Date, isNaN: isNaN, parseInt: parseInt,
     setTimeout: setTimeout, clearTimeout: clearTimeout,
     setInterval: function () { return 1; }, clearInterval: function () {},
     localStorage: { getItem: function (k) { return Object.prototype.hasOwnProperty.call(ls, k) ? ls[k] : null; }, setItem: function (k, v) { ls[k] = String(v); } },
@@ -83,6 +83,7 @@ function moApp(o) {
     busy: function () {}, toast: function (s) { tin.push(String(s)); },
     inSanSang: function () { return false; }, inNgamDo: function () {}, IN_QZ: { do_roi: 1 },
     inMoCuaSoNeuCan: function (vai) { var w = { vai: vai, dong: 0, close: function () { w.dong = 1; } }; cuaSo.push(w); return o.chanPopup ? 'chan' : w; },
+    inPhong: function () { return Promise.resolve('@font-face{}'); },
     inTo: function (vai, tieuDe, html, rong, cham, w) { giay.push({ vai: vai, tieuDe: tieuDe, html: html, w: w }); return Promise.resolve('trinh-duyet'); },
     scrPosBill: function (ten) { di.push('bill:' + ten); },
     scrDonGiaoQuay: function (d) { di.push('dongiao:' + d); },
@@ -158,6 +159,11 @@ function bamTrong(goc, chon) { var el = goc.querySelector(chon); if (!el) throw 
     bamTrong(dai, '[data-gmbchuong]');
     bang('tắt chuông nhớ theo máy', m.ls.vgb_gmb_chuong, '0');
     dung('nút đổi chữ', chu(dai).indexOf('Bật chuông') >= 0);
+    bang('v1408: trong ngày vẫn tắt', m.g.gmbChuongBat(), false);
+    m.ls.vgb_gmb_chuong_ngay = '2020-1-1';
+    bang('v1408: sang ngày khác tự bật lại', m.g.gmbChuongBat(), true);
+    delete m.ls.vgb_gmb_chuong_ngay;
+    bang('v1408: tắt từ bản cũ, chưa ghi ngày, cũng bật lại', m.g.gmbChuongBat(), true);
   });
 
   await ca('v639 bàn cần trợ giúp: dải ghi "1 bàn cần trợ giúp", chuông kêu; thẻ đứng trước đơn, có bill tạm tính; Đã tới bàn gọi đúng cửa; Mở bill mở phiếu', async function () {

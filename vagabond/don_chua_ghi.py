@@ -65,13 +65,22 @@ def _dong_ly_do(ds, ten_ly_do):
 		for ma, x in sorted(dem.items(), key=lambda t: (-len(t[1]), str(t[0])))]
 
 
-def soan_tin_toi(nhom, ten_ly_do, vi_sao=None, toi_da=8, cu=(0, 0), chua_lap=()):
+def soan_tin_toi(nhom, ten_ly_do, vi_sao=None, toi_da=8, cu=(0, 0), chua_lap=(), sot=()):
 	"""Tin 23:55 cho Sales và Kế toán: (tiêu đề, dòng) hoặc None khi không còn việc của hai bộ phận này.
 
 	Tiêu đề đếm MỌI đơn chưa ghi sổ, bằng đúng số trên màn mà link mở ra; đơn tặng và đơn máy đang ghi có dòng
 	riêng nói rõ không phải việc của người đọc. vi_sao: {tên đơn: câu lỗi lần ghi sổ gần nhất} của đơn máy kẹt.
 	cu: (số đơn, tiền) nháp đã quá 14 ngày, chỉ truyền vào thứ Hai.
-	chua_lap: câu báo đơn đã giao mà máy chưa lập được hoá đơn, mỗi đơn một câu có mã và lý do."""
+	chua_lap: câu báo đơn đã giao mà máy chưa lập được hoá đơn, mỗi đơn một câu có mã và lý do.
+	sot: các dòng của soat_tu_don.soan_tin, luôn đứng cuối tin; không còn việc nào khác thì tự thành một tin."""
+	sot = list(sot or [])
+	tin = _soan_tin_chinh(nhom, ten_ly_do, vi_sao, toi_da, cu, chua_lap)
+	if not sot:
+		return tin
+	return (tin[0], tin[1] + sot) if tin else ("Còn đơn sót hoá đơn cần xem", [sot[0].replace("Ngoài danh sách trên còn", "Còn")] + sot[1:])
+
+
+def _soan_tin_chinh(nhom, ten_ly_do, vi_sao, toi_da, cu, chua_lap):
 	viec = [r for k in CUA_TIN_CHUNG for r in nhom[k]]
 	dong_cu = ["Mở màn Đơn còn treo, chọn 90 ngày để xem. Máy không tự ghi các đơn này, Kế toán xem từng đơn."]
 	hong = list(chua_lap or [])[:toi_da]

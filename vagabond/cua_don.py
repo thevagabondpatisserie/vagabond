@@ -336,10 +336,11 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 	return ra
 
 
-def sua(ma, than, ly_do=None, diem=None):
+def sua(ma, than, ly_do=None, diem=None, soat=None):
 	"""Sửa đơn. Khoá dòng rồi mới đọc: hai người sửa cùng lúc thì người sau sửa trên bản mới.
 	than là hàm thì nhận đơn vừa đọc dưới khoá và trả phần cần sửa; trả rỗng là không có gì để sửa.
-	diem: hàm của diem_don đổi số điểm khách dùng cho đơn, nhận đơn dưới khoá; trả rỗng là không đổi gì."""
+	diem: hàm của diem_don đổi số điểm khách dùng cho đơn, nhận đơn dưới khoá; trả rỗng là không đổi gì.
+	soat: {mo, chua_ro} của đơn thời Pancake (so_don_erp_thuan.soat_moi): dấu cho Kế toán xem tiền (don_cho_soat)."""
 	ma = str(ma or "").strip().upper()
 	if not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
 		raise t.LoiDon("Không có đơn %s." % ma)
@@ -359,14 +360,16 @@ def sua(ma, than, ly_do=None, diem=None):
 	if o.get("cu_pancake"):
 		# Từ đây ERP là bản đúng: lượt đọc nốt Pancake không được chép đè lên.
 		o["cu_pancake"]["da_sua"] = 1
+		if soat is not None:
+			o["cu_pancake"].update(soat)
 	if t.la_ma(ma) and ("items" in than or "status" in than):
 		# Đổi món, huỷ hay mở lại đơn thì xét lại quà. Ghi tiền, đổi địa chỉ thì không.
 		o, _luot = _dat_qua(o, get_datetime(d.creation), ma)
 	if diem and not diem(o):
 		return _doi(d)
 	tra = 0
-	if not diem and o.get("diem_tru"):
-		# Khách đang dùng điểm mà đơn huỷ, bớt món hay đã trả dư: trả phần điểm thừa cùng giao dịch này.
+	if not diem and (o.get("diem_tru") or o.get("diem_cho_lai")):
+		# Khách đang dùng điểm mà đơn huỷ, bớt món hay đã trả dư: trả phần điểm thừa cùng giao dịch này. Sales sửa lại như cũ thì giữ lại.
 		from vagabond import diem_don
 
 		tra = diem_don.can_lai(ma, cu, o)
@@ -374,7 +377,7 @@ def sua(ma, than, ly_do=None, diem=None):
 		d.huy_ly_do = str(ly_do)[:140]
 	ra = _ghi(d, o, giao)
 	if tra:
-		diem_don.bao_tra_lai(ma, o, tra, cu.get("diem_khach"))
+		diem_don.bao_tra_lai(ma, o, tra, cu.get("diem_khach") or o.get("diem_khach"))
 	_keo_ngay(giao)
 	return ra
 
@@ -507,11 +510,9 @@ def _ghi_tien(ma, ten_gd):
 	than = t.ghi_ngan_hang(o or {}, gd)
 	if not o or not than:
 		return 0
-	if t.can_soat(o, gd):
-		bao_soat_tien(ma)
 	tay = t.so(o.get("transfer_money"))
 	o_truoc = o
-	o = sua(ma, than)
+	o = sua(ma, than, soat=t.soat_moi(o, gd))
 	_thu_ngay(o)
 	if "transfer_money" in than:
 		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
@@ -522,15 +523,14 @@ def _ghi_tien(ma, ten_gd):
 	return 1
 
 
-def bao_soat_tien(ma):
-	"""Đơn cũ từ Pancake có dòng sao kê thiếu giờ: máy không cộng hai lần, nhờ người xem khách trả mới hay là khoản cọc cũ."""
-	from vagabond import chuong_chat
-
-	try:
-		chuong_chat.bao_ca("Đơn %s cần soát tiền" % ma, "Sao kê vừa về không ghi giờ nên chưa rõ là khoản cọc cũ hay khách trả thêm. Máy đang tính là khoản cọc cũ. "
-			"Khách trả thêm thì bấm Ghi đã trả, nhập tổng khách đã chuyển.", "/bep", "pc-tien-" + ma)
-	except Exception:
-		frappe.log_error(title="Sổ đơn ERP: báo soát tiền", message=frappe.get_traceback())
+def don_cho_soat(chi=None):
+	"""Đơn thời Pancake còn nợ, có dòng sao kê không rõ là cọc cũ hay khách trả thêm: dòng ở Việc cần làm của Kế toán, không
+	báo từng đơn (anh Việt 01/01/2027). Trả đủ, huỷ, giao xong, hay đã bấm Ghi đã trả thì tự hết. chi: mã đơn (ca kiểm)."""
+	loc = {"trang_thai": ["not in", list(t.DA_HUY) + [t.TT_DA_NHAN]], "cu_nguyen": 0, "du_lieu": ["like", '%"chua_ro": 1%']}
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or [""]]
+	return [r for r in frappe.get_all(DT, filters=loc, fields=["name", "giao_luc", "phai_tra", "da_tra"], order_by="giao_luc asc, name asc",
+		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5]
 
 
 def _thu_ngay(o):

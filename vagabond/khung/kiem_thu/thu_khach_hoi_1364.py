@@ -72,6 +72,16 @@ def _mon():
 	la("bốn khách thì không nêu", K.chon_mon([dict(ds[0], ai={"a", "b", "c", "d"})], {}), [])
 
 
+@ca("v1390 bánh mùa gần hết thì không gợi ý viết bài; món thường và bánh mùa còn nhiều vẫn nêu")
+def _():
+	nhan = lambda *mon: [d["ten"] for d in K.dong_dang_ban([dict({"ten": t, "anh": ""}, **({} if c is None else {"con": c})) for t, c in mon])]
+	la("cả dòng còn 4", nhan(("Bánh Classic Panettone", 1), ("Bánh Mini Saigonettone", 3)), [])
+	la("cả dòng vừa đủ 5", nhan(("Bánh Classic Panettone", 1), ("Bánh Mini Saigonettone", 4)), ["Panettone"])
+	la("món thường không có số còn", nhan(("Bánh Tiramisu (16cm)", None)), ["Tiramisu"])
+	la("dòng có cả món thường lẫn bánh mùa gần hết", nhan(("Bánh Tiramisu (16cm)", None), ("Tiramisu Mẫu Mùa", 1)), ["Tiramisu"])
+	la("món có tên riêng: cộng các cỡ", (nhan(("Bánh Zorina (18cm)", 2), ("Bánh Zorina (16cm)", 2)), nhan(("Bánh Zorina (18cm)", 2), ("Bánh Zorina (16cm)", 3))), ([], ["Bánh Zorina"]))
+
+
 @ca("v1367 ý ra màn và bài nháp: chỉ số đếm, không câu chat, giờ không trùng nhau, khoá đổi theo tuần")
 def _y():
 	rieng = "Mình là Khách Giả 0900000000"
@@ -132,6 +142,20 @@ def _chay():
 def _man(d):
 	with um.patch.object(W, "doc", lambda: d), um.patch.object(W, "_bai_gan", lambda t: []), um.patch.object(frappe.utils, "now_datetime", lambda: NAY + timedelta(hours=3), create=True):
 		return W.cho_man()
+
+
+@ca("v1390 gợi ý đã lập từ đầu tuần mà bánh hết giữa tuần thì rút khỏi màn; câu hỏi chung ở lại; không có ý món thì không đọc danh mục")
+def _het_giua_tuan():
+	y = [{"k": "p", "loai": "mon", "ma": "panettone", "mon": "Panettone", "ten": "P"}, {"k": "z", "loai": "mon", "ma": "m_zorina", "mon": "Bánh Zorina", "ten": "Z"}, {"k": "c", "loai": "cau", "ma": "co", "ten": "C"}]
+	luu = {"tuan": TUAN, "y": [], "hoi": y}
+	pan = lambda con: [{"ten": "Bánh Classic Panettone", "anh": "", "con": con}, {"ten": "Bánh Zorina (16cm)", "anh": ""}]
+	for con, ra in ((4, ["z", "c"]), (5, ["p", "z", "c"])):
+		with um.patch.object(K, "_mon_ban", lambda: pan(con)):
+			la("còn %d" % con, [x["k"] for x in _man(luu)["hoi"]], ra)
+	with um.patch.object(K, "_mon_ban", lambda: []):
+		la("hết cả hai", [x["k"] for x in _man(luu)["hoi"]], ["c"])
+	with um.patch.object(K, "_mon_ban", um.MagicMock(side_effect=AssertionError("không được đọc danh mục"))):
+		la("chỉ có câu hỏi chung", [x["k"] for x in _man(dict(luu, hoi=y[2:]))["hoi"]], ["c"])
 
 
 @ca("v1367 chat không được đọc: kênh riêng, chat có chủ riêng, nhóm, Sonneto, khiếu nại, ngừng nhận")

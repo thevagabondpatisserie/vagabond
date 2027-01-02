@@ -133,6 +133,7 @@ class KhoNguon:
 		with ExitStack() as st:
 			st.enter_context(patch.object(T, "_frappe", lambda: self.fr))
 			st.enter_context(patch.object(T, "cau_hinh", lambda: ch))
+			st.enter_context(patch.object(T, "_ch_gmail", lambda ch=None: None))
 			st.enter_context(patch.object(T, "trang_thai", lambda: {"ngay_bat": "2026-11-01", "doc_luc": "2026-12-11 18:15:00"}))
 			st.enter_context(patch.object(T, "la_le", lambda: None))
 			st.enter_context(patch.object(T, "_vai", lambda: {"Accounts User"}))

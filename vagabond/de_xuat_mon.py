@@ -29,7 +29,7 @@ import datetime
 import json
 import re
 
-from vagabond import an_toan_mon, ma_theo_set, size_mon
+from vagabond import an_toan_mon, chuan_bao_quan, ma_theo_set, size_mon
 from vagabond.bo_loc_luu import dk_sql
 
 # ------------------------------------------------------------ phần thuần
@@ -531,10 +531,12 @@ def danh_muc_khach():
 	return {"di_ung": dm["di_ung"], "moc": dm["moc"], "bao_quan": dm["bao_quan"], "gio": dm["chang"][0]["chip"]}
 
 
-def _an_toan_goi_y(giong, thanh_phan):
-	"""Dị ứng đoán theo tên thành phần; hạn dùng, bảo quản chép của món cùng nhóm giống nhất đã khai. Chỉ là gợi ý, người lập bấm mới nhận."""
+def _an_toan_goi_y(giong, thanh_phan, ten="", nhom=""):
+	"""Dị ứng đoán theo tên thành phần; hạn dùng, bảo quản theo chuẩn của nhóm bánh, không có thì chép món giống nhất đã khai. Chỉ là gợi ý, người lập bấm mới nhận."""
 	tp = {g for x in size_mon.tach_thanh_phan(thanh_phan) for g in an_toan_mon.goi_y_di_ung_nl(x)}
-	ra = {"di_ung": [m for m in an_toan_mon.MA_DI_UNG if m in tp], "mon": None}
+	ra = {"di_ung": [m for m in an_toan_mon.MA_DI_UNG if m in tp], "mon": chuan_bao_quan.de_xuat(ten, nhom)}
+	if ra["mon"]:
+		return ra
 	cua = {x["ma"]: m["ten"] for m in giong for x in m["sizes"]}
 	if cua and an_toan_mon._co_o(an_toan_mon.O_AN_TOAN):
 		co = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", list(cua)], an_toan_mon.O_AN_TOAN: ["is", "set"]}, fields=["name"] + [o for o in (an_toan_mon.O_AN_TOAN, an_toan_mon.O_GIO) if an_toan_mon._co_o(o)], limit_page_length=0)}
@@ -597,7 +599,7 @@ def goi_y(nhom=None, ten=None, quy_cach=None, cac_size=None, het=0, thanh_phan=N
 		"size_ten": {"k": k_ten, "ngan": size_mon.ngan(k_ten)} if k_ten and not theo_set else None,
 		"thanh_phan": size_mon.thanh_phan_hay_dung(tp),
 		"nhac": size_mon.nhac_gia(dong),
-		"an_toan": _an_toan_goi_y(giong, thanh_phan),
+		"an_toan": _an_toan_goi_y(giong, thanh_phan, ten, nhom),
 	}
 
 

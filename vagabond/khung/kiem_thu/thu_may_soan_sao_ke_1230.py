@@ -36,9 +36,8 @@ def _toi_luc():
 	la("đơn đặt trước 14 và 15 ngày", [T.chua_toi_luc("pancake", n, "2026-12-30") for n in ("2026-12-16", "2026-12-15")], [True, False])
 	la("nhóm khác luôn nhắc", T.chua_toi_luc("khac", "2026-12-30", "2026-12-30"), False)
 	g = [{"tien": 6000000, "ngay": "2026-12-20", "mo_ta": META}, {"tien": 1000000, "ngay": "2026-12-20", "mo_ta": ZALO}]
-	dong = T.soan_ra(g, hom_nay="2026-12-30")[1]
-	dung("dòng tổng chỉ đếm khoản phải làm: %s" % dong[0], dong[0].startswith("1 khoản, tổng 1.000.000 đ"))
-	dung("khoản chưa tới lúc vẫn nêu số, không giấu: %s" % dong[-1], "Chưa tới lúc" in dong[-1] and "1 khoản, 6.000.000 đ" in dong[-1])
+	td, dong = T.soan_ra(g, hom_nay="2026-12-30")
+	la("chỉ đếm khoản phải làm, không nhắc khoản chưa tới lúc (v1397)", (td, len(dong)), ("Tiền ra chưa có chứng từ: 1 khoản, 1.000.000 đ", 1))
 	la("chỉ còn Meta tháng này", T.soan_ra(g[:1], hom_nay="2026-12-30"), None)
 	la("chỉ còn đơn đặt trước", T.soan_vao([{"tien": 700000, "ngay": "2026-12-29", "mo_ta": DON}], hom_nay="2026-12-30"), None)
 
@@ -92,7 +91,7 @@ def _trung_vao():
 		return r.get("cach"), r["may_soan"], r.get("nghi_trung")
 
 	with um.patch.object(S, "_chua_gan", chua_gan), um.patch.object(S, "_tk_so", lambda cty, so: "TK-" + so), \
-			um.patch.object(S, "_hoa_don_con_no", lambda cty, ngay, tien: [{"name": "SI-1", "so": "1234", "con_no": tien}]), \
+			um.patch.object(S.khop_cong_no, "ung_vien", lambda cty, mo_ta, cho=None: [{"name": "SI-1", "so": "1234", "con": 26008, "no": 0}]), \
 			um.patch.object(S.frappe, "get_all", lambda *a, **k: []):
 		la("lãi đã ghi tay", soan(26008, "DDA Interest Payment."), (None, 0, "JE-9"))
 		la("lãi khác số tiền vẫn soạn", soan(22319, "DDA Interest Payment."), ("lai", 1, None))
@@ -104,13 +103,15 @@ def _trung_vao():
 
 @ca("v1230: khách ghi số hoá đơn: phải đúng cả số hoá đơn và số còn nợ, và chỉ một hoá đơn; số 0 đứng đầu không làm lệch")
 def _so_hd():
-	la("đọc số", [S.so_hoa_don_trong(x) for x in ("CTY KIEM THU VAT 1234 T09 2026", "TT HOA DON SO 00056", "HD-2612-0001", "CHUYEN TIEN 1234")],
+	K = S.khop_cong_no
+	la("đọc số", [K.so_hoa_don_trong(x) for x in ("CTY KIEM THU VAT 1234 T09 2026", "TT HOA DON SO 00056", "HD-2612-0001", "CHUYEN TIEN 1234")],
 		[{"1234"}, {"56"}, {"2612"}, set()])
-	hd = [{"name": "SI-1", "so": "00001234", "con_no": 4275000}, {"name": "SI-2", "so": "1235", "con_no": 4275000}]
-	la("khớp", S.hoa_don_khop(hd, "VAT 1234 T09 2026", 4275000), "SI-1")
-	la("sai tiền", S.hoa_don_khop(hd, "VAT 1234", 4274000), "")
-	la("hai hoá đơn cùng số khác năm", S.hoa_don_khop(hd + [{"name": "SI-3", "so": "1234", "con_no": 4275000}], "VAT 1234", 4275000), "")
-	la("không ghi số", S.hoa_don_khop(hd, "CHUYEN TIEN", 4275000), "")
+	hd = [{"name": "SI-1", "so": "00001234", "con": 4275000}, {"name": "SI-2", "so": "1235", "con": 4275000}]
+	khop = lambda ds, nd, t: K.de_xuat(ds, nd, t)["chac"]  # noqa: E731
+	la("khớp", khop(hd, "VAT 1234 T09 2026", 4275000), ["SI-1"])
+	la("sai tiền", khop(hd, "VAT 1234", 4274000), [])
+	la("hai hoá đơn cùng số khác năm", khop(hd + [{"name": "SI-3", "so": "1234", "con": 4275000}], "VAT 1234", 4275000), [])
+	la("không ghi số", khop(hd, "CHUYEN TIEN", 4275000), [])
 
 
 @ca("v1230: câu của lô chi nói rõ bao nhiêu hồ sơ còn chờ duyệt")

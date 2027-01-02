@@ -276,7 +276,7 @@ Hệ thống đọc đánh giá về app 15 phút một lần và soạn sẵn c
 - Đánh giá chưa trả lời từ cuối tháng 9/2026 đều được soạn sẵn; cũ hơn thì bấm [[AI soạn]].
 - Khách gỡ đánh giá thì app xoá lời khách theo quy định của Google.
 - Ảnh khách chụp hiện trên từng dòng, bấm vào để phóng to.
-- Bản 1396.
+- Bản 1422.
 
 ## Khách chê trên Google: mời nhắn Zalo rồi xử lý
 Từ khoá: khách chê Google, khiếu nại Google, voucher cho đánh giá xấu, nhắn riêng khách Google, một sao

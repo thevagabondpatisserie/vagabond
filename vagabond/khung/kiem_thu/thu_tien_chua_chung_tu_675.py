@@ -43,25 +43,26 @@ def _nhom():
 @ca("v675: tin tiền vào gom theo nhóm, nhóm lớn trước, chưa rõ nguồn đứng cuối và liệt kê từng khoản")
 def _soan_vao():
 	td, dong = T.soan_vao(VAO)
-	la("tiêu đề giữ nguyên", td, "Tiền vào tài khoản công ty chưa gắn chứng từ")
-	dung("dòng tổng: 10 khoản, từ 01/11/2026: %s" % dong[0], dong[0].startswith("10 khoản, tổng 306.500.000 đ") and "01/11/2026" in dong[0])
-	dung("nhóm nội bộ đứng đầu (150 tr): %s" % dong[1], dong[1].startswith("Chuyển nội bộ giữa tài khoản công ty: 1 khoản, 150.000.000 đ"))
-	dung("nhóm đối tác một dòng 6 khoản: %s" % dong[2], dong[2].startswith("Tiền đối tác về") and ": 6 khoản, 30.800.000 đ" in dong[2])
-	dung("nhóm chưa rõ nguồn cuối, kèm từng khoản lớn trước", dong[-3].startswith("Chưa rõ nguồn: 2 khoản, 125.000.000 đ")
-		and "120.000.000 đ" in dong[-2] and "5.000.000 đ" in dong[-1])
+	la("tiêu đề mang luôn số khoản và tổng tiền", td, "Tiền vào chưa có chứng từ: 10 khoản, 306.500.000 đ")
+	la("mỗi nhóm một dòng, lớn trước, chưa rõ nguồn cuối", dong, [
+		"1 khoản chuyển giữa tài khoản công ty, 150.000.000 đ: lập bút toán chuyển tiền rồi Gắn sao kê",
+		"6 khoản đối tác trả tiền (Grab, thẻ, OnePay...), 30.800.000 đ: kiểm rồi bấm Duyệt",
+		"1 khoản khách trả cho đơn chưa có hoá đơn, 700.000 đ: xem đơn đã giao chưa",
+		"2 khoản chưa rõ nguồn, 125.000.000 đ: xem từng khoản là tiền gì",
+		"   15/11: 120.000.000 đ, NGUYEN VAN A", "   10/11: 5.000.000 đ, HO KINH DOANH KIEM THU chuyen tien banh…"])
 	la("không khoản thì không tin", T.soan_vao([]), None)
 
 
 @ca("v675: tin tiền ra gom theo nhóm; khoản chưa rõ nội dung liệt kê, cắt ở tối đa")
 def _soan_ra():
 	td, dong = T.soan_ra(RA)
-	la("tiêu đề", td, "Tiền ra khỏi tài khoản công ty chưa có chứng từ")
-	dung("trả NCC đứng trước thẻ (9 tr > 6,07 tr): %s" % dong[1], dong[1].startswith("Trả nhà cung cấp chưa nối phiếu chi: 1 khoản, 9.000.000 đ"))
-	dung("Meta trừ thẻ MB gộp cả phí, ghi việc máy làm", any(d.startswith("Quảng cáo Meta trừ thẻ Visa MB: 2 khoản, 6.066.000 đ. Máy soạn sẵn bút toán cả tháng") for d in dong))
+	la("tiêu đề", td, "Tiền ra chưa có chứng từ: 6 khoản, 28.566.000 đ")
+	dung("trả NCC đứng trước thẻ (9 tr > 6,07 tr): %s" % dong[0], dong[0].startswith("1 khoản trả nhà cung cấp, 9.000.000 đ: "))
+	dung("Meta trừ thẻ MB gộp cả phí, chỉ đúng nút", "2 khoản quảng cáo Meta trừ thẻ, 6.066.000 đ: mở Đối soát chi phí Meta, bấm Ghi sổ bút toán" in dong)
 	la("thẻ Visa khác (phần mềm) vẫn nhóm thẻ chung", T.nhom_cua("RetailVISADN-800003-1000000-VND-600000000003-OPENAI  KIEM THU SUB-The 000000001", T.NHOM_RA), "the")
-	dung("chưa rõ nội dung cuối", dong[-3].startswith("Chưa rõ nội dung: 2 khoản"))
+	dung("chưa rõ nội dung cuối", dong[-3].startswith("2 khoản chưa rõ nội dung"))
 	nhieu = [{"tien": 1000 + i, "ngay": "2026-11-0%d" % (i % 9 + 1), "mo_ta": "KHOAN LA %d" % i} for i in range(8)]
-	la("cắt khoản lẻ ở 5", T.soan_ra(nhieu)[1][-1], "  +3 khoản khác")
+	la("cắt khoản lẻ ở 3", T.soan_ra(nhieu)[1][-1], "   và 5 khoản nữa")
 
 
 @ca("v675: chỉ nhắc khoản từ 01/11/2026 (anh Việt chốt), ngày rỗng không nhắc")
@@ -98,7 +99,7 @@ def _vao_that():
 
 	import frappe
 	import vagabond
-	from vagabond import kenh_zalo
+	from vagabond import kenh_zalo, nhip_nhac
 	from vagabond import tin_ban_hang as tbh
 	ban_hang = types.ModuleType("vagabond.ban_hang")
 	ban_hang._gd_co_chu_toan_he = lambda *a, **k: {}
@@ -111,21 +112,23 @@ def _vao_that():
 		{"name": "BT-3", "bank_account": "MB-CTY", "deposit": 5000000, "date": "2026-10-20", "description": "KHOAN THANG 10", "reference_number": "", "unallocated_amount": 5000000},
 	]
 	db = _Db(dong)
-	gui = []
+	gui, nho = [], []
 	with um.patch.object(frappe, "db", db, create=True), \
 			um.patch("vagabond.tin_tai_chinh._tk_cong_ty", lambda: {"MB-CTY"}), \
 			um.patch.dict(sys.modules, {"vagabond.ban_hang": ban_hang, "vagabond.doi_soat_ck": doi_soat_ck}), \
 			um.patch.object(vagabond, "ban_hang", ban_hang, create=True), \
 			um.patch.object(vagabond, "doi_soat_ck", doi_soat_ck, create=True), \
-			um.patch.object(tbh, "_url", lambda d: d), \
+			um.patch.object(tbh, "_url", lambda d: d), um.patch.object(nhip_nhac, "hom_nay_nghi", lambda: False), \
+			um.patch.object(nhip_nhac, "xet", lambda loai, ten: (bool(ten), len(ten), "DAU")), \
+			um.patch.object(nhip_nhac, "nho", lambda *a: nho.append(a)), \
 			um.patch.object(kenh_zalo, "bao", lambda *a, **k: gui.append((a, k))):
 		tbh.nhac_tien_chua_gan()
 	dung("có gửi tin", len(gui) == 1)
 	if gui:
 		(loai, nhom, td, dong_tin), k = gui[0][0][:4], gui[0][1]
 		la("nhóm nhận giữ nguyên", (loai, nhom), ("viec", "cong_no"))
-		la("tiêu đề tin", td, "Tiền vào tài khoản công ty chưa gắn chứng từ")
-		dung("chỉ 1 khoản 150 tr của tài khoản chính: %s" % dong_tin[0], dong_tin[0].startswith("1 khoản, tổng 150.000.000 đ"))
+		la("chỉ 1 khoản 150 tr của tài khoản chính", td, "Tiền vào chưa có chứng từ: 1 khoản, 150.000.000 đ")
+		la("nhớ đúng khoản đã nhắc", nho, [("vao", ["BT-1"], "kt_tien_chua_gan", "DAU")])
 		la("mã tin giữ nguyên", k.get("ma_tin"), "kt_tien_chua_gan")
 
 

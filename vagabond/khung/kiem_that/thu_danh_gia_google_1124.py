@@ -195,7 +195,7 @@ def _():
 		la("trả lời xong, khách gỡ", (D.viec(chi), D.loi_khen(chi=chi)), ([], None))
 
 
-@ca("v1396 Việc cần làm ghi ai mở màn: mỗi người mỗi ngày một dòng, đếm số ở trang chủ thì không ghi")
+@ca("v1422 Việc cần làm ghi ai mở màn: mỗi người mỗi ngày một dòng, đếm số ở trang chủ thì không ghi")
 def _():
 	from vagabond import viec_can_lam as V
 

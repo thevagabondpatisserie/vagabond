@@ -27,6 +27,9 @@ def _khai(ct, pt, tk):
 	m.set("accounts", [d for d in m.accounts if d.company != ct])
 	if tk:
 		m.append("accounts", dict(company=ct, default_account=tk))
+	# Dựng đúng tình trạng site: dòng tài khoản đã khai từ trước. ERPNext mới chỉ cho LƯU LẠI khi loại tài khoản là
+	# Bank, Cash, Receivable; dòng đang có vẫn hạch toán như cũ, nên ca này không qua phép soát lúc lưu.
+	m.flags.ignore_validate = True
 	m.save(ignore_permissions=True)
 
 

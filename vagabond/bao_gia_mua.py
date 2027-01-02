@@ -521,9 +521,11 @@ def mon_da_chon(ma, dvt_viet=""):
 
 
 def _kho_cua(ma, cong_ty):
+	from vagabond import lib
+
 	return (frappe.db.get_value("Item Default", {"parent": ma, "company": cong_ty}, "default_warehouse")
 		or (KHO_MAC_DINH if frappe.db.exists("Warehouse", KHO_MAC_DINH) else None)
-		or frappe.db.get_single_value("Stock Settings", "default_warehouse"))
+		or lib.kho_mac_dinh_chung(cong_ty))
 
 
 def _dung_don(b):

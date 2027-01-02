@@ -288,7 +288,7 @@ def _ke_toan_chon_tk():
 	goc = frappe.session.user
 
 	def nguoi(vai):
-		u = frappe.get_doc({"doctype": "User", "email": "kiem-1045-%s@example.invalid" % frappe.generate_hash(length=8).lower(),
+		u = frappe.get_doc({"doctype": "User", "email": "kiem-1045-%s@example.com" % frappe.generate_hash(length=8).lower(),
 			"first_name": "Kiểm 1045", "send_welcome_email": 0, "roles": [{"role": vai}]}).insert(ignore_permissions=True)
 		_DA_TAO.append((u.doctype, u.name))
 		return u.name
