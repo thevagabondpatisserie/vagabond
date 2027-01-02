@@ -83026,10 +83026,10 @@ async function scrMonThuLan(mon) {
     '<div class="gvt-chips">' + mthChip(MTH_KL[d.ket_luan]) + '</div></div></div>' +
     '<div class="gvt-so" style="grid-template-columns:repeat(' + (d.xem_gia ? 2 : 1) + ',minmax(0,1fr))">' + gvtO('Đã thử', d.ds.length + ' lần') +
     (d.xem_gia ? gvtO(gan ? 'Tiền hàng lần ' + gan.lan : 'Tiền hàng thử', gan ? money(gan.tien) + 'đ' : 'Chưa có', '', gan ? 0 : 1) : '') + '</div></div>' +
-    (dat || me.length || meCho.length ? '<div class="sec">Mẻ lớn ở bếp, đã cân ' + me.length + ' trên ' + d.me_du + ' mẻ</div><div class="card">' +
+    (dat || me.length || meCho.length ? '<div class="sec">Mẻ lớn ở bếp, đã cân ' + d.me_da + ' trên ' + d.me_du + ' mẻ</div><div class="card">' +
       (me.length ? me.map(function (x) {
         return '<div class="gvt-the" data-mthlan="' + h(x.ten) + '"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<b style="font-size:15.5px;color:#101828">Mẻ lớn ' + x.lan + ' · ' + mthNgay(x.ngay) + '</b>' + mthChip(MTH_CHOT[x.chot]) +
+          '<b style="font-size:15.5px;color:#101828">Mẻ lớn ' + x.lan + ' · ' + mthNgay(x.ngay) + '</b>' + mthChip(MTH_CHOT[x.chot]) + (x.cu ? '<span class="gvt-c">Công thức cũ</span>' : '') +
           (x.cho_xac ? '<span class="gvt-c" style="color:#b45309;background:#fffbeb">' + x.cho_xac + ' dòng chờ xác nhận</span>' : '') + '</div>' +
           '<div class="gvt-ghi" style="color:#344054;margin-top:6px">' + h('Nhân ' + num(x.nhan) + ' lần từ mẻ thử' + (x.ra_duoc ? ', ra được ' + x.ra_duoc : '')) +
           (x.cach_lam ? '<br>' + h('Đã chỉnh: ' + x.cach_lam) : '') + (x.nhan_xet ? '<br>' + h('Nhận xét: ' + x.nhan_xet) : '') + '</div></div>';

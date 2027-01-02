@@ -244,18 +244,24 @@ def _theo_ma(cap):
 	return ra
 
 
+def _khop(cu, moi):
+	"""(khoá các dòng cũ, khoá các dòng mới), dòng mới là cùng một dòng thì mang khoá của dòng cũ.
+	Hai lần đọc có thể chép tên hơi khác ("Đường cát", "Đường cát trắng"). Cùng mã, mỗi bên đúng một dòng chưa khớp tên thì là cùng một dòng:
+	không nhận ra thì kho bị trừ hai lần, phiếu mẻ lớn in hai lần. MỘT nguồn cho hai chỗ đó."""
+	kcu, kmoi = _khoa_dong(cu), _khoa_dong(moi)
+	le = lambda ds, ks, kia: {m: v[0] for m, v in _theo_ma([(x, k) for x, k in zip(ds, ks) if k not in kia]).items() if len(v) == 1}  # noqa: E731
+	con, them = le(cu, kcu, set(kmoi)), le(moi, kmoi, set(kcu))
+	doi = {them[m]: con[m] for m in them if m in con}
+	return kcu, [doi.get(k, k) for k in kmoi]
+
+
 def gop(cu, moi, da_ghi_so=()):
 	"""Bếp chụp lại cùng một tờ: (dòng sau khi gộp, [chỗ lệch]).
 
 	Số mới đọc chắc thì thay số cũ; chưa chắc thì giữ số cũ đã chắc. Dòng người đã xác nhận, dòng đã ghi sổ kho thì giữ và
 	nêu chỗ lệch. Dòng cũ không thấy trên ảnh mới vẫn giữ: ảnh sau có thể chỉ chụp nửa tờ."""
-	ra, lech, vi = [dict(x) for x in cu], [], {k: i for i, k in enumerate(_khoa_dong(cu))}
-	# Hai lần đọc có thể chép tên hơi khác ("Đường cát", "Đường cát trắng"). Cùng mã, mỗi bên đúng một dòng chưa khớp tên thì
-	# là cùng một dòng: không nhận ra thì kho bị trừ hai lần.
-	kmoi = _khoa_dong(moi)
-	le = lambda ds, ks, kia: {m: v[0] for m, v in _theo_ma([(x, k) for x, k in zip(ds, ks) if k not in kia]).items() if len(v) == 1}  # noqa: E731
-	con, them = le(cu, _khoa_dong(cu), set(kmoi)), le(moi, kmoi, set(vi))
-	vi.update({them[m]: vi[con[m]] for m in them if m in con})
+	kcu, kmoi = _khop(cu, moi)
+	ra, lech, vi = [dict(x) for x in cu], [], {k: i for i, k in enumerate(kcu)}
 	for k, m in zip(kmoi, moi):
 		if k not in vi:
 			ra.append(dict(m))
@@ -421,15 +427,16 @@ def dong_me_lon(thu, k, me=(), k_me=0):
 	"""Dòng của phiếu mẻ lớn: số mẻ thử nhân k. thu: dòng của lần thử đã chốt Đạt.
 
 	me, k_me: mẻ lớn gần nhất của chính lần thử đó và số lần nhân của nó. Bếp đã cân lệch quá 2 phần trăm là đã chỉnh, mẻ sau in theo số
-	đã chỉnh; lệch ít hơn là sai số cân, giữ số của R&D. Nguyên liệu bếp thêm cũng vào. Số chưa chắc thì để trống, không đoán."""
-	sua = {kh: x for kh, x in zip(_khoa_dong(me), me)}
-	ra, co = [], set()
-	for kh, x in zip(_khoa_dong(thu), thu):
-		so, dv = so_dung(x)
-		co.add(kh)
+	đã chỉnh; lệch ít hơn là sai số cân, giữ số của R&D. Nguyên liệu bếp thêm cũng vào. Số chưa chắc thì để trống, không đoán; một mã có
+	nhiều dòng mà không rõ bếp chỉnh dòng nào cũng để trống."""
+	kthu, kme = _khop(thu, me)
+	sua, ra, co = dict(zip(kme, me)), [], set(kthu)
+	ro = {x.get("ma") for x in thu if x.get("ma")} & {x.get("ma") for kh, x in sua.items() if kh not in co}
+	for kh, x in zip(kthu, thu):
+		so, dv = so_dung(x) if x.get("ma") not in ro or kh in sua else (None, "")
 		ra.append(_dong_nhan(x, so, dv, k, sua.get(kh), k_me))
 	for kh, x in sua.items():
-		if kh not in co:
+		if kh not in co and x.get("ma") not in ro:
 			ra.append(_dong_nhan(x, None, "", k, x, k_me))
 	return ra
 

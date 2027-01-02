@@ -427,13 +427,13 @@ def ds_mon(tu_khoa="", bat_dau=0, trang_thai="", nhom="", khoang=""):
 	lan, me = {}, {}
 	for r in frappe.get_all(DT, filters={"mon": ["in", [d.name for d in ds] or [""]], "trang_thai": T.DA_DOC}, fields=O_GON, order_by="lan asc", limit_page_length=0):
 		if r.get("me_lon"):
-			me[r.mon] = me.get(r.mon, 0) + 1
+			me.setdefault(r.mon, []).append(r.tu_lan)
 		else:
 			lan.setdefault(r.mon, []).append(r)
 	tat = []
 	for d in ds:
 		cac = lan.get(d.name) or []
-		tat.append({"name": d.name, "ten_mon": d.ten_mon, "nhom": d.nhom or "", "trang_thai": T.ket_luan(cac), "so_lan": len(cac), "so_me_lon": me.get(d.name, 0),
+		tat.append({"name": d.name, "ten_mon": d.ten_mon, "nhom": d.nhom or "", "trang_thai": T.ket_luan(cac), "so_lan": len(cac), "so_me_lon": (me.get(d.name) or []).count(cac[-1].name) if cac else 0,
 			"gan": _gon(cac[-1]) if cac else None})
 	ra = G.loc_trang_thu(tat, tt, nh, bd)
 	if gia:
@@ -467,9 +467,12 @@ def cac_lan(mon):
 	for i, x in enumerate(ds):
 		x["doi"] = T.khac_lan_truoc(_json(doc[i].dong, []), _json(doc[i + 1].dong, [])) if i + 1 < len(doc) else []
 	cho = lambda cac: [{"ten": r.name, "lan": r.lan, "ngay": str(getdate(r.creation)), "me_lon": cint(r.me_lon), "nhan": flt(r.nhan)} for r in cac if r.trang_thai == T.DA_IN]  # noqa: E731
+	# Ba mẻ là ba mẻ của công thức đang chốt. R&D thử lại thì mẻ cũ chỉ còn để tra.
+	nay = doc[0].name if doc else ""
 	kl = T.ket_luan(list(reversed(doc)))
 	return {"mon": d.name, "ten_mon": d.ten_mon, "nhom": d.nhom or "", "ket_luan": kl, "ds": ds, "xem_gia": gia, "to_cho": cho(rows),
-		"me_lon": [dict(_gon(r), ra_duoc=r.ra_duoc or "") for r in me if r.trang_thai == T.DA_DOC], "me_cho": cho(me), "me_du": T.ME_LON_DU,
+		"me_lon": [dict(_gon(r), ra_duoc=r.ra_duoc or "", cu=0 if r.tu_lan == nay else 1) for r in me if r.trang_thai == T.DA_DOC],
+		"me_da": sum(1 for r in me if r.trang_thai == T.DA_DOC and r.tu_lan == nay), "me_cho": cho(me), "me_du": T.ME_LON_DU,
 		"me_trong": sum(1 for x in _san_me_lon(mon, 1)["dong"] if x["can_so"] is None) if kl == "dat" else 0,
 		"nhan_san": [{"nhan": k, "ra": T.ra_nhan(doc[0].ra_duoc, k)} for k in T.NHAN_SAN] if kl == "dat" else []}
 

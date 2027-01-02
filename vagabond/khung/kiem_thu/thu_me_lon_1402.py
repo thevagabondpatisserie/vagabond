@@ -44,6 +44,13 @@ def _chinh():
 		[("Đường Cát", "100 g", "1.000 g", 1), ("Bột Mì", "300 g", "3.000 g", 0), ("Kem Dừa", "50 g", "500 g", 0), ("Muối", "2 g", "20 g", 1)])
 	la("số mẻ trước chưa chắc thì không theo", _can(T.dong_me_lon(thu[:1], 10, [_dong("Đường Cát", "1.500")], 5)), [("Đường Cát", "120 g", "1.200 g", 0)])
 
+	khac = lambda ten, ma, v: dict(_dong("Đường Cát", v), ten=ten, ma=ma)  # noqa: E731
+	la("tên ghi hơi khác mà cùng mã: một dòng, không in hai lần", _can(T.dong_me_lon(thu[:1], 10, [khac("Đường cát trắng", "NVLX01", "500")], 5)), [("Đường Cát", "100 g", "1.000 g", 1)])
+	hai = [khac("Đường vỏ", "NVLX01", "100"), khac("Đường kem", "NVLX01", "40")]
+	la("một mã hai dòng, tên khớp thì ai theo nấy", [x["can"] for x in T.dong_me_lon(hai, 10, [khac("Đường kem", "NVLX01", "250"), khac("Đường vỏ", "NVLX01", "500")], 5)], ["1.000 g", "500 g"])
+	la("một mã hai dòng mà không rõ bếp chỉnh dòng nào: để trống cả hai, không thêm dòng, không đoán",
+		[x["can"] for x in T.dong_me_lon(hai, 10, [khac("Đường", "NVLX01", "700")], 5)], ["", ""])
+
 
 @ca("v1402 giấy mẻ lớn gửi về: 1.500 cạnh số in 1.500 thì rõ nghĩa; lệch xa hoặc nét chữ mờ thì vẫn chờ người xem")
 def _doc_ve():
@@ -74,7 +81,8 @@ def _to_in():
 
 
 def _rows(*cac):
-	return [Doi(dict({"name": "L%d" % i, "trang_thai": T.DA_DOC, "me_lon": 0, "nhan": 0, "tu_lan": "", "chot": "", "cach_lam": "", "nhan_xet": "", "ra_duoc": "", "dong": "[]"}, **r)) for i, r in enumerate(cac, 1)]
+	return [Doi(dict({"name": "L%d" % i, "trang_thai": T.DA_DOC, "me_lon": 0, "nhan": 0, "tu_lan": "", "chot": "", "cach_lam": "", "nhan_xet": "", "ra_duoc": "", "dong": "[]", "ngay": "", "nguoi": "", "nem": "{}", "phieu": "{}",
+		"ten_giay": "", "vi_sao": ""}, **r)) for i, r in enumerate(cac, 1)]
 
 
 @ca("v1402 phiếu chỉ in từ lần thử gần nhất đã chốt Đạt; R&D thử lại rồi thì mẻ lớn của công thức cũ không được kéo số sang")
@@ -113,3 +121,20 @@ def _khong_xuat():
 		la("máy tự chạy", (M._soan("TM2701-009"), len(tao)), ("", 0))
 		la("người bấm", (M._soan("TM2701-009", tay=True), len(tao)), ("P1", 1))
 	dung("phiếu ghi rõ mẻ lớn", "mẻ lớn 1" in tao[0][3])
+
+
+@ca("v1402 tiến độ ba mẻ chỉ đếm mẻ của công thức đang chốt; mẻ của công thức cũ còn để tra, có ghi là cũ")
+def _tien_do():
+	from vagabond import tim_kiem, thu_mon as M
+
+	me = lambda lan, tu: {"lan": lan, "me_lon": 1, "nhan": 5, "tu_lan": tu, "mon": "M1"}  # noqa: E731
+	o = {"chot": "Đạt", "mon": "M1", "creation": "2027-01-05"}
+	rows = _rows(dict(o, lan=1), dict(o, lan=2), me(1, "L1"), me(2, "L1"), me(3, "L1"), me(4, "L2"))
+	gia = MagicMock()
+	gia.db.get_value.return_value = Doi({"name": "M1", "ten_mon": "A", "nhom": "", "da_bo": 0})
+	gia.get_all.side_effect = lambda dt, **k: [Doi({"name": "M1", "ten_mon": "A", "nhom": ""})] if dt == M.DT_MON else sorted(rows, key=lambda r: r["lan"], reverse="desc" in k.get("order_by", ""))
+	with patch.object(M, "frappe", gia), patch.object(M, "_kiem_xem", lambda: None), patch.object(M, "_xem_gia", lambda: False), patch.object(M, "_vai", lambda: set()), \
+			patch.object(M, "_dem_cho", lambda: 0), patch.object(M, "getdate", lambda *a: NAY), patch.object(M.G, "_nhom_ban", lambda: []), patch.object(tim_kiem, "them_loc", lambda loc, *a: loc):
+		x = M.cac_lan("M1")
+		la("màn món", (x["me_da"], [(m["lan"], m["cu"]) for m in x["me_lon"]]), (1, [(4, 0), (3, 1), (2, 1), (1, 1)]))
+		la("danh sách món", M.ds_mon()["ds"][0]["so_me_lon"], 1)
