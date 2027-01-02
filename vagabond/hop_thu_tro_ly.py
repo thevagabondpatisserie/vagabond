@@ -312,7 +312,7 @@ def soan(ht, ep=0):
 	if quyet == "tu_gui":
 		from vagabond import skill_tra_loi
 
-		can = skill_tra_loi.phai_sales_xem(tra_loi, tin)
+		can = skill_tra_loi.phai_sales_xem(tra_loi, tin, kq["chu_de"])
 		if can:
 			quyet, ly_do = "cho_duyet", can
 	d = frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": tra_loi,

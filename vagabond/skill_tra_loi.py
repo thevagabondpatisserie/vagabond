@@ -138,19 +138,22 @@ _MOC = _SO_GIO + r"\s*([:.]\d{2}\b|h\b|h\d{2}\b|giờ\b|gio\b|g\b|phút\b|tiến
 RE_KHUNG_GIO = re.compile(r"(?<![\d:.,])(0?[6-9]|10) ?(h|giờ|:00|h00|am)( sáng)? ?(đến|tới|-|to|until) ?"
 	r"((1[89]|2[0-3]) ?(h|giờ|:00|h00|:30|h30)|0?[6-9] ?(giờ tối|h tối|pm))(?![\w:])", re.I)
 RE_MOC_GIO = re.compile(r"(?<![\d.,])" + _MOC + r"|\b(at|by|before|within) \d{1,2}\b", re.I)
-RE_GIAO = re.compile(r"\bgiao\b|\bship\b|gửi tới|có mặt|bánh [^.!?\n]{0,15}\b(tới|đến)\b|nhận được bánh|deliver|arrive", re.I)
+RE_GIAO = re.compile(r"\bgiao\b|\bship\b|gửi tới|có mặt|bánh [^.!?\n]{0,15}\b(tới|đến)\b|nhận (được )?(bánh|hàng|đơn)|deliver|arrive|receive", re.I)
 
 
 def _gon(chu):
 	return re.sub(r"[\s\u200b\u2060\ufeff]+", " ", unicodedata.normalize("NFC", str(chu or "")))
 
 
-def phai_sales_xem(chu, tin):
+def phai_sales_xem(chu, tin, chu_de=""):
 	"""THUẦN: lý do câu soạn không được tự gửi, rỗng là không dính. Xét cả câu soạn lẫn mọi tin khách đang đọc, vì khách
-	nói dị ứng ở tin trước thì câu tư vấn sau vẫn phải có người xem."""
+	nói dị ứng ở tin trước thì câu tư vấn sau vẫn phải có người xem. Khách đang hỏi chuyện giao thì mốc giờ nào trong
+	câu soạn cũng là hẹn, không cần câu có chữ giao."""
 	if any(RE_SUC_KHOE.search(_gon(x)) for x in [chu] + [x.get("noi_dung") for x in tin or [] if x.get("chieu") == "Vào"]):
 		return "Có chuyện dị ứng, rượu hay sức khoẻ, Sales xem rồi gửi"
-	if any(RE_GIAO.search(c) and RE_MOC_GIO.search(RE_KHUNG_GIO.sub(" ", c)) for c in re.split(r"[!?]+|\.(?!\d)", _gon(chu))):
+	vao = [x.get("noi_dung") for x in tin or [] if x.get("chieu") == "Vào"]
+	hoi_giao = chu_de == "gio_giao" or bool(vao and RE_GIAO.search(_gon(vao[-1])))
+	if any((hoi_giao or RE_GIAO.search(c)) and RE_MOC_GIO.search(RE_KHUNG_GIO.sub(" ", c)) for c in re.split(r"[!?]+|\.(?!\d)", _gon(chu))):
 		return "Câu có hẹn giờ giao, Sales xem rồi gửi"
 	return ""
 

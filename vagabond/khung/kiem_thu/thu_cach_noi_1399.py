@@ -160,7 +160,9 @@ def _suc_khoe():
 		for tra, khach, cd in (("Dạ bé dùng bánh này an toàn ạ.", ["Bé nhà mình dị ứng hạt ăn được không"], "hoi_vi"), ("Dạ bánh ít ngọt ạ.", ["Con mình di ung trung", "Bánh ngọt không"], "hoi_vi"),
 				("Dạ bánh này không có rượu ạ.", ["Bánh vị gì"], "hoi_vi"), ("Dạ bà bầu dùng được ạ.", ["Ăn được không"], "hoi_vi"), ("Dạ dùng bánh này được ạ.", ["Mình đang bầu, ăn bánh này được không?"], "hoi_vi"), ("Dạ bên em giao đúng 9 giờ ạ.", ["Giao lúc nào"], "gio_giao"),
 				("Dạ 9 giờ sáng mai bên em giao bánh tới ạ.", ["Giao lúc nào em"], "gio_giao"), ("Dạ đơn này em giao 9h - 10h sáng mai ạ.", ["Giao lúc nào em"], "gio_giao"),
-				("Dạ đơn này em giao trong 10 phút đến 20 phút nữa ạ.", ["Giao lúc nào em"], "gio_giao"), ("Dạ đơn này em giao 9:45 - 15:00 hôm nay ạ.", ["Giao lúc nào em"], "gio_giao")):
+				("Dạ đơn này em giao trong 10 phút đến 20 phút nữa ạ.", ["Giao lúc nào em"], "gio_giao"), ("Dạ đơn này em giao 9:45 - 15:00 hôm nay ạ.", ["Giao lúc nào em"], "gio_giao"),
+				("Dạ chị nhận bánh lúc 9 giờ sáng mai ạ.", ["Giao lúc nào em"], "gio_giao"), ("Dạ 9 giờ sáng mai có ngay ạ.", ["Mấy giờ có bánh"], "gio_giao"),
+				("Dạ 9 giờ sáng mai xong ạ.", ["Ship cho mình lúc nào"], "hoi_vi")):
 			goi, nk, cho, _ = thu(tra, khach, cd, che_do=che_do)
 			la("%s: %s" % (che_do, tra), (goi, len(cho), nk["buoc"]), ([], 1, "cho_duyet"))
 			dung("nói vì sao", "Sales xem rồi gửi" in cho[0]["ly_do_cho"])
